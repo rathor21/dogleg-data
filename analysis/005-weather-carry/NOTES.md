@@ -40,3 +40,34 @@
 - Page: added a "What this answers and how to use it" section (`#how`, between the tool and `#why`; reuses `.sources` styles) covering the question, range use, trip use and where the numbers come from (S1 to S5, S8, S10, S13 to S20). No new numbers. Existing ids, data attributes and `data-num` spans untouched. parity.mjs: PARITY OK (2,817 checks). Never quotes 14% as the tool's own effect (page text keeps it as an ISA-cooled figure, S19).
 - Posts: `docs/agents/post-queue.jsonl`, 005-01 to 005-05, all `after: stage:live`, 005-01 alone carries the link. Images `launch/005-social/01.png` to `05.png`, Playwright screenshots of the page (01 and 03 at 390 px, 02/04/05 at 1100 px). Numbers: 141.3, 137.7 (-3.5) amateur 7-iron at 40 F; 141 to 152 at 5,000 ft; 20% (trap-denser); 17% and 0.83; 0.87 yd per 10 F amateur driver (M2). Rounded in text.
 - LinkedIn: draft at `launch/005-social/linkedin.md`, trigger "tool promoted to live". Carousel PDF skipped: `launch/004-social/export.mjs` does not exist.
+
+## 2026-12-20, search-specialist, stage:seo (tool unlisted)
+
+- Head of `site/weather-carry/index.html`: title "Golf distance in cold weather and at altitude: carry by club · Dogleg Data"; description phrased as "how much farther does the ball go at altitude / how much shorter in the cold", every clause traced to the lede, standard-day line and yardage card. Canonical, Open Graph, Twitter card (hero-1376.webp), one JSON-LD `@graph` (WebApplication plus WebPage). No FAQ block: the page holds no Q&A.
+- `site/llms.txt` entry added (the tool is unlisted but the file is not a crawl index; evaluator may drop the line if it wants llms.txt to wait for promotion).
+- NOT done by design: no sitemap entry, no inbound links, no nav change.
+- Prepared sitemap entry (add at promotion; match the file's existing format and set lastmod to the promotion date):
+
+  ```
+  <url>
+    <loc>https://doglegdata.com/weather-carry/</loc>
+    <lastmod>PROMOTION-DATE</lastmod>
+  </url>
+  ```
+
+- Internal links to add at promotion (source page, anchor text, target):
+  1. `site/ball-flight/index.html`, in the methods or lab call-out: "Weather and altitude carry adjuster" -> `/weather-carry/`
+  2. `site/ball-flight/tool.html`, near the air or carry readout: "See how temperature and elevation change carry" -> `/weather-carry/`
+  3. `site/index.html` (home), latest-analysis or tools list: "Weather and altitude carry adjuster" -> `/weather-carry/`
+  4. Site nav on article pages that list tools: "Carry adjuster" -> `/weather-carry/`
+  5. `site/tee-shot-distance/index.html`, where distance is discussed: "how cold air and altitude change your carry" -> `/weather-carry/`
+  6. `site/cite/index.html`, if the hero art or charts are offered: "Weather and altitude carry adjuster" -> `/weather-carry/`
+  7. `site/llms.txt` already lists it.
+
+## 2026-12-20 09:3x UTC, conductor, stage:build attempt 1 (pre-gate)
+
+- Crew run in order: builder (Opus), artist (Opus), writer (Sonnet), search specialist (Sonnet). None held an add_repo tool.
+- Conductor reran: 005 contract 50 passed; 004 tests 1238 passed, 42 xfailed; lab parity.mjs OK (21,263 checks); article-numbers 195 match; weather parity OK (2,817 checks).
+- Decisions: only `index.html` built (contract names `site/weather-carry/index.html`; no separate tool.html). Hero art lazy-loaded and hidden under 700 px. llms.txt entry added now; sitemap entry and internal links held in this file for promotion.
+- Not run: judge, axe. Evaluator still owes the run.mjs `page` key generalization and #73 before the gate.
+- Next: evaluator gate on the PR. On a fail, raise the lowest rubric claims first.
