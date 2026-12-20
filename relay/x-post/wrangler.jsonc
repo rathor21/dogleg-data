@@ -7,8 +7,7 @@
   "routes": [{ "pattern": "relay.doglegdata.com", "custom_domain": true }],
   "observability": { "enabled": true },
   "kv_namespaces": [
-    // Replace the id with the output of: npx wrangler kv namespace create STATE
-    { "binding": "STATE", "id": "REPLACE_WITH_KV_NAMESPACE_ID" }
+    { "binding": "STATE", "id": "697d419ffba04c3ca5b5d46aba93888f" }
   ],
   "vars": {
     "ALLOWED_USERNAME": "doglegdata",
