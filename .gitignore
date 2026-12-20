@@ -12,3 +12,7 @@ launch/003-social/out/
 .claude/hillclimb/**/shots/*_full.*
 .claude/hillclimb/**/.partial/
 .claude/hillclimb/**/shots/
+
+# Python bytecode
+__pycache__/
+*.pyc

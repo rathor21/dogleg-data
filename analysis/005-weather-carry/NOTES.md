@@ -71,3 +71,12 @@
 - Decisions: only `index.html` built (contract names `site/weather-carry/index.html`; no separate tool.html). Hero art lazy-loaded and hidden under 700 px. llms.txt entry added now; sitemap entry and internal links held in this file for promotion.
 - Not run: judge, axe. Evaluator still owes the run.mjs `page` key generalization and #73 before the gate.
 - Next: evaluator gate on the PR. On a fail, raise the lowest rubric claims first.
+
+## 2026-12-20 10:3x UTC, conductor, small fixes after the gate (stage:unlisted)
+
+- Branch `fix/005-small-fixes`, CSS only, plus `.gitignore` and the untracked `__pycache__`. Done by the conductor, no subagent.
+- Clipped elevation: on main, the 10,000 ft input showed 6 of 62 px at 1100 px and 31 at 1280; 390 px phones clipped 1 px, 360 px 16 px. Fix: `.inputs` is a size container; the two core steppers stack below 23.5rem (21rem where the label carries the unit), the More steppers below 20.5rem (17rem). The in-box unit hides under 700 px, where the label shows it.
+- Side effects: steppers stack on portrait phones and on the phone-landscape layout (adds about 75 px of height); laptop's left column stacks too. Club speed at 1280 had clipped (18 of 30 px); fixed by the same rule.
+- Tap targets (coarse pointer): stepper buttons 44 px wide (were 41.6), units toggle and club select 44 px, home link 44 px. Inline source links left as they are (inline text, WCAG 2.5.8 exception). The phone-landscape layout keeps its compact 2.1rem buttons.
+- Found and fixed: 7 px horizontal scroll at 1100 to 1119 px from the carry table; the % column hides from 1100 to 1129 px.
+- Checked: 320, 360, 390, 820 (touch), 1024, 1100, 1280, 1440, 844x390, with three URL states each: no clipped input, no horizontal scroll, no console errors, no touch target under 44 px. 005 contract 50 passed; weather parity OK (2,817 checks). Judge not rerun.
