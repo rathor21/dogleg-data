@@ -1,6 +1,6 @@
 # X posting relay
 
-Draft. Not deployed. A Cloudflare Worker that posts to @doglegdata for the publisher task.
+Live since 2026-12-20. A Cloudflare Worker that posts to @doglegdata for the publisher task.
 
 The publisher cannot hold an X posting credential as a network secret. OAuth 2.0 hands out a refresh token that X replaces on each use, and OAuth 1.0a makes the client sign each request with the keys. Both put a key where the agent can read it. This Worker keeps the X client and the refresh token on Cloudflare. The publisher holds one fixed bearer token for the Worker, saved as a network secret, and no X key.
 
@@ -129,7 +129,7 @@ The tests run the Worker against a fake X API. No test calls X.
 - KV has no atomic counter. Two posts sent in the same second could both pass the cap check. One publisher run at a time keeps that from happening.
 - X's weighted length has rules this Worker skips, such as CJK characters weighing 2. X rejects what the Worker misjudges, and the Worker returns X's error.
 
-## Out of scope for this draft
+## Out of scope
 
 - Owner metrics for the weekly scoreboard, which also need user context.
 - Video and multi-image posts.
