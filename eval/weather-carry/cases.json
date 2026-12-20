@@ -1,0 +1,200 @@
+[
+  {
+    "id": "phone-cold-morning-7i",
+    "page": "weather-carry/",
+    "tags": [
+      "phone",
+      "range",
+      "headline"
+    ],
+    "scenario": "Coach at the range on a phone on a 40 F morning at sea level shows an amateur student why the 7-iron came up short.",
+    "viewport": {
+      "w": 390,
+      "h": 844,
+      "dpr": 3,
+      "mobile": true
+    },
+    "url": "t=40&e=0&p=amateur&c=7i",
+    "focus": "The headline for the 7-iron with today's carry, the standard-day carry and the change in yards (a loss), and the 40 F temperature input."
+  },
+  {
+    "id": "phone-default-first-visit",
+    "page": "weather-carry/",
+    "tags": [
+      "phone",
+      "search",
+      "headline"
+    ],
+    "scenario": "A golfer arrives from search on a phone with no inputs set. They need to see what the tool does and where to enter the temperature and elevation.",
+    "viewport": {
+      "w": 390,
+      "h": 844,
+      "dpr": 3,
+      "mobile": true
+    },
+    "url": "",
+    "focus": "The one-line answer, the temperature and elevation inputs at their defaults (70 F, 0 ft), and the headline result for the default club."
+  },
+  {
+    "id": "phone-denver-driver",
+    "page": "weather-carry/",
+    "tags": [
+      "phone",
+      "altitude",
+      "headline"
+    ],
+    "scenario": "A player on a phone checks how much farther their driver carries at 5,280 ft on a 75 F day.",
+    "viewport": {
+      "w": 390,
+      "h": 844,
+      "dpr": 3,
+      "mobile": true
+    },
+    "url": "t=75&e=5280&p=amateur&c=driver",
+    "focus": "The driver headline with today's carry, standard-day carry and the gain in yards, plus the elevation 5,280 ft and the temperature."
+  },
+  {
+    "id": "phone-landscape-table",
+    "page": "weather-carry/",
+    "tags": [
+      "phone_land",
+      "table"
+    ],
+    "scenario": "Coach turns the phone sideways at the range to read the whole bag at 50 F and 1,500 ft for a PGA-level student.",
+    "viewport": {
+      "w": 844,
+      "h": 390,
+      "dpr": 3,
+      "mobile": true
+    },
+    "url": "t=50&e=1500&p=pga&c=7i",
+    "focus": "The club table: club names with standard, today and change columns, readable without zooming, and the conditions."
+  },
+  {
+    "id": "phone-pressure-trap",
+    "page": "weather-carry/",
+    "tags": [
+      "phone",
+      "pressure",
+      "more"
+    ],
+    "scenario": "A player on a phone at a 6,000 ft course pastes 30.10 inHg from a weather app. The page must treat it as the sea-level altimeter reading so the altitude gain survives.",
+    "viewport": {
+      "w": 390,
+      "h": 844,
+      "dpr": 3,
+      "mobile": true
+    },
+    "url": "t=65&e=6000&al=30.10&p=amateur&c=7i&more=1",
+    "focus": "The pressure input with 30.10 and its label as a weather-app or altimeter reading, the one-line warning about the trap, and the 7-iron change showing a gain."
+  },
+  {
+    "id": "tablet-hot-afternoon-table",
+    "page": "weather-carry/",
+    "tags": [
+      "tablet",
+      "table",
+      "why"
+    ],
+    "scenario": "Coach on an iPad in the studio compares the bag on a 95 F afternoon at sea level for an LPGA player, then points to the reason.",
+    "viewport": {
+      "w": 820,
+      "h": 1180,
+      "dpr": 2,
+      "mobile": true
+    },
+    "url": "t=95&e=0&p=lpga&c=9i",
+    "focus": "The club table with every club's change (gains), the air density today and its ratio to standard, and the 9-iron headline."
+  },
+  {
+    "id": "tablet-flight-overlay",
+    "page": "weather-carry/",
+    "tags": [
+      "tablet",
+      "profile"
+    ],
+    "scenario": "Coach on an iPad shows a student the 7-iron's flight on a standard day and on a 35 F day at sea level, overlaid.",
+    "viewport": {
+      "w": 820,
+      "h": 1180,
+      "dpr": 2,
+      "mobile": true
+    },
+    "url": "t=35&e=0&p=amateur&c=7i",
+    "focus": "The side profile with two labeled flights (standard day and today) that can be told apart, and the carry of each."
+  },
+  {
+    "id": "laptop-trip-yardage-card",
+    "page": "weather-carry/",
+    "tags": [
+      "laptop",
+      "table",
+      "print"
+    ],
+    "scenario": "Coach on a laptop the night before a trip to a 7,000 ft course at 60 F builds a yardage card for a PGA-level player.",
+    "viewport": {
+      "w": 1440,
+      "h": 900,
+      "dpr": 2,
+      "mobile": false
+    },
+    "url": "t=60&e=7000&p=pga&c=6i",
+    "focus": "The full club table with standard, today and change, the conditions (60 F, 7,000 ft), and the print or yardage card button."
+  },
+  {
+    "id": "laptop-why-and-sources",
+    "page": "weather-carry/",
+    "tags": [
+      "laptop",
+      "why",
+      "sources"
+    ],
+    "scenario": "A coach on a laptop reads why the model's temperature effect is smaller than the figures in golf media, before trusting the tool.",
+    "viewport": {
+      "w": 1440,
+      "h": 900,
+      "dpr": 2,
+      "mobile": false
+    },
+    "url": "t=40&e=0&p=amateur&c=driver",
+    "focus": "The why figure with the model line and the shaded field band labeled as including ball temperature, and the note that ball temperature, wind and roll are left out.",
+    "actions": [
+      "scrollTo:#why"
+    ]
+  },
+  {
+    "id": "laptop-metric-units",
+    "page": "weather-carry/",
+    "tags": [
+      "laptop",
+      "units"
+    ],
+    "scenario": "A coach in Europe on a laptop sets metric units: 5 C at 1,200 m, amateur 7-iron.",
+    "viewport": {
+      "w": 1440,
+      "h": 900,
+      "dpr": 2,
+      "mobile": false
+    },
+    "url": "t=41&e=3937&u=metric&p=amateur&c=7i",
+    "focus": "Temperature shown as 5 C and elevation as about 1,200 m, carries in metres (m), and the 7-iron headline in metres."
+  },
+  {
+    "id": "phone-club-speed-override",
+    "page": "weather-carry/",
+    "tags": [
+      "phone",
+      "more",
+      "controls"
+    ],
+    "scenario": "Coach on a phone matches a student whose 7-iron club speed is 80 mph, at 45 F and sea level.",
+    "viewport": {
+      "w": 390,
+      "h": 844,
+      "dpr": 3,
+      "mobile": true
+    },
+    "url": "t=45&e=0&p=amateur&c=7i&cs=80&more=1",
+    "focus": "The club speed field with 80 mph, the 7-iron headline with today's carry and the change, and the temperature 45 F."
+  }
+]
