@@ -7,12 +7,14 @@
 // Routes
 //   GET  /health          relay token   state, counts, caps
 //   POST /post            relay token   { text, image_base64?, alt_text? }
+//   POST /reply           relay token   { in_reply_to, text }
 //   GET  /oauth/start     setup token   one-time browser authorization
 //   GET  /oauth/callback  state param   X redirects here
 
 import {
   checkAltText,
   checkCaps,
+  checkEngagement,
   checkImage,
   checkText,
   parseCap,
@@ -23,6 +25,7 @@ const X_API = "https://api.x.com";
 const X_AUTHORIZE = "https://x.com/i/oauth2/authorize";
 const SCOPES = "tweet.read tweet.write users.read media offline.access";
 const TOKENS_KEY = "x:tokens";
+const USER_ID_KEY = "x:user_id";
 const STATE_TTL_SECONDS = 600;
 const DEDUPE_TTL_SECONDS = 7 * 24 * 60 * 60;
 const COUNT_TTL_SECONDS = 3 * 24 * 60 * 60;
@@ -37,6 +40,9 @@ export default {
       }
       if (url.pathname === "/post" && request.method === "POST") {
         return (await rejectUnlessToken(request, env.RELAY_TOKEN)) ?? (await post(request, env));
+      }
+      if (url.pathname === "/reply" && request.method === "POST") {
+        return (await rejectUnlessToken(request, env.RELAY_TOKEN)) ?? (await replyTo(request, env));
       }
       if (url.pathname === "/oauth/start" && request.method === "GET") {
         return await oauthStart(url, env);
@@ -188,12 +194,14 @@ async function oauthCallback(url, env) {
   const me = await fetch(`${X_API}/2/users/me`, {
     headers: { authorization: `Bearer ${exchange.body.access_token}` },
   });
-  const username = ((await me.json().catch(() => ({}))).data?.username ?? "").toLowerCase();
+  const account = (await me.json().catch(() => ({}))).data ?? {};
+  const username = String(account.username ?? "").toLowerCase();
   const expected = config(env).username;
   if (!expected || username !== expected) {
     return json(403, { error: `authorized as @${username || "unknown"}, expected @${expected}` });
   }
   await saveTokens(env, exchange.body);
+  if (account.id) await env.STATE.put(USER_ID_KEY, String(account.id));
   return json(200, { authorized: true, username });
 }
 
@@ -228,6 +236,29 @@ async function xJson(token, path, body) {
     throw new RelayError(502, `X ${path} returned ${response.status}: ${detail}`);
   }
   return data;
+}
+
+async function xGet(token, path) {
+  const response = await fetch(`${X_API}${path}`, {
+    headers: { authorization: `Bearer ${token}` },
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const detail = data.detail ?? data.title ?? "no detail";
+    throw new RelayError(502, `X ${path.split("?")[0]} returned ${response.status}: ${detail}`);
+  }
+  return data;
+}
+
+// The account id is saved at authorization. A relay authorized before that
+// change looks it up once and keeps it.
+async function accountId(env, token) {
+  const saved = await env.STATE.get(USER_ID_KEY);
+  if (saved) return saved;
+  const id = (await xGet(token, "/2/users/me")).data?.id;
+  if (!id) throw new RelayError(502, "X returned no account id");
+  await env.STATE.put(USER_ID_KEY, String(id));
+  return String(id);
 }
 
 // ---------- counters ----------
@@ -267,16 +298,19 @@ function decodeBase64(value) {
   }
 }
 
+async function readJson(request) {
+  const raw = await request.text();
+  if (raw.length > MAX_BODY_BYTES) throw new RelayError(413, "request body too large");
+  try {
+    return JSON.parse(raw);
+  } catch {
+    throw new RelayError(400, "body must be JSON");
+  }
+}
+
 async function post(request, env) {
   const settings = config(env);
-  const raw = await request.text();
-  if (raw.length > MAX_BODY_BYTES) return json(413, { error: "request body too large" });
-  let input;
-  try {
-    input = JSON.parse(raw);
-  } catch {
-    return json(400, { error: "body must be JSON" });
-  }
+  const input = await readJson(request);
 
   const text = checkText(input?.text, settings);
   if (!text.ok) return json(422, { error: text.error });
@@ -340,6 +374,88 @@ async function post(request, env) {
     return json(201, {
       id,
       url: `https://x.com/${settings.username}/status/${id}`,
+      has_link: text.hasLink,
+      today: reserved,
+    });
+  } catch (error) {
+    await writeCounts(env, day, counts);
+    throw error;
+  }
+}
+
+// One reply per target post and per person per UTC day. Replies count toward
+// the daily post and link caps, since X counts them as posts.
+async function replyTo(request, env) {
+  const settings = config(env);
+  const input = await readJson(request);
+
+  const target = typeof input?.in_reply_to === "string" ? input.in_reply_to : "";
+  if (!/^\d{1,19}$/.test(target)) {
+    return json(422, { error: "in_reply_to must be a post id string" });
+  }
+  const text = checkText(input.text, settings);
+  if (!text.ok) return json(422, { error: text.error });
+
+  const targetKey = `replied-post:${target}`;
+  const earlier = await env.STATE.get(targetKey);
+  if (earlier) return json(409, { error: "this post has a reply already", id: earlier });
+
+  const day = today();
+  const counts = await readCounts(env, day);
+  const caps = checkCaps(counts, text.hasLink, settings);
+  if (!caps.ok) return json(429, { error: caps.error });
+
+  if (settings.dryRun) {
+    return json(200, { dry_run: true, would_reply: true, has_link: text.hasLink, engagement: "unchecked" });
+  }
+
+  const token = await accessToken(env);
+  const me = { id: await accountId(env, token), username: settings.username };
+  const lookup = await xGet(
+    token,
+    `/2/tweets/${target}?tweet.fields=author_id,in_reply_to_user_id,referenced_tweets,entities` +
+      "&expansions=referenced_tweets.id",
+  );
+  if (!lookup.data) {
+    // X answers 200 with an errors array for a missing, deleted or protected post.
+    const reasons = (lookup.errors ?? []).map((e) => [e.title, e.detail].filter(Boolean).join(": "));
+    console.log("lookup failed", target, JSON.stringify(lookup.errors ?? null));
+    return json(422, { error: "post not found", x_errors: reasons });
+  }
+  if (!lookup.data.author_id) {
+    console.log("lookup without author_id", target, Object.keys(lookup.data).join(","));
+    return json(502, { error: "X returned the post without author_id", fields: Object.keys(lookup.data) });
+  }
+  const engagement = checkEngagement(lookup.data, lookup.includes, me);
+  if (!engagement.ok) {
+    const status = engagement.error === "post not found" ? 422 : 403;
+    return json(status, { error: engagement.error });
+  }
+
+  const personKey = `replied-user:${day}:${engagement.authorId}`;
+  if (await env.STATE.get(personKey)) {
+    return json(429, { error: "already replied to this person today" });
+  }
+
+  const reserved = {
+    posts: counts.posts + 1,
+    links: counts.links + (text.hasLink ? 1 : 0),
+  };
+  await writeCounts(env, day, reserved);
+  try {
+    const created = await xJson(token, "/2/tweets", {
+      text: input.text,
+      reply: { in_reply_to_tweet_id: target },
+    });
+    const id = created.data?.id;
+    if (!id) throw new RelayError(502, "X returned no post id");
+    await env.STATE.put(targetKey, id, { expirationTtl: DEDUPE_TTL_SECONDS });
+    await env.STATE.put(personKey, id, { expirationTtl: COUNT_TTL_SECONDS });
+    console.log("replied", id, "to", target, "link", text.hasLink);
+    return json(201, {
+      id,
+      url: `https://x.com/${settings.username}/status/${id}`,
+      in_reply_to: target,
       has_link: text.hasLink,
       today: reserved,
     });

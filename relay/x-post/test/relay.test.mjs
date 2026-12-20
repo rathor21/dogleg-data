@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 
 import {
   checkCaps,
+  checkEngagement,
   checkImage,
   checkText,
   findLinks,
@@ -61,6 +62,27 @@ describe("policy", () => {
     assert.equal(checkCaps({ posts: 3, links: 0 }, false, caps).ok, false);
     assert.equal(checkCaps({ posts: 1, links: 1 }, true, caps).ok, false);
     assert.equal(checkCaps({ posts: 1, links: 1 }, false, caps).ok, true);
+  });
+
+  it("accepts a post that replies to, quotes or mentions the account first", () => {
+    const me = { id: "42", username: "doglegdata" };
+    const reply = { id: "900", author_id: "7", in_reply_to_user_id: "42" };
+    assert.deepEqual(checkEngagement(reply, {}, me), { ok: true, authorId: "7" });
+
+    const quote = { id: "901", author_id: "7", referenced_tweets: [{ type: "quoted", id: "500" }] };
+    assert.equal(checkEngagement(quote, { tweets: [{ id: "500", author_id: "42" }] }, me).ok, true);
+    assert.equal(checkEngagement(quote, { tweets: [{ id: "500", author_id: "8" }] }, me).ok, false);
+
+    const mention = { id: "902", author_id: "7", entities: { mentions: [{ username: "DoglegData" }] } };
+    assert.equal(checkEngagement(mention, {}, me).ok, true);
+  });
+
+  it("refuses a cold post and the account's own post", () => {
+    const me = { id: "42", username: "doglegdata" };
+    assert.match(checkEngagement({ id: "903", author_id: "7" }, {}, me).error, /did not reply to/);
+    const own = { id: "904", author_id: "42", in_reply_to_user_id: "42" };
+    assert.match(checkEngagement(own, {}, me).error, /own post/);
+    assert.equal(checkEngagement(undefined, {}, me).ok, false);
   });
 });
 
@@ -121,15 +143,27 @@ describe("worker", () => {
   const realFetch = globalThis.fetch;
   let calls;
   let respond;
+  let targets;
 
   beforeEach(() => {
     calls = [];
+    targets = {
+      900: { id: "900", author_id: "7", in_reply_to_user_id: "42", text: "@doglegdata source?" },
+      901: { id: "901", author_id: "7", entities: { mentions: [{ username: "doglegdata" }] } },
+      902: { id: "902", author_id: "8", in_reply_to_user_id: "42" },
+      903: { id: "903", author_id: "9", text: "a cold post" },
+    };
     let nextId = 100;
     respond = (path) => {
       if (path === "/2/oauth2/token") {
         return [200, { access_token: "at-2", refresh_token: "rt-2", expires_in: 7200 }];
       }
-      if (path === "/2/users/me") return [200, { data: { username: "DoglegData" } }];
+      if (path === "/2/users/me") return [200, { data: { id: "42", username: "DoglegData" } }];
+      if (path.startsWith("/2/tweets/")) {
+        const id = path.slice("/2/tweets/".length);
+        const target = targets[id];
+        return target ? [200, { data: target, includes: {} }] : [200, { errors: [{ title: "Not Found Error" }] }];
+      }
       if (path === "/2/media/upload") return [200, { data: { id: "555" } }];
       if (path === "/2/media/metadata") return [200, { data: { id: "555" } }];
       if (path === "/2/tweets") return [201, { data: { id: String(nextId++) } }];
@@ -138,7 +172,12 @@ describe("worker", () => {
     globalThis.fetch = async (input, init = {}) => {
       const url = new URL(typeof input === "string" ? input : input.url);
       const headers = new Headers(init.headers);
-      calls.push({ path: url.pathname, auth: headers.get("authorization"), body: String(init.body ?? "") });
+      calls.push({
+        path: url.pathname,
+        method: init.method ?? "GET",
+        auth: headers.get("authorization"),
+        body: String(init.body ?? ""),
+      });
       const [status, body] = respond(url.pathname);
       return new Response(JSON.stringify(body), { status });
     };
@@ -277,5 +316,112 @@ describe("worker", () => {
     const done = await send(env, `/oauth/callback?state=${state}&code=c`, { token: "" });
     assert.equal(done.status, 403);
     assert.equal(env.STATE.store.has("x:tokens"), false);
+  });
+
+  // ---------- POST /reply ----------
+
+  const reply = (env, body) => send(env, "/reply", { method: "POST", body });
+
+  it("replies to a person who replied first", async () => {
+    const env = makeEnv();
+    const response = await reply(env, { in_reply_to: "900", text: "Source: TrackMan 2024 data." });
+    assert.equal(response.status, 201);
+    const result = await response.json();
+    assert.equal(result.url, "https://x.com/doglegdata/status/100");
+    assert.equal(result.in_reply_to, "900");
+    assert.deepEqual(calls.map((c) => `${c.method} ${c.path}`), [
+      "GET /2/users/me",
+      "GET /2/tweets/900",
+      "POST /2/tweets",
+    ]);
+    assert.deepEqual(JSON.parse(calls[2].body), {
+      text: "Source: TrackMan 2024 data.",
+      reply: { in_reply_to_tweet_id: "900" },
+    });
+    assert.equal(env.STATE.store.get("x:user_id"), "42");
+  });
+
+  it("refuses a reply to a post that did not engage first", async () => {
+    const env = makeEnv();
+    const response = await reply(env, { in_reply_to: "903", text: "hi" });
+    assert.equal(response.status, 403);
+    assert.equal(calls.some((c) => c.method === "POST"), false);
+  });
+
+  it("reports a missing target post", async () => {
+    const env = makeEnv();
+    const response = await reply(env, { in_reply_to: "999", text: "hi" });
+    assert.equal(response.status, 422);
+    const body = await response.json();
+    assert.match(body.error, /not found/);
+    assert.deepEqual(body.x_errors, ["Not Found Error"]);
+  });
+
+  it("reports a post that comes back without its author", async () => {
+    const env = makeEnv();
+    targets[905] = { id: "905", text: "no author field" };
+    const response = await reply(env, { in_reply_to: "905", text: "hi" });
+    assert.equal(response.status, 502);
+    assert.match((await response.json()).error, /author_id/);
+  });
+
+  it("rejects bad input before any call to X", async () => {
+    const env = makeEnv();
+    assert.equal((await reply(env, { in_reply_to: "abc", text: "hi" })).status, 422);
+    assert.equal((await reply(env, { text: "hi" })).status, 422);
+    assert.equal((await reply(env, { in_reply_to: "900", text: "see evil.example" })).status, 422);
+    assert.equal((await send(env, "/reply", { method: "POST", token: "", body: {} })).status, 401);
+    assert.equal(calls.length, 0);
+  });
+
+  it("replies once per post and once per person a day", async () => {
+    const env = makeEnv();
+    assert.equal((await reply(env, { in_reply_to: "900", text: "one" })).status, 201);
+    assert.equal((await reply(env, { in_reply_to: "900", text: "two" })).status, 409);
+    const sameAuthor = await reply(env, { in_reply_to: "901", text: "three" });
+    assert.equal(sameAuthor.status, 429);
+    assert.match((await sameAuthor.json()).error, /already replied to this person today/);
+    assert.equal((await reply(env, { in_reply_to: "902", text: "four" })).status, 201);
+  });
+
+  it("counts replies toward the daily post and link caps", async () => {
+    const env = makeEnv();
+    assert.equal((await reply(env, { in_reply_to: "900", text: "Tool: doglegdata.com/a" })).status, 201);
+    assert.equal((await send(env, "/post", { method: "POST", body: { text: "doglegdata.com/b" } })).status, 429);
+    assert.equal((await send(env, "/post", { method: "POST", body: { text: "two" } })).status, 201);
+    assert.equal((await reply(env, { in_reply_to: "902", text: "three" })).status, 201);
+    const health = await (await send(env, "/health")).json();
+    assert.deepEqual(health.today, { posts: 3, links: 1 });
+    assert.equal((await send(env, "/post", { method: "POST", body: { text: "four" } })).status, 429);
+  });
+
+  it("frees the person and the post when X refuses the reply", async () => {
+    const env = makeEnv();
+    const ok = respond;
+    respond = (path) => (path === "/2/tweets" ? [403, { detail: "reply restricted" }] : ok(path));
+    assert.equal((await reply(env, { in_reply_to: "900", text: "one" })).status, 502);
+    respond = ok;
+    assert.equal((await reply(env, { in_reply_to: "900", text: "one" })).status, 201);
+  });
+
+  it("checks the reply in dry run and calls nothing", async () => {
+    const env = makeEnv({ DRY_RUN: "true" });
+    const response = await reply(env, { in_reply_to: "903", text: "practice" });
+    assert.deepEqual(await response.json(), {
+      dry_run: true,
+      would_reply: true,
+      has_link: false,
+      engagement: "unchecked",
+    });
+    assert.equal(calls.length, 0);
+  });
+
+  it("stores the account id at authorization", async () => {
+    const env = makeEnv();
+    env.STATE.store.delete("x:tokens");
+    const start = await send(env, "/oauth/start?setup=setup-token", { token: "" });
+    const state = new URL(start.headers.get("location")).searchParams.get("state");
+    await send(env, `/oauth/callback?state=${state}&code=c`, { token: "" });
+    assert.equal(env.STATE.store.get("x:user_id"), "42");
   });
 });

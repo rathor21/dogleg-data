@@ -115,3 +115,23 @@ export function checkCaps({ posts, links }, hasLink, { postCap, linkCap }) {
   }
   return { ok: true };
 }
+
+// Issue 46 allows one reply to each person who engages first. A target post
+// qualifies when another account wrote it and it replies to, quotes or
+// mentions the relay's account. Takes the X v2 tweet object and its includes.
+export function checkEngagement(tweet, includes, me) {
+  if (!tweet?.id || !tweet.author_id) return { ok: false, error: "post not found" };
+  if (tweet.author_id === me.id) return { ok: false, error: "the target is the account's own post" };
+  const repliedToUs = tweet.in_reply_to_user_id === me.id;
+  const quoted = (tweet.referenced_tweets ?? [])
+    .filter((ref) => ref.type === "quoted")
+    .map((ref) => (includes?.tweets ?? []).find((included) => included.id === ref.id));
+  const quotedUs = quoted.some((included) => included?.author_id === me.id);
+  const mentionedUs = (tweet.entities?.mentions ?? []).some(
+    (mention) => String(mention.username ?? "").toLowerCase() === me.username,
+  );
+  if (!repliedToUs && !quotedUs && !mentionedUs) {
+    return { ok: false, error: `the target did not reply to, quote or mention @${me.username} first` };
+  }
+  return { ok: true, authorId: tweet.author_id };
+}

@@ -34,7 +34,7 @@ Scripts stay off the custom domain. The doglegdata.com zone runs on Cloudflare's
 
 ## API
 
-Both routes need `Authorization: Bearer <RELAY_TOKEN>`.
+All three routes need `Authorization: Bearer <RELAY_TOKEN>`.
 
 `GET /health` returns the authorization state, today's counts and the caps.
 
@@ -54,6 +54,23 @@ Both routes need `Authorization: Bearer <RELAY_TOKEN>`.
 | 429 | Daily cap reached |
 | 502 | X refused the call; `error` carries X's status and detail |
 | 503 | The Worker holds no valid X authorization; rerun the browser step |
+
+`POST /reply` takes JSON:
+
+```json
+{ "in_reply_to": "2134450704039240062", "text": "Source: the 004 results CSV." }
+```
+
+The Worker reads the target post from X and replies only when another account wrote it and it replies to, quotes or mentions @doglegdata. It replies once to each post and once to each person per UTC day. A reply counts toward the daily post cap, and a reply with a link counts toward the link cap. Replies take text only. A reply returns 201 with `id`, `url` and `in_reply_to`. In dry run the Worker checks the text and the caps, skips the call to X, and answers `"engagement": "unchecked"`.
+
+| Status | Meaning |
+|---|---|
+| 403 | The target did not engage @doglegdata first, or @doglegdata wrote it |
+| 409 | The relay replied to this post already |
+| 422 | Bad `in_reply_to`, a text rule broken, or X found no such post |
+| 429 | Daily cap reached, or the relay replied to this person today |
+
+Each reply reads one post from X before it posts, so it costs a read plus a post.
 
 ## Setup (Sunny, once)
 
@@ -107,12 +124,12 @@ The tests run the Worker against a fake X API. No test calls X.
 
 ## Not verified
 
-- No request from this code has reached X. The media upload, alt text and post calls follow the X API v2 reference as read on 2026-12-20.
+- A live text post reached X on 2026-12-20. The media upload, alt text, post lookup and reply calls follow the X API v2 reference and have not reached X.
+- X limits API replies to conversations where the account was mentioned or engaged. The engagement check mirrors that rule, but X's exact test has not been seen.
 - KV has no atomic counter. Two posts sent in the same second could both pass the cap check. One publisher run at a time keeps that from happening.
 - X's weighted length has rules this Worker skips, such as CJK characters weighing 2. X rejects what the Worker misjudges, and the Worker returns X's error.
 
 ## Out of scope for this draft
 
-- Replies. Issue 46 allows one reply per person who engages first. The Worker has no route for it yet.
 - Owner metrics for the weekly scoreboard, which also need user context.
 - Video and multi-image posts.
