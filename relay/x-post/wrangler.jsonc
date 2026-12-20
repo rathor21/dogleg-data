@@ -18,8 +18,8 @@
     "DAILY_LINK_CAP": "1",
     "MAX_MENTIONS": "1",
     "LINK_HOSTS": "doglegdata.com,www.doglegdata.com",
-    // The relay posts only when this reads "false".
-    "DRY_RUN": "true"
+    // The relay posts only when this reads "false". Set to "true" to stop posting.
+    "DRY_RUN": "false"
   }
   // Secrets, set with `npx wrangler secret put <NAME>` and never committed:
   //   X_CLIENT_ID, X_CLIENT_SECRET, RELAY_TOKEN, SETUP_TOKEN
