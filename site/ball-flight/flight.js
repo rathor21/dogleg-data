@@ -11,7 +11,8 @@
  *
  * Python source of each function
  * ------------------------------
- *   flight.py    simulate()             -> model.simulate      (deriv and rk4 inlined, MAX_FLIGHT_S, V_FLOOR_MS)
+ *   flight.py    simulate()             -> model.simulate      (deriv and rk4 inlined, MAX_FLIGHT_S, V_FLOOR_MS;
+ *                                          air per call via opts.air, default model.json air)
  *                _lift_dir_launch()     -> liftDirLaunch
  *                roll()                 -> model.roll          (uses landSpin, the spin state at the landing step)
  *   launch.py    deliver()              -> model.deliver       (face-to-loft coupling: effectiveLoft, couplingKappa)
@@ -464,8 +465,15 @@ export function createModel(json) {
 
   // flight.py _make_deriv constants
   const area = Math.PI * BALL_RADIUS * BALL_RADIUS;
-  const kf = (0.5 * AIR_DENSITY * area) / BALL_MASS;
-  const rePerV = (AIR_DENSITY * BALL_DIAMETER) / AIR_VISCOSITY / RE_UNIT;
+  // Air enters only through kf and rePerV. simulate() sets them per call from
+  // opts.air ({density, viscosity}); the defaults are the 004 model.json values,
+  // so a call without opts.air is the lab's shot, bit for bit.
+  const kfOf = (density) => (0.5 * density * area) / BALL_MASS;
+  const rePerVOf = (density, viscosity) => (density * BALL_DIAMETER) / viscosity / RE_UNIT;
+  const KF_DEFAULT = kfOf(AIR_DENSITY);
+  const RE_PER_V_DEFAULT = rePerVOf(AIR_DENSITY, AIR_VISCOSITY);
+  let kf = KF_DEFAULT;
+  let rePerV = RE_PER_V_DEFAULT;
   const G = U.g;
   const d0 = Q.d0, d1 = Q.d1, d2 = Q.d2, d3 = Q.d3;
   const l0 = Q.l0, l1 = Q.l1, l2 = Q.l2;
@@ -528,6 +536,8 @@ export function createModel(json) {
    * flight.py simulate. Angles in degrees, spin in rpm, output in yards.
    * launchDeg is the vertical launch angle, launchDir the horizontal start
    * direction (positive right), spinAxis positive curves the ball right.
+   * opts.dt overrides the step; opts.air = {density (kg/m^3), viscosity (Pa s)}
+   * is flight.py's `air` argument, each field defaulting to model.json's air.
    * Throws ValueError on a bad input and RuntimeError if the ball has not
    * landed after MAX_FLIGHT_S.
    */
@@ -548,6 +558,18 @@ export function createModel(json) {
     }
     if (ballSpeed <= 0.0) throw new ValueError(`ball_speed_mph must be > 0, got ${pyRepr(ballSpeed)}`);
     if (dt <= 0.0) throw new ValueError(`dt must be > 0, got ${pyRepr(dt)}`);
+    const air = opts && opts.air !== undefined && opts.air !== null ? opts.air : null;
+    if (air === null) {
+      kf = KF_DEFAULT;
+      rePerV = RE_PER_V_DEFAULT;
+    } else {
+      const density = air.density === undefined ? AIR_DENSITY : air.density;
+      const viscosity = air.viscosity === undefined ? AIR_VISCOSITY : air.viscosity;
+      if (!isFiniteNumber(density) || density <= 0.0) throw new ValueError(`air density must be finite and > 0, got ${pyRepr(density)}`);
+      if (!isFiniteNumber(viscosity) || viscosity <= 0.0) throw new ValueError(`air viscosity must be finite and > 0, got ${pyRepr(viscosity)}`);
+      kf = kfOf(density);
+      rePerV = rePerVOf(density, viscosity);
+    }
 
     const v0 = ballSpeed * U.mph_to_ms;
     const gam = launchDeg * RAD;
@@ -1063,7 +1085,8 @@ export function createModel(json) {
 
   /**
    * One full shot from a delivery object {clubSpeed, attack, path, face,
-   * dynLoft, club, spinTrim}. opts.dt overrides the step size. Returns
+   * dynLoft, club, spinTrim}. opts.dt overrides the step size and opts.air the
+   * air (see simulate). Returns
    * {delivery, launch, flight, total, classification}, classification null
    * when the carry is zero or less.
    */
