@@ -1,0 +1,350 @@
+// X posting relay for the Dogleg Data publisher task.
+//
+// The publisher holds one fixed bearer token for this Worker and no X key.
+// The Worker holds the X OAuth 2.0 client, keeps the rotating refresh token
+// in KV, and enforces the posting rules from issue 46 before calling X.
+//
+// Routes
+//   GET  /health          relay token   state, counts, caps
+//   POST /post            relay token   { text, image_base64?, alt_text? }
+//   GET  /oauth/start     setup token   one-time browser authorization
+//   GET  /oauth/callback  state param   X redirects here
+
+import {
+  checkAltText,
+  checkCaps,
+  checkImage,
+  checkText,
+  parseCap,
+  parseList,
+} from "./policy.mjs";
+
+const X_API = "https://api.x.com";
+const X_AUTHORIZE = "https://x.com/i/oauth2/authorize";
+const SCOPES = "tweet.read tweet.write users.read media offline.access";
+const TOKENS_KEY = "x:tokens";
+const STATE_TTL_SECONDS = 600;
+const DEDUPE_TTL_SECONDS = 7 * 24 * 60 * 60;
+const COUNT_TTL_SECONDS = 3 * 24 * 60 * 60;
+const MAX_BODY_BYTES = 8 * 1024 * 1024;
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    try {
+      if (url.pathname === "/health" && request.method === "GET") {
+        return (await rejectUnlessToken(request, env.RELAY_TOKEN)) ?? (await health(env));
+      }
+      if (url.pathname === "/post" && request.method === "POST") {
+        return (await rejectUnlessToken(request, env.RELAY_TOKEN)) ?? (await post(request, env));
+      }
+      if (url.pathname === "/oauth/start" && request.method === "GET") {
+        return await oauthStart(url, env);
+      }
+      if (url.pathname === "/oauth/callback" && request.method === "GET") {
+        return await oauthCallback(url, env);
+      }
+      return json(404, { error: "not found" });
+    } catch (error) {
+      if (error instanceof RelayError) return json(error.status, { error: error.message });
+      console.error("relay failure", error?.message);
+      return json(500, { error: "relay failure" });
+    }
+  },
+};
+
+class RelayError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
+
+function json(status, body) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json", "cache-control": "no-store" },
+  });
+}
+
+function config(env) {
+  return {
+    username: String(env.ALLOWED_USERNAME ?? "").toLowerCase(),
+    postCap: parseCap(env.DAILY_POST_CAP, 3),
+    linkCap: parseCap(env.DAILY_LINK_CAP, 1),
+    maxMentions: parseCap(env.MAX_MENTIONS, 1),
+    linkHosts: parseList(env.LINK_HOSTS),
+    // Anything but the exact string "false" keeps the relay from posting.
+    dryRun: String(env.DRY_RUN ?? "true") !== "false",
+  };
+}
+
+// ---------- auth ----------
+
+async function sha256(text) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return new Uint8Array(digest);
+}
+
+function toHex(bytes) {
+  return [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+// Compares digests so the check takes the same time for any input.
+async function sameSecret(given, expected) {
+  if (!expected) return false;
+  const [a, b] = await Promise.all([sha256(String(given ?? "")), sha256(expected)]);
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  return diff === 0;
+}
+
+async function rejectUnlessToken(request, expected) {
+  const header = request.headers.get("authorization") ?? "";
+  const given = header.startsWith("Bearer ") ? header.slice(7) : "";
+  return (await sameSecret(given, expected)) ? null : json(401, { error: "unauthorized" });
+}
+
+// ---------- X OAuth 2.0 ----------
+
+function base64url(bytes) {
+  return btoa(String.fromCharCode(...bytes))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+}
+
+function randomToken() {
+  return base64url(crypto.getRandomValues(new Uint8Array(32)));
+}
+
+function callbackUrl(url) {
+  return `${url.origin}/oauth/callback`;
+}
+
+async function tokenRequest(env, params) {
+  const response = await fetch(`${X_API}/2/oauth2/token`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/x-www-form-urlencoded",
+      authorization: `Basic ${btoa(`${env.X_CLIENT_ID}:${env.X_CLIENT_SECRET}`)}`,
+    },
+    body: new URLSearchParams(params),
+  });
+  const body = await response.json().catch(() => ({}));
+  return { ok: response.ok && Boolean(body.access_token), status: response.status, body };
+}
+
+async function saveTokens(env, body) {
+  const tokens = {
+    access_token: body.access_token,
+    refresh_token: body.refresh_token,
+    expires_at: Date.now() + (body.expires_in ?? 7200) * 1000,
+  };
+  await env.STATE.put(TOKENS_KEY, JSON.stringify(tokens));
+  return tokens;
+}
+
+async function oauthStart(url, env) {
+  if (!(await sameSecret(url.searchParams.get("setup"), env.SETUP_TOKEN))) {
+    return json(401, { error: "unauthorized" });
+  }
+  const state = randomToken();
+  const verifier = randomToken();
+  const challenge = base64url(await sha256(verifier));
+  await env.STATE.put(`oauth:${state}`, verifier, { expirationTtl: STATE_TTL_SECONDS });
+  const authorize = new URL(X_AUTHORIZE);
+  authorize.search = new URLSearchParams({
+    response_type: "code",
+    client_id: env.X_CLIENT_ID,
+    redirect_uri: callbackUrl(url),
+    scope: SCOPES,
+    state,
+    code_challenge: challenge,
+    code_challenge_method: "S256",
+  }).toString();
+  return Response.redirect(authorize.toString(), 302);
+}
+
+async function oauthCallback(url, env) {
+  const state = url.searchParams.get("state") ?? "";
+  const code = url.searchParams.get("code") ?? "";
+  const verifier = state ? await env.STATE.get(`oauth:${state}`) : null;
+  if (!verifier || !code) return json(400, { error: "unknown or expired authorization attempt" });
+  await env.STATE.delete(`oauth:${state}`);
+
+  const exchange = await tokenRequest(env, {
+    grant_type: "authorization_code",
+    code,
+    redirect_uri: callbackUrl(url),
+    code_verifier: verifier,
+  });
+  if (!exchange.ok) return json(502, { error: `X refused the code exchange (${exchange.status})` });
+  if (!exchange.body.refresh_token) {
+    return json(502, { error: "X returned no refresh token; check the offline.access scope" });
+  }
+
+  // Store tokens only for the one account the relay posts from.
+  const me = await fetch(`${X_API}/2/users/me`, {
+    headers: { authorization: `Bearer ${exchange.body.access_token}` },
+  });
+  const username = ((await me.json().catch(() => ({}))).data?.username ?? "").toLowerCase();
+  const expected = config(env).username;
+  if (!expected || username !== expected) {
+    return json(403, { error: `authorized as @${username || "unknown"}, expected @${expected}` });
+  }
+  await saveTokens(env, exchange.body);
+  return json(200, { authorized: true, username });
+}
+
+async function accessToken(env) {
+  const tokens = await env.STATE.get(TOKENS_KEY, "json");
+  if (!tokens?.refresh_token) {
+    throw new RelayError(503, "relay is not authorized with X; run /oauth/start");
+  }
+  if (tokens.access_token && tokens.expires_at - Date.now() > 60_000) return tokens.access_token;
+
+  // X retires a refresh token on use, so the new pair goes to KV at once.
+  const refreshed = await tokenRequest(env, {
+    grant_type: "refresh_token",
+    refresh_token: tokens.refresh_token,
+  });
+  if (!refreshed.ok) {
+    throw new RelayError(503, `X refused the token refresh (${refreshed.status}); run /oauth/start`);
+  }
+  if (!refreshed.body.refresh_token) refreshed.body.refresh_token = tokens.refresh_token;
+  return (await saveTokens(env, refreshed.body)).access_token;
+}
+
+async function xJson(token, path, body) {
+  const response = await fetch(`${X_API}${path}`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const detail = data.detail ?? data.title ?? "no detail";
+    throw new RelayError(502, `X ${path} returned ${response.status}: ${detail}`);
+  }
+  return data;
+}
+
+// ---------- counters ----------
+
+function today() {
+  return new Date().toISOString().slice(0, 10); // UTC day
+}
+
+async function readCounts(env, day) {
+  return (await env.STATE.get(`count:${day}`, "json")) ?? { posts: 0, links: 0 };
+}
+
+async function writeCounts(env, day, counts) {
+  await env.STATE.put(`count:${day}`, JSON.stringify(counts), { expirationTtl: COUNT_TTL_SECONDS });
+}
+
+// ---------- routes ----------
+
+async function health(env) {
+  const settings = config(env);
+  const tokens = await env.STATE.get(TOKENS_KEY, "json");
+  return json(200, {
+    authorized: Boolean(tokens?.refresh_token),
+    username: settings.username,
+    dry_run: settings.dryRun,
+    today: await readCounts(env, today()),
+    caps: { posts: settings.postCap, links: settings.linkCap, mentions: settings.maxMentions },
+    link_hosts: settings.linkHosts,
+  });
+}
+
+function decodeBase64(value) {
+  try {
+    return Uint8Array.from(atob(value), (char) => char.charCodeAt(0));
+  } catch {
+    return null;
+  }
+}
+
+async function post(request, env) {
+  const settings = config(env);
+  const raw = await request.text();
+  if (raw.length > MAX_BODY_BYTES) return json(413, { error: "request body too large" });
+  let input;
+  try {
+    input = JSON.parse(raw);
+  } catch {
+    return json(400, { error: "body must be JSON" });
+  }
+
+  const text = checkText(input?.text, settings);
+  if (!text.ok) return json(422, { error: text.error });
+  const alt = checkAltText(input.alt_text);
+  if (!alt.ok) return json(422, { error: alt.error });
+  if (input.alt_text && !input.image_base64) {
+    return json(422, { error: "alt_text needs image_base64" });
+  }
+
+  let image = null;
+  if (input.image_base64 !== undefined) {
+    const bytes = typeof input.image_base64 === "string" ? decodeBase64(input.image_base64) : null;
+    if (!bytes) return json(422, { error: "image_base64 must be base64" });
+    image = checkImage(bytes);
+    if (!image.ok) return json(422, { error: image.error });
+  }
+
+  const dedupeKey = `posted:${toHex(await sha256(input.text.trim()))}`;
+  const earlier = await env.STATE.get(dedupeKey);
+  if (earlier) return json(409, { error: "this text was posted already", id: earlier });
+
+  const day = today();
+  const counts = await readCounts(env, day);
+  const caps = checkCaps(counts, text.hasLink, settings);
+  if (!caps.ok) return json(429, { error: caps.error });
+
+  if (settings.dryRun) {
+    return json(200, { dry_run: true, would_post: true, has_link: text.hasLink });
+  }
+
+  const token = await accessToken(env);
+
+  // Reserve the slot before the call to X, and give it back if X refuses.
+  const reserved = {
+    posts: counts.posts + 1,
+    links: counts.links + (text.hasLink ? 1 : 0),
+  };
+  await writeCounts(env, day, reserved);
+  try {
+    const body = { text: input.text };
+    if (image) {
+      const upload = await xJson(token, "/2/media/upload", {
+        media: input.image_base64,
+        media_category: image.category,
+      });
+      const mediaId = upload.data?.id;
+      if (!mediaId) throw new RelayError(502, "X returned no media id");
+      if (input.alt_text) {
+        await xJson(token, "/2/media/metadata", {
+          id: mediaId,
+          metadata: { alt_text: { text: input.alt_text } },
+        });
+      }
+      body.media = { media_ids: [mediaId] };
+    }
+    const created = await xJson(token, "/2/tweets", body);
+    const id = created.data?.id;
+    if (!id) throw new RelayError(502, "X returned no post id");
+    await env.STATE.put(dedupeKey, id, { expirationTtl: DEDUPE_TTL_SECONDS });
+    console.log("posted", id, "link", text.hasLink, "image", Boolean(image));
+    return json(201, {
+      id,
+      url: `https://x.com/${settings.username}/status/${id}`,
+      has_link: text.hasLink,
+      today: reserved,
+    });
+  } catch (error) {
+    await writeCounts(env, day, counts);
+    throw error;
+  }
+}

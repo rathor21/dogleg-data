@@ -1,0 +1,117 @@
+// Posting rules the relay enforces before a request reaches X.
+// Pure functions, no I/O, so node --test covers them without a Worker runtime.
+// Source of the rules: issue 46 (X account identity and posting rules).
+
+export const MAX_WEIGHTED_LENGTH = 280;
+export const URL_WEIGHT = 23; // X counts every link as 23 characters.
+export const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // X's limit for tweet_image.
+export const MAX_ALT_TEXT = 1000;
+
+// A link is an explicit http(s) URL or a bare domain. X auto-links bare
+// domains, so "doglegdata.com" in plain text counts as a link here too.
+const LINK_PATTERN =
+  /(?:https?:\/\/)?((?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,})(?::\d+)?(?:\/[^\s]*)?/gi;
+const MENTION_PATTERN = /(?:^|[^a-z0-9_@])@([a-z0-9_]{1,15})\b/gi;
+
+export function parseList(value) {
+  return String(value ?? "")
+    .split(",")
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+export function parseCap(value, fallback) {
+  const parsed = Number.parseInt(value, 10);
+  return Number.isInteger(parsed) && parsed >= 0 ? parsed : fallback;
+}
+
+export function findLinks(text) {
+  const links = [];
+  for (const match of text.matchAll(LINK_PATTERN)) {
+    links.push({ raw: match[0], host: match[1].toLowerCase() });
+  }
+  return links;
+}
+
+export function findMentions(text) {
+  return [...text.matchAll(MENTION_PATTERN)].map((match) => match[1].toLowerCase());
+}
+
+// Approximates X's weighted count: links weigh 23, astral code points
+// (emoji) weigh 2, the rest weigh 1. X stays the final judge of length.
+export function weightedLength(text) {
+  let length = 0;
+  let rest = text;
+  for (const link of findLinks(text)) {
+    rest = rest.replace(link.raw, "");
+    length += URL_WEIGHT;
+  }
+  for (const char of rest) {
+    length += char.codePointAt(0) > 0xffff ? 2 : 1;
+  }
+  return length;
+}
+
+// Returns { ok: true, hasLink } or { ok: false, error }.
+export function checkText(text, { linkHosts, maxMentions }) {
+  if (typeof text !== "string" || text.trim() === "") {
+    return { ok: false, error: "text must be a non-empty string" };
+  }
+  const length = weightedLength(text);
+  if (length > MAX_WEIGHTED_LENGTH) {
+    return { ok: false, error: `text weighs ${length}, the limit is ${MAX_WEIGHTED_LENGTH}` };
+  }
+  const links = findLinks(text);
+  const foreign = links.find((link) => !linkHosts.includes(link.host));
+  if (foreign) {
+    return { ok: false, error: `link host "${foreign.host}" is not on the allowlist` };
+  }
+  const mentions = findMentions(text);
+  if (mentions.length > maxMentions) {
+    return { ok: false, error: `${mentions.length} mentions, the limit is ${maxMentions}` };
+  }
+  return { ok: true, hasLink: links.length > 0 };
+}
+
+const SIGNATURES = [
+  { type: "image/png", category: "tweet_image", bytes: [0x89, 0x50, 0x4e, 0x47] },
+  { type: "image/jpeg", category: "tweet_image", bytes: [0xff, 0xd8, 0xff] },
+  { type: "image/gif", category: "tweet_gif", bytes: [0x47, 0x49, 0x46, 0x38] },
+];
+
+function isWebp(bytes) {
+  const ascii = (start) => String.fromCharCode(...bytes.slice(start, start + 4));
+  return bytes.length >= 12 && ascii(0) === "RIFF" && ascii(8) === "WEBP";
+}
+
+// Takes decoded image bytes. Returns { ok: true, type, category } or an error.
+export function checkImage(bytes) {
+  if (bytes.length === 0) return { ok: false, error: "image is empty" };
+  if (bytes.length > MAX_IMAGE_BYTES) {
+    return { ok: false, error: `image is ${bytes.length} bytes, the limit is ${MAX_IMAGE_BYTES}` };
+  }
+  if (isWebp(bytes)) return { ok: true, type: "image/webp", category: "tweet_image" };
+  const hit = SIGNATURES.find((sig) => sig.bytes.every((byte, i) => bytes[i] === byte));
+  if (!hit) return { ok: false, error: "image must be PNG, JPEG, GIF or WEBP" };
+  return { ok: true, type: hit.type, category: hit.category };
+}
+
+export function checkAltText(altText) {
+  if (altText === undefined || altText === null) return { ok: true };
+  if (typeof altText !== "string" || altText.trim() === "") {
+    return { ok: false, error: "alt_text must be a non-empty string" };
+  }
+  if (altText.length > MAX_ALT_TEXT) {
+    return { ok: false, error: `alt_text is ${altText.length} characters, the limit is ${MAX_ALT_TEXT}` };
+  }
+  return { ok: true };
+}
+
+// Returns { ok: true } or the cap the post would break.
+export function checkCaps({ posts, links }, hasLink, { postCap, linkCap }) {
+  if (posts >= postCap) return { ok: false, error: `daily post cap of ${postCap} reached` };
+  if (hasLink && links >= linkCap) {
+    return { ok: false, error: `daily link-post cap of ${linkCap} reached` };
+  }
+  return { ok: true };
+}
