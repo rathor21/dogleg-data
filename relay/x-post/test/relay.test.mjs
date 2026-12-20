@@ -144,6 +144,8 @@ describe("worker", () => {
   let calls;
   let respond;
   let targets;
+  let owned;
+  let lookupMany;
 
   beforeEach(() => {
     calls = [];
@@ -154,11 +156,29 @@ describe("worker", () => {
       903: { id: "903", author_id: "9", text: "a cold post" },
     };
     let nextId = 100;
+    owned = {
+      700: { id: "700", author_id: "42", public_metrics: { like_count: 3 }, non_public_metrics: { url_link_clicks: 5, user_profile_clicks: 2 } },
+      701: { id: "701", author_id: "42", public_metrics: { like_count: 1 }, non_public_metrics: { url_link_clicks: 0, user_profile_clicks: 1 } },
+      702: { id: "702", author_id: "7", public_metrics: { like_count: 9 } },
+    };
+    lookupMany = (ids) => {
+      const data = [];
+      const errors = [];
+      for (const id of String(ids).split(",")) {
+        if (owned[id]) data.push(owned[id]);
+        else errors.push({ value: id, title: "Not Found Error" });
+      }
+      return { ...(data.length ? { data } : {}), ...(errors.length ? { errors } : {}) };
+    };
     respond = (path) => {
       if (path === "/2/oauth2/token") {
         return [200, { access_token: "at-2", refresh_token: "rt-2", expires_in: 7200 }];
       }
       if (path === "/2/users/me") return [200, { data: { id: "42", username: "DoglegData" } }];
+      if (path === "/2/tweets") {
+        const call = calls[calls.length - 1];
+        if (call.method === "GET") return [200, lookupMany(call.query.get("ids"))];
+      }
       if (path.startsWith("/2/tweets/")) {
         const id = path.slice("/2/tweets/".length);
         const target = targets[id];
@@ -175,6 +195,7 @@ describe("worker", () => {
       calls.push({
         path: url.pathname,
         method: init.method ?? "GET",
+        query: url.searchParams,
         auth: headers.get("authorization"),
         body: String(init.body ?? ""),
       });
@@ -423,5 +444,52 @@ describe("worker", () => {
     const state = new URL(start.headers.get("location")).searchParams.get("state");
     await send(env, `/oauth/callback?state=${state}&code=c`, { token: "" });
     assert.equal(env.STATE.store.get("x:user_id"), "42");
+  });
+
+  // ---------- GET /metrics ----------
+
+  const metrics = (env, ids, token) => send(env, `/metrics?ids=${ids}`, { token });
+
+  it("returns owner metrics for the account's posts", async () => {
+    const env = makeEnv();
+    const response = await metrics(env, "700,701");
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.deepEqual(body.posts.map((p) => [p.id, p.non_public_metrics.url_link_clicks]), [["700", 5], ["701", 0]]);
+    assert.deepEqual(body.missing, []);
+    const lookup = calls.find((c) => c.path === "/2/tweets");
+    assert.equal(lookup.method, "GET");
+    assert.match(lookup.query.get("tweet.fields"), /non_public_metrics/);
+    assert.equal(lookup.auth, "Bearer at-1");
+  });
+
+  it("lists ids X could not find", async () => {
+    const env = makeEnv();
+    const body = await (await metrics(env, "700,999")).json();
+    assert.deepEqual(body.posts.map((p) => p.id), ["700"]);
+    assert.deepEqual(body.missing, ["999"]);
+  });
+
+  it("refuses a post the account did not write", async () => {
+    const env = makeEnv();
+    const response = await metrics(env, "700,702");
+    assert.equal(response.status, 403);
+    assert.deepEqual((await response.json()).foreign, ["702"]);
+  });
+
+  it("rejects bad ids and a missing token before any call to X", async () => {
+    const env = makeEnv();
+    assert.equal((await metrics(env, "")).status, 422);
+    assert.equal((await metrics(env, "12,abc")).status, 422);
+    assert.equal((await metrics(env, Array.from({ length: 101 }, (_, i) => i + 1).join(","))).status, 422);
+    assert.equal((await metrics(env, "700", "")).status, 401);
+    assert.equal(calls.length, 0);
+  });
+
+  it("does not count metrics reads toward the post caps", async () => {
+    const env = makeEnv();
+    await metrics(env, "700");
+    const health = await (await send(env, "/health")).json();
+    assert.deepEqual(health.today, { posts: 0, links: 0 });
   });
 });

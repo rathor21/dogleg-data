@@ -8,6 +8,7 @@
 //   GET  /health          relay token   state, counts, caps
 //   POST /post            relay token   { text, image_base64?, alt_text? }
 //   POST /reply           relay token   { in_reply_to, text }
+//   GET  /metrics?ids=    relay token   owner metrics for the account's posts
 //   GET  /oauth/start     setup token   one-time browser authorization
 //   GET  /oauth/callback  state param   X redirects here
 
@@ -43,6 +44,9 @@ export default {
       }
       if (url.pathname === "/reply" && request.method === "POST") {
         return (await rejectUnlessToken(request, env.RELAY_TOKEN)) ?? (await replyTo(request, env));
+      }
+      if (url.pathname === "/metrics" && request.method === "GET") {
+        return (await rejectUnlessToken(request, env.RELAY_TOKEN)) ?? (await metrics(url, env));
       }
       if (url.pathname === "/oauth/start" && request.method === "GET") {
         return await oauthStart(url, env);
@@ -463,4 +467,35 @@ async function replyTo(request, env) {
     await writeCounts(env, day, counts);
     throw error;
   }
+}
+
+// Owner metrics (link clicks, profile clicks) need the account's own token,
+// so the publisher reads them here. Read only: no cap, no counter.
+const MAX_METRIC_IDS = 100;
+
+async function metrics(url, env) {
+  const ids = parseList(url.searchParams.get("ids"));
+  if (ids.length === 0 || ids.length > MAX_METRIC_IDS || !ids.every((id) => /^\d{1,19}$/.test(id))) {
+    return json(422, { error: `ids must list 1 to ${MAX_METRIC_IDS} post ids, comma separated` });
+  }
+  const token = await accessToken(env);
+  const me = await accountId(env, token);
+  const lookup = await xGet(
+    token,
+    `/2/tweets?ids=${ids.join(",")}` +
+      "&tweet.fields=author_id,created_at,public_metrics,non_public_metrics,organic_metrics",
+  );
+  const posts = lookup.data ?? [];
+  const foreign = posts.filter((post) => post.author_id !== me).map((post) => post.id);
+  if (foreign.length) {
+    return json(403, { error: "these posts belong to another account", foreign });
+  }
+  const found = new Set(posts.map((post) => post.id));
+  return json(200, {
+    posts,
+    missing: ids.filter((id) => !found.has(id)),
+    x_errors: (lookup.errors ?? [])
+      .filter((e) => !ids.includes(String(e.value ?? e.resource_id ?? "")))
+      .map((e) => [e.title, e.detail].filter(Boolean).join(": ")),
+  });
 }

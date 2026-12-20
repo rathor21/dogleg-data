@@ -34,7 +34,7 @@ Scripts stay off the custom domain. The doglegdata.com zone runs on Cloudflare's
 
 ## API
 
-All three routes need `Authorization: Bearer <RELAY_TOKEN>`.
+Every route below needs `Authorization: Bearer <RELAY_TOKEN>`.
 
 `GET /health` returns the authorization state, today's counts and the caps.
 
@@ -71,6 +71,8 @@ The Worker reads the target post from X and replies only when another account wr
 | 429 | Daily cap reached, or the relay replied to this person today |
 
 Each reply reads one post from X before it posts, so it costs a read plus a post.
+
+`GET /metrics?ids=<id>,<id>` returns metrics for up to 100 @doglegdata posts: `public_metrics`, plus `non_public_metrics` and `organic_metrics` (link clicks, profile clicks) for posts under 30 days old. The answer lists the posts, the ids X did not find under `missing`, and other X errors under `x_errors`. A post by another account gets a 403 that names it under `foreign`. The route reads only and counts toward no cap.
 
 ## Setup (Sunny, once)
 
@@ -124,12 +126,11 @@ The tests run the Worker against a fake X API. No test calls X.
 
 ## Not verified
 
-- A live text post reached X on 2026-12-20. The media upload, alt text, post lookup and reply calls follow the X API v2 reference and have not reached X.
+- A live text post reached X on 2026-12-20. The media upload, alt text and metrics calls follow the X API v2 reference and have not reached X. A live reply and its post lookup went through on 2026-12-20.
 - X limits API replies to conversations where the account was mentioned or engaged. The engagement check mirrors that rule, but X's exact test has not been seen.
 - KV has no atomic counter. Two posts sent in the same second could both pass the cap check. One publisher run at a time keeps that from happening.
 - X's weighted length has rules this Worker skips, such as CJK characters weighing 2. X rejects what the Worker misjudges, and the Worker returns X's error.
 
 ## Out of scope
 
-- Owner metrics for the weekly scoreboard, which also need user context.
 - Video and multi-image posts.
