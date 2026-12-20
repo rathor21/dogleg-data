@@ -23,6 +23,15 @@ A bare domain such as `doglegdata.com` counts as a link, since X turns it into o
 
 The mention cap is a backstop. The rule "tags only to credit work" stays with the publisher's charter.
 
+## Two addresses
+
+The Worker answers at two addresses with the same code and the same token check.
+
+- `dogleg-x-relay.<your-subdomain>.workers.dev`: the publisher and any script call this one.
+- `relay.doglegdata.com`: the browser authorization step uses this one, and X holds it as the callback URL.
+
+Scripts stay off the custom domain. The doglegdata.com zone runs on Cloudflare's Free plan, and its security settings answered curl with a managed challenge on 2026-12-20. A custom rule cannot exempt a host from Bot Fight Mode on that plan. Zone settings do not apply to workers.dev.
+
 ## API
 
 Both routes need `Authorization: Bearer <RELAY_TOKEN>`.
@@ -84,7 +93,7 @@ Run these from `relay/x-post/`. Type each secret at the prompt, so it stays out 
 
 5. Sign in to X as @doglegdata in a browser, then open `https://relay.doglegdata.com/oauth/start?setup=<SETUP_TOKEN>` and approve. The page answers `{"authorized":true,"username":"doglegdata"}`. The Worker rejects any other account.
 
-6. On the `dogleg-publisher` environment at claude.ai/code: add `relay.doglegdata.com` to the allowed domains, and add a network secret for that host with header `Authorization`, prefix `Bearer`, value `RELAY_TOKEN`.
+6. On the `dogleg-publisher` environment at claude.ai/code: add the relay's workers.dev host to the allowed domains, and add a network secret for that host with header `Authorization`, prefix `Bearer`, value `RELAY_TOKEN`. `npx wrangler deploy` prints the host, in the form `dogleg-x-relay.<your-subdomain>.workers.dev`.
 
 7. Send a dry-run post from a publisher session and read the reply. Then set `DRY_RUN` to `"false"` in `wrangler.jsonc` and deploy again.
 

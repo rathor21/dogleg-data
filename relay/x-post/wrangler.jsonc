@@ -3,7 +3,10 @@
   "name": "dogleg-x-relay",
   "main": "src/worker.mjs",
   "compatibility_date": "2026-07-02",
-  "workers_dev": false,
+  // The publisher calls the workers.dev address. The doglegdata.com zone's bot
+  // and WAF settings challenge scripts on the custom domain and do not apply
+  // to workers.dev. The custom domain stays for the browser authorization step.
+  "workers_dev": true,
   "routes": [{ "pattern": "relay.doglegdata.com", "custom_domain": true }],
   "observability": { "enabled": true },
   "kv_namespaces": [
