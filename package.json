@@ -3,7 +3,8 @@
   "type": "module",
   "description": "Dogleg Data repo tooling (build scripts, launch/social export).",
   "scripts": {
-    "social-export": "node launch/003-social/export.mjs"
+    "social-export": "node launch/003-social/export.mjs",
+    "test:relay": "node --test relay/x-post/test/relay.test.mjs"
   },
   "devDependencies": {
     "axe-core": "^4.13.0",

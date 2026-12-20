@@ -1,0 +1,26 @@
+{
+  // X posting relay. Deploys apart from the site Worker in the repo root.
+  "name": "dogleg-x-relay",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-07-02",
+  // The publisher calls the workers.dev address. The doglegdata.com zone's bot
+  // and WAF settings challenge scripts on the custom domain and do not apply
+  // to workers.dev. The custom domain stays for the browser authorization step.
+  "workers_dev": true,
+  "routes": [{ "pattern": "relay.doglegdata.com", "custom_domain": true }],
+  "observability": { "enabled": true },
+  "kv_namespaces": [
+    { "binding": "STATE", "id": "697d419ffba04c3ca5b5d46aba93888f" }
+  ],
+  "vars": {
+    "ALLOWED_USERNAME": "doglegdata",
+    "DAILY_POST_CAP": "3",
+    "DAILY_LINK_CAP": "1",
+    "MAX_MENTIONS": "1",
+    "LINK_HOSTS": "doglegdata.com,www.doglegdata.com",
+    // The relay posts only when this reads "false". Set to "true" to stop posting.
+    "DRY_RUN": "false"
+  }
+  // Secrets, set with `npx wrangler secret put <NAME>` and never committed:
+  //   X_CLIENT_ID, X_CLIENT_SECRET, RELAY_TOKEN, SETUP_TOKEN
+}
