@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /*
- * Eval runner for the Dogleg Data "Ball flight lab" (site/ball-flight/tool.html).
+ * Eval runner for Dogleg Data tool pages. Built for the "Ball flight lab" (site/ball-flight/tool.html).
  *
- *   node eval/lab/run.mjs --variant baseline [--cases id1,id2] [--flow-dir .claude/hillclimb/lab]
+ *   node eval/lab/run.mjs [--suite lab] --variant baseline [--cases id1,id2] [--flow-dir .claude/hillclimb/<suite>]
  *                         [--reps 1] [--conc 4] [--perf-conc 1] [--cpu auto|N] [--redo] [--perf-only]
  *
  * Serves site/ itself (static server, gzip like the CDN would), then per case:
@@ -11,6 +11,10 @@
  *   pass 2 (performance): fresh incognito context, motion ON, load_ms, input latency, transferred bytes.
  * CPU throttling in the perf pass: 4x for mobile:true viewports (phone, phone landscape, tablet), 1x for laptop and TV (override with --cpu N).
  * --perf-only re-measures only the perf fields of existing rows (atomic rewrite), leaving screenshots, DOM metrics and judge fields alone.
+ * --suite <name> reads eval/<name>/cases.json (default lab). Each case may name its page in a `page` key,
+ * relative to site/ (default ball-flight/tool.html). The lab page keeps its own readiness, fold, state and
+ * input-latency probes; any other page gets the generic ones (see GENERIC below).
+ * As root (cloud sessions), Chromium launches with --no-sandbox.
  * One row per case is appended to <flow>/<variant>/results.jsonl when both passes are done.
  * Failures go to errors.jsonl (never a zero row). Existing (prompt_id, rep) rows are skipped.
  *
@@ -42,14 +46,24 @@ const CHROME =
   CHROME_CANDIDATES[0];
 const AXE = path.join(ROOT, "node_modules/axe-core/axe.min.js");
 const CASE_TIMEOUT_MS = 60_000;
+const LAB_PAGE = "ball-flight/tool.html";
+const pageOf = (c) => c.page || LAB_PAGE;
+const isLab = (c) => pageOf(c) === LAB_PAGE;
+const pageUrl = (port, c) => `http://127.0.0.1:${port}/${pageOf(c)}?${c.url}`;
+const LAUNCH_ARGS = [
+  "--hide-scrollbars", "--force-color-profile=srgb", "--font-render-hinting=none", "--no-first-run", "--no-default-browser-check", "--disable-search-engine-choice-screen",
+  // Chromium refuses to start as root with its sandbox on (#73). Cloud sessions run as root.
+  ...(process.getuid?.() === 0 ? ["--no-sandbox"] : []),
+];
 
 // ---------------------------------------------------------------- CLI
 function parseArgs(argv) {
-  const o = { variant: "baseline", reps: 1, conc: 4, perfConc: 1, cpu: null, perfOnly: false, flowDir: ".claude/hillclimb/lab", cases: null, redo: false };
+  const o = { suite: "lab", variant: "baseline", reps: 1, conc: 4, perfConc: 1, cpu: null, perfOnly: false, flowDir: null, cases: null, redo: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const next = () => argv[++i];
     if (a === "--variant") o.variant = next();
+    else if (a === "--suite") o.suite = next();
     else if (a === "--reps") o.reps = Number(next());
     else if (a === "--cases") o.cases = next().split(",").map((s) => s.trim()).filter(Boolean);
     else if (a === "--flow-dir") o.flowDir = next();
@@ -61,6 +75,8 @@ function parseArgs(argv) {
     else if (a === "--help" || a === "-h") { console.log("see header of eval/lab/run.mjs"); process.exit(0); }
     else { console.error("unknown arg " + a); process.exit(2); }
   }
+  if (!/^[a-z0-9-]+$/.test(o.suite)) { console.error("bad --suite " + o.suite); process.exit(2); }
+  if (!o.flowDir) o.flowDir = ".claude/hillclimb/" + o.suite;
   return o;
 }
 
@@ -147,7 +163,8 @@ const INSTALL_LABEL_CLOCK = () => {
   new MutationObserver((_, o) => { if (check()) o.disconnect(); }).observe(document, { subtree: true, childList: true, characterData: true });
 };
 
-async function waitReady(page, timeout = 30_000) {
+async function waitReady(page, c, timeout = 30_000) {
+  if (!isLab(c)) return waitReadyGeneric(page, timeout);
   await page.waitForFunction(() => {
     const e = document.getElementById("sl-name");
     return window.__labReady === true && e && e.textContent.trim().length > 0;
@@ -155,6 +172,51 @@ async function waitReady(page, timeout = 30_000) {
   const failed = await page.evaluate(() => { const e = document.getElementById("app-error"); return e && !e.hidden; });
   if (failed) throw new CaseError("app_error", "The app shows its own load error (#app-error).");
 }
+
+// ---------------------------------------------------------------- GENERIC (pages other than the lab)
+// Ready: the document has loaded and #app-loading, when the page has one, is hidden. A visible #app-error fails the case.
+// Fold: the page's h1 (or [data-eval-fold] elements) is in the first viewport.
+// State: document title and h1, for the screenshot alt text only.
+// Perf: load_ms is navigation start to ready; input latency dispatches `input` and `change` on the first visible text,
+// number or range input in <main> with its current value, so it times the page's handler, not a value change.
+async function waitReadyGeneric(page, timeout) {
+  await page.waitForFunction(() => {
+    if (document.readyState !== "complete") return false;
+    const l = document.getElementById("app-loading");
+    const e = document.getElementById("app-error");
+    return (!l || l.hidden) || (e && !e.hidden);
+  }, { timeout });
+  const failed = await page.evaluate(() => { const e = document.getElementById("app-error"); return e && !e.hidden; });
+  if (failed) throw new CaseError("app_error", "The app shows its own load error (#app-error).");
+}
+const ABOVE_FOLD_GENERIC = () => {
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const els = [...document.querySelectorAll("[data-eval-fold]")];
+  if (!els.length) { const h = document.querySelector("h1"); if (h) els.push(h); }
+  const fr = els.map((el) => {
+    const r = el.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) return 0;
+    const w = Math.max(0, Math.min(r.right, vw) - Math.max(r.left, 0));
+    const h = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
+    return (w * h) / (r.width * r.height);
+  });
+  const label = fr.length ? Math.min(...fr) : 0;
+  return { label, canvas: label, ok: label > 0 };
+};
+const RENDERED_STATE_GENERIC = () => {
+  const h = document.querySelector("h1");
+  return { label: [document.title, h ? h.textContent.replace(/\s+/g, " ").trim() : ""].filter(Boolean).join(" | "), tiles: "", mode: "", url: location.search };
+};
+const INSTALL_READY_CLOCK_GENERIC = () => {
+  window.__labShotAt = null;
+  const check = () => {
+    if (window.__labShotAt != null || document.readyState === "loading") return;
+    const l = document.getElementById("app-loading");
+    if (!l || l.hidden) window.__labShotAt = performance.now();
+  };
+  new MutationObserver(check).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden"] });
+  document.addEventListener("readystatechange", check);
+};
 
 // ---------------------------------------------------------------- actions
 function parseSet(spec) {
@@ -313,15 +375,16 @@ async function passShots(browser, c, port, shotDir, variant) {
   const t0 = Date.now();
   try {
     return await withTimeout((async () => {
-      await page.goto(`http://127.0.0.1:${port}/ball-flight/tool.html?${c.url}`, { waitUntil: "networkidle2", timeout: 45_000 });
-      await waitReady(page);
+      await page.goto(pageUrl(port, c), { waitUntil: "networkidle2", timeout: 45_000 });
+      await waitReady(page, c);
       await page.evaluate(() => document.fonts && document.fonts.ready);
       await rafs(page, 3);
       await sleep(400);
       const actx = { aboveFold: null };
-      actx.beforeScroll = async () => { actx.aboveFold = await page.evaluate(ABOVE_FOLD); };
+      const fold = isLab(c) ? ABOVE_FOLD : ABOVE_FOLD_GENERIC;
+      actx.beforeScroll = async () => { actx.aboveFold = await page.evaluate(fold); };
       for (const a of c.actions || []) await runAction(page, a, actx);
-      if (!actx.aboveFold) actx.aboveFold = await page.evaluate(ABOVE_FOLD);
+      if (!actx.aboveFold) actx.aboveFold = await page.evaluate(fold);
       // settle: network idle after any lazy art, then two frames
       try { await page.waitForNetworkIdle({ idleTime: 400, timeout: 8000 }); } catch {}
       await rafs(page, 3);
@@ -330,7 +393,7 @@ async function passShots(browser, c, port, shotDir, variant) {
 
       const png = path.join(shotDir, `${c.id}.png`);
       await page.screenshot({ path: png, type: "png" });
-      const state = await page.evaluate(RENDERED_STATE);
+      const state = await page.evaluate(isLab(c) ? RENDERED_STATE : RENDERED_STATE_GENERIC);
       const m = await page.evaluate(MEASURE, { mobile: !!c.viewport.mobile });
 
       let fullOk = true;
@@ -394,11 +457,12 @@ async function passPerf(browser, c, port, cpu) {
         total += e.encodedDataLength || 0;
         if (t === "Script") js += e.encodedDataLength || 0;
       });
-      await page.evaluateOnNewDocument(INSTALL_LABEL_CLOCK);
-      await page.goto(`http://127.0.0.1:${port}/ball-flight/tool.html?${c.url}`, { waitUntil: "networkidle2", timeout: 45_000 });
-      await waitReady(page);
+      await page.evaluateOnNewDocument(isLab(c) ? INSTALL_LABEL_CLOCK : INSTALL_READY_CLOCK_GENERIC);
+      await page.goto(pageUrl(port, c), { waitUntil: "networkidle2", timeout: 45_000 });
+      await waitReady(page, c);
       const loadMs = await page.evaluate(() => window.__labShotAt);
-      if (loadMs == null) throw new CaseError("perf_failed", "shot label clock never fired");
+      if (loadMs == null) throw new CaseError("perf_failed", "ready clock never fired");
+      if (!isLab(c)) return { load_ms: Math.round(loadMs), ...(await genericInput(page)), js_kb: r1(js / 1024), total_kb: r1(total / 1024) };
       // Let the opening flight finish so the inputs do not compete with it, then idle.
       await sleep(4500);
       const has = await page.evaluate(() => !!document.getElementById("sl-face"));
@@ -448,6 +512,39 @@ async function passPerf(browser, c, port, cpu) {
   }
 }
 
+async function genericInput(page) {
+  await sleep(1000);
+  const times = await page.evaluate(async () => {
+    const el = [...document.querySelectorAll('main input[type=text], main input[type=number], main input[type=range], main input:not([type])')]
+      .find((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
+    if (!el) return null;
+    const raf = () => new Promise((res) => requestAnimationFrame(res));
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const out = [];
+    for (let i = 0; i < 20; i++) {
+      const t0 = performance.now();
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+      const sync = performance.now() - t0;
+      await raf();
+      const single = performance.now() - t0;
+      await raf();
+      const dbl = performance.now() - t0;
+      out.push({ sync, single, dbl });
+      await wait(60 + ((i * 37) % 23));
+    }
+    return out;
+  });
+  if (!times) throw new CaseError("perf_failed", "no visible input in <main> to time");
+  return {
+    input_p50_ms: r1(pct(times.map((t) => t.single), 0.5)),
+    input_p95_ms: r1(pct(times.map((t) => t.single), 0.95)),
+    input_frame_p95_ms: r1(pct(times.map((t) => t.dbl), 0.95)),
+    input_sync_p50_ms: r1(pct(times.map((t) => t.sync), 0.5)),
+    input_sync_p95_ms: r1(pct(times.map((t) => t.sync), 0.95)),
+  };
+}
+
 // ---------------------------------------------------------------- pool
 async function pool(items, n, fn) {
   let i = 0;
@@ -467,10 +564,7 @@ async function perfOnly(o, cases, resultsPath, errorsPath) {
   console.log(`perf-only ${o.variant}: ${todo.length} cases with existing rows`);
   if (!todo.length) return;
   const { server, port } = await startServer();
-  const browser = await puppeteer.launch({
-    executablePath: CHROME, headless: true,
-    args: ["--hide-scrollbars", "--force-color-profile=srgb", "--font-render-hinting=none", "--no-first-run", "--no-default-browser-check", "--disable-search-engine-choice-screen"],
-  });
+  const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: LAUNCH_ARGS });
   const wall0 = Date.now();
   let n = 0, nfail = 0;
   try {
@@ -515,7 +609,7 @@ async function main() {
   const resultsPath = path.join(vdir, "results.jsonl");
   const errorsPath = path.join(vdir, "errors.jsonl");
 
-  let cases = JSON.parse(fs.readFileSync(path.join(HERE, "cases.json"), "utf8"));
+  let cases = JSON.parse(fs.readFileSync(path.join(ROOT, "eval", o.suite, "cases.json"), "utf8"));
   if (o.cases) {
     const unknown = o.cases.filter((id) => !cases.some((c) => c.id === id));
     if (unknown.length) { console.error("unknown case ids: " + unknown.join(", ")); process.exit(2); }
@@ -524,15 +618,11 @@ async function main() {
   if (o.perfOnly) return perfOnly(o, cases, resultsPath, errorsPath);
   const done = new Set(o.redo ? [] : readJsonl(resultsPath).map((r) => `${r.prompt_id}#${r.rep}`));
   const todo = cases.filter((c) => !done.has(`${c.id}#0`));
-  console.log(`variant ${o.variant}: ${cases.length} cases, ${cases.length - todo.length} already done, ${todo.length} to run`);
+  console.log(`${o.suite} variant ${o.variant}: ${cases.length} cases, ${cases.length - todo.length} already done, ${todo.length} to run`);
   if (!todo.length) return;
 
   const { server, port } = await startServer();
-  const browser = await puppeteer.launch({
-    executablePath: CHROME,
-    headless: true,
-    args: ["--hide-scrollbars", "--force-color-profile=srgb", "--font-render-hinting=none", "--no-first-run", "--no-default-browser-check", "--disable-search-engine-choice-screen"],
-  });
+  const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: LAUNCH_ARGS });
   const wall0 = Date.now();
   const failed = new Set();
   const logErr = (c, cls, msg) => {
@@ -586,13 +676,13 @@ async function main() {
       if (typeof v !== "number" || !Number.isFinite(v)) throw new CaseError("bad_metric", `${c.id}: metric ${k} is ${v}`);
     }
     const png = `${o.variant}/shots/${c.id}.png`;
-    const alt = `Screenshot of the ball flight lab at ${c.viewport.w}x${c.viewport.h}: ${shots.state.label}`;
+    const alt = `Screenshot of ${isLab(c) ? "the ball flight lab" : pageOf(c)} at ${c.viewport.w}x${c.viewport.h}: ${shots.state.label}`;
     const prompt = `${c.scenario}\nFocus: ${c.focus}`;
     const row = {
       prompt_id: c.id, rep: 0, prompt, tags: c.tags,
       attachments: [{ kind: "image", ref: png, alt }],
       grade, model: "none (static app)", latency_s: r2(perf.load_ms / 1000),
-      meta: { viewport: c.viewport, url: c.url, actions: c.actions || [], cpu_throttle, ...shots.meta },
+      meta: { viewport: c.viewport, page: pageOf(c), url: c.url, actions: c.actions || [], cpu_throttle, ...shots.meta },
     };
     const trace = [
       { role: "user", content: prompt, attachments: [{ kind: "image", ref: png, alt }] },
