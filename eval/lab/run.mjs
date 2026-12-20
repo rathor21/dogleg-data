@@ -26,7 +26,20 @@ import puppeteer from "puppeteer-core";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../..");
 const SITE = path.join(ROOT, "site");
-const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+// Browser path: CHROME_PATH or PUPPETEER_EXECUTABLE_PATH (the cloud image sets
+// both), else the first install found on this machine.
+const CHROME_CANDIDATES = [
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "/usr/bin/google-chrome",
+  "/usr/bin/google-chrome-stable",
+  "/usr/bin/chromium",
+  "/usr/bin/chromium-browser",
+];
+const CHROME =
+  process.env.CHROME_PATH ||
+  process.env.PUPPETEER_EXECUTABLE_PATH ||
+  CHROME_CANDIDATES.find((candidate) => fs.existsSync(candidate)) ||
+  CHROME_CANDIDATES[0];
 const AXE = path.join(ROOT, "node_modules/axe-core/axe.min.js");
 const CASE_TIMEOUT_MS = 60_000;
 
