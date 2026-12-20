@@ -35,9 +35,10 @@ export function isPaused(labels) {
 }
 
 function readPause() {
-  const view = run("gh", ["issue", "view", String(CONTROL_ISSUE), "--repo", REPO, "--json", "labels"]);
+  // REST only: cloud sessions refuse GitHub GraphQL, which `gh issue` uses.
+  const view = run("gh", ["api", `repos/${REPO}/issues/${CONTROL_ISSUE}`, "--jq", "[.labels[].name]"]);
   if (view.code !== 0) return { error: `could not read Org control: ${view.err || view.out}` };
-  return { paused: isPaused(JSON.parse(view.out).labels ?? []) };
+  return { paused: isPaused(JSON.parse(view.out)) };
 }
 
 function readUsage(lane) {
@@ -89,7 +90,7 @@ function ledger(agent, did) {
   const start = existsSync(startFile(agent)) ? JSON.parse(readFileSync(startFile(agent), "utf8")) : null;
   const end = readUsage("protect");
   const body = ledgerComment(agent, start, end, did);
-  const post = run("gh", ["issue", "comment", String(LEDGER_ISSUE), "--repo", REPO, "--body", body]);
+  const post = run("gh", ["api", "-X", "POST", `repos/${REPO}/issues/${LEDGER_ISSUE}/comments`, "-f", `body=${body}`, "--jq", ".html_url"]);
   console.log(post.code === 0 ? post.out : `ledger post failed: ${post.err}`);
   return post.code === 0 ? 0 : 2;
 }
