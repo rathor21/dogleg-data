@@ -93,7 +93,21 @@ for (const b of fx.bad_conditions) {
 }
 
 // Static numbers in the page.
-const html = readFileSync(join(HERE, "..", "index.html"), "utf8").replace(/<!--[\s\S]*?-->/g, "");
+// Drop HTML comments so commented-out spans are not checked. A scan, not a
+// regex replace, so no partial comment opener survives.
+function stripComments(src) {
+  let out = "";
+  let i = 0;
+  for (;;) {
+    const open = src.indexOf("<!--", i);
+    if (open < 0) return out + src.slice(i);
+    out += src.slice(i, open);
+    const close = src.indexOf("-->", open + 4);
+    if (close < 0) return out;
+    i = close + 3;
+  }
+}
+const html = stripComments(readFileSync(join(HERE, "..", "index.html"), "utf8"));
 const spans = [...html.matchAll(/<span data-num="([^"]+)">([^<]*)<\/span>/g)];
 for (const [, key, text] of spans) {
   const want = fx.published[key];
