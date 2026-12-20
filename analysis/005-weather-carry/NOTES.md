@@ -21,3 +21,16 @@
 - Tests: 005 contract 50 passed; 004 1238 passed, 42 xfailed (needs scipy installed); lab parity 21,263 checks OK; article-numbers 195 OK; weather parity 2,817 checks OK.
 - Browser: all 11 cases.json scenarios plus 390, 820, 1280 px: no console errors, no horizontal scroll. Phone pressure-trap and club-speed cases fit the first screen (pressure block moves first in "More" when a pressure is set). Print emulation shows the card with conditions and date.
 - Next: run the judge on the 11 cases; writer polish of prose; artist fills the hero slot (keep it off the phone first screen).
+
+## 2026-12-20, artist, stage:build (hero art)
+
+- Model: `gemini-3-pro-image` (generateContent, aspectRatio 16:9). Two generations; picked v2 (bolder arcs read at 300 px). Subagent held no add_repo tool.
+- Art: `site/weather-carry/art/hero-720.webp` (19 KB), `hero-1376.webp` (42 KB), from one 1376x768 image. Pixel audit: 0 green or yellow pixels. No text in the image. Generic scene, no real place.
+- Slot filled with srcset `<img>`, width/height, short alt. Shown beside the title from 700 px (clamp 15 to 22rem; 24rem from 1100 px). Hidden below 700 px and on landscape phones, so the phone first screen is unchanged; `loading="lazy"` means phones never download it.
+- Checked: Playwright at 390, 820, 1280 and 844x390: no console errors, no horizontal scroll. parity.mjs OK (2,817 checks).
+- Prompt v1 (house context block from Gemini_Image_Prompts.md, then the scene):
+
+  > Brand: "Dogleg Data," a golf analytics brand with a vintage country-club-meets-streetwear aesthetic, inspired by Malbon Golf's retro-leisure style. Flat vector illustration, screen-print texture acceptable, no gradients, no 3D, no photorealism, no drop shadows. Strict palette: cream #F4EDE0, soft ink black #1C1B18, baked clay orange #C05A36, faded denim blue #5B7FA6, oxblood #7D362E. Never use green or yellow.
+  > A wide horizontal retro travel-poster illustration split into two halves that share one continuous ground line, like a 1970s screen print. Left half: a cold morning at sea level, a flat coastal golf links beside a calm sea, faded denim blue sky, pale cream low sun, a few cream frost speckles in the air, ink-black dune grass silhouettes. Right half: a warm afternoon high in the mountains, jagged mountain ridges in oxblood and baked clay, a large baked clay sun, warm cream sky. In each half a golfer is seen small in silhouette on a tee at the bottom-left of that half, and a white golf ball's flight is drawn as a thin dashed cream arc: on the cold sea-level side the arc is shorter and lands earlier, on the warm mountain side the same arc rises and carries visibly farther before landing near a small oxblood flag. Fairways and ground drawn in cream, saddle tan and clay tones, never green. Generous empty cream sky in the upper area, balanced composition, clean flat shapes, subtle halftone grain. No text, no letters, no numbers, no logos, no borders, no frame.
+
+- Prompt v2 (used): v1 with "a thin dashed cream arc" replaced by "a bold, thick dashed cream arc that stays clearly visible at small size".

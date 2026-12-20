@@ -36,10 +36,13 @@
       <h1>How far your ball carries today</h1>
       <p class="lede"><span class="lede-long">Cold, dense air shortens every club. Thin air at altitude lengthens it. Set the day and read each club </span><span class="lede-short">Each club today </span>against a standard day.</p>
     </div>
-    <!-- HERO ART SLOT: the artist fills this later. Keep it hidden until the art exists.
-         On phones the headline result must stay on the first screen, so the art
-         sits beside the title from 700 px up and stays hidden below that. -->
-    <figure class="hero-art" id="hero-art" data-slot="hero-art" hidden></figure>
+    <!-- HERO ART: on phones the headline result must stay on the first screen, so the art
+         sits beside the title from 700 px up and is display:none below that.
+         loading="lazy" keeps phones from downloading an image they never show;
+         at 700 px and up it sits in the first viewport, so it loads at once. -->
+    <figure class="hero-art" id="hero-art" data-slot="hero-art">
+      <img src="art/hero-720.webp" srcset="art/hero-720.webp 720w, art/hero-1376.webp 1376w" sizes="(min-width:1100px) 24rem, 36vw" width="1376" height="768" loading="lazy" decoding="async" alt="Retro illustration: the same golf shot carries shorter on a cold sea-level links than on a warm mountain course">
+    </figure>
   </div>
 </header>
 
