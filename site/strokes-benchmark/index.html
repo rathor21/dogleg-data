@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<!--
+Tool 007: where do I lose strokes? A handicap benchmark. Contract: analysis/007-strokes-benchmark/CONTRACT.md.
+Unlisted until promotion: no nav link, no sitemap entry, no llms.txt entry.
+
+Every number on this page comes from one of two places:
+- SOURCES.md (S-numbers), written as plain text or read from data/benchmark.json, or
+- the model, benchmark.js (the browser port of analysis/007-strokes-benchmark/benchmark.py), rendered live by app.js.
+analysis/007-strokes-benchmark/results/ holds every number the page publishes without typed stats.
+
+URL keys: h, t, gir, p, tp, ud, d, fw, db, u (see CONTRACT.md, "The page").
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Where do you lose strokes? Stats by handicap · Dogleg Data</title>
+<meta name="description" content="Pick your handicap and a target. See which part of the game holds the biggest share of the gap (off the tee, approach, around the green, putting), the benchmark stat line at every handicap from 0 to 30, and how your own numbers compare.">
+<link rel="canonical" href="https://doglegdata.com/strokes-benchmark/">
+<meta name="theme-color" content="#F4EDE0">
+<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/strokes-benchmark/benchmark.css">
+</head>
+<body>
+<a class="skip-link" href="#app">Skip to the benchmark</a>
+<div class="wrap">
+
+<header class="page-head">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dogleg Data mark">
+      <path d="M8 28 V14 Q8 8 14 8 H21" fill="none" stroke="#1C1B18" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="26" cy="8" r="3.5" fill="#C05A36"/>
+    </svg>
+    <span class="wordmark">Dogleg Data</span>
+    <span class="tagline">Play the percentages</span>
+    <a class="home-link" href="/">&larr; <span class="long">Dogleg Data </span>home</a>
+  </div>
+</header>
+
+<!-- HERO SLOT: the artist adds the hero image here (a <figure class="hero"> with an <img>
+     and alt text that states what it shows). Empty for now: it stays hidden and takes no space.
+     Keep it below 700 px wide hidden so the handicap pickers and the headline stay on a phone's first screen. -->
+<figure class="hero" id="hero" hidden></figure>
+
+<div id="app-loading" class="state-msg" role="status">Loading the benchmark&hellip;</div>
+<div id="app-error" class="state-msg state-error" role="alert" hidden>Could not load the benchmark data. Try refreshing the page.</div>
+<noscript><div class="state-msg state-error">The benchmark needs JavaScript. Turn it on and reload.</div></noscript>
+
+<main id="app" class="layout" hidden>
+
+  <div class="col col-a">
+    <section class="intro" aria-labelledby="page-title">
+      <p class="kicker">Tool Nº 007 &middot; Handicap benchmark</p>
+      <h1 id="page-title">Where you lose strokes to the next handicap level</h1>
+    </section>
+
+    <section class="card pickers" id="pickers" aria-label="Handicap and target">
+      <div class="picker">
+        <label class="field-label" for="h-in">Your handicap</label>
+        <div class="stepper">
+          <button type="button" class="step" data-step="h:-1" aria-label="Lower your handicap by 1">&minus;</button>
+          <input type="number" id="h-in" class="step-in" inputmode="numeric" min="0" max="30" step="1">
+          <button type="button" class="step" data-step="h:1" aria-label="Raise your handicap by 1">+</button>
+        </div>
+      </div>
+      <div class="picker">
+        <label class="field-label" for="t-in">Target</label>
+        <div class="stepper">
+          <button type="button" class="step" data-step="t:-1" aria-label="Lower the target by 1">&minus;</button>
+          <input type="number" id="t-in" class="step-in" inputmode="numeric" min="0" max="29" step="1">
+          <button type="button" class="step" data-step="t:1" aria-label="Raise the target by 1">+</button>
+        </div>
+      </div>
+      <p class="pick-note" id="pick-note"></p>
+    </section>
+
+    <section class="card headline" id="headline" aria-live="polite" aria-label="The biggest gap"></section>
+  </div>
+
+  <div class="col col-b">
+    <section class="card numbers" id="numbers" aria-labelledby="numbers-h">
+      <div class="card-head">
+        <h2 id="numbers-h">Your numbers</h2>
+        <div class="num-actions">
+          <button type="button" class="btn btn-ghost" id="clear-btn">Clear</button>
+          <button type="button" class="btn btn-ghost" id="copy-btn">Copy link</button>
+          <button type="button" class="btn btn-ghost" id="print-btn">Print</button>
+        </div>
+        <div class="seg" role="group" aria-label="Distance units" id="u-seg">
+          <button type="button" data-u="us" aria-pressed="true">yd</button>
+          <button type="button" data-u="metric" aria-pressed="false">m</button>
+        </div>
+      </div>
+      <p class="hint" id="numbers-hint"></p>
+      <div class="fields" id="fields-scored"></div>
+      <h3 class="sub-h">Shown beside the score, not scored</h3>
+      <div class="fields fields-shown" id="fields-shown"></div>
+      <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+    </section>
+  </div>
+
+  <div class="col col-c">
+    <section class="card bars-card" id="bars" aria-labelledby="bars-h">
+      <div class="card-head">
+        <h2 id="bars-h">Each part plays like a</h2>
+        <span class="badge-modeled">modeled</span>
+      </div>
+      <div class="cbars" id="cbars"></div>
+      <p class="source-line" id="bars-note"></p>
+    </section>
+
+    <section class="card strokes-card" id="strokes" aria-labelledby="strokes-h">
+      <div class="card-head">
+        <h2 id="strokes-h">Strokes to the target</h2>
+        <span class="badge-modeled">modeled</span>
+      </div>
+      <p class="ctx" id="strokes-ctx"></p>
+      <div id="strokes-body"></div>
+      <p class="source-line" id="strokes-note"></p>
+    </section>
+  </div>
+
+  <section class="card table-card" id="table" aria-labelledby="table-h">
+    <div class="card-head">
+      <h2 id="table-h">The benchmark stat line, 0 to 30</h2>
+    </div>
+    <p class="ctx" id="table-ctx"></p>
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="table-h">
+      <table class="bench" id="bench-table"></table>
+    </div>
+    <p class="source-line" id="table-note"></p>
+  </section>
+
+  <section class="card datasets" id="datasets" aria-labelledby="datasets-h">
+    <div class="card-head">
+      <h2 id="datasets-h">Two data sets, two answers</h2>
+    </div>
+    <p class="ctx" id="datasets-ctx"></p>
+    <div class="ds-grid">
+      <div class="ds-copy" id="ds-copy"></div>
+      <figure class="ds-fig">
+        <p class="legend" id="ds-legend"></p>
+        <div id="ds-svg"></div>
+        <figcaption class="source-line">Greens in regulation per round. Shot Scope per cent of 18 holes, times 18 (S6, S7). Arccos as published per round (S1, S2, S8).</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="card sources" id="sources" aria-labelledby="sources-h">
+    <div class="card-head">
+      <h2 id="sources-h">Sources and assumptions</h2>
+    </div>
+    <p class="ctx" id="sources-ctx"></p>
+    <div class="src-grid">
+      <div>
+        <h3>Assumptions</h3>
+        <ul class="plain">
+          <li><b>One handicap stroke counts as one stroke per round.</b> A handicap gap and a gap in scoring average sit close but are not equal, so every strokes number here is an approximation. Arccos frames its own 15 to 20 gap as 5 shots the same way (<a href="#s1">S1</a>).</li>
+          <li><b>Shares of the gap.</b> Arccos data via Golf Monthly: scratch against 12 (<a href="#s2">S2</a>) at 12 and below, 15 against 20 (<a href="#s1">S1</a>) at 15 and above, a straight-line blend between 12 and 15. S1 holds flat past 20, modeled.</li>
+          <li><b>Above 20 every number is modeled.</b> No stat line exists past 20. Each ladder continues its 10 to 20 line (GIR: 15 to 20) out to 30. The GIR line reaches 0% at 30: that is where the line ends, not a finding about 30 handicaps.</li>
+          <li><b>A category handicap is a benchmark match.</b> It is the handicap whose Shot Scope benchmark equals your number, read off the ladder in the table.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>What the tool leaves out</h3>
+        <ul class="plain">
+          <li><b>No penalty data.</b> No source gives penalty strokes by handicap. Doubles or worse per round stands in on the table and is not scored.</li>
+          <li><b>No women's data.</b> No source in the log gives a women's stat line by handicap.</li>
+          <li><b>Fairways and doubles are shown, not scored.</b> Fairway % moves little with handicap: 50, 48 and 45% at 0, 10 and 20 (<a href="#s6">S6</a>). Three-putts sit beside putting as a cross-check.</li>
+          <li><b>Broadie's score bands, a third reading not used.</b> From golfers shooting 84 to 97 to those shooting 70 to 83, Broadie's split is long game 62%, short game 23%, putting 13%, sand 3% (<a href="#s11">S11</a>). Its bands are 18-hole scores, not handicaps, and its long game merges driving and approach, so it cannot fill four categories.</li>
+          <li><b>No shot-by-shot model.</b> No published table gives amateur strokes to hole out by distance and lie, so the tool works from stat lines.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Measured, interpolated, modeled</h3>
+        <ul class="plain basis-list">
+          <li><span class="tag tag-measured">S6</span> <span class="tag tag-measured">S7</span> measured: a Shot Scope value at a published handicap.</li>
+          <li><span class="tag tag-interp">interp.</span> a straight line between two published handicaps.</li>
+          <li><span class="badge-modeled">modeled</span> the line continued past 20, the category handicaps and the strokes to the target.</li>
+        </ul>
+        <h3>Source list</h3>
+        <ol class="src-list">
+          <li id="s1"><b>S1</b> Golf Monthly, "Want to save 5 shots a round", Arccos data, 15 against 20 handicap, 2024. <a href="https://golfmonthly.com/features/want-to-save-5-shots-a-round-new-data-reveals-the-key-differences-between-15-and-20-handicappers">golfmonthly.com</a></li>
+          <li id="s2"><b>S2</b> Golf Monthly, "12 handicap vs scratch", Arccos data, 2023. <a href="https://www.golfmonthly.com/features/12-handicap-vs-scratch-how-do-the-stats-compare">golfmonthly.com</a></li>
+          <li id="s6"><b>S6</b> Golf Monthly, "Scratch vs 10 vs 20 handicap", Shot Scope data, 2025. <a href="https://www.golfmonthly.com/features/scratch-vs-10-vs-20-handicap-how-the-stats-compare">golfmonthly.com</a></li>
+          <li id="s7"><b>S7</b> Golf Monthly, greens in regulation at 5, 10 and 15, Shot Scope 2026 data. <a href="https://www.golfmonthly.com/features/how-many-greens-in-regulation-5-10-and-15-handicap-golfers">golfmonthly.com</a></li>
+          <li id="s8"><b>S8</b> Golf Monthly, "Scratch vs 18 handicap", Arccos data, 2023. <a href="https://www.golfmonthly.com/features/scratch-vs-18-handicap-how-the-stats-compare">golfmonthly.com</a></li>
+          <li id="s11"><b>S11</b> Broadie (2008), "Assessing Golfer Performance Using Golfmetrics", Table 4. <a href="https://www.columbia.edu/~mnb2/broadie/Assets/broadie_wscg_v_200804.pdf">columbia.edu</a></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p class="signoff">Dogleg Data &middot; Play the percentages.</p>
+  <p>Charts are free to use with credit: <a href="/cite/">doglegdata.com/cite</a></p>
+</footer>
+
+</div>
+
+<script>
+/* If the app does not start (a failed module import, an old browser), swap the loading text for the error. */
+(function(){
+  function fail(){
+    if (window.__sbReady) return;
+    var l=document.getElementById('app-loading'), e=document.getElementById('app-error');
+    if (l) l.hidden=true;
+    if (e) e.hidden=false;
+  }
+  window.addEventListener('error', function(ev){ if (ev && ev.filename && /strokes-benchmark/.test(ev.filename)) fail(); });
+  setTimeout(fail, 20000);
+})();
+</script>
+<script type="module" src="/strokes-benchmark/app.js"></script>
+</body>
+</html>
