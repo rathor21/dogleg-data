@@ -50,3 +50,10 @@ Issue #14. Branch `tool/008-aim-sandbox`.
   - `site/tee-shot-distance/index.html`, anchor "where to aim on your approach", in the closing takeaway.
   - `site/club-gapping/index.html`, anchor "once you know your carry, where to aim it", in the about text.
   - `site/index.html`, anchor "Approach shot aim sandbox", in the tools list.
+
+## 2026-12-21 07:20 UTC, conductor, build attempt 1 wrap
+
+- Crew ran in order: builder (Opus), artist (Opus), writer (Sonnet), search (Sonnet). Each reported no add_repo tool.
+- Conductor run: 008 pytest 67 passed, parity 12284 checks 0 failures; 007 pytest 77, parity 5171/0; 006 pytest 53, parity OK; 005 and lab parity OK. `site/augusta-12/` and `site/sitemap.xml` unchanged.
+- Judge not run by the conductor. Risks for the gate: 95% rings run off the map at high handicaps (labeled); drawn-green inputs stay in yd under metric; tossup cases near 0.05 on the holdout.
+- Next: evaluator gates the build PR. On a fail, raise the lowest rubric claims first.
