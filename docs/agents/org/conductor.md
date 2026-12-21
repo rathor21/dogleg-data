@@ -25,7 +25,7 @@ Read [README.md](README.md) first. Its start-of-run and end-of-run steps, rules,
 3. **The demand study**, while it is open.
 4. **The top of the backlog order** in Org state, written by the publisher. With no order written yet, take the open `tool-idea` issue with the strongest demand evidence, and say so in its status comment.
 
-If nothing qualifies, write "idle: nothing ready" in your Org state lines, write the ledger, and end the run.
+If nothing qualifies and no demand study is open, open the next one yourself: an issue titled `Demand study <n>: the next five tool ideas`, labeled `ready-for-agent`, with the body of the last study, the live tools listed under "Already covered", the ideas the last study dropped, and the latest scoreboard figures. Run it on this run as item 3. Only when a study is already open and running, write "idle: nothing ready" in your Org state lines, write the ledger, and end the run.
 
 ## The stages you drive
 
