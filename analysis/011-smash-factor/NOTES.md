@@ -32,3 +32,15 @@ Conductor notes, newest last. 150 lines at most; older attempts trimmed to one l
 - Sonnet 5.5, no add_repo held, 3a65976. Page: tighter lede ending on the few-yards gap, "With a student" coach card, sources lead line. No number, id, required sentence or view.js string changed.
 - Posts 011-01 to 011-05 (`after: stage:live`, 011-05 carries the link), element screenshots in `launch/011-social/`.
 - No LinkedIn draft: it qualifies at promotion to live (publisher.md trigger), as 010.
+
+## Search
+- Sonnet 5.5, no add_repo held, ed6a392. Description, og and twitter tags (hero-1376.webp), JSON-LD WebApplication + WebPage (no FAQ, as 010), llms.txt line. Inbound links and sitemap wait for promotion.
+- Links at promotion: `site/tee-shot-distance/index.html` after "Do you hit driver on most par 4s?": `<p>To check the strike, see <a href="../smash-factor/">what a good smash factor is</a> for your handicap.</p>`; `site/club-gapping/index.html` end of "How a coach uses it": `<li><b>Strike check.</b> <a href="/smash-factor/">Check a student's smash factor</a> beside TrackMan's driver averages.</li>`; `site/tee-height/index.html` #next (once 010 is live): `<p>To check the strike with your own numbers, use the <a href="/smash-factor/">smash factor check</a>.</p>`; `site/index.html` home card "Tool Nº 011, What Is a Good Smash Factor?" with hero-720.webp.
+- Sitemap at promotion: `<url><loc>https://doglegdata.com/smash-factor/</loc><lastmod>(promotion date)</lastmod><priority>0.9</priority></url>`
+
+## Build attempt 1 wrap, 2026-12-21 23:35 UTC (conductor)
+- Crew ran builder, artist, writer, search specialist in order; none held add_repo; no fetched or API text held instructions.
+- Conductor re-ran after the crew: pytest 011 93 passed, 011 parity OK, 004 parity OK, no diff under `site/ball-flight/`, `analysis/004-ball-flight-laws/` or `site/sitemap.xml`.
+- Not run here: the gate's browser runner, axe and the judge.
+- PR #109 (spec + contract) retitled `011: Smash factor check` and now carries the build: the head branch is the same, so a second PR cannot open.
+- Next: evaluator gate on #109.
