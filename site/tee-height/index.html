@@ -60,7 +60,7 @@ URL keys: cs, u, t, a, sh, set, fh, mm, m (see CONTRACT.md, "The page").
     <p class="kicker">Tool N&ordm; 010 &middot; Tee height lab</p>
     <h1 id="page-title">How high should you tee your driver?</h1>
     <p class="oneliner">No single tee height wins. Here is what yours changes.</p>
-    <p class="lede">In the R&amp;A and USGA tee height test, a player's normal tee height did not predict driving distance. A tee change works through two levers: where the ball meets the face, and the angle of attack. Set your club speed and usual height, then drag the new height to see both levers in the ball flight model.</p>
+    <p class="lede">In the R&amp;A and USGA tee height test, a player's normal tee height did not predict driving distance. So what does a tee change do to your drive? It moves two things: where the ball meets the face, and the angle of attack. Set your club speed and usual height, then drag the new height.</p>
   </section>
 
   <section class="card answer" id="answer" aria-label="Modeled carry and your inputs">
@@ -157,7 +157,7 @@ URL keys: cs, u, t, a, sh, set, fh, mm, m (see CONTRACT.md, "The page").
       <li class="lg"><span class="sw sw-band"></span>2021 US Open range, 0.881 to 1.669 in (<a class="sref" href="#s4">S4</a>)</li>
       <li class="lg"><span class="sw sw-thumb"></span><span>Rule of thumb, <span id="side-thumb"></span> (<a class="sref" href="#s18">S18</a>)</span></li>
     </ul>
-    <p class="source-line">Tee height runs from the ground to the bottom of the ball; the ball's radius is 0.84 in (<a class="sref" href="#s2">S2</a>). The Rules cap the tee itself at 4 in (101.6 mm) long (<a class="sref" href="#s15">S15</a>). That limits the whole tee, not the height above the ground.</p>
+    <p class="source-line">Tee height runs from the ground to the bottom of the ball; the ball's radius is 0.84 in (<a class="sref" href="#s2">S2</a>). The Rules cap the tee itself at 4 in (101.6 mm) long (<a class="sref" href="#s15">S15</a>). That length counts the whole tee, including the part in the ground.</p>
   </section>
 
   <section class="card levers" id="levers" aria-labelledby="levers-h">
@@ -201,7 +201,7 @@ URL keys: cs, u, t, a, sh, set, fh, mm, m (see CONTRACT.md, "The page").
     </div>
     <p class="check-sum" id="check-sum"></p>
     <p class="note" id="club-note"></p>
-    <p class="source-line">Measured slopes vary a lot from player to player: in Table 6 they run from 6.2 to 71.1 yd per inch (<a class="sref" href="#s6">S6</a>). The page shows the gap and does not tune the model to close it.</p>
+    <p class="source-line">Measured slopes vary from player to player. In Table 6 they run from 6.2 to 71.1 yd per inch (<a class="sref" href="#s6">S6</a>). We show the gap and leave the model untuned.</p>
   </section>
 
   <section class="card finding" id="finding" aria-labelledby="finding-h">
@@ -217,7 +217,7 @@ URL keys: cs, u, t, a, sh, set, fh, mm, m (see CONTRACT.md, "The page").
     <div class="robot">
       <h3>Robot test <span class="tag tag-meas">measured, not modeled</span></h3>
       <p class="robot-main">The robot lost <b>2 to about 14 yd</b> of total distance when impact dropped 15 mm on the face.</p>
-      <p class="robot-sub">Level attack, 120 mph club speed; the tee went down in 0.2 in steps to 0.6 in below setup (<a class="sref" href="#s7">S7</a>, <a class="sref" href="#s8">S8</a>, <a class="sref" href="#s10">S10</a>). Some club and ball pairs gained a little from a small drop. Players adapt where a robot does not, and the authors could not link the two data sets (<a class="sref" href="#s11">S11</a>).</p>
+      <p class="robot-sub">Level attack, 120 mph club speed; the tee went down in 0.2 in steps to 0.6 in below setup (<a class="sref" href="#s7">S7</a>, <a class="sref" href="#s8">S8</a>, <a class="sref" href="#s10">S10</a>). Some club and ball pairs gained a little from a small drop. Players adjust their swing to a tee height and a robot cannot. The authors could not link the two data sets (<a class="sref" href="#s11">S11</a>).</p>
     </div>
   </section>
 
@@ -226,7 +226,7 @@ URL keys: cs, u, t, a, sh, set, fh, mm, m (see CONTRACT.md, "The page").
       <h2 id="thumb-h">Half the ball above the crown</h2>
       <span class="tag tag-rule">rule of thumb</span>
     </div>
-    <p class="thumb-lead">A rule of thumb, not research (<a class="sref" href="#s18">S18</a>): sole the club and tee the ball so half of it sits above the crown.</p>
+    <p class="thumb-lead">This is a rule of thumb with no study behind it (<a class="sref" href="#s18">S18</a>): sole the club and tee the ball so half of it sits above the crown.</p>
     <div class="thumb-grid">
       <div class="thumb-in">
         <div class="fld fld-fh">
@@ -242,24 +242,34 @@ URL keys: cs, u, t, a, sh, set, fh, mm, m (see CONTRACT.md, "The page").
       </figure>
     </div>
     <p class="note">Assumption: with the club soled, the top of the crown sits at the face height, so half the ball above the crown puts the ball's center at the face height. The page subtracts the ball's radius, 0.84 in (<a class="sref" href="#s2">S2</a>). Clubheads run up to 71.12 mm from sole to crown (<a class="sref" href="#s16">S16</a>).</p>
-    <p class="source-line">The same article quotes a Top 100 Teachers poll at about 1.5 in and does not say how it was measured (<a class="sref" href="#s18">S18</a>). A rule of thumb gives a starting point, not a best height for you.</p>
+    <p class="source-line">The same article quotes a Top 100 Teachers poll at about 1.5 in and does not say how it was measured (<a class="sref" href="#s18">S18</a>). Treat it as a place to start. It knows nothing about your swing.</p>
+  </section>
+
+  <section class="card coach" aria-labelledby="coach-h">
+    <h2 id="coach-h">With a student</h2>
+    <ol>
+      <li>Enter their club speed and usual tee height. Add attack angle and strike height if you have launch monitor readings.</li>
+      <li>Drag the new height. Show them the two levers: the strike on the face and the angle of attack.</li>
+      <li>Hit balls at both heights and check the strike marks. The carry here is a model of an amateur driver swing, so your student can differ.</li>
+    </ol>
   </section>
 
   <section class="card next" id="next" aria-labelledby="next-h">
     <h2 id="next-h">Next: the full delivery</h2>
-    <p>The tee moves two inputs of a swing. <a href="/ball-flight/tool.html">The ball flight lab</a> lets you set every one of them: club speed, attack, path, face, loft and strike.</p>
+    <p>The tee moves strike and attack angle. In <a href="/ball-flight/tool.html">the ball flight lab</a> you can set the whole delivery: club speed, attack, path, face, loft and strike.</p>
   </section>
 
   <section class="card sources" id="sources" aria-labelledby="sources-h">
     <div class="card-head">
       <h2 id="sources-h">Sources and assumptions</h2>
     </div>
+    <p class="src-lead">A number tagged <b>modeled</b> comes from the ball flight lab's model. Measured numbers come from the R&amp;A and USGA reports, and an S-number points to the entry in the source list below.</p>
     <div class="src-grid">
       <div>
         <h3>The test behind the numbers</h3>
         <ul class="plain">
           <li><b>R22-08, small and elite.</b> The R&amp;A and USGA tested 13 men and 7 women, college and pro-level players: 892 player shots and 492 robot shots (<a class="sref" href="#s1">S1</a>). The report gives no error bars beyond standard deviations.</li>
-          <li><b>Distances are simulated.</b> R22-08 ran its launch data through the USGA trajectory model; it did not measure where the balls landed (<a class="sref" href="#s1">S1</a>).</li>
+          <li><b>Distances are simulated.</b> R22-08 ran its launch data through the USGA trajectory model. Nobody measured where the balls landed (<a class="sref" href="#s1">S1</a>).</li>
           <li><b>Phase II mixes clubs.</b> Each Phase II slope fits a player's own driver and an 11 deg 3-wood, teed and off turf, so tee height and club change together (<a class="sref" href="#s3">S3</a>, <a class="sref" href="#s6">S6</a>).</li>
           <li><b>The default set includes turf shots.</b> Men Phase I, all 9: six of the nine slopes include shots off turf. The driver-only group has 3 players (<a class="sref" href="#s2">S2</a>, <a class="sref" href="#s6">S6</a>).</li>
         </ul>
