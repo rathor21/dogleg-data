@@ -33,3 +33,20 @@ Issue #14. Branch `tool/008-aim-sandbox`.
 
 - Page: added `#about` ("What this page answers": the question, how a coach uses it, where each number comes from) before `#sources`, with grid areas and order in `aim.css`. No ids, JS or numbers changed. Default-screen figures (9 yd left, 3 yd long, 3.74, 3.89, 0.15, 0.05 tossup) match `results/published.json`.
 - Posts 008-01 to 008-05 in `docs/agents/post-queue.jsonl`, all `after: stage:live`, screenshots in `launch/008-social/` (Playwright, local `python3 -m http.server`, element shots at 2x). 008-05 carries the link. Numbers: 01 default screen, 02 at-flag cards (17% water, 3.89), 03 open-green preset (3.66), 04 dispersion (9.2, 23.0), 05 tablet-override scenario (6/12 yd, 3.36, 0.11). Tool check: no add_repo or repo-attach tool held. No LinkedIn draft: not live.
+
+## 2026-12-21 build run, search
+
+- Search (Sonnet 5.5, no add_repo or repo-attach tool held): title "Where should I aim on the green? Approach shot strategy · Dogleg Data", description, canonical `https://doglegdata.com/aim-sandbox/`, OG/Twitter (image `/aim-sandbox/art/hero-1376.webp`), JSON-LD WebApplication + WebPage, `site/llms.txt` line. No robots meta, as for 007. Phrasing follows the #14 demand evidence ("where should i aim golf", "where to aim on the green", approach shot strategy with water); every description claim traces to the lede, the cards or `#about`.
+- Held for promotion: sitemap block (weather-carry format):
+  ```
+    <url>
+      <loc>https://doglegdata.com/aim-sandbox/</loc>
+      <lastmod>(promotion date)</lastmod>
+      <priority>0.9</priority>
+    </url>
+  ```
+- Inbound links to add after promotion, all to `/aim-sandbox/`:
+  - `site/augusta-12/index.html`, anchor "aim on any green, not just the 12th", in the closing section after the pin-by-pin verdicts.
+  - `site/tee-shot-distance/index.html`, anchor "where to aim on your approach", in the closing takeaway.
+  - `site/club-gapping/index.html`, anchor "once you know your carry, where to aim it", in the about text.
+  - `site/index.html`, anchor "Approach shot aim sandbox", in the tools list.
