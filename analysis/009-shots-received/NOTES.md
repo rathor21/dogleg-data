@@ -36,3 +36,28 @@ Issue #99. Branch `tool/009-shots-received`.
 - Page prose: rewrote the lede in `site/shots-received/index.html` into two paragraphs (the question the tool answers, how a coach or partner uses it, where the figures come from). No numbers, ids, tables or contract-fixed text changed.
 - Posts 009-01 to 009-05 appended to `docs/agents/post-queue.jsonl`, all `after: stage:live`, screenshots in `launch/009-social/` (01 #answer, 02 #tees, 03 #answer plus Index, 04 #match, 05 #breakdown). Only 009-05 carries the link.
 - No LinkedIn draft: it qualifies when the tool is promoted to live.
+
+## 2026-12-21, search
+
+- Search (Sonnet 5.5, no add_repo or repo-attach tool held): `<head>` of `site/shots-received/index.html` finished: title "How many shots do I get? Course Handicap calculator · Dogleg Data", description, canonical `https://doglegdata.com/shots-received/`, OG/Twitter title and description (artist's og:image kept), JSON-LD WebApplication + WebPage, `site/llms.txt` line. No robots meta, as for 007 and 008. Phrasing follows the #99 autocomplete evidence ("how many shots does a 15 handicap get", "course handicap calculator"); every description claim traces to the lede, the cards or `#allowances`. Body, numbers and ids untouched. Not worked into the head: "playing handicap vs course handicap" and "course rating vs slope" live in the `#allowances` and `#breakdown` headings; the evaluator may want an FAQ block at promotion.
+- Internal links: 008 added no inbound links before promotion (its list was held in NOTES; the home card landed in the promotion commit dde3503). Followed that, so none added. The page already links out to `/strokes-benchmark/`. Inbound links to add after promotion, all to `/shots-received/`:
+  - `site/strokes-benchmark/index.html`, anchor "how many shots you get on this course", near the handicap picker or the about text.
+  - `site/club-gapping/index.html`, anchor "the shots you get on your course", in the about text.
+  - `site/tee-shot-distance/index.html`, anchor "Course Handicap calculator", in the closing takeaway.
+  - `site/index.html`, anchor "Shots received calculator", in the tools list and the tools hub card.
+- Held for promotion: sitemap block (weather-carry format):
+  ```
+    <url>
+      <loc>https://doglegdata.com/shots-received/</loc>
+      <lastmod>(promotion date)</lastmod>
+      <priority>0.9</priority>
+    </url>
+  ```
+
+## 2026-12-21 18:20 UTC, conductor, build attempt 1
+
+- Crew: builder (Opus), artist (Opus), writer (Sonnet), search specialist (Sonnet), one at a time. Each listed its tools: none held add_repo. No web page held instructions.
+- Conductor checks: pytest 009 81 passed; 002 58, 005 50, 006 53, 007 77, 008 67 passed (004 needs scipy here, 003 is long-running: both untested this run, unchanged). Parity: all six shipped parity.mjs pass; 009 5421 checks, 0 failures.
+- eval/lab/run.mjs hard checks (builder, no judge): 12 scenarios, 0 console errors, 0 serious axe failures.
+- Open: no judge score yet (the evaluator's gate runs it). At 844x390 and 1366x768 the bottom of #answer falls below the fold with no hero shown; try a tighter answer card if the judge marks it.
+- Next: the evaluator's gate on the build PR.
