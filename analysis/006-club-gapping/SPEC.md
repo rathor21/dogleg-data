@@ -71,7 +71,7 @@ Carry in yards, standard air (1.194 kg/m^3).
 | 10 | 143 | 161 | 108 | 127 |
 | 15 (model 14.5) | 141 | 154 | 106 | 121 |
 
-The model runs 12 to 18 yd short of the Shot Scope 7-iron and 11 to 19 yd short of the PW at every band. Likely causes: amateur iron speeds above the 004 ladder (S15, unverified, implies 7-iron / driver 0.847 against the ladder's 0.834), stronger lofts in game-improvement sets, and Shot Scope's "carry" possibly holding some roll (S4 conflict note). The 004 driver at 110 mph (256 yd) sits near the unverified Shot Scope scratch driver carry, 258.1 (S8).
+The model runs 12 to 18 yd short of the Shot Scope 7-iron and 11 to 19 yd short of the PW at every band. Likely causes: amateur iron speeds above the 004 ladder (S15, unverified, implies 7-iron / driver 0.847 against the ladder's 0.834), stronger lofts in game-improvement sets, and Shot Scope's "carry" may hold some roll (S4 conflict note). The 004 driver at 110 mph (256 yd) sits near the unverified Shot Scope scratch driver carry, 258.1 (S8).
 
 ## Page outline
 
