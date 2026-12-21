@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
 Tool 006: distance by handicap gapping chart. Contract: analysis/006-club-gapping/CONTRACT.md.
-Unlisted until promotion: no nav link, no sitemap entry, no llms.txt entry.
+Unlisted until promotion: no nav link, no sitemap entry. The llms.txt entry ships with the build, as for 005.
 
 Every number on this page comes from one of two places:
 - SOURCES.md (S-numbers), written as plain text or read from data/gapping.json, or
@@ -15,12 +15,71 @@ URL keys: h, g, s, c, off, tg, u, h2, coach (see CONTRACT.md, "The page").
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>How far should you hit each club for your handicap? · Dogleg Data</title>
-<meta name="description" content="Pick a handicap and see what each club carries: Shot Scope's measured 7-iron and pitching wedge by handicap, the rest of the bag from the Dogleg Data ball flight model, and the gap between every pair of clubs.">
+<title>How far should you hit your 7 iron? Carry by handicap · Dogleg Data</title>
+<!-- seo -->
+<meta name="description" content="How far should you hit your 7 iron for your handicap? Pick a handicap for men or women and see each club's carry in yards or meters: Shot Scope's measured 7-iron and pitching wedge, the rest of the bag from the Dogleg Data ball flight model, and the gap between every pair of clubs.">
 <link rel="canonical" href="https://doglegdata.com/club-gapping/">
 <meta name="theme-color" content="#F4EDE0">
 <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="How far should you hit your 7 iron? Carry by handicap · Dogleg Data">
+<meta property="og:description" content="How far should a golfer at your handicap hit the 7 iron? Pick a handicap, read the measured 7-iron and pitching wedge carry from Shot Scope data, and see the gap between every club in the bag.">
+<meta property="og:url" content="https://doglegdata.com/club-gapping/">
+<meta property="og:site_name" content="Dogleg Data">
+<meta property="og:image" content="https://doglegdata.com/club-gapping/art/hero-1376.webp">
+<meta property="og:image:width" content="1376">
+<meta property="og:image:height" content="508">
+<meta property="og:image:alt" content="Retro illustration: a set of irons laid out longest to shortest on a range mat at dawn, with target flags standing at staggered distances down the range">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How far should you hit your 7 iron? Carry by handicap · Dogleg Data">
+<meta name="twitter:description" content="How far should a golfer at your handicap hit the 7 iron? Pick a handicap, read the measured 7-iron and pitching wedge carry from Shot Scope data, and see the gap between every club in the bag.">
+<meta name="twitter:image" content="https://doglegdata.com/club-gapping/art/hero-1376.webp">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://doglegdata.com/club-gapping/#tool",
+      "name": "Dogleg Data Club Gapping Chart",
+      "url": "https://doglegdata.com/club-gapping/",
+      "applicationCategory": "Sports",
+      "operatingSystem": "Any (web browser)",
+      "image": "https://doglegdata.com/club-gapping/art/hero-1376.webp",
+      "description": "Pick a handicap and a golfer group (men or women). The tool shows the carry for every club in the bag and the gap to the next club, in yards or meters, with a measured 7-iron and pitching wedge from Shot Scope data and the rest of the bag from the Dogleg Data ball flight model. Coaches can match a student's driver speed, remove clubs and set a target gap.",
+      "publisher": {
+        "@id": "https://doglegdata.com/#org"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://doglegdata.com/club-gapping/#page",
+      "url": "https://doglegdata.com/club-gapping/",
+      "name": "How far should you hit your 7 iron? Carry by handicap · Dogleg Data",
+      "description": "How far should you hit your 7 iron for your handicap? Pick a handicap for men or women and see each club's carry in yards or meters: Shot Scope's measured 7-iron and pitching wedge, the rest of the bag from the Dogleg Data ball flight model, and the gap between every pair of clubs.",
+      "primaryImageOfPage": "https://doglegdata.com/club-gapping/art/hero-1376.webp",
+      "mainEntity": {
+        "@id": "https://doglegdata.com/club-gapping/#tool"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Dogleg Data",
+        "url": "https://doglegdata.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://doglegdata.com/#org",
+        "name": "Dogleg Data",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://doglegdata.com/assets/brand/avatar-512.png"
+        }
+      }
+    }
+  ]
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
