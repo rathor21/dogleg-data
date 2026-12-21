@@ -80,3 +80,8 @@
 - Tap targets (coarse pointer): stepper buttons 44 px wide (were 41.6), units toggle and club select 44 px, home link 44 px. Inline source links left as they are (inline text, WCAG 2.5.8 exception). The phone-landscape layout keeps its compact 2.1rem buttons.
 - Found and fixed: 7 px horizontal scroll at 1100 to 1119 px from the carry table; the % column hides from 1100 to 1129 px.
 - Checked: 320, 360, 390, 820 (touch), 1024, 1100, 1280, 1440, 844x390, with three URL states each: no clipped input, no horizontal scroll, no console errors, no touch target under 44 px. 005 contract 50 passed; weather parity OK (2,817 checks). Judge not rerun.
+
+## 2026-12-21 02:1x UTC, conductor, inbound links after promotion (stage:live)
+
+- Branch `fix/005-inbound-links`, no subagent. Added NOTES items 1 (ball-flight article, Conventions item) and 5 (tee-shot-distance, distance caution paragraph). Article numbers 195 match.
+- Not done: item 2 (lab `tool.html`, the quality bar; left untouched), item 4 (nav has no per-tool entries; needs a nav decision), item 6 (cite page offers no 005 chart pack).
