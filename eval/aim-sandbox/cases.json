@@ -1,0 +1,226 @@
+[
+  {
+    "id": "phone-default-first-visit",
+    "page": "aim-sandbox/",
+    "tags": [
+      "phone",
+      "search",
+      "headline"
+    ],
+    "scenario": "A golfer arrives from search on a phone asking where to aim when the pin is tucked right by water. No inputs are set.",
+    "viewport": {
+      "w": 390,
+      "h": 844,
+      "dpr": 3,
+      "mobile": true
+    },
+    "url": "",
+    "focus": "The one-line answer naming where to aim on the green, the handicap at 15 and distance at 150 yd, and the headline giving an aim left of the flag in yards with expected strokes and the strokes saved over aiming at the flag."
+  },
+  {
+    "id": "phone-coach-18-water-right",
+    "page": "aim-sandbox/",
+    "tags": [
+      "phone",
+      "coach",
+      "headline"
+    ],
+    "scenario": "A coach on a phone picks the water right, pin right preset for an 18 handicap student at 150 yd and draws nothing.",
+    "viewport": {
+      "w": 390,
+      "h": 844,
+      "dpr": 3,
+      "mobile": true
+    },
+    "url": "g=water-right-pin-right&h=18&d=150",
+    "focus": "Handicap 18 and 150 yd, the preset named, the headline aim offset from the flag in yards with the strokes saved, and the map showing the water to the right and the best aim marked."
+  },
+  {
+    "id": "phone-aim-at-flag",
+    "page": "aim-sandbox/",
+    "tags": [
+      "phone",
+      "cards"
+    ],
+    "scenario": "The student drags the aim marker onto the flag on a phone to see what aiming at the pin costs.",
+    "viewport": {
+      "w": 390,
+      "h": 844,
+      "dpr": 3,
+      "mobile": true
+    },
+    "url": "h=18&d=150&ax=9&ay=0",
+    "focus": "The KPI cards at the flag aim: expected strokes, green %, water % and strokes worse than the best aim, each a readable number labeled modeled.",
+    "actions": [
+      "scrollTo:#cards"
+    ]
+  },
+  {
+    "id": "phone-scratch-100",
+    "page": "aim-sandbox/",
+    "tags": [
+      "phone",
+      "headline"
+    ],
+    "scenario": "A scratch golfer on a phone sets 100 yd to the same tucked pin by the water.",
+    "viewport": {
+      "w": 390,
+      "h": 844,
+      "dpr": 3,
+      "mobile": true
+    },
+    "url": "h=0&d=100",
+    "focus": "Handicap 0 and 100 yd, the headline aim close to the flag with its small saving or a tossup wording, and expected strokes."
+  },
+  {
+    "id": "phone-landscape-dispersion",
+    "page": "aim-sandbox/",
+    "tags": [
+      "phone_land",
+      "dispersion"
+    ],
+    "scenario": "A 10 handicapper turns the phone sideways to read how wide their misses are at 150 yd.",
+    "viewport": {
+      "w": 844,
+      "h": 390,
+      "dpr": 3,
+      "mobile": true
+    },
+    "url": "h=10&d=150",
+    "focus": "Lateral and depth SD in yards with their basis (derived or modeled), the mishit share, and the Broadie tee-shot reading with its band named as a second reading.",
+    "actions": [
+      "scrollTo:#dispersion"
+    ]
+  },
+  {
+    "id": "phone-beginner-28",
+    "page": "aim-sandbox/",
+    "tags": [
+      "phone",
+      "modeled",
+      "headline"
+    ],
+    "scenario": "A 28 handicap beginner on a phone checks where to aim from 120 yd at the default green.",
+    "viewport": {
+      "w": 390,
+      "h": 844,
+      "dpr": 3,
+      "mobile": true
+    },
+    "url": "h=28&d=120",
+    "focus": "Handicap 28 and 120 yd, the headline aim and strokes, and a modeled label on the numbers because 28 is above the measured range."
+  },
+  {
+    "id": "tablet-coach-draw",
+    "page": "aim-sandbox/",
+    "tags": [
+      "tablet",
+      "coach",
+      "draw"
+    ],
+    "scenario": "A coach on an iPad in the lesson bay draws the student's home green: front pin, a bunker short and water left, 12 handicap at 130 yd.",
+    "viewport": {
+      "w": 820,
+      "h": 1180,
+      "dpr": 2,
+      "mobile": true
+    },
+    "url": "g=bunker-short-pin-front&h=12&d=130&hz=bunker:short:0:6:20,water:left:4:40",
+    "focus": "The map with the green, the short bunker, the water left, the front pin, the dispersion rings and the best aim; the headline aim offset and strokes; the bunker and water percentages."
+  },
+  {
+    "id": "tablet-override",
+    "page": "aim-sandbox/",
+    "tags": [
+      "tablet",
+      "coach",
+      "dispersion"
+    ],
+    "scenario": "A coach enters a student's launch-monitor dispersion, 6 yd lateral and 12 yd depth, on an iPad for a 15 handicapper at 150 yd.",
+    "viewport": {
+      "w": 820,
+      "h": 1180,
+      "dpr": 2,
+      "mobile": true
+    },
+    "url": "h=15&d=150&ol=6&od=12",
+    "focus": "The override values 6 and 12 yd shown and marked user input, the modeled values they replace, and the updated best aim or expected strokes in view.",
+    "actions": [
+      "scrollTo:#dispersion"
+    ]
+  },
+  {
+    "id": "tablet-open-green-tossup",
+    "page": "aim-sandbox/",
+    "tags": [
+      "tablet",
+      "headline",
+      "tossup"
+    ],
+    "scenario": "A coach on an iPad shows a student an open green with the pin in the middle and no hazards, 15 handicap at 150 yd.",
+    "viewport": {
+      "w": 820,
+      "h": 1180,
+      "dpr": 2,
+      "mobile": true
+    },
+    "url": "g=open-green&h=15&d=150",
+    "focus": "The tossup wording in the headline (aim at the flag or the middle, under 0.05 strokes apart), expected strokes, and green %."
+  },
+  {
+    "id": "laptop-long-narrow-metric",
+    "page": "aim-sandbox/",
+    "tags": [
+      "laptop",
+      "metric",
+      "headline"
+    ],
+    "scenario": "A coach on a laptop plans a course-management session: a long, narrow green with water short and a front pin, 20 handicap at 90 yd, in metres.",
+    "viewport": {
+      "w": 1440,
+      "h": 900,
+      "dpr": 2,
+      "mobile": false
+    },
+    "url": "g=long-narrow-water-short&h=20&d=90&u=metric",
+    "focus": "Distance shown in metres, the headline aim offset in metres with strokes saved, the water short on the map, the water %, and a line on why the aim sits long if it does."
+  },
+  {
+    "id": "laptop-sources",
+    "page": "aim-sandbox/",
+    "tags": [
+      "laptop",
+      "sources"
+    ],
+    "scenario": "A coach on a laptop reads the sources and assumptions before using the tool in a lesson.",
+    "viewport": {
+      "w": 1440,
+      "h": 900,
+      "dpr": 2,
+      "mobile": false
+    },
+    "url": "h=15&d=150",
+    "focus": "The notes that the depth-to-lateral ratio is modeled, the Broadie angle is from tee shots, water cost is modeled, and wind, slopes, run-out and short-siding are left out, with S-numbers.",
+    "actions": [
+      "scrollTo:#sources"
+    ]
+  },
+  {
+    "id": "laptop-ratio-left-water",
+    "page": "aim-sandbox/",
+    "tags": [
+      "laptop",
+      "dispersion",
+      "headline"
+    ],
+    "scenario": "A 5 handicapper on a laptop sets 180 yd to a pin tucked left by water and widens the depth-to-lateral ratio to 3.5.",
+    "viewport": {
+      "w": 1440,
+      "h": 900,
+      "dpr": 2,
+      "mobile": false
+    },
+    "url": "g=water-left-pin-left&h=5&d=180&r=3.5",
+    "focus": "Handicap 5, 180 yd and ratio 3.5 shown, the headline aim right of the flag in yards with strokes saved, the water left on the map, and the water %."
+  }
+]
