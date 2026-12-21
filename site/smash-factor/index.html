@@ -47,7 +47,9 @@ URL keys: c, cs, bs, sf, g, h, mon, m, ms (see CONTRACT.md, "The page").
      To turn it on: add class "has-art" to the figure and put the <img> inside (pattern: site/tee-height/index.html).
      Without "has-art" the figure is not displayed, so the page is complete without it. Shown from 700 px wide
      on tall screens only, so the inputs and the answer stay on a phone's first screen. -->
-<figure class="hero" id="hero"></figure>
+<figure class="hero has-art" id="hero">
+  <img src="/smash-factor/art/hero-720.webp" srcset="/smash-factor/art/hero-720.webp 720w, /smash-factor/art/hero-1376.webp 1376w" sizes="(min-width:1400px) 84rem, 100vw" width="1376" height="508" loading="lazy" decoding="async" alt="Retro illustration of a driver head striking a golf ball at impact: the ball squashed against the face, lifting off a tilted tee, with speed lines and a burst of lines at the contact point, hills and a low sun behind">
+</figure>
 
 <div id="app-loading" class="state-msg" role="status">Loading the smash factor check&hellip;</div>
 <div id="app-error" class="state-msg state-error" role="alert" hidden>Could not load the smash factor check. Try refreshing the page.</div>
