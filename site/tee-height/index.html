@@ -46,7 +46,9 @@ URL keys: cs, u, t, a, sh, set, fh, mm, m (see CONTRACT.md, "The page").
      To turn it on: add class "has-art" to the figure and put the <img> inside (pattern: site/shots-received/index.html).
      Without "has-art" the figure is not displayed, so the page is complete without it. Shown from 700 px wide,
      so the inputs and the answer stay on a phone's first screen. -->
-<figure class="hero" id="hero"></figure>
+<figure class="hero has-art" id="hero">
+  <img src="/tee-height/art/hero-720.webp" srcset="/tee-height/art/hero-720.webp 720w, /tee-height/art/hero-1376.webp 1376w" sizes="(min-width:1400px) 84rem, 100vw" width="1376" height="508" loading="lazy" decoding="async" alt="Retro illustration of a driver tee shot at ground level: a row of wooden tees rising from very low to very tall, a ball on its tee beside a soled driver head, and a fairway winding away to the hills">
+</figure>
 
 <div id="app-loading" class="state-msg" role="status">Loading the tee height lab&hellip;</div>
 <div id="app-error" class="state-msg state-error" role="alert" hidden>Could not load the tee height lab. Try refreshing the page.</div>
