@@ -28,3 +28,15 @@ Issue #75. Branch `tool/006-club-gapping`. Conductor notes, newest last. 150 lin
   4. `site/index.html` home tools list: "Club gapping chart" -> `/club-gapping/`
 - Sitemap entry for the evaluator at promotion: `<url><loc>https://doglegdata.com/club-gapping/</loc><lastmod>(promotion date)</lastmod><priority>0.9</priority></url>`, in the weather-carry format.
 - Nav link: evaluator at promotion, per the contract.
+
+## 2026-12-21 02:42 UTC, build run (attempt 1), conductor
+
+- Woke on PR #84 merge; #75 in `stage:build`. Branch restarted from main (ca966cc).
+- Researcher: S16, R&A/USGA "Bogey Player" Handicap Index about 20.0 men; `BOGEY_HANDICAP_MEN = 20`, mapping TrackMan's bogey to it is an assumption, disclosed on the page.
+- Builder: `gapping.py`, `export.py`, `results/`, page at `site/club-gapping/` (index.html, app.js, gapping.js on unchanged `flight.js`), `tests/parity.mjs`. 11 scenarios walked at 390/820/1440 plus own viewport: no console errors, no horizontal scroll, axe no serious issues.
+- Artist: hero (gemini-3-pro-image), hidden under 700px. Conductor capped the laptop banner height so the 7-iron answer sits on the first screen at 1180 and 1440.
+- Writer: `#about` section, posts 006-01 to 006-04 (after stage:live). No LinkedIn draft: not live.
+- Search: title, description, canonical, OG, JSON-LD, llms.txt line. Sitemap line and four inbound links held in this file for promotion.
+- Tests (conductor run): 006 pytest 53 passed; 006 parity 889 checks 0 failures (max 3e-10 yd); 004 pytest 1238 passed 42 xfailed; lab parity OK; lab article numbers match. No 004 or lab file changed.
+- Judge not run by the conductor. Risks: compare scenario on laptop puts the second 7-iron line below the fold; hybrid to 3i overlap shows at default (ladder lofts, caveat present).
+- Next: evaluator gates the PR. On a fail, raise the lowest rubric claims first.
