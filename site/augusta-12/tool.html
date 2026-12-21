@@ -176,7 +176,7 @@ footer p{font-size:12.5px;color:var(--ink-soft);margin-bottom:8px;line-height:1.
         <select id="sb-tier"></select>
       </div>
       <div class="control" style="flex:2;min-width:220px;">
-        <label for="sb-carry">Your carry with this club &mdash; <span class="val" id="sb-carry-val">155 yd</span></label>
+        <label for="sb-carry">Your carry with this club: <span class="val" id="sb-carry-val">155 yd</span></label>
         <input type="range" id="sb-carry" min="120" max="200" step="1" value="155">
         <div class="hint">The model treats your carry as the aim depth. The hole plays 155 yards from the tee.</div>
       </div>
@@ -216,7 +216,7 @@ footer p{font-size:12.5px;color:var(--ink-soft);margin-bottom:8px;line-height:1.
       </div>
 
       <div class="sandbox-map-wrap">
-        <svg id="sb-map" class="map-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sb-map-title">
+        <svg id="sb-map" class="map-svg" xmlns="http://www.w3.org/2000/svg" role="group" aria-labelledby="sb-map-title">
           <title id="sb-map-title">Top-down map of Augusta's 12th green complex</title>
         </svg>
         <div class="map-legend">
@@ -231,9 +231,9 @@ footer p{font-size:12.5px;color:var(--ink-soft);margin-bottom:8px;line-height:1.
 
 <div class="card" id="disclosure-card" hidden>
   <h2>What is modeled here</h2>
-  <div class="sub">Every anchored number traces back to a published source. These do not: they are built assumptions with a stated sensitivity range, carried through this sandbox exactly as the analysis uses them.</div>
+  <div class="sub">Every anchored number traces back to a published source. These do not: they are built assumptions with a stated sensitivity range, carried through this sandbox as the analysis uses them.</div>
   <ul class="disclosure-list" id="disclosure-list"></ul>
-  <p class="note">"Finds the water" counts a ball in the creek itself or on the mown bank that feeds a short mishit into it; "Short of the creek" counts a ball that lands in the fairway short of that band entirely, a pitch back over the water rather than a ball already in it. Both numbers come from the same dispersion oval, so a wider miss pattern raises one or the other, or both, depending on how far short the miss lands.</p>
+  <p class="note">"Finds the water" counts a ball in the creek itself or on the mown bank that feeds a short mishit into it; "Short of the creek" counts a ball that lands in the fairway short of that band, a pitch back over the water rather than a ball already in it. Both numbers come from the same dispersion oval, so a wider miss pattern raises one or the other, or both, depending on how far short the miss lands.</p>
   <p class="note">Handicap tiers 15 and 20 sit well outside the published GIR-by-distance anchor band for a 155-yard shot, so their dispersion ovals come from an extrapolation of the same formula the anchored tiers use, not a direct anchor. See <code>analysis/003-augusta-12/data.py</code> for the full anchor-by-anchor breakdown.</p>
   <p class="note">This sandbox recomputes every number in your browser from the exported grids. No server, no tracking.</p>
   <p class="note">Read the full write-up on <a href="/augusta-12/">the 12th hole analysis</a>, or check the sourcing yourself in the <a href="https://github.com/rathor21/dogleg-data/blob/main/docs/sources/003_Source_Log.md">source log on GitHub</a>.</p>

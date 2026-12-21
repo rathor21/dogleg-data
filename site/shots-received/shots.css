@@ -233,6 +233,9 @@ ul.plain{list-style:none;display:flex;flex-direction:column;gap:.5rem;}
 .src-list b{font-family:var(--mono);margin-right:.25rem;}
 .src-list li:target{background:var(--clay-tint);}
 .sref{font-family:var(--mono);font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;min-width:2.75rem;min-height:2.75rem;margin:-.9rem -.75rem;vertical-align:middle;}
+/* "(S6)" stays on one line. Padding, taken back by the margin, keeps the 44 px target and leaves no gap at the brackets. */
+.srcs{white-space:nowrap;}
+.srcs .sref{min-width:0;padding-inline:.875rem;margin-inline:-.875rem;}
 .src-list a,.foot a,.next a,.source-line a:not(.sref){display:inline-flex;align-items:center;min-height:2.75rem;padding:0 .15rem;}
 .next a{display:inline;min-height:0;padding:.7rem 0;}
 

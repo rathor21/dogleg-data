@@ -626,7 +626,7 @@ function renderAllowances(v) {
     const fmtName = S.f === "custom" ? "a custom allowance" : FORMAT_LABELS[S.f];
     const got = v.ph < 0 ? `give <b>${-v.ph}</b> back` : `get <b>${v.ph}</b>`;
     const full = v.ph100 < 0 ? `give <b>${-v.ph100}</b> back` : `get <b>${v.ph100}</b>`;
-    $("allow-now").innerHTML = `On this tee your Course Handicap is <b>${esc(fmtCh(v.ch))}</b>. At <b>${fmtPct(v.a)}%</b> for ${esc(fmtName)} you ${got}; at 100% you would ${full}.`;
+    $("allow-now").innerHTML = `On this tee your Course Handicap is <b>${esc(fmtCh(v.ch))}</b>. At <b>${fmtPct(v.a)}%</b> for ${esc(fmtName)} you ${got}${fmtPct(v.a) === "100" ? "" : `; at 100% you would ${full}`}.`;
   }
   const on = S.f === "individual_stroke" && S.sf;
   $("sf-note").innerHTML = `Field under ${SMALL_FIELD_PLAYERS} players: the Rules recommend ${fmtPct(M.SMALL_FIELD_ALLOWANCE)}% for individual stroke play (Interpretation C/1). ` + (on ? "<b>The setting is on</b>, so the page uses " + fmtPct(M.SMALL_FIELD_ALLOWANCE) + "%." : S.f === "individual_stroke" ? "Tick the box under Format to use it." : "It changes no other format.");
