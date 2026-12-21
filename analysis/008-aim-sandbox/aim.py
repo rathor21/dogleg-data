@@ -95,6 +95,10 @@ SEARCH_RESCORE = 24            # the best this many mid-grid cells get rescored 
 SEARCH_POLISH = 3              # last pass: a 0.5 yd lattice this many steps each way around the best
 SEARCH_MIN_SEP_YD = 3.0        # leaders must sit this far apart
 SEARCH_STEPS_YD = (1.0, 0.5, 0.25, 0.125)
+SEARCH_EDGE_RESCORE = 6        # per box edge, the best this many mid-grid edge cells get rescored at n_grid
+SEARCH_EDGE_GATE = 0.02        # an edge whose best rescored cell is this much worse than the best so far is skipped
+SEARCH_EDGE_SLACK = 0.004      # rescored edge cells this close to the edge's best get a 0.5 yd scan along the edge
+SEARCH_EDGE_SPAN_YD = 2.0      # the scan runs this far each way along the edge from each such cell
 
 # Named pins on the page: fractions of width and depth.
 PIN_FRACTION = 0.3
@@ -498,8 +502,13 @@ def best_aim(hole, handicap, distance_yd, *, ratio=RATIO_DEFAULT, override=None,
     of those are rescored at n_grid, since the n_grid surface ripples and its optimum can sit on
     the box edge. A compass search at n_grid then runs from the best SEARCH_STARTS rescored cells
     and the SEARCH_COARSE_STARTS coarse leaders (steps 1, 0.5, 0.25, 0.125 yd, clamped to the
-    box). A 0.5 yd lattice of SEARCH_POLISH steps each way around the winner comes last. The flag
-    and the center (0, 0) are scored too and the best of all is returned."""
+    box). A 0.5 yd lattice of SEARCH_POLISH steps each way around the winner comes next. Then each
+    box edge gets its own search: its basin cells ranked at SEARCH_MID_N_GRID and the best
+    SEARCH_EDGE_RESCORE rescored at n_grid. An edge within SEARCH_EDGE_GATE of the best so far
+    gets a 0.5 yd scan SEARCH_EDGE_SPAN_YD each way around every rescored cell within
+    SEARCH_EDGE_SLACK of its best, then the compass along the edge, and the 0.5 yd lattice runs
+    again around the best. The flag and the center (0, 0) are scored too and the best of all is
+    returned."""
     hole = _check_hole(hole)
     h, d, r = _handicap(handicap), _distance(distance_yd), _ratio(ratio)
     comps = _components(h, d, r, _override(override))
@@ -563,13 +572,66 @@ def best_aim(hole, handicap, distance_yd, *, ratio=RATIO_DEFAULT, override=None,
 
     # The n_grid surface ripples at the 0.5 yd scale and a compass step can stall on a ripple,
     # so a 0.5 yd lattice around the best gets the last word.
-    _, bx0, by0 = best
-    for j in range(-SEARCH_POLISH, SEARCH_POLISH + 1):
-        for i in range(-SEARCH_POLISH, SEARCH_POLISH + 1):
-            qx, qy = clamp(bx0 + i * 0.5, bx), clamp(by0 + j * 0.5, by)
-            v = f(qx, qy)
-            if _q(v) < _q(best[0]):
-                best = (v, qx, qy)
+    def polish(best):
+        _, bx0, by0 = best
+        for j in range(-SEARCH_POLISH, SEARCH_POLISH + 1):
+            for i in range(-SEARCH_POLISH, SEARCH_POLISH + 1):
+                qx, qy = clamp(bx0 + i * 0.5, bx), clamp(by0 + j * 0.5, by)
+                v = f(qx, qy)
+                if _q(v) < _q(best[0]):
+                    best = (v, qx, qy)
+        return best
+
+    best = polish(best)
+
+    # The optimum can sit on the box edge by a few thousandths, where the interior search above
+    # stops short of it. Search each edge (left, right, short, long) on its own: rank the coarse
+    # basin's edge cells at the mid grid and rescore the best at n_grid. The edge surface ripples
+    # at the 0.5 yd scale, so a 0.5 yd scan along the edge around every strong cell comes next,
+    # then the compass along the edge. The fixed coordinate stays exactly on the edge.
+    nx, ny = len(xs) - 1, len(ys) - 1
+    edges = (  # (point on the edge at t along it, the edge's coarse cells as (j, i, t), half length)
+        (lambda t: (-bx, t), [(j, 0, ys[j]) for j in range(ny + 1)], by),
+        (lambda t: (bx, t), [(j, nx, ys[j]) for j in range(ny + 1)], by),
+        (lambda t: (t, -by), [(0, i, xs[i]) for i in range(nx + 1)], bx),
+        (lambda t: (t, by), [(ny, i, xs[i]) for i in range(nx + 1)], bx),
+    )
+    for pt, edge_cells, lim in edges:
+        cand = [(t, k) for k, (j, i, t) in enumerate(edge_cells) if _q(rows[j][i]) <= cut]
+        if not cand:
+            continue
+        emid = sorted((_q(_evaluate(hole, h, comps, *pt(t), we, SEARCH_MID_N_GRID)["expected"]), k, t) for t, k in cand)
+        eranked = sorted((_q(f(*pt(t))), k, t) for _, k, t in emid[:SEARCH_EDGE_RESCORE])
+        e0 = f(*pt(eranked[0][2]))
+        if _q(e0) >= _q(best[0] + SEARCH_EDGE_GATE):
+            continue
+        ev, et = e0, eranked[0][2]
+        for kq, _, c in eranked:
+            if kq > _q(e0 + SEARCH_EDGE_SLACK):
+                break
+            for k in range(math.ceil((c - SEARCH_EDGE_SPAN_YD) / 0.5), math.floor((c + SEARCH_EDGE_SPAN_YD) / 0.5) + 1):
+                qt = clamp(k * 0.5, lim)
+                v = f(*pt(qt))
+                if _q(v) < _q(ev):
+                    ev, et = v, qt
+        for step in SEARCH_STEPS_YD:
+            while True:
+                nb = None
+                for dt in (step, -step):
+                    qt = clamp(et + dt, lim)
+                    if qt == et:
+                        continue
+                    v = f(*pt(qt))
+                    if _q(v) < _q(ev) and (nb is None or _q(v) < _q(nb[0])):
+                        nb = (v, qt)
+                if nb is None:
+                    break
+                ev, et = nb
+        if _q(ev) < _q(best[0]):
+            best = (ev, *pt(et))
+    # A new best from an edge gets the same polish, which may step back inside the box. When
+    # the best did not change, every point of it is already scored.
+    best = polish(best)
 
     px, py = hole["pin"]
     flag_e = f(px, py)

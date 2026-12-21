@@ -539,14 +539,70 @@ export function createAim(data) {
     }
     // The n_grid surface ripples at the 0.5 yd scale and a compass step can stall on a ripple,
     // so a 0.5 yd lattice around the best gets the last word.
-    const [, bx0, by0] = best;
-    for (let j = -SEARCH.polish; j <= SEARCH.polish; j++) {
-      for (let i = -SEARCH.polish; i <= SEARCH.polish; i++) {
-        const qx = clamp(bx0 + i * 0.5, bx), qy = clamp(by0 + j * 0.5, by);
-        const v = f(qx, qy);
-        if (q(v) < q(best[0])) best = [v, qx, qy];
+    const polish = (best) => {
+      const [, bx0, by0] = best;
+      for (let j = -SEARCH.polish; j <= SEARCH.polish; j++) {
+        for (let i = -SEARCH.polish; i <= SEARCH.polish; i++) {
+          const qx = clamp(bx0 + i * 0.5, bx), qy = clamp(by0 + j * 0.5, by);
+          const v = f(qx, qy);
+          if (q(v) < q(best[0])) best = [v, qx, qy];
+        }
       }
+      return best;
+    };
+    best = polish(best);
+    // The optimum can sit on the box edge by a few thousandths, where the interior search above
+    // stops short of it. Search each edge (left, right, short, long) on its own: rank the coarse
+    // basin's edge cells at the mid grid and rescore the best at n_grid. The edge surface ripples
+    // at the 0.5 yd scale, so a 0.5 yd scan along the edge around every strong cell comes next,
+    // then the compass along the edge. The fixed coordinate stays exactly on the edge.
+    const nx = xs.length - 1, ny = ys.length - 1;
+    const edges = [
+      [(t) => [-bx, t], ys.map((t, j) => [j, 0, t]), by],
+      [(t) => [bx, t], ys.map((t, j) => [j, nx, t]), by],
+      [(t) => [t, -by], xs.map((t, i) => [0, i, t]), bx],
+      [(t) => [t, by], xs.map((t, i) => [ny, i, t]), bx],
+    ];
+    for (const [pt, edgeCells, lim] of edges) {
+      const cand = [];
+      edgeCells.forEach(([j, i, t], k) => {
+        if (q(rows[j][i]) <= cut) cand.push([t, k]);
+      });
+      if (cand.length === 0) continue;
+      const emid = cand.map(([t, k]) => [q(evalCore(ctx, ...pt(t), SEARCH.mid_n_grid).expected), k, t]);
+      emid.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const eranked = emid.slice(0, SEARCH.edge_rescore).map(([, k, t]) => [q(f(...pt(t))), k, t]);
+      eranked.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const e0 = f(...pt(eranked[0][2]));
+      if (q(e0) >= q(best[0] + SEARCH.edge_gate)) continue;
+      let ev = e0, et = eranked[0][2];
+      for (const [kq, , c] of eranked) {
+        if (kq > q(e0 + SEARCH.edge_slack)) break;
+        const k1 = Math.floor((c + SEARCH.edge_span_yd) / 0.5);
+        for (let k = Math.ceil((c - SEARCH.edge_span_yd) / 0.5); k <= k1; k++) {
+          const qt = clamp(k * 0.5, lim);
+          const v = f(...pt(qt));
+          if (q(v) < q(ev)) [ev, et] = [v, qt];
+        }
+      }
+      for (const step of SEARCH.steps_yd) {
+        for (;;) {
+          let nb = null;
+          for (const dt of [step, -step]) {
+            const qt = clamp(et + dt, lim);
+            if (qt === et) continue;
+            const v = f(...pt(qt));
+            if (q(v) < q(ev) && (nb === null || q(v) < q(nb[0]))) nb = [v, qt];
+          }
+          if (nb === null) break;
+          [ev, et] = nb;
+        }
+      }
+      if (q(ev) < q(best[0])) best = [ev, ...pt(et)];
     }
+    // A new best from an edge gets the same polish, which may step back inside the box. When
+    // the best did not change, every point of it is already scored.
+    best = polish(best);
     const [px, py] = hole.pin;
     const flagE = f(px, py);
     const centerE = f(0.0, 0.0);
