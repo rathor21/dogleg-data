@@ -47,7 +47,7 @@ button,select,input{font:inherit;color:inherit;}
 .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap);}
 .col{display:contents;}
 .intro{order:1;} .pickers{order:2;} .answer{order:3;} .map-card{order:4;} .cards-card{order:5;} .why{order:6;}
-.disp{order:7;} .draw{order:8;} .sources{order:9;}
+.disp{order:7;} .draw{order:8;} .about{order:9;} .sources{order:10;}
 
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:.85rem 1rem 1rem;min-width:0;}
 .card h2{font-family:var(--serif);font-weight:600;font-size:1.15rem;line-height:1.25;}
@@ -206,8 +206,8 @@ button,select,input{font:inherit;color:inherit;}
 
 /* ---------- sources ---------- */
 .src-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem 1.6rem;}
-.sources p,.sources li{font-size:.85rem;color:var(--ink-soft);}
-.sources li b{color:var(--ink);}
+.about p,.about li,.sources p,.sources li{font-size:.85rem;color:var(--ink-soft);}
+.about li b,.sources li b{color:var(--ink);}
 ul.plain{list-style:none;display:flex;flex-direction:column;gap:.5rem;}
 .src-list{list-style:none;display:flex;flex-direction:column;gap:.35rem;}
 .src-list li{font-size:.8rem;}
@@ -227,9 +227,9 @@ ul.plain{list-style:none;display:flex;flex-direction:column;gap:.5rem;}
   .home-link .long{display:inline;}
   .lede{display:block;}
   .kicker{display:block;}
-  .layout{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-areas:"intro intro" "pickers map" "answer map" "cards map" "cards why" "disp disp" "draw draw" "sources sources";align-items:start;}
+  .layout{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-areas:"intro intro" "pickers map" "answer map" "cards map" "cards why" "disp disp" "draw draw" "about about" "sources sources";align-items:start;}
   .intro{grid-area:intro;} .pickers{grid-area:pickers;} .answer{grid-area:answer;} .map-card{grid-area:map;} .cards-card{grid-area:cards;} .why{grid-area:why;}
-  .disp{grid-area:disp;} .draw{grid-area:draw;} .sources{grid-area:sources;}
+  .disp{grid-area:disp;} .draw{grid-area:draw;} .about{grid-area:about;} .sources{grid-area:sources;}
   .intro h1{font-size:1.7rem;}
   .disp-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.2rem;}
   .src-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
@@ -240,14 +240,14 @@ ul.plain{list-style:none;display:flex;flex-direction:column;gap:.5rem;}
 }
 /* tablet portrait: tall enough to stack the map under the answer */
 @media (min-width:700px) and (max-width:1099px) and (min-height:900px){
-  .layout{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"intro intro" "pickers answer" "map cards" "map why" "disp disp" "draw draw" "sources sources";}
+  .layout{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"intro intro" "pickers answer" "map cards" "map why" "disp disp" "draw draw" "about about" "sources sources";}
 }
 /* phone on its side: short and wide */
 @media (min-width:700px) and (max-height:500px){
   .brand .tagline{display:none;}
   .lede{display:none;}
   .page-head{margin-bottom:.4rem;}
-  .layout{grid-template-areas:"intro intro" "pickers answer" "map cards" "map why" "disp disp" "draw draw" "sources sources";}
+  .layout{grid-template-areas:"intro intro" "pickers answer" "map cards" "map why" "disp disp" "draw draw" "about about" "sources sources";}
   .disp{padding:.6rem .85rem .75rem;}
   .disp .card-head{padding-bottom:.25rem;margin-bottom:.3rem;}
   .disp .dl-row{padding:.25rem 0;}
@@ -255,7 +255,7 @@ ul.plain{list-style:none;display:flex;flex-direction:column;gap:.5rem;}
 }
 /* ---------- laptop: three columns ---------- */
 @media (min-width:1100px){
-  .layout{grid-template-columns:minmax(20rem,24rem) minmax(0,1fr) minmax(19rem,23rem);grid-template-areas:"a b c" "disp disp disp" "draw draw draw" "sources sources sources";column-gap:1.1rem;}
+  .layout{grid-template-columns:minmax(20rem,24rem) minmax(0,1fr) minmax(19rem,23rem);grid-template-areas:"a b c" "disp disp disp" "draw draw draw" "about about about" "sources sources sources";column-gap:1.1rem;}
   .col{display:flex;flex-direction:column;gap:var(--gap);min-width:0;}
   .col-a{grid-area:a;} .col-b{grid-area:b;} .col-c{grid-area:c;}
   .intro h1{font-size:1.7rem;}
