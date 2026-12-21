@@ -153,7 +153,7 @@ Numbers trace to docs/sources/003_Chapter_Numbers.md.
         <div class="chapter-steps-col">
           <div class="step" data-tier="0">
             <p>Golf instruction calls it playing to the fat part of the green. Course-management columns call it taking your medicine. Nobody attaches a number to either phrase, and the advice sounds the same whether the reader carries a 2-handicap or a 22.</p>
-            <p>This piece runs the aim decision through a model instead: one verdict per handicap tier, per pin, stated as a line and a club. Three pins guard the 12th at Augusta National. Two of them turn out fine to attack at every tier. One doesn't, and the chapters ahead show why in each case.</p>
+            <p>This piece runs the aim decision through a model instead: one verdict per handicap tier, per pin, stated as a line and a club. Three pins guard the 12th at Augusta National. Two of them turn out fine to attack at every tier. One doesn't. The chapters below show why.</p>
           </div>
           <div class="step" data-tier="20">
             <p>Every golfer's shot pattern around a single target forms a dispersion oval: how far the ball lands long or short, how far it drifts left or right. The oval sets the odds before the swing happens. Widen it, and the same aim point sends more balls into the bunker or the creek.</p>
@@ -277,7 +277,7 @@ Numbers trace to docs/sources/003_Chapter_Numbers.md.
           </div>
         </div>
         <div class="chapter-steps-col">
-          <p>The Sunday pin sits in the green's back-right corner, about 15 yards deeper than a front-left flag and closest to Rae's Creek. Every tier's verdict says the same thing: bail.</p>
+          <p>The Sunday pin sits in the green's back-right corner, about 15 yards deeper than a front-left flag and closest to Rae's Creek. Every tier gets the same verdict: bail.</p>
           <div class="step" data-tier="0" data-pin="sunday" data-wind="0">
             <div class="step-tier">Scratch</div>
             <p class="verdict-line">Bail. Aim 7.1 yards left of the flag and about half a club less.</p>
@@ -320,7 +320,7 @@ Numbers trace to docs/sources/003_Chapter_Numbers.md.
           </div>
         </div>
         <div class="chapter-steps-col">
-          <p>The source log carries wind at this hole as a narrative fact, not a number (Anchor 6): the tee sits sheltered while the green sits exposed, and the 2019 final round played through gusts of about 20 mph. The model prices wind as two <span class="badge-modeled">modeled</span> multipliers: an 8-yard carry penalty (range 4 to 12) and a 1.3x dispersion inflation (range 1.15 to 1.5), applied on top of whichever tier and pin the golfer is playing.</p>
+          <p>The source log carries wind at this hole as a narrative fact with no number (Anchor 6): the tee sits sheltered while the green sits exposed, and the 2019 final round played through gusts of about 20 mph. The model prices wind as two <span class="badge-modeled">modeled</span> multipliers: an 8-yard carry penalty (range 4 to 12) and a 1.3x dispersion inflation (range 1.15 to 1.5), applied on top of whichever tier and pin the golfer is playing.</p>
           <div class="step" data-tier="15" data-pin="sunday" data-wind="0">
             <div class="step-tier">Calm</div>
             <p class="verdict-line">A 15-handicap's oval at Sunday measures 27.5 by 11.0 yards, and the bail is worth 0.070 strokes.</p>
@@ -338,7 +338,7 @@ Numbers trace to docs/sources/003_Chapter_Numbers.md.
         <div class="chapter-kicker">Chapter 6</div>
         <h2>April 14, 2019: four balls in Rae's Creek within the hour</h2>
         <p>In the final round of the 2019 Masters, four contenders found Rae's Creek off the tee at the 12th within about an hour of each other. Brooks Koepka's 9-iron drifted right, caught the bank, and rolled back into the water. Ian Poulter's 8-iron came up short and never carried the creek. Francesco Molinari's tee shot caught the same bank and rolled back into the creek. Tony Finau's tee shot found the water too. All four made double bogey.</p>
-        <p>Wind gusted to about 20 mph that afternoon, the kind of push the wind chapter above prices as an 8-yard carry penalty and a wider oval, not a fixed stroke count.</p>
+        <p>Wind gusted to about 20 mph that afternoon, the kind of push the wind chapter above prices as an 8-yard carry penalty and a wider oval.</p>
         <p>The week's numbers show how rare that hour was against how the hole plays most of the time: 2019's tournament-wide scoring average on 12 sat at 3.053, with 52 birdies, 200 pars, 38 bogeys, and 14 double-bogeys-or-worse across 304 plays. One bad hour produced four of those doubles.</p>
       </section>
 
@@ -441,7 +441,7 @@ Numbers trace to docs/sources/003_Chapter_Numbers.md.
           <li>The 5-handicap's left pin flips the other direction, from "either works" at baseline to "bail" at the widest anisotropy: in calm air at the widest front-third depth, and in wind at both front-third-depth corners tested.</li>
           <li>The Sunday pin, windy, is no longer untouchable: the 10, 15, and 20-handicap tiers each flip from "bail" to "either works" at one or more corners, the 15-handicap at all three of the high-anisotropy, wide-depth corners tested, the widest reach of any cell in the set.</li>
         </ul>
-        <p>None of these flips touch the piece's central finding at the sweep's baseline settings: Sunday reads "bail" at every tier and wind state tested there. Push both sensitivity ranges to their extremes together, though, and three windy Sunday cells call it a coin toss instead, a real dent in how bulletproof that finding is, not a reversal of it. A separate sweep of the up-and-down rate table across its 0.8x to 1.2x range changes no pin's label at any tier: left and center stay "either works," Sunday stays "bail."</p>
+        <p>None of these flips touch the piece's central finding at the sweep's baseline settings: Sunday reads "bail" at every tier and wind state tested there. Push both sensitivity ranges to their extremes together, though, and three windy Sunday cells call it a coin toss instead. That dents the finding without reversing it. A separate sweep of the up-and-down rate table across its 0.8x to 1.2x range changes no pin's label at any tier: left and center stay "either works," Sunday stays "bail."</p>
 
         <dl>
           <dt>Hole geometry and 2019 final round</dt>
