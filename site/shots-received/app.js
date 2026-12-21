@@ -532,9 +532,14 @@ function renderTees(v) {
     const first = v.tees[0];
     $("tee-sum").innerHTML = v.tees.slice(1).map((t) => {
       const d = t.vs === 0 ? "the same number of shots as" : `<b>${Math.abs(t.vs)}</b> ${t.vs < 0 ? "fewer" : "more"} ${Math.abs(t.vs) === 1 ? "shot than" : "shots than"}`;
-      return `${esc(t.name)} gives ${d} the ${esc(first.name.toLowerCase())}.`;
+      return `${esc(t.name)} gives ${d} ${esc(teeRef(first.name))}.`;
     }).join(" ");
   }
+}
+// "Your tee" reads "your tee"; any other name takes "the": "the sample tee".
+function teeRef(name) {
+  const low = name.toLowerCase();
+  return low.startsWith("your ") ? low : `the ${low}`;
 }
 function renderTeeEditor() {
   const box = $("tee-edit");
@@ -608,7 +613,14 @@ function renderStrip(v) {
 }
 
 function renderAllowances(v) {
-  for (const tr of document.querySelectorAll("#allow-table tr[data-f]")) tr.classList.toggle("on", tr.dataset.f === S.f);
+  const sfOn = S.f === "individual_stroke" && S.sf;
+  for (const tr of document.querySelectorAll("#allow-table tr[data-f]")) {
+    tr.classList.toggle("on", tr.dataset.f === S.f);
+    if (tr.dataset.f === "individual_stroke") {
+      const td = tr.querySelector("td.num");
+      if (td) td.textContent = sfOn ? `${fmtPct(M.SMALL_FIELD_ALLOWANCE)}% (field under ${SMALL_FIELD_PLAYERS})` : `${fmtPct(M.FORMATS.individual_stroke)}%`;
+    }
+  }
   if (!v.complete) { $("allow-now").textContent = "Type the 9-hole numbers to see your Course Handicap and Playing Handicap."; }
   else {
     const fmtName = S.f === "custom" ? "a custom allowance" : FORMAT_LABELS[S.f];

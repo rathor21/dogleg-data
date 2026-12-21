@@ -61,3 +61,11 @@ Issue #99. Branch `tool/009-shots-received`.
 - eval/lab/run.mjs hard checks (builder, no judge): 12 scenarios, 0 console errors, 0 serious axe failures.
 - Open: no judge score yet (the evaluator's gate runs it). At 844x390 and 1366x768 the bottom of #answer falls below the fold with no hero shown; try a tighter answer card if the judge marks it.
 - Next: the evaluator's gate on the build PR.
+
+## 2026-12-21 19:20 UTC, conductor, build attempt 2
+
+- Gate FAIL on 7cfaf63 (judge 0.906): prose, "than the your tee" at app.js:535.
+- Fix, by the conductor, no crew: new `teeRef()` writes "your tee" and "your 9 holes" without "the", other names with "the" ("the sample tee"). Small field on: the allowances table's individual stroke play row reads "100% (field under 30)" while highlighted, 95% otherwise (runtime text only; export.py output unchanged).
+- Checked in Playwright at 390x844: sample, your tee and 9-hole sentences read right; small-field row on and off; 0 page errors. pytest 81 passed; parity 5421/0; export.py leaves the tree clean.
+- Not run: `eval/lab/run.mjs` (puppeteer-core missing in this session).
+- Left as is: tees table at 390 px sits in `.tbl-wrap{overflow-x:auto}`, so it scrolls inside its card; coach strip label size; #answer foot below the fold at 844x390 and 1366x768.
