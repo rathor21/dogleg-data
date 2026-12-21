@@ -1,0 +1,228 @@
+[
+ {
+  "id": "phone-default-first-visit",
+  "page": "tee-height/",
+  "tags": [
+   "phone",
+   "search",
+   "headline"
+  ],
+  "scenario": "A golfer arrives from search on a phone asking how high to tee a driver. No inputs are set.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "",
+  "focus": "The one-line answer that no single tee height wins, the club speed 95 mph, the usual tee height 1.3 in labeled as the US Open mean, the new tee height control, and the modeled carry 216 yd."
+ },
+ {
+  "id": "phone-range-lower-half",
+  "page": "tee-height/",
+  "tags": [
+   "phone",
+   "headline",
+   "levers"
+  ],
+  "scenario": "At the range a golfer with a 95 mph swing who tees it 1.3 in drags the slider to 0.8 in.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "cs=95&u=1.3&t=0.8",
+  "focus": "The inputs 95 mph, 1.3 in and 0.8 in, and the headline: strike about 2.1 mm lower on the face, attack angle about 0.9 deg lower, modeled carry 216 to 214 yd (a change of about -2.3 yd)."
+ },
+ {
+  "id": "phone-raise-tee",
+  "page": "tee-height/",
+  "tags": [
+   "phone",
+   "headline"
+  ],
+  "scenario": "A golfer tries teeing it higher, from 1.3 in to 1.8 in, on a phone.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "cs=95&u=1.3&t=1.8",
+  "focus": "The inputs 1.3 in and 1.8 in, the strike about 2.1 mm higher and attack about 0.9 deg higher, modeled carry 216 to 218 yd (about +1.7 yd), and a note that 1.8 in is outside the heights the sources cover."
+ },
+ {
+  "id": "phone-two-levers",
+  "page": "tee-height/",
+  "tags": [
+   "phone",
+   "levers"
+  ],
+  "scenario": "The same golfer scrolls to see why the carry changed.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "cs=95&u=1.3&t=0.8",
+  "focus": "The two levers as signed yards: strike height about -0.5 yd, attack angle about -1.8 yd, combined about -2.3 yd, and the note that the model takes the same ball speed off a strike above center as below it.",
+  "actions": [
+   "scrollTo:#levers"
+  ]
+ },
+ {
+  "id": "phone-metric",
+  "page": "tee-height/",
+  "tags": [
+   "phone",
+   "headline",
+   "units"
+  ],
+  "scenario": "A golfer who thinks in millimetres and metres sets 100 mph and lowers the tee from 30 mm to 23 mm.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "cs=100&u=1.2&t=0.9&mm=1&m=1",
+  "focus": "Tee heights shown in mm (about 30 and 23), the club speed 100 mph, and modeled carry in metres, about 212 to 210 m."
+ },
+ {
+  "id": "phone-landscape-faster",
+  "page": "tee-height/",
+  "tags": [
+   "phone_land",
+   "headline"
+  ],
+  "scenario": "A golfer turns the phone sideways at the range: 105 mph, usual tee 1.5 in, new tee 1.0 in.",
+  "viewport": {
+   "w": 844,
+   "h": 390,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "cs=105&u=1.5&t=1.0",
+  "focus": "The inputs 105 mph, 1.5 in and 1.0 in, the headline with modeled carry 247 to 244 yd, and the side view of ball, tee and ground."
+ },
+ {
+  "id": "tablet-women-set",
+  "page": "tee-height/",
+  "tags": [
+   "tablet",
+   "check"
+  ],
+  "scenario": "A coach on an iPad switches the sensitivity set to women Phase II for a student with an 85 mph swing.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "cs=85&u=1.2&t=0.7&set=women_p2",
+  "focus": "The set named women Phase II with its sample (7 players) and the warning that it mixed driver and 3-wood, the modeled carry per inch (about 3.3 yd) beside the measured 27.2 yd per inch, and which is larger.",
+  "actions": [
+   "scrollTo:#check"
+  ]
+ },
+ {
+  "id": "tablet-test-finding",
+  "page": "tee-height/",
+  "tags": [
+   "tablet",
+   "finding"
+  ],
+  "scenario": "A coach shows a student what the R&A and USGA test found about tee height.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "",
+  "focus": "The finding that across 20 tested players normal tee height did not predict distance, the US Open range 0.881 to 1.669 in, and the robot's loss of 2 to about 14 yd with impact 15 mm low, marked as measured.",
+  "actions": [
+   "scrollTo:#finding"
+  ]
+ },
+ {
+  "id": "tablet-rule-of-thumb",
+  "page": "tee-height/",
+  "tags": [
+   "tablet",
+   "thumb"
+  ],
+  "scenario": "A golfer who read 'half the ball above the crown' checks what that means for a driver with a 2 in (50.8 mm) face.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "fh=50.8",
+  "focus": "The rule of thumb labeled as a rule of thumb, the face height 50.8 mm, the resulting tee height about 1.16 in to the bottom of the ball, and the crown assumption.",
+  "actions": [
+   "scrollTo:#thumb"
+  ]
+ },
+ {
+  "id": "laptop-coach-delivery",
+  "page": "tee-height/",
+  "tags": [
+   "laptop",
+   "headline",
+   "levers"
+  ],
+  "scenario": "A coach on a laptop enters a student's numbers: 110 mph, attack +3 deg, strike 3 mm low, usual tee 1.5 in, trying 1.0 in.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "cs=110&u=1.5&t=1.0&a=3&sh=-3",
+  "focus": "The inputs 110 mph, +3 deg, -3 mm, 1.5 in and 1.0 in, modeled carry 270 to 266 yd, and the two levers: strike about -2.7 yd, attack about -1.3 yd."
+ },
+ {
+  "id": "laptop-driver-only-check",
+  "page": "tee-height/",
+  "tags": [
+   "laptop",
+   "check"
+  ],
+  "scenario": "A coach picks the driver-only men's set to compare the model with the test.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "set=men_p1_driver",
+  "focus": "The set named driver only with n = 3, the modeled carry per inch about 3.7 yd beside the measured 5.94 yd, and the note that the model holds club speed.",
+  "actions": [
+   "scrollTo:#check"
+  ]
+ },
+ {
+  "id": "laptop-sources",
+  "page": "tee-height/",
+  "tags": [
+   "laptop",
+   "sources"
+  ],
+  "scenario": "A skeptical reader on a laptop checks the sources and assumptions.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "",
+  "focus": "R22-08 named with its sample sizes and elite players, distances simulated from launch data, Phase II mixing driver and 3-wood, turf shots in the default set, the symmetric smash loss, club speed held, the crown assumption, and no best height per player.",
+  "actions": [
+   "scrollTo:#sources"
+  ]
+ }
+]
