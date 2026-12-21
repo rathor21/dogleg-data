@@ -8,7 +8,7 @@ The decisions behind every rule here live on the map, [Map: Dogleg Data agent or
 
 | Agent | Charter | Runs | Owns | Never does |
 |---|---|---|---|---|
-| Conductor | [conductor.md](conductor.md) | Hourly | Picks the top ready issue, plans, directs the build crew, opens PRs | Merges, posts to X, requests repo access |
+| Conductor | [conductor.md](conductor.md) | Hourly, plus on each merge to main | Picks the top ready issue, plans, directs the build crew, opens PRs | Merges, posts to X, requests repo access |
 | Evaluator | [evaluator.md](evaluator.md) | On PRs to main, plus hourly | Done contracts, the holdout set, the gate, merges, the soak live check, promotion, reverts, audits, the gate changelog | Builds features |
 | Publisher | [publisher.md](publisher.md) | Three times a day | X posts and replies through the relay, post metrics, the Monday scoreboard, the backlog order, LinkedIn drafts for Sunny, playbook pruning | Edits site code |
 
