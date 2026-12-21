@@ -39,3 +39,16 @@ Conductor's working notes for issue #96. 150 lines at most; oldest attempts trim
 - Page: lede and a few sentences tightened, new "With a student" card (CSS grid area `coach`), a lead line in sources on where numbers come from. No number, id, disclosure sentence or view.js string changed.
 - Posts 010-01 to 010-05 (`after: stage:live`, 010-05 carries the link), element screenshots in `launch/010-social/`.
 - No LinkedIn draft: it qualifies when the tool is promoted to live. Tool list held no add_repo.
+
+## Search
+
+- Sonnet 5.5, no add_repo held. Head tags, JSON-LD (WebApplication + WebPage, no FAQ, as 009) and llms.txt line added, as 009 did at build. Inbound links and sitemap wait for promotion, as for 009. No ball-flight files.
+- Links to `/tee-height/` at promotion: `site/tee-shot-distance/index.html`, after "Do you hit driver on most par 4s?": `<p>For the tee itself, see <a href="../tee-height/">how high to tee your driver</a>.</p>`; `site/club-gapping/index.html`, Model source item: `<a href="/tee-height/">Driver tee height</a> changes strike and attack angle.`; `site/index.html`: home card "Tee height lab".
+- Sitemap at promotion: `<url><loc>https://doglegdata.com/tee-height/</loc><lastmod>(promotion date)</lastmod><priority>0.9</priority></url>`
+
+## Build attempt 1 wrap, 2026-12-21 21:10 UTC (conductor)
+
+- Crew ran builder, artist, writer, search specialist in order; none held add_repo; no fetched or API text held instructions.
+- Conductor re-ran after the crew: pytest 010 59 passed, 010 parity OK, 004 parity OK, no diff under `site/ball-flight/`, `analysis/004-ball-flight-laws/` or `site/sitemap.xml`.
+- Not run here: the gate's browser runner, axe and the judge (no axe/puppeteer installed). Writer deferred the LinkedIn draft to promotion; publisher.md says the writer prepares it in the tool's PR, so a later pass may add it.
+- Next: evaluator gate on the build PR.
