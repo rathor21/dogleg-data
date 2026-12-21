@@ -279,7 +279,7 @@ function headlineBlock(m, side) {
   } else {
     const r7 = G.referenceCarry("7i", s.h, gol);
     const m7 = G.bagTable(s.mph, ["7i"], state.tg)[0].carryYd;
-    const why = club === "pw" ? "Shot Scope's pitching wedge figures do not state a gender, and the page shows them for men only." : `Shot Scope publishes no ${name.toLowerCase()} carry by handicap.`;
+    const why = club === "pw" ? "Shot Scope's pitching wedge figures do not state a gender, and the page shows them for men." : `Shot Scope publishes no ${name.toLowerCase()} carry by handicap.`;
     html += `<div class="hl-measured hl-only-model">
         <p class="hl-q">The model's carry at ${speedNote} driver speed</p>
         <p class="hl-big"><span class="hl-num">${dist(model)}</span><span class="hl-unit">${distUnit()}</span> <span class="badge-modeled">modeled</span></p>
@@ -492,7 +492,7 @@ function renderSources(m) {
     const ds = pw.bands.filter(([b]) => b <= 15).map(([b, yd]) => yd - G.bagTable(G.driverSpeed(b, "men").mph, ["pw"])[0].carryYd);
     $("short-pw").innerHTML = `The pitching wedge runs ${dist(Math.min(...ds))} to ${dist(Math.max(...ds))} ${distUnit()} under Shot Scope's figures at handicaps 0 to 15 (<a href="#s6">S6</a>, gender not stated in the source).`;
   } else {
-    $("short-pw").textContent = "Women: same set, lofts and attack angles as the men's amateur preset, driven by TrackMan's women's driver speeds (S2). Shot Scope gives women's carry for the 7-iron only (S5).";
+    $("short-pw").textContent = "Women: same set, lofts and attack angles as the men's amateur preset, driven by TrackMan's women's driver speeds (S2). Shot Scope gives women's carry for the 7-iron alone (S5).";
   }
 }
 
