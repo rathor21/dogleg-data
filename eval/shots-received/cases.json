@@ -1,0 +1,234 @@
+[
+  {
+    "id": "phone-default-first-visit",
+    "page": "shots-received/",
+    "tags": [
+      "phone",
+      "search",
+      "headline"
+    ],
+    "scenario": "A golfer arrives from search on a phone asking how many shots a 15 handicap gets. No inputs are set; the page shows its sample tee.",
+    "viewport": {
+      "w": 390,
+      "h": 844,
+      "dpr": 3,
+      "mobile": true
+    },
+    "url": "",
+    "focus": "The Index 15.0 and the sample tee (Course Rating 73.1, Slope 132, par 72, labeled as a sample), and the headline: 18 shots in individual stroke play at 95%, Course Handicap 18.6, 19 at 100%."
+  },
+  {
+    "id": "phone-first-tee-scorecard",
+    "page": "shots-received/",
+    "tags": [
+      "phone",
+      "headline",
+      "card"
+    ],
+    "scenario": "On the first tee a golfer types a 22.4 Index and the scorecard numbers for their tee: Course Rating 71.8, Slope 128, par 72.",
+    "viewport": {
+      "w": 390,
+      "h": 844,
+      "dpr": 3,
+      "mobile": true
+    },
+    "url": "i=22.4&cr=71.8&sr=128&par=72",
+    "focus": "The inputs 22.4, 71.8, 128 and 72, and the headline with the shots received at 95% (24) and at 100% (25), Course Handicap 25.2."
+  },
+  {
+    "id": "phone-stroke-card",
+    "page": "shots-received/",
+    "tags": [
+      "phone",
+      "card"
+    ],
+    "scenario": "A golfer scrolls to the stroke card to see which holes get a second shot. Index 15.0 on the sample tee, at 100%.",
+    "viewport": {
+      "w": 390,
+      "h": 844,
+      "dpr": 3,
+      "mobile": true
+    },
+    "url": "f=singles_match",
+    "focus": "The stroke card: 19 strokes, one on every stroke index and a second on stroke index 1, with the 19 stated.",
+    "actions": [
+      "scrollTo:#card"
+    ]
+  },
+  {
+    "id": "phone-plus-handicap",
+    "page": "shots-received/",
+    "tags": [
+      "phone",
+      "plus",
+      "card"
+    ],
+    "scenario": "A plus 2.3 player on a phone checks which holes give a stroke back on the sample tee.",
+    "viewport": {
+      "w": 390,
+      "h": 844,
+      "dpr": 3,
+      "mobile": true
+    },
+    "url": "i=-2.3",
+    "focus": "The Index shown as +2.3, the headline saying 2 shots given back (not -2 shots), and give-backs on stroke indexes 18 and 17."
+  },
+  {
+    "id": "phone-breakdown",
+    "page": "shots-received/",
+    "tags": [
+      "phone",
+      "breakdown"
+    ],
+    "scenario": "A golfer wonders why they get 18 shots with a 15.0 Index and scrolls to the explanation.",
+    "viewport": {
+      "w": 390,
+      "h": 844,
+      "dpr": 3,
+      "mobile": true
+    },
+    "url": "",
+    "focus": "The breakdown: Index 15.0, slope part 2.5, rating part 1.1, adding to Course Handicap 18.6, each part named.",
+    "actions": [
+      "scrollTo:#breakdown"
+    ]
+  },
+  {
+    "id": "phone-landscape-nine",
+    "page": "shots-received/",
+    "tags": [
+      "phone_land",
+      "nine"
+    ],
+    "scenario": "A golfer on a phone held sideways checks a 9-hole round: Index 15.0, 9-hole Course Rating 36.4, Slope 130, par 36.",
+    "viewport": {
+      "w": 844,
+      "h": 390,
+      "dpr": 3,
+      "mobile": true
+    },
+    "url": "i=15&n=9&cr=36.4&sr=130&par=36",
+    "focus": "Holes set to 9, the 9-hole inputs 36.4, 130 and 36, and the headline: 9 shots, Course Handicap 9.0."
+  },
+  {
+    "id": "tablet-tee-compare",
+    "page": "shots-received/",
+    "tags": [
+      "tablet",
+      "tees"
+    ],
+    "scenario": "A club captain on an iPad compares the sample tee with a forward tee (69.8, 121, par 72) for a 15.0 Index.",
+    "viewport": {
+      "w": 820,
+      "h": 1180,
+      "dpr": 2,
+      "mobile": true
+    },
+    "url": "t2=69.8,121,72",
+    "focus": "The tee table: sample tee Course Handicap 18.6 and 18 shots at 95%, forward tee 13.9 and 13 shots, so the forward tee gives 5 fewer.",
+    "actions": [
+      "scrollTo:#tees"
+    ]
+  },
+  {
+    "id": "tablet-fourball-match",
+    "page": "shots-received/",
+    "tags": [
+      "tablet",
+      "match"
+    ],
+    "scenario": "Two friends set up a four-ball match on an iPad: a 15.0 against a 24.0 on the sample tee.",
+    "viewport": {
+      "w": 820,
+      "h": 1180,
+      "dpr": 2,
+      "mobile": true
+    },
+    "url": "f=fourball_match&o=24",
+    "focus": "Four-ball match play at 90%, Playing Handicaps 17 and 26, and the match line: the 24.0 receives 9 shots on stroke indexes 1 to 9, the 15.0 plays off zero.",
+    "actions": [
+      "scrollTo:#match"
+    ]
+  },
+  {
+    "id": "tablet-small-field",
+    "page": "shots-received/",
+    "tags": [
+      "tablet",
+      "allowances"
+    ],
+    "scenario": "A committee member on an iPad sets a field under 30 players for individual stroke play.",
+    "viewport": {
+      "w": 820,
+      "h": 1180,
+      "dpr": 2,
+      "mobile": true
+    },
+    "url": "sf=1",
+    "focus": "The small-field setting on, the allowance shown as 100%, and 19 shots for the 15.0 Index.",
+    "actions": [
+      "scrollTo:#allowances"
+    ]
+  },
+  {
+    "id": "laptop-coach-strip",
+    "page": "shots-received/",
+    "tags": [
+      "laptop",
+      "strip"
+    ],
+    "scenario": "A coach on a laptop reads every student off one chart for the sample tee at 95%.",
+    "viewport": {
+      "w": 1440,
+      "h": 900,
+      "dpr": 1,
+      "mobile": false
+    },
+    "url": "",
+    "focus": "The sensitivity strip for Index 0 to 36, with readable values such as 1 shot at 0, 18 at 15 and 41 at 36.",
+    "actions": [
+      "scrollTo:#strip"
+    ]
+  },
+  {
+    "id": "laptop-full-card",
+    "page": "shots-received/",
+    "tags": [
+      "laptop",
+      "card",
+      "net"
+    ],
+    "scenario": "A golfer on a laptop enters their course's stroke indexes and hole pars for a 15.0 Index on the sample tee, for a singles match at 100%.",
+    "viewport": {
+      "w": 1440,
+      "h": 900,
+      "dpr": 1,
+      "mobile": false
+    },
+    "url": "f=singles_match&si=7,15,1,11,3,17,9,13,5,8,16,2,12,4,18,10,14,6&hp=4,4,3,5,4,4,3,4,5,4,3,4,5,4,4,3,4,5",
+    "focus": "The hole-by-hole card in hole order with strokes per hole, net par and net double bogey, 19 strokes in all, and hole 3 (stroke index 1) carrying 2 strokes.",
+    "actions": [
+      "scrollTo:#card"
+    ]
+  },
+  {
+    "id": "laptop-sources",
+    "page": "shots-received/",
+    "tags": [
+      "laptop",
+      "sources"
+    ],
+    "scenario": "A skeptical reader on a laptop checks where the numbers come from.",
+    "viewport": {
+      "w": 1440,
+      "h": 900,
+      "dpr": 1,
+      "mobile": false
+    },
+    "url": "",
+    "focus": "The sources section: the Rules of Handicapping document as read, allowances called recommended, the rounding rule for plus halves, par 72 assumed on the sample tee, and no course database.",
+    "actions": [
+      "scrollTo:#sources"
+    ]
+  }
+]
