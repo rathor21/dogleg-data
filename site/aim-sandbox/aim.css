@@ -278,3 +278,16 @@ ul.plain{list-style:none;display:flex;flex-direction:column;gap:.5rem;}
   .card{border:1px solid #ccc;break-inside:avoid;margin-bottom:.6rem;}
   .sources{break-before:page;}
 }
+
+/* ---------- static answer section (scripts/seo/prerender.mjs), outside the hidden <main> ---------- */
+.answers{margin-top:var(--gap);}
+.answers > p{max-width:72ch;margin-bottom:.5rem;}
+.answers > p.answers-lead{font-size:1rem;color:var(--ink);}
+.answers .table-wrap{overflow-x:auto;}
+.answers table{border-collapse:collapse;width:100%;}
+.answers caption{caption-side:top;text-align:left;font-size:.8rem;color:var(--muted);padding-bottom:.35rem;}
+.answers th,.answers td{padding:.3rem .45rem;text-align:left;font-size:.82rem;border-bottom:1px solid var(--line);vertical-align:top;}
+.answers thead th{font-size:.78rem;font-weight:600;color:var(--ink);vertical-align:bottom;border-bottom:2px solid var(--ink);}
+.answers .u{display:block;font-family:var(--mono);font-weight:400;font-size:.75rem;color:var(--muted);}
+.answers .num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;}
+@media print{.answers{display:none !important;}}

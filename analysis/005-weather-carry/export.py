@@ -13,6 +13,8 @@ Writes
       every number the page publishes that does not come live from
       carry.club_table, and the per-club rates (per 10 F, per 1,000 ft, percent
       at 5,000 ft) for every player, in the pattern of 004's golden data.
+      `answers` holds the rows of the static answer tables; scripts/seo/prerender.mjs
+      refuses to write a page whose cells differ from them.
 Idempotent and deterministic: sorted keys, floats to 12 significant digits.
 """
 
@@ -148,6 +150,23 @@ def build_published():
     }
 
 
+ANSWER_PLAYER = "amateur"
+ANSWER_CLUBS = ("7i", "driver")
+ANSWER_TEMPS_F = (40, 50, 60, 70, 80, 90)
+ANSWER_ELEVS_FT = (0, 1000, 2500, 5000, 7000)
+
+
+def build_answers():
+    """Rows of the static answer tables on the page: carry and change by temperature and by elevation."""
+    def row(temp_f, elev_ft):
+        table = carry.club_table(ANSWER_PLAYER, temp_f, elev_ft)
+        return dict(temp_f=temp_f, elev_ft=elev_ft, clubs={
+            c: {k: _row(table, c)[k] for k in ("today_yd", "change_yd", "change_pct")} for c in ANSWER_CLUBS})
+    return dict(player=ANSWER_PLAYER,
+                by_temperature=[row(t, 0) for t in ANSWER_TEMPS_F],
+                by_elevation=[row(70, e) for e in ANSWER_ELEVS_FT])
+
+
 def build_results(published):
     rows = []
     for player in PLAYERS:
@@ -158,6 +177,7 @@ def build_results(published):
         standard_day=dict(temp_f=70.0, elev_ft=0.0, rh=0.5, pressure_pa=air.P0_PA,
                           density=air.STANDARD_DAY.density, viscosity=air.STANDARD_DAY.viscosity),
         published=published,
+        answers=build_answers(),
         clubs=rows,
     )
 
