@@ -41,10 +41,12 @@ URL keys: h, t, gir, p, tp, ud, d, fw, db, u (see CONTRACT.md, "The page").
   </div>
 </header>
 
-<!-- HERO SLOT: the artist adds the hero image here (a <figure class="hero"> with an <img>
-     and alt text that states what it shows). Empty for now: it stays hidden and takes no space.
-     Keep it below 700 px wide hidden so the handicap pickers and the headline stay on a phone's first screen. -->
-<figure class="hero" id="hero" hidden></figure>
+<!-- HERO SLOT: hero image (gemini-3-pro-image, prompts in analysis/007-strokes-benchmark/NOTES.md).
+     Shown as a banner from 700 px; hidden on phones and landscape phones (lazy, so phones never fetch it),
+     so the handicap pickers and the headline stay on a phone's first screen. -->
+<figure class="hero" id="hero">
+  <img src="/strokes-benchmark/art/hero-720.webp" srcset="/strokes-benchmark/art/hero-720.webp 720w, /strokes-benchmark/art/hero-1376.webp 1376w" sizes="(min-width:1400px) 84rem, 100vw" width="1376" height="508" loading="lazy" decoding="async" alt="Retro illustration of an imaginary golf hole read left to right: an oxblood tee box with a ball on a tee, a cream fairway past sand bunkers and a blue pond, and a putting green where a ball rolls toward the flag">
+</figure>
 
 <div id="app-loading" class="state-msg" role="status">Loading the benchmark&hellip;</div>
 <div id="app-error" class="state-msg state-error" role="alert" hidden>Could not load the benchmark data. Try refreshing the page.</div>

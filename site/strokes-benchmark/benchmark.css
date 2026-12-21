@@ -31,7 +31,11 @@ button,select,input{font:inherit;color:inherit;}
 .home-link{font-family:var(--mono);font-size:.75rem;color:var(--ink-soft);text-decoration:none;margin-left:auto;padding:1rem .3rem;line-height:1;}
 .home-link .long{display:none;}
 .home-link:hover{color:var(--clay-text);}
-.hero{margin:0 0 1rem;}
+.hero{margin:0 0 1rem;display:none;}
+.hero img{display:block;width:100%;height:auto;aspect-ratio:1376/508;object-fit:cover;object-position:50% 55%;border:3px double var(--line);border-radius:var(--radius);background:var(--card);}
+@media (min-width:700px){.hero{display:block;}}
+@media (min-width:1100px){.hero img{aspect-ratio:auto;height:clamp(180px,26vh,250px);object-position:50% 74%;}}
+@media (min-width:700px) and (max-height:500px){.hero{display:none;}}
 .state-msg{padding:3rem 1.25rem;text-align:center;color:var(--muted);font-family:var(--mono);font-size:.85rem;}
 .state-error{color:var(--clay-text);}
 
