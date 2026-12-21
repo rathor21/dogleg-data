@@ -327,7 +327,7 @@ function renderBars() {
     <p class="cb-key"><span class="k-you"></span>Your handicap ${h}${t !== null ? ` <span class="k-tgt"></span>Target ${t}` : ""}</p>
     ${rows}
     <div class="cb-row cb-axis"><div class="cb-label"><span class="cb-axis-label">Handicap</span></div><div class="cb-ticks">${ticks}</div></div>`;
-  $("bars-note").innerHTML = `The handicap whose Shot Scope benchmark (${sLink("S6")}, ${sLink("S7")}) matches the number, a benchmark match on one 0 to 30 axis. Past 20 the ladder is modeled.`;
+  $("bars-note").innerHTML = `The handicap whose Shot Scope benchmark (${sLink("S6")}, ${sLink("S7")}) matches your number, read on one 0 to 30 axis. Past 20 the ladder is modeled.`;
 }
 
 // ---------------------------------------------------------------- benchmark table
