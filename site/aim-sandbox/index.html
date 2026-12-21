@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<!--
+Tool 008: where should I aim? An approach shot aim sandbox. Contract: analysis/008-aim-sandbox/CONTRACT.md.
+Unlisted until the soak check: no nav link, no sitemap entry, no llms.txt entry.
+
+Every number on this page comes from one of three places:
+- SOURCES.md (S-numbers), written as plain text or read from data/aim.json,
+- 003's source log (docs/sources/003_Source_Log.md), through the tables export.py copies into data/aim.json, or
+- the model, aim.js (the browser port of analysis/008-aim-sandbox/aim.py), rendered live by app.js.
+analysis/008-aim-sandbox/results/ holds the numbers the page publishes for its default screen, the presets and the browser scenarios.
+
+URL keys: g, h, d, u, gw, gd, px, py, hz, ax, ay, r, ol, od (see CONTRACT.md, "The page").
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Where should I aim on the green? Aim sandbox · Dogleg Data</title>
+<meta name="description" content="Where should I aim on the green, given my misses? Pick your handicap, the shot distance and a green with its pin and hazards. The page finds the aim point with the fewest expected strokes, shows what aiming at the flag costs, and how often each aim finds the green, the water or a bunker. Dispersion from the Dogleg Data Augusta 12 model and Arccos proximity; every number labeled modeled.">
+<link rel="canonical" href="https://doglegdata.com/aim-sandbox/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Where should I aim on the green? Aim sandbox · Dogleg Data">
+<meta property="og:description" content="Pick your handicap, the distance and a green with its pin and hazards. See the aim with the fewest expected strokes and what aiming at the flag costs. Every number labeled modeled.">
+<meta property="og:url" content="https://doglegdata.com/aim-sandbox/">
+<meta property="og:site_name" content="Dogleg Data">
+<meta name="theme-color" content="#F4EDE0">
+<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/aim-sandbox/aim.css">
+<link rel="preload" href="/aim-sandbox/data/aim.json" as="fetch" crossorigin>
+</head>
+<body>
+<a class="skip-link" href="#app">Skip to the aim sandbox</a>
+<div class="wrap">
+
+<header class="page-head">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dogleg Data mark">
+      <path d="M8 28 V14 Q8 8 14 8 H21" fill="none" stroke="#1C1B18" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="26" cy="8" r="3.5" fill="#C05A36"/>
+    </svg>
+    <span class="wordmark">Dogleg Data</span>
+    <span class="tagline">Play the percentages</span>
+    <a class="home-link" href="/">&larr; <span class="long">Dogleg Data </span>home</a>
+  </div>
+</header>
+
+<!-- HERO SLOT: reserved for the artist, as on site/strokes-benchmark/. Drop art at
+     /aim-sandbox/art/hero-720.webp and hero-1376.webp (1376 x 508), add the <img> below and the class
+     "has-art" on the figure. Shown as a banner from 700 px; hidden on phones and landscape phones so the
+     pickers and the answer stay on a phone's first screen.
+     <img src="/aim-sandbox/art/hero-720.webp" srcset="/aim-sandbox/art/hero-720.webp 720w, /aim-sandbox/art/hero-1376.webp 1376w" sizes="(min-width:1400px) 90rem, 100vw" width="1376" height="508" loading="lazy" decoding="async" alt=""> -->
+<figure class="hero" id="hero"></figure>
+
+<div id="app-loading" class="state-msg" role="status">Loading the aim sandbox&hellip;</div>
+<div id="app-error" class="state-msg state-error" role="alert" hidden>Could not load the aim sandbox. Try refreshing the page.</div>
+<noscript><div class="state-msg state-error">The aim sandbox needs JavaScript. Turn it on and reload.</div></noscript>
+
+<main id="app" class="layout" hidden>
+
+  <div class="col col-a">
+    <section class="intro" aria-labelledby="page-title">
+      <p class="kicker">Tool N&ordm; 008 &middot; Aim sandbox</p>
+      <h1 id="page-title">Where to aim on the green, given your misses</h1>
+      <p class="lede">Course strategy for one approach shot. Set your handicap, the distance and the green. The model finds the aim with the fewest expected strokes and shows what the flag costs you.</p>
+    </section>
+
+    <section class="card pickers" id="pickers" aria-label="Handicap, distance and green">
+      <div class="picker">
+        <label class="field-label" for="h-in">Handicap</label>
+        <div class="stepper">
+          <button type="button" class="step" data-step="h:-1" aria-label="Lower the handicap by 1">&minus;</button>
+          <input type="number" id="h-in" class="step-in" inputmode="decimal" min="0" max="30" step="1">
+          <button type="button" class="step" data-step="h:1" aria-label="Raise the handicap by 1">+</button>
+        </div>
+      </div>
+      <div class="picker">
+        <label class="field-label" for="d-in"><span>Distance</span></label>
+        <div class="stepper">
+          <button type="button" class="step" data-step="d:-5" aria-label="Shorten the shot by 5">&minus;</button>
+          <span class="step-in-wrap"><input type="number" id="d-in" class="step-in with-unit" inputmode="numeric" step="1"><span class="step-unit" id="d-unit">yd</span></span>
+          <button type="button" class="step" data-step="d:5" aria-label="Lengthen the shot by 5">+</button>
+        </div>
+      </div>
+      <div class="picker picker-wide">
+        <label class="field-label" for="g-in">Green</label>
+        <div class="g-row">
+          <select id="g-in" class="select"></select>
+          <div class="seg" role="group" aria-label="Units" id="u-seg">
+            <button type="button" data-u="us" aria-pressed="true">yd</button>
+            <button type="button" data-u="metric" aria-pressed="false">m</button>
+          </div>
+        </div>
+      </div>
+      <p class="pick-note" id="pick-note" role="status"></p>
+    </section>
+
+    <section class="card answer" id="answer" aria-live="polite" aria-label="Where to aim"></section>
+  </div>
+
+  <div class="col col-b">
+    <section class="card map-card" id="map" aria-labelledby="map-h">
+      <div class="card-head">
+        <h2 id="map-h">The green from above</h2>
+        <span class="badge-modeled">modeled</span>
+      </div>
+      <div class="map-wrap" id="map-wrap">
+        <svg id="map-svg" role="group" aria-labelledby="map-title map-desc"><title id="map-title">Map of the green</title><desc id="map-desc"></desc></svg>
+      </div>
+      <div class="legend" id="map-legend">
+        <span class="lg"><i class="key key-aim"></i>Your aim (drag it)</span>
+        <span class="lg"><i class="key key-best"></i>Best aim</span>
+        <span class="lg"><i class="key key-ring"></i>68% of solid shots</span>
+        <span class="lg"><i class="key key-ring95"></i>95%</span>
+        <span class="lg"><i class="key key-shade"></i>Darker: aiming there costs more</span>
+      </div>
+      <div class="aim-ctl">
+        <div class="aim-fld">
+          <label for="ax-in" id="ax-lbl">Aim, right of center</label>
+          <div class="aim-row"><input type="number" id="ax-in" class="num-in" inputmode="decimal" step="0.5"><span class="unit" data-unit>yd</span></div>
+        </div>
+        <div class="aim-fld">
+          <label for="ay-in" id="ay-lbl">Aim, long of center</label>
+          <div class="aim-row"><input type="number" id="ay-in" class="num-in" inputmode="decimal" step="0.5"><span class="unit" data-unit>yd</span></div>
+        </div>
+        <div class="aim-btns">
+          <button type="button" class="btn" id="aim-best" aria-pressed="true">Best aim</button>
+          <button type="button" class="btn" id="aim-flag" aria-pressed="false">The flag</button>
+          <button type="button" class="btn" id="aim-center" aria-pressed="false">The middle</button>
+          <button type="button" class="btn" id="copy-btn">Copy link</button>
+        </div>
+      </div>
+      <p class="source-line" id="map-note"></p>
+    </section>
+  </div>
+
+  <div class="col col-c">
+    <section class="card cards-card" id="cards" aria-labelledby="cards-h">
+      <div class="card-head">
+        <h2 id="cards-h">At your aim</h2>
+        <span class="badge-modeled">modeled</span>
+      </div>
+      <p class="ctx" id="cards-ctx"></p>
+      <div class="kpis" id="kpis"></div>
+      <p class="sens" id="sens"></p>
+    </section>
+
+    <section class="card why" id="why" aria-labelledby="why-h">
+      <div class="card-head">
+        <h2 id="why-h">Why the middle wins more often than you think</h2>
+      </div>
+      <p id="why-p"></p>
+    </section>
+  </div>
+
+  <section class="card disp" id="dispersion" aria-labelledby="disp-h">
+    <div class="card-head">
+      <h2 id="disp-h">Your dispersion</h2>
+      <span class="ctx" id="disp-ctx" style="margin:0"></span>
+    </div>
+    <div class="disp-grid">
+      <div>
+        <div class="dl" id="disp-dl"></div>
+        <div class="second" id="disp-second"></div>
+      </div>
+      <div class="ovr">
+        <h3>Your launch-monitor numbers <span class="badge-user">USER INPUT</span></h3>
+        <div class="ovr-grid">
+          <div class="aim-fld">
+            <label for="ol-in">Lateral SD</label>
+            <div class="aim-row"><input type="number" id="ol-in" class="num-in" inputmode="decimal" min="1" max="40" step="0.5" placeholder="model"><span class="unit">yd</span></div>
+          </div>
+          <div class="aim-fld">
+            <label for="od-in">Depth SD</label>
+            <div class="aim-row"><input type="number" id="od-in" class="num-in" inputmode="decimal" min="1" max="40" step="0.5" placeholder="model"><span class="unit">yd</span></div>
+          </div>
+        </div>
+        <p class="ovr-note" id="ovr-note"></p>
+        <p class="ovr-result" id="ovr-result" hidden></p>
+        <div class="draw-actions"><button type="button" class="btn" id="ovr-clear">Clear my numbers</button></div>
+      </div>
+      <div>
+        <h3>Depth to lateral ratio <span class="badge-modeled">modeled</span></h3>
+        <div class="ratio-row">
+          <div class="stepper">
+            <button type="button" class="step" data-step="r:-0.1" aria-label="Lower the ratio by 0.1">&minus;</button>
+            <input type="number" id="r-in" class="step-in" inputmode="decimal" min="2" max="3.5" step="0.1" aria-label="Depth to lateral ratio">
+            <button type="button" class="step" data-step="r:0.1" aria-label="Raise the ratio by 0.1">+</button>
+          </div>
+          <p id="ratio-note"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card draw" id="draw" aria-labelledby="draw-h">
+    <div class="card-head">
+      <h2 id="draw-h">Draw your own green</h2>
+      <span class="ctx" style="margin:0">sizes in yd</span>
+    </div>
+    <div class="draw-top">
+      <div class="draw-grid">
+        <div class="aim-fld"><label for="gw-in">Width, side to side</label><div class="aim-row"><input type="number" id="gw-in" class="num-in" inputmode="decimal" min="15" max="45" step="1"><span class="unit">yd</span></div></div>
+        <div class="aim-fld"><label for="gd-in">Depth, front to back</label><div class="aim-row"><input type="number" id="gd-in" class="num-in" inputmode="decimal" min="15" max="45" step="1"><span class="unit">yd</span></div></div>
+        <div class="aim-fld"><label for="px-in">Pin, right of center</label><div class="aim-row"><input type="number" id="px-in" class="num-in" inputmode="decimal" step="0.5"><span class="unit">yd</span></div></div>
+        <div class="aim-fld"><label for="py-in">Pin, long of center</label><div class="aim-row"><input type="number" id="py-in" class="num-in" inputmode="decimal" step="0.5"><span class="unit">yd</span></div></div>
+      </div>
+      <div>
+        <h3>Pin position</h3>
+        <div class="pin-grid" id="pin-grid" role="group" aria-label="Named pin positions"></div>
+      </div>
+      <div>
+        <h3>Hazards, up to 3</h3>
+        <div class="hz-list" id="hz-list"></div>
+        <div class="draw-actions">
+          <button type="button" class="btn" id="hz-add">Add a hazard</button>
+          <button type="button" class="btn" id="draw-reset">Back to the preset</button>
+        </div>
+        <p class="draw-msg" id="draw-msg" role="status"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card sources" id="sources" aria-labelledby="sources-h">
+    <div class="card-head">
+      <h2 id="sources-h">Sources and assumptions</h2>
+    </div>
+    <p class="ctx" id="sources-ctx"></p>
+    <div class="src-grid">
+      <div>
+        <h3>How the model works</h3>
+        <ul class="plain">
+          <li><b>Your misses.</b> The spread of your solid strikes comes from the Dogleg Data Augusta 12 model, which sets each handicap's spread so it hits the green at the published rate from its 50% green-in-regulation distance (003 Anchor 1). Below 110 yd the spread shrinks less than distance, following Arccos proximity at 60 to 80 yd against 100 to 120 yd (<a class="sref" href="#s6">S6</a>).</li>
+          <li><b>The depth to lateral ratio is modeled.</b> No source measures approach-iron misses split into depth and side to side. The model uses 2.5 to 1, with a range of 2.0 to 3.5 (003 Anchor 2, from Broadie's short-game ratio of about 3 to 1). Change it in "Your dispersion".</li>
+          <li><b>Mishits.</b> A share of shots, rising with handicap, comes up a quarter of the distance short (003 rev 7 mishit tail, modeled).</li>
+          <li><b>Putting.</b> Expected putts by distance and handicap come from Shot Scope make rates and the Tour three-putt shape (003 Anchor 8).</li>
+          <li><b>Misses off the green.</b> Rough and bunker cost an up-and-down at the Arccos rate for your handicap (<a class="sref" href="#s7">S7</a>), or 3.3 strokes when it fails (003 Anchor 5).</li>
+          <li><b>Water is priced as modeled.</b> One penalty stroke plus a rough recovery. No source gives an amateur's cost from a water ball (<a class="sref" href="#s9">S9</a>). The line under the cards shows the answer if water cost half a stroke more.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>What the tool leaves out</h3>
+        <ul class="plain">
+          <li><b>No wind.</b> No source gives a wind effect by distance for a generic green.</li>
+          <li><b>No slopes or run-out.</b> A ball stops where it lands. Banks, false fronts and roll-off are absent.</li>
+          <li><b>No short-siding.</b> A miss costs the same on either side of the flag, and distance from the green does not change the price.</li>
+          <li><b>Ellipse greens.</b> The green is an oval. Kidney and other shapes are out of scope for now.</li>
+          <li><b>Above 20 handicap every number is extrapolated</b> and labeled modeled: the 15 to 20 trend continues to 30 for the spread and the up-and-down rates, the mishit share holds at the 20 value, and putting holds at the 20 tier.</li>
+          <li><b>Broadie's angle comes from tee shots.</b> The second reading in "Your dispersion" turns Broadie's driver direction spread into yards at your distance (<a class="sref" href="#s1">S1</a>). The move from drives to irons is an untested assumption, so the score never uses it.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Labels</h3>
+        <ul class="plain">
+          <li><span class="tag tag-derived">derived</span> the spread for handicaps 0 to 10 at 110 yd and longer, read off 003's anchors.</li>
+          <li><span class="badge-modeled">modeled</span> everything else the model computes: expected strokes, rates, the best aim, the axes.</li>
+          <li><span class="badge-user">USER INPUT</span> your own launch-monitor spread, which replaces the model's and drops the mishit tail.</li>
+        </ul>
+        <h3>Source list</h3>
+        <ol class="src-list">
+          <li id="s1"><b>S1</b> Broadie (2008), "Assessing Golfer Performance Using Golfmetrics", Science and Golf V, Table 1: direction SD on long tee shots by score band. <a href="https://business.columbia.edu/sites/default/files-efs/pubfiles/2851/broadie_wscg_v_200802.pdf">columbia.edu</a></li>
+          <li id="s6"><b>S6</b> Arccos, "Course Management 101", 2018: proximity by handicap at 60 to 80 and 100 to 120 yd. <a href="https://uk.arccosgolf.com/blogs/community/course-management-101-what-layup-yardage-is-your-sweet-spot">arccosgolf.com</a></li>
+          <li id="s7"><b>S7</b> Golf Monthly, Arccos data, 2024: up-and-down from rough and bunker by handicap. <a href="https://www.golfmonthly.com/features/is-it-better-to-miss-the-green-in-the-bunker-or-rough-the-data-is-clear-cut">golfmonthly.com</a></li>
+          <li id="s9"><b>S9</b> Rules of Golf: a water ball costs one penalty stroke. No amateur cost source found.</li>
+          <li id="s003"><b>003</b> Dogleg Data, Augusta 12 aim-point model and its source log (Anchors 1, 2, 5, 8). <a href="/augusta-12/">doglegdata.com/augusta-12</a> &middot; <a href="https://github.com/rathor21/dogleg-data/blob/main/docs/sources/003_Source_Log.md">source log</a></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p class="signoff">Dogleg Data &middot; Play the percentages.</p>
+  <p>Charts are free to use with credit: <a href="/cite/">doglegdata.com/cite</a></p>
+</footer>
+
+</div>
+
+<script>
+/* If the app does not start (a failed module import, an old browser), swap the loading text for the error. */
+(function(){
+  function fail(){
+    if (window.__aimReady) return;
+    var l=document.getElementById('app-loading'), e=document.getElementById('app-error');
+    if (l) l.hidden=true;
+    if (e) e.hidden=false;
+  }
+  window.addEventListener('error', function(ev){ if (ev && ev.filename && /aim-sandbox/.test(ev.filename)) fail(); });
+  setTimeout(fail, 20000);
+})();
+</script>
+<script type="module" src="/aim-sandbox/app.js"></script>
+</body>
+</html>
