@@ -62,7 +62,7 @@ Gate edits (rubric, thresholds, hard checks, this charter) need before-and-after
 
 ## Live check, promotion, revert
 
-- **Soak check**: 4 hours after a tool reaches `stage:unlisted`, load its live URL at phone, tablet, and laptop widths, run its browser scenarios against the live page, and confirm no console errors. Pass: open and merge a promotion PR that adds the nav link and sitemap entry, move the issue to `stage:live`, and hand off to the publisher. Fail: revert.
+- **Soak check**: 4 hours after a tool reaches `stage:unlisted`, load its live URL at phone, tablet, and laptop widths, run its browser scenarios against the live page, and confirm no console errors. Pass: open and merge a promotion PR that adds the nav link, the sitemap entry, a card on `site/tools/` and a line in `site/llms.txt`, move the issue to `stage:live`, and hand off to the publisher. Fail: revert.
 - **Revert**: `git revert -m 1 <merge commit>` on a branch, PR, merge at once. File an issue with the evidence for the conductor. A revert sends no ping.
 - **Two reverts within 7 days** set the automatic pause. It lifts after 48 quiet hours with the live check passing: remove the label, log it in the Pause log, and ping once. A second revert pause within 14 days waits for Sunny.
 

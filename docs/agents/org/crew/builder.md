@@ -17,4 +17,5 @@ Model: Opus 5.5.
 
 - Phone, tablet, and laptop widths with no console errors and no serious axe failures.
 - No nav link and no sitemap entry. The evaluator adds them at promotion.
+- Crawlable answer. Add the tool to `scripts/seo/prerender.mjs`: an h2 phrased as the golfer's question, an answer-first lead with the headline number and its source, and a sourced table, all computed from the page's own JS model. Place it outside any element hidden until JS loads. Run the script twice; the second run must report every page unchanged.
 - Report what you changed and the test results to the conductor in under 20 lines.
