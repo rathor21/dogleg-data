@@ -314,3 +314,11 @@ svg text{font-family:var(--mono);}
   .print-only{display:block;}
   .print-foot{font-family:var(--mono);font-size:.75rem;color:var(--muted);margin-top:.6rem;}
 }
+
+/* ---------- static answer section (scripts/seo/prerender.mjs) ---------- */
+.answers > p{font-size:.95rem;max-width:72ch;margin:.5rem 0;}
+.answers > p.answers-lead{font-size:1.05rem;}
+.answers .answers-wrap{overflow-x:auto;margin-bottom:1rem;}
+.answers caption{caption-side:top;text-align:left;font-size:.8rem;color:var(--muted);padding-bottom:.35rem;}
+.answers .field-table tbody th{color:var(--ink);font-family:var(--sans);}
+@media print{.answers{display:none !important;}}

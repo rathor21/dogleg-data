@@ -309,3 +309,9 @@ ul.plain{list-style:none;display:flex;flex-direction:column;gap:.5rem;}
   .table-wrap{overflow:visible;}
   .sources{break-before:page;}
 }
+
+/* ---------- static answer section (scripts/seo/prerender.mjs), outside the hidden <main> ---------- */
+.answers{margin-top:var(--gap);}
+.answers > p.answers-lead{font-size:1rem;color:var(--ink);max-width:72ch;}
+.answers caption{caption-side:top;text-align:left;font-size:.8rem;color:var(--muted);padding-bottom:.35rem;}
+@media print{.answers{display:none !important;}}

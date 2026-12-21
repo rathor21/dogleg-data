@@ -6,7 +6,8 @@ Dogleg Data is an independent golf analytics publication for the golfer who play
 
 ## Pages
 
-- [Home](https://doglegdata.com/): Site overview and the latest analysis, "Face, Path, and the Ball Flight Laws, in Numbers."
+- [Home](https://doglegdata.com/): Site overview, the latest tool (008, the approach shot aim sandbox) and every analysis.
+- [Tools](https://doglegdata.com/tools/): Index of every free calculator on the site, each with the question it answers.
 - [Face, Path, and the Ball Flight Laws, in Numbers](https://doglegdata.com/ball-flight/): The face sets the start line, and the gap between face and path sets the curve. A flight model fitted to TrackMan's published Tour averages puts a number on each rule for the driver, the 6-iron and the wedge, with live figures. Model numbers are labeled modeled.
 - [Ball flight lab](https://doglegdata.com/ball-flight/tool.html): Set club speed, attack angle, club path, face angle and dynamic loft (with the path and loft following the attack angle), plus the lie at impact and the strike location under Advanced, watch the shot fly over a driving range, and read its ball flight name and every number against an ideal band. Built for coaches to use with a student.
 - [Weather and altitude carry adjuster](https://doglegdata.com/weather-carry/): How much farther does the ball go at altitude, and how much shorter in the cold? Enter the temperature and course elevation, plus optional humidity, pressure, player type and club speed, and read each club's carry today next to a standard day (70 F, sea level, 50% humidity), with a printable yardage card. Carries are modeled from the Dogleg Data ball flight model.

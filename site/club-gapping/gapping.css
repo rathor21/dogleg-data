@@ -350,3 +350,11 @@ table{border-collapse:collapse;width:100%;}
 .chart-card .card-head{gap:.35rem .6rem;}
 .cmp-field .select{font-size:.8rem;padding:.3rem 2rem .3rem .75rem;background-position:right .65rem center;}
 @media (max-width:699px){.cmp-field{margin-left:auto;}}
+
+/* ---------- static answer section (scripts/seo/prerender.mjs), outside the hidden <main> ---------- */
+.answers{margin-top:var(--gap);}
+.answers > p:not(.source-line){font-size:.9rem;color:var(--ink-soft);max-width:72ch;margin-bottom:.5rem;}
+.answers > p.answers-lead{font-size:1rem;color:var(--ink);}
+.answers caption{caption-side:top;text-align:left;font-size:.8rem;color:var(--muted);padding-bottom:.35rem;}
+.answers .answers-narrow{max-width:40rem;}
+@media print{.answers{display:none !important;}}
