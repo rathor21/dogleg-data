@@ -48,12 +48,12 @@ URL keys: g, h, d, u, gw, gd, px, py, hz, ax, ay, r, ol, od (see CONTRACT.md, "T
   </div>
 </header>
 
-<!-- HERO SLOT: reserved for the artist, as on site/strokes-benchmark/. Drop art at
-     /aim-sandbox/art/hero-720.webp and hero-1376.webp (1376 x 508), add the <img> below and the class
-     "has-art" on the figure. Shown as a banner from 700 px; hidden on phones and landscape phones so the
-     pickers and the answer stay on a phone's first screen.
-     <img src="/aim-sandbox/art/hero-720.webp" srcset="/aim-sandbox/art/hero-720.webp 720w, /aim-sandbox/art/hero-1376.webp 1376w" sizes="(min-width:1400px) 90rem, 100vw" width="1376" height="508" loading="lazy" decoding="async" alt=""> -->
-<figure class="hero" id="hero"></figure>
+<!-- HERO SLOT: hero image (gemini-3-pro-image, prompts in analysis/008-aim-sandbox/NOTES.md).
+     Shown as a banner from 700 px; hidden on phones and landscape phones (lazy, so phones never fetch it),
+     so the pickers and the answer stay on a phone's first screen. -->
+<figure class="hero has-art" id="hero">
+  <img src="/aim-sandbox/art/hero-720.webp" srcset="/aim-sandbox/art/hero-720.webp 720w, /aim-sandbox/art/hero-1376.webp 1376w" sizes="(min-width:1400px) 90rem, 100vw" width="1376" height="508" loading="lazy" decoding="async" alt="Retro illustration of an imaginary approach shot: a dotted ball flight lands on a clay target in the middle of the green, well left of a flag tucked beside a blue lake on the right">
+</figure>
 
 <div id="app-loading" class="state-msg" role="status">Loading the aim sandbox&hellip;</div>
 <div id="app-error" class="state-msg state-error" role="alert" hidden>Could not load the aim sandbox. Try refreshing the page.</div>
