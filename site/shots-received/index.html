@@ -26,8 +26,12 @@ URL keys: i, n, cr, sr, par, f, pct, sf, si, hp, t2, t3, t4, o (see CONTRACT.md,
 <meta property="og:description" content="Type your Handicap Index and the tee's Course Rating, Slope Rating and par. See your Course Handicap, the shots you get in each format and which holes get them.">
 <meta property="og:url" content="https://doglegdata.com/shots-received/">
 <meta property="og:site_name" content="Dogleg Data">
-<!-- ART HOOK (og): when art/hero-1376.webp exists, add og:image, og:image:width 1376, og:image:height 508,
-     og:image:alt, twitter:card summary_large_image and twitter:image here, as site/aim-sandbox/index.html does. -->
+<meta property="og:image" content="https://doglegdata.com/shots-received/art/hero-1376.webp">
+<meta property="og:image:width" content="1376">
+<meta property="og:image:height" content="508">
+<meta property="og:image:alt" content="Retro illustration of an imaginary golf course: a row of tee markers in five colours on the first tee, with holes and flags receding over rolling hills">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://doglegdata.com/shots-received/art/hero-1376.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -49,12 +53,12 @@ URL keys: i, n, cr, sr, par, f, pct, sf, si, hp, t2, t3, t4, o (see CONTRACT.md,
   </div>
 </header>
 
-<!-- HERO SLOT: the artist fills it. Drop art/hero-720.webp and art/hero-1376.webp into site/shots-received/,
-     then remove `hidden` from the figure and uncomment the img below. Like 008, the banner shows from 700 px wide
-     and stays hidden on phones, so the inputs and the answer keep a phone's first screen.
-<img src="/shots-received/art/hero-720.webp" srcset="/shots-received/art/hero-720.webp 720w, /shots-received/art/hero-1376.webp 1376w" sizes="(min-width:1400px) 90rem, 100vw" width="1376" height="508" loading="lazy" decoding="async" alt="">
--->
-<figure class="hero" id="hero" hidden></figure>
+<!-- HERO SLOT: hero image (gemini-3-pro-image, prompt in analysis/009-shots-received/NOTES.md).
+     Shown as a banner from 700 px; hidden on phones and landscape phones (lazy, so phones never fetch it),
+     so the inputs and the answer stay on a phone's first screen. -->
+<figure class="hero has-art" id="hero">
+  <img src="/shots-received/art/hero-720.webp" srcset="/shots-received/art/hero-720.webp 720w, /shots-received/art/hero-1376.webp 1376w" sizes="(min-width:1400px) 84rem, 100vw" width="1376" height="508" loading="lazy" decoding="async" alt="Retro illustration of an imaginary golf course: a row of tee markers in five colours on the first tee, with holes and flags receding over rolling hills">
+</figure>
 
 <div id="app-loading" class="state-msg" role="status">Loading the calculator&hellip;</div>
 <div id="app-error" class="state-msg state-error" role="alert" hidden>Could not load the calculator. Try refreshing the page.</div>
