@@ -306,33 +306,119 @@ export function createAim(data) {
     for (let i = 0; i < n; i++) w[i] /= s;
     return [pts, w];
   }
+  // Putts on the green for the tier mix tw, as one function of ft. When every tier shares the
+  // make-table keys (003's tables do), the segment is found once per call instead of once per
+  // tier and table; the arithmetic per value stays that of greenStrokes and puttsFor.
+  function puttsFn(tw) {
+    const Ps = tw.map(([t]) => PUTT[t]);
+    const K = Ps[0].mk;
+    const shared = Ps.every((P) => P.mk.length === K.length && P.mk.every((k, i) => k === K[i]));
+    if (!shared) return (ft) => puttsFor(tw, ft);
+    const nK = K.length, nT = T3K.length;
+    const V0 = Ps[0].mv, s0 = Ps[0].scale, w0 = tw[0][1];
+    const two = tw.length === 2;
+    const V1 = two ? Ps[1].mv : null, s1 = two ? Ps[1].scale : 0, w1 = two ? tw[1][1] : 0;
+    const g = (p1, shape, scale) => {
+      const p3raw = shape * scale;
+      const p3 = Math.min(p3raw, Math.max(0.0, 1.0 - p1));
+      const p2 = Math.max(0.0, 1.0 - p1 - p3);
+      return p1 + 2.0 * p2 + 3.0 * p3;
+    };
+    return (ft) => {
+      let a, b;
+      if (ft <= K[0]) {
+        a = V0[0];
+        b = two ? V1[0] : 0;
+      } else if (ft >= K[nK - 1]) {
+        a = V0[nK - 1];
+        b = two ? V1[nK - 1] : 0;
+      } else {
+        let i = 0;
+        while (!(K[i] <= ft && ft <= K[i + 1])) i++;
+        const t = (ft - K[i]) / (K[i + 1] - K[i]);
+        a = V0[i] + t * (V0[i + 1] - V0[i]);
+        b = two ? V1[i] + t * (V1[i + 1] - V1[i]) : 0;
+      }
+      let shape;
+      if (ft <= 5.0) shape = 0.0;
+      else if (ft <= T3K[0]) shape = T3V[0];
+      else if (ft >= T3K[nT - 1]) shape = T3V[nT - 1];
+      else {
+        let i = 0;
+        while (!(T3K[i] <= ft && ft <= T3K[i + 1])) i++;
+        const t = (ft - T3K[i]) / (T3K[i + 1] - T3K[i]);
+        shape = T3V[i] + t * (T3V[i + 1] - T3V[i]);
+      }
+      if (!two) return g(a, shape, s0);
+      return w0 * g(a, shape, s0) + w1 * g(b, shape, s1);
+    };
+  }
   // A prepared context: everything that does not depend on the aim.
   function context(hole, h, comps, we) {
     const u = upAndDown(h);
     const rough = missPrice(u.rough);
-    return { C: compile(hole), h, comps, tw: puttTiers(h), price: [0, rough, missPrice(u.bunker), 1.0 + we + rough] };
+    const tw = puttTiers(h);
+    const C = compile(hole);
+    // Code of the first hazard set in a bit mask (bit k = hazard k), -1 for none.
+    const first = new Int8Array(1 << C.zs.length).fill(-1);
+    for (let m = 1; m < first.length; m++) {
+      let k = 0;
+      while (!(m & (1 << k))) k++;
+      first[m] = C.zs[k].code;
+    }
+    return { C, h, comps, tw, putts: puttsFn(tw), first, price: [0, rough, missPrice(u.bunker), 1.0 + we + rough] };
+  }
+  // Per-axis hazard masks: bit k is set when hazard k's band test passes on that axis. A cell is
+  // in hazard k when both its column and its row carry bit k; regionCode runs the same tests.
+  function axisMasks(zs, vals, isX, out) {
+    for (let i = 0; i < vals.length; i++) {
+      const v = vals[i];
+      let m = 0;
+      for (let k = 0; k < zs.length; k++) {
+        const z = zs[k];
+        let ok;
+        if (z.onX === isX) {
+          const across = z.sign > 0 ? v : -v;
+          ok = across >= z.lo && across <= z.hi;
+        } else ok = z.half < 0 || Math.abs(v) <= z.half;
+        if (ok) m |= 1 << k;
+      }
+      out[i] = m;
+    }
   }
   function evalCore(ctx, ax, ay, n) {
-    const { C, comps, tw, price } = ctx;
-    const px = C.px, py = C.py;
+    const { C, comps, price, putts, first } = ctx;
+    const px = C.px, py = C.py, hw = C.hw, hd = C.hd, zs = C.zs;
+    const colM = new Int32Array(n), rowM = new Int32Array(n);
+    const qx2 = new Float64Array(n), dx2 = new Float64Array(n);
     let total = 0;
     const probs = [0, 0, 0, 0];
     for (const [cw, sl, sd, shift] of comps) {
       const [xs, wx] = axis(ax, sl, n);
       const [ys, wy] = axis(ay + shift, sd, n);
+      axisMasks(zs, xs, true, colM);
+      axisMasks(zs, ys, false, rowM);
+      for (let i = 0; i < n; i++) {
+        const qx = xs[i] / hw;
+        qx2[i] = qx * qx;
+        const dx = xs[i] - px;
+        dx2[i] = dx * dx;
+      }
       let t = 0, p0 = 0, p1 = 0, p2 = 0, p3 = 0;
       for (let j = 0; j < n; j++) {
-        const y = ys[j], wyj = wy[j];
+        const y = ys[j], wyj = wy[j], rm = rowM[j];
         const dy = y - py;
+        const dy2 = dy * dy;
+        const qy = y / hd;
+        const qy2 = qy * qy;
         for (let i = 0; i < n; i++) {
-          const x = xs[i];
           const w = wyj * wx[i];
-          const code = regionCode(C, x, y);
-          if (code === 0) {
-            const dx = x - px;
-            t += w * puttsFor(tw, FT_PER_YD * Math.sqrt(dx * dx + dy * dy));
+          const hz = rm & colM[i] ? first[rm & colM[i]] : -1;
+          if (hz < 0 && qx2[i] + qy2 <= 1.0) {
+            t += w * putts(FT_PER_YD * Math.sqrt(dx2[i] + dy2));
             p0 += w;
           } else {
+            const code = hz < 0 ? 1 : hz;
             t += w * price[code];
             if (code === 1) p1 += w;
             else if (code === 2) p2 += w;
@@ -413,7 +499,10 @@ export function createAim(data) {
     const cut = q(rows[cells[0][1]][cells[0][2]] + SEARCH.basin_strokes);
     const basin = [];
     for (const [k, j, i] of cells.slice(0, SEARCH.basin_max)) if (k <= cut) basin.push([xs[i], ys[j]]);
-    const ranked = basin.map(([x, y], k) => [q(f(x, y)), k, x, y]);
+    // Rank the basin at the cheaper mid grid, then rescore its leaders at n_grid.
+    const mid = basin.map(([x, y], k) => [q(evalCore(ctx, x, y, SEARCH.mid_n_grid).expected), k, x, y]);
+    mid.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const ranked = mid.slice(0, SEARCH.rescore).map(([, k, x, y]) => [q(f(x, y)), k, x, y]);
     ranked.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
     const leaders = (points, count) => {
       const out = [];
@@ -447,6 +536,16 @@ export function createAim(data) {
         }
       }
       if (best === null || q(cv) < q(best[0])) best = [cv, cx, cy];
+    }
+    // The n_grid surface ripples at the 0.5 yd scale and a compass step can stall on a ripple,
+    // so a 0.5 yd lattice around the best gets the last word.
+    const [, bx0, by0] = best;
+    for (let j = -SEARCH.polish; j <= SEARCH.polish; j++) {
+      for (let i = -SEARCH.polish; i <= SEARCH.polish; i++) {
+        const qx = clamp(bx0 + i * 0.5, bx), qy = clamp(by0 + j * 0.5, by);
+        const v = f(qx, qy);
+        if (q(v) < q(best[0])) best = [v, qx, qy];
+      }
     }
     const [px, py] = hole.pin;
     const flagE = f(px, py);

@@ -162,15 +162,111 @@ function clampAim(a) {
 function currentAim() {
   return S.aim ? clampAim(S.aim) : R.best.aim;
 }
-function search() {
+// ---------------------------------------------------------------- search lanes
+// Each lane runs one bestAim search at a time in its own Web Worker (worker.js), so input and
+// drawing never wait on a search, and the verdict and the water sensitivity run side by side.
+// A newer request replaces a queued one, so a burst of inputs costs one search, not one each.
+// Without workers (or if one fails to load) the lane runs the same search on the main thread.
+function runSearch(job) {
   const t0 = performance.now();
-  const best = M.bestAim(hole, S.h, S.d, opts());
-  const flag = M.evaluate(hole, S.h, S.d, hole.pin, opts());
-  const center = M.evaluate(hole, S.h, S.d, [0, 0], opts());
-  const bestEval = M.evaluate(hole, S.h, S.d, best.aim, opts());
-  const disp = M.dispersion(S.h, S.d, S.r);
-  R = { best, flag, center, bestEval, disp, sens: null, broadie: M.broadieLateral(S.h, S.d) };
-  timing.search.push(performance.now() - t0);
+  const best = M.bestAim(job.hole, job.h, job.d, job.opts);
+  const out = { best };
+  if (job.full) {
+    out.flag = M.evaluate(job.hole, job.h, job.d, job.hole.pin, job.opts);
+    out.center = M.evaluate(job.hole, job.h, job.d, [0, 0], job.opts);
+    out.bestEval = M.evaluate(job.hole, job.h, job.d, best.aim, job.opts);
+  }
+  out.ms = performance.now() - t0;
+  return out;
+}
+class Lane {
+  constructor() {
+    this.w = null;
+    this.busy = null;
+    this.queued = null;
+    this.seq = 0;
+    this.cache = new Map(); // last few results by job, so a repeated input answers at once
+    try {
+      this.w = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
+      this.w.onmessage = (ev) => this.done(ev.data);
+      this.w.onerror = (ev) => {
+        ev.preventDefault();
+        this.fail();
+      };
+      this.w.postMessage({ type: "init", data: D });
+    } catch (e) {
+      this.w = null;
+    }
+  }
+  run(job) {
+    const key = JSON.stringify(job);
+    return new Promise((resolve) => {
+      if (this.queued) this.queued.resolve(null);
+      this.queued = null;
+      if (this.cache.has(key)) return resolve(this.cache.get(key));
+      this.queued = { job, key, resolve };
+      if (!this.busy) this.next();
+    });
+  }
+  next() {
+    const b = this.queued;
+    this.queued = null;
+    if (!b) return;
+    this.busy = b;
+    b.id = ++this.seq;
+    if (this.w) this.w.postMessage({ ...b.job, id: b.id });
+    else
+      setTimeout(() => {
+        let r;
+        try {
+          r = runSearch(b.job);
+        } catch (e) {
+          r = { error: String(e.message) };
+        }
+        this.finish(b, r);
+      }, 0);
+  }
+  done(msg) {
+    if (this.busy && msg.id === this.busy.id) this.finish(this.busy, msg);
+  }
+  finish(b, r) {
+    if (this.busy !== b) return;
+    this.busy = null;
+    if (!r.error) {
+      this.cache.set(b.key, r);
+      if (this.cache.size > 8) this.cache.delete(this.cache.keys().next().value);
+    }
+    b.resolve(r);
+    this.next();
+  }
+  fail() {
+    // The worker did not load or crashed: run on the main thread from now on.
+    if (this.w) this.w.terminate();
+    this.w = null;
+    const b = this.busy;
+    this.busy = null;
+    if (b) {
+      if (this.queued) b.resolve(null);
+      else this.queued = b;
+    }
+    this.next();
+  }
+}
+let lanes = null;
+
+const job = (extra, full) => ({ hole, h: S.h, d: S.d, opts: opts(extra), full });
+let sensDone = null; // {token, best} once the water sensitivity search for that token lands
+function setResults(res, token) {
+  R = {
+    token,
+    best: res.best,
+    flag: res.flag,
+    center: res.center,
+    bestEval: res.bestEval,
+    disp: M.dispersion(S.h, S.d, S.r),
+    sens: sensDone && sensDone.token === token ? sensDone.best : null,
+    broadie: M.broadieLateral(S.h, S.d),
+  };
 }
 function evalCurrent(n) {
   cur = M.evaluate(hole, S.h, S.d, currentAim(), opts({ n_grid: n }));
@@ -179,30 +275,35 @@ function evalCurrent(n) {
 
 function recompute() {
   const token = ++searchToken;
+  buildHole();
   $("answer").classList.add("pending");
-  setTimeout(() => {
-    if (token !== searchToken) return;
-    search();
+  scheduleSens(token);
+  const t0 = performance.now();
+  lanes.main.run(job({}, true)).then((res) => {
+    if (!res || token !== searchToken) return;
+    if (res.error) return console.error(res.error);
+    timing.search.push(performance.now() - t0);
+    setResults(res, token);
     evalCurrent(D.verdict_n_grid);
     renderAll();
     $("answer").classList.remove("pending");
     writeURL();
-    scheduleSens(token);
-  }, 0);
+  });
 }
 function scheduleSens(token) {
-  const hasWater = hole.hazards.some((z) => z.kind === "water");
-  if (!hasWater) {
-    renderSens();
-    return;
-  }
-  setTimeout(() => {
-    if (token !== searchToken) return;
-    const t0 = performance.now();
-    R.sens = M.bestAim(hole, S.h, S.d, opts({ water_extra: D.water_sensitivity }));
+  sensDone = null;
+  if (!hole.hazards.some((z) => z.kind === "water")) return;
+  const t0 = performance.now();
+  lanes.sens.run(job({ water_extra: D.water_sensitivity }, false)).then((res) => {
+    if (!res || token !== searchToken) return;
+    if (res.error) return console.error(res.error);
     timing.sens.push(performance.now() - t0);
-    renderSens();
-  }, 30);
+    sensDone = { token, best: res.best };
+    if (R && R.token === token) {
+      R.sens = res.best;
+      renderSens();
+    }
+  });
 }
 
 // ---------------------------------------------------------------- render: pickers
@@ -882,15 +983,19 @@ async function main() {
   M = createAim(D);
   readURL();
   buildHole();
+  lanes = { main: new Lane(), sens: new Lane() };
+  const token = searchToken;
+  scheduleSens(token);
+  const first = await lanes.main.run(job({}, true));
+  if (first.error) throw new Error(first.error);
+  setResults(first, token);
   wire();
   $("app-loading").hidden = true;
   $("app").hidden = false;
-  search();
   evalCurrent(D.verdict_n_grid);
   renderAll();
   window.__aimReady = true;
   window.__aim = { M, S, get R() { return R; }, get cur() { return cur; }, moveAim, timing };
-  scheduleSens(searchToken);
 }
 
 main().catch((e) => {

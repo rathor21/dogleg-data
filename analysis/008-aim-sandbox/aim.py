@@ -90,6 +90,9 @@ SEARCH_STARTS = 4              # n_grid leaders refined by the compass search
 SEARCH_COARSE_STARTS = 2       # coarse-lattice leaders refined as well
 SEARCH_BASIN_STROKES = 0.25    # coarse cells this close to the coarse best get rescored at n_grid
 SEARCH_BASIN_MAX = 400         # at most this many cells, lowest first
+SEARCH_MID_N_GRID = 41         # the basin is ranked at this cheaper grid first
+SEARCH_RESCORE = 24            # the best this many mid-grid cells get rescored at n_grid
+SEARCH_POLISH = 3              # last pass: a 0.5 yd lattice this many steps each way around the best
 SEARCH_MIN_SEP_YD = 3.0        # leaders must sit this far apart
 SEARCH_STEPS_YD = (1.0, 0.5, 0.25, 0.125)
 
@@ -491,9 +494,11 @@ def best_aim(hole, handicap, distance_yd, *, ratio=RATIO_DEFAULT, override=None,
 
     Method: a coarse lattice (about 2 yd, SEARCH_COARSE_N_GRID; its rows and columns include
     the box edges). Every lattice cell within SEARCH_BASIN_STROKES of the coarse best (at most
-    SEARCH_BASIN_MAX, lowest first) is rescored at n_grid, since the n_grid surface ripples
-    and its optimum can sit on the box edge. A compass search at n_grid then runs from the best
-    SEARCH_STARTS rescored cells (steps 1, 0.5, 0.25, 0.125 yd, clamped to the box). The flag
+    SEARCH_BASIN_MAX, lowest first) is ranked at SEARCH_MID_N_GRID, and the best SEARCH_RESCORE
+    of those are rescored at n_grid, since the n_grid surface ripples and its optimum can sit on
+    the box edge. A compass search at n_grid then runs from the best SEARCH_STARTS rescored cells
+    and the SEARCH_COARSE_STARTS coarse leaders (steps 1, 0.5, 0.25, 0.125 yd, clamped to the
+    box). A 0.5 yd lattice of SEARCH_POLISH steps each way around the winner comes last. The flag
     and the center (0, 0) are scored too and the best of all is returned."""
     hole = _check_hole(hole)
     h, d, r = _handicap(handicap), _distance(distance_yd), _ratio(ratio)
@@ -514,7 +519,9 @@ def best_aim(hole, handicap, distance_yd, *, ratio=RATIO_DEFAULT, override=None,
     cells = sorted(((_q(rows[j][i]), j, i) for j in range(len(ys)) for i in range(len(xs))))
     cut = _q(rows[cells[0][1]][cells[0][2]] + SEARCH_BASIN_STROKES)
     basin = [(xs[i], ys[j]) for k, j, i in cells[:SEARCH_BASIN_MAX] if k <= cut]
-    ranked = sorted((_q(f(x, y)), k, x, y) for k, (x, y) in enumerate(basin))
+    # Rank the basin at the cheaper mid grid, then rescore its leaders at n_grid.
+    mid = sorted((_q(_evaluate(hole, h, comps, x, y, we, SEARCH_MID_N_GRID)["expected"]), k, x, y) for k, (x, y) in enumerate(basin))
+    ranked = sorted((_q(f(x, y)), k, x, y) for _, k, x, y in mid[:SEARCH_RESCORE])
     def leaders(points, count):
         out = []
         for p in points:
@@ -553,6 +560,16 @@ def best_aim(hole, handicap, distance_yd, *, ratio=RATIO_DEFAULT, override=None,
                 cv, cx, cy = nb
         if best is None or _q(cv) < _q(best[0]):
             best = (cv, cx, cy)
+
+    # The n_grid surface ripples at the 0.5 yd scale and a compass step can stall on a ripple,
+    # so a 0.5 yd lattice around the best gets the last word.
+    _, bx0, by0 = best
+    for j in range(-SEARCH_POLISH, SEARCH_POLISH + 1):
+        for i in range(-SEARCH_POLISH, SEARCH_POLISH + 1):
+            qx, qy = clamp(bx0 + i * 0.5, bx), clamp(by0 + j * 0.5, by)
+            v = f(qx, qy)
+            if _q(v) < _q(best[0]):
+                best = (v, qx, qy)
 
     px, py = hole["pin"]
     flag_e = f(px, py)
