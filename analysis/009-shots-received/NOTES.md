@@ -10,7 +10,7 @@ Issue #99. Branch `tool/009-shots-received`.
 - Gaps: PDF edition reads 2020; slope range 55 to 155 and the 14.2 / 28.7 averages are search-summary only (UNVERIFIED); no named-course ratings.
 - Wrote SPEC.md. Next: evaluator writes the contract and answers the six open questions.
 
-## 2026-12-21 18:10 UTC, evaluator, stage:contract to stage:build
+## 2026-12-21 17:43 UTC, evaluator, stage:contract to stage:build
 
 - Contract in CONTRACT.md, public tests in tests/ (78 model cases plus parity and published-results checks), 12 browser scenarios and the rubric in eval/shots-received/. Holdout written.
 - Open questions settled: build now on the read PDF; half away from zero for plus halves, stated on the page; slope 55 to 155 as input bounds only; 9-hole by 18-hole indexes; no average Index line; integers exact, floats 1e-9.
