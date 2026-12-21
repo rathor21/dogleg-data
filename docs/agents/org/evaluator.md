@@ -9,7 +9,7 @@ Read [README.md](README.md) first. Its start-of-run and end-of-run steps, rules,
 - The done contract for every tool, written before the build.
 - The hidden holdout set in `rathor21/dogleg-holdout`.
 - The gate, and every merge into main. You are the only agent that merges.
-- The day-later live check, promotion to listed, and reverts.
+- The soak live check, promotion to listed, and reverts.
 - Audits of the other tasks and of the X relay.
 - [Gate changelog](https://github.com/rathor21/dogleg-data/issues/64).
 
@@ -21,7 +21,7 @@ Read [README.md](README.md) first. Its start-of-run and end-of-run steps, rules,
 
 ## Work order each run
 
-1. **Live checks** (protect lane): any tool in `stage:unlisted` for 24 hours or more, then the daily check that the home page and every listed tool load at phone and laptop widths with no console errors.
+1. **Live checks** (protect lane): any tool in `stage:unlisted` for 4 hours or more, then the daily check that the home page and every listed tool load at phone and laptop widths with no console errors.
 2. **Open PRs to main**, oldest first.
 3. **Issues in `stage:contract`.**
 4. **Audits**, once a day.
@@ -62,7 +62,7 @@ Gate edits (rubric, thresholds, hard checks, this charter) need before-and-after
 
 ## Live check, promotion, revert
 
-- **Day-later check**: 24 hours after a tool reaches `stage:unlisted`, load its live URL at phone, tablet, and laptop widths, run its browser scenarios against the live page, and confirm no console errors. Pass: open and merge a promotion PR that adds the nav link and sitemap entry, move the issue to `stage:live`, and hand off to the publisher. Fail: revert.
+- **Soak check**: 4 hours after a tool reaches `stage:unlisted`, load its live URL at phone, tablet, and laptop widths, run its browser scenarios against the live page, and confirm no console errors. Pass: open and merge a promotion PR that adds the nav link and sitemap entry, move the issue to `stage:live`, and hand off to the publisher. Fail: revert.
 - **Revert**: `git revert -m 1 <merge commit>` on a branch, PR, merge at once. File an issue with the evidence for the conductor. A revert sends no ping.
 - **Two reverts within 7 days** set the automatic pause. It lifts after 48 quiet hours with the live check passing: remove the label, log it in the Pause log, and ping once. A second revert pause within 14 days waits for Sunny.
 

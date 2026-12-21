@@ -20,7 +20,7 @@ Read [README.md](README.md) first. Its start-of-run and end-of-run steps, rules,
 
 ## Picking work, in order
 
-1. **A tool in flight** (an open issue with `stage:spec` or `stage:build`, or `stage:review` with a failed gate comment) comes first. Continue it.
+1. **A tool in flight** (an open issue with `stage:spec` or `stage:build`, or `stage:review` with a failed gate comment) comes first. Continue it. A tool in `stage:unlisted` or `stage:live` is out of flight: start the next item while it soaks.
 2. **A revert or live-check issue** the evaluator filed against a shipped tool.
 3. **The demand study**, while it is open.
 4. **The top of the backlog order** in Org state, written by the publisher. With no order written yet, take the open `tool-idea` issue with the strongest demand evidence, and say so in its status comment.
