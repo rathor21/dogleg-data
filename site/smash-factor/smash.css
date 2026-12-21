@@ -187,6 +187,9 @@ svg text{font-family:var(--mono);}
 .tile-s{font-size:.8rem;color:var(--ink-soft);line-height:1.35;margin-top:.15rem;}
 
 /* ---------- next, sources ---------- */
+.coach h2{font-family:var(--serif);font-weight:600;font-size:1.1rem;margin-bottom:.3rem;}
+.coach ol{padding-left:1.2rem;max-width:80ch;}
+.coach li{font-size:.92rem;color:var(--ink-soft);}
 .next h2{font-family:var(--serif);font-weight:600;font-size:1.1rem;margin-bottom:.3rem;}
 .next p{font-size:.92rem;color:var(--ink-soft);}
 .sources .src-lead{margin-bottom:.7rem;}
@@ -221,15 +224,15 @@ ul.plain{list-style:none;display:flex;flex-direction:column;gap:.5rem;}
   .home-link .long{display:inline;}
   .kicker{display:block;}
   .lede{display:block;}
-  .layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"intro intro" "answer ladder" "answer cost" "face irons" "face ceiling" "next next" "sources sources";align-items:start;}
+  .layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"intro intro" "answer ladder" "answer cost" "face irons" "face ceiling" "coach coach" "next next" "sources sources";align-items:start;}
   .intro{grid-area:intro;} .answer{grid-area:answer;} .ladder{grid-area:ladder;} .cost{grid-area:cost;} .face{grid-area:face;}
-  .irons{grid-area:irons;} .ceiling{grid-area:ceiling;} .next{grid-area:next;} .sources{grid-area:sources;}
+  .irons{grid-area:irons;} .ceiling{grid-area:ceiling;} .next{grid-area:next;} .sources{grid-area:sources;} .coach{grid-area:coach;}
   .src-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
   .src-grid > div:last-child{grid-column:1 / -1;}
 }
 /* tablet portrait: stack the answer over the ladder so neither gets narrow */
 @media (min-width:700px) and (max-width:1099px) and (min-height:501px){
-  .layout{grid-template-areas:"intro intro" "answer answer" "ladder cost" "face face" "irons ceiling" "next next" "sources sources";}
+  .layout{grid-template-areas:"intro intro" "answer answer" "ladder cost" "face face" "irons ceiling" "coach coach" "next next" "sources sources";}
   .inputs{grid-template-columns:repeat(4,minmax(0,1fr));}
   .fld-units{grid-column:span 2;}
   .ans-main .big{font-size:3.4rem;}
@@ -251,7 +254,7 @@ ul.plain{list-style:none;display:flex;flex-direction:column;gap:.5rem;}
 }
 /* ---------- laptop ---------- */
 @media (min-width:1100px){
-  .layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);grid-template-areas:"intro intro intro" "answer ladder cost" "face irons ceiling" "next next next" "sources sources sources";column-gap:1.1rem;}
+  .layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);grid-template-areas:"intro intro intro" "answer ladder cost" "face irons ceiling" "coach coach coach" "next next next" "sources sources sources";column-gap:1.1rem;}
   .intro h1{font-size:2rem;}
   .intro{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:1.5rem;align-items:end;}
   .intro .kicker,.intro h1,.intro .oneliner{grid-column:1;}
