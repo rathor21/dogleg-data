@@ -1,0 +1,1824 @@
+{
+ "bag_table": [
+  {
+   "clubs": null,
+   "driver_mph": 60,
+   "rows": [
+    {
+     "carry_yd": 90.19147452209647,
+     "club": "driver",
+     "club_speed_mph": 60.0,
+     "flag": null,
+     "gap_yd": 10.100782477795988
+    },
+    {
+     "carry_yd": 80.09069204430048,
+     "club": "3w",
+     "club_speed_mph": 57.87234042553192,
+     "flag": "overlap",
+     "gap_yd": 4.442901946907526
+    },
+    {
+     "carry_yd": 75.64779009739296,
+     "club": "5w",
+     "club_speed_mph": 56.170212765957444,
+     "flag": "overlap",
+     "gap_yd": 1.5857203102398643
+    },
+    {
+     "carry_yd": 74.06206978715309,
+     "club": "hybrid",
+     "club_speed_mph": 54.46808510638298,
+     "flag": "overlap",
+     "gap_yd": 2.273742537536066
+    },
+    {
+     "carry_yd": 71.78832724961703,
+     "club": "3i",
+     "club_speed_mph": 53.61702127659574,
+     "flag": "overlap",
+     "gap_yd": 1.0204661931404075
+    },
+    {
+     "carry_yd": 70.76786105647662,
+     "club": "4i",
+     "club_speed_mph": 52.765957446808514,
+     "flag": "overlap",
+     "gap_yd": 0.0013297966408174489
+    },
+    {
+     "carry_yd": 70.7665312598358,
+     "club": "5i",
+     "club_speed_mph": 51.91489361702128,
+     "flag": "overlap",
+     "gap_yd": -0.10714861900224548
+    },
+    {
+     "carry_yd": 70.87367987883805,
+     "club": "6i",
+     "club_speed_mph": 51.06382978723404,
+     "flag": "overlap",
+     "gap_yd": 1.866091203380563
+    },
+    {
+     "carry_yd": 69.00758867545748,
+     "club": "7i",
+     "club_speed_mph": 50.04255319148936,
+     "flag": "overlap",
+     "gap_yd": 4.488545591709126
+    },
+    {
+     "carry_yd": 64.51904308374836,
+     "club": "8i",
+     "club_speed_mph": 48.51063829787234,
+     "flag": "overlap",
+     "gap_yd": 3.6020907134856373
+    },
+    {
+     "carry_yd": 60.91695237026272,
+     "club": "9i",
+     "club_speed_mph": 47.48936170212766,
+     "flag": null,
+     "gap_yd": 6.868989626513958
+    },
+    {
+     "carry_yd": 54.04796274374876,
+     "club": "pw",
+     "club_speed_mph": 45.95744680851064,
+     "flag": null,
+     "gap_yd": null
+    }
+   ],
+   "target_gap_yd": 10
+  },
+  {
+   "clubs": null,
+   "driver_mph": 70,
+   "rows": [
+    {
+     "carry_yd": 126.47788691045348,
+     "club": "driver",
+     "club_speed_mph": 70.0,
+     "flag": null,
+     "gap_yd": 11.911625512581196
+    },
+    {
+     "carry_yd": 114.56626139787228,
+     "club": "3w",
+     "club_speed_mph": 67.51773049645391,
+     "flag": null,
+     "gap_yd": 6.214552015386531
+    },
+    {
+     "carry_yd": 108.35170938248575,
+     "club": "5w",
+     "club_speed_mph": 65.53191489361703,
+     "flag": "overlap",
+     "gap_yd": 2.76563946888713
+    },
+    {
+     "carry_yd": 105.58606991359862,
+     "club": "hybrid",
+     "club_speed_mph": 63.54609929078014,
+     "flag": "overlap",
+     "gap_yd": 3.151755240024471
+    },
+    {
+     "carry_yd": 102.43431467357415,
+     "club": "3i",
+     "club_speed_mph": 62.5531914893617,
+     "flag": "overlap",
+     "gap_yd": 2.002091473977245
+    },
+    {
+     "carry_yd": 100.4322231995969,
+     "club": "4i",
+     "club_speed_mph": 61.56028368794327,
+     "flag": "overlap",
+     "gap_yd": 1.3560084068621592
+    },
+    {
+     "carry_yd": 99.07621479273475,
+     "club": "5i",
+     "club_speed_mph": 60.56737588652482,
+     "flag": "overlap",
+     "gap_yd": 2.2109572922032044
+    },
+    {
+     "carry_yd": 96.86525750053154,
+     "club": "6i",
+     "club_speed_mph": 59.57446808510638,
+     "flag": "overlap",
+     "gap_yd": 4.496672126379508
+    },
+    {
+     "carry_yd": 92.36858537415203,
+     "club": "7i",
+     "club_speed_mph": 58.38297872340426,
+     "flag": null,
+     "gap_yd": 6.658170399790507
+    },
+    {
+     "carry_yd": 85.71041497436153,
+     "club": "8i",
+     "club_speed_mph": 56.59574468085106,
+     "flag": "overlap",
+     "gap_yd": 5.6235560357045244
+    },
+    {
+     "carry_yd": 80.086858938657,
+     "club": "9i",
+     "club_speed_mph": 55.40425531914894,
+     "flag": null,
+     "gap_yd": 9.793705110761039
+    },
+    {
+     "carry_yd": 70.29315382789596,
+     "club": "pw",
+     "club_speed_mph": 53.61702127659574,
+     "flag": null,
+     "gap_yd": null
+    }
+   ],
+   "target_gap_yd": 10
+  },
+  {
+   "clubs": null,
+   "driver_mph": 79,
+   "rows": [
+    {
+     "carry_yd": 160.62033606863454,
+     "club": "driver",
+     "club_speed_mph": 79.0,
+     "flag": null,
+     "gap_yd": 12.937775868938047
+    },
+    {
+     "carry_yd": 147.6825601996965,
+     "club": "3w",
+     "club_speed_mph": 76.19858156028369,
+     "flag": null,
+     "gap_yd": 7.5492273536774235
+    },
+    {
+     "carry_yd": 140.13333284601907,
+     "club": "5w",
+     "club_speed_mph": 73.95744680851064,
+     "flag": "overlap",
+     "gap_yd": 4.664761295427979
+    },
+    {
+     "carry_yd": 135.4685715505911,
+     "club": "hybrid",
+     "club_speed_mph": 71.71631205673758,
+     "flag": "overlap",
+     "gap_yd": 3.7780580767746983
+    },
+    {
+     "carry_yd": 131.6905134738164,
+     "club": "3i",
+     "club_speed_mph": 70.59574468085107,
+     "flag": "overlap",
+     "gap_yd": 3.228170205696472
+    },
+    {
+     "carry_yd": 128.46234326811992,
+     "club": "4i",
+     "club_speed_mph": 69.47517730496455,
+     "flag": "overlap",
+     "gap_yd": 3.364900961096822
+    },
+    {
+     "carry_yd": 125.0974423070231,
+     "club": "5i",
+     "club_speed_mph": 68.35460992907801,
+     "flag": "overlap",
+     "gap_yd": 5.309009983689506
+    },
+    {
+     "carry_yd": 119.7884323233336,
+     "club": "6i",
+     "club_speed_mph": 67.23404255319149,
+     "flag": null,
+     "gap_yd": 7.249996083354603
+    },
+    {
+     "carry_yd": 112.53843623997899,
+     "club": "7i",
+     "club_speed_mph": 65.88936170212766,
+     "flag": null,
+     "gap_yd": 8.436397097498045
+    },
+    {
+     "carry_yd": 104.10203914248095,
+     "club": "8i",
+     "club_speed_mph": 63.87234042553192,
+     "flag": null,
+     "gap_yd": 7.37069142179773
+    },
+    {
+     "carry_yd": 96.73134772068322,
+     "club": "9i",
+     "club_speed_mph": 62.52765957446809,
+     "flag": null,
+     "gap_yd": 12.168879956456905
+    },
+    {
+     "carry_yd": 84.56246776422631,
+     "club": "pw",
+     "club_speed_mph": 60.51063829787234,
+     "flag": null,
+     "gap_yd": null
+    }
+   ],
+   "target_gap_yd": 10
+  },
+  {
+   "clubs": null,
+   "driver_mph": 88,
+   "rows": [
+    {
+     "carry_yd": 193.0364578311905,
+     "club": "driver",
+     "club_speed_mph": 88.0,
+     "flag": null,
+     "gap_yd": 13.698145976817472
+    },
+    {
+     "carry_yd": 179.33831185437302,
+     "club": "3w",
+     "club_speed_mph": 84.87943262411348,
+     "flag": null,
+     "gap_yd": 8.448084040500987
+    },
+    {
+     "carry_yd": 170.89022781387203,
+     "club": "5w",
+     "club_speed_mph": 82.38297872340425,
+     "flag": null,
+     "gap_yd": 7.280357753164878
+    },
+    {
+     "carry_yd": 163.60987006070715,
+     "club": "hybrid",
+     "club_speed_mph": 79.88652482269504,
+     "flag": "overlap",
+     "gap_yd": 4.162423588140484
+    },
+    {
+     "carry_yd": 159.44744647256667,
+     "club": "3i",
+     "club_speed_mph": 78.63829787234043,
+     "flag": "overlap",
+     "gap_yd": 4.600612185719996
+    },
+    {
+     "carry_yd": 154.84683428684667,
+     "club": "4i",
+     "club_speed_mph": 77.39007092198582,
+     "flag": "overlap",
+     "gap_yd": 5.764568472473428
+    },
+    {
+     "carry_yd": 149.08226581437324,
+     "club": "5i",
+     "club_speed_mph": 76.1418439716312,
+     "flag": null,
+     "gap_yd": 8.704307189486883
+    },
+    {
+     "carry_yd": 140.37795862488636,
+     "club": "6i",
+     "club_speed_mph": 74.8936170212766,
+     "flag": null,
+     "gap_yd": 9.811296016200032
+    },
+    {
+     "carry_yd": 130.56666260868633,
+     "club": "7i",
+     "club_speed_mph": 73.39574468085107,
+     "flag": null,
+     "gap_yd": 9.808579536049365
+    },
+    {
+     "carry_yd": 120.75808307263696,
+     "club": "8i",
+     "club_speed_mph": 71.14893617021276,
+     "flag": null,
+     "gap_yd": 8.791965390035216
+    },
+    {
+     "carry_yd": 111.96611768260175,
+     "club": "9i",
+     "club_speed_mph": 69.65106382978725,
+     "flag": null,
+     "gap_yd": 14.021820985819232
+    },
+    {
+     "carry_yd": 97.94429669678252,
+     "club": "pw",
+     "club_speed_mph": 67.40425531914893,
+     "flag": null,
+     "gap_yd": null
+    }
+   ],
+   "target_gap_yd": 10
+  },
+  {
+   "clubs": null,
+   "driver_mph": 94,
+   "rows": [
+    {
+     "carry_yd": 212.6745523249646,
+     "club": "driver",
+     "club_speed_mph": 94.0,
+     "flag": null,
+     "gap_yd": 14.190326986680276
+    },
+    {
+     "carry_yd": 198.48422533828432,
+     "club": "3w",
+     "club_speed_mph": 90.66666666666669,
+     "flag": null,
+     "gap_yd": 8.822450791526592
+    },
+    {
+     "carry_yd": 189.66177454675773,
+     "club": "5w",
+     "club_speed_mph": 88.0,
+     "flag": null,
+     "gap_yd": 9.2407819887718
+    },
+    {
+     "carry_yd": 180.42099255798593,
+     "club": "hybrid",
+     "club_speed_mph": 85.33333333333333,
+     "flag": "overlap",
+     "gap_yd": 4.299996438878878
+    },
+    {
+     "carry_yd": 176.12099611910705,
+     "club": "3i",
+     "club_speed_mph": 84.0,
+     "flag": "overlap",
+     "gap_yd": 5.4992465960232835
+    },
+    {
+     "carry_yd": 170.62174952308376,
+     "club": "4i",
+     "club_speed_mph": 82.66666666666667,
+     "flag": null,
+     "gap_yd": 7.36818624220362
+    },
+    {
+     "carry_yd": 163.25356328088014,
+     "club": "5i",
+     "club_speed_mph": 81.33333333333333,
+     "flag": null,
+     "gap_yd": 10.834348161193788
+    },
+    {
+     "carry_yd": 152.41921511968636,
+     "club": "6i",
+     "club_speed_mph": 80.0,
+     "flag": null,
+     "gap_yd": 11.24855744292526
+    },
+    {
+     "carry_yd": 141.1706576767611,
+     "club": "7i",
+     "club_speed_mph": 78.4,
+     "flag": null,
+     "gap_yd": 10.472361507238872
+    },
+    {
+     "carry_yd": 130.69829616952222,
+     "club": "8i",
+     "club_speed_mph": 76.0,
+     "flag": null,
+     "gap_yd": 9.511577337243168
+    },
+    {
+     "carry_yd": 121.18671883227906,
+     "club": "9i",
+     "club_speed_mph": 74.4,
+     "flag": null,
+     "gap_yd": 14.929654409806659
+    },
+    {
+     "carry_yd": 106.2570644224724,
+     "club": "pw",
+     "club_speed_mph": 72.0,
+     "flag": null,
+     "gap_yd": null
+    }
+   ],
+   "target_gap_yd": 10
+  },
+  {
+   "clubs": null,
+   "driver_mph": 101,
+   "rows": [
+    {
+     "carry_yd": 233.16924510583695,
+     "club": "driver",
+     "club_speed_mph": 101.0,
+     "flag": null,
+     "gap_yd": 14.797684487206283
+    },
+    {
+     "carry_yd": 218.37156061863067,
+     "club": "3w",
+     "club_speed_mph": 97.41843971631207,
+     "flag": null,
+     "gap_yd": 9.08996359298962
+    },
+    {
+     "carry_yd": 209.28159702564105,
+     "club": "5w",
+     "club_speed_mph": 94.55319148936171,
+     "flag": null,
+     "gap_yd": 11.560432812859602
+    },
+    {
+     "carry_yd": 197.72116421278145,
+     "club": "hybrid",
+     "club_speed_mph": 91.68794326241134,
+     "flag": "overlap",
+     "gap_yd": 4.375385478965256
+    },
+    {
+     "carry_yd": 193.3457787338162,
+     "club": "3i",
+     "club_speed_mph": 90.25531914893617,
+     "flag": null,
+     "gap_yd": 6.467439212519963
+    },
+    {
+     "carry_yd": 186.87833952129623,
+     "club": "4i",
+     "club_speed_mph": 88.822695035461,
+     "flag": null,
+     "gap_yd": 9.10173892894531
+    },
+    {
+     "carry_yd": 177.77660059235092,
+     "club": "5i",
+     "club_speed_mph": 87.39007092198581,
+     "flag": null,
+     "gap_yd": 13.023171171961508
+    },
+    {
+     "carry_yd": 164.7534294203894,
+     "club": "6i",
+     "club_speed_mph": 85.95744680851064,
+     "flag": null,
+     "gap_yd": 12.602612658650571
+    },
+    {
+     "carry_yd": 152.15081676173884,
+     "club": "7i",
+     "club_speed_mph": 84.23829787234042,
+     "flag": null,
+     "gap_yd": 11.017260154584875
+    },
+    {
+     "carry_yd": 141.13355660715396,
+     "club": "8i",
+     "club_speed_mph": 81.65957446808511,
+     "flag": null,
+     "gap_yd": 10.127278613212837
+    },
+    {
+     "carry_yd": 131.00627799394113,
+     "club": "9i",
+     "club_speed_mph": 79.9404255319149,
+     "flag": "hole",
+     "gap_yd": 15.679237993169068
+    },
+    {
+     "carry_yd": 115.32704000077206,
+     "club": "pw",
+     "club_speed_mph": 77.36170212765957,
+     "flag": null,
+     "gap_yd": null
+    }
+   ],
+   "target_gap_yd": 10
+  },
+  {
+   "clubs": null,
+   "driver_mph": 110,
+   "rows": [
+    {
+     "carry_yd": 255.63390825509012,
+     "club": "driver",
+     "club_speed_mph": 110.0,
+     "flag": "hole",
+     "gap_yd": 15.62110419380167
+    },
+    {
+     "carry_yd": 240.01280406128845,
+     "club": "3w",
+     "club_speed_mph": 106.09929078014186,
+     "flag": null,
+     "gap_yd": 9.256373506429583
+    },
+    {
+     "carry_yd": 230.75643055485887,
+     "club": "5w",
+     "club_speed_mph": 102.97872340425532,
+     "flag": null,
+     "gap_yd": 14.377054407127332
+    },
+    {
+     "carry_yd": 216.37937614773153,
+     "club": "hybrid",
+     "club_speed_mph": 99.85815602836878,
+     "flag": "overlap",
+     "gap_yd": 4.386532877875652
+    },
+    {
+     "carry_yd": 211.99284326985588,
+     "club": "3i",
+     "club_speed_mph": 98.29787234042553,
+     "flag": null,
+     "gap_yd": 7.5368185392076725
+    },
+    {
+     "carry_yd": 204.4560247306482,
+     "club": "4i",
+     "club_speed_mph": 96.73758865248227,
+     "flag": null,
+     "gap_yd": 11.00423379765877
+    },
+    {
+     "carry_yd": 193.45179093298944,
+     "club": "5i",
+     "club_speed_mph": 95.177304964539,
+     "flag": "hole",
+     "gap_yd": 15.281374999940994
+    },
+    {
+     "carry_yd": 178.17041593304845,
+     "club": "6i",
+     "club_speed_mph": 93.61702127659575,
+     "flag": null,
+     "gap_yd": 13.854483408796114
+    },
+    {
+     "carry_yd": 164.31593252425233,
+     "club": "7i",
+     "club_speed_mph": 91.74468085106383,
+     "flag": null,
+     "gap_yd": 11.419778032816396
+    },
+    {
+     "carry_yd": 152.89615449143594,
+     "club": "8i",
+     "club_speed_mph": 88.93617021276596,
+     "flag": null,
+     "gap_yd": 10.612007964379131
+    },
+    {
+     "carry_yd": 142.2841465270568,
+     "club": "9i",
+     "club_speed_mph": 87.06382978723406,
+     "flag": "hole",
+     "gap_yd": 16.22677371474296
+    },
+    {
+     "carry_yd": 126.05737281231384,
+     "club": "pw",
+     "club_speed_mph": 84.25531914893617,
+     "flag": null,
+     "gap_yd": null
+    }
+   ],
+   "target_gap_yd": 10
+  },
+  {
+   "clubs": null,
+   "driver_mph": 125,
+   "rows": [
+    {
+     "carry_yd": 284.41559776572655,
+     "club": "driver",
+     "club_speed_mph": 125.0,
+     "flag": "hole",
+     "gap_yd": 16.95740688541912
+    },
+    {
+     "carry_yd": 267.4581908803074,
+     "club": "3w",
+     "club_speed_mph": 120.56737588652483,
+     "flag": null,
+     "gap_yd": 9.30393948050903
+    },
+    {
+     "carry_yd": 258.1542513997984,
+     "club": "5w",
+     "club_speed_mph": 117.02127659574468,
+     "flag": "hole",
+     "gap_yd": 18.27259676683869
+    },
+    {
+     "carry_yd": 239.8816546329597,
+     "club": "hybrid",
+     "club_speed_mph": 113.47517730496453,
+     "flag": "overlap",
+     "gap_yd": 4.3031053502765815
+    },
+    {
+     "carry_yd": 235.57854928268313,
+     "club": "3i",
+     "club_speed_mph": 111.70212765957447,
+     "flag": null,
+     "gap_yd": 8.852431663485305
+    },
+    {
+     "carry_yd": 226.72611761919782,
+     "club": "4i",
+     "club_speed_mph": 109.9290780141844,
+     "flag": null,
+     "gap_yd": 13.293485841102097
+    },
+    {
+     "carry_yd": 213.43263177809573,
+     "club": "5i",
+     "club_speed_mph": 108.15602836879432,
+     "flag": "hole",
+     "gap_yd": 17.732003887521017
+    },
+    {
+     "carry_yd": 195.7006278905747,
+     "club": "6i",
+     "club_speed_mph": 106.38297872340425,
+     "flag": null,
+     "gap_yd": 14.9496921468928
+    },
+    {
+     "carry_yd": 180.7509357436819,
+     "club": "7i",
+     "club_speed_mph": 104.25531914893617,
+     "flag": null,
+     "gap_yd": 11.564816940999009
+    },
+    {
+     "carry_yd": 169.1861188026829,
+     "club": "8i",
+     "club_speed_mph": 101.06382978723404,
+     "flag": null,
+     "gap_yd": 10.847673917492614
+    },
+    {
+     "carry_yd": 158.33844488519028,
+     "club": "9i",
+     "club_speed_mph": 98.93617021276596,
+     "flag": "hole",
+     "gap_yd": 16.375351083335858
+    },
+    {
+     "carry_yd": 141.96309380185443,
+     "club": "pw",
+     "club_speed_mph": 95.74468085106383,
+     "flag": null,
+     "gap_yd": null
+    }
+   ],
+   "target_gap_yd": 10
+  },
+  {
+   "clubs": null,
+   "driver_mph": 92.5,
+   "rows": [
+    {
+     "carry_yd": 207.93798711324112,
+     "club": "driver",
+     "club_speed_mph": 92.5,
+     "flag": "hole",
+     "gap_yd": 14.065290464319446
+    },
+    {
+     "carry_yd": 193.87269664892167,
+     "club": "3w",
+     "club_speed_mph": 89.21985815602838,
+     "flag": null,
+     "gap_yd": 8.743274750587261
+    },
+    {
+     "carry_yd": 185.1294218983344,
+     "club": "5w",
+     "club_speed_mph": 86.59574468085107,
+     "flag": null,
+     "gap_yd": 8.743261292484846
+    },
+    {
+     "carry_yd": 176.38616060584957,
+     "club": "hybrid",
+     "club_speed_mph": 83.97163120567376,
+     "flag": "overlap",
+     "gap_yd": 4.273054005196684
+    },
+    {
+     "carry_yd": 172.11310660065288,
+     "club": "3i",
+     "club_speed_mph": 82.65957446808511,
+     "flag": "overlap",
+     "gap_yd": 5.279128376977013
+    },
+    {
+     "carry_yd": 166.83397822367587,
+     "club": "4i",
+     "club_speed_mph": 81.34751773049646,
+     "flag": null,
+     "gap_yd": 6.974378185001683
+    },
+    {
+     "carry_yd": 159.8596000386742,
+     "club": "5i",
+     "club_speed_mph": 80.0354609929078,
+     "flag": null,
+     "gap_yd": 10.320768285953221
+    },
+    {
+     "carry_yd": 149.53883175272097,
+     "club": "6i",
+     "club_speed_mph": 78.72340425531915,
+     "flag": null,
+     "gap_yd": 10.912738183387091
+    },
+    {
+     "carry_yd": 138.62609356933388,
+     "club": "7i",
+     "club_speed_mph": 77.14893617021278,
+     "flag": null,
+     "gap_yd": 10.324455185965576
+    },
+    {
+     "carry_yd": 128.3016383833683,
+     "club": "8i",
+     "club_speed_mph": 74.7872340425532,
+     "flag": null,
+     "gap_yd": 9.34894325802206
+    },
+    {
+     "carry_yd": 118.95269512534624,
+     "club": "9i",
+     "club_speed_mph": 73.21276595744682,
+     "flag": "hole",
+     "gap_yd": 14.726736076878495
+    },
+    {
+     "carry_yd": 104.22595904846774,
+     "club": "pw",
+     "club_speed_mph": 70.85106382978724,
+     "flag": null,
+     "gap_yd": null
+    }
+   ],
+   "target_gap_yd": 8
+  },
+  {
+   "clubs": null,
+   "driver_mph": 66.6,
+   "rows": [
+    {
+     "carry_yd": 113.73911818488978,
+     "club": "driver",
+     "club_speed_mph": 66.6,
+     "flag": null,
+     "gap_yd": 11.385918114039526
+    },
+    {
+     "carry_yd": 102.35320007085025,
+     "club": "3w",
+     "club_speed_mph": 64.23829787234042,
+     "flag": "overlap",
+     "gap_yd": 5.62578582710762
+    },
+    {
+     "carry_yd": 96.72741424374263,
+     "club": "5w",
+     "club_speed_mph": 62.34893617021276,
+     "flag": "overlap",
+     "gap_yd": 2.2655336151946273
+    },
+    {
+     "carry_yd": 94.461880628548,
+     "club": "hybrid",
+     "club_speed_mph": 60.459574468085094,
+     "flag": "overlap",
+     "gap_yd": 2.8643149015750424
+    },
+    {
+     "carry_yd": 91.59756572697296,
+     "club": "3i",
+     "club_speed_mph": 59.51489361702127,
+     "flag": "overlap",
+     "gap_yd": 1.6170734614018727
+    },
+    {
+     "carry_yd": 89.98049226557109,
+     "club": "4i",
+     "club_speed_mph": 58.57021276595744,
+     "flag": "overlap",
+     "gap_yd": 0.7814178709895998
+    },
+    {
+     "carry_yd": 89.19907439458149,
+     "club": "5i",
+     "club_speed_mph": 57.62553191489361,
+     "flag": "overlap",
+     "gap_yd": 1.2602029978940976
+    },
+    {
+     "carry_yd": 87.93887139668739,
+     "club": "6i",
+     "club_speed_mph": 56.680851063829785,
+     "flag": "overlap",
+     "gap_yd": 3.5149749969800013
+    },
+    {
+     "carry_yd": 84.42389639970739,
+     "club": "7i",
+     "club_speed_mph": 55.547234042553185,
+     "flag": "overlap",
+     "gap_yd": 5.921549963123141
+    },
+    {
+     "carry_yd": 78.50234643658425,
+     "club": "8i",
+     "club_speed_mph": 53.84680851063829,
+     "flag": "overlap",
+     "gap_yd": 4.9246249441884515
+    },
+    {
+     "carry_yd": 73.5777214923958,
+     "club": "9i",
+     "club_speed_mph": 52.713191489361705,
+     "flag": null,
+     "gap_yd": 8.80837177295858
+    },
+    {
+     "carry_yd": 64.76934971943722,
+     "club": "pw",
+     "club_speed_mph": 51.01276595744681,
+     "flag": null,
+     "gap_yd": null
+    }
+   ],
+   "target_gap_yd": 15
+  },
+  {
+   "clubs": [
+    "driver",
+    "3w",
+    "5w",
+    "hybrid",
+    "5i",
+    "6i",
+    "7i",
+    "8i",
+    "9i",
+    "pw"
+   ],
+   "driver_mph": 88,
+   "rows": [
+    {
+     "carry_yd": 193.0364578311905,
+     "club": "driver",
+     "club_speed_mph": 88.0,
+     "flag": "hole",
+     "gap_yd": 13.698145976817472
+    },
+    {
+     "carry_yd": 179.33831185437302,
+     "club": "3w",
+     "club_speed_mph": 84.87943262411348,
+     "flag": null,
+     "gap_yd": 8.448084040500987
+    },
+    {
+     "carry_yd": 170.89022781387203,
+     "club": "5w",
+     "club_speed_mph": 82.38297872340425,
+     "flag": null,
+     "gap_yd": 7.280357753164878
+    },
+    {
+     "carry_yd": 163.60987006070715,
+     "club": "hybrid",
+     "club_speed_mph": 79.88652482269504,
+     "flag": "hole",
+     "gap_yd": 14.527604246333908
+    },
+    {
+     "carry_yd": 149.08226581437324,
+     "club": "5i",
+     "club_speed_mph": 76.1418439716312,
+     "flag": null,
+     "gap_yd": 8.704307189486883
+    },
+    {
+     "carry_yd": 140.37795862488636,
+     "club": "6i",
+     "club_speed_mph": 74.8936170212766,
+     "flag": null,
+     "gap_yd": 9.811296016200032
+    },
+    {
+     "carry_yd": 130.56666260868633,
+     "club": "7i",
+     "club_speed_mph": 73.39574468085107,
+     "flag": null,
+     "gap_yd": 9.808579536049365
+    },
+    {
+     "carry_yd": 120.75808307263696,
+     "club": "8i",
+     "club_speed_mph": 71.14893617021276,
+     "flag": null,
+     "gap_yd": 8.791965390035216
+    },
+    {
+     "carry_yd": 111.96611768260175,
+     "club": "9i",
+     "club_speed_mph": 69.65106382978725,
+     "flag": "hole",
+     "gap_yd": 14.021820985819232
+    },
+    {
+     "carry_yd": 97.94429669678252,
+     "club": "pw",
+     "club_speed_mph": 67.40425531914893,
+     "flag": null,
+     "gap_yd": null
+    }
+   ],
+   "target_gap_yd": 9
+  },
+  {
+   "clubs": [
+    "driver",
+    "3w",
+    "5w",
+    "hybrid",
+    "5i",
+    "6i",
+    "7i",
+    "8i",
+    "9i",
+    "pw"
+   ],
+   "driver_mph": 88,
+   "rows": [
+    {
+     "carry_yd": 193.0364578311905,
+     "club": "driver",
+     "club_speed_mph": 88.0,
+     "flag": null,
+     "gap_yd": 13.698145976817472
+    },
+    {
+     "carry_yd": 179.33831185437302,
+     "club": "3w",
+     "club_speed_mph": 84.87943262411348,
+     "flag": null,
+     "gap_yd": 8.448084040500987
+    },
+    {
+     "carry_yd": 170.89022781387203,
+     "club": "5w",
+     "club_speed_mph": 82.38297872340425,
+     "flag": null,
+     "gap_yd": 7.280357753164878
+    },
+    {
+     "carry_yd": 163.60987006070715,
+     "club": "hybrid",
+     "club_speed_mph": 79.88652482269504,
+     "flag": null,
+     "gap_yd": 14.527604246333908
+    },
+    {
+     "carry_yd": 149.08226581437324,
+     "club": "5i",
+     "club_speed_mph": 76.1418439716312,
+     "flag": null,
+     "gap_yd": 8.704307189486883
+    },
+    {
+     "carry_yd": 140.37795862488636,
+     "club": "6i",
+     "club_speed_mph": 74.8936170212766,
+     "flag": null,
+     "gap_yd": 9.811296016200032
+    },
+    {
+     "carry_yd": 130.56666260868633,
+     "club": "7i",
+     "club_speed_mph": 73.39574468085107,
+     "flag": null,
+     "gap_yd": 9.808579536049365
+    },
+    {
+     "carry_yd": 120.75808307263696,
+     "club": "8i",
+     "club_speed_mph": 71.14893617021276,
+     "flag": null,
+     "gap_yd": 8.791965390035216
+    },
+    {
+     "carry_yd": 111.96611768260175,
+     "club": "9i",
+     "club_speed_mph": 69.65106382978725,
+     "flag": null,
+     "gap_yd": 14.021820985819232
+    },
+    {
+     "carry_yd": 97.94429669678252,
+     "club": "pw",
+     "club_speed_mph": 67.40425531914893,
+     "flag": null,
+     "gap_yd": null
+    }
+   ],
+   "target_gap_yd": 10
+  },
+  {
+   "clubs": [
+    "driver",
+    "5i",
+    "6i",
+    "pw"
+   ],
+   "driver_mph": 60,
+   "rows": [
+    {
+     "carry_yd": 90.19147452209647,
+     "club": "driver",
+     "club_speed_mph": 60.0,
+     "flag": "hole",
+     "gap_yd": 19.42494326226067
+    },
+    {
+     "carry_yd": 70.7665312598358,
+     "club": "5i",
+     "club_speed_mph": 51.91489361702128,
+     "flag": "overlap",
+     "gap_yd": -0.10714861900224548
+    },
+    {
+     "carry_yd": 70.87367987883805,
+     "club": "6i",
+     "club_speed_mph": 51.06382978723404,
+     "flag": "hole",
+     "gap_yd": 16.825717135089285
+    },
+    {
+     "carry_yd": 54.04796274374876,
+     "club": "pw",
+     "club_speed_mph": 45.95744680851064,
+     "flag": null,
+     "gap_yd": null
+    }
+   ],
+   "target_gap_yd": 8
+  },
+  {
+   "clubs": [
+    "driver",
+    "3w",
+    "hybrid",
+    "5i",
+    "7i",
+    "9i",
+    "pw"
+   ],
+   "driver_mph": 101,
+   "rows": [
+    {
+     "carry_yd": 233.16924510583695,
+     "club": "driver",
+     "club_speed_mph": 101.0,
+     "flag": null,
+     "gap_yd": 14.797684487206283
+    },
+    {
+     "carry_yd": 218.37156061863067,
+     "club": "3w",
+     "club_speed_mph": 97.41843971631207,
+     "flag": null,
+     "gap_yd": 20.65039640584922
+    },
+    {
+     "carry_yd": 197.72116421278145,
+     "club": "hybrid",
+     "club_speed_mph": 91.68794326241134,
+     "flag": null,
+     "gap_yd": 19.94456362043053
+    },
+    {
+     "carry_yd": 177.77660059235092,
+     "club": "5i",
+     "club_speed_mph": 87.39007092198581,
+     "flag": "hole",
+     "gap_yd": 25.62578383061208
+    },
+    {
+     "carry_yd": 152.15081676173884,
+     "club": "7i",
+     "club_speed_mph": 84.23829787234042,
+     "flag": null,
+     "gap_yd": 21.144538767797712
+    },
+    {
+     "carry_yd": 131.00627799394113,
+     "club": "9i",
+     "club_speed_mph": 79.9404255319149,
+     "flag": null,
+     "gap_yd": 15.679237993169068
+    },
+    {
+     "carry_yd": 115.32704000077206,
+     "club": "pw",
+     "club_speed_mph": 77.36170212765957,
+     "flag": null,
+     "gap_yd": null
+    }
+   ],
+   "target_gap_yd": 15
+  },
+  {
+   "clubs": [
+    "7i"
+   ],
+   "driver_mph": 125,
+   "rows": [
+    {
+     "carry_yd": 180.7509357436819,
+     "club": "7i",
+     "club_speed_mph": 104.25531914893617,
+     "flag": null,
+     "gap_yd": null
+    }
+   ],
+   "target_gap_yd": 12
+  },
+  {
+   "clubs": [
+    "driver",
+    "hybrid",
+    "4i",
+    "5i",
+    "6i",
+    "7i",
+    "8i",
+    "9i",
+    "pw"
+   ],
+   "driver_mph": 79,
+   "rows": [
+    {
+     "carry_yd": 160.62033606863454,
+     "club": "driver",
+     "club_speed_mph": 79.0,
+     "flag": "hole",
+     "gap_yd": 25.15176451804345
+    },
+    {
+     "carry_yd": 135.4685715505911,
+     "club": "hybrid",
+     "club_speed_mph": 71.71631205673758,
+     "flag": null,
+     "gap_yd": 7.00622828247117
+    },
+    {
+     "carry_yd": 128.46234326811992,
+     "club": "4i",
+     "club_speed_mph": 69.47517730496455,
+     "flag": "overlap",
+     "gap_yd": 3.364900961096822
+    },
+    {
+     "carry_yd": 125.0974423070231,
+     "club": "5i",
+     "club_speed_mph": 68.35460992907801,
+     "flag": "overlap",
+     "gap_yd": 5.309009983689506
+    },
+    {
+     "carry_yd": 119.7884323233336,
+     "club": "6i",
+     "club_speed_mph": 67.23404255319149,
+     "flag": null,
+     "gap_yd": 7.249996083354603
+    },
+    {
+     "carry_yd": 112.53843623997899,
+     "club": "7i",
+     "club_speed_mph": 65.88936170212766,
+     "flag": null,
+     "gap_yd": 8.436397097498045
+    },
+    {
+     "carry_yd": 104.10203914248095,
+     "club": "8i",
+     "club_speed_mph": 63.87234042553192,
+     "flag": null,
+     "gap_yd": 7.37069142179773
+    },
+    {
+     "carry_yd": 96.73134772068322,
+     "club": "9i",
+     "club_speed_mph": 62.52765957446809,
+     "flag": null,
+     "gap_yd": 12.168879956456905
+    },
+    {
+     "carry_yd": 84.56246776422631,
+     "club": "pw",
+     "club_speed_mph": 60.51063829787234,
+     "flag": null,
+     "gap_yd": null
+    }
+   ],
+   "target_gap_yd": 10
+  },
+  {
+   "clubs": [
+    "3w",
+    "5w",
+    "hybrid",
+    "3i",
+    "4i",
+    "5i",
+    "6i",
+    "7i",
+    "8i",
+    "9i",
+    "pw"
+   ],
+   "driver_mph": 94,
+   "rows": [
+    {
+     "carry_yd": 198.48422533828432,
+     "club": "3w",
+     "club_speed_mph": 90.66666666666669,
+     "flag": null,
+     "gap_yd": 8.822450791526592
+    },
+    {
+     "carry_yd": 189.66177454675773,
+     "club": "5w",
+     "club_speed_mph": 88.0,
+     "flag": null,
+     "gap_yd": 9.2407819887718
+    },
+    {
+     "carry_yd": 180.42099255798593,
+     "club": "hybrid",
+     "club_speed_mph": 85.33333333333333,
+     "flag": "overlap",
+     "gap_yd": 4.299996438878878
+    },
+    {
+     "carry_yd": 176.12099611910705,
+     "club": "3i",
+     "club_speed_mph": 84.0,
+     "flag": "overlap",
+     "gap_yd": 5.4992465960232835
+    },
+    {
+     "carry_yd": 170.62174952308376,
+     "club": "4i",
+     "club_speed_mph": 82.66666666666667,
+     "flag": null,
+     "gap_yd": 7.36818624220362
+    },
+    {
+     "carry_yd": 163.25356328088014,
+     "club": "5i",
+     "club_speed_mph": 81.33333333333333,
+     "flag": null,
+     "gap_yd": 10.834348161193788
+    },
+    {
+     "carry_yd": 152.41921511968636,
+     "club": "6i",
+     "club_speed_mph": 80.0,
+     "flag": null,
+     "gap_yd": 11.24855744292526
+    },
+    {
+     "carry_yd": 141.1706576767611,
+     "club": "7i",
+     "club_speed_mph": 78.4,
+     "flag": null,
+     "gap_yd": 10.472361507238872
+    },
+    {
+     "carry_yd": 130.69829616952222,
+     "club": "8i",
+     "club_speed_mph": 76.0,
+     "flag": null,
+     "gap_yd": 9.511577337243168
+    },
+    {
+     "carry_yd": 121.18671883227906,
+     "club": "9i",
+     "club_speed_mph": 74.4,
+     "flag": null,
+     "gap_yd": 14.929654409806659
+    },
+    {
+     "carry_yd": 106.2570644224724,
+     "club": "pw",
+     "club_speed_mph": 72.0,
+     "flag": null,
+     "gap_yd": null
+    }
+   ],
+   "target_gap_yd": 11.5
+  },
+  {
+   "clubs": [
+    "pw",
+    "9i",
+    "8i",
+    "7i"
+   ],
+   "driver_mph": 110,
+   "rows": [
+    {
+     "carry_yd": 164.31593252425233,
+     "club": "7i",
+     "club_speed_mph": 91.74468085106383,
+     "flag": null,
+     "gap_yd": 11.419778032816396
+    },
+    {
+     "carry_yd": 152.89615449143594,
+     "club": "8i",
+     "club_speed_mph": 88.93617021276596,
+     "flag": null,
+     "gap_yd": 10.612007964379131
+    },
+    {
+     "carry_yd": 142.2841465270568,
+     "club": "9i",
+     "club_speed_mph": 87.06382978723406,
+     "flag": "hole",
+     "gap_yd": 16.22677371474296
+    },
+    {
+     "carry_yd": 126.05737281231384,
+     "club": "pw",
+     "club_speed_mph": 84.25531914893617,
+     "flag": null,
+     "gap_yd": null
+    }
+   ],
+   "target_gap_yd": 8
+  }
+ ],
+ "driver_speed": [
+  {
+   "basis": "measured",
+   "golfer": "men",
+   "handicap": 0,
+   "mph": 110.0
+  },
+  {
+   "basis": "interpolated",
+   "golfer": "men",
+   "handicap": 1,
+   "mph": 108.2
+  },
+  {
+   "basis": "interpolated",
+   "golfer": "men",
+   "handicap": 2,
+   "mph": 106.4
+  },
+  {
+   "basis": "interpolated",
+   "golfer": "men",
+   "handicap": 3,
+   "mph": 104.6
+  },
+  {
+   "basis": "interpolated",
+   "golfer": "men",
+   "handicap": 4,
+   "mph": 102.8
+  },
+  {
+   "basis": "measured",
+   "golfer": "men",
+   "handicap": 5,
+   "mph": 101.0
+  },
+  {
+   "basis": "interpolated",
+   "golfer": "men",
+   "handicap": 6,
+   "mph": 99.8
+  },
+  {
+   "basis": "interpolated",
+   "golfer": "men",
+   "handicap": 7,
+   "mph": 98.6
+  },
+  {
+   "basis": "interpolated",
+   "golfer": "men",
+   "handicap": 8,
+   "mph": 97.4
+  },
+  {
+   "basis": "interpolated",
+   "golfer": "men",
+   "handicap": 9,
+   "mph": 96.2
+  },
+  {
+   "basis": "measured",
+   "golfer": "men",
+   "handicap": 10,
+   "mph": 95.0
+  },
+  {
+   "basis": "interpolated",
+   "golfer": "men",
+   "handicap": 11,
+   "mph": 94.77777777777777
+  },
+  {
+   "basis": "interpolated",
+   "golfer": "men",
+   "handicap": 12,
+   "mph": 94.55555555555556
+  },
+  {
+   "basis": "interpolated",
+   "golfer": "men",
+   "handicap": 13,
+   "mph": 94.33333333333333
+  },
+  {
+   "basis": "interpolated",
+   "golfer": "men",
+   "handicap": 14,
+   "mph": 94.11111111111111
+  },
+  {
+   "basis": "interpolated",
+   "golfer": "men",
+   "handicap": 15,
+   "mph": 93.81818181818181
+  },
+  {
+   "basis": "interpolated",
+   "golfer": "men",
+   "handicap": 16,
+   "mph": 93.45454545454545
+  },
+  {
+   "basis": "interpolated",
+   "golfer": "men",
+   "handicap": 17,
+   "mph": 93.0909090909091
+  },
+  {
+   "basis": "interpolated",
+   "golfer": "men",
+   "handicap": 18,
+   "mph": 92.72727272727273
+  },
+  {
+   "basis": "interpolated",
+   "golfer": "men",
+   "handicap": 19,
+   "mph": 92.36363636363636
+  },
+  {
+   "basis": "measured",
+   "golfer": "men",
+   "handicap": 20,
+   "mph": 92.0
+  },
+  {
+   "basis": "modeled",
+   "golfer": "men",
+   "handicap": 21,
+   "mph": 91.63636363636364
+  },
+  {
+   "basis": "modeled",
+   "golfer": "men",
+   "handicap": 22,
+   "mph": 91.27272727272727
+  },
+  {
+   "basis": "modeled",
+   "golfer": "men",
+   "handicap": 23,
+   "mph": 90.9090909090909
+  },
+  {
+   "basis": "modeled",
+   "golfer": "men",
+   "handicap": 24,
+   "mph": 90.54545454545455
+  },
+  {
+   "basis": "modeled",
+   "golfer": "men",
+   "handicap": 25,
+   "mph": 90.18181818181819
+  },
+  {
+   "basis": "modeled",
+   "golfer": "men",
+   "handicap": 26,
+   "mph": 89.81818181818181
+  },
+  {
+   "basis": "modeled",
+   "golfer": "men",
+   "handicap": 27,
+   "mph": 89.45454545454545
+  },
+  {
+   "basis": "modeled",
+   "golfer": "men",
+   "handicap": 28,
+   "mph": 89.0909090909091
+  },
+  {
+   "basis": "modeled",
+   "golfer": "men",
+   "handicap": 29,
+   "mph": 88.72727272727273
+  },
+  {
+   "basis": "modeled",
+   "golfer": "men",
+   "handicap": 30,
+   "mph": 88.36363636363636
+  },
+  {
+   "basis": "measured",
+   "golfer": "women",
+   "handicap": 0,
+   "mph": 90.0
+  },
+  {
+   "basis": "interpolated",
+   "golfer": "women",
+   "handicap": 1,
+   "mph": 89.4
+  },
+  {
+   "basis": "interpolated",
+   "golfer": "women",
+   "handicap": 2,
+   "mph": 88.8
+  },
+  {
+   "basis": "interpolated",
+   "golfer": "women",
+   "handicap": 3,
+   "mph": 88.2
+  },
+  {
+   "basis": "interpolated",
+   "golfer": "women",
+   "handicap": 4,
+   "mph": 87.6
+  },
+  {
+   "basis": "measured",
+   "golfer": "women",
+   "handicap": 5,
+   "mph": 87.0
+  },
+  {
+   "basis": "interpolated",
+   "golfer": "women",
+   "handicap": 6,
+   "mph": 86.2
+  },
+  {
+   "basis": "interpolated",
+   "golfer": "women",
+   "handicap": 7,
+   "mph": 85.4
+  },
+  {
+   "basis": "interpolated",
+   "golfer": "women",
+   "handicap": 8,
+   "mph": 84.6
+  },
+  {
+   "basis": "interpolated",
+   "golfer": "women",
+   "handicap": 9,
+   "mph": 83.8
+  },
+  {
+   "basis": "measured",
+   "golfer": "women",
+   "handicap": 10,
+   "mph": 83.0
+  },
+  {
+   "basis": "interpolated",
+   "golfer": "women",
+   "handicap": 11,
+   "mph": 82.2
+  },
+  {
+   "basis": "interpolated",
+   "golfer": "women",
+   "handicap": 12,
+   "mph": 81.4
+  },
+  {
+   "basis": "interpolated",
+   "golfer": "women",
+   "handicap": 13,
+   "mph": 80.6
+  },
+  {
+   "basis": "interpolated",
+   "golfer": "women",
+   "handicap": 14,
+   "mph": 79.8
+  },
+  {
+   "basis": "measured",
+   "golfer": "women",
+   "handicap": 15,
+   "mph": 79.0
+  },
+  {
+   "basis": "modeled",
+   "golfer": "women",
+   "handicap": 16,
+   "mph": 78.2
+  },
+  {
+   "basis": "modeled",
+   "golfer": "women",
+   "handicap": 17,
+   "mph": 77.4
+  },
+  {
+   "basis": "modeled",
+   "golfer": "women",
+   "handicap": 18,
+   "mph": 76.6
+  },
+  {
+   "basis": "modeled",
+   "golfer": "women",
+   "handicap": 19,
+   "mph": 75.8
+  },
+  {
+   "basis": "modeled",
+   "golfer": "women",
+   "handicap": 20,
+   "mph": 75.0
+  },
+  {
+   "basis": "modeled",
+   "golfer": "women",
+   "handicap": 21,
+   "mph": 74.2
+  },
+  {
+   "basis": "modeled",
+   "golfer": "women",
+   "handicap": 22,
+   "mph": 73.4
+  },
+  {
+   "basis": "modeled",
+   "golfer": "women",
+   "handicap": 23,
+   "mph": 72.6
+  },
+  {
+   "basis": "modeled",
+   "golfer": "women",
+   "handicap": 24,
+   "mph": 71.8
+  },
+  {
+   "basis": "modeled",
+   "golfer": "women",
+   "handicap": 25,
+   "mph": 71.0
+  },
+  {
+   "basis": "modeled",
+   "golfer": "women",
+   "handicap": 26,
+   "mph": 70.2
+  },
+  {
+   "basis": "modeled",
+   "golfer": "women",
+   "handicap": 27,
+   "mph": 69.4
+  },
+  {
+   "basis": "modeled",
+   "golfer": "women",
+   "handicap": 28,
+   "mph": 68.6
+  },
+  {
+   "basis": "modeled",
+   "golfer": "women",
+   "handicap": 29,
+   "mph": 67.8
+  },
+  {
+   "basis": "modeled",
+   "golfer": "women",
+   "handicap": 30,
+   "mph": 67.0
+  },
+  {
+   "basis": "measured",
+   "golfer": "men",
+   "handicap": 14.5,
+   "mph": 94.0
+  },
+  {
+   "basis": "interpolated",
+   "golfer": "men",
+   "handicap": 7.25,
+   "mph": 98.3
+  },
+  {
+   "basis": "interpolated",
+   "golfer": "men",
+   "handicap": 17.3,
+   "mph": 92.98181818181818
+  },
+  {
+   "basis": "modeled",
+   "golfer": "men",
+   "handicap": 29.9,
+   "mph": 88.4
+  }
+ ]
+}

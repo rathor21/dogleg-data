@@ -58,6 +58,9 @@ Reading note: WebFetch returns a small-model summary of each page, not raw text.
 
 - **S15** Golf Digest speed-rule article: average 7-iron to driver ratio 1.18 (driver speed is about 1.18 x 7-iron speed). Page returned HTTP 403. **UNVERIFIED**, from a search summary. https://www.golfdigest.com/story/hit-your-irons-farther-by-learning-this-simple-speed-rule-most-golfers-arent-aware-of
   Derived: 1/1.18 = 0.847 for 7i/driver, against tour 0.800 (S9d) and TrackMan default 6i/driver 0.851 (S3d).
+- **S16** Rules of Handicapping, definitions, "Bogey Player" (R&A/USGA): Handicap Index of approximately 20.0 for men, approximately 24.0 for women. Unit: Handicap Index. Read 2026-12-21. https://www.randa.org/roh/definitions
+  Quote: "Handicap Index of approximately 20.0 for men and approximately 24.0 for women"
+  Mapping note: TrackMan (S1) gives bogey 92 mph with no handicap and does not define "bogey" (page read, no number). Taking TrackMan's bogey as the USGA bogey player (men about 20) is an ASSUMPTION. Note S1 lists "average" at 14.5 and bogey at 92, so bogey sits at or above 14.5 hcp in the table, consistent with 20. The older USGA manual wording (Course Handicap about 20 men, about 24 women, rule-14370 page) came from a search summary only; that page returned HTTP 403, **UNVERIFIED**.
 - No amateur-by-handicap iron speed table found. Amateur ratios exist only as the TrackMan default pair in S3.
 
 ## Conflicts (logged, not resolved)
