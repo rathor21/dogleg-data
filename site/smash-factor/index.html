@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<!--
+Tool 011: what is a good smash factor for my handicap? The smash factor check. Contract: analysis/011-smash-factor/CONTRACT.md.
+Unlisted until promotion: no nav link, no sitemap entry, no tools hub card.
+
+Every number on this page comes from one of two places:
+- SOURCES.md (S-numbers), written into the markup below with its S-number beside it, or
+- the model: smash.js (browser port of analysis/011-smash-factor/smash.py) on the ball flight lab's
+  site/ball-flight/flight.js and its data (read only), rendered live by app.js through view.js.
+analysis/011-smash-factor/results/published.json holds every number the page prints on its default
+screen and on each browser scenario; tests/parity.mjs checks view.js against it.
+
+URL keys: c, cs, bs, sf, g, h, mon, m, ms (see CONTRACT.md, "The page").
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>What is a good smash factor? Smash factor check by handicap · Dogleg Data</title>
+<meta name="description" content="What is a good smash factor for your handicap? Type your club speed and ball speed and see your smash beside the TrackMan averages, from 1.44 for the average golfer to 1.49 for scratch, with the modeled carry each step buys.">
+<link rel="canonical" href="https://doglegdata.com/smash-factor/">
+<meta name="theme-color" content="#F4EDE0">
+<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/smash-factor/smash.css">
+</head>
+<body>
+<a class="skip-link" href="#answer">Skip to the smash factor check</a>
+<div class="wrap">
+
+<header class="page-head">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dogleg Data mark">
+      <path d="M8 28 V14 Q8 8 14 8 H21" fill="none" stroke="#1C1B18" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="26" cy="8" r="3.5" fill="#C05A36"/>
+    </svg>
+    <span class="wordmark">Dogleg Data</span>
+    <span class="tagline">Play the percentages</span>
+    <a class="home-link" href="/">&larr; <span class="long">Dogleg Data </span>home</a>
+  </div>
+</header>
+
+<!-- HERO SLOT: the artist adds the hero image here later.
+     To turn it on: add class "has-art" to the figure and put the <img> inside (pattern: site/tee-height/index.html).
+     Without "has-art" the figure is not displayed, so the page is complete without it. Shown from 700 px wide
+     on tall screens only, so the inputs and the answer stay on a phone's first screen. -->
+<figure class="hero" id="hero"></figure>
+
+<div id="app-loading" class="state-msg" role="status">Loading the smash factor check&hellip;</div>
+<div id="app-error" class="state-msg state-error" role="alert" hidden>Could not load the smash factor check. Try refreshing the page.</div>
+<noscript><div class="state-msg state-error">The smash factor check needs JavaScript. Turn it on and reload.</div></noscript>
+
+<main id="app" class="layout" hidden>
+
+  <section class="intro" aria-labelledby="page-title">
+    <p class="kicker">Tool N&ordm; 011 &middot; Smash factor check</p>
+    <h1 id="page-title">What is a good smash factor?</h1>
+    <p class="oneliner">For a driver, 1.44 is the average golfer and 1.49 is scratch. Here is where you sit.</p>
+    <p class="lede">Smash factor is ball speed divided by club speed. Type both from your launch monitor, pick a handicap column, and see your number beside TrackMan's averages, with the ball speed and modeled carry each column would buy at your club speed.</p>
+  </section>
+
+  <section class="card answer" id="answer" aria-label="Your smash factor and your inputs">
+    <div class="ans" aria-live="polite">
+      <p class="ans-kicker">Your smash factor</p>
+      <p class="ans-main"><span class="big" id="ans-smash"></span><span class="vs" id="ans-vs"></span></p>
+      <p class="ans-head" id="ans-head"></p>
+      <p class="ans-warn" id="ans-warn"></p>
+      <p class="ans-note" id="ans-note"></p>
+      <p class="ans-gap" id="ans-gap"></p>
+    </div>
+
+    <div class="inputs">
+      <div class="fld">
+        <label class="field-label" for="c-in">Club</label>
+        <select id="c-in" class="select">
+          <option value="driver">Driver</option>
+          <option value="3w">3 wood</option>
+          <option value="5w">5 wood</option>
+          <option value="hybrid">Hybrid</option>
+          <option value="3i">3 iron</option>
+          <option value="4i">4 iron</option>
+          <option value="5i">5 iron</option>
+          <option value="6i">6 iron</option>
+          <option value="7i">7 iron</option>
+          <option value="8i">8 iron</option>
+          <option value="9i">9 iron</option>
+          <option value="pw">Pitching wedge</option>
+        </select>
+      </div>
+      <div class="fld">
+        <label class="field-label" for="h-in">Handicap column</label>
+        <select id="h-in" class="select"></select>
+      </div>
+      <div class="fld">
+        <label class="field-label" for="cs-in">Club speed</label>
+        <div class="unit-in"><input type="text" id="cs-in" class="num-in" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="cs-err"><span class="unit" id="cs-unit">mph</span></div>
+        <p class="err" id="cs-err"></p>
+      </div>
+      <div class="fld">
+        <label class="field-label" for="bs-in">Ball speed</label>
+        <div class="unit-in"><input type="text" id="bs-in" class="num-in" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="bs-err"><span class="unit" id="bs-unit">mph</span></div>
+        <p class="err" id="bs-err"></p>
+      </div>
+      <div class="fld">
+        <label class="field-label" for="sf-in">Or smash <span class="unit-lbl">from the monitor</span></label>
+        <input type="text" id="sf-in" class="num-in num-plain" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="sf-err">
+        <p class="err" id="sf-err"></p>
+      </div>
+      <div class="fld">
+        <span class="field-label" id="g-lbl">Benchmark group</span>
+        <div class="seg" role="group" aria-labelledby="g-lbl">
+          <button type="button" id="g-men" aria-pressed="true">Men</button>
+          <button type="button" id="g-women" aria-pressed="false">Women</button>
+        </div>
+      </div>
+      <div class="fld">
+        <span class="field-label" id="mon-lbl">Monitor</span>
+        <div class="seg" role="group" aria-labelledby="mon-lbl">
+          <button type="button" id="mon-radar" aria-pressed="true">Radar</button>
+          <button type="button" id="mon-camera" aria-pressed="false">Camera</button>
+        </div>
+      </div>
+      <div class="fld fld-units">
+        <span class="field-label" id="units-lbl">Units</span>
+        <div class="unit-segs" role="group" aria-labelledby="units-lbl">
+          <div class="seg" role="group" aria-label="Speed unit">
+            <button type="button" id="ms-mph" aria-pressed="true">mph</button>
+            <button type="button" id="ms-ms" aria-pressed="false">m/s</button>
+          </div>
+          <div class="seg" role="group" aria-label="Distance unit">
+            <button type="button" id="m-yd" aria-pressed="true">yd</button>
+            <button type="button" id="m-m" aria-pressed="false">m</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="note mon-note" id="mon-note"></p>
+    <div class="ans-actions">
+      <button type="button" class="btn" id="copy-btn">Copy link</button>
+      <span class="copy-msg" id="copy-msg" role="status"></span>
+    </div>
+  </section>
+
+  <section class="card ladder" id="ladder" aria-labelledby="ladder-h">
+    <div class="card-head">
+      <h2 id="ladder-h">Where you sit</h2>
+      <span class="tag tag-meas">TrackMan averages</span>
+    </div>
+    <p class="ctx" id="ladder-ctx"></p>
+    <div class="lad" id="lad" role="list"></div>
+    <div class="lad-axis" id="lad-axis" aria-hidden="true"></div>
+    <p class="source-line" id="ladder-src"></p>
+    <p class="note" id="ratio-note"></p>
+  </section>
+
+  <section class="card cost" id="cost" aria-labelledby="cost-h">
+    <div class="card-head">
+      <h2 id="cost-h">What the gap costs</h2>
+      <span class="tag tag-model">modeled carry</span>
+    </div>
+    <p class="ctx" id="cost-ctx"></p>
+    <table class="tbl cost-tbl">
+      <thead>
+        <tr><th scope="col">Column</th><th scope="col" class="num" id="cost-bs-h">Ball speed</th><th scope="col" class="num" id="cost-carry-h">Modeled carry</th></tr>
+      </thead>
+      <tbody id="cost-body"></tbody>
+    </table>
+    <p class="source-line">Ball speed is your club speed times each column's smash. Carry runs the ball flight lab's amateur delivery for this club at your club speed, center strike, with the smash alone changed: ball speed and spin move, launch holds. Gains compare with your own modeled carry.</p>
+  </section>
+
+  <section class="card face" id="face" aria-labelledby="face-h">
+    <div class="card-head">
+      <h2 id="face-h">Where smash goes</h2>
+      <span class="tag tag-meas">measured on one robot</span>
+    </div>
+    <p class="ctx" id="face-ctx"></p>
+    <figure class="fig-face">
+      <svg id="face-svg" viewBox="0 0 360 230" role="img" aria-labelledby="face-svg-t"><title id="face-svg-t">Driver face with the ball speed the robot lost at each strike point</title></svg>
+    </figure>
+    <table class="tbl face-tbl">
+      <thead><tr><th scope="col">Strike</th><th scope="col" class="num" id="face-mph-h">Ball speed</th><th scope="col" class="num">Of center</th></tr></thead>
+      <tbody id="face-body"></tbody>
+    </table>
+    <p class="note" id="lab-line"></p>
+    <p class="source-line">R&amp;A robot face mapping, modern 457 cc driver, 10 shots per point (<a class="sref" href="#s19">S19</a>). The report prints a 12.7 mm grid; the 25.4 mm rows are the researcher's reading of that grid. Face height 53 mm (<a class="sref" href="#s18">S18</a>), drawn to scale; the face width is a sketch.</p>
+  </section>
+
+  <section class="card irons" id="irons" aria-labelledby="irons-h">
+    <div class="card-head">
+      <h2 id="irons-h">Irons and wedges</h2>
+      <span class="tag tag-meas">PGA Tour averages</span>
+    </div>
+    <p class="irons-you" id="irons-you"></p>
+    <ul class="tour" id="tour-list"></ul>
+    <p class="irons-why">TrackMan says no standard exists for a good smash factor beyond the driver (<a class="sref" href="#s6">S6</a>). We found no published amateur average for any iron or wedge, so the page shows the Tour value as the one reference. Loft lowers smash: a pitching wedge sits near 1.25 (<a class="sref" href="#s1">S1</a>).</p>
+    <p class="source-line">PGA Tour, TrackMan 2023 averages (<a class="sref" href="#s5">S5</a>).</p>
+  </section>
+
+  <section class="card ceiling" id="ceiling" aria-labelledby="ceiling-h">
+    <div class="card-head">
+      <h2 id="ceiling-h">Is there a maximum?</h2>
+      <span class="tag tag-rule">rules limits</span>
+    </div>
+    <p class="ceil-main">No governing body publishes a maximum smash factor. The Rules limit the face instead.</p>
+    <div class="tiles">
+      <div class="tile">
+        <p class="tile-k">Face flexibility (CT)</p>
+        <p class="tile-v">239 <span class="tile-u">&micro;s</span></p>
+        <p class="tile-s">plus an 18 &micro;s tolerance, at the face center and in the impact area (<a class="sref" href="#s11">S11</a>)</p>
+      </div>
+      <div class="tile">
+        <p class="tile-k">Spring effect (COR)</p>
+        <p class="tile-v">0.822</p>
+        <p class="tile-s">plus a 0.008 tolerance, for woods since 1998 (<a class="sref" href="#s14">S14</a>)</p>
+      </div>
+    </div>
+    <p class="note">The R&amp;A ties a CT of 239 &micro;s to a COR of 0.822 (<a class="sref" href="#s14">S14</a>). A reading above 1.50 sits above every published average on this page. The tool still computes it and asks you to check the reading.</p>
+  </section>
+
+  <section class="card next" id="next" aria-labelledby="next-h">
+    <h2 id="next-h">Next: the full delivery</h2>
+    <p>Smash is one number from the strike. In <a href="/ball-flight/tool.html">the ball flight lab</a> you can set the whole delivery: club speed, attack, path, face, loft and strike.</p>
+  </section>
+
+  <section class="card sources" id="sources" aria-labelledby="sources-h">
+    <div class="card-head">
+      <h2 id="sources-h">Sources and assumptions</h2>
+    </div>
+    <p class="src-lead">A number tagged <b>modeled</b> comes from the ball flight lab's model. The rest come from the sources below; an S-number points to its entry.</p>
+    <div class="src-grid">
+      <div>
+        <h3>The benchmarks</h3>
+        <ul class="plain">
+          <li><b>TrackMan Combine averages, sample size not published.</b> The handicap columns give no sample size, dates or spread, so the page names no percentile and no target (<a class="sref" href="#s1">S1</a>).</li>
+          <li><b>1.44 against 1.415.</b> TrackMan lists the average golfer's smash as 1.44, yet its average speeds, 94 mph and 133 mph, give 1.415 (<a class="sref" href="#s1">S1</a> to <a class="sref" href="#s3">S3</a>). The page shows the columns as published.</li>
+          <li><b>Published columns, nothing between.</b> The page offers the handicap columns TrackMan prints and no value between them. It never guesses a handicap from a smash.</li>
+          <li><b>No amateur iron numbers.</b> Irons and wedges get PGA Tour values alone (<a class="sref" href="#s5">S5</a>, <a class="sref" href="#s6">S6</a>).</li>
+        </ul>
+      </div>
+      <div>
+        <h3>What the model assumes</h3>
+        <ul class="plain">
+          <li><b>The lab's amateur delivery.</b> Each carry uses the ball flight lab's amateur preset for the club at your club speed: center strike, square face, zero path. <span id="lab-smash-line"></span></li>
+          <li><b>A forced smash moves ball speed and spin.</b> The page sets ball speed to club speed times the smash and scales spin with it. Launch angle holds.</li>
+          <li><b>Women's columns run on the same preset.</b> The lab has one amateur delivery per club, so the women's columns use it too.</li>
+          <li><b>Robot data on one driver.</b> The face losses come from one robot and one modern 457 cc driver at 109 mph (<a class="sref" href="#s19">S19</a>). The 25.4 mm rows are the researcher's reading of the 12.7 mm grid.</li>
+          <li><b>Monitors differ.</b> Radar and camera units measure club speed at different points on the head (<a class="sref" href="#s7">S7</a>, <a class="sref" href="#s8">S8</a>).</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Source list</h3>
+        <ol class="src-list">
+          <li id="s1"><b>S1</b> TrackMan, smash factor by handicap. <a href="https://www.trackman.com/blog/golf/smash-factor">trackman.com</a></li>
+          <li id="s2"><b>S2</b> TrackMan, club speed by handicap. <a href="https://www.trackman.com/blog/what-is-club-speed">trackman.com</a></li>
+          <li id="s3"><b>S3</b> TrackMan, ball speed by handicap. <a href="https://www.trackman.com/blog/ball-speed">trackman.com</a></li>
+          <li id="s5"><b>S5</b> PGA Tour averages by club, TrackMan 2023 (chart image).</li>
+          <li id="s6"><b>S6</b> TrackMan, Smash Index. <a href="https://www.trackman.com/blog/trackman-talks-master-the-smash-index-and-spin-index">trackman.com</a></li>
+          <li id="s7"><b>S7</b> TrackMan, club data definitions. <a href="https://www.trackman.com/blog/golf/club-data-definitions">trackman.com</a></li>
+          <li id="s8"><b>S8</b> TrackMan 4 against Mevo+, JSAMS Plus 7:100128, 2025. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13227226/">pmc.ncbi.nlm.nih.gov</a></li>
+          <li id="s11"><b>S11</b> R&amp;A, protocol for measuring clubhead flexibility, 2019. <a href="https://assets.randa.org/c42c7bf4-dca7-00ea-4f2e-373223f80f76/fdc1808e-7b32-48c6-83aa-0fb73e8d13f8/Protocol%20for%20Measuring%20the%20Flexibility%20of%20a%20Golf%20Clubhead.pdf">randa.org PDF</a></li>
+          <li id="s14"><b>S14</b> R&amp;A, R48 driver clubhead review 1992 to 2018. <a href="https://assets.randa.org/c42c7bf4-dca7-00ea-4f2e-373223f80f76/fc539504-fcff-4857-a4f8-7151255eba0d/R48%20-%20Review%20of%20Driver%20Clubhead%20Characteristics%201992-2018.pdf">randa.org PDF</a></li>
+          <li id="s18"><b>S18</b> R&amp;A and USGA, R22-07, impact position and driving distance. <a href="https://rulesworkshops.usga.org/content/dam/usga/pdf/Equipment/R22-07%20The%20effect%20of%20impact%20position%20on%20driving%20distance.pdf">usga.org PDF</a></li>
+          <li id="s19"><b>S19</b> R&amp;A, R47 robot face mapping, 2020. <a href="https://assets.randa.org/c42c7bf4-dca7-00ea-4f2e-373223f80f76/22e94a24-3f0a-4521-bfe1-c89c748afb9c/R47%20-%20Results%20of%20Robot%20Facemapping.pdf">randa.org PDF</a></li>
+        </ol>
+        <p class="source-line">Full source log: <a href="https://github.com/rathor21/dogleg-data/blob/main/analysis/011-smash-factor/SOURCES.md">SOURCES.md</a></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p class="signoff">Dogleg Data &middot; Play the percentages.</p>
+  <p>Charts are free to use with credit: <a href="/cite/">doglegdata.com/cite</a></p>
+</footer>
+
+</div>
+
+<script>
+/* If the app does not start (a failed module import, an old browser), swap the loading text for the error. */
+(function(){
+  function fail(){
+    if (window.__smashReady) return;
+    var l=document.getElementById('app-loading'), e=document.getElementById('app-error');
+    if (l) l.hidden=true;
+    if (e) e.hidden=false;
+  }
+  window.addEventListener('error', function(ev){ if (ev && ev.filename && /smash-factor/.test(ev.filename)) fail(); });
+  setTimeout(fail, 20000);
+})();
+</script>
+<script type="module" src="/smash-factor/app.js"></script>
+</body>
+</html>
