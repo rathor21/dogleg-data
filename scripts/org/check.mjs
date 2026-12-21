@@ -70,7 +70,7 @@ function command(name, cmd, args, cwd) {
   });
 }
 
-const analysisDir = (root, slug) => readdirSync(path.join(root, "analysis")).find((d) => new RegExp(`^\\d+-${slug}$`).test(d));
+const analysisDir = (root, slug) => readdirSync(path.join(root, "analysis")).find((d) => d.replace(/^\d+-/, "") === slug && d !== slug);
 
 function modelChecks(root, slug, needed) {
   const jobs = [];
