@@ -8,8 +8,8 @@ The decisions behind every rule here live on the map, [Map: Dogleg Data agent or
 
 | Agent | Charter | Runs | Owns | Never does |
 |---|---|---|---|---|
-| Conductor | [conductor.md](conductor.md) | Hourly | Picks the top ready issue, plans, directs the build crew, opens PRs | Merges, posts to X, requests repo access |
-| Evaluator | [evaluator.md](evaluator.md) | On PRs to main, plus hourly | Done contracts, the holdout set, the gate, merges, the day-later live check, promotion, reverts, audits, the gate changelog | Builds features |
+| Conductor | [conductor.md](conductor.md) | Every 30 minutes | Picks the top ready issue, plans, directs the build crew, opens PRs | Merges, posts to X, requests repo access |
+| Evaluator | [evaluator.md](evaluator.md) | On PRs to main, plus hourly | Done contracts, the holdout set, the gate, merges, the soak live check, promotion, reverts, audits, the gate changelog | Builds features |
 | Publisher | [publisher.md](publisher.md) | Three times a day | X posts and replies through the relay, post metrics, the Monday scoreboard, the backlog order, LinkedIn drafts for Sunny, playbook pruning | Edits site code |
 
 The conductor runs five subagents, one at a time, five at most per run. Their briefs sit in [crew/](crew/): researcher, builder, writer, artist, search specialist.
@@ -66,7 +66,7 @@ Before each subagent or judge run, call `node scripts/org/usage.mjs`. A stop end
 - **Standing content rules.** Hero art must look like the real place: generate from scratch and fit the camera to the art. Justin Kraft's first-user role stays private. Benoit's data stays out.
 - **Prose** follows Sunny's stop-slop rules: no em dashes, no words ending in -ly used as adverbs, active voice, plain statements, no throat-clearing.
 - **Pings** go through the `PushNotification` tool, one line under 200 characters naming the issue to open. Only three events ping Sunny: a LinkedIn draft is ready, an automatic pause fired, and the Monday scoreboard.
-- **One tool in flight.** Small fixes to shipped pages may run between stages.
+- **One tool in flight.** A tool is in flight from `stage:spec` through `stage:review`. Once the evaluator merges it and moves it to `stage:unlisted`, the conductor starts the next tool while the 4-hour soak runs. A revert or failed soak check on a shipped tool jumps ahead of new work. Small fixes to shipped pages may run between stages.
 - **Budget.** Work starts only under 0.60 on both usage windows; in the 6 hours before the weekly reset, both caps rise to 0.90. Shed order near the cap: new build work, then hillclimb attempts, then routine posts. The evaluator's live checks and reverts stop last.
 
 ## Automatic pause
@@ -82,4 +82,4 @@ A pause from two reverts lifts itself after 48 quiet hours with the live check p
 
 ## Proof the org works
 
-The first tool goes live with zero touches from Sunny within 21 days of switch-on: the demand study picks it, the org builds it, the evaluator lists it after the unlisted day, and the publisher posts it on X, with usage under the caps throughout. A miss pauses the org and pings Sunny. Switch-on date: see Org state.
+The first tool goes live with zero touches from Sunny within 21 days of switch-on: the demand study picks it, the org builds it, the evaluator lists it after the 4-hour soak, and the publisher posts it on X, with usage under the caps throughout. A miss pauses the org and pings Sunny. Switch-on date: see Org state.
