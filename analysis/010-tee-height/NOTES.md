@@ -16,3 +16,12 @@ Conductor's working notes for issue #96. 150 lines at most; oldest attempts trim
 - Finding: the model gives 3.9 yd carry per inch at 95 mph against 12.2 measured (men Phase I all) and 5.9 (driver only). The strike lever loses carry in both directions because the lab's smash loss is symmetric.
 - Public tests: `tests/test_contract_tee.py` (55 cases, checked green against a throwaway prototype, not committed) and `tests/test_contract_parity.py`. Browser: `eval/tee-height/` 12 cases, 8 claims. Holdout committed to the private repo.
 - Next: builder writes `tee.py`, `export.py`, `results/`, and `site/tee-height/`. No change to `site/ball-flight/` or `analysis/004-ball-flight-laws/`.
+
+## Build attempt 1, 2026-12-21 20:45 UTC (conductor)
+
+- Builder (Opus 5.5): `tee.py`, `export.py`, `results/` (published.json default + 12 case ids, per_inch.csv 60 rows), `site/tee-height/` (index.html, tee.js, view.js, app.js, tee.css, data/tee.json, tests/parity.mjs). Tool list held no add_repo.
+- Conductor re-ran: pytest 010 59 passed; parity.mjs OK (~9,600 checks, max diff ~1e-10, page text matches published.json); 004 parity OK; no diff under `site/ball-flight/` or `analysis/004-ball-flight-laws/`.
+- Precision note: lab `presets.json` rounds driver spin trim to 6 digits (spin off ~1.3e-7 rel, past the 1e-7 bar), so export.py writes the full-precision preset to `site/tee-height/data/tee.json`; tee.js reads that. Lab files untouched.
+- Not run: axe (not installed here); 004 pytest has 1 fail + 2 import errors from missing scipy, same with 010 files stashed.
+- Known: rounded lever parts may not sum to the combined change; page prints the interaction value.
+- Next: artist hero, writer prose and posts, search specialist meta and schema.

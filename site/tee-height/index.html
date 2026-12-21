@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<!--
+Tool 010: how high should I tee my driver? The tee height lab. Contract: analysis/010-tee-height/CONTRACT.md.
+Unlisted until promotion: no nav link, no sitemap entry, no tools hub card, no llms.txt entry.
+
+Every number on this page comes from one of two places:
+- SOURCES.md (S-numbers), written into the markup below with its S-number beside it, or
+- the model: tee.js (browser port of analysis/010-tee-height/tee.py) on the ball flight lab's
+  site/ball-flight/flight.js and its data (read only), rendered live by app.js through view.js.
+analysis/010-tee-height/results/published.json holds every model number the page prints on its default
+screen and on each browser scenario; tests/parity.mjs checks view.js against it.
+
+URL keys: cs, u, t, a, sh, set, fh, mm, m (see CONTRACT.md, "The page").
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>How high should I tee my driver? Tee height lab · Dogleg Data</title>
+<meta name="description" content="No single tee height wins. Set your club speed and usual tee height, drag the tee higher or lower, and see how far the strike moves on the face, how the attack angle changes, and the modeled carry at each height.">
+<meta name="theme-color" content="#F4EDE0">
+<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tee-height/tee.css">
+</head>
+<body>
+<a class="skip-link" href="#answer">Skip to the tee height lab</a>
+<div class="wrap">
+
+<header class="page-head">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dogleg Data mark">
+      <path d="M8 28 V14 Q8 8 14 8 H21" fill="none" stroke="#1C1B18" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="26" cy="8" r="3.5" fill="#C05A36"/>
+    </svg>
+    <span class="wordmark">Dogleg Data</span>
+    <span class="tagline">Play the percentages</span>
+    <a class="home-link" href="/">&larr; <span class="long">Dogleg Data </span>home</a>
+  </div>
+</header>
+
+<!-- HERO SLOT: the artist adds the hero image here later.
+     To turn it on: add class "has-art" to the figure and put the <img> inside (pattern: site/shots-received/index.html).
+     Without "has-art" the figure is not displayed, so the page is complete without it. Shown from 700 px wide,
+     so the inputs and the answer stay on a phone's first screen. -->
+<figure class="hero" id="hero"></figure>
+
+<div id="app-loading" class="state-msg" role="status">Loading the tee height lab&hellip;</div>
+<div id="app-error" class="state-msg state-error" role="alert" hidden>Could not load the tee height lab. Try refreshing the page.</div>
+<noscript><div class="state-msg state-error">The tee height lab needs JavaScript. Turn it on and reload.</div></noscript>
+
+<main id="app" class="layout" hidden>
+
+  <section class="intro" aria-labelledby="page-title">
+    <p class="kicker">Tool N&ordm; 010 &middot; Tee height lab</p>
+    <h1 id="page-title">How high should you tee your driver?</h1>
+    <p class="oneliner">No single tee height wins. Here is what yours changes.</p>
+    <p class="lede">In the R&amp;A and USGA tee height test, a player's normal tee height did not predict driving distance. A tee change works through two levers: where the ball meets the face, and the angle of attack. Set your club speed and usual height, then drag the new height to see both levers in the ball flight model.</p>
+  </section>
+
+  <section class="card answer" id="answer" aria-label="Modeled carry and your inputs">
+    <div class="ans" aria-live="polite">
+      <p class="ans-kicker"><span>Modeled carry</span> <span class="tag tag-model">modeled</span></p>
+      <p class="ans-main" id="ans-main"></p>
+      <p class="ans-sub" id="ans-sub"></p>
+      <p class="ans-warn" id="ans-warn"></p>
+    </div>
+
+    <div class="inputs">
+      <div class="fld fld-cs">
+        <label class="field-label" for="cs-in">Club speed</label>
+        <div class="unit-in"><input type="text" id="cs-in" class="num-in" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="cs-err"><span class="unit">mph</span></div>
+        <p class="err" id="cs-err"></p>
+      </div>
+      <div class="fld fld-u">
+        <label class="field-label" for="u-in">Usual tee height</label>
+        <div class="unit-in"><input type="text" id="u-in" class="num-in" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="u-hint u-err"><span class="unit" id="u-unit">in</span></div>
+        <p class="hint" id="u-hint"></p>
+        <p class="err" id="u-err"></p>
+      </div>
+      <div class="fld fld-t">
+        <div class="fld-top">
+          <label class="field-label" for="t-in">New tee height</label>
+          <output class="t-val" id="t-val" for="t-in"></output>
+        </div>
+        <div class="slider-row">
+          <button type="button" class="step" id="t-down" aria-label="Lower the new tee">&minus;</button>
+          <div class="track-wrap" id="t-track">
+            <div class="track-base"></div>
+            <div class="track-mark" id="t-usual-mark" aria-hidden="true"></div>
+            <input type="range" id="t-in" aria-describedby="t-hint">
+          </div>
+          <button type="button" class="step" id="t-up" aria-label="Raise the new tee">+</button>
+        </div>
+        <p class="hint" id="t-hint">Ground to the bottom of the ball (<a class="sref" href="#s2">S2</a>). The tick marks your usual height.</p>
+      </div>
+
+      <div class="fld fld-a">
+        <label class="field-label" for="a-in">Attack angle <span class="unit-lbl">deg</span></label>
+        <div class="idx-row">
+          <input type="text" id="a-in" class="num-in" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="a-err">
+          <button type="button" class="chip" id="a-dk" aria-pressed="true">Don't know</button>
+        </div>
+        <p class="err" id="a-err"></p>
+      </div>
+      <div class="fld fld-sh">
+        <label class="field-label" for="sh-in">Strike <span class="unit-lbl">mm above center</span></label>
+        <div class="idx-row">
+          <input type="text" id="sh-in" class="num-in" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="sh-err">
+          <button type="button" class="chip" id="sh-dk" aria-pressed="true">Center</button>
+        </div>
+        <p class="err" id="sh-err"></p>
+      </div>
+      <div class="fld fld-units">
+        <span class="field-label" id="units-lbl">Units</span>
+        <div class="unit-segs" role="group" aria-labelledby="units-lbl">
+          <div class="seg" role="group" aria-label="Tee height unit">
+            <button type="button" id="u-in-btn" aria-pressed="true">in</button>
+            <button type="button" id="u-mm-btn" aria-pressed="false">mm</button>
+          </div>
+          <div class="seg" role="group" aria-label="Distance unit">
+            <button type="button" id="d-yd-btn" aria-pressed="true">yd</button>
+            <button type="button" id="d-m-btn" aria-pressed="false">m</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="set-line">Sensitivity set: <b id="set-line-name"></b> (<span id="set-line-sample"></span>). <a href="#check">Change it</a></p>
+    <div class="ans-actions">
+      <button type="button" class="btn" id="copy-btn">Copy link</button>
+      <span class="copy-msg" id="copy-msg" role="status"></span>
+    </div>
+  </section>
+
+  <section class="card side" id="side" aria-labelledby="side-h">
+    <div class="card-head">
+      <h2 id="side-h">Ball, tee and face</h2>
+      <span class="ctx" id="side-ctx"></span>
+    </div>
+    <div class="side-figs">
+      <figure class="fig-side">
+        <svg id="side-svg" viewBox="0 0 360 256" role="img" aria-labelledby="side-svg-t"><title id="side-svg-t">Side view of ground, tee and ball</title></svg>
+      </figure>
+      <figure class="fig-face">
+        <svg id="face-svg" viewBox="0 0 170 190" role="img" aria-labelledby="face-svg-t"><title id="face-svg-t">Driver face with the strike point</title></svg>
+        <figcaption id="face-cap"></figcaption>
+      </figure>
+    </div>
+    <ul class="legend" id="side-legend">
+      <li class="lg"><span class="sw sw-ball"></span>New height</li>
+      <li class="lg"><span class="sw sw-ghost"></span>Usual height</li>
+      <li class="lg"><span class="sw sw-band"></span>2021 US Open range, 0.881 to 1.669 in (<a class="sref" href="#s4">S4</a>)</li>
+      <li class="lg"><span class="sw sw-thumb"></span><span>Rule of thumb, <span id="side-thumb"></span> (<a class="sref" href="#s18">S18</a>)</span></li>
+    </ul>
+    <p class="source-line">Tee height runs from the ground to the bottom of the ball; the ball's radius is 0.84 in (<a class="sref" href="#s2">S2</a>). The Rules cap the tee itself at 4 in (101.6 mm) long (<a class="sref" href="#s15">S15</a>). That limits the whole tee, not the height above the ground.</p>
+  </section>
+
+  <section class="card levers" id="levers" aria-labelledby="levers-h">
+    <div class="card-head">
+      <h2 id="levers-h">Two levers</h2>
+      <span class="tag tag-model">modeled</span>
+    </div>
+    <p class="ctx" id="levers-ctx"></p>
+    <ul class="lv-list" id="lv-list"></ul>
+    <p class="lv-note" id="lv-note"></p>
+    <p class="note smash-note">The ball flight model takes the same ball speed off a strike above center as below it. The R&amp;A test found ball speed peaked about 2 mm above center (<a class="sref" href="#s12">S12</a>), and the tee height robot gained ball speed lower on the face (<a class="sref" href="#s9">S9</a>).</p>
+    <p class="source-line">Each lever runs the ball flight model with the other held at your usual value. Strike and attack change per inch from R22-08 (<a class="sref" href="#s6">S6</a>). Club speed stays fixed.</p>
+  </section>
+
+  <section class="card check" id="check" aria-labelledby="check-h">
+    <div class="card-head">
+      <h2 id="check-h">The model against the test</h2>
+    </div>
+    <div class="fld fld-set">
+      <label class="field-label" for="set-in">Sensitivity set</label>
+      <select id="set-in" class="select">
+        <option value="men_p1_all">Men Phase I, all 9 (n = 9)</option>
+        <option value="men_p1_driver">Men Phase I, driver only (n = 3)</option>
+        <option value="men_p2">Men Phase II (n = 7, mixed clubs)</option>
+        <option value="women_p2">Women Phase II (n = 7, mixed clubs)</option>
+      </select>
+    </div>
+    <p class="set-sample"><b id="check-set-name"></b> <span id="check-set-sample"></span> <span id="check-set-tag"></span></p>
+    <p class="ctx" id="check-ctx"></p>
+    <div class="tiles">
+      <div class="tile tile-model">
+        <p class="tile-k">Model <span class="tag tag-model">modeled</span></p>
+        <p class="tile-v"><span id="pi-model"></span> <span class="tile-u" id="pi-model-u"></span></p>
+        <p class="tile-s">Carry change per inch of tee height, both levers</p>
+      </div>
+      <div class="tile tile-meas">
+        <p class="tile-k">Test <span class="tag tag-meas">measured</span></p>
+        <p class="tile-v"><span id="pi-meas"></span> <span class="tile-u" id="pi-meas-u"></span></p>
+        <p class="tile-s">Average carry slope for this set (<a class="sref" href="#s6">S6</a>)</p>
+      </div>
+    </div>
+    <p class="check-sum" id="check-sum"></p>
+    <p class="note" id="club-note"></p>
+    <p class="source-line">Measured slopes vary a lot from player to player: in Table 6 they run from 6.2 to 71.1 yd per inch (<a class="sref" href="#s6">S6</a>). The page shows the gap and does not tune the model to close it.</p>
+  </section>
+
+  <section class="card finding" id="finding" aria-labelledby="finding-h">
+    <div class="card-head">
+      <h2 id="finding-h">What the test found</h2>
+      <span class="tag tag-meas">measured</span>
+    </div>
+    <p class="find-main">Across 20 tested players, normal tee height did not predict distance.</p>
+    <p class="find-sub">R22-08 tested 13 men and 7 women (<a class="sref" href="#s1">S1</a>). The report reads this from its plots of tee height against carry and total; it gives no statistic (<a class="sref" href="#s5">S5</a>).</p>
+    <h3>2021 US Open tee heights</h3>
+    <div class="uso" id="uso" aria-hidden="true"></div>
+    <p class="uso-txt">Estimated from 9 observations: 0.881 to 1.669 in, mean 1.30 in (<a class="sref" href="#s4">S4</a>). <span id="uso-you"></span></p>
+    <div class="robot">
+      <h3>Robot test <span class="tag tag-meas">measured, not modeled</span></h3>
+      <p class="robot-main">The robot lost <b>2 to about 14 yd</b> of total distance when impact dropped 15 mm on the face.</p>
+      <p class="robot-sub">Level attack, 120 mph club speed; the tee went down in 0.2 in steps to 0.6 in below setup (<a class="sref" href="#s7">S7</a>, <a class="sref" href="#s8">S8</a>, <a class="sref" href="#s10">S10</a>). Some club and ball pairs gained a little from a small drop. Players adapt where a robot does not, and the authors could not link the two data sets (<a class="sref" href="#s11">S11</a>).</p>
+    </div>
+  </section>
+
+  <section class="card thumb" id="thumb" aria-labelledby="thumb-h">
+    <div class="card-head">
+      <h2 id="thumb-h">Half the ball above the crown</h2>
+      <span class="tag tag-rule">rule of thumb</span>
+    </div>
+    <p class="thumb-lead">A rule of thumb, not research (<a class="sref" href="#s18">S18</a>): sole the club and tee the ball so half of it sits above the crown.</p>
+    <div class="thumb-grid">
+      <div class="thumb-in">
+        <div class="fld fld-fh">
+          <label class="field-label" for="fh-in">Face height</label>
+          <div class="unit-in"><input type="text" id="fh-in" class="num-in" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="fh-hint fh-err"><span class="unit">mm</span></div>
+          <p class="hint" id="fh-hint">53 mm: the R07 test driver (<a class="sref" href="#s17">S17</a>). 2 in is 50.8 mm.</p>
+          <p class="err" id="fh-err"></p>
+        </div>
+        <p class="thumb-res"><span class="thumb-k">Rule of thumb height</span><span class="thumb-v" id="thumb-v"></span><span class="thumb-s">to the bottom of the ball</span></p>
+      </div>
+      <figure class="fig-thumb">
+        <svg id="thumb-svg" viewBox="0 0 380 230" role="img" aria-labelledby="thumb-svg-t"><title id="thumb-svg-t">Driver soled with half the ball above the crown</title></svg>
+      </figure>
+    </div>
+    <p class="note">Assumption: with the club soled, the top of the crown sits at the face height, so half the ball above the crown puts the ball's center at the face height. The page subtracts the ball's radius, 0.84 in (<a class="sref" href="#s2">S2</a>). Clubheads run up to 71.12 mm from sole to crown (<a class="sref" href="#s16">S16</a>).</p>
+    <p class="source-line">The same article quotes a Top 100 Teachers poll at about 1.5 in and does not say how it was measured (<a class="sref" href="#s18">S18</a>). A rule of thumb gives a starting point, not a best height for you.</p>
+  </section>
+
+  <section class="card next" id="next" aria-labelledby="next-h">
+    <h2 id="next-h">Next: the full delivery</h2>
+    <p>The tee moves two inputs of a swing. <a href="/ball-flight/tool.html">The ball flight lab</a> lets you set every one of them: club speed, attack, path, face, loft and strike.</p>
+  </section>
+
+  <section class="card sources" id="sources" aria-labelledby="sources-h">
+    <div class="card-head">
+      <h2 id="sources-h">Sources and assumptions</h2>
+    </div>
+    <div class="src-grid">
+      <div>
+        <h3>The test behind the numbers</h3>
+        <ul class="plain">
+          <li><b>R22-08, small and elite.</b> The R&amp;A and USGA tested 13 men and 7 women, college and pro-level players: 892 player shots and 492 robot shots (<a class="sref" href="#s1">S1</a>). The report gives no error bars beyond standard deviations.</li>
+          <li><b>Distances are simulated.</b> R22-08 ran its launch data through the USGA trajectory model; it did not measure where the balls landed (<a class="sref" href="#s1">S1</a>).</li>
+          <li><b>Phase II mixes clubs.</b> Each Phase II slope fits a player's own driver and an 11 deg 3-wood, teed and off turf, so tee height and club change together (<a class="sref" href="#s3">S3</a>, <a class="sref" href="#s6">S6</a>).</li>
+          <li><b>The default set includes turf shots.</b> Men Phase I, all 9: six of the nine slopes include shots off turf. The driver-only group has 3 players (<a class="sref" href="#s2">S2</a>, <a class="sref" href="#s6">S6</a>).</li>
+        </ul>
+      </div>
+      <div>
+        <h3>What the model assumes</h3>
+        <ul class="plain">
+          <li><b>Two levers.</b> A tee change moves the strike and the attack angle by the chosen set's slopes per inch (<a class="sref" href="#s6">S6</a>). The ball flight lab's amateur driver turns them into carry; its loft follows the attack angle.</li>
+          <li><b>Symmetric smash loss.</b> The ball flight model takes the same ball speed off a strike above center as below it. The R&amp;A test found ball speed peaked about 2 mm above center (<a class="sref" href="#s12">S12</a>), and the tee height robot gained ball speed lower on the face (<a class="sref" href="#s9">S9</a>).</li>
+          <li><b>Club speed held.</b> The per-inch club speed change in the test is small and noisy, so the model holds your club speed and shows the slope as a note (<a class="sref" href="#s6">S6</a>).</li>
+          <li><b>Crown at face height.</b> The rule of thumb assumes the top of the crown sits at the face height with the club soled.</li>
+          <li><b>Heights.</b> The page takes 0.25 to 2.5 in and warns outside 0.6 in, the lowest robot height (<a class="sref" href="#s8">S8</a>), to 1.669 in, the highest US Open estimate (<a class="sref" href="#s4">S4</a>).</li>
+          <li><b>No best height per player.</b> No source gives an optimal tee height for a golfer, and R22-08 found none. The page names none.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Source list</h3>
+        <ol class="src-list">
+          <li id="s1"><b>S1</b> Mase and Myrhum, R22-08 &ldquo;Effects of Tee Height on Drive Distance&rdquo;, 2021, p.4: sample and method. <a href="https://assets.randa.org/c42c7bf4-dca7-00ea-4f2e-373223f80f76/7b46845a-3e14-409a-a7d5-088f2a4fbb1d/R22-08%20Effects%20of%20Tee%20Height%20on%20Drive%20Distance.pdf">randa.org PDF</a></li>
+          <li id="s2"><b>S2</b> R22-08 pp.6, 12: tee height to the bottom of the ball; ball radius; Phase I.</li>
+          <li id="s3"><b>S3</b> R22-08 pp.19-20: Phase II design.</li>
+          <li id="s4"><b>S4</b> R22-08 p.8, Table 1: 2021 US Open tee heights.</li>
+          <li id="s5"><b>S5</b> R22-08 pp.28-30: tee height against distance.</li>
+          <li id="s6"><b>S6</b> R22-08 Tables 3, 5 and 6: sensitivities per inch.</li>
+          <li id="s7"><b>S7</b> R22-08 p.5: robot setup.</li>
+          <li id="s8"><b>S8</b> R22-08 p.5: robot heights, 1.2 in setup assumed.</li>
+          <li id="s9"><b>S9</b> R22-08 pp.5-6: robot ball speed rose as impact dropped.</li>
+          <li id="s10"><b>S10</b> R22-08 pp.4, 7: robot total distance loss.</li>
+          <li id="s11"><b>S11</b> R22-08 p.34: robot and player heights differ.</li>
+          <li id="s12"><b>S12</b> R&amp;A and USGA, R22-07 &ldquo;The effect of impact position on driving distance&rdquo;, p.1. <a href="https://rulesworkshops.usga.org/content/dam/usga/pdf/Equipment/R22-07%20The%20effect%20of%20impact%20position%20on%20driving%20distance.pdf">usga.org PDF</a></li>
+          <li id="s15"><b>S15</b> R&amp;A Rules of Equipment, Part 6: tee length. <a href="https://www.randa.org/roe/the-rules-of-equipment/part-6-devices-and-other-equipment">randa.org</a></li>
+          <li id="s16"><b>S16</b> R&amp;A Rules of Equipment, Part 2: clubhead size. <a href="https://www.randa.org/roe/the-rules-of-equipment/part-2-conformance-of-clubs">randa.org</a></li>
+          <li id="s17"><b>S17</b> R22-07 p.1 and R22-08 p.6: face height.</li>
+          <li id="s18"><b>S18</b> GOLF.com, tee height rule of thumb, 2020. <a href="https://golf.com/instruction/driving/tee-ball-up-correct-height">golf.com</a></li>
+        </ol>
+        <p class="source-line">Full source log: <a href="https://github.com/rathor21/dogleg-data/blob/main/analysis/010-tee-height/SOURCES.md">SOURCES.md</a></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p class="signoff">Dogleg Data &middot; Play the percentages.</p>
+  <p>Charts are free to use with credit: <a href="/cite/">doglegdata.com/cite</a></p>
+</footer>
+
+</div>
+
+<script>
+/* If the app does not start (a failed module import, an old browser), swap the loading text for the error. */
+(function(){
+  function fail(){
+    if (window.__teeReady) return;
+    var l=document.getElementById('app-loading'), e=document.getElementById('app-error');
+    if (l) l.hidden=true;
+    if (e) e.hidden=false;
+  }
+  window.addEventListener('error', function(ev){ if (ev && ev.filename && /tee-height/.test(ev.filename)) fail(); });
+  setTimeout(fail, 20000);
+})();
+</script>
+<script type="module" src="/tee-height/app.js"></script>
+</body>
+</html>
