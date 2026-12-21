@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<!--
+Tool 006: distance by handicap gapping chart. Contract: analysis/006-club-gapping/CONTRACT.md.
+Unlisted until promotion: no nav link, no sitemap entry, no llms.txt entry.
+
+Every number on this page comes from one of two places:
+- SOURCES.md (S-numbers), written as plain text or read from data/gapping.json, or
+- the model, gapping.js (the browser port of analysis/006-club-gapping/gapping.py, flown
+  through site/ball-flight/flight.js), rendered live by app.js.
+analysis/006-club-gapping/results/ holds every model number at each handicap's own speed.
+
+URL keys: h, g, s, c, off, tg, u, h2, coach (see CONTRACT.md, "The page").
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>How far should you hit each club for your handicap? · Dogleg Data</title>
+<meta name="description" content="Pick a handicap and see what each club carries: Shot Scope's measured 7-iron and pitching wedge by handicap, the rest of the bag from the Dogleg Data ball flight model, and the gap between every pair of clubs.">
+<link rel="canonical" href="https://doglegdata.com/club-gapping/">
+<meta name="theme-color" content="#F4EDE0">
+<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/club-gapping/gapping.css">
+</head>
+<body>
+<a class="skip-link" href="#app">Skip to the gapping chart</a>
+<div class="wrap">
+
+<header class="page-head">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dogleg Data mark">
+      <path d="M8 28 V14 Q8 8 14 8 H21" fill="none" stroke="#1C1B18" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="26" cy="8" r="3.5" fill="#C05A36"/>
+    </svg>
+    <span class="wordmark">Dogleg Data</span>
+    <span class="tagline">Play the percentages</span>
+    <a class="home-link" href="/">&larr; <span class="long">Dogleg Data </span>home</a>
+  </div>
+</header>
+
+<!-- HERO SLOT: the artist adds the hero image here (a <figure class="hero"> with an <img>
+     and alt text that states what it shows). It stays hidden and takes no space until then.
+     Keep it below the intro on phones so the handicap control stays on the first screen. -->
+<figure class="hero" id="hero" hidden></figure>
+
+<div id="app-loading" class="state-msg" role="status">Loading the gapping chart&hellip;</div>
+<div id="app-error" class="state-msg state-error" role="alert" hidden>Could not load the gapping data. Try refreshing the page.</div>
+<noscript><div class="state-msg state-error">The gapping chart needs JavaScript. Turn it on and reload.</div></noscript>
+
+<main id="app" class="layout" hidden>
+
+  <div class="aside">
+    <section class="intro" aria-labelledby="page-title">
+      <p class="kicker">Tool Nº 006 &middot; Club gapping</p>
+      <h1 id="page-title">How far you should hit each club for your handicap</h1>
+      <p class="dek">Measured where Shot Scope publishes it, modeled for the rest of the bag.</p>
+    </section>
+
+    <section class="card controls" aria-label="Your game">
+      <div class="hcp-row">
+        <label class="field-label" for="h-range">Handicap</label>
+        <output class="hcp-value" id="h-out" for="h-range">15</output>
+      </div>
+      <input type="range" id="h-range" class="range" min="0" max="30" step="1" value="15" aria-describedby="speed-line">
+      <div class="chips" id="band-chips" role="group" aria-label="Handicap bands"></div>
+      <div class="ctrl-row">
+        <div class="field">
+          <span class="field-label" id="g-label">Golfer</span>
+          <div class="seg" role="group" aria-labelledby="g-label" id="g-seg">
+            <button type="button" data-g="m" aria-pressed="true">Men</button>
+            <button type="button" data-g="w" aria-pressed="false">Women</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-label" id="u-label">Units</span>
+          <div class="seg" role="group" aria-labelledby="u-label" id="u-seg">
+            <button type="button" data-u="us" aria-pressed="true">yd, mph</button>
+            <button type="button" data-u="metric" aria-pressed="false">m, km/h</button>
+          </div>
+        </div>
+      </div>
+      <p class="speed-line" id="speed-line"></p>
+    </section>
+
+    <section class="card headline" id="headline" aria-live="polite" aria-label="Carry for the selected club"></section>
+
+    <section class="card coach" id="coach" aria-labelledby="coach-btn">
+      <h2 class="coach-h">
+        <button type="button" class="coach-toggle" id="coach-btn" aria-expanded="false" aria-controls="coach-body">
+          <span>Match a student</span>
+          <span class="coach-sub">Driver speed, clubs in the bag, target gap</span>
+          <span class="chev" aria-hidden="true"></span>
+        </button>
+      </h2>
+      <div class="coach-body" id="coach-body" hidden>
+        <p class="coach-status" id="coach-status"></p>
+        <div class="field">
+          <div class="hcp-row">
+            <label class="field-label" for="s-range">Driver club speed</label>
+            <span class="num-wrap">
+              <input type="number" id="s-num" class="num" inputmode="decimal" step="0.5" aria-label="Driver club speed">
+              <span class="num-unit" id="s-unit">mph</span>
+            </span>
+          </div>
+          <div class="range-row">
+            <input type="range" id="s-range" class="range" min="60" max="125" step="0.5">
+            <button type="button" class="btn btn-ghost btn-mini" id="s-reset" aria-label="Use the handicap speed">Reset</button>
+          </div>
+        </div>
+        <div class="field">
+          <div class="hcp-row">
+            <label class="field-label" for="tg-range">Target gap</label>
+            <output class="small-out" id="tg-out" for="tg-range"></output>
+          </div>
+          <input type="range" id="tg-range" class="range" min="8" max="15" step="0.5" value="10">
+        </div>
+        <div class="field">
+          <span class="field-label" id="bag-label">Clubs in the bag</span>
+          <div class="chips chips-bag" id="bag-chips" role="group" aria-labelledby="bag-label"></div>
+        </div>
+        <p class="note">Flags read a standard amateur set's lofts, not the student's clubs. Target gap sources: about 10 yd (<a href="#s11">S11</a>), 8 to 10 yd (<a href="#s12">S12</a>).</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="main">
+    <section class="card chart-card" id="chart-card" aria-labelledby="chart-h">
+      <div class="card-head">
+        <h2 id="chart-h">Gapping chart</h2>
+        <label class="cmp-field"><span class="sr-only">Compare with a second handicap</span><select id="h2-sel" class="select"></select></label>
+      </div>
+      <p class="legend" id="chart-legend"></p>
+      <p class="caveat" id="chart-caveat"></p>
+      <div class="gchart" id="gchart"></div>
+      <p class="source-line">Carry: Dogleg Data ball flight model (004 amateur set), standard air <span class="badge-modeled">modeled</span>. Tap a club to select it.</p>
+    </section>
+
+    <section class="card table-card" id="table-card" aria-labelledby="table-h">
+      <div class="card-head">
+        <h2 id="table-h">The bag</h2>
+        <div class="share">
+          <button type="button" class="btn btn-ghost btn-mini" id="copy-btn">Copy link</button>
+          <button type="button" class="btn btn-ghost btn-mini" id="print-btn">Print</button>
+          <span class="copy-status" id="copy-status" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+      <p class="print-only print-head" id="print-head"></p>
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="table-h">
+        <table class="bag" id="bag-table"></table>
+      </div>
+      <p class="source-line" id="table-note"></p>
+    </section>
+  </div>
+
+  <section class="card why" id="why" aria-labelledby="why-h">
+    <h2 id="why-h">Why the gaps shrink</h2>
+    <div class="why-grid">
+      <div class="why-copy" id="why-copy"></div>
+      <figure class="why-fig">
+        <div id="why-svg"></div>
+        <figcaption class="source-line" id="why-cap"></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="card sources" id="sources" aria-labelledby="sources-h">
+    <h2 id="sources-h">Sources and assumptions</h2>
+    <div class="src-grid">
+      <div>
+        <h3>The model against Shot Scope</h3>
+        <p id="short-copy"></p>
+        <table class="mini" id="short-table"></table>
+        <p class="mini-note" id="short-pw"></p>
+        <h3>Likely causes</h3>
+        <ul class="causes">
+          <li>Amateur iron speeds may sit above the 004 ladder. Golf Digest gives driver speed as about 1.18 times 7-iron speed, a 7-iron ratio of 0.847 (<a href="#s15">S15</a>, unverified). The ladder uses 0.834.</li>
+          <li>Game improvement sets carry stronger lofts than the standard amateur set the model flies.</li>
+          <li>Shot Scope's carry may hold some roll (<a href="#s4">S4</a> conflict note).</li>
+        </ul>
+        <p class="mini-note">The model takes no fit to Shot Scope. To meet the measured 7-iron, the 7-iron would need 0.84 to 0.94 of driver speed. Every sourced ratio sits at or below the bottom of that range: tour 0.800 (<a href="#s9">S9</a>), TrackMan default 6-iron 0.851 (<a href="#s3">S3</a>).</p>
+      </div>
+      <div>
+        <h3>Measured, interpolated, modeled</h3>
+        <ul class="basis-list">
+          <li><span class="tag tag-measured">measured</span> Driver club speed at TrackMan's published handicaps (<a href="#s1">S1</a> men, <a href="#s2">S2</a> women). Shot Scope's 7-iron carry by handicap (<a href="#s4">S4</a> men, <a href="#s5">S5</a> women) and pitching wedge carry (<a href="#s6">S6</a>, gender not stated in the source, 5 handicap 126 yd below 10 handicap 127 yd).</li>
+          <li><span class="tag tag-interp">interpolated</span> Driver club speed between two published handicaps, on a straight line.</li>
+          <li><span class="badge-modeled">modeled</span> Every other club's speed: the 004 amateur set scaled by driver speed / 94 mph. Every carry from the model. Driver speed past the last published point (men above 20, women above 15), the last line extended. Women fly the same set and lofts as men.</li>
+        </ul>
+        <p class="mini-note">TrackMan lists a bogey golfer at 92 mph with no handicap. The page places that point at handicap 20, the R&amp;A and USGA Bogey Player for men (<a href="#s16">S16</a>). Reading TrackMan's bogey golfer as that player is an assumption.</p>
+        <h3>What this page leaves out</h3>
+        <ul class="leaves">
+          <li>Wedges past the pitching wedge (gap, sand, lob): nothing sourced by handicap.</li>
+          <li>Roll and total distance. Every number is carry.</li>
+          <li>Dispersion: how far each club misses left, right, long and short.</li>
+          <li>Loft-based gap advice. The flags read a standard amateur set's lofts, not your clubs.</li>
+        </ul>
+      </div>
+    </div>
+    <h3>Source list</h3>
+    <ol class="src-list">
+      <li id="s1"><b>S1</b> TrackMan, "What is club speed", driver club speed by handicap, men. <a href="https://www.trackman.com/blog/what-is-club-speed">trackman.com</a></li>
+      <li id="s2"><b>S2</b> Same page, driver club speed by handicap, women.</li>
+      <li id="s3"><b>S3</b> Same page, TrackMan default 6-iron 80 mph and pitching wedge 72 mph.</li>
+      <li id="s4"><b>S4</b> Golf Monthly 2026, men's 7-iron carry by handicap, citing Shot Scope. <a href="https://www.golfmonthly.com/features/average-amateur-golfer-distance-7-iron-2026">golfmonthly.com</a></li>
+      <li id="s5"><b>S5</b> Golf Monthly 2026, women's 7-iron carry by handicap, citing Shot Scope. <a href="https://www.golfmonthly.com/features/how-far-does-the-average-female-golfer-hit-their-7-iron-in-2026">golfmonthly.com</a></li>
+      <li id="s6"><b>S6</b> Golf Monthly 2026, pitching wedge carry by handicap, citing Shot Scope. Gender not stated. <a href="https://www.golfmonthly.com/features/how-far-amateur-golfer-hit-pitching-wedge-2026">golfmonthly.com</a></li>
+      <li id="s9"><b>S9</b> Golf Monthly, PGA Tour club speed and carry by club, TrackMan. <a href="https://www.golfmonthly.com/tour/how-far-pga-tour-players-hit-every-club-in-the-bag">golfmonthly.com</a></li>
+      <li id="s11"><b>S11</b> GOLF.com, "What is gapping": about 10 yd between clubs. <a href="https://golf.com/gear/what-is-gapping-why-is-it-costing-you-shots/">golf.com</a></li>
+      <li id="s12"><b>S12</b> Golf Monthly, "What is the correct gapping in golf": 8 to 10 yd. <a href="https://www.golfmonthly.com/features/what-is-the-correct-gapping-in-golf">golfmonthly.com</a></li>
+      <li id="s15"><b>S15</b> Golf Digest speed rule, driver about 1.18 times 7-iron speed. Unverified (page blocked). <a href="https://www.golfdigest.com/story/hit-your-irons-farther-by-learning-this-simple-speed-rule-most-golfers-arent-aware-of">golfdigest.com</a></li>
+      <li id="s16"><b>S16</b> R&amp;A and USGA Rules of Handicapping, "Bogey Player": Handicap Index about 20.0 for men. <a href="https://www.randa.org/roh/definitions">randa.org</a></li>
+      <li><b>Model</b> The Dogleg Data ball flight model, amateur presets. <a href="/ball-flight/">The ball flight article</a> explains how it works and where it misses.</li>
+    </ol>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p class="signoff">Dogleg Data &middot; Play the percentages.</p>
+  <p>Charts are free to use with credit: <a href="/cite/">doglegdata.com/cite</a></p>
+</footer>
+
+</div>
+
+<script>
+/* If the app does not start (a failed module import, an old browser), swap the loading text for the error. */
+(function(){
+  function fail(){
+    if (window.__gapReady) return;
+    var l=document.getElementById('app-loading'), e=document.getElementById('app-error');
+    if (l) l.hidden=true;
+    if (e) e.hidden=false;
+  }
+  window.addEventListener('error', function(ev){ if (ev && ev.filename && /club-gapping|ball-flight/.test(ev.filename)) fail(); });
+  setTimeout(fail, 20000);
+})();
+</script>
+<script type="module" src="/club-gapping/app.js"></script>
+</body>
+</html>
