@@ -38,7 +38,7 @@ Conductor notes, newest last. 150 lines at most; older attempts trimmed to one l
 - Links at promotion: `site/tee-shot-distance/index.html` after "Do you hit driver on most par 4s?": `<p>To check the strike, see <a href="../smash-factor/">what a good smash factor is</a> for your handicap.</p>`; `site/club-gapping/index.html` end of "How a coach uses it": `<li><b>Strike check.</b> <a href="/smash-factor/">Check a student's smash factor</a> beside TrackMan's driver averages.</li>`; `site/tee-height/index.html` #next (once 010 is live): `<p>To check the strike with your own numbers, use the <a href="/smash-factor/">smash factor check</a>.</p>`; `site/index.html` home card "Tool Nº 011, What Is a Good Smash Factor?" with hero-720.webp.
 - Sitemap at promotion: `<url><loc>https://doglegdata.com/smash-factor/</loc><lastmod>(promotion date)</lastmod><priority>0.9</priority></url>`
 
-## Build attempt 1 wrap, 2026-12-21 23:35 UTC (conductor)
+## Build attempt 1 wrap, 2026-12-21 23:25 UTC (conductor)
 - Crew ran builder, artist, writer, search specialist in order; none held add_repo; no fetched or API text held instructions.
 - Conductor re-ran after the crew: pytest 011 93 passed, 011 parity OK, 004 parity OK, no diff under `site/ball-flight/`, `analysis/004-ball-flight-laws/` or `site/sitemap.xml`.
 - Not run here: the gate's browser runner, axe and the judge.
