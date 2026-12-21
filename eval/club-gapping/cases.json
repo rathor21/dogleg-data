@@ -1,0 +1,202 @@
+[
+  {
+    "id": "phone-default-first-visit",
+    "page": "club-gapping/",
+    "tags": [
+      "phone",
+      "search",
+      "headline"
+    ],
+    "scenario": "A golfer arrives from search on a phone asking how far they should hit their 7-iron. No inputs are set.",
+    "viewport": {
+      "w": 390,
+      "h": 844,
+      "dpr": 3,
+      "mobile": true
+    },
+    "url": "",
+    "focus": "The one-line answer, the handicap control at its default (15) with the golfer toggle, and the 7-iron headline: Shot Scope's measured carry for 15 handicaps with its source, and the model carry beside it labeled modeled."
+  },
+  {
+    "id": "phone-scratch-7i",
+    "page": "club-gapping/",
+    "tags": [
+      "phone",
+      "headline"
+    ],
+    "scenario": "A low handicapper on a phone checks the 7-iron number for scratch golfers.",
+    "viewport": {
+      "w": 390,
+      "h": 844,
+      "dpr": 3,
+      "mobile": true
+    },
+    "url": "h=0&g=m&c=7i",
+    "focus": "The 7-iron headline at handicap 0: the measured carry with its source and band, the model carry labeled modeled, and the handicap value 0."
+  },
+  {
+    "id": "phone-women-20",
+    "page": "club-gapping/",
+    "tags": [
+      "phone",
+      "women",
+      "headline"
+    ],
+    "scenario": "A woman with a 20 handicap checks on her phone how far her 7-iron should go.",
+    "viewport": {
+      "w": 390,
+      "h": 844,
+      "dpr": 3,
+      "mobile": true
+    },
+    "url": "h=20&g=w&c=7i",
+    "focus": "Golfer set to women, handicap 20, the 7-iron headline with the measured carry for women at 20 and its source, and the model carry labeled modeled."
+  },
+  {
+    "id": "phone-coach-88mph",
+    "page": "club-gapping/",
+    "tags": [
+      "phone",
+      "coach",
+      "chart"
+    ],
+    "scenario": "A coach at the range enters a student's 88 mph driver club speed on a phone to show where the long clubs bunch up.",
+    "viewport": {
+      "w": 390,
+      "h": 844,
+      "dpr": 3,
+      "mobile": true
+    },
+    "url": "h=15&g=m&s=88&coach=1",
+    "focus": "The driver speed input showing 88 mph, the gapping chart or bag table with each club's carry and gap, and the overlap flags on the long clubs."
+  },
+  {
+    "id": "phone-landscape-table",
+    "page": "club-gapping/",
+    "tags": [
+      "phone_land",
+      "table"
+    ],
+    "scenario": "A coach turns the phone sideways to read the whole bag table for a 10 handicap.",
+    "viewport": {
+      "w": 844,
+      "h": 390,
+      "dpr": 3,
+      "mobile": true
+    },
+    "url": "h=10&g=m&c=6i",
+    "focus": "The bag table: club, club speed, carry, gap to the next club, and the measured or modeled label on each value, every row readable."
+  },
+  {
+    "id": "phone-clubs-off-hole",
+    "page": "club-gapping/",
+    "tags": [
+      "phone",
+      "coach",
+      "flags"
+    ],
+    "scenario": "A coach removes the 3-iron and 4-iron from a student's bag with a 9 yd target gap and checks the hybrid to 5-iron gap.",
+    "viewport": {
+      "w": 390,
+      "h": 844,
+      "dpr": 3,
+      "mobile": true
+    },
+    "url": "h=15&g=m&s=88&off=3i,4i&tg=9&coach=1",
+    "focus": "The bag without 3-iron and 4-iron, the hybrid to 5-iron gap in yards flagged as a hole, the 9 yd target gap, and the note that flags come from a standard set's lofts."
+  },
+  {
+    "id": "tablet-bag-chart",
+    "page": "club-gapping/",
+    "tags": [
+      "tablet",
+      "chart",
+      "table"
+    ],
+    "scenario": "A coach on an iPad in the studio walks a 5 handicap through the gapping chart.",
+    "viewport": {
+      "w": 820,
+      "h": 1180,
+      "dpr": 2,
+      "mobile": true
+    },
+    "url": "h=5&g=m&c=7i",
+    "focus": "The gapping chart with one bar per club and the gaps drawn between bars, the 7-iron selected, and the handicap 5."
+  },
+  {
+    "id": "tablet-why-gaps-shrink",
+    "page": "club-gapping/",
+    "tags": [
+      "tablet",
+      "why"
+    ],
+    "scenario": "A coach on an iPad explains why a slow swinger's 4-iron and 5-iron fly about the same.",
+    "viewport": {
+      "w": 820,
+      "h": 1180,
+      "dpr": 2,
+      "mobile": true
+    },
+    "url": "h=25&g=m&c=4i",
+    "focus": "The 'Why the gaps shrink' section: its figure comparing gap by club for two handicaps, with labeled axes and the paragraph beside it.",
+    "actions": [
+      "scrollTo:#why"
+    ]
+  },
+  {
+    "id": "laptop-compare-bands",
+    "page": "club-gapping/",
+    "tags": [
+      "laptop",
+      "compare",
+      "table"
+    ],
+    "scenario": "A coach on a laptop builds a bag plan and compares a 10 and a 20 handicap side by side.",
+    "viewport": {
+      "w": 1440,
+      "h": 900,
+      "dpr": 2,
+      "mobile": false
+    },
+    "url": "h=10&h2=20&g=m&c=7i",
+    "focus": "Both handicaps (10 and 20) named, each club's carry for both, and the 7-iron for each with its measured or modeled label."
+  },
+  {
+    "id": "laptop-metric-women",
+    "page": "club-gapping/",
+    "tags": [
+      "laptop",
+      "units",
+      "women"
+    ],
+    "scenario": "A golfer in Europe on a laptop reads her 8 handicap numbers in meters.",
+    "viewport": {
+      "w": 1440,
+      "h": 900,
+      "dpr": 2,
+      "mobile": false
+    },
+    "url": "h=8&g=w&u=metric&c=7i",
+    "focus": "Carries in meters with the unit shown, driver speed in km/h, golfer women, handicap 8, and the 7-iron headline with the measured band it comes from."
+  },
+  {
+    "id": "laptop-sources",
+    "page": "club-gapping/",
+    "tags": [
+      "laptop",
+      "sources"
+    ],
+    "scenario": "A skeptical coach on a laptop reads the sources section to see where the numbers come from.",
+    "viewport": {
+      "w": 1440,
+      "h": 900,
+      "dpr": 2,
+      "mobile": false
+    },
+    "url": "h=15&g=m&c=7i",
+    "focus": "The sources section: measured versus modeled, the model's shortfall against Shot Scope's 7-iron in yards with the likely causes, the missing wedges, and S-number links.",
+    "actions": [
+      "scrollTo:#sources"
+    ]
+  }
+]
