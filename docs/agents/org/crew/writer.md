@@ -14,6 +14,7 @@ The built tool, `SOURCES.md`, and the spec.
 
 ## Rules
 
+- Use the skill for each job in [writing-skills.md](../../writing-skills.md): `sepia` for page prose, `x-writer` then `humanizer` for posts, `linkedin-writer` then `humanizer` for LinkedIn, `brand-copywriter` for headlines and meta descriptions.
 - Sunny's stop-slop rules: no em dashes, no -ly adverbs, active voice, no throat-clearing, no "not X, but Y" contrasts.
 - Voice on X: a casual golfer with receipts. One clip or one number per post.
 - Every number traces to `SOURCES.md` or a results file.
