@@ -10,7 +10,7 @@ Conductor's working notes for issue #96. 150 lines at most; oldest attempts trim
 - SPEC.md: tee height drives strike height, attack angle and club speed per S6, then the 004 lab model gives carry. Six open questions for the contract, led by the lab's symmetric smash loss.
 - Next: evaluator writes the contract. Then builder, artist, writer, search specialist.
 
-## Contract, 2026-12-21 20:55 UTC (evaluator)
+## Contract, 2026-12-21 20:42 UTC (evaluator)
 
 - CONTRACT.md settles the six open questions: lab smash loss kept and disclosed; default set men Phase I all nine (labeled, turf shots included); club speed held, shown as a note; no gap bar, modeled and measured per inch shown side by side; tee input 0.25 to 2.5 in with a warning outside 0.6 to 1.669 in; parity 1e-9 on tee arithmetic, rel 1e-7 on flight outputs.
 - Finding: the model gives 3.9 yd carry per inch at 95 mph against 12.2 measured (men Phase I all) and 5.9 (driver only). The strike lever loses carry in both directions because the lab's smash loss is symmetric.
