@@ -14,3 +14,9 @@ Conductor notes, newest last. 150 lines at most; older attempts trimmed to one l
 - Finding: at 94 mph and 133 mph the model carries 204.57 yd; the 14.5 rung (1.44) adds 5.21 yd, scratch (1.49) 15.16. The lab's own amateur driver smash at center is 1.454.
 - Public tests: `tests/test_contract_smash.py` (89 cases, green against a throwaway prototype, not committed) and `tests/test_contract_parity.py`. Browser: `eval/smash-factor/` 12 cases, 8 claims. Holdout committed to the private repo.
 - Next: builder writes `smash.py`, `export.py`, `results/`, and `site/smash-factor/`. No change to `site/ball-flight/` or `analysis/004-ball-flight-laws/`. If spin parity misses on the lab's rounded spin trim, copy 010's fix (full-precision preset in the tool's own data file).
+
+## Build attempt 1, 2026-12-21 23:06 UTC (conductor)
+- Builder (Opus 5.5), cb9407b: `smash.py`, `export.py`, `results/` (published.json default + 12 case ids, rungs.csv 315 rows), `site/smash-factor/` (index.html, smash.js, view.js, app.js, smash.css, data/smash.json, tests/parity.mjs, fixture price 220 / shot 144 / strike 6). Tool list held no add_repo.
+- Conductor re-ran: pytest 011 93 passed; 011 parity OK (max diff 3.3e-10); 004 parity OK; no diff under `site/ball-flight/`, `analysis/004-ball-flight-laws/` or `site/sitemap.xml`.
+- `data/smash.json` holds full-precision amateur presets for all 12 clubs: the lab's rounded presets.json misses spin parity on 1,730 checks.
+- Builder's open points: face drawing width is an unsourced sketch (page says so; height 53 mm per S18); axe not run (not installed).
