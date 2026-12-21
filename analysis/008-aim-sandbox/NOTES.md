@@ -57,3 +57,11 @@ Issue #14. Branch `tool/008-aim-sandbox`.
 - Conductor run: 008 pytest 67 passed, parity 12284 checks 0 failures; 007 pytest 77, parity 5171/0; 006 pytest 53, parity OK; 005 and lab parity OK. `site/augusta-12/` and `site/sitemap.xml` unchanged.
 - Judge not run by the conductor. Risks for the gate: 95% rings run off the map at high handicaps (labeled); drawn-green inputs stay in yd under metric; tossup cases near 0.05 on the holdout.
 - Next: evaluator gates the build PR. On a fail, raise the lowest rubric claims first.
+
+## 2026-12-21 08:25 UTC, conductor, build attempt 2 (gate fail: holdout H2 best_aim)
+
+- Cause: the n_grid 121 surface ripples about 0.006 strokes per yd, and the search refined only the 2 best cells of the n_grid 21 coarse lattice. On `long-narrow-water-short` at 20/200 yd the 0.5 yd brute force puts the optimum on the box edge (0, 30); the search stopped at (0, 27.5). At 24/220 it missed by 0.028.
+- Fix in `aim.py` and `aim.js`, same order and tie breaks: rescore every coarse cell within 0.25 strokes of the coarse best (at most 400, box edges included) at n_grid; run the compass from the 4 best rescored cells plus the 2 old coarse leaders. Constants `SEARCH_STARTS`, `SEARCH_COARSE_STARTS`, `SEARCH_BASIN_*` exported to `data/aim.json`.
+- Checks: 120 cases (5 presets x handicaps 0, 10, 18, 24, 28, 30 x 90, 150, 200, 220 yd): `best_aim` equals or beats every 1 yd probe on the box edge. Six brute-force cases within 0.0011 of the 0.5 yd lattice or better. Every published best aim equals or beats attempt 1; the default screen (9 left, 3 long, 3.74, 0.15) is unchanged, so prose and posts 008-01 to 008-05 stand.
+- Tests: pytest 67 passed; parity 12284 checks, 0 failures. Speed at 4x throttle, main thread: `bestAim` 390 to 720 ms (was about 190). Pages at 390, 820, 1366: no console errors, no sideways scroll.
+- Not done: the optional judge items (c5 map captions under ring lines, c6 hero height). A parallel conductor run duplicated the attempt 1 build on its own local branch at 07:07 to 07:55; that work was dropped, nothing of it pushed.

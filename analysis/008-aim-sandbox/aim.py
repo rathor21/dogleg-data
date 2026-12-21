@@ -86,7 +86,10 @@ SEARCH_MARGIN_YD = 10.0
 # best_aim search (any method is allowed by the contract; the JS port runs the same one).
 SEARCH_COARSE_STEP_YD = 2.0    # coarse aim lattice spacing, at most this
 SEARCH_COARSE_N_GRID = 21      # integration grid for the coarse lattice
-SEARCH_STARTS = 2              # coarse leaders refined at the verdict grid
+SEARCH_STARTS = 4              # n_grid leaders refined by the compass search
+SEARCH_COARSE_STARTS = 2       # coarse-lattice leaders refined as well
+SEARCH_BASIN_STROKES = 0.25    # coarse cells this close to the coarse best get rescored at n_grid
+SEARCH_BASIN_MAX = 400         # at most this many cells, lowest first
 SEARCH_MIN_SEP_YD = 3.0        # leaders must sit this far apart
 SEARCH_STEPS_YD = (1.0, 0.5, 0.25, 0.125)
 
@@ -486,9 +489,12 @@ def _coarse(hole, h, comps, we):
 def best_aim(hole, handicap, distance_yd, *, ratio=RATIO_DEFAULT, override=None, water_extra=0.0, n_grid=VERDICT_N_GRID):
     """The aim with the lowest expected strokes inside the box |x| <= W/2 + 10, |y| <= D/2 + 10.
 
-    Method: a coarse lattice (about 2 yd, SEARCH_COARSE_N_GRID), then a compass search at
-    n_grid from the best SEARCH_STARTS lattice points (steps 1, 0.5, 0.25, 0.125 yd), then
-    the flag and the center (0, 0) are scored too and the best of all is returned."""
+    Method: a coarse lattice (about 2 yd, SEARCH_COARSE_N_GRID; its rows and columns include
+    the box edges). Every lattice cell within SEARCH_BASIN_STROKES of the coarse best (at most
+    SEARCH_BASIN_MAX, lowest first) is rescored at n_grid, since the n_grid surface ripples
+    and its optimum can sit on the box edge. A compass search at n_grid then runs from the best
+    SEARCH_STARTS rescored cells (steps 1, 0.5, 0.25, 0.125 yd, clamped to the box). The flag
+    and the center (0, 0) are scored too and the best of all is returned."""
     hole = _check_hole(hole)
     h, d, r = _handicap(handicap), _distance(distance_yd), _ratio(ratio)
     comps = _components(h, d, r, _override(override))
@@ -506,13 +512,24 @@ def best_aim(hole, handicap, distance_yd, *, ratio=RATIO_DEFAULT, override=None,
 
     xs, ys, rows = _coarse(hole, h, comps, we)
     cells = sorted(((_q(rows[j][i]), j, i) for j in range(len(ys)) for i in range(len(xs))))
-    starts = []
-    for _, j, i in cells:
-        p = (xs[i], ys[j])
-        if all(math.hypot(p[0] - q[0], p[1] - q[1]) >= SEARCH_MIN_SEP_YD for q in starts):
+    cut = _q(rows[cells[0][1]][cells[0][2]] + SEARCH_BASIN_STROKES)
+    basin = [(xs[i], ys[j]) for k, j, i in cells[:SEARCH_BASIN_MAX] if k <= cut]
+    ranked = sorted((_q(f(x, y)), k, x, y) for k, (x, y) in enumerate(basin))
+    def leaders(points, count):
+        out = []
+        for p in points:
+            if all(math.hypot(p[0] - q[0], p[1] - q[1]) >= SEARCH_MIN_SEP_YD for q in out):
+                out.append(p)
+            if len(out) == count:
+                break
+        return out
+
+    # Leaders at n_grid first, then the coarse lattice's own leaders, so the search never
+    # does worse than refining the coarse surface alone.
+    starts = leaders([(x, y) for _, _, x, y in ranked], SEARCH_STARTS)
+    for p in leaders([(xs[i], ys[j]) for _, j, i in cells], SEARCH_COARSE_STARTS):
+        if p not in starts:
             starts.append(p)
-        if len(starts) == SEARCH_STARTS:
-            break
 
     def clamp(v, lim):
         return -lim if v < -lim else (lim if v > lim else v)

@@ -409,11 +409,25 @@ export function createAim(data) {
     const cells = [];
     for (let j = 0; j < ys.length; j++) for (let i = 0; i < xs.length; i++) cells.push([q(rows[j][i]), j, i]);
     cells.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
-    const starts = [];
-    for (const [, j, i] of cells) {
-      const pt = [xs[i], ys[j]];
-      if (starts.every((s) => Math.hypot(pt[0] - s[0], pt[1] - s[1]) >= SEARCH.min_sep_yd)) starts.push(pt);
-      if (starts.length === SEARCH.starts) break;
+    // Rescore the coarse basin at n_grid: the n_grid surface ripples and its optimum can sit on the box edge.
+    const cut = q(rows[cells[0][1]][cells[0][2]] + SEARCH.basin_strokes);
+    const basin = [];
+    for (const [k, j, i] of cells.slice(0, SEARCH.basin_max)) if (k <= cut) basin.push([xs[i], ys[j]]);
+    const ranked = basin.map(([x, y], k) => [q(f(x, y)), k, x, y]);
+    ranked.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const leaders = (points, count) => {
+      const out = [];
+      for (const pt of points) {
+        if (out.every((s) => Math.hypot(pt[0] - s[0], pt[1] - s[1]) >= SEARCH.min_sep_yd)) out.push(pt);
+        if (out.length === count) break;
+      }
+      return out;
+    };
+    // Leaders at n_grid first, then the coarse lattice's own leaders, so the search never
+    // does worse than refining the coarse surface alone.
+    const starts = leaders(ranked.map((r) => [r[2], r[3]]), SEARCH.starts);
+    for (const pt of leaders(cells.map(([, j, i]) => [xs[i], ys[j]]), SEARCH.coarse_starts)) {
+      if (!starts.some((s) => s[0] === pt[0] && s[1] === pt[1])) starts.push(pt);
     }
     const clamp = (v, lim) => (v < -lim ? -lim : v > lim ? lim : v);
     let best = null;
