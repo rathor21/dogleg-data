@@ -22,3 +22,7 @@ Default label vocabulary: needs-triage, needs-info, ready-for-agent, ready-for-h
 ### Domain docs
 
 Single-context layout — one `CONTEXT.md` + `docs/adr/` at the repo root (not created yet; `/domain-modeling` writes these lazily when concepts actually get resolved). See `docs/agents/domain.md`.
+
+### Engineering skills
+
+Eleven pstack skills live in `docs/agents/pstack/`. `docs/agents/engineering-skills.md` says which one to read and when. Before any PR that touches `site/`, `analysis/` or the post queue, run `node scripts/org/check.mjs` (usage at the top of the file).

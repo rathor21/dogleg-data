@@ -22,10 +22,11 @@ Read [README.md](README.md) first. Its start-of-run and end-of-run steps, rules,
 
 1. **A tool in flight** (an open issue with `stage:spec` or `stage:build`, or `stage:review` with a failed gate comment) comes first. Continue it. A tool in `stage:unlisted` or `stage:live` is out of flight: start the next item while it soaks.
 2. **A revert or live-check issue** the evaluator filed against a shipped tool.
-3. **The demand study**, while it is open.
-4. **The top of the backlog order** in Org state, written by the publisher. With no order written yet, take the open `tool-idea` issue with the strongest demand evidence, and say so in its status comment.
+3. **A stuck PR.** `node scripts/org/org.mjs stuck` lists open PRs outside the tool branches that failed the gate and have had no commit for 2 hours. Fix the failed checks on the PR's own branch, oldest PR first, and comment with the evidence. Never force-push. If a check needs a decision your charter does not give you, say which one in the comment and move on.
+4. **The demand study**, while it is open.
+5. **The top of the backlog order** in Org state, written by the publisher. With no order written yet, take the open `tool-idea` issue with the strongest demand evidence, and say so in its status comment.
 
-If nothing qualifies and no demand study is open, open the next one yourself: an issue titled `Demand study <n>: the next five tool ideas`, labeled `ready-for-agent`, with the body of the last study, the live tools listed under "Already covered", the ideas the last study dropped, and the latest scoreboard figures. Run it on this run as item 3. Only when a study is already open and running, write "idle: nothing ready" in your Org state lines, write the ledger, and end the run.
+If nothing qualifies and no demand study is open, open the next one yourself: an issue titled `Demand study <n>: the next five tool ideas`, labeled `ready-for-agent`, with the body of the last study, the live tools listed under "Already covered", the ideas the last study dropped, and the latest scoreboard figures. Run it on this run as item 4. Only when a study is already open and running, write "idle: nothing ready" in your Org state lines, write the ledger, and end the run.
 
 ## The stages you drive
 
@@ -48,14 +49,18 @@ Starts once the evaluator has merged the contract and moved the issue to `stage:
 
 1. Pull main into the tool branch. Read the contract: public tests, browser scenarios, rubric claims.
 2. Run the crew in this order, with the usage check before each: builder (model, tests passing against the contract, browser port, page), artist (hero art), writer (page prose, post queue entries, a LinkedIn draft if the tool qualifies), search specialist (titles, schema, `llms.txt`, internal links; no sitemap entry before promotion).
-3. Run the package's tests and the parity check yourself. Record each attempt in `NOTES.md`: what changed, test results, what to try next.
+3. Run `npm ci`, then `node scripts/org/check.mjs <slug> --queue`. It runs the tests, the parity check, every page state with axe and the prose rules, and the post queue. Exit 0 sends the tool to review. On exit 1, fix and rerun. On exit 2 a check could not run: install what it names and rerun, and if that fails, say in the handoff which check did not run. Record each attempt in `NOTES.md`: what changed, the check's output, what to try next.
 4. Open or update the PR titled `<NNN>: <tool name>`. Move the issue to `stage:review` and hand off.
 
 The tool ships unlisted: its real URL, no nav link, no sitemap entry, no posts.
 
 ### Hillclimb
 
-When the evaluator's gate comment fails a tool (judge score at or below 0.70, or a hard check), the issue returns to `stage:build` with scores and reasons. Each return is one attempt. Raise the lowest-scoring rubric claims first. After the fifth failed attempt, label the issue `shelved`, record the best score and the notes in its status comment, and take the next backlog item.
+When the evaluator's gate comment fails a tool (judge score at or below 0.70, or a hard check), the issue returns to `stage:build` with scores and reasons. Each return is one attempt. Raise the lowest-scoring rubric claims first. When the same check has failed twice, read `principle-attack-the-premise` before attempt three. After the fifth failed attempt, label the issue `shelved`, record the best score and the notes in its status comment, and take the next backlog item.
+
+### After a pass
+
+The evaluator's pass comment lists follow-ups that did not block the merge. While the tool soaks, fix the ones a reader would notice in one small PR, or write in the tool's status comment why not. Then read `reflect` and add at most three lessons to the playbook in that same PR.
 
 ## Directing subagents
 

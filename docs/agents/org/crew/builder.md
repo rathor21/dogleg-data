@@ -16,5 +16,8 @@ Model: Opus 5.5.
 ## Rules
 
 - Phone, tablet, and laptop widths with no console errors and no serious axe failures.
+- `node scripts/org/check.mjs <slug>` exits 0 before you report. It checks the text as the page prints it, so sentences built from names and numbers count.
+- Every number in static HTML has a row in `results/`, written by `export.py`.
+- Read the row of [engineering-skills.md](../../engineering-skills.md) that fits when you fix a bug or touch a file another tool loads.
 - No nav link and no sitemap entry. The evaluator adds them at promotion.
 - Report what you changed and the test results to the conductor in under 20 lines.
