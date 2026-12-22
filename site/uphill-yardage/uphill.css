@@ -1,0 +1,286 @@
+/* Tool 018, uphill and downhill yardage. Brand tokens from .impeccable.md (the 006 to 017 pages' AA-darkened inks).
+   No green, no yellow: the ground in the side view is cream turf. Text never goes below 0.75rem (12px).
+   Tap targets are 2.75rem (44px) or more, source links included. */
+:root{
+  --bg:#F4EDE0; --card:#FBF7EE; --line:#E2D8C6; --paper:#FDFAF3; --turf:#EFE5D2; --turf-2:#E5D8C0;
+  --ink:#1C1B18; --ink-soft:#4A4437; --muted:#665A4B;
+  --clay:#C05A36; --clay-text:#A34A2C; --clay-tint:#F6E7DC;
+  --blue:#5B7FA6; --blue-text:#46628A; --blue-tint:#E4EAF0;
+  --maroon:#7D362E;
+  --serif:'Fraunces',Georgia,'Times New Roman',serif;
+  --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --radius:4px; --gap:.85rem;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;font-size:16px;}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-wrap:break-word;}
+a{color:var(--clay-text);text-underline-offset:2px;}
+button,input{font:inherit;color:inherit;}
+:focus-visible{outline:2px solid var(--clay);outline-offset:2px;}
+[hidden]{display:none !important;}
+.nw{white-space:nowrap;}
+.wrap{max-width:90rem;margin:0 auto;padding:.4rem max(1rem,env(safe-area-inset-right)) 2rem max(1rem,env(safe-area-inset-left));}
+.skip-link{position:absolute;left:-999px;top:0;background:var(--ink);color:var(--card);padding:.7rem 1rem;z-index:100;}
+.skip-link:focus{left:.5rem;top:.5rem;}
+
+/* ---------- header ---------- */
+.page-head{border-bottom:4px double var(--line);margin-bottom:.5rem;}
+.brand{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;}
+.brand .mark{width:1.5rem;height:1.5rem;flex:none;}
+.brand .wordmark{font-family:var(--serif);font-weight:900;font-size:1.3rem;line-height:1;letter-spacing:-.02em;}
+.brand .tagline{display:none;font-family:var(--mono);font-size:.75rem;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--clay-text);margin-left:.25rem;position:relative;top:.15rem;}
+.home-link{font-family:var(--mono);font-size:.75rem;color:var(--ink-soft);text-decoration:none;margin-left:auto;padding:0 .3rem;line-height:2.75rem;display:inline-block;}
+.home-link .long{display:none;}
+.home-link:hover{color:var(--clay-text);}
+/* Hero slot: art by the artist (class "has-art"). Hidden until then, hidden on a phone, beside the title at 700 px and
+   up, and capped at 2.5rem (40 px), under the focal line's type (playbook). */
+.hero{display:none;margin:0;}
+.hero img{display:block;width:100%;height:auto;object-fit:cover;border:3px double var(--line);border-radius:var(--radius);background:var(--card);}
+@media (min-width:700px){.hero.has-art{display:block;} .hero img{width:auto;max-width:100%;height:2.5rem;}}
+@media (min-width:700px) and (max-height:500px){.hero.has-art{display:none;}}
+.state-msg{padding:3rem 1.25rem;text-align:center;color:var(--muted);font-family:var(--mono);font-size:.85rem;}
+.state-error{color:var(--clay-text);}
+
+/* ---------- layout: phone first, one column ---------- */
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap);}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:.85rem 1rem 1rem;min-width:0;scroll-margin-top:.5rem;}
+.card h2{font-family:var(--serif);font-weight:600;font-size:1.15rem;line-height:1.25;}
+.card-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.35rem .8rem;padding-bottom:.4rem;border-bottom:3px double var(--line);margin-bottom:.55rem;}
+.card h3{font-family:var(--mono);font-size:.75rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 .3rem;}
+.ctx{font-family:var(--mono);font-size:.78rem;color:var(--ink-soft);line-height:1.45;margin-bottom:.5rem;}
+.source-line{font-family:var(--mono);font-size:.75rem;color:var(--muted);margin-top:.6rem;line-height:1.55;}
+.tag{display:inline-block;font-family:var(--mono);font-size:.75rem;font-weight:600;letter-spacing:.04em;padding:0 .45rem;border-radius:999px;line-height:1.5;white-space:nowrap;vertical-align:baseline;}
+.tag-model{border:1px dashed var(--maroon);color:var(--maroon);}
+
+/* ---------- intro ---------- */
+.kicker{display:none;font-family:var(--mono);font-size:.75rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--clay-text);margin-bottom:.15rem;}
+.intro h1{font-family:var(--serif);font-weight:900;font-size:clamp(1.3rem,5.6vw,2.1rem);line-height:1.1;letter-spacing:-.015em;}
+/* The lead is one type style to its end (playbook, tool 017 c8). */
+.always{margin-top:.3rem;font-size:.9rem;font-weight:600;line-height:1.4;color:var(--ink);}
+.lede{display:none;font-size:.92rem;color:var(--ink-soft);margin-top:.35rem;max-width:62ch;}
+
+/* ---------- answer: "Plays like 165 yd" is the one focal element ---------- */
+.answer{border:3px double var(--line);padding:.7rem .9rem .8rem;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"rules" "ans" "inputs";gap:.6rem;}
+/* The rules note comes before the headline at every width (playbook, tool 014 c7), quiet but legible. */
+.rules{grid-area:rules;border-left:4px solid var(--maroon);background:var(--clay-tint);padding:.3rem .55rem;font-size:.78rem;color:var(--maroon);line-height:1.45;}
+.rules b{font-weight:600;}
+.ans{grid-area:ans;min-width:0;}
+.inputs{grid-area:inputs;}
+.ans-top{line-height:1.45;}
+.ans-top .tag{margin-right:.3rem;}
+.ans-kicker{font-family:var(--mono);font-size:.75rem;font-weight:600;letter-spacing:.02em;color:var(--ink-soft);}
+.ans-main{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1rem;margin-top:.15rem;}
+/* "Plays like 165 yd" never breaks (playbook, tool 013 c8). */
+.big{font-family:var(--serif);font-weight:900;font-size:2.3rem;line-height:1.08;color:var(--clay-text);letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:lining-nums tabular-nums;}
+.answer[data-kind="none"] .big{color:var(--maroon);font-size:1.75rem;white-space:normal;}
+/* The change and the club sit beside the headline, smaller (playbook c6). */
+.beside{padding-left:.6rem;border-left:3px solid var(--ink);display:flex;flex-direction:column;gap:.05rem;min-width:0;}
+.chg{font-family:var(--serif);font-weight:600;font-size:1.15rem;line-height:1.25;color:var(--ink);}
+.clubl{font-family:var(--serif);font-weight:600;font-size:1.05rem;line-height:1.3;color:var(--ink-soft);}
+.answer[data-kind="none"] .beside{border-left-color:var(--maroon);}
+.ans-sub{font-size:.8rem;color:var(--ink-soft);line-height:1.4;margin-top:.4rem;max-width:52ch;}
+
+/* inputs: label on the left, a stepper on the right; every row ends at the same right edge; no browser spinners or selects */
+.inputs{display:flex;flex-direction:column;gap:.45rem;min-width:0;border-top:1px dashed var(--line);padding-top:.55rem;}
+.fld{display:grid;grid-template-columns:minmax(0,1fr) 11rem;column-gap:.6rem;align-items:center;min-width:0;}
+.fl-text{display:flex;flex-direction:column;align-items:flex-start;gap:.15rem;min-width:0;}
+.field-label{font-size:.75rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;line-height:1.3;}
+.fl-hint{font-family:var(--mono);font-size:.75rem;color:var(--ink-soft);}
+.step{display:flex;align-items:stretch;min-height:2.75rem;min-width:0;}
+.step-b{flex:none;width:2.75rem;min-height:2.75rem;border:1.5px solid var(--ink);background:var(--paper);font-family:var(--mono);font-size:1.25rem;font-weight:600;cursor:pointer;line-height:1;touch-action:manipulation;}
+.step-b:first-child{border-radius:var(--radius) 0 0 var(--radius);}
+.step-b:last-child{border-radius:0 var(--radius) var(--radius) 0;}
+.step-b:hover{background:var(--line);}
+.step-b:disabled{color:var(--muted);background:var(--card);cursor:default;border-style:dashed;}
+.step-b:focus-visible{outline-offset:-4px;}
+.num-in{flex:1 1 auto;width:100%;min-width:0;min-height:2.75rem;border:1.5px solid var(--ink);border-left:0;border-right:0;border-radius:0;background:var(--card);font-family:var(--mono);font-size:1.15rem;font-weight:600;text-align:center;padding:.3rem .2rem;appearance:none;}
+.num-in.bad{outline:2px dashed var(--maroon);outline-offset:-3px;}
+.err{grid-column:1 / -1;font-size:.75rem;color:var(--maroon);line-height:1.3;}
+.err:empty{display:none;}
+.hint{font-size:.75rem;color:var(--ink-soft);line-height:1.4;}
+.grp{display:flex;flex-direction:column;gap:.3rem;border-top:1px dashed var(--line);padding-top:.45rem;}
+.chips{display:grid;grid-template-columns:minmax(0,1fr);gap:.3rem;}
+.chip{display:flex;align-items:center;justify-content:space-between;gap:.6rem;min-height:2.75rem;padding:.2rem .6rem;border:1.5px solid var(--ink);border-radius:var(--radius);background:var(--paper);cursor:pointer;text-align:left;line-height:1.2;}
+.chip:hover{background:var(--line);}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--card);}
+.ch-name{font-size:.9rem;font-weight:600;white-space:nowrap;}
+.ch-src{font-family:var(--mono);font-size:.75rem;color:var(--ink-soft);text-align:right;}
+.chip[aria-pressed="true"] .ch-src{color:var(--line);}
+.seg{display:flex;border:1.5px solid var(--ink);border-radius:var(--radius);overflow:hidden;min-height:2.75rem;}
+.seg button{flex:1 1 0;min-width:2.75rem;min-height:2.75rem;background:var(--paper);border:0;font-family:var(--mono);font-size:.85rem;font-weight:600;cursor:pointer;padding:.2rem .6rem;white-space:nowrap;}
+.seg button + button{border-left:1.5px solid var(--ink);}
+.seg button:hover{background:var(--line);}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--card);}
+.seg button:focus-visible{outline-offset:-4px;}
+.seg-dir button,.share .seg button{flex:1 0 auto;}
+.seg-dir button{padding:.1rem .6rem;}
+.share{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:.45rem;}
+.copy-msg{font-size:.8rem;color:var(--ink-soft);}
+.copy-msg:empty{display:none;}
+.btn{display:inline-flex;align-items:center;justify-content:center;font-family:var(--sans);font-size:.85rem;font-weight:600;padding:.4rem .8rem;min-height:2.75rem;border-radius:var(--radius);border:1.5px solid var(--muted);background:transparent;color:var(--ink-soft);cursor:pointer;margin-left:auto;}
+.btn:hover{border-color:var(--clay);color:var(--clay-text);}
+
+/* ---------- side view: no text inside the drawing; the gap strip above, the scale strip below ---------- */
+.readout{font-family:var(--mono);font-size:.86rem;font-weight:600;color:var(--ink);margin-bottom:.4rem;line-height:1.45;}
+.pic-fig{margin:0;min-width:0;}
+.pic svg{display:block;width:100%;height:auto;border:3px double var(--line);border-radius:var(--radius);}
+.p-sky{fill:var(--paper);}
+.p-ground{fill:var(--turf);stroke:var(--muted);stroke-width:1.2;}
+.p-level{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 4;}
+.p-green{stroke:var(--ink);stroke-width:4;stroke-linecap:round;}
+.p-post{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 3;}
+.p-pin{stroke:var(--ink);stroke-width:1.5;}
+.p-flag{fill:var(--clay);}
+.p-flat{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:6 5;}
+.p-shot{fill:none;stroke:var(--clay-text);stroke-width:3;}
+.p-end{fill:var(--clay-text);stroke:var(--paper);stroke-width:1.5;}
+.p-end-flat{fill:var(--paper);stroke:var(--ink);stroke-width:1.5;}
+.p-ball{fill:var(--paper);stroke:var(--ink);stroke-width:1.5;}
+.p-strip{fill:var(--card);}
+.p-edge{stroke:var(--line);stroke-width:1;}
+.p-gap{stroke:var(--clay-text);stroke-width:2;}
+.p-tick{stroke:var(--ink-soft);stroke-width:1;}
+.p-txt{font-family:var(--mono);font-size:12px;fill:var(--ink);}
+.p-gap-l{fill:var(--clay-text);font-weight:600;}
+.legend{list-style:none;display:flex;flex-direction:column;gap:.2rem;margin-top:.45rem;}
+.legend li{display:flex;align-items:center;gap:.5rem;min-width:0;font-family:var(--mono);font-size:.78rem;color:var(--ink);}
+.sw{display:inline-block;width:1.6rem;height:0;flex:none;}
+.sw-shot{border-top:3px solid var(--clay-text);}
+.sw-flat{border-top:2px dashed var(--ink);}
+.sw-level{border-top:1.5px dotted var(--muted);}
+
+/* ---------- tables ---------- */
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.table-wrap:focus-visible{outline-offset:-2px;}
+.tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;}
+.tbl th,.tbl td{padding:.36rem .45rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:baseline;}
+.tbl thead th{font-family:var(--mono);font-size:.75rem;font-weight:600;color:var(--muted);letter-spacing:.02em;border-bottom:2px solid var(--ink);vertical-align:bottom;line-height:1.3;}
+.tbl thead .u{display:block;font-weight:500;}
+.tbl .num{text-align:right;}
+.tbl td.num{font-family:var(--mono);font-weight:600;font-size:.92rem;white-space:nowrap;}
+.tbl tbody th{font-weight:600;font-size:.88rem;}
+.tbl td.words{font-family:var(--mono);font-weight:500;font-size:.75rem;color:var(--ink-soft);}
+.tbl tr.mine th,.tbl tr.mine td{background:var(--clay-tint);}
+.club-tbl tbody th{white-space:nowrap;}
+.club-tbl td.words{white-space:nowrap;}
+.club-tbl thead th{white-space:nowrap;}
+.pick{font-family:var(--mono);font-size:.75rem;font-weight:600;color:var(--clay-text);white-space:nowrap;}
+.thumbs-tbl{table-layout:fixed;}
+.thumbs-tbl th:nth-child(1){width:48%;}
+.thumbs-tbl th:nth-child(2){width:25%;}
+.thumbs-tbl tbody th{font-weight:500;font-size:.86rem;line-height:1.35;}
+.thumbs-tbl .t-who{font-weight:600;}
+.thumbs-tbl td.words{white-space:normal;text-align:right;}
+.thumbs-tbl td,.thumbs-tbl th{padding-left:.3rem;padding-right:.3rem;}
+.ladder-you{font-size:.88rem;color:var(--ink);margin-top:.5rem;line-height:1.45;}
+
+/* ---------- coach ---------- */
+.coach-card{border:3px double var(--line);border-radius:var(--radius);background:var(--paper);padding:.35rem .8rem;}
+.co-row{display:grid;grid-template-columns:minmax(0,1fr);gap:.1rem .8rem;align-items:baseline;padding:.45rem 0;border-bottom:1px solid var(--line);}
+.co-row:last-child{border-bottom:0;}
+.coach-card dt{font-family:var(--mono);font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);}
+.coach-card dd{font-size:.92rem;color:var(--ink);line-height:1.45;}
+
+/* ---------- sources ---------- */
+.src-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem 1.6rem;}
+.sources p,.sources li{font-size:.86rem;color:var(--ink-soft);line-height:1.5;}
+.sources li b{color:var(--ink);}
+ul.plain{list-style:none;display:flex;flex-direction:column;gap:.45rem;}
+.src-list{list-style:none;display:flex;flex-direction:column;gap:.2rem;}
+.src-list li{font-size:.8rem;}
+.src-list b{font-family:var(--mono);margin-right:.25rem;}
+.src-list li:target{background:var(--clay-tint);}
+/* Every S-number link is a 44 px target: padding grows the box, the same negative margin takes it back (playbook, tool 012). */
+.sref{font-family:var(--mono);font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;min-height:2.75rem;padding:0 .95rem;margin:-.9rem -.95rem;vertical-align:middle;}
+.srcs{white-space:nowrap;}
+.src-list a:not(.sref),.source-line a:not(.sref),.foot a{display:inline-flex;align-items:center;min-height:2.75rem;padding:0 .15rem;margin:-.9rem 0;vertical-align:middle;}
+.foot a{margin:0;}
+.foot{margin-top:1.6rem;padding-top:.8rem;border-top:4px double var(--line);font-size:.8rem;color:var(--ink-soft);}
+.foot .signoff{font-family:var(--serif);font-weight:600;color:var(--ink);}
+
+/* ---------- prerendered answers (scripts/seo/prerender.mjs), outside <main> ---------- */
+.answers{margin-top:var(--gap);}
+.answers h2{font-family:var(--serif);font-weight:600;font-size:1.15rem;line-height:1.25;padding-bottom:.4rem;border-bottom:3px double var(--line);margin-bottom:.55rem;}
+.answers-lead{font-size:.95rem;color:var(--ink);line-height:1.5;margin-bottom:.6rem;max-width:80ch;}
+.answers-cap{font-size:.8rem;color:var(--ink-soft);padding-bottom:.4rem;max-width:80ch;}
+.answers-table{min-width:34rem;}
+
+/* ---------- small phones ---------- */
+@media (max-width:380px){
+  .big{font-size:2rem;}
+  .fld{grid-template-columns:minmax(0,1fr) 10rem;}
+}
+
+/* ---------- tablet and phone on its side ---------- */
+@media (min-width:700px){
+  .wrap{padding-left:1.5rem;padding-right:1.5rem;}
+  .brand .tagline{display:inline;}
+  .home-link .long{display:inline;}
+  .kicker,.lede{display:block;}
+  .intro{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:1.2rem;align-items:start;}
+  .intro > :not(.hero){grid-column:1;}
+  .intro .hero{grid-column:2;grid-row:1 / span 4;align-self:center;}
+  .answer{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"rules rules" "ans inputs";column-gap:1.4rem;align-items:start;}
+  .inputs{border-top:0;padding-top:0;}
+  .big{font-size:2.8rem;}
+  .chg{font-size:1.3rem;}
+  .clubl{font-size:1.15rem;}
+  .co-row{grid-template-columns:minmax(0,10rem) minmax(0,1fr);}
+  .pic svg{max-height:34rem;}
+}
+/* phone on its side: short and wide. The rules note, the answer on one line, then the fields a reader types first:
+   distance and height on the left, the player on the right (playbook, tool 011). */
+@media (min-width:700px) and (max-height:500px){
+  .brand .tagline,.lede,.kicker,.always{display:none;}
+  .page-head{margin-bottom:.2rem;}
+  .intro h1{font-size:1.1rem;}
+  .layout{gap:.5rem;}
+  .answer{padding:.35rem .7rem .5rem;grid-template-columns:minmax(0,1fr);grid-template-areas:"rules" "ans" "inputs";row-gap:.3rem;}
+  .rules{font-size:.75rem;padding:.15rem .5rem;}
+  .ans-top{display:none;}
+  .ans-main{flex-wrap:nowrap;margin-top:0;}
+  .big{font-size:1.9rem;}
+  .beside{flex-direction:row;flex-wrap:wrap;gap:0 1rem;align-items:baseline;}
+  .chg{font-size:1.05rem;}
+  .clubl{font-size:1rem;}
+  .ans-sub{display:none;}
+  .inputs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:1.1rem;row-gap:.3rem;align-items:start;padding-top:.3rem;border-top:1px dashed var(--line);}
+  .inputs > .fld-d{grid-column:1;grid-row:1;}
+  .inputs > .fld-h{grid-column:1;grid-row:2;}
+  .inputs > .hint{grid-column:1;grid-row:3;}
+  .grp{grid-column:2;grid-row:1 / span 3;border-top:0;padding-top:0;}
+  .grp .field-label{display:none;}
+  .chips{gap:.25rem;}
+  .share{grid-column:1 / -1;grid-row:4;}
+  .fl-hint{display:none;}
+  .fld-h .fl-text{flex-direction:row;align-items:center;gap:.5rem;}
+}
+/* ---------- laptop ---------- */
+@media (min-width:1100px){
+  .layout{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);grid-template-areas:"intro intro" "answer picture" "table table" "thumbs coach" "sources sources";column-gap:1.1rem;align-items:start;}
+  .intro{grid-area:intro;} .answer{grid-area:answer;} .picture{grid-area:picture;} .thumbs{grid-area:thumbs;}
+  .table-card{grid-area:table;} .coach{grid-area:coach;} .sources{grid-area:sources;}
+  .intro{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;column-gap:1.5rem;align-items:end;}
+  .intro .kicker,.intro h1,.intro .always{grid-column:1;}
+  .intro .lede{grid-column:2;grid-row:1 / span 3;align-self:end;}
+  .intro .hero{grid-column:3;grid-row:1 / span 3;align-self:end;}
+  .intro h1{font-size:2rem;}
+  .big{font-size:2.9rem;}
+  .answer{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);}
+  .co-row{grid-template-columns:minmax(0,1fr);}
+  .src-grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);}
+  .club-tbl td.num{font-size:1rem;}
+}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none !important;scroll-behavior:auto !important;}}
+@media print{
+  body{background:#fff;}
+  .skip-link,.home-link,.foot,.hero,.share,.inputs{display:none !important;}
+  .layout{display:block;}
+  .card{border:1px solid #ccc;break-inside:avoid;margin-bottom:.5rem;padding:.5rem;}
+}
+
+/* The club table scrolls sideways on a phone; the club column stays put so each row keeps its name. */
+.club-tbl th:first-child{position:sticky;left:0;z-index:1;background:var(--card);box-shadow:1px 0 0 var(--line);}
+.club-tbl tr.mine th:first-child{background:var(--clay-tint);}

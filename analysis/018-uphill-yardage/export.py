@@ -182,12 +182,16 @@ def page_view(st):
         else:
             v["club_line"] = (f"Past the longest club: the {lower(s['ref_club'])} carries "
                               f"{D(E.carry_to(s['ref_club'], p, h_yd))} to that height")
-        v["ans_sub"] = (f"On level ground the {lower(s['ref_club'])} carries {D(flat)}." if level else
-                        f"The change is the {lower(s['ref_club'])}'s: it carries {D(E.carry_to(s['ref_club'], p, h_yd))} "
-                        f"to the green and {D(flat)} on level ground.")
+        if level:
+            v["ans_sub"] = f"On level ground the {lower(s['ref_club'])} carries {D(flat)}."
+        elif kind == "beyond":
+            v["ans_sub"] = f"The change is the {lower(s['ref_club'])}'s, against {D(flat)} on level ground."
+        else:
+            v["ans_sub"] = (f"The change is the {lower(s['ref_club'])}'s: it carries "
+                            f"{D(E.carry_to(s['ref_club'], p, h_yd))} to that height and {D(flat)} on level ground.")
     v["los_line"] = f"Line of sight: {D(s['los_yd'])}. A rangefinder shows that; type the horizontal distance (S8)."
     c7 = [-E.change_yd("7i", q, 10) for q in E.PLAYERS]
-    v["lead"] = (f"A green {Hh(10)} above you plays {n(min(c7))} to {D(max(c7))} longer with a 7 iron. "
+    v["lead"] = (f"A green {Hh(10)} plays {n(min(c7))} to {D(max(c7))} longer with a 7 iron. "
                  f"Lower, flatter shots lose more.")
 
     pic_h = E.carry_to(pic, p, h_yd) if s["reach"] else None

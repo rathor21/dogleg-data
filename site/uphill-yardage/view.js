@@ -128,12 +128,14 @@ export function pageView(E, st) {
     }
     v.ans_sub = level
       ? `On level ground the ${lower(s.ref_club)} carries ${D(flat)}.`
-      : `The change is the ${lower(s.ref_club)}'s: it carries ${D(E.carryTo(s.ref_club, st.p, hYd))} to the green and ${D(flat)} on level ground.`;
+      : kind === "beyond"
+        ? `The change is the ${lower(s.ref_club)}'s, against ${D(flat)} on level ground.`
+        : `The change is the ${lower(s.ref_club)}'s: it carries ${D(E.carryTo(s.ref_club, st.p, hYd))} to that height and ${D(flat)} on level ground.`;
   }
   v.los_line = `Line of sight: ${D(s.los_yd)}. A rangefinder shows that; type the horizontal distance (S8).`;
   const c7 = Object.fromEntries(PLAYERS.map((p) => [p, -E.changeYd("7i", p, 10)]));
   const lo = Math.min(...Object.values(c7)), hi = Math.max(...Object.values(c7));
-  v.lead = `A green ${Hh(10)} above you plays ${n(lo)} to ${D(hi)} longer with a 7 iron. Lower, flatter shots lose more.`;
+  v.lead = `A green ${Hh(10)} plays ${n(lo)} to ${D(hi)} longer with a 7 iron. Lower, flatter shots lose more.`;
 
   // the picture
   const picH = s.reach ? E.carryTo(pic, st.p, hYd) : null;
