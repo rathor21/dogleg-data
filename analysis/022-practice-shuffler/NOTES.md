@@ -58,3 +58,8 @@
 - Conductor edits: tablet strip labels get clear space (gap 11.7 px at 820 px, 6.5 at 768, was about 4); research card 7 of 12 columns on laptop, so the blank foot drops from about 140 to 53 px at 1280 and 1440 (137 px remains at 1100); queue 022-01, 022-02 and 022-04 corrected (effect size named, 10 golfers a group, two or more clubs).
 - Known risks: S18's 70% is a success level in the PDF, not a blocked-to-mixed cue; the page says "our reading". A 200-ball strip runs about 3,300 px on a phone. No screen reader run. Judge not run here.
 - Next: evaluator gate on the build PR.
+
+## Follow-ups after the pass (conductor, 2026-12-22 ~22:00 UTC)
+- Gate on #171: PASS, judge 0.990 (one run). Both follow-ups done on `fix/022-follow-ups`.
+- 70% wording: `#scorecard`, `#coach` and SPEC.md give S18's 70% as a practice level. The blocked-to-mixed step is a design choice with no threshold. `launch/022-social/03.png` (post 022-03) printed the old line; reshot at 600 px, 2x, same URL state. The evaluator corrects CONTRACT.md, the rubric and the case focus.
+- Laptop (1100 px and up): research numbers drop to text size, 0.95rem; research and settings cards take 6 of 12 columns each, settings rows get more padding. At 7 and 5 columns the smaller numbers left 81 px blank under the research card at 1440.

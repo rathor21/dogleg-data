@@ -295,7 +295,7 @@ ul.plain{list-style:none;display:flex;flex-direction:column;gap:.45rem;}
 }
 /* ---------- laptop ---------- */
 @media (min-width:1100px){
-  .layout{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-areas:"i i i i i i i i i i i i" "a a a a a a a a a a a a" "u u u u u u u u u u u u" "s s s s s s s s c c c c" "r r r r r r r w w w w w" "h h h h h h h h h h h h" "o o o o o o o o o o o o";column-gap:1.1rem;align-items:start;}
+  .layout{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-areas:"i i i i i i i i i i i i" "a a a a a a a a a a a a" "u u u u u u u u u u u u" "s s s s s s s s c c c c" "r r r r r r w w w w w w" "h h h h h h h h h h h h" "o o o o o o o o o o o o";column-gap:1.1rem;align-items:start;}
   .intro{grid-area:i;} .answer{grid-area:a;} .setup{grid-area:u;} .strip{grid-area:s;} .score{grid-area:c;} .research{grid-area:r;} .why{grid-area:w;} .coach{grid-area:h;} .sources{grid-area:o;}
   .intro .lede{max-width:64rem;}
   .answer{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);column-gap:2rem;align-items:center;padding:1.1rem 1.5rem;}
@@ -303,8 +303,11 @@ ul.plain{list-style:none;display:flex;flex-direction:column;gap:.45rem;}
   .ns-shot{font-size:4.1rem;}
   .clubs{grid-template-columns:repeat(10,minmax(0,1fr));}
   .strip,.score,.research,.why{align-self:stretch;}
+  /* the research card stands beside the settings card here, so its numbers stay at text size */
+  .res-n,.res-q .res-n{font-size:.95rem;}
+  .why-list .co-row{padding:.75rem 0;}
   /* past 60 balls the strip takes the full width, so no blank column stands beside it */
-  .layout.long{grid-template-areas:"i i i i i i i i i i i i" "a a a a a a a a a a a a" "u u u u u u u u u u u u" "s s s s s s s s s s s s" "c c c c c c c c c c c c" "r r r r r r r w w w w w" "h h h h h h h h h h h h" "o o o o o o o o o o o o";}
+  .layout.long{grid-template-areas:"i i i i i i i i i i i i" "a a a a a a a a a a a a" "u u u u u u u u u u u u" "s s s s s s s s s s s s" "c c c c c c c c c c c c" "r r r r r r w w w w w w" "h h h h h h h h h h h h" "o o o o o o o o o o o o";}
   .long .part{--cols:15;}
   .coach-card{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:1.2rem;}
   .coach-card .co-row{grid-template-columns:minmax(0,1fr);border-bottom:0;}
