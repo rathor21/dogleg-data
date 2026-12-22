@@ -167,7 +167,7 @@ function ledger(agent, did) {
 export function lastVerdict(comments) {
   let verdict = null;
   for (const { body } of comments) {
-    const m = body.match(/^\W*gate:\W*(fail|pass)\b/i);
+    const m = body.match(/^\W*(?:evaluator )?gate\W*(fail|pass)\b/i);
     if (m) verdict = m[1].toLowerCase();
   }
   return verdict;

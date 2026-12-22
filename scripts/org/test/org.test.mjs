@@ -53,11 +53,15 @@ describe("run claims", () => {
 });
 
 describe("stuck PRs", () => {
-  it("reads both verdict styles the evaluator has used, and the last one wins", () => {
+  it("reads every verdict style the evaluator has used, and the last one wins", () => {
     assert.equal(lastVerdict([{ body: "## Gate: FAIL (evaluator, 2026-12-21)" }]), "fail");
     assert.equal(lastVerdict([{ body: "## Gate: FAIL stands" }, { body: "Gate: **pass**. Merged as 8e4751e" }]), "pass");
     assert.equal(lastVerdict([{ body: "**Gate: pass. Merged as 3be64f1.**" }]), "pass");
+    assert.equal(lastVerdict([{ body: "**Gate FAIL** (evaluator, 2026-12-21 23:55 UTC, head df7e654). Not merged." }]), "fail"); // PR #105
+    assert.equal(lastVerdict([{ body: "**Gate FAIL** (evaluator)" }, { body: "Gate PASS on 5031f7a. Merged with a merge commit." }]), "pass");
+    assert.equal(lastVerdict([{ body: "## Evaluator gate: PASS (head b274af0)" }]), "pass");
     assert.equal(lastVerdict([{ body: "The gate failed once" }]), null);
+    assert.equal(lastVerdict([{ body: "Fixes for the gate FAIL of 2026-12-21 16:42 UTC." }]), null);
   });
 
   it("flags PR #100, and leaves tool PRs and fresh pushes alone", () => {
