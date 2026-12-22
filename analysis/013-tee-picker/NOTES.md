@@ -59,3 +59,8 @@ Conductor notes, newest last. 150 lines at most; older attempts trimmed to one l
 - Conductor re-ran: `check.mjs tee-picker --queue` exit 0 (42 queue entries, parity 0.00e+0, 44 tests, 26 page states); `--models` exit 0 (every tool, 009 included). Outside 013 only `docs/agents/post-queue.jsonl` and `scripts/seo/prerender.mjs` change; no 009 file, sitemap, llms.txt, hub or home edit.
 - Not run here: the gate's browser runner with the judge, and the holdout.
 - Next: evaluator gate on the build PR.
+
+## Gate follow-ups, 2026-12-22 (builder)
+- First wrong steps: verdict pills allowed to wrap in a 6.2 to 6.7rem column; the first tee card put the rule on each `dt` and `dd`, with `dt` centered, so rules split and labels left the value baseline; S-number links sized 1.6rem wide (18 px tall in tags) with no `.srcs` span; approach and handicap cells centered against a two-line par 4 cell.
+- Fixes (tees.css, app.js, index.html; prerender.mjs `teePicker()` source line only): pills nowrap in a 6.25rem column; `.cc-row` per card row with one rule and baseline alignment, quieter Play value (Fraunces 600, 1.1rem, ink) and a `--line` border; every S-number link 44 px by padding taken back by margin, every "(Sn)" in a `.srcs` span, static and runtime (`linkRefs`); table cells on baseline; empty Course Handicap cells say what to type; ladder labels in a staircase with leaders from the axis; laptop hero capped at 150 px.
+- No model, tees.js, test, eval or view.js text change; results/ untouched. `check.mjs tee-picker --queue` exit 0. Prerender run twice, second run all unchanged.
