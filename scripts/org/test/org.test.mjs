@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { alreadyLogged, claimComment, claimHolder, formatReading, isPaused, isStuck, lastVerdict, ledgerComment, postLogLine } from "../org.mjs";
+import { alreadyLogged, claimComment, claimHolder, formatReading, isPaused, isStuck, lastVerdict, ledgerComment, postLogLine, waitingEntries } from "../org.mjs";
 
 describe("org steps", () => {
   it("sees the pause label", () => {
@@ -89,5 +89,17 @@ describe("stuck PRs", () => {
     assert.equal(isStuck(pr, now), true);
     assert.equal(isStuck({ ...pr, headRef: "tool/009-shots-received" }, now), false);
     assert.equal(isStuck({ ...pr, lastCommitAt: "2026-12-21T21:35:00Z" }, now), false);
+  });
+});
+
+describe("waitingEntries", () => {
+  const ids = ["005-01", "005-02", "005-03"];
+  it("drops sent and skipped entries", () => {
+    const bodies = [postLogLine("005-01", "2135380240192970967", "", "t"), postLogLine("005-02", "skipped", "failed the job test", "t")];
+    assert.deepEqual(waitingEntries(ids, bodies), ["005-03"]);
+  });
+  it("keeps entries the log only mentions, and ignores replies", () => {
+    const bodies = ["Entry 005-01 failed to send", postLogLine("reply", "2135380240192970967", "", "t")];
+    assert.deepEqual(waitingEntries(ids, bodies), ids);
   });
 });

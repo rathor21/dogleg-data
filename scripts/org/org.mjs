@@ -22,6 +22,10 @@
 //       Writes one comment on "Post log" and reads it back. Safe to rerun: an
 //       X post or a skipped entry already on the log is left alone.
 //
+//   node scripts/org/org.mjs queue
+//       Counts the X posts on main that are neither sent nor skipped, and says
+//       whether the queue has drained (DRAINED_AT or fewer). Exit 2: unread.
+//
 // Agents: conductor, evaluator, publisher.
 
 import { spawnSync } from "node:child_process";
@@ -44,6 +48,7 @@ const AGENTS = new Set(["conductor", "evaluator", "publisher"]);
 const CLAIMING = new Set(["conductor"]);
 export const CLAIM_MINUTES = 90; // a crashed run frees its claim after this; the longest run so far took 56
 export const STUCK_HOURS = 2;
+export const DRAINED_AT = 9; // three days of posts at the relay's cap of 3 a day
 
 function run(command, args, options = {}) {
   const result = spawnSync(command, args, { encoding: "utf8", timeout: 180_000, ...options });
@@ -219,6 +224,31 @@ export function alreadyLogged(bodies, entry, xId) {
   return bodies.some((body) => body.includes(mark));
 }
 
+// Queue entries with no sent or skipped line on Post log.
+export function waitingEntries(ids, bodies) {
+  const done = new Set(bodies.flatMap((body) => [...body.matchAll(/Entry (\d{3}-\d{2}) · (?:X post|skipped) /g)].map((m) => m[1])));
+  return ids.filter((id) => !done.has(id));
+}
+
+function readPostLog() {
+  const read = run("gh", ["api", `repos/${REPO}/issues/${POST_LOG_ISSUE}/comments?per_page=100`, "--paginate", "--jq", ".[].body | @json"]);
+  if (read.code !== 0) return { error: read.err || read.out };
+  return { bodies: read.out.split("\n").filter(Boolean).map((l) => JSON.parse(l)) };
+}
+
+function queue() {
+  const file = run("gh", ["api", "-H", "Accept: application/vnd.github.raw", `repos/${REPO}/contents/docs/agents/post-queue.jsonl?ref=main`]);
+  const log = readPostLog();
+  if (file.code !== 0 || log.error) {
+    console.error(`could not read the post queue: ${log.error ?? (file.err || file.out)}`);
+    return 2;
+  }
+  const ids = file.out.split("\n").filter(Boolean).map((l) => JSON.parse(l).id);
+  const waiting = waitingEntries(ids, log.bodies).length;
+  console.log(JSON.stringify({ waiting, queued: ids.length, drained: waiting <= DRAINED_AT }));
+  return 0;
+}
+
 function postlog(entry, xId, reason) {
   const line = postLogLine(entry, xId, reason, `${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC`);
   if (!line) {
@@ -226,12 +256,12 @@ function postlog(entry, xId, reason) {
     return 2;
   }
   const route = `repos/${REPO}/issues/${POST_LOG_ISSUE}/comments`;
-  const read = run("gh", ["api", `${route}?per_page=100`, "--paginate", "--jq", ".[].body | @json"]);
-  if (read.code !== 0) {
-    console.error(`could not read Post log: ${read.err || read.out}`);
+  const log = readPostLog();
+  if (log.error) {
+    console.error(`could not read Post log: ${log.error}`);
     return 2;
   }
-  if (alreadyLogged(read.out.split("\n").filter(Boolean).map((l) => JSON.parse(l)), entry, xId)) {
+  if (alreadyLogged(log.bodies, entry, xId)) {
     console.log("already on Post log");
     return 0;
   }
@@ -246,6 +276,7 @@ function postlog(entry, xId, reason) {
 
 function main([command, agent, ...rest]) {
   if (command === "stuck") return stuck();
+  if (command === "queue") return queue();
   if (command === "postlog") return postlog(agent, rest[0], rest.slice(1).join(" ").trim());
   if (!AGENTS.has(agent)) {
     console.error(`agent must be one of ${[...AGENTS].join(", ")}`);
@@ -256,7 +287,7 @@ function main([command, agent, ...rest]) {
     return preflight(agent, lane);
   }
   if (command === "ledger") return ledger(agent, rest.join(" ").trim() || "no summary given");
-  console.error("command must be preflight, ledger, postlog or stuck");
+  console.error("command must be preflight, ledger, postlog, queue or stuck");
   return 2;
 }
 
