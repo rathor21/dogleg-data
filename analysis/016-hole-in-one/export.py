@@ -158,7 +158,9 @@ def page_view(st):
                              f"Set a length from {rng}."),
     }[state]
     if state == "model":
-        v["misses"].append({"who": "Your mean miss", "value": ft(x["hcp_ft"]), "src": "Shot Scope (S10)"})
+        rows = [r for r in A.S10_HCPS if r == h] or [max(r for r in A.S10_HCPS if r < h), min(r for r in A.S10_HCPS if r > h)]
+        trace = f"{rows[0]} hcp row" if len(rows) == 1 else f"{rows[0]} and {rows[1]} hcp rows"
+        v["misses"].append({"who": "Your mean miss", "value": ft(x["hcp_ft"]), "src": f"Shot Scope (S10), {trace}"})
     if state != "length_no_source":
         v["misses"].append({"who": "Tour mean miss", "value": ft(x["tour_ft"]), "src": tour_src})
 

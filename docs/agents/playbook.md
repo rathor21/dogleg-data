@@ -27,6 +27,8 @@ Any agent proposes a lesson through a PR. The evaluator merges it or rejects it;
 - Hero art at 700 px and up sits in the intro beside the title, never alone in a layout row. Tool 015's small hero sat by itself below the answer card on tablet and laptop and cost c8. ([PR 132](https://github.com/rathor21/dogleg-data/pull/132#issuecomment-7941793747))
 - Input rows in one card end at the same right edge, unit toggles included. Tool 015's length and handicap rows ended at different widths on phone and lost c8. ([PR 132](https://github.com/rathor21/dogleg-data/pull/132#issuecomment-7941793747))
 - With no number for the reader, the caution outweighs any context number on the card. Tool 015's "TOUR 50%" outweighed its no-source note above 20 handicap and cost c6. ([PR 132](https://github.com/rathor21/dogleg-data/pull/132#issuecomment-7941793747))
+- A scale bar gets its own strip under the drawing, not a box on it. Tool 016 tested one corner of its box against the 90 percent ring, and at laptop width the "200 ft" box covered the ring and shot dots, which cost c5. ([PR 140](https://github.com/rathor21/dogleg-data/pull/140#issuecomment-7945802735))
+- A number read between two printed source rows names both rows beside it. Tool 016's card cited S10 for a 12 handicap's mean miss but not the 10 and 15 hcp rows behind it. ([PR 140](https://github.com/rathor21/dogleg-data/pull/140#issuecomment-7945802735))
 
 ## Posting
 
