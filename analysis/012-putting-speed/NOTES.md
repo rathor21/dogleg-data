@@ -10,3 +10,9 @@ Conductor notes, newest last. 150 lines at most; older attempts trimmed to one l
 - Unread (403 or reset): usga.org Stimpmeter booklet, Holmes 1986 and 1991, Hubbard and Alaways, Broadie and Bansal 2008.
 - SPEC.md written; six open questions for the contract.
 - Next: evaluator writes CONTRACT.md. Then builder, artist, writer, search specialist.
+
+## 2026-12-22 contract (evaluator)
+- CONTRACT.md, public tests (`tests/`), browser scenarios, rubric and judge prompt (`eval/putting-speed/`) written. Holdout committed to the evaluator's private repo.
+- Decisions: exit speed 1.83 m/s alone; default roll-past 17 in labeled a vendor claim; capture held at 1.63 m/s on slopes; slope range -10 to +10 percent; m/s default with an mph toggle; parity 1e-9.
+- Spec fix: 4 percent down on stimp 12 still stops (no-stop starts at 6.53 percent). The done list uses 7 percent.
+- Next: conductor builds `putt.py`, `export.py`, `results/` and `site/putting-speed/` against the contract.
