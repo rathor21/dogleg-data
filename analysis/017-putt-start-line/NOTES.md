@@ -11,3 +11,9 @@ Conductor notes, newest last. 150 lines at most; older attempts trimmed to one l
 - Gaps: no spread by handicap band past 10; S1 relative to aim vs S10 relative to target; impact sign UNVERIFIED.
 - Same run: 016 follow-ups PR #142 (scale bar strip, S10 rows on the card, two playbook lessons).
 - Next: evaluator writes CONTRACT.md. Then builder, artist, writer, search specialist.
+
+## Build run (conductor, 2026-12-22 10:45 UTC, on the merge of #143), attempt 1
+- Contract merged with #143 (5d74cd0); #137 `stage:build`. Fresh branch `tool/017-putt-start-line` from main.
+- Focal element named before the build (playbook c6): the start direction "Starts 0.83 deg right" with the result at the hole beside it, no larger. Hero art smaller than it.
+- Builder (Opus, no add_repo held): 6b0a36e model, 77d3a77 export/JS port/parity, 55c1687 page (unlisted, empty `#hero` slot hidden on phone), 88bfe89 prerender. pytest 80 passed; parity max dev 1.06e-12; check.mjs putt-start-line exit 0 (16 states); prerender second run unchanged.
+- Builder's risks: picture stretched sideways so the hole is an ellipse to scale across only; phone spread chips reach y 780 of 844, speed note below the fold; laptop "Starts 0.33 deg left" wraps; metric chart note says "2 to 20 ft"; parity fixture 911 KB.
