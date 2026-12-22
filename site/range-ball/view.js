@@ -171,8 +171,8 @@ export function pageView(st, model) {
     const row = LAUNCH[i];
     return {
       source: r.source, club_text: CLUB_TEXT[r.club], ball_text: r.ball === "premium" ? "Premium" : "Range",
-      speed_text: trim(row[3], 1), launch_text: trim(row[4], 2), spin_text: fmt(row[5], 0),
-      printed_text: metric ? fmt(conv(r.printed_yd), 0) : trim(r.printed_yd, 2),
+      speed_text: fmt(row[3], 1), launch_text: fmt(row[4], 1), spin_text: fmt(row[5], 0),
+      printed_text: fmt(conv(r.printed_yd), 0),
       modeled_text: ln(r.modeled_yd), diff_text: `${signed(r.diff_pct, 1)}%`,
       flagged: r.flagged, mine: inGroup.includes(r.club),
     };
@@ -199,6 +199,7 @@ export function pageView(st, model) {
   const course = { band: `${bandText} ${u}, premium ball`, no_correction: `${cText} ${u}, the screen converts`, limited: "No number for limited flight" }[state];
   const groupFull = GROUP_CLUBS[g] ? `${GROUP_LABEL[g]} (${GROUP_CLUBS[g]})` : GROUP_LABEL[g];
   v.group_full = groupFull;
-  v.coach = [["Club group", groupFull], ["Range carry", `${cText} ${u}, range ball`], ["Course carry", course], ["Caution", caution]];
+  // The caution comes before the course carry, as the wedge warning comes before the band.
+  v.coach = [["Club group", groupFull], ["Range carry", `${cText} ${u}, range ball`], ["Caution", caution], ["Course carry", course]];
   return v;
 }

@@ -217,12 +217,12 @@
      "165 yd, range ball"
     ],
     [
-     "Course carry",
-     "173 to 177 yd, premium ball"
-    ],
-    [
      "Caution",
      "Both tests had the range ball 5 to 7 percent shorter."
+    ],
+    [
+     "Course carry",
+     "173 to 177 yd, premium ball"
     ]
    ],
    "converts": "unsure",
@@ -278,7 +278,7 @@
      "modeled_text": "273",
      "printed_text": "284",
      "source": "S1",
-     "speed_text": "163",
+     "speed_text": "163.0",
      "spin_text": "2,239"
     },
     {
@@ -291,7 +291,7 @@
      "modeled_text": "250",
      "printed_text": "254",
      "source": "S1",
-     "speed_text": "154",
+     "speed_text": "154.0",
      "spin_text": "3,364"
     },
     {
@@ -304,7 +304,7 @@
      "modeled_text": "172",
      "printed_text": "177",
      "source": "S1",
-     "speed_text": "124",
+     "speed_text": "124.0",
      "spin_text": "6,430"
     },
     {
@@ -317,7 +317,7 @@
      "modeled_text": "161",
      "printed_text": "165",
      "source": "S1",
-     "speed_text": "121",
+     "speed_text": "121.0",
      "spin_text": "7,495"
     },
     {
@@ -330,7 +330,7 @@
      "modeled_text": "128",
      "printed_text": "132",
      "source": "S1",
-     "speed_text": "102",
+     "speed_text": "102.0",
      "spin_text": "9,129"
     },
     {
@@ -343,7 +343,7 @@
      "modeled_text": "123",
      "printed_text": "128",
      "source": "S1",
-     "speed_text": "101",
+     "speed_text": "101.0",
      "spin_text": "10,569"
     },
     {
@@ -364,7 +364,7 @@
      "club_text": "driver",
      "diff_text": "−5.3%",
      "flagged": true,
-     "launch_text": "10.23",
+     "launch_text": "10.2",
      "mine": false,
      "modeled_text": "265",
      "printed_text": "280",
@@ -377,10 +377,10 @@
      "club_text": "6-iron",
      "diff_text": "−2.7%",
      "flagged": false,
-     "launch_text": "15.83",
+     "launch_text": "15.8",
      "mine": true,
      "modeled_text": "186",
-     "printed_text": "190.75",
+     "printed_text": "191",
      "source": "S2",
      "speed_text": "131.5",
      "spin_text": "6,347"
@@ -390,10 +390,10 @@
      "club_text": "6-iron",
      "diff_text": "−2.6%",
      "flagged": false,
-     "launch_text": "15",
+     "launch_text": "15.0",
      "mine": true,
      "modeled_text": "177",
-     "printed_text": "181.5",
+     "printed_text": "182",
      "source": "S2",
      "speed_text": "126.5",
      "spin_text": "6,606"
@@ -425,12 +425,12 @@
       "128 yd, range ball"
      ],
      [
-      "Course carry",
-      "131 to 132 yd, premium ball"
-     ],
-     [
       "Caution",
       "Tests disagree on direction: the S3 robot had the range ball 4 yd longer."
+     ],
+     [
+      "Course carry",
+      "131 to 132 yd, premium ball"
      ]
     ],
     "converts": "unsure",
@@ -486,7 +486,7 @@
       "modeled_text": "273",
       "printed_text": "284",
       "source": "S1",
-      "speed_text": "163",
+      "speed_text": "163.0",
       "spin_text": "2,239"
      },
      {
@@ -499,7 +499,7 @@
       "modeled_text": "250",
       "printed_text": "254",
       "source": "S1",
-      "speed_text": "154",
+      "speed_text": "154.0",
       "spin_text": "3,364"
      },
      {
@@ -512,7 +512,7 @@
       "modeled_text": "172",
       "printed_text": "177",
       "source": "S1",
-      "speed_text": "124",
+      "speed_text": "124.0",
       "spin_text": "6,430"
      },
      {
@@ -525,7 +525,7 @@
       "modeled_text": "161",
       "printed_text": "165",
       "source": "S1",
-      "speed_text": "121",
+      "speed_text": "121.0",
       "spin_text": "7,495"
      },
      {
@@ -538,7 +538,7 @@
       "modeled_text": "128",
       "printed_text": "132",
       "source": "S1",
-      "speed_text": "102",
+      "speed_text": "102.0",
       "spin_text": "9,129"
      },
      {
@@ -551,7 +551,7 @@
       "modeled_text": "123",
       "printed_text": "128",
       "source": "S1",
-      "speed_text": "101",
+      "speed_text": "101.0",
       "spin_text": "10,569"
      },
      {
@@ -572,7 +572,7 @@
       "club_text": "driver",
       "diff_text": "−5.3%",
       "flagged": true,
-      "launch_text": "10.23",
+      "launch_text": "10.2",
       "mine": false,
       "modeled_text": "265",
       "printed_text": "280",
@@ -585,10 +585,10 @@
       "club_text": "6-iron",
       "diff_text": "−2.7%",
       "flagged": false,
-      "launch_text": "15.83",
+      "launch_text": "15.8",
       "mine": false,
       "modeled_text": "186",
-      "printed_text": "190.75",
+      "printed_text": "191",
       "source": "S2",
       "speed_text": "131.5",
       "spin_text": "6,347"
@@ -598,10 +598,10 @@
       "club_text": "6-iron",
       "diff_text": "−2.6%",
       "flagged": false,
-      "launch_text": "15",
+      "launch_text": "15.0",
       "mine": false,
       "modeled_text": "177",
-      "printed_text": "181.5",
+      "printed_text": "182",
       "source": "S2",
       "speed_text": "126.5",
       "spin_text": "6,606"
@@ -632,12 +632,12 @@
       "270 yd, range ball"
      ],
      [
-      "Course carry",
-      "276 to 302 yd, premium ball"
-     ],
-     [
       "Caution",
       "Tests split from 2 to 11 percent shorter. S4 traced most of its gap to mishits."
+     ],
+     [
+      "Course carry",
+      "276 to 302 yd, premium ball"
      ]
     ],
     "converts": "unsure",
@@ -701,7 +701,7 @@
       "modeled_text": "273",
       "printed_text": "284",
       "source": "S1",
-      "speed_text": "163",
+      "speed_text": "163.0",
       "spin_text": "2,239"
      },
      {
@@ -714,7 +714,7 @@
       "modeled_text": "250",
       "printed_text": "254",
       "source": "S1",
-      "speed_text": "154",
+      "speed_text": "154.0",
       "spin_text": "3,364"
      },
      {
@@ -727,7 +727,7 @@
       "modeled_text": "172",
       "printed_text": "177",
       "source": "S1",
-      "speed_text": "124",
+      "speed_text": "124.0",
       "spin_text": "6,430"
      },
      {
@@ -740,7 +740,7 @@
       "modeled_text": "161",
       "printed_text": "165",
       "source": "S1",
-      "speed_text": "121",
+      "speed_text": "121.0",
       "spin_text": "7,495"
      },
      {
@@ -753,7 +753,7 @@
       "modeled_text": "128",
       "printed_text": "132",
       "source": "S1",
-      "speed_text": "102",
+      "speed_text": "102.0",
       "spin_text": "9,129"
      },
      {
@@ -766,7 +766,7 @@
       "modeled_text": "123",
       "printed_text": "128",
       "source": "S1",
-      "speed_text": "101",
+      "speed_text": "101.0",
       "spin_text": "10,569"
      },
      {
@@ -787,7 +787,7 @@
       "club_text": "driver",
       "diff_text": "−5.3%",
       "flagged": true,
-      "launch_text": "10.23",
+      "launch_text": "10.2",
       "mine": true,
       "modeled_text": "265",
       "printed_text": "280",
@@ -800,10 +800,10 @@
       "club_text": "6-iron",
       "diff_text": "−2.7%",
       "flagged": false,
-      "launch_text": "15.83",
+      "launch_text": "15.8",
       "mine": false,
       "modeled_text": "186",
-      "printed_text": "190.75",
+      "printed_text": "191",
       "source": "S2",
       "speed_text": "131.5",
       "spin_text": "6,347"
@@ -813,10 +813,10 @@
       "club_text": "6-iron",
       "diff_text": "−2.6%",
       "flagged": false,
-      "launch_text": "15",
+      "launch_text": "15.0",
       "mine": false,
       "modeled_text": "177",
-      "printed_text": "181.5",
+      "printed_text": "182",
       "source": "S2",
       "speed_text": "126.5",
       "spin_text": "6,606"
@@ -847,12 +847,12 @@
       "165 yd, range ball"
      ],
      [
-      "Course carry",
-      "173 to 177 yd, premium ball"
-     ],
-     [
       "Caution",
       "Both tests had the range ball 5 to 7 percent shorter."
+     ],
+     [
+      "Course carry",
+      "173 to 177 yd, premium ball"
      ]
     ],
     "converts": "unsure",
@@ -908,7 +908,7 @@
       "modeled_text": "273",
       "printed_text": "284",
       "source": "S1",
-      "speed_text": "163",
+      "speed_text": "163.0",
       "spin_text": "2,239"
      },
      {
@@ -921,7 +921,7 @@
       "modeled_text": "250",
       "printed_text": "254",
       "source": "S1",
-      "speed_text": "154",
+      "speed_text": "154.0",
       "spin_text": "3,364"
      },
      {
@@ -934,7 +934,7 @@
       "modeled_text": "172",
       "printed_text": "177",
       "source": "S1",
-      "speed_text": "124",
+      "speed_text": "124.0",
       "spin_text": "6,430"
      },
      {
@@ -947,7 +947,7 @@
       "modeled_text": "161",
       "printed_text": "165",
       "source": "S1",
-      "speed_text": "121",
+      "speed_text": "121.0",
       "spin_text": "7,495"
      },
      {
@@ -960,7 +960,7 @@
       "modeled_text": "128",
       "printed_text": "132",
       "source": "S1",
-      "speed_text": "102",
+      "speed_text": "102.0",
       "spin_text": "9,129"
      },
      {
@@ -973,7 +973,7 @@
       "modeled_text": "123",
       "printed_text": "128",
       "source": "S1",
-      "speed_text": "101",
+      "speed_text": "101.0",
       "spin_text": "10,569"
      },
      {
@@ -994,7 +994,7 @@
       "club_text": "driver",
       "diff_text": "−5.3%",
       "flagged": true,
-      "launch_text": "10.23",
+      "launch_text": "10.2",
       "mine": false,
       "modeled_text": "265",
       "printed_text": "280",
@@ -1007,10 +1007,10 @@
       "club_text": "6-iron",
       "diff_text": "−2.7%",
       "flagged": false,
-      "launch_text": "15.83",
+      "launch_text": "15.8",
       "mine": true,
       "modeled_text": "186",
-      "printed_text": "190.75",
+      "printed_text": "191",
       "source": "S2",
       "speed_text": "131.5",
       "spin_text": "6,347"
@@ -1020,10 +1020,10 @@
       "club_text": "6-iron",
       "diff_text": "−2.6%",
       "flagged": false,
-      "launch_text": "15",
+      "launch_text": "15.0",
       "mine": true,
       "modeled_text": "177",
-      "printed_text": "181.5",
+      "printed_text": "182",
       "source": "S2",
       "speed_text": "126.5",
       "spin_text": "6,606"
@@ -1054,12 +1054,12 @@
       "254 yd, range ball"
      ],
      [
-      "Course carry",
-      "259 to 284 yd, premium ball"
-     ],
-     [
       "Caution",
       "Tests split from 2 to 11 percent shorter. S4 traced most of its gap to mishits."
+     ],
+     [
+      "Course carry",
+      "259 to 284 yd, premium ball"
      ]
     ],
     "converts": "unsure",
@@ -1123,7 +1123,7 @@
       "modeled_text": "273",
       "printed_text": "284",
       "source": "S1",
-      "speed_text": "163",
+      "speed_text": "163.0",
       "spin_text": "2,239"
      },
      {
@@ -1136,7 +1136,7 @@
       "modeled_text": "250",
       "printed_text": "254",
       "source": "S1",
-      "speed_text": "154",
+      "speed_text": "154.0",
       "spin_text": "3,364"
      },
      {
@@ -1149,7 +1149,7 @@
       "modeled_text": "172",
       "printed_text": "177",
       "source": "S1",
-      "speed_text": "124",
+      "speed_text": "124.0",
       "spin_text": "6,430"
      },
      {
@@ -1162,7 +1162,7 @@
       "modeled_text": "161",
       "printed_text": "165",
       "source": "S1",
-      "speed_text": "121",
+      "speed_text": "121.0",
       "spin_text": "7,495"
      },
      {
@@ -1175,7 +1175,7 @@
       "modeled_text": "128",
       "printed_text": "132",
       "source": "S1",
-      "speed_text": "102",
+      "speed_text": "102.0",
       "spin_text": "9,129"
      },
      {
@@ -1188,7 +1188,7 @@
       "modeled_text": "123",
       "printed_text": "128",
       "source": "S1",
-      "speed_text": "101",
+      "speed_text": "101.0",
       "spin_text": "10,569"
      },
      {
@@ -1209,7 +1209,7 @@
       "club_text": "driver",
       "diff_text": "−5.3%",
       "flagged": true,
-      "launch_text": "10.23",
+      "launch_text": "10.2",
       "mine": true,
       "modeled_text": "265",
       "printed_text": "280",
@@ -1222,10 +1222,10 @@
       "club_text": "6-iron",
       "diff_text": "−2.7%",
       "flagged": false,
-      "launch_text": "15.83",
+      "launch_text": "15.8",
       "mine": false,
       "modeled_text": "186",
-      "printed_text": "190.75",
+      "printed_text": "191",
       "source": "S2",
       "speed_text": "131.5",
       "spin_text": "6,347"
@@ -1235,10 +1235,10 @@
       "club_text": "6-iron",
       "diff_text": "−2.6%",
       "flagged": false,
-      "launch_text": "15",
+      "launch_text": "15.0",
       "mine": false,
       "modeled_text": "177",
-      "printed_text": "181.5",
+      "printed_text": "182",
       "source": "S2",
       "speed_text": "126.5",
       "spin_text": "6,606"
@@ -1269,12 +1269,12 @@
       "165 yd, range ball"
      ],
      [
-      "Course carry",
-      "173 to 177 yd, premium ball"
-     ],
-     [
       "Caution",
       "Both tests had the range ball 5 to 7 percent shorter."
+     ],
+     [
+      "Course carry",
+      "173 to 177 yd, premium ball"
      ]
     ],
     "converts": "unsure",
@@ -1330,7 +1330,7 @@
       "modeled_text": "273",
       "printed_text": "284",
       "source": "S1",
-      "speed_text": "163",
+      "speed_text": "163.0",
       "spin_text": "2,239"
      },
      {
@@ -1343,7 +1343,7 @@
       "modeled_text": "250",
       "printed_text": "254",
       "source": "S1",
-      "speed_text": "154",
+      "speed_text": "154.0",
       "spin_text": "3,364"
      },
      {
@@ -1356,7 +1356,7 @@
       "modeled_text": "172",
       "printed_text": "177",
       "source": "S1",
-      "speed_text": "124",
+      "speed_text": "124.0",
       "spin_text": "6,430"
      },
      {
@@ -1369,7 +1369,7 @@
       "modeled_text": "161",
       "printed_text": "165",
       "source": "S1",
-      "speed_text": "121",
+      "speed_text": "121.0",
       "spin_text": "7,495"
      },
      {
@@ -1382,7 +1382,7 @@
       "modeled_text": "128",
       "printed_text": "132",
       "source": "S1",
-      "speed_text": "102",
+      "speed_text": "102.0",
       "spin_text": "9,129"
      },
      {
@@ -1395,7 +1395,7 @@
       "modeled_text": "123",
       "printed_text": "128",
       "source": "S1",
-      "speed_text": "101",
+      "speed_text": "101.0",
       "spin_text": "10,569"
      },
      {
@@ -1416,7 +1416,7 @@
       "club_text": "driver",
       "diff_text": "−5.3%",
       "flagged": true,
-      "launch_text": "10.23",
+      "launch_text": "10.2",
       "mine": false,
       "modeled_text": "265",
       "printed_text": "280",
@@ -1429,10 +1429,10 @@
       "club_text": "6-iron",
       "diff_text": "−2.7%",
       "flagged": false,
-      "launch_text": "15.83",
+      "launch_text": "15.8",
       "mine": true,
       "modeled_text": "186",
-      "printed_text": "190.75",
+      "printed_text": "191",
       "source": "S2",
       "speed_text": "131.5",
       "spin_text": "6,347"
@@ -1442,10 +1442,10 @@
       "club_text": "6-iron",
       "diff_text": "−2.6%",
       "flagged": false,
-      "launch_text": "15",
+      "launch_text": "15.0",
       "mine": true,
       "modeled_text": "177",
-      "printed_text": "181.5",
+      "printed_text": "182",
       "source": "S2",
       "speed_text": "126.5",
       "spin_text": "6,606"
@@ -1476,12 +1476,12 @@
       "151 m, range ball"
      ],
      [
-      "Course carry",
-      "159 to 162 m, premium ball"
-     ],
-     [
       "Caution",
       "Both tests had the range ball 5 to 7 percent shorter."
+     ],
+     [
+      "Course carry",
+      "159 to 162 m, premium ball"
      ]
     ],
     "converts": "unsure",
@@ -1537,7 +1537,7 @@
       "modeled_text": "249",
       "printed_text": "260",
       "source": "S1",
-      "speed_text": "163",
+      "speed_text": "163.0",
       "spin_text": "2,239"
      },
      {
@@ -1550,7 +1550,7 @@
       "modeled_text": "228",
       "printed_text": "232",
       "source": "S1",
-      "speed_text": "154",
+      "speed_text": "154.0",
       "spin_text": "3,364"
      },
      {
@@ -1563,7 +1563,7 @@
       "modeled_text": "157",
       "printed_text": "162",
       "source": "S1",
-      "speed_text": "124",
+      "speed_text": "124.0",
       "spin_text": "6,430"
      },
      {
@@ -1576,7 +1576,7 @@
       "modeled_text": "147",
       "printed_text": "151",
       "source": "S1",
-      "speed_text": "121",
+      "speed_text": "121.0",
       "spin_text": "7,495"
      },
      {
@@ -1589,7 +1589,7 @@
       "modeled_text": "117",
       "printed_text": "121",
       "source": "S1",
-      "speed_text": "102",
+      "speed_text": "102.0",
       "spin_text": "9,129"
      },
      {
@@ -1602,7 +1602,7 @@
       "modeled_text": "113",
       "printed_text": "117",
       "source": "S1",
-      "speed_text": "101",
+      "speed_text": "101.0",
       "spin_text": "10,569"
      },
      {
@@ -1623,7 +1623,7 @@
       "club_text": "driver",
       "diff_text": "−5.3%",
       "flagged": true,
-      "launch_text": "10.23",
+      "launch_text": "10.2",
       "mine": false,
       "modeled_text": "243",
       "printed_text": "256",
@@ -1636,7 +1636,7 @@
       "club_text": "6-iron",
       "diff_text": "−2.7%",
       "flagged": false,
-      "launch_text": "15.83",
+      "launch_text": "15.8",
       "mine": true,
       "modeled_text": "170",
       "printed_text": "174",
@@ -1649,7 +1649,7 @@
       "club_text": "6-iron",
       "diff_text": "−2.6%",
       "flagged": false,
-      "launch_text": "15",
+      "launch_text": "15.0",
       "mine": true,
       "modeled_text": "162",
       "printed_text": "166",
@@ -1683,12 +1683,12 @@
       "150 yd, range ball"
      ],
      [
-      "Course carry",
-      "No number for limited flight"
-     ],
-     [
       "Caution",
       "Both tests had the range ball 5 to 7 percent shorter."
+     ],
+     [
+      "Course carry",
+      "No number for limited flight"
      ]
     ],
     "converts": "no",
@@ -1744,7 +1744,7 @@
       "modeled_text": "273",
       "printed_text": "284",
       "source": "S1",
-      "speed_text": "163",
+      "speed_text": "163.0",
       "spin_text": "2,239"
      },
      {
@@ -1757,7 +1757,7 @@
       "modeled_text": "250",
       "printed_text": "254",
       "source": "S1",
-      "speed_text": "154",
+      "speed_text": "154.0",
       "spin_text": "3,364"
      },
      {
@@ -1770,7 +1770,7 @@
       "modeled_text": "172",
       "printed_text": "177",
       "source": "S1",
-      "speed_text": "124",
+      "speed_text": "124.0",
       "spin_text": "6,430"
      },
      {
@@ -1783,7 +1783,7 @@
       "modeled_text": "161",
       "printed_text": "165",
       "source": "S1",
-      "speed_text": "121",
+      "speed_text": "121.0",
       "spin_text": "7,495"
      },
      {
@@ -1796,7 +1796,7 @@
       "modeled_text": "128",
       "printed_text": "132",
       "source": "S1",
-      "speed_text": "102",
+      "speed_text": "102.0",
       "spin_text": "9,129"
      },
      {
@@ -1809,7 +1809,7 @@
       "modeled_text": "123",
       "printed_text": "128",
       "source": "S1",
-      "speed_text": "101",
+      "speed_text": "101.0",
       "spin_text": "10,569"
      },
      {
@@ -1830,7 +1830,7 @@
       "club_text": "driver",
       "diff_text": "−5.3%",
       "flagged": true,
-      "launch_text": "10.23",
+      "launch_text": "10.2",
       "mine": false,
       "modeled_text": "265",
       "printed_text": "280",
@@ -1843,10 +1843,10 @@
       "club_text": "6-iron",
       "diff_text": "−2.7%",
       "flagged": false,
-      "launch_text": "15.83",
+      "launch_text": "15.8",
       "mine": true,
       "modeled_text": "186",
-      "printed_text": "190.75",
+      "printed_text": "191",
       "source": "S2",
       "speed_text": "131.5",
       "spin_text": "6,347"
@@ -1856,10 +1856,10 @@
       "club_text": "6-iron",
       "diff_text": "−2.6%",
       "flagged": false,
-      "launch_text": "15",
+      "launch_text": "15.0",
       "mine": true,
       "modeled_text": "177",
-      "printed_text": "181.5",
+      "printed_text": "182",
       "source": "S2",
       "speed_text": "126.5",
       "spin_text": "6,606"
@@ -1890,12 +1890,12 @@
       "240 yd, range ball"
      ],
      [
-      "Course carry",
-      "240 yd, the screen converts"
-     ],
-     [
       "Caution",
       "Tests split from 2 to 11 percent shorter. S4 traced most of its gap to mishits."
+     ],
+     [
+      "Course carry",
+      "240 yd, the screen converts"
      ]
     ],
     "converts": "yes",
@@ -1959,7 +1959,7 @@
       "modeled_text": "273",
       "printed_text": "284",
       "source": "S1",
-      "speed_text": "163",
+      "speed_text": "163.0",
       "spin_text": "2,239"
      },
      {
@@ -1972,7 +1972,7 @@
       "modeled_text": "250",
       "printed_text": "254",
       "source": "S1",
-      "speed_text": "154",
+      "speed_text": "154.0",
       "spin_text": "3,364"
      },
      {
@@ -1985,7 +1985,7 @@
       "modeled_text": "172",
       "printed_text": "177",
       "source": "S1",
-      "speed_text": "124",
+      "speed_text": "124.0",
       "spin_text": "6,430"
      },
      {
@@ -1998,7 +1998,7 @@
       "modeled_text": "161",
       "printed_text": "165",
       "source": "S1",
-      "speed_text": "121",
+      "speed_text": "121.0",
       "spin_text": "7,495"
      },
      {
@@ -2011,7 +2011,7 @@
       "modeled_text": "128",
       "printed_text": "132",
       "source": "S1",
-      "speed_text": "102",
+      "speed_text": "102.0",
       "spin_text": "9,129"
      },
      {
@@ -2024,7 +2024,7 @@
       "modeled_text": "123",
       "printed_text": "128",
       "source": "S1",
-      "speed_text": "101",
+      "speed_text": "101.0",
       "spin_text": "10,569"
      },
      {
@@ -2045,7 +2045,7 @@
       "club_text": "driver",
       "diff_text": "−5.3%",
       "flagged": true,
-      "launch_text": "10.23",
+      "launch_text": "10.2",
       "mine": true,
       "modeled_text": "265",
       "printed_text": "280",
@@ -2058,10 +2058,10 @@
       "club_text": "6-iron",
       "diff_text": "−2.7%",
       "flagged": false,
-      "launch_text": "15.83",
+      "launch_text": "15.8",
       "mine": false,
       "modeled_text": "186",
-      "printed_text": "190.75",
+      "printed_text": "191",
       "source": "S2",
       "speed_text": "131.5",
       "spin_text": "6,347"
@@ -2071,10 +2071,10 @@
       "club_text": "6-iron",
       "diff_text": "−2.6%",
       "flagged": false,
-      "launch_text": "15",
+      "launch_text": "15.0",
       "mine": false,
       "modeled_text": "177",
-      "printed_text": "181.5",
+      "printed_text": "182",
       "source": "S2",
       "speed_text": "126.5",
       "spin_text": "6,606"
@@ -2105,12 +2105,12 @@
       "128 yd, range ball"
      ],
      [
-      "Course carry",
-      "131 to 132 yd, premium ball"
-     ],
-     [
       "Caution",
       "Tests disagree on direction: the S3 robot had the range ball 4 yd longer."
+     ],
+     [
+      "Course carry",
+      "131 to 132 yd, premium ball"
      ]
     ],
     "converts": "unsure",
@@ -2166,7 +2166,7 @@
       "modeled_text": "273",
       "printed_text": "284",
       "source": "S1",
-      "speed_text": "163",
+      "speed_text": "163.0",
       "spin_text": "2,239"
      },
      {
@@ -2179,7 +2179,7 @@
       "modeled_text": "250",
       "printed_text": "254",
       "source": "S1",
-      "speed_text": "154",
+      "speed_text": "154.0",
       "spin_text": "3,364"
      },
      {
@@ -2192,7 +2192,7 @@
       "modeled_text": "172",
       "printed_text": "177",
       "source": "S1",
-      "speed_text": "124",
+      "speed_text": "124.0",
       "spin_text": "6,430"
      },
      {
@@ -2205,7 +2205,7 @@
       "modeled_text": "161",
       "printed_text": "165",
       "source": "S1",
-      "speed_text": "121",
+      "speed_text": "121.0",
       "spin_text": "7,495"
      },
      {
@@ -2218,7 +2218,7 @@
       "modeled_text": "128",
       "printed_text": "132",
       "source": "S1",
-      "speed_text": "102",
+      "speed_text": "102.0",
       "spin_text": "9,129"
      },
      {
@@ -2231,7 +2231,7 @@
       "modeled_text": "123",
       "printed_text": "128",
       "source": "S1",
-      "speed_text": "101",
+      "speed_text": "101.0",
       "spin_text": "10,569"
      },
      {
@@ -2252,7 +2252,7 @@
       "club_text": "driver",
       "diff_text": "−5.3%",
       "flagged": true,
-      "launch_text": "10.23",
+      "launch_text": "10.2",
       "mine": false,
       "modeled_text": "265",
       "printed_text": "280",
@@ -2265,10 +2265,10 @@
       "club_text": "6-iron",
       "diff_text": "−2.7%",
       "flagged": false,
-      "launch_text": "15.83",
+      "launch_text": "15.8",
       "mine": false,
       "modeled_text": "186",
-      "printed_text": "190.75",
+      "printed_text": "191",
       "source": "S2",
       "speed_text": "131.5",
       "spin_text": "6,347"
@@ -2278,10 +2278,10 @@
       "club_text": "6-iron",
       "diff_text": "−2.6%",
       "flagged": false,
-      "launch_text": "15",
+      "launch_text": "15.0",
       "mine": false,
       "modeled_text": "177",
-      "printed_text": "181.5",
+      "printed_text": "182",
       "source": "S2",
       "speed_text": "126.5",
       "spin_text": "6,606"
@@ -2312,12 +2312,12 @@
       "165 yd, range ball"
      ],
      [
-      "Course carry",
-      "173 to 177 yd, premium ball"
-     ],
-     [
       "Caution",
       "Both tests had the range ball 5 to 7 percent shorter."
+     ],
+     [
+      "Course carry",
+      "173 to 177 yd, premium ball"
      ]
     ],
     "converts": "unsure",
@@ -2373,7 +2373,7 @@
       "modeled_text": "273",
       "printed_text": "284",
       "source": "S1",
-      "speed_text": "163",
+      "speed_text": "163.0",
       "spin_text": "2,239"
      },
      {
@@ -2386,7 +2386,7 @@
       "modeled_text": "250",
       "printed_text": "254",
       "source": "S1",
-      "speed_text": "154",
+      "speed_text": "154.0",
       "spin_text": "3,364"
      },
      {
@@ -2399,7 +2399,7 @@
       "modeled_text": "172",
       "printed_text": "177",
       "source": "S1",
-      "speed_text": "124",
+      "speed_text": "124.0",
       "spin_text": "6,430"
      },
      {
@@ -2412,7 +2412,7 @@
       "modeled_text": "161",
       "printed_text": "165",
       "source": "S1",
-      "speed_text": "121",
+      "speed_text": "121.0",
       "spin_text": "7,495"
      },
      {
@@ -2425,7 +2425,7 @@
       "modeled_text": "128",
       "printed_text": "132",
       "source": "S1",
-      "speed_text": "102",
+      "speed_text": "102.0",
       "spin_text": "9,129"
      },
      {
@@ -2438,7 +2438,7 @@
       "modeled_text": "123",
       "printed_text": "128",
       "source": "S1",
-      "speed_text": "101",
+      "speed_text": "101.0",
       "spin_text": "10,569"
      },
      {
@@ -2459,7 +2459,7 @@
       "club_text": "driver",
       "diff_text": "−5.3%",
       "flagged": true,
-      "launch_text": "10.23",
+      "launch_text": "10.2",
       "mine": false,
       "modeled_text": "265",
       "printed_text": "280",
@@ -2472,10 +2472,10 @@
       "club_text": "6-iron",
       "diff_text": "−2.7%",
       "flagged": false,
-      "launch_text": "15.83",
+      "launch_text": "15.8",
       "mine": true,
       "modeled_text": "186",
-      "printed_text": "190.75",
+      "printed_text": "191",
       "source": "S2",
       "speed_text": "131.5",
       "spin_text": "6,347"
@@ -2485,10 +2485,10 @@
       "club_text": "6-iron",
       "diff_text": "−2.6%",
       "flagged": false,
-      "launch_text": "15",
+      "launch_text": "15.0",
       "mine": true,
       "modeled_text": "177",
-      "printed_text": "181.5",
+      "printed_text": "182",
       "source": "S2",
       "speed_text": "126.5",
       "spin_text": "6,606"
@@ -2519,12 +2519,12 @@
       "150 yd, range ball"
      ],
      [
-      "Course carry",
-      "158 to 161 yd, premium ball"
-     ],
-     [
       "Caution",
       "Both tests had the range ball 5 to 7 percent shorter."
+     ],
+     [
+      "Course carry",
+      "158 to 161 yd, premium ball"
      ]
     ],
     "converts": "unsure",
@@ -2580,7 +2580,7 @@
       "modeled_text": "273",
       "printed_text": "284",
       "source": "S1",
-      "speed_text": "163",
+      "speed_text": "163.0",
       "spin_text": "2,239"
      },
      {
@@ -2593,7 +2593,7 @@
       "modeled_text": "250",
       "printed_text": "254",
       "source": "S1",
-      "speed_text": "154",
+      "speed_text": "154.0",
       "spin_text": "3,364"
      },
      {
@@ -2606,7 +2606,7 @@
       "modeled_text": "172",
       "printed_text": "177",
       "source": "S1",
-      "speed_text": "124",
+      "speed_text": "124.0",
       "spin_text": "6,430"
      },
      {
@@ -2619,7 +2619,7 @@
       "modeled_text": "161",
       "printed_text": "165",
       "source": "S1",
-      "speed_text": "121",
+      "speed_text": "121.0",
       "spin_text": "7,495"
      },
      {
@@ -2632,7 +2632,7 @@
       "modeled_text": "128",
       "printed_text": "132",
       "source": "S1",
-      "speed_text": "102",
+      "speed_text": "102.0",
       "spin_text": "9,129"
      },
      {
@@ -2645,7 +2645,7 @@
       "modeled_text": "123",
       "printed_text": "128",
       "source": "S1",
-      "speed_text": "101",
+      "speed_text": "101.0",
       "spin_text": "10,569"
      },
      {
@@ -2666,7 +2666,7 @@
       "club_text": "driver",
       "diff_text": "−5.3%",
       "flagged": true,
-      "launch_text": "10.23",
+      "launch_text": "10.2",
       "mine": false,
       "modeled_text": "265",
       "printed_text": "280",
@@ -2679,10 +2679,10 @@
       "club_text": "6-iron",
       "diff_text": "−2.7%",
       "flagged": false,
-      "launch_text": "15.83",
+      "launch_text": "15.8",
       "mine": true,
       "modeled_text": "186",
-      "printed_text": "190.75",
+      "printed_text": "191",
       "source": "S2",
       "speed_text": "131.5",
       "spin_text": "6,347"
@@ -2692,10 +2692,10 @@
       "club_text": "6-iron",
       "diff_text": "−2.6%",
       "flagged": false,
-      "launch_text": "15",
+      "launch_text": "15.0",
       "mine": true,
       "modeled_text": "177",
-      "printed_text": "181.5",
+      "printed_text": "182",
       "source": "S2",
       "speed_text": "126.5",
       "spin_text": "6,606"
@@ -2726,12 +2726,12 @@
       "254 yd, range ball"
      ],
      [
-      "Course carry",
-      "259 to 284 yd, premium ball"
-     ],
-     [
       "Caution",
       "Tests split from 2 to 11 percent shorter. S4 traced most of its gap to mishits."
+     ],
+     [
+      "Course carry",
+      "259 to 284 yd, premium ball"
      ]
     ],
     "converts": "unsure",
@@ -2795,7 +2795,7 @@
       "modeled_text": "273",
       "printed_text": "284",
       "source": "S1",
-      "speed_text": "163",
+      "speed_text": "163.0",
       "spin_text": "2,239"
      },
      {
@@ -2808,7 +2808,7 @@
       "modeled_text": "250",
       "printed_text": "254",
       "source": "S1",
-      "speed_text": "154",
+      "speed_text": "154.0",
       "spin_text": "3,364"
      },
      {
@@ -2821,7 +2821,7 @@
       "modeled_text": "172",
       "printed_text": "177",
       "source": "S1",
-      "speed_text": "124",
+      "speed_text": "124.0",
       "spin_text": "6,430"
      },
      {
@@ -2834,7 +2834,7 @@
       "modeled_text": "161",
       "printed_text": "165",
       "source": "S1",
-      "speed_text": "121",
+      "speed_text": "121.0",
       "spin_text": "7,495"
      },
      {
@@ -2847,7 +2847,7 @@
       "modeled_text": "128",
       "printed_text": "132",
       "source": "S1",
-      "speed_text": "102",
+      "speed_text": "102.0",
       "spin_text": "9,129"
      },
      {
@@ -2860,7 +2860,7 @@
       "modeled_text": "123",
       "printed_text": "128",
       "source": "S1",
-      "speed_text": "101",
+      "speed_text": "101.0",
       "spin_text": "10,569"
      },
      {
@@ -2881,7 +2881,7 @@
       "club_text": "driver",
       "diff_text": "−5.3%",
       "flagged": true,
-      "launch_text": "10.23",
+      "launch_text": "10.2",
       "mine": true,
       "modeled_text": "265",
       "printed_text": "280",
@@ -2894,10 +2894,10 @@
       "club_text": "6-iron",
       "diff_text": "−2.7%",
       "flagged": false,
-      "launch_text": "15.83",
+      "launch_text": "15.8",
       "mine": false,
       "modeled_text": "186",
-      "printed_text": "190.75",
+      "printed_text": "191",
       "source": "S2",
       "speed_text": "131.5",
       "spin_text": "6,347"
@@ -2907,10 +2907,10 @@
       "club_text": "6-iron",
       "diff_text": "−2.6%",
       "flagged": false,
-      "launch_text": "15",
+      "launch_text": "15.0",
       "mine": false,
       "modeled_text": "177",
-      "printed_text": "181.5",
+      "printed_text": "182",
       "source": "S2",
       "speed_text": "126.5",
       "spin_text": "6,606"
