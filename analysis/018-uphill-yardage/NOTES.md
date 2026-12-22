@@ -29,3 +29,13 @@ Issue #138. Branch tool/018-uphill-yardage.
 ## Writer, 2026-12-22
 - No add_repo held. `sepia` refactor on page prose: lede, lead line, coach intro and "Try", sources bullets, S10 and S14 (view.js, export.py, regenerated; parity OK). No number, id, model or rules note changed.
 - Queue 018-01 to 018-05 (`after: stage:live`, 018-05 carries the one link), screenshots in launch/018-social/. No LinkedIn draft: not live, no milestone.
+
+## Search specialist, 2026-12-22
+- Head: title and description reworded to golfers' phrasing ("how much more club", "plays like yardage", "how much does elevation change yardage"), description says "Modeled"; twitter:card summary_large_image; JSON-LD image added (no FAQ). `site/llms.txt` line added. No add_repo held.
+- No sitemap, nav, hub, home or inbound link edit: the page stays unlisted until the soak check.
+- Sitemap at promotion: `<url><loc>https://doglegdata.com/uphill-yardage/</loc><lastmod>(promotion date)</lastmod><priority>0.9</priority></url>`
+- Inbound links at promotion (site/ball-flight/ gets none: read only):
+  - `site/weather-carry/index.html`, "What this answers and how to use it" list (`ul.assume`), new last item: `<li><strong>Uphill or downhill.</strong> For a green above or below you, see <a href="/uphill-yardage/">uphill and downhill yardage</a>.</li>`
+  - `site/club-gapping/index.html`, "What this page leaves out" list (`ul.leaves`), new last item: `<li>A green above or below you. See <a href="/uphill-yardage/">uphill and downhill yardage</a>.</li>`
+  - `site/tools/index.html`, new item after the newest "Tool N&ordm;" item: `<li><span class="kicker">Tool N&ordm; 018</span><h2><a href="../uphill-yardage/">Uphill and downhill yardage</a></h2><p class="q">How much club for an uphill shot?</p><p>Set the distance, the height change and the player. See the modeled plays-like yardage and the club that reaches.</p></li>` Add `{"@type": "ListItem", "position": (next), "url": "https://doglegdata.com/uphill-yardage/", "name": "Uphill and downhill yardage"}` to the page's ItemList.
+  - `site/index.html`, new first tool card, same markup as the others: thumb `uphill-yardage/art/hero-720.webp` (720x305, alt as on the page), kicker "Tool N&ordm; 018", h3 "How Much Club for an Uphill Shot?", meta (promotion date), dek "Set a distance and a height change and see what the shot plays like and the club that reaches. Every yardage change is <span class=\"badge-modeled\">modeled</span>.", button "Open the uphill yardage tool" to `uphill-yardage/`.
