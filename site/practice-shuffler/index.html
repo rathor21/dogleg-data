@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<!--
+Tool 022: how should I practice golf? Range session shuffler.
+Contract: analysis/022-practice-shuffler/CONTRACT.md. Unlisted until promotion: no nav link, no sitemap entry, no tools hub card.
+
+Every number on this page comes from one of two places:
+- SOURCES.md (S-numbers), written into the markup below with its S-number beside it. tests/parity.mjs checks the
+  research, golf, rule and preset figures below against analysis/022-practice-shuffler/results/*.csv, or
+- the model: shuffler.js (browser port of analysis/022-practice-shuffler/shuffler.py), rendered live by app.js through
+  view.js. results/published.json holds every text the page prints from the model on its default screen and on each
+  browser scenario; tests/parity.mjs checks view.js against it. The answers section below the main element is written
+  by scripts/seo/prerender.mjs from shuffler.js and checked against results/.
+
+URL keys: b, c, t, l, o, s, r (see CONTRACT.md, "URL rules").
+Focal element: the next shot (#next-shot), "Ball 1 of 50: Driver, left flag", with Hit and Miss under it. It comes
+before the setup at every width; the setup, the strip and the hero art stay quieter.
+Artist: the hero slot is #hero in the intro, beside the title at 700 px and up, hidden on a phone. Add class "has-art"
+and the <img> (art/hero-720.webp, art/hero-1376.webp), then the og:image and twitter:image tags, as site/swing-speed
+does. Its height stays under the next shot's type.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Golf practice plan: how should I practice golf? · Dogleg Data</title>
+<meta name="description" content="How should I practice golf? Build a golf range practice session that mixes clubs and flags, tap hit or miss, and read what the research found.">
+<link rel="canonical" href="https://doglegdata.com/practice-shuffler/">
+<meta name="theme-color" content="#F4EDE0">
+<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Golf practice plan: how should I practice golf? · Dogleg Data">
+<meta property="og:description" content="How should I practice golf? Build a golf range practice session that mixes clubs and flags, tap hit or miss, and read what the research found.">
+<meta property="og:url" content="https://doglegdata.com/practice-shuffler/">
+<meta property="og:site_name" content="Dogleg Data">
+<meta property="og:image" content="https://doglegdata.com/practice-shuffler/art/hero-1376.webp">
+<meta property="og:image:width" content="1376">
+<meta property="og:image:height" content="584">
+<meta property="og:image:alt" content="Retro illustration of a driving range seen from behind the mat, with a small pile of golf balls and three dotted arcs of different heights leading to three plain flags, left, center and right">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Golf practice plan: how should I practice golf? · Dogleg Data">
+<meta name="twitter:description" content="How should I practice golf? Build a golf range practice session that mixes clubs and flags, tap hit or miss, and read what the research found.">
+<meta name="twitter:image" content="https://doglegdata.com/practice-shuffler/art/hero-1376.webp">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://doglegdata.com/practice-shuffler/#tool",
+      "name": "Dogleg Data Range Session Shuffler",
+      "url": "https://doglegdata.com/practice-shuffler/",
+      "applicationCategory": "Sports",
+      "operatingSystem": "Any (web browser)",
+      "image": "https://doglegdata.com/practice-shuffler/art/hero-1376.webp",
+      "description": "Set the balls, clubs, flags and handicap level and get a numbered range session in blocked, mixed or shuffled order, one shot at a time, with a scorecard and the research on practice order.",
+      "publisher": {
+        "@id": "https://doglegdata.com/#org"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://doglegdata.com/practice-shuffler/#page",
+      "url": "https://doglegdata.com/practice-shuffler/",
+      "name": "Golf practice plan: how should I practice golf? \u00b7 Dogleg Data",
+      "description": "How should I practice golf? Build a golf range practice session that mixes clubs and flags, tap hit or miss, and read what the research found.",
+      "abstract": "Mix your clubs and targets instead of hitting one club over and over, and expect a worse range score for it. Across 54 studies, people kept more from mixed practice: a medium effect, SMD 0.63 (0.33 to 0.93, S1). In applied sport settings the effect was small and not significant, 0.23 (-0.16 to 0.62, S2). A review counts 5 golf trials on practice order, all putting (S6), and we found none that measured score or handicap (G2).",
+      "primaryImageOfPage": "https://doglegdata.com/practice-shuffler/art/hero-1376.webp",
+      "mainEntity": {
+        "@id": "https://doglegdata.com/practice-shuffler/#tool"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Dogleg Data",
+        "url": "https://doglegdata.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://doglegdata.com/#org",
+        "name": "Dogleg Data",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://doglegdata.com/assets/brand/avatar-512.png"
+        }
+      }
+    }
+  ]
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/practice-shuffler/practice.css">
+</head>
+<body>
+<a class="skip-link" href="#answer">Skip to the next shot</a>
+<div class="wrap">
+
+<header class="page-head">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dogleg Data mark">
+      <path d="M8 28 V14 Q8 8 14 8 H21" fill="none" stroke="#1C1B18" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="26" cy="8" r="3.5" fill="#C05A36"/>
+    </svg>
+    <span class="wordmark">Dogleg Data</span>
+    <span class="tagline">Play the percentages</span>
+    <a class="home-link" href="/">&larr; <span class="long">Dogleg Data </span>home</a>
+  </div>
+</header>
+
+<div id="app-loading" class="state-msg" role="status">Loading the range session shuffler&hellip;</div>
+<div id="app-error" class="state-msg state-error" role="alert" hidden>Could not load the range session shuffler. Try refreshing the page.</div>
+<noscript><div class="state-msg state-error">The range session shuffler needs JavaScript. Turn it on and reload.</div></noscript>
+
+<main id="app" class="layout" hidden>
+
+  <section class="intro" aria-labelledby="page-title">
+    <p class="kicker">Tool N&ordm; 022 &middot; Range session shuffler</p>
+    <h1 id="page-title">How should I practice golf?</h1>
+    <!-- Hero art: inside the intro, beside the title at 700 px and up, hidden on a phone. -->
+    <figure class="hero has-art" id="hero" aria-hidden="true"><img src="art/hero-720.webp" srcset="art/hero-720.webp 720w, art/hero-1376.webp 1376w" sizes="(min-width:700px) 190px, 100vw" width="1376" height="584" decoding="async" alt=""></figure>
+    <p class="lede">Mix your clubs and flags, and expect a worse range score for it. Across all studies, people kept more from mixed practice <span class="srcs">(<a class="sref" href="#s1">S1</a>)</span>; outside the lab the gain is small and not significant <span class="srcs">(<a class="sref" href="#s2">S2</a>)</span>.</p>
+  </section>
+
+  <section class="card answer" id="answer" aria-label="Your next shot">
+    <div class="shot">
+      <p class="next-shot" id="next-shot" tabindex="-1" aria-live="polite" aria-atomic="true"><span class="ns-top" id="ns-top"></span> <span class="ns-shot"><span class="ns-club" id="ns-club"></span> <span class="ns-flag" id="ns-flag"></span></span></p>
+    </div>
+    <div class="act">
+      <div class="hm" id="hm">
+        <button type="button" class="hm-b hm-hit" id="hit-btn">Hit</button>
+        <button type="button" class="hm-b hm-miss" id="miss-btn">Miss</button>
+      </div>
+      <div class="hm hm-done" id="done-acts" hidden>
+        <button type="button" class="hm-b hm-hit" id="new-btn">New session</button>
+      </div>
+      <div class="tally">
+        <p class="tally-text"><span id="tally-note"></span> <span class="tally-n" id="tally"></span></p>
+        <button type="button" class="btn" id="undo-btn" hidden>Undo</button>
+      </div>
+      <div class="restore" id="restore-answer" hidden></div>
+    </div>
+  </section>
+
+  <section class="card setup" id="setup" aria-labelledby="setup-h">
+    <h2 class="setup-h" id="setup-h">Session setup</h2>
+    <button type="button" class="fold" id="fold" aria-expanded="false" aria-controls="setup-body">
+      <span class="fold-t"><span class="field-label">Session setup</span><span class="fold-v" id="summary"></span></span>
+      <span class="fold-c" id="fold-c">Change</span>
+    </button>
+    <div class="setup-body" id="setup-body">
+      <p class="wipe" id="wipe" hidden></p>
+      <div class="restore" id="restore-setup" hidden></div>
+      <div class="fields">
+        <div class="fld f-half">
+          <label class="field-label" for="balls-in">Balls, 10 to 200</label>
+          <div class="in-row">
+            <div class="seg" id="ball-presets" role="group" aria-label="Bucket sizes">
+              <button type="button" data-b="25" aria-pressed="false">25</button>
+              <button type="button" data-b="50" aria-pressed="true">50</button>
+              <button type="button" data-b="100" aria-pressed="false">100</button>
+            </div>
+            <div class="step">
+              <button type="button" class="step-b" id="balls-dn" aria-label="5 balls fewer">&minus;</button>
+              <input type="text" id="balls-in" class="num-in" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="balls-err">
+              <button type="button" class="step-b" id="balls-up" aria-label="5 balls more">+</button>
+            </div>
+          </div>
+          <p class="err" id="balls-err" role="status"></p>
+        </div>
+        <div class="fld f-half">
+          <p class="field-label" id="clubs-h">Clubs, <span id="clubs-count"></span></p>
+          <button type="button" class="pickbox" id="clubs-btn" aria-expanded="false" aria-controls="club-grid" aria-describedby="clubs-h"><span class="pick-v" id="clubs-text"></span><span class="pick-c" id="clubs-c">Change</span></button>
+        </div>
+        <div class="fld f-all" id="club-grid" hidden>
+          <div class="clubs" id="clubs" role="group" aria-labelledby="clubs-h"></div>
+          <p class="err" id="clubs-err" role="status"></p>
+        </div>
+        <div class="fld f-third">
+          <p class="field-label" id="targets-h">Targets per club</p>
+          <div class="seg" id="targets" role="group" aria-labelledby="targets-h">
+            <button type="button" data-v="1" aria-pressed="false">1</button>
+            <button type="button" data-v="2" aria-pressed="true">2</button>
+            <button type="button" data-v="3" aria-pressed="false">3</button>
+          </div>
+        </div>
+        <div class="fld f-third">
+          <p class="field-label" id="level-h">Handicap level</p>
+          <div class="seg" id="level" role="group" aria-labelledby="level-h">
+            <button type="button" data-v="high" aria-pressed="false">High</button>
+            <button type="button" data-v="mid" aria-pressed="true">Mid</button>
+            <button type="button" data-v="low" aria-pressed="false">Low</button>
+          </div>
+        </div>
+        <div class="fld f-third">
+          <p class="field-label" id="order-h">Order</p>
+          <div class="seg" id="order" role="group" aria-labelledby="order-h">
+            <button type="button" data-v="blocked" aria-pressed="false">Blocked</button>
+            <button type="button" data-v="mixed" aria-pressed="true">Mixed</button>
+            <button type="button" data-v="shuffled" aria-pressed="false">Shuffled</button>
+          </div>
+        </div>
+      </div>
+      <p class="set-note" id="order-note"></p>
+      <p class="set-note"><span id="default-note"></span> The starting clubs and targets are design choices too. 25, 50 and 100 are one city&rsquo;s bucket sizes <span class="srcs">(<a class="sref" href="#s21">S21</a>)</span>.</p>
+    </div>
+    <div class="share">
+      <button type="button" class="btn" id="copy-btn">Copy link</button>
+      <button type="button" class="btn" id="print-btn">Print list</button>
+      <button type="button" class="btn" id="again-btn">New order</button>
+      <span class="seed" id="seed"></span>
+      <span class="copy-msg" id="copy-msg" role="status"></span>
+    </div>
+  </section>
+
+  <section class="card strip" id="strip" aria-labelledby="strip-h">
+    <div class="card-head">
+      <h2 id="strip-h">Your session</h2>
+      <p class="key" id="key" hidden><span class="k k-hit">Hit</span><span class="k k-miss">Miss</span><span class="k k-next" id="key-next">Next</span></p>
+    </div>
+    <p class="ctx" id="strip-ctx"></p>
+    <p class="ctx-note" id="strip-note"></p>
+    <div id="parts"></div>
+  </section>
+
+  <section class="card score" id="scorecard" aria-labelledby="score-h">
+    <div class="card-head">
+      <h2 id="score-h">Scorecard</h2>
+    </div>
+    <p class="caution"><b>Expect a lower range score in shuffled order.</b> In the putting study the random group scored worse in practice and better a week later <span class="srcs">(<a class="sref" href="#s4">S4</a>)</span>.</p>
+    <p class="ctx" id="score-ctx"></p>
+    <table class="tbl score-tbl">
+      <caption class="sr-only">Hits, balls played and percent by club, then in total</caption>
+      <thead><tr><th scope="col">Club</th><th scope="col" class="num">Hits</th><th scope="col" class="num">Balls</th><th scope="col" class="num">Percent</th></tr></thead>
+      <tbody id="score-body"></tbody>
+    </table>
+    <p class="score-guide">Our reading of a coaching guide: move a new skill from blocked to mixed near <span class="nw">70% good shots</span> <span class="srcs">(<a class="sref" href="#s18">S18</a>)</span>. We set no pass mark.</p>
+  </section>
+
+  <section class="card research" id="research" aria-labelledby="research-h">
+    <div class="card-head">
+      <h2 id="research-h">What the research says</h2>
+    </div>
+    <p class="plain-p"><b>How to read SMD.</b> The standardized mean difference is the gap between two groups, measured in standard deviations: 0 means no gap, and above 0 favors mixed (random) practice over blocked. If the 95% range includes 0, the studies leave open that there is no gap.</p>
+    <h3>What people kept, tested later</h3>
+    <ul class="res">
+      <li><p class="res-v"><span class="res-n">0.63</span> <span class="srcs">(<a class="sref" href="#s1">S1</a>)</span><span class="res-r">0.33 to 0.93</span></p><p class="res-t"><b>All studies: a medium effect.</b> 54 studies, 2,068 people, tested more than a day after practice.</p></li>
+      <li><p class="res-v"><span class="res-n">0.23</span> <span class="srcs">(<a class="sref" href="#s2">S2</a>)</span><span class="res-r">-0.16 to 0.62</span></p><p class="res-t"><b>Applied settings: small and not significant.</b> 24 of those studies, on sport skills in the field, <span class="nw">p = 0.24</span>.</p></li>
+      <li><p class="res-v"><span class="res-n">5</span> trials <span class="srcs">(<a class="sref" href="#s6">S6</a>)</span></p><p class="res-t"><b>Golf: all putting, novices in most.</b> One trial put random at <span class="nw">34.72 cm</span> from the target and blocked at <span class="nw">45.85 cm</span> after 72 hours <span class="srcs">(<a class="sref" href="#s11">S11</a>)</span>; two others found no difference in what novices kept <span class="srcs">(<a class="sref" href="#s7">S7</a>, <a class="sref" href="#s9">S9</a>)</span>.</p></li>
+    </ul>
+    <h3>Also measured</h3>
+    <ul class="res res-q">
+      <li><p class="res-v"><span class="res-n">0.92</span> <span class="srcs">(<a class="sref" href="#s2">S2</a>)</span><span class="res-r">0.48 to 1.36</span></p><p class="res-t"><b>In the lab.</b> 30 studies, 1,210 people.</p></li>
+      <li><p class="res-v"><span class="res-n">0.37</span> <span class="srcs">(<a class="sref" href="#s5">S5</a>)</span><span class="res-r">-0.02 to 0.69</span></p><p class="res-t"><b>Transfer to a new task, applied settings: not significant.</b></p></li>
+    </ul>
+    <p class="plain-p"><b>Skill level: weak evidence.</b> Two papers report a 1999 putting study in which novices learned more from blocked practice and experienced golfers more from random; we have not read it <span class="srcs">(<a class="sref" href="#s15">S15</a>)</span>. The challenge point idea, that useful difficulty depends on skill, is a theory, not a golf test <span class="srcs">(<a class="sref" href="#s16">S16</a>)</span>.</p>
+  </section>
+
+  <section class="card why" id="why" aria-labelledby="why-h">
+    <div class="card-head">
+      <h2 id="why-h">Why these settings</h2>
+    </div>
+    <h3>Most balls in a row, by handicap <span class="srcs">(<a class="sref" href="#s18">S18</a>)</span></h3>
+    <table class="tbl why-tbl">
+      <caption class="sr-only">Most balls in a row and the starting order by handicap level</caption>
+      <thead><tr><th scope="col">Handicap</th><th scope="col" class="num">In a row</th><th scope="col">Starting order</th><th scope="col" class="you-col"><span class="sr-only">Your level</span></th></tr></thead>
+      <tbody id="why-body">
+        <tr data-level="high"><th scope="row">High</th><td class="num">5</td><td>Mixed</td><td class="you-col"></td></tr>
+        <tr data-level="mid"><th scope="row">Mid</th><td class="num">3</td><td>Mixed</td><td class="you-col"></td></tr>
+        <tr data-level="low"><th scope="row">Low</th><td class="num">3</td><td>Shuffled</td><td class="you-col"></td></tr>
+      </tbody>
+    </table>
+    <dl class="why-list">
+      <div class="co-row"><dt>Starting order</dt><dd>A design choice on weak evidence: a putting study we have not read <span class="srcs">(<a class="sref" href="#s15">S15</a>)</span>, a theory paper <span class="srcs">(<a class="sref" href="#s16">S16</a>)</span>, and baseball and tennis studies <span class="srcs">(<a class="sref" href="#s17">S17</a>)</span>. Pick any order.</dd></div>
+      <div class="co-row"><dt>No repeats</dt><dd>No club twice in a row once the shuffle starts, as the random group putted in one golf study <span class="srcs">(<a class="sref" href="#s11">S11</a>)</span>.</dd></div>
+      <div class="co-row"><dt>Blocked start</dt><dd>Mixed order blocks the first 20% of the balls. The 20% is a design choice, after a putting study in which practice that grew harder beat blocked and random <span class="srcs">(<a class="sref" href="#s8">S8</a>)</span>.</dd></div>
+      <div class="co-row"><dt>25, 50, 100 balls</dt><dd>Facility bucket sizes, from the City of Calgary <span class="srcs">(<a class="sref" href="#s21">S21</a>)</span>. They recommend nothing about how many to hit.</dd></div>
+      <div class="co-row"><dt>Clubs and targets</dt><dd>Design choices: the club list, the four starting clubs, and two targets per club.</dd></div>
+    </dl>
+  </section>
+
+  <section class="card coach" id="coach" aria-labelledby="coach-h">
+    <div class="card-head">
+      <h2 id="coach-h">With a student</h2>
+    </div>
+    <dl class="coach-card">
+      <div class="co-row"><dt>Start blocked</dt><dd>Start a new skill in blocked order: one club at a time, all its balls together. Break every 3 to 5 balls <span class="srcs">(<a class="sref" href="#s18">S18</a>)</span>.</dd></div>
+      <div class="co-row"><dt>Then mix</dt><dd>Move to mixed near <span class="nw">70% good shots</span>, our reading of a coaching guide <span class="srcs">(<a class="sref" href="#s18">S18</a>)</span>.</dd></div>
+      <div class="co-row"><dt>Set scores aside</dt><dd>Keep the range score out of any progress claim. The random group scored worse in practice and better a week later <span class="srcs">(<a class="sref" href="#s4">S4</a>)</span>.</dd></div>
+      <div class="co-row"><dt>Check on the course</dt><dd>Look for the skill on the course, days later. We found no study that measured score or handicap <span class="srcs">(<a class="sref" href="#g2">G2</a>)</span>.</dd></div>
+    </dl>
+  </section>
+
+  <section class="card sources" id="sources" aria-labelledby="sources-h">
+    <div class="card-head">
+      <h2 id="sources-h">Sources and assumptions</h2>
+    </div>
+    <div class="src-grid">
+      <div>
+        <h3>What the page assumes</h3>
+        <ul class="plain">
+          <li><b>Design choices, with no source behind the numbers.</b> The club list and four starting clubs, two targets per club, the 20% blocked start in mixed order, and the starting order for each handicap level.</li>
+          <li><b>What we could not read.</b> S15 is reported secondhand: we have not read the study. S25 and S26 are unverified, and nothing on this page rests on them.</li>
+          <li><b>No full-swing study.</b> We found no blocked and random comparison of the full golf swing <span class="srcs">(<a class="sref" href="#g1">G1</a>)</span>.</li>
+          <li><b>No score or handicap study.</b> We found none that measured either one after mixed practice <span class="srcs">(<a class="sref" href="#g2">G2</a>)</span>.</li>
+          <li><b>The shuffle.</b> A generator named mulberry32 draws the order from the seed, a whole number. The same setup and seed give the same list on any device, so a shared link shows your list. With no seed in the link, the page uses today&rsquo;s date.</li>
+          <li><b>The scorecard.</b> You decide what counts as a hit. Results travel in the page link, so anyone you send it to sees them.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Source list</h3>
+        <ol class="src-list">
+          <li id="s1"><b>S1</b> Czy&#380; et al., High contextual interference and retention, Scientific Reports, 2024. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11237090/">PubMed Central</a></li>
+          <li id="s2"><b>S2</b> The same paper, laboratory and applied settings apart. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11237090/">PubMed Central</a></li>
+          <li id="s4"><b>S4</b> Fazeli, Taheri and Saberi Kakhki, Random versus blocked practice in golf putting, 2017. Abstract. <a href="https://pubmed.ncbi.nlm.nih.gov/28449601/">PubMed</a></li>
+          <li id="s5"><b>S5</b> Czy&#380; et al., Contextual interference and transfer, Frontiers in Psychology, 2024. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11349744/">PubMed Central</a></li>
+          <li id="s6"><b>S6</b> Barzyk and Gruber, Motor learning in golf, a systematic review, 2024. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10899359/">PubMed Central</a></li>
+          <li id="s7"><b>S7</b> Goodwin and Meeuwsen, putting, 1996. Read through S6.</li>
+          <li id="s8"><b>S8</b> Porter and Magill, putting, J Sports Sciences, 2010. Abstract and S6. <a href="https://pubmed.ncbi.nlm.nih.gov/20845219/">PubMed</a></li>
+          <li id="s9"><b>S9</b> Chua et al., putting, 2019. Read through S1 and S6.</li>
+          <li id="s11"><b>S11</b> Mousavi et al., putting, European Journal of Sport Science, 2024. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11235769/">PubMed Central</a></li>
+          <li id="s15"><b>S15</b> Guadagnoli, Holcomb and Weber, putting, 1999. Not read; reported in S18 and a 2012 review. <a href="https://ojs.ub.uni-konstanz.de/cpa/article/view/5306/4878">review</a></li>
+          <li id="s16"><b>S16</b> Guadagnoli and Lee, Challenge point, 2004. Theory paper, abstract. <a href="https://pubmed.ncbi.nlm.nih.gov/15130871/">PubMed</a></li>
+          <li id="s17"><b>S17</b> Tsutsui et al., baseball pitchers, 2013. <a href="https://www.jstage.jst.go.jp/article/ijshs/advpub/0/advpub_201211/_pdf/-char/en">J-STAGE</a> Buszard et al., tennis, 2017. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5676081/">PubMed Central</a></li>
+          <li id="s18"><b>S18</b> Guadagnoli and Bertram, Optimizing practice, 2014. Coach advice from a researcher, untested. <a href="https://www.golfsciencejournal.org/article/4967-optimizing-practice-for-performance-under-pressure/attachment/14568.pdf">golfsciencejournal.org</a></li>
+          <li id="s21"><b>S21</b> City of Calgary driving ranges. <a href="https://www.calgary.ca/rec-locations/golf/driving-ranges.html">calgary.ca</a></li>
+          <li id="s25"><b>S25</b> PGA of America, 5 keys to practice golf. Unverified: the page refused us.</li>
+          <li id="s26"><b>S26</b> Golf Canada, Learn to Golf stage. Unverified: the site did not load.</li>
+          <li id="g1"><b>G1</b> Practice order and the full swing: no study found.</li>
+          <li id="g2"><b>G2</b> Practice order and score or handicap: no study found.</li>
+        </ol>
+        <p class="source-line">Full source log: <a href="https://github.com/rathor21/dogleg-data/blob/main/analysis/022-practice-shuffler/SOURCES.md">SOURCES.md</a></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- prerender:start -->
+<!-- Generated by scripts/seo/prerender.mjs from this page's own model. Edit the script and rerun it; hand edits here are overwritten. -->
+<section class="card answers" id="answers" aria-labelledby="answers-h">
+  <h2 id="answers-h">How should I practice golf at the range?</h2>
+  <p class="answers-lead">Mix your clubs and targets instead of hitting one club over and over, and expect a worse range score for it. Across 54 studies, people kept more from mixed practice: a medium effect, SMD 0.63 (0.33 to 0.93, S1). In applied sport settings the effect was small and not significant, 0.23 (-0.16 to 0.62, S2). A review counts 5 golf trials on practice order, all putting (S6), and we found none that measured score or handicap (G2).</p>
+  <p class="answers-lead">The tool starts with 50 balls, 4 clubs, 2 targets, mid handicap, mixed order: a blocked start of 10 balls, then no club twice in a row (S11). Coach advice from a researcher caps balls in a row at 5 for a high handicap, 3 for a mid handicap and 3 for a low handicap (S18).</p>
+  <p class="answers-cap" id="answers-cap">Mixed (random) against blocked practice: the standardized mean difference (SMD) with its 95% range. Above 0 favors mixed practice.</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
+    <table class="tbl answers-table">
+      <thead><tr><th scope="col">What was tested</th><th scope="col" class="num">SMD</th><th scope="col" class="num">95% range</th><th scope="col">Reading</th></tr></thead>
+      <tbody><tr><th scope="row">Kept later, all studies <span class="u">S1</span></th><td class="num">0.63</td><td class="num">0.33 to 0.93</td><td>medium</td></tr><tr><th scope="row">Kept later, laboratory <span class="u">S2</span></th><td class="num">0.92</td><td class="num">0.48 to 1.36</td><td>larger than in applied settings</td></tr><tr><th scope="row">Kept later, applied settings <span class="u">S2</span></th><td class="num">0.23</td><td class="num">-0.16 to 0.62</td><td>small, not significant</td></tr><tr><th scope="row">New task, applied settings <span class="u">S5</span></th><td class="num">0.37</td><td class="num">-0.02 to 0.69</td><td>small, not significant</td></tr></tbody>
+    </table>
+  </div>
+  <p class="source-line">Retention from Czy&#380; and others, Scientific Reports 2024 <span class="srcs">(<a class="sref" href="#s1">S1</a>, <a class="sref" href="#s2">S2</a>)</span>; transfer from Czy&#380; and others, Frontiers in Psychology 2024 <span class="srcs">(<a class="sref" href="#s5">S5</a>)</span>; golf trials from Barzyk and Gruber 2024 <span class="srcs">(<a class="sref" href="#s6">S6</a>)</span>. The starting clubs, targets and order are design choices.</p>
+</section>
+<!-- prerender:end -->
+
+<section class="print-list" id="print-list" aria-hidden="true"></section>
+
+<footer class="foot">
+  <p class="signoff">Dogleg Data &middot; Play the percentages.</p>
+  <p>Charts are free to use with credit: <a href="/cite/">doglegdata.com/cite</a></p>
+</footer>
+
+</div>
+
+<script>
+/* If the app does not start (a failed module import, an old browser), swap the loading text for the error. */
+(function(){
+  function fail(){
+    if (window.__shufflerReady) return;
+    var l=document.getElementById('app-loading'), e=document.getElementById('app-error');
+    if (l) l.hidden=true;
+    if (e) e.hidden=false;
+  }
+  window.addEventListener('error', function(ev){ if (ev && ev.filename && /practice-shuffler/.test(ev.filename)) fail(); });
+  setTimeout(fail, 20000);
+})();
+</script>
+<script type="module" src="/practice-shuffler/app.js"></script>
+</body>
+</html>

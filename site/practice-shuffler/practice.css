@@ -1,0 +1,325 @@
+/* Tool 022, range session shuffler. Brand tokens from .impeccable.md (the 006 to 021 pages' AA-darkened inks).
+   No green, no yellow. Text never goes below 0.75rem (12px). Tap targets are 2.75rem (44px) or more, source links
+   included. The next shot (#next-shot) is the one focal element; setup, strip and hero art stay quieter. */
+:root{
+  --bg:#F4EDE0; --card:#FBF7EE; --line:#E2D8C6; --paper:#FDFAF3;
+  --ink:#1C1B18; --ink-soft:#4A4437; --muted:#665A4B;
+  --clay:#C05A36; --clay-text:#A34A2C; --clay-tint:#F6E7DC;
+  --blue:#5B7FA6; --blue-text:#46628A; --blue-tint:#E4EAF0;
+  --maroon:#7D362E;
+  --serif:'Fraunces',Georgia,'Times New Roman',serif;
+  --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --radius:4px; --gap:.85rem;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;font-size:16px;}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-wrap:break-word;}
+a{color:var(--clay-text);text-underline-offset:2px;}
+button,input,output,select{font:inherit;color:inherit;}
+:focus-visible{outline:2px solid var(--clay);outline-offset:2px;}
+[hidden]{display:none !important;}
+.nw{white-space:nowrap;}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+.wrap{max-width:80rem;margin:0 auto;padding:.4rem max(1rem,env(safe-area-inset-right)) 2rem max(1rem,env(safe-area-inset-left));}
+.skip-link{position:absolute;left:-999px;top:0;background:var(--ink);color:var(--card);padding:.7rem 1rem;z-index:100;}
+.skip-link:focus{left:.5rem;top:.5rem;}
+
+/* ---------- header ---------- */
+.page-head{border-bottom:4px double var(--line);margin-bottom:.5rem;}
+.brand{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;}
+.brand .mark{width:1.5rem;height:1.5rem;flex:none;}
+.brand .wordmark{font-family:var(--serif);font-weight:900;font-size:1.3rem;line-height:1;letter-spacing:-.02em;}
+.brand .tagline{display:none;font-family:var(--mono);font-size:.75rem;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--clay-text);margin-left:.25rem;position:relative;top:.15rem;}
+.home-link{font-family:var(--mono);font-size:.75rem;color:var(--ink-soft);text-decoration:none;margin-left:auto;padding:0 .3rem;line-height:2.75rem;display:inline-block;}
+.home-link .long{display:none;}
+.home-link:hover{color:var(--clay-text);}
+/* Hero slot: art by the artist (class "has-art"). Hidden until then, hidden on a phone, beside the title at 700 px and
+   up, 5rem tall, shorter and far narrower than the next shot (playbook c6). */
+.hero{display:none;margin:0;}
+.hero img{display:block;width:100%;height:auto;object-fit:cover;border:3px double var(--line);border-radius:var(--radius);background:var(--card);}
+@media (min-width:700px){.hero.has-art{display:block;} .hero img{width:auto;max-width:100%;height:5rem;}}
+@media (min-width:700px) and (max-height:500px){.hero.has-art{display:none;}}
+.state-msg{padding:3rem 1.25rem;text-align:center;color:var(--muted);font-family:var(--mono);font-size:.85rem;}
+.state-error{color:var(--clay-text);}
+
+/* ---------- layout: phone first, one column ---------- */
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap);}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:.85rem 1rem 1rem;min-width:0;scroll-margin-top:.5rem;}
+.card h2{font-family:var(--serif);font-weight:600;font-size:1.15rem;line-height:1.25;}
+.card-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.35rem .8rem;padding-bottom:.4rem;border-bottom:3px double var(--line);margin-bottom:.6rem;}
+.card h3{font-family:var(--mono);font-size:.75rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:.8rem 0 .3rem;}
+.source-line{font-family:var(--mono);font-size:.75rem;color:var(--muted);margin-top:.6rem;line-height:1.55;}
+.sref{font-family:var(--mono);font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;min-height:2.75rem;padding:0 .95rem;margin:-.9rem -.95rem;vertical-align:baseline;}
+.srcs{white-space:nowrap;}
+
+/* ---------- intro ---------- */
+.kicker{display:none;font-family:var(--mono);font-size:.75rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--clay-text);margin-bottom:.15rem;}
+.intro h1{font-family:var(--serif);font-weight:900;font-size:clamp(1.2rem,5.2vw,2rem);line-height:1.12;letter-spacing:-.015em;}
+.lede{font-size:.88rem;color:var(--ink-soft);margin-top:.3rem;max-width:62ch;line-height:1.45;}
+
+/* the lede keeps one type style to its end, source links included (playbook, tool 017) */
+.lede .sref{font-family:inherit;font-weight:inherit;color:inherit;}
+
+/* ---------- the answer card: the next shot, then Hit and Miss. Its three lines keep one height from ball to ball,
+   so the buttons stay under the thumb ---------- */
+.answer{border:3px double var(--line);padding:.8rem 1rem .8rem;display:grid;grid-template-columns:minmax(0,1fr);gap:.8rem;}
+.next-shot{font-family:var(--serif);font-weight:900;letter-spacing:-.015em;line-height:1.08;color:var(--clay-text);font-variant-numeric:lining-nums tabular-nums;}
+.next-shot:focus{outline:none;}
+.next-shot:focus-visible{outline:2px solid var(--clay);outline-offset:4px;}
+.next-shot > span,.ns-shot > span{display:block;white-space:nowrap;}
+.ns-top{font-size:1.55rem;color:var(--ink);}
+.ns-club{font-size:min(3.35rem,13.6vw);}
+.ns-flag{font-size:min(2.3rem,9.6vw);}
+.act{display:flex;flex-direction:column;gap:.55rem;min-width:0;}
+.hm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.8rem;}
+.hm-done{grid-template-columns:minmax(0,1fr);}
+.hm-b{min-height:4.75rem;border-radius:var(--radius);border:2px solid var(--ink);font-family:var(--sans);font-size:1.35rem;font-weight:600;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;}
+.hm-hit{background:var(--ink);color:var(--card);}
+.hm-miss{background:var(--paper);color:var(--ink);}
+.hm-b:active{background:var(--clay-text);border-color:var(--clay-text);color:var(--card);}
+@media (hover:hover){.seg button:hover{background:var(--line);} .step-b:hover{background:var(--line);} .pickbox:hover{background:var(--line);} .clubs button:hover{background:var(--line);}
+  .clubs button[aria-pressed="true"]:hover,.seg button[aria-pressed="true"]:hover{background:var(--ink-soft);}
+  .hm-hit:hover{background:var(--ink-soft);} .hm-miss:hover{background:var(--line);}}
+.tally{display:flex;align-items:center;justify-content:space-between;gap:.8rem;min-height:2.9rem;}
+.tally-text{font-size:.85rem;color:var(--ink-soft);line-height:1.4;min-width:0;}
+.tally-text > span{display:block;}
+.tally-text > span:empty{display:none;}
+.tally-n{font-weight:600;color:var(--ink);}
+.btn{display:inline-flex;align-items:center;justify-content:center;flex:none;font-family:var(--sans);font-size:.85rem;font-weight:600;padding:.4rem .8rem;min-height:2.75rem;min-width:2.75rem;border-radius:var(--radius);border:1.5px solid var(--muted);background:transparent;color:var(--ink-soft);cursor:pointer;touch-action:manipulation;white-space:nowrap;}
+.btn:hover{border-color:var(--clay);color:var(--clay-text);}
+.restore{display:flex;align-items:center;justify-content:space-between;gap:.5rem .8rem;flex-wrap:wrap;border:1.5px dashed var(--clay-text);border-radius:var(--radius);background:var(--clay-tint);padding:.4rem .6rem;font-size:.85rem;color:var(--ink);}
+
+/* ---------- setup: quieter than the shot. On a phone it folds behind one control that names the settings ---------- */
+.setup{padding:.45rem .85rem .6rem;}
+.setup-h{display:none;}
+.fold{display:flex;align-items:center;justify-content:space-between;gap:.8rem;width:100%;min-height:2.75rem;padding:.2rem 0;border:0;background:transparent;text-align:left;cursor:pointer;touch-action:manipulation;}
+.fold-t{display:flex;flex-direction:column;gap:.1rem;min-width:0;}
+.fold-v{font-size:.88rem;font-weight:500;line-height:1.35;color:var(--ink);}
+.fold-c,.pick-c{flex:none;font-size:.85rem;font-weight:600;color:var(--clay-text);text-decoration:underline;text-underline-offset:3px;}
+.setup-body{display:none;border-top:1px solid var(--line);margin-top:.4rem;padding-top:.6rem;}
+.setup.open .setup-body{display:block;}
+.wipe{font-size:.82rem;color:var(--maroon);line-height:1.4;margin-bottom:.5rem;}
+.setup .restore{margin-bottom:.6rem;}
+.fields{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.7rem .8rem;align-items:start;}
+.f-half,.f-third,.f-all{grid-column:1 / -1;}
+.fld{display:flex;flex-direction:column;gap:.2rem;min-width:0;}
+.field-label{font-family:var(--sans);font-size:.75rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;line-height:1.3;}
+/* every control is 2.75rem plus two 1.5px borders tall, so a row's top and bottom edges sit level (playbook, 018, 021) */
+.in-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.5rem;align-items:start;min-width:0;}
+.seg,.step,.pickbox{height:calc(2.75rem + 3px);min-width:0;}
+.seg{display:flex;border:1.5px solid var(--ink-soft);border-radius:var(--radius);overflow:hidden;}
+.seg button{flex:1 1 0;min-width:2.75rem;min-height:2.75rem;background:var(--paper);border:0;font-family:var(--mono);font-size:.85rem;font-weight:600;cursor:pointer;padding:.2rem .3rem;white-space:nowrap;touch-action:manipulation;line-height:1.15;}
+.seg button + button{border-left:1.5px solid var(--ink-soft);}
+.seg button[aria-pressed="true"],.clubs button[aria-pressed="true"]{background:var(--ink);color:var(--card);}
+.seg button:focus-visible,.step-b:focus-visible{outline-offset:-4px;}
+.step{display:flex;align-items:stretch;}
+.step-b{flex:none;width:2.75rem;border:1.5px solid var(--ink-soft);background:var(--paper);font-family:var(--mono);font-size:1.25rem;font-weight:600;cursor:pointer;line-height:1;touch-action:manipulation;}
+.step-b:first-child{border-radius:var(--radius) 0 0 var(--radius);}
+.step-b:last-child{border-radius:0 var(--radius) var(--radius) 0;}
+.step-b:disabled{color:var(--muted);background:var(--card);cursor:default;}
+.num-in{flex:1 1 auto;width:100%;min-width:0;border:1.5px solid var(--ink-soft);border-left:0;border-right:0;border-radius:0;background:var(--card);font-family:var(--mono);font-size:1rem;font-weight:600;text-align:center;padding:.3rem 0;appearance:none;}
+.num-in.bad{outline:2px dashed var(--maroon);outline-offset:-3px;}
+.err{font-size:.78rem;color:var(--maroon);line-height:1.35;}
+.err:empty{display:none;}
+.pickbox{display:flex;align-items:center;justify-content:space-between;gap:.8rem;width:100%;border:1.5px solid var(--ink-soft);border-radius:var(--radius);background:var(--paper);padding:0 .7rem;text-align:left;cursor:pointer;touch-action:manipulation;}
+.pick-v{font-size:.85rem;font-weight:600;line-height:1.25;color:var(--ink);min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.clubs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem;}
+.clubs button{min-height:2.75rem;border:1.5px solid var(--ink-soft);border-radius:var(--radius);background:var(--paper);font-size:.75rem;font-weight:600;padding:.2rem 0;cursor:pointer;touch-action:manipulation;white-space:nowrap;}
+.set-note{font-size:.82rem;color:var(--ink-soft);line-height:1.5;margin-top:.55rem;}
+.share{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;min-width:0;border-top:1px solid var(--line);margin-top:.5rem;padding-top:.6rem;}
+.share .btn{padding:.4rem .7rem;}
+.seed{font-family:var(--mono);font-size:.75rem;color:var(--muted);white-space:nowrap;}
+.copy-msg{font-size:.82rem;color:var(--ink-soft);flex-basis:100%;}
+.copy-msg:empty{display:none;}
+
+/* ---------- strip: one grid of equal chips. A run spans its balls and names its club once, over the first ---------- */
+.ctx{font-size:.85rem;font-weight:600;color:var(--ink);line-height:1.45;}
+.ctx-note{font-size:.85rem;color:var(--ink-soft);line-height:1.5;margin-top:.15rem;}
+.key{display:flex;gap:.35rem;}
+.k{font-size:.75rem;font-weight:600;line-height:1.5rem;padding:0 .5rem;border-radius:var(--radius);border:1px solid transparent;}
+.part{--cols:4;margin-top:.8rem;}
+.part-start{background:var(--clay-tint);margin-left:-1rem;margin-right:-1rem;padding:.6rem 1rem .8rem;border-top:2px solid var(--clay-text);border-bottom:2px solid var(--clay-text);}
+.card h3.part-h{font-family:var(--sans);font-size:.95rem;letter-spacing:0;text-transform:none;color:var(--ink);font-weight:600;margin:0 0 .5rem;line-height:1.4;}
+.part-h b{white-space:nowrap;margin-right:.35rem;}
+.part-h span{font-size:.8rem;font-weight:400;color:var(--ink-soft);}
+.runs,.chips{list-style:none;}
+.runs{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:.5rem .35rem;}
+.run{display:grid;grid-template-columns:subgrid;grid-column:span var(--n);row-gap:.15rem;min-width:0;}
+.run.r-5,.run.r-10{grid-column:1 / -1;}
+.run-h{grid-column:1 / -1;font-size:.78rem;line-height:1.3;white-space:nowrap;color:var(--ink-soft);}
+.run-h b{font-weight:600;color:var(--ink);}
+.chips{grid-column:1 / -1;display:grid;grid-template-columns:subgrid;gap:.35rem;}
+.chip{display:flex;align-items:baseline;justify-content:center;gap:.3rem;height:1.9rem;line-height:calc(1.9rem - 2px);white-space:nowrap;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);font-size:.75rem;color:var(--ink-soft);min-width:0;}
+.chip b{font-family:var(--mono);font-size:.8rem;font-weight:600;color:var(--ink);}
+.c-hit,.k-hit{background:var(--blue-text);border-color:var(--blue-text);color:var(--card);}
+.c-hit b{color:var(--card);}
+.c-miss,.k-miss{background:var(--card);border:1px dashed var(--maroon);color:var(--maroon);}
+.c-miss b{color:var(--maroon);}
+.c-next,.k-next{background:var(--card);border-color:var(--clay-text);box-shadow:inset 0 0 0 1px var(--clay-text);color:var(--clay-text);}
+.c-next b{color:var(--clay-text);}
+
+/* ---------- scorecard: the caution first, at every width ---------- */
+.caution{border:1.5px solid var(--maroon);border-radius:var(--radius);background:var(--paper);padding:.55rem .75rem;font-size:.92rem;line-height:1.45;color:var(--ink);margin-bottom:.6rem;}
+.caution b{color:var(--maroon);}
+.tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;}
+.tbl th,.tbl td{padding:.45rem .35rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:baseline;}
+.tbl th:first-child{padding-left:0;}
+.tbl th:last-child,.tbl td:last-child{padding-right:0;}
+.tbl tbody th{font-variant-numeric:normal;}
+.tbl thead th{font-family:var(--mono);font-size:.75rem;font-weight:600;color:var(--muted);border-bottom:2px solid var(--ink);vertical-align:bottom;line-height:1.3;}
+.tbl .num{text-align:right;}
+.tbl td.num{font-family:var(--mono);font-weight:600;font-size:1rem;white-space:nowrap;}
+.tbl tbody th{font-weight:600;font-size:.92rem;line-height:1.3;}
+.score-tbl{margin-top:.3rem;}
+.score-tbl .none{text-align:right;font-size:.88rem;color:var(--ink-soft);}
+.score-tbl .total th,.score-tbl .total td{border-top:2px solid var(--ink);border-bottom:0;}
+.score-tbl .total td.num{font-size:1.25rem;}
+.score-tbl .total th{font-size:1.05rem;}
+.score-guide{font-size:.85rem;color:var(--ink-soft);line-height:1.5;margin-top:.5rem;}
+
+/* ---------- research ---------- */
+.plain-p{font-size:.9rem;line-height:1.5;color:var(--ink-soft);}
+.plain-p b{color:var(--ink);}
+.res{list-style:none;}
+.res li{display:grid;grid-template-columns:7.6rem minmax(0,1fr);gap:.9rem;padding:.55rem 0;border-bottom:1px solid var(--line);align-items:baseline;}
+.res-v{font-family:var(--mono);font-size:.8rem;color:var(--ink-soft);white-space:nowrap;}
+.res-n{font-size:1.35rem;font-weight:600;color:var(--ink);}
+.res-r{display:block;}
+.res-t{font-size:.9rem;line-height:1.5;color:var(--ink-soft);}
+.res-t b{color:var(--ink);}
+.res-q .res-n{font-size:1rem;}
+.res-q .res-t{font-size:.85rem;}
+.res-q + .plain-p{margin-top:.7rem;}
+
+/* ---------- why ---------- */
+.card-head + h3{margin-top:0;}
+.why-tbl tbody td:not(.num){font-size:.92rem;}
+.why-tbl th.num,.why-tbl td.num{width:6.6rem;padding-right:1.4rem;white-space:nowrap;}
+.why-tbl .you-col{width:6.4rem;text-align:right;padding-right:0;}
+.why-tbl tr.you{background:var(--clay-tint);}
+.why-tbl tr.you th,.why-tbl tr.you td.num{color:var(--clay-text);}
+.why-tbl th:first-child{padding-left:.5rem;}
+.you-tag{font-family:var(--mono);font-size:.75rem;font-weight:600;color:var(--clay-text);white-space:nowrap;padding-right:.5rem;}
+.why-list{margin-top:.3rem;}
+
+/* ---------- coach ---------- */
+.coach-card{border:3px double var(--line);border-radius:var(--radius);background:var(--paper);padding:.35rem .8rem;}
+.co-row{display:grid;grid-template-columns:minmax(0,1fr);gap:.1rem .8rem;align-items:baseline;align-content:start;padding:.5rem 0;border-bottom:1px solid var(--line);}
+.co-row:last-child{border-bottom:0;}
+.co-row dt{font-family:var(--mono);font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);}
+.co-row dd{font-size:.92rem;color:var(--ink);line-height:1.45;}
+
+/* ---------- sources ---------- */
+.src-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem 1.6rem;}
+.src-grid h3{margin-top:0;}
+.sources p,.sources li{font-size:.86rem;color:var(--ink-soft);line-height:1.5;}
+.sources li b{color:var(--ink);}
+ul.plain{list-style:none;display:flex;flex-direction:column;gap:.45rem;}
+.src-list{list-style:none;display:flex;flex-direction:column;gap:.2rem;}
+/* hanging indent: the S-number sits in a 2.2rem slot, so the title and its wrapped lines share one left edge */
+.src-list li{padding-left:2.2rem;text-indent:-2.2rem;}
+.src-list li > *{text-indent:0;}
+.src-list b{display:inline-block;width:2.2rem;margin-right:-.28em;}
+.src-list li:target{background:var(--clay-tint);}
+.src-list a:not(.sref),.source-line a:not(.sref),.foot a{display:inline-flex;align-items:center;min-height:2.75rem;padding:0 .15rem;margin:-.9rem -.15rem;vertical-align:baseline;}
+.foot a{margin:0;}
+.foot{margin-top:1.6rem;padding-top:.8rem;border-top:4px double var(--line);font-size:.8rem;color:var(--ink-soft);}
+.foot .signoff{font-family:var(--serif);font-weight:600;color:var(--ink);}
+
+/* ---------- prerendered answers (scripts/seo/prerender.mjs), outside <main> ---------- */
+.answers{margin-top:var(--gap);}
+.answers h2{font-family:var(--serif);font-weight:600;font-size:1.15rem;line-height:1.25;padding-bottom:.4rem;border-bottom:3px double var(--line);margin-bottom:.55rem;}
+.answers-lead,.answers-cap{font-size:.95rem;color:var(--ink);line-height:1.5;max-width:48rem;}
+.answers-lead{margin-bottom:.6rem;}
+.answers-cap{padding-bottom:.4rem;}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.table-wrap:focus-visible{outline-offset:-2px;}
+.tbl tbody th .u{display:block;font-family:var(--mono);font-size:.75rem;font-weight:500;color:var(--ink-soft);}
+.answers-table{min-width:30rem;}
+
+
+/* ---------- the printed shot list: hidden on screen ---------- */
+.print-list{display:none;}
+
+/* ---------- tablet and up: the setup stays open ---------- */
+@media (min-width:700px){
+  .wrap{padding-left:1.5rem;padding-right:1.5rem;}
+  .brand .tagline{display:inline;}
+  .home-link .long{display:inline;}
+  .kicker{display:block;}
+  .lede{font-size:.95rem;}
+  .intro{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:1.2rem;align-items:start;}
+  .intro > :not(.hero){grid-column:1;}
+  .intro .hero{grid-column:2;grid-row:1 / span 3;align-self:center;}
+  .answer{padding:1rem 1.25rem;}
+  .ns-top{font-size:2rem;}
+  .ns-shot{display:flex !important;flex-wrap:wrap;column-gap:.25em;font-size:4rem;}
+  .ns-club,.ns-flag{font-size:inherit;}
+  .f-half{grid-column:span 3;}
+  .f-third{grid-column:span 2;}
+  .clubs{grid-template-columns:repeat(5,minmax(0,1fr));}
+  .part{--cols:10;}
+  .run.r-5{grid-column:span var(--n);}
+  /* The longest club name ("50 yd pitch") keeps clear space before the next one. */
+  .runs{column-gap:.55rem;} .run-h{font-size:.73rem;}
+  .co-row{grid-template-columns:minmax(0,11rem) minmax(0,1fr);}
+  /* two balanced columns for each list, so neither side of the card stands empty */
+  ul.plain{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.5rem 1.6rem;}
+  .src-list{display:block;columns:2;column-gap:1.6rem;}
+  .src-list li{break-inside:avoid;margin-bottom:.25rem;}
+  .copy-msg{flex-basis:auto;}
+  .seed{margin-left:auto;order:9;}
+}
+@media (min-width:700px) and (min-height:501px){
+  .setup{padding:.85rem 1rem .8rem;}
+  .setup-h{display:block;padding-bottom:.4rem;border-bottom:3px double var(--line);margin-bottom:.6rem;}
+  .fold{display:none;}
+  .setup-body{display:block;border-top:0;margin-top:0;padding-top:0;}
+}
+/* phone on its side: the shot on the left, Hit and Miss on the right, the setup folded under them */
+@media (min-width:700px) and (max-height:500px){
+  .brand .tagline,.kicker{display:none;}
+  .page-head{margin-bottom:.2rem;}
+  .intro h1{font-size:1.1rem;}
+  .lede{font-size:.82rem;margin-top:.1rem;max-width:none;}
+  .layout{gap:.5rem;}
+  .answer{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:1.2rem;padding:.6rem .9rem;align-items:center;}
+  .ns-top{font-size:1.5rem;}
+  .ns-shot{display:block !important;}
+  .ns-club{font-size:3.1rem;}
+  .ns-flag{font-size:2.1rem;}
+  .act{gap:.35rem;}
+  .hm-b{min-height:4.25rem;}
+  .setup{padding:.3rem .9rem .5rem;}
+}
+/* ---------- laptop ---------- */
+@media (min-width:1100px){
+  .layout{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-areas:"i i i i i i i i i i i i" "a a a a a a a a a a a a" "u u u u u u u u u u u u" "s s s s s s s s c c c c" "r r r r r r r w w w w w" "h h h h h h h h h h h h" "o o o o o o o o o o o o";column-gap:1.1rem;align-items:start;}
+  .intro{grid-area:i;} .answer{grid-area:a;} .setup{grid-area:u;} .strip{grid-area:s;} .score{grid-area:c;} .research{grid-area:r;} .why{grid-area:w;} .coach{grid-area:h;} .sources{grid-area:o;}
+  .intro .lede{max-width:64rem;}
+  .answer{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);column-gap:2rem;align-items:center;padding:1.1rem 1.5rem;}
+  .ns-top{font-size:2.2rem;}
+  .ns-shot{font-size:4.1rem;}
+  .clubs{grid-template-columns:repeat(10,minmax(0,1fr));}
+  .strip,.score,.research,.why{align-self:stretch;}
+  /* past 60 balls the strip takes the full width, so no blank column stands beside it */
+  .layout.long{grid-template-areas:"i i i i i i i i i i i i" "a a a a a a a a a a a a" "u u u u u u u u u u u u" "s s s s s s s s s s s s" "c c c c c c c c c c c c" "r r r r r r r w w w w w" "h h h h h h h h h h h h" "o o o o o o o o o o o o";}
+  .long .part{--cols:15;}
+  .coach-card{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:1.2rem;}
+  .coach-card .co-row{grid-template-columns:minmax(0,1fr);border-bottom:0;}
+}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none !important;scroll-behavior:auto !important;}}
+/* ---------- print: the shot list alone, one line a ball with a box to tick ---------- */
+@media print{
+  body{background:#fff;}
+  .skip-link,.home-link,.tagline,.foot,main,.answers,.state-msg{display:none !important;}
+  .print-list{display:block;font-size:10pt;}
+  .print-list h2{font-family:var(--serif);font-size:13pt;}
+  .print-list h3{font-size:10pt;margin:8pt 0 3pt;border-bottom:1px solid #000;break-after:avoid;}
+  .print-list ol{list-style:none;columns:3;column-gap:16pt;}
+  .print-list li{line-height:15pt;break-inside:avoid;white-space:nowrap;}
+  .print-list i{display:inline-block;width:8pt;height:8pt;border:1px solid #000;margin-right:5pt;vertical-align:-1pt;}
+  .print-list b{display:inline-block;min-width:18pt;font-family:var(--mono);}
+}

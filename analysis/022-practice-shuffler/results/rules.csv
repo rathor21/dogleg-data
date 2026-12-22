@@ -1,0 +1,4 @@
+level,max_run,default_order,good_shot_pct,source
+high,5,mixed,70,S18
+mid,3,mixed,70,S18
+low,3,shuffled,70,S18

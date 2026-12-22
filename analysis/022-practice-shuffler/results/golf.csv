@@ -1,0 +1,5 @@
+key,value,unit,source
+golf_trials,5,"trials, putting",S6
+putting_72h_random,34.72,cm,S11
+putting_72h_blocked,45.85,cm,S11
+putting_72h_d,1.18,d,S11
