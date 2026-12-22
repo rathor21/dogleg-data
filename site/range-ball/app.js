@@ -113,7 +113,7 @@ function renderStrip(v) {
     const sub = [vp.method_text, vp.shots_text].filter(Boolean).join(", ");
     html.push(row("d-test", `${sref(vp.source.slice(1))} <span>${esc(vp.club_text)}</span>`, esc(sub), p.carry_yd, `${esc(vp.carry_text)}&nbsp;${esc(v.unit)}`, true));
   });
-  html.push(row("d-s3", `${sref("3")} <span>robot, apart from the band</span>`, esc(`yard gap at its own club speed (${v.s3.club_text}): ${v.s3.gap_text}`), b.s3_yd, `${esc(v.s3.carry_text)}&nbsp;${esc(v.unit)}`, false));
+  html.push(row("d-s3", `${sref("3")} <span>robot yard gap</span>`, esc(`${v.s3.club_text}: ${v.s3.gap_text}`), b.s3_yd, `${esc(v.s3.carry_text)}&nbsp;${esc(v.unit)}`, false));
   html.push(`<div class="d-row d-axis" aria-hidden="true"><div class="d-lbl"></div><div class="d-track" id="d-axis"></div><div class="d-val">${esc(v.unit)}</div></div>`);
   dots.innerHTML = html.join("");
   const axis = $("d-axis");
