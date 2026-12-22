@@ -83,7 +83,7 @@ def page_view(st):
         "head_gain": f"+{g} mph",
         "head_dist": f"{a['total_gain']} {u}",
         "head_strokes": _strokes_word(a["strokes_round"]),
-        "tour_line": "" if tour is None else f"Tour value of the same {a['total_gain_yd']} yd: about {_strokes_word(tour)} a round",
+        "tour_line": "" if tour is None else f"Tour value of the same {a['total_gain']} {u}: about {_strokes_word(tour)} a round",
         "tour_note": "" if a["club_now"] >= S.TOUR_FROM_MPH else f"The Tour line shows from {S.TOUR_FROM_MPH} mph.",
         "strip": {
             "after_label": f"With +{g} mph",
@@ -98,7 +98,11 @@ def page_view(st):
         "per_mph": f"{a['per_mph_total']} {u} total and {a['per_mph_carry']} {u} carry per mph",
         "thumb_own": f"{a['per_mph_total']} {u} total, {a['per_mph_carry']} {u} carry",
         "thumb_span": f"per mph of club speed from {a['club_now']} to {a['club_after']} mph",
-        "strokes_math": f"{a['total_gain_yd']} yd x 0.098 strokes per yard a round = {a['strokes_round']}",
+        # Metres: strokes still come from the printed gain in yards (CONTRACT.md decision 11); the note names the metres gain.
+        "strokes_math": (
+            f"the {a['total_gain']} m gained are worth about {_strokes_word(a['strokes_round'])} a round, at 0.098 strokes per yard, or 0.107 per metre"
+            if u == "m" else f"{a['total_gain_yd']} yd x 0.098 strokes per yard a round = {a['strokes_round']}"
+        ),
         "ladder": rows,
     }
 
@@ -263,7 +267,7 @@ def ladder_rows():
 
 def strokes_rows():
     return [{"kind": k, "per_yd_hole": repr(v), "drives": S.DRIVES_PER_ROUND, "per_yd_round": repr(v * S.DRIVES_PER_ROUND),
-             "source": "S16"} for k, v in S.STROKES_PER_YD_HOLE.items()]
+             "per_m_round": repr(v * S.DRIVES_PER_ROUND / S.YD_M), "source": "S16"} for k, v in S.STROKES_PER_YD_HOLE.items()]
 
 
 def table_js():
