@@ -26,6 +26,8 @@ import * as Putt from "../../site/putting-speed/putt.js";
 import { pageView as puttView, parseQuery as puttQuery } from "../../site/putting-speed/view.js";
 import * as Tees from "../../site/tee-picker/tees.js";
 import { pageView as teeView, parseQuery as teeQuery } from "../../site/tee-picker/view.js";
+import * as Range from "../../site/range-ball/rangeball.js";
+import { pageView as rangeView, parseQuery as rangeQuery, fmt as rangeFmt } from "../../site/range-ball/view.js";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "site");
 const readJson = (p) => JSON.parse(readFileSync(join(SITE, p), "utf8"));
@@ -426,6 +428,49 @@ function teePicker() {
   return { file: "tee-picker/index.html", section, answer, anchor: afterMain };
 }
 
+// ---------------------------------------------------------------- 014 range ball converter
+
+function rangeBall(model) {
+  // The lead prints the page's own default screen (view.js), checked against results/published.json.
+  const v = rangeView(rangeQuery(""), model);
+  const pub = readResults("014-range-ball/results/published.json").default.view;
+  for (const k of ["carry_text", "band_text", "headline"]) mustMatch(`range-ball default ${k}`, v[k], pub[k]);
+
+  // One row per ratio test, checked against results/tests.csv, then the S3 robot's yard gaps.
+  const lines = readFileSync(join(SITE, "..", "analysis", "014-range-ball", "results", "tests.csv"), "utf8").trim().split(/\r?\n/);
+  const head = lines[0].split(",");
+  const col = (name) => head.indexOf(name);
+  const grid = new Map(lines.slice(1).map((l) => l.split(",")).map((c) => [c[col("id")], c]));
+  const CLUB = { driver: "Driver", "7i": "7-iron", "6i": "6-iron", pw: "Pitching wedge", 50: "50\u00b0 wedge" };
+  const rows = Range.GROUPS.flatMap((g) => Range.ratios(g)).map((r) => {
+    const t = Range.TESTS.find((x) => x.id === r.id);
+    const csv = grid.get(r.id);
+    if (!csv) throw new Error(`range-ball: no tests.csv row for ${r.id}`);
+    mustMatch(`range-ball ${r.id}`, `${t.premium_yd} ${t.range_yd} ${rangeFmt(r.gap_pct, 1)}`, `${csv[col("premium_yd")]} ${csv[col("range_yd")]} ${rangeFmt(Number(csv[col("gap_pct")]), 1)}`);
+    return { src: t.source, club: CLUB[t.club], prem: t.premium_yd, rng: t.range_yd, gap: `${rangeFmt(r.gap_pct, 1)}% shorter` };
+  });
+  const s3 = [["Driver", Range.OFFSETS.driver], ["5-iron", Range.OFFSETS.mid], ["Pitching wedge", Range.OFFSETS.wedge]]
+    .map(([club, off]) => ({ src: "S3", club, prem: "not printed", rng: "not printed", gap: `${Math.abs(off)} yd ${off > 0 ? "shorter" : "longer"} (robot)` }));
+  const drv = Range.ratios("driver").map((r) => r.gap_pct);
+  const answer = `Range balls carried ${rangeFmt(Math.min(...drv), 0)} to ${rangeFmt(Math.max(...drv), 0)} percent shorter than a premium ball with a driver in three launch monitor tests (S1, S2, S4). `
+    + `${v.headline} At the wedge the tests split: the S3 robot had the range ball ${Math.abs(Range.OFFSETS.wedge)} yd longer with a pitching wedge.`;
+  const thead = `<thead><tr><th scope="col">Test</th><th scope="col">Club</th><th scope="col" class="num">Premium carry <span class="u">yd</span></th><th scope="col" class="num">Range carry <span class="u">yd</span></th><th scope="col">Range ball</th></tr></thead>`;
+  const tbody = [...rows, ...s3].map((r) => `<tr><th scope="row">${r.src}</th><td>${esc(r.club)}</td><td class="num">${r.prem}</td><td class="num">${r.rng}</td><td>${esc(r.gap)}</td></tr>`).join("");
+  const section = `<section class="card answers" id="answers" aria-labelledby="answers-h">
+  <h2 id="answers-h">How much shorter are range balls than real balls?</h2>
+  <p class="answers-lead">${esc(answer)}</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
+    <table class="tbl answers-table">
+      <caption id="answers-cap">Carry with a premium ball and a range ball in four published tests (S1 to S4). S3 printed yard gaps only.</caption>
+      ${thead}
+      <tbody>${tbody}</tbody>
+    </table>
+  </div>
+  <p class="source-line">Tests: Golf Monthly on a QuadMax <span class="srcs">(<a class="sref" href="#s1">S1</a>)</span>, GOLF.com on a GC Quad <span class="srcs">(<a class="sref" href="#s2">S2</a>)</span>, the GOLF.com robot <span class="srcs">(<a class="sref" href="#s3">S3</a>)</span> and Golf Digest at 10 shots per ball <span class="srcs">(<a class="sref" href="#s4">S4</a>)</span>. Each is one tester or robot with one range ball. No test covers limited flight balls, woods or hybrids. Use the tool above for your own carry.</p>
+</section>`;
+  return { file: "range-ball/index.html", section, answer, anchor: afterMain };
+}
+
 // ---------------------------------------------------------------- page writing
 
 // Anchors return the index just past where the block goes on the first run.
@@ -478,7 +523,7 @@ function writeAbstract(html, answer) {
 }
 
 const model = flightModel();
-const pages = [clubGapping(model), weatherCarry(model), strokesBenchmark(), aimSandbox(), puttingSpeed(), teePicker()];
+const pages = [clubGapping(model), weatherCarry(model), strokesBenchmark(), aimSandbox(), puttingSpeed(), teePicker(), rangeBall(model)];
 for (const p of pages) {
   if (/\u2014/.test(p.section)) throw new Error(`${p.file}: em dash in generated text`);
   const path = join(SITE, p.file);

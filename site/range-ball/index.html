@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<!--
+Tool 014: how much shorter are range balls? The range ball converter. Contract: analysis/014-range-ball/CONTRACT.md.
+Unlisted until promotion: no nav link, no sitemap entry, no tools hub card.
+The llms.txt entry ships with the build, as for 005 and 006.
+
+Every number on this page comes from one of two places:
+- SOURCES.md (S-numbers), written into the markup below with its S-number beside it, or
+- the model: rangeball.js (browser port of analysis/014-range-ball/rangeball.py) on the 004 ball flight model
+  (site/ball-flight/flight.js, read only), rendered live by app.js through view.js.
+  analysis/014-range-ball/results/published.json holds every number the page prints on its default screen and
+  on each browser scenario; tests/parity.mjs checks view.js against it. The answers section after </main> is
+  written by scripts/seo/prerender.mjs from rangeball.js and checked against results/tests.csv.
+
+URL keys: g, c, b, s, m (see CONTRACT.md, "The page").
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>How much shorter are range balls than real balls? · Dogleg Data</title>
+<!-- seo -->
+<meta name="description" content="Range ball vs real ball distance: 2 to 11 percent shorter with a driver in three launch monitor tests. Type your range carry and see the premium ball band.">
+<link rel="canonical" href="https://doglegdata.com/range-ball/">
+<meta name="theme-color" content="#F4EDE0">
+<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="How much shorter are range balls than real balls? · Dogleg Data">
+<meta property="og:description" content="Range ball vs real ball distance: 2 to 11 percent shorter with a driver in three tests. Type your range carry and see each test named beside its number.">
+<meta property="og:url" content="https://doglegdata.com/range-ball/">
+<meta property="og:site_name" content="Dogleg Data">
+<meta property="og:image" content="https://doglegdata.com/range-ball/art/hero-1376.webp">
+<meta property="og:image:width" content="1376">
+<meta property="og:image:height" content="523">
+<meta property="og:image:alt" content="Retro illustration of a practice tee at a driving range: a wire bucket tipped over on a blue hitting mat spills worn striped range balls, with a flat field of scattered balls, two target flags, a net, trees, hills and a low sun beyond">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How much shorter are range balls than real balls? · Dogleg Data">
+<meta name="twitter:description" content="Range ball vs real ball distance: 2 to 11 percent shorter with a driver in three tests. Type your range carry and see each test named beside its number.">
+<meta name="twitter:image" content="https://doglegdata.com/range-ball/art/hero-1376.webp">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://doglegdata.com/range-ball/#tool",
+      "name": "Dogleg Data Range Ball Converter",
+      "url": "https://doglegdata.com/range-ball/",
+      "applicationCategory": "Sports",
+      "operatingSystem": "Any (web browser)",
+      "image": "https://doglegdata.com/range-ball/art/hero-1376.webp",
+      "description": "How much shorter are range balls? Type the carry a range screen showed with range balls, pick the club group and the ball in the bucket, and see the band of on-course carry with a premium ball that published launch monitor tests imply, each test named beside its number. The tool also flies each test's printed launch numbers through the Dogleg Data ball flight model.",
+      "publisher": {
+        "@id": "https://doglegdata.com/#org"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://doglegdata.com/range-ball/#page",
+      "url": "https://doglegdata.com/range-ball/",
+      "name": "How much shorter are range balls than real balls? \u00b7 Dogleg Data",
+      "description": "Range ball vs real ball distance: 2 to 11 percent shorter with a driver in three launch monitor tests. Type your range carry and see the premium ball band.",
+      "abstract": "Range balls carried 2 to 11 percent shorter than a premium ball with a driver in three launch monitor tests (S1, S2, S4). A 165-yard range carry with a mid iron works out to about 173 to 177 yards with a premium ball. Two tests, both on camera launch monitors (S1, S2). At the wedge the tests split: the S3 robot had the range ball 4 yd longer with a pitching wedge.",
+      "primaryImageOfPage": "https://doglegdata.com/range-ball/art/hero-1376.webp",
+      "mainEntity": {
+        "@id": "https://doglegdata.com/range-ball/#tool"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Dogleg Data",
+        "url": "https://doglegdata.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://doglegdata.com/#org",
+        "name": "Dogleg Data",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://doglegdata.com/assets/brand/avatar-512.png"
+        }
+      }
+    }
+  ]
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/range-ball/range.css">
+</head>
+<body>
+<a class="skip-link" href="#answer">Skip to the range ball converter</a>
+<div class="wrap">
+
+<header class="page-head">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dogleg Data mark">
+      <path d="M8 28 V14 Q8 8 14 8 H21" fill="none" stroke="#1C1B18" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="26" cy="8" r="3.5" fill="#C05A36"/>
+    </svg>
+    <span class="wordmark">Dogleg Data</span>
+    <span class="tagline">Play the percentages</span>
+    <a class="home-link" href="/">&larr; <span class="long">Dogleg Data </span>home</a>
+  </div>
+</header>
+
+<div id="app-loading" class="state-msg" role="status">Loading the range ball converter&hellip;</div>
+<div id="app-error" class="state-msg state-error" role="alert" hidden>Could not load the range ball converter. Try refreshing the page.</div>
+<noscript><div class="state-msg state-error">The range ball converter needs JavaScript. Turn it on and reload.</div></noscript>
+
+<main id="app" class="layout" hidden>
+
+  <section class="intro" aria-labelledby="page-title">
+    <p class="kicker">Tool N&ordm; 014 &middot; Range ball converter</p>
+    <h1 id="page-title">How much shorter are range balls?</h1>
+    <p class="lede">Type the carry the range screen showed, then pick the club and the ball in the bucket. You get a band of course carry with a premium ball from published tests, each named beside its number. Coaches: type a student&rsquo;s range carry and show the strip.</p>
+  </section>
+
+  <section class="card answer" id="answer" aria-label="Your course carry band and your inputs">
+    <div class="ans" aria-live="polite">
+      <p class="warn" id="warn"></p>
+      <p class="ans-kicker" id="ans-kicker"></p>
+      <p class="ans-main"><span class="big" id="big"></span><span class="big-u" id="big-u"></span></p>
+      <div class="pills" id="pills"></div>
+      <p class="ans-head" id="ans-head"></p>
+      <p class="ans-note" id="ans-note"></p>
+    </div>
+
+    <div class="inputs">
+      <div class="fld fld-carry">
+        <label class="field-label" for="c-in">Range carry <span class="unit-lbl">read with range balls</span></label>
+        <div class="carry-row">
+          <div class="step">
+            <button type="button" class="step-b" id="c-dn" aria-label="Shorter carry, 1 down">&minus;</button>
+            <div class="unit-in"><input type="text" id="c-in" class="num-in" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="c-err"><span class="unit" id="c-unit">yd</span></div>
+            <button type="button" class="step-b" id="c-up" aria-label="Longer carry, 1 up">+</button>
+          </div>
+          <div class="seg seg-u" role="group" aria-label="Units">
+            <button type="button" id="m-off" aria-pressed="true">yd</button>
+            <button type="button" id="m-on" aria-pressed="false">m</button>
+          </div>
+        </div>
+        <p class="err" id="c-err"></p>
+      </div>
+      <div class="fld">
+        <span class="field-label" id="g-lbl">Club</span>
+        <div class="seg seg3" id="g-seg" role="group" aria-labelledby="g-lbl">
+          <button type="button" data-v="driver" aria-pressed="false">Driver</button>
+          <button type="button" data-v="mid" aria-pressed="false">Mid iron<small>5i to 7i</small></button>
+          <button type="button" data-v="wedge" aria-pressed="false">Wedge<small>PW, 50&deg;</small></button>
+        </div>
+      </div>
+      <div class="fld">
+        <span class="field-label" id="b-lbl">Ball in the bucket</span>
+        <div class="seg seg3" id="b-seg" role="group" aria-labelledby="b-lbl">
+          <button type="button" data-v="standard" aria-pressed="false">Standard<small>practice</small></button>
+          <button type="button" data-v="limited" aria-pressed="false">Limited<small>flight</small></button>
+          <button type="button" data-v="unsure" aria-pressed="false">Not sure</button>
+        </div>
+      </div>
+      <div class="fld">
+        <span class="field-label" id="s-lbl">Screen converts to premium?</span>
+        <div class="seg seg3" id="s-seg" role="group" aria-labelledby="s-lbl">
+          <button type="button" data-v="yes" aria-pressed="false">Yes</button>
+          <button type="button" data-v="no" aria-pressed="false">No</button>
+          <button type="button" data-v="unsure" aria-pressed="false">Not sure</button>
+        </div>
+      </div>
+      <div class="share">
+        <button type="button" class="btn" id="copy-btn">Copy link</button>
+        <span class="copy-msg" id="copy-msg" role="status"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- HERO SLOT: the artist adds the hero image here later. Add class "has-art" and put the <img> inside, as
+       site/tee-picker does. It sits after #answer, so on a phone the band and the inputs come first, and the CSS
+       caps its height well under the band's type. -->
+  <figure class="hero has-art" id="hero"><img src="art/hero-720.webp" srcset="art/hero-720.webp 720w, art/hero-1376.webp 1376w" sizes="(min-width:700px) 368px, 100vw" width="1376" height="523" decoding="async" alt="Retro illustration of a practice tee at a driving range: a wire bucket tipped over on a blue hitting mat spills worn striped range balls, with a flat field of scattered balls, two target flags, a net, trees, hills and a low sun beyond"></figure>
+
+  <section class="card strip" id="strip" aria-labelledby="strip-h">
+    <div class="card-head">
+      <h2 id="strip-h">Each test, for your carry</h2>
+      <span class="tag tag-src" id="strip-tag"></span>
+    </div>
+    <p class="ctx" id="strip-ctx"></p>
+    <div class="dots" id="dots"></div>
+    <p class="empty" id="strip-empty"></p>
+    <p class="source-line">Each test: premium carry / range carry as printed, times your range carry <span class="srcs">(<a class="sref" href="#s1">S1</a>, <a class="sref" href="#s2">S2</a>, <a class="sref" href="#s4">S4</a>)</span>. The band runs from the smallest to the largest. The S3 robot printed yard gaps with no carry, so it sits apart as a yard offset at its own club speed <span class="srcs">(<a class="sref" href="#s3">S3</a>)</span>.</p>
+  </section>
+
+  <section class="card ball" id="ball" aria-labelledby="ball-h">
+    <div class="card-head">
+      <h2 id="ball-h">Which ball is in the bucket?</h2>
+      <span class="tag tag-ctx">TrackMan, <a class="sref" href="#s5">S5</a></span>
+    </div>
+    <p class="ctx">TrackMan sorts range balls by how they compare with a premium ball such as a Pro V1 <span class="srcs">(<a class="sref" href="#s5">S5</a>)</span>.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="TrackMan range ball categories against a premium ball">
+      <table class="tbl cat-tbl">
+        <thead><tr><th scope="col">Kind</th><th scope="col">Ball speed</th><th scope="col">Spin</th><th scope="col">Examples TrackMan lists</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Premium</th><td>within 2%</td><td>within 15%</td><td>Pro V1, Pro V1x</td></tr>
+          <tr><th scope="row">Premium hard, soft</th><td>within 2%</td><td>long clubs more or less; wedge alike</td><td>Z-Star, E5+</td></tr>
+          <tr><th scope="row">Hard</th><td>within 2%</td><td>long clubs more, wedge less</td><td>Pinnacle Practice, Callaway Practice, Srixon Red Range</td></tr>
+          <tr><th scope="row">Medium</th><td>within 2%</td><td>wedge less</td><td>Srixon DGC Range, Wilson Premium Range</td></tr>
+          <tr><th scope="row">Soft</th><td>within 2%</td><td>long clubs and wedge less</td><td>Srixon TriSpeed</td></tr>
+          <tr><th scope="row">Floater</th><td>a little higher</td><td>not stated</td><td>Floater Range</td></tr>
+          <tr class="lim"><th scope="row">Limited flight, hard</th><td><b>2% or more lower</b></td><td>wedge more</td><td>Bridgestone Range, Srixon Range</td></tr>
+          <tr class="lim"><th scope="row">Limited flight, soft</th><td><b>2% or more lower</b></td><td>wedge less</td><td>Srixon Yellow Range, Wilson Staff Limited Range</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="ball-notes">
+      <div class="bn">
+        <h3>Limited flight</h3>
+        <p>A limited flight ball leaves the face with ball speed 2 percent or more below a premium ball&rsquo;s <span class="srcs">(<a class="sref" href="#s5">S5</a>)</span>. We found no maker figure for the distance lost. One seller claims about 30 percent less distance and shows no test method <span class="srcs">(<a class="sref" href="#s10">S10</a>)</span>. So this page prints no number for it.</p>
+      </div>
+      <div class="bn">
+        <h3>Does the screen convert?</h3>
+        <p>TrackMan ranges can turn range ball data into premium ball results once the range sets its ball type <span class="srcs">(<a class="sref" href="#s5">S5</a>, <a class="sref" href="#s6">S6</a>, <a class="sref" href="#s7">S7</a>)</span>. If your bay screen does, its carry needs no correction. Ask the range or check the screen settings.</p>
+        <p class="your-ans" id="your-ans"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card why" id="why" aria-labelledby="why-h">
+    <div class="card-head">
+      <h2 id="why-h">What the launch numbers show</h2>
+      <span class="tag tag-model">modeled</span>
+    </div>
+    <p class="ctx" id="why-ctx"></p>
+    <p class="why-lead" id="why-lead"></p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Printed launch numbers and carry for each S1 and S2 row, with the model's carry">
+      <table class="tbl why-tbl">
+        <thead><tr>
+          <th scope="col">Test</th><th scope="col">Ball</th>
+          <th scope="col" class="num">Ball speed <span class="u">mph</span></th><th scope="col" class="num">Launch <span class="u">&deg;</span></th><th scope="col" class="num">Spin <span class="u">rpm</span></th>
+          <th scope="col" class="num">Printed carry <span class="u" id="why-u1">yd</span></th><th scope="col" class="num mod-h">Model carry <span class="u"><span id="why-u2">yd</span>, MODELED</span></th><th scope="col" class="num">Model vs printed</th>
+        </tr></thead>
+        <tbody id="why-body"></tbody>
+      </table>
+    </div>
+    <p class="flag-line" id="why-flag"></p>
+    <div class="speed">
+      <h3>Speed alone <span class="tag tag-model">modeled</span></h3>
+      <p id="speed-text"></p>
+    </div>
+    <p class="source-line">Launch rows as printed: Golf Monthly on a QuadMax <span class="srcs">(<a class="sref" href="#s1">S1</a>)</span> and GOLF.com on a GC Quad <span class="srcs">(<a class="sref" href="#s2">S2</a>)</span>. Model carry: our ball flight lab, standard air, no spin axis, from the same ball speed, launch and spin. Speed alone uses TrackMan&rsquo;s 2 percent line <span class="srcs">(<a class="sref" href="#s5">S5</a>)</span>.</p>
+  </section>
+
+  <section class="card coach" id="coach" aria-labelledby="coach-h">
+    <div class="card-head">
+      <h2 id="coach-h">With a student</h2>
+      <span class="tag tag-ctx">built from your numbers</span>
+    </div>
+    <p class="ctx">Show this to a golfer who gapped clubs on range balls, then ask which number they will play on the course.</p>
+    <dl class="coach-card" id="coach-card"></dl>
+    <p class="source-line">Band: <span class="srcs">(<a class="sref" href="#s1">S1</a>, <a class="sref" href="#s2">S2</a>, <a class="sref" href="#s4">S4</a>)</span>. Robot yard gaps: <span class="srcs">(<a class="sref" href="#s3">S3</a>)</span>.</p>
+  </section>
+
+  <section class="card sources" id="sources" aria-labelledby="sources-h">
+    <div class="card-head">
+      <h2 id="sources-h">Sources and assumptions</h2>
+    </div>
+    <div class="src-grid">
+      <div>
+        <h3>What the page assumes</h3>
+        <ul class="plain">
+          <li><b>Small tests.</b> Each test is one tester or one robot, with one range ball make and no stated temperature control <span class="srcs">(<a class="sref" href="#s1">S1</a> to <a class="sref" href="#s4">S4</a>)</span>. Read the band as what a few small tests saw.</li>
+          <li><b>Range ball makes.</b> Three of four tests do not name the range ball. S1 used a yellow ball stamped RANGE, S3 a worn ball and S4 a newer one from a known brand. The S2 photo shows a yellow Wilson.</li>
+          <li><b>Carry from cameras.</b> S1 and S2 read carry off camera launch monitors, which compute it from launch. Worn dimples may not show in those numbers (our inference). S4 does not name its monitor.</li>
+          <li><b>S3 at its own speeds.</b> The robot printed yard gaps at its own club speeds with no carry, so the page adds its gap to your carry and keeps it outside the band <span class="srcs">(<a class="sref" href="#s3">S3</a>)</span>.</li>
+          <li><b>Not used.</b> The S8 and S9 pages refused us, so we could not verify them. The tool uses neither.</li>
+          <li><b>Not covered.</b> Woods and hybrids: no test hit one. Wear and age: no test measured them. Limited flight: we found no maker number.</li>
+          <li><b>The model runs short.</b> Our ball flight lab flies each printed launch row in standard air. Its carry lands short of every printed carry, and the launch table shows each gap.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Source list</h3>
+        <ol class="src-list">
+          <li id="s1"><b>S1</b> S. De&rsquo;Ath, Titleist Pro V1 vs range ball, Golf Monthly, 2026-11-05. QuadMax in a lab. <a href="https://www.golfmonthly.com/features/titleist-pro-v1-vs-range-ball-how-much-distance-are-you-giving-up">golfmonthly.com</a></li>
+          <li id="s2"><b>S2</b> A. Tursky, range vs premium balls on a launch monitor, GOLF.com, 2021-04-30. GC Quad. <a href="https://golf.com/gear/golf-balls/range-vs-premium-golf-balls-launch-monitor/">golf.com</a></li>
+          <li id="s3"><b>S3</b> GOLF.com RoboTest, range ball vs premium ball, Golf Laboratories robot, 2022-05-25. <a href="https://golf.com/gear/golf-balls/range-ball-premium-ball-robotest/?amp=1">golf.com</a></li>
+          <li id="s4"><b>S4</b> D. Powell, Golf Digest Mythbusters, reprinted by Australian Golf Digest, 2024-09-19. 10 shots per ball per club. <a href="https://www.australiangolfdigest.com.au/range-balls-vs-premium-balls-testing-which-flies-shorter-golf-digest-mythbusters/">australiangolfdigest.com.au</a></li>
+          <li id="s5"><b>S5</b> Trackman Japan, choosing a ball type to convert range balls, 2026-10-01. <a href="https://www.trackman.com/ja/blog/ball-conversion">trackman.com</a></li>
+          <li id="s6"><b>S6</b> Trackman, normalization feature explained. <a href="https://www.trackman.com/blog/normalization-feature-explained">trackman.com</a></li>
+          <li id="s7"><b>S7</b> Trackman Range, data conversion and how it works. <a href="https://support.trackmanrange.com/hc/en-us/articles/25389365499547-Data-Conversion-How-it-Works">trackmanrange.com</a></li>
+          <li id="s8"><b>S8</b> Foresight Sports help, range balls vs premium golf balls. Unverified, not used.</li>
+          <li id="s9"><b>S9</b> MyGolfSpy, range balls and fittings. Unverified, not used.</li>
+          <li id="s10"><b>S10</b> The GolfWorks, Top-Flite Super Range Restricted Flight listing. Seller copy. <a href="https://www.golfworks.com/top-flite-super-range-restricted-flight-golf-balls-1-dozen/p/rfrb/">golfworks.com</a></li>
+        </ol>
+        <p class="source-line">Full source log: <a href="https://github.com/rathor21/dogleg-data/blob/main/analysis/014-range-ball/SOURCES.md">SOURCES.md</a></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- prerender:start -->
+<!-- Generated by scripts/seo/prerender.mjs from this page's own model. Edit the script and rerun it; hand edits here are overwritten. -->
+<section class="card answers" id="answers" aria-labelledby="answers-h">
+  <h2 id="answers-h">How much shorter are range balls than real balls?</h2>
+  <p class="answers-lead">Range balls carried 2 to 11 percent shorter than a premium ball with a driver in three launch monitor tests (S1, S2, S4). A 165-yard range carry with a mid iron works out to about 173 to 177 yards with a premium ball. Two tests, both on camera launch monitors (S1, S2). At the wedge the tests split: the S3 robot had the range ball 4 yd longer with a pitching wedge.</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
+    <table class="tbl answers-table">
+      <caption id="answers-cap">Carry with a premium ball and a range ball in four published tests (S1 to S4). S3 printed yard gaps only.</caption>
+      <thead><tr><th scope="col">Test</th><th scope="col">Club</th><th scope="col" class="num">Premium carry <span class="u">yd</span></th><th scope="col" class="num">Range carry <span class="u">yd</span></th><th scope="col">Range ball</th></tr></thead>
+      <tbody><tr><th scope="row">S1</th><td>Driver</td><td class="num">284</td><td class="num">254</td><td>10.6% shorter</td></tr><tr><th scope="row">S2</th><td>Driver</td><td class="num">298</td><td class="num">280</td><td>6.0% shorter</td></tr><tr><th scope="row">S4</th><td>Driver</td><td class="num">290.1</td><td class="num">284.2</td><td>2.0% shorter</td></tr><tr><th scope="row">S1</th><td>7-iron</td><td class="num">177</td><td class="num">165</td><td>6.8% shorter</td></tr><tr><th scope="row">S2</th><td>6-iron</td><td class="num">190.75</td><td class="num">181.5</td><td>4.8% shorter</td></tr><tr><th scope="row">S1</th><td>Pitching wedge</td><td class="num">132</td><td class="num">128</td><td>3.0% shorter</td></tr><tr><th scope="row">S4</th><td>50° wedge</td><td class="num">128.1</td><td class="num">124.8</td><td>2.6% shorter</td></tr><tr><th scope="row">S3</th><td>Driver</td><td class="num">not printed</td><td class="num">not printed</td><td>12 yd shorter (robot)</td></tr><tr><th scope="row">S3</th><td>5-iron</td><td class="num">not printed</td><td class="num">not printed</td><td>8 yd shorter (robot)</td></tr><tr><th scope="row">S3</th><td>Pitching wedge</td><td class="num">not printed</td><td class="num">not printed</td><td>4 yd longer (robot)</td></tr></tbody>
+    </table>
+  </div>
+  <p class="source-line">Tests: Golf Monthly on a QuadMax <span class="srcs">(<a class="sref" href="#s1">S1</a>)</span>, GOLF.com on a GC Quad <span class="srcs">(<a class="sref" href="#s2">S2</a>)</span>, the GOLF.com robot <span class="srcs">(<a class="sref" href="#s3">S3</a>)</span> and Golf Digest at 10 shots per ball <span class="srcs">(<a class="sref" href="#s4">S4</a>)</span>. Each is one tester or robot with one range ball. No test covers limited flight balls, woods or hybrids. Use the tool above for your own carry.</p>
+</section>
+<!-- prerender:end -->
+
+<footer class="foot">
+  <p class="signoff">Dogleg Data &middot; Play the percentages.</p>
+  <p>Charts are free to use with credit: <a href="/cite/">doglegdata.com/cite</a></p>
+</footer>
+
+</div>
+
+<script>
+/* If the app does not start (a failed module import, an old browser), swap the loading text for the error. */
+(function(){
+  function fail(){
+    if (window.__rangeReady) return;
+    var l=document.getElementById('app-loading'), e=document.getElementById('app-error');
+    if (l) l.hidden=true;
+    if (e) e.hidden=false;
+  }
+  window.addEventListener('error', function(ev){ if (ev && ev.filename && /range-ball|ball-flight/.test(ev.filename)) fail(); });
+  setTimeout(fail, 20000);
+})();
+</script>
+<script type="module" src="/range-ball/app.js"></script>
+</body>
+</html>
