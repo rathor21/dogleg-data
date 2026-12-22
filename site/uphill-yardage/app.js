@@ -177,7 +177,7 @@ function renderThumbs(v) {
       : `<span class="srcs">(${sref(r.src.split(",")[0])}${r.src.includes("unverified") ? ", unverified" : ""})</span>`;
     const per = /^\d/.test(r.per) ? `<td class="num">${esc(r.per)}</td>` : `<td class="num words">${esc(r.per)}</td>`;
     const plays = /^\d+ (yd|m)$/.test(r.plays) ? `<td class="num">${esc(r.plays)}</td>` : `<td class="num words">${esc(r.plays)}</td>`;
-    return `<tr class="${i === 0 ? "mine" : ""}"><th scope="row"><span class="t-who">${esc(r.who)}</span>${NBSP}${src}</th>${per}${plays}</tr>`;
+    return `<tr class="${i === 0 ? "mine" : ""}"><th scope="row"><span class="t-who">${keepNumbers(esc(r.who))}</span>${NBSP}${src}</th>${per}${plays}</tr>`;
   }).join("");
 }
 
@@ -185,7 +185,7 @@ function renderTable(v) {
   $("table-h").textContent = v.table_title;
   $("table-unit").textContent = v.unit;
   const u = v.unit;
-  $("club-head").innerHTML = `<tr><th scope="col">Club</th><th scope="col" class="num">Level carry <span class="u">${u}</span></th><th scope="col" class="num">Peak <span class="u">${u}</span></th>${v.table_heads.map((h) => `<th scope="col" class="num">${esc(h.top)}${h.sub ? ` <span class="u">${esc(h.sub)}</span>` : ""}</th>`).join("")}</tr>`;
+  $("club-head").innerHTML = `<tr><th scope="col">Club</th><th scope="col" class="num">Level carry <span class="u">${u}</span></th><th scope="col" class="num">Peak <span class="u">${u}</span></th>${v.table_heads.map((h) => `<th scope="col" class="num">${keepNumbers(esc(h.top))}${h.sub ? ` <span class="u">${esc(h.sub)}</span>` : ""}</th>`).join("")}</tr>`;
   $("club-body").innerHTML = v.table.map((r) => `<tr class="${r.mine ? "mine" : ""}"><th scope="row">${esc(r.name)}${r.mine ? ' <span class="pick">your club</span>' : ""}</th><td class="num">${esc(r.flat)}</td><td class="num">${esc(r.peak)}</td>${r.cells.map((c) => (/^[+\u22120-9]/.test(c) ? `<td class="num">${esc(c)}</td>` : `<td class="num words">${esc(c)}</td>`)).join("")}</tr>`).join("");
   $("table-note").innerHTML = keepNumbers(esc(v.table_note));
 }

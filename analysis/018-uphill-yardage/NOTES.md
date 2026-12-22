@@ -44,3 +44,12 @@ Issue #138. Branch tool/018-uphill-yardage.
 - Crew: builder 70d6d8d..a228bfe, artist fea69f3 (hero cap 2.25rem, under focal type), writer 9de23e3 (018-01 to 018-05, no LinkedIn), search 46228d0. None held add_repo.
 - `npm ci`, then `check.mjs uphill-yardage --queue` exit 0: 43 tests, parity 1.77e-10, 20 states, queue 67. Files outside 018: post-queue.jsonl, prerender.mjs, llms.txt only.
 - Not run: judge, holdout (evaluator's gate). Next: gate on the build PR; on a fail raise the lowest rubric claims first, starting with the builder's listed risks.
+
+## Builder, gate follow-ups, 2026-12-22
+- No add_repo held. Branch fix/018-follow-ups. Page files only: index.html, uphill.css, app.js. No model, export, test or view.js change.
+- First wrong step: the Up/Down toggle sat in the label column, so the label, the toggle and the stepper fought for one row. The fields now put the label on its own line, then the hint or the toggle on the left and the stepper on the right, same top and height. The player chips and the units row left the fields column and became their own areas in the answer card.
+- c8 phone: stepper vs toggle top offset -8 px (768: -16, 1100: -24) to 0. The MODELED chip and the input summary share a flex row: the default summary fits on one line (46 to 20 px tall); a longer one wraps beside the chip, never under it.
+- c5/c7 844x390 metres: Down no longer sits under the stepper (56 px wide, clear); "HEIGHT CHANGE, M" on one line; MODELED sits beside "Plays like 155 m" (0 to 1 on screen).
+- c5 tablet: club table headers and "does not reach" wrap, "30 yd up" stays whole, "your club" sits under the club. scrollWidth/clientWidth 792/686 to 686/686 at 768, 792/738 to 738/738 at 820, 803/762 to 762/762 at 844x390. "1 yd per 3 ft" keeps "3 ft" together.
+- c8 tablet and laptop: the players row runs across the card under the answer and the fields. Gap under the answer block 224 to 14 px at 820, 239 to 14 at 768. At 1100 px and up the answer card fills its row beside the side view, spare height splits above and below the answer and fields, and the drawing caps at 18rem: 1280 default cards 496/440 to 440/440, 1440 Tour men 480/538 (226 px blank inside) to 522/522.
+- `check.mjs uphill-yardage --queue` exit 0 (43 tests, parity 1.77e-10, 20 states, queue 67). Prerender: every page unchanged.
