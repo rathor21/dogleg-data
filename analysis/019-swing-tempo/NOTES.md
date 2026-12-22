@@ -34,3 +34,11 @@
 - No add_repo held. `sepia` refactor: lede, lead line, coach card, ratio summary, sources bullets (view.js, export.py, regenerated; parity OK). No number, id, model or URL rule changed; the caution is as built.
 - Coach card fix: it now says to turn the ratio lock off before typing two times (lock on moves the other time).
 - Queue 019-01 to 019-05 (`after: stage:live`, 019-05 carries the one link), screenshots in launch/019-social/. No LinkedIn draft: not live, no milestone.
+
+## Search specialist, 2026-12-22
+- Head: title and description in golfers' phrasing, twitter:card summary_large_image, JSON-LD image (no FAQ), `site/llms.txt` line. No add_repo held. No sitemap, nav, hub, home or inbound edit: unlisted until promotion (site/ball-flight/ gets none).
+- Sitemap at promotion: `<url><loc>https://doglegdata.com/swing-tempo/</loc><lastmod>(promotion date)</lastmod><priority>0.9</priority></url>`
+- `site/smash-factor/index.html`, `section#next`, new last paragraph: `<p>For the timing of the swing, see <a href="/swing-tempo/">golf swing tempo</a>.</p>`
+- `site/putting-speed/index.html`, `section#drill`, after `ol#drill-list`: `<p class="ctx">To time the stroke, open the <a href="/swing-tempo/?m=putt">putting tempo count</a>.</p>`
+- `site/tools/index.html`, new item after the newest "Tool N&ordm;" item: `<li><span class="kicker">Tool N&ordm; 019</span><h2><a href="../swing-tempo/">Swing tempo trainer</a></h2><p class="q">What is a good golf swing tempo?</p><p>Pick a count or type your own times and hear it. See measured tempos with their sources.</p></li>` Add `{"@type": "ListItem", "position": (next), "url": "https://doglegdata.com/swing-tempo/", "name": "Swing tempo trainer"}` to the page's ItemList.
+- `site/index.html`, new first tool card, same markup as the others: thumb `swing-tempo/art/hero-720.webp` (720x305, alt as on the page), kicker "Tool N&ordm; 019", h3 "What Is a Good Golf Swing Tempo?", meta (promotion date), dek "Hear a 3 to 1 count or set your own times, with measured tempos and their sources.", button "Open the swing tempo trainer" to `swing-tempo/`.
