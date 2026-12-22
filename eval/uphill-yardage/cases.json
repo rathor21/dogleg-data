@@ -1,0 +1,222 @@
+[
+ {
+  "id": "phone-default-first-visit",
+  "page": "uphill-yardage/",
+  "tags": [
+   "phone",
+   "search",
+   "headline"
+  ],
+  "scenario": "A golfer arrives from search on a phone asking how much club to take for an uphill shot. No inputs are set.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "",
+  "focus": "The rules note (measuring elevation change is not allowed in a round, Rule 4.3a(1)) before the headline; Plays like 165 yd as the one focal element, MODELED, with +15 yd for 30 ft up and 4 iron, 6 yd to spare beside it, no larger; 150 yd, 30 ft up and average amateur (004 preset, no handicap source) set."
+ },
+ {
+  "id": "phone-tour-men",
+  "page": "uphill-yardage/",
+  "tags": [
+   "phone",
+   "headline"
+  ],
+  "scenario": "A strong player on a phone switches the player to Tour men for a 150 yd shot to a green 30 ft above.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "p=pga",
+  "focus": "Plays like 159 yd as the focal element, MODELED; +9 yd for 30 ft up; 7 iron, 13 yd to spare; Tour men named with TrackMan 2023 (S1); the rules note before the headline."
+ },
+ {
+  "id": "phone-downhill",
+  "page": "uphill-yardage/",
+  "tags": [
+   "phone",
+   "headline"
+  ],
+  "scenario": "A golfer on a phone checks a 150 yd shot to a green 30 ft below.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "h=-30",
+  "focus": "Plays like 141 yd as the focal element, MODELED; −9 yd for 30 ft down; 7 iron, 1 yd to spare; height input reads 30 ft down, not a bare minus sign."
+ },
+ {
+  "id": "phone-out-of-reach",
+  "page": "uphill-yardage/",
+  "tags": [
+   "phone",
+   "headline",
+   "edge"
+  ],
+  "scenario": "A golfer on a phone sets a target 100 ft above the ball on a 150 yd shot to see what happens.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "h=100",
+  "focus": "The page says no preset club reaches a target 100 ft up and gives the highest peak, 27 yd; no plays-like number, no NaN or blank; the rules note before it."
+ },
+ {
+  "id": "phone-landscape-metres",
+  "page": "uphill-yardage/",
+  "tags": [
+   "phone_land",
+   "units"
+  ],
+  "scenario": "A golfer in Europe holds the phone sideways and works in metres: 140 m to a green 10 m above.",
+  "viewport": {
+   "w": 844,
+   "h": 390,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "m=1&d=140&h=10",
+  "focus": "Plays like 155 m, MODELED; +15 m for 10 m up; 4 iron, 1 m to spare; distance and height inputs in metres and on the first screen."
+ },
+ {
+  "id": "phone-tour-women-downhill",
+  "page": "uphill-yardage/",
+  "tags": [
+   "phone",
+   "headline"
+  ],
+  "scenario": "A college player on a phone checks a 180 yd shot to a green 60 ft below with the Tour women preset.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "p=lpga&d=180&h=-60",
+  "focus": "Plays like 160 yd, MODELED; −20 yd for 60 ft down; 5 iron, 4 yd to spare; Tour women named with TrackMan 2023 (S2)."
+ },
+ {
+  "id": "tablet-coach-amateur",
+  "page": "uphill-yardage/",
+  "tags": [
+   "tablet",
+   "headline",
+   "coach"
+  ],
+  "scenario": "A coach on a tablet shows a student how much a 45 ft rise adds to a 120 yd shot.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "d=120&h=45",
+  "focus": "Plays like 138 yd, MODELED; +18 yd for 45 ft up; 7 iron, 3 yd to spare; the inputs 120 yd, 45 ft up and average amateur visible; the rules note first."
+ },
+ {
+  "id": "tablet-picture",
+  "page": "uphill-yardage/",
+  "tags": [
+   "tablet",
+   "picture"
+  ],
+  "scenario": "A coach on a tablet scrolls to the side view to show the 7 iron's flight to a green 15 ft up.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "p=pga&d=160&h=15",
+  "focus": "The side view with the flat flight dashed and the flight to the raised green solid, the 15 ft rise drawn, the gap labeled in clear space, the scale in its own strip below; a line restating 160 yd, 15 ft up, Tour men, 7 iron.",
+  "actions": [
+   "scrollTo:#picture"
+  ]
+ },
+ {
+  "id": "tablet-thumbs",
+  "page": "uphill-yardage/",
+  "tags": [
+   "tablet",
+   "thumbs"
+  ],
+  "scenario": "A coach on a tablet compares the rules of thumb with the model for a Tour 7 iron at 150 yd and 30 ft up.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "p=pga",
+  "focus": "Bushnell 0.83 (S7), Leupold 0.89 (S9) and Nikon 1.0 (S8) yd per yd of rise, each with its source beside it; the forum rules (S15) marked unverified; the model's 0.91 yd per yd for this shot, MODELED.",
+  "actions": [
+   "scrollTo:#thumbs"
+  ]
+ },
+ {
+  "id": "laptop-beyond",
+  "page": "uphill-yardage/",
+  "tags": [
+   "laptop",
+   "headline",
+   "edge"
+  ],
+  "scenario": "A long hitter on a laptop sets a 300 yd shot to a green 30 ft above with the average amateur preset.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "d=300&h=30",
+  "focus": "Plays like 314 yd, MODELED, with the note that it is past the longest club: the driver carries 198 yd to that height; +14 yd for 30 ft up; the rules note before the headline."
+ },
+ {
+  "id": "laptop-table",
+  "page": "uphill-yardage/",
+  "tags": [
+   "laptop",
+   "table"
+  ],
+  "scenario": "A reader on a laptop scrolls to the table of carry change by club for Tour men.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "p=pga",
+  "focus": "Twelve club rows from Driver to PW; columns for 30, 20 and 10 yd down and 10, 20 and 30 yd up; the 7 iron row reads 24, 16, 8, −9, −20, −34 as whole yards; the heading says negative is shorter; the 7 iron row marked as the picked club.",
+  "actions": [
+   "scrollTo:#table"
+  ]
+ },
+ {
+  "id": "laptop-sources",
+  "page": "uphill-yardage/",
+  "tags": [
+   "laptop",
+   "sources"
+  ],
+  "scenario": "A skeptical reader on a laptop scrolls to the sources and assumptions.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "",
+  "focus": "TrackMan 2023 presets (S1, S2); the amateur preset has no handicap source; carry measured at launch height (S5); no measured test of carry to a raised green, so every change is MODELED; the model sits 8 to 12 yd short of TrackMan on Tour short irons (S17); no wind, temperature, altitude, roll or lie; Rule 4.3a(1) (S11, S12).",
+  "actions": [
+   "scrollTo:#sources"
+  ]
+ }
+]
