@@ -27,8 +27,8 @@ function parseNum(s) {
   return Number.isFinite(x) ? x : null;
 }
 const sref = (n) => `<a class="sref" href="#s${n.toLowerCase()}">S${n}</a>`;
-/** Turn "S5" or "S10b" references in view texts into links. */
-const linkRefs = (s) => esc(s).replace(/\bS(\d{1,2}[a-z]?)\b/g, (_, n) => sref(n));
+/** Turn "S5" or "S10b" references in view texts into links. A bracketed "(S5)" stays on one line (the .srcs span). */
+const linkRefs = (s) => esc(s).replace(/(\()?\bS(\d{1,2}[a-z]?)\b(\))?/g, (_, o, n, c) => (o && c ? `<span class="srcs">(${sref(n)})</span>` : `${o || ""}${sref(n)}${c || ""}`));
 const round6 = (x) => Number(x.toFixed(6));
 const toYd = (x) => (st.m ? round6(x / YD_M) : x);
 const shown = (yd) => (st.m ? yd * YD_M : yd);
@@ -195,7 +195,7 @@ function renderLadder(v) {
   if (!placed) html.push(yourRow);
 
   // axis ticks in the shown unit, then set labels in lanes so none collide
-  lad.innerHTML = html.join("") + `<div class="lad-row lad-axis" aria-hidden="true"><span></span><div class="lad-track" id="lad-axis"></div><span></span></div>`
+  lad.innerHTML = html.join("") + `<div class="lad-row lad-axis" aria-hidden="true"><span></span><div class="lad-track" id="lad-axis">${setLines}</div><span></span></div>`
     + `<div class="lad-row lad-labels" aria-hidden="true"><span></span><div class="lad-track" id="lad-lbls"></div><span></span></div>`;
   const axis = $("lad-axis");
   const px = axis.getBoundingClientRect().width || 200;
@@ -203,24 +203,35 @@ function renderLadder(v) {
   const step = niceStep(sHi - sLo, px);
   const ticks = [];
   for (let t = Math.ceil(sLo / step) * step; t <= sHi + 1e-9; t += step) ticks.push(`<span class="lad-tick" style="left:${(((t - sLo) / (sHi - sLo)) * 100).toFixed(3)}%">${esc(fmt(t, 0))}</span>`);
-  axis.innerHTML = ticks.join("");
+  axis.insertAdjacentHTML("beforeend", ticks.join(""));
 
+  // Set labels under the axis. Where labels would collide they step down in lanes, each ending at its own line
+  // (a staircase), and a leader runs from the axis down to the label. Shorter sets take the upper lanes, so no
+  // leader passes behind another label. A label may hang left over the blank drive column.
   const order = yds.map((y, i) => i).sort((a, c) => yds[a] - yds[c]);
-  const lanes = [];
+  const roomLeft = 44;
+  const one = order.map((i) => `${v.sets[i].name} ${v.sets[i].yards_text}`.length * 7.3 + 10);
+  const cxs = order.map((i) => ((yds[i] - lo) / (hi - lo)) * px);
+  const fits = order.every((_, k) => k === 0 || cxs[k] - one[k] / 2 >= cxs[k - 1] + one[k - 1] / 2 + 6)
+    && cxs[0] - one[0] / 2 >= -roomLeft && cxs[cxs.length - 1] + one[one.length - 1] / 2 <= px;
+  const boxes = []; // { left, right, cx, lane }
   const out = [];
-  for (const i of order) {
-    const text = `${v.sets[i].name} ${v.sets[i].yards_text}`;
-    const w = text.length * 7.3 + 10;
-    const cx = ((yds[i] - lo) / (hi - lo)) * px;
-    let left = cx - w / 2, align = "";
-    if (left < 0) { left = cx; align = " l"; }
-    if (left + w > px) { left = cx - w; align = " r"; }
-    let lane = lanes.findIndex((end) => end + 6 <= left);
-    if (lane < 0) { lanes.push(-Infinity); lane = lanes.length - 1; }
-    lanes[lane] = left + w;
+  const leads = [];
+  order.forEach((i, k) => {
+    const w = one[k], cx = cxs[k];
+    let left = fits ? cx - w / 2 : cx - w, align = fits ? "" : " r";
+    if (left < -roomLeft) { left = cx; align = " l"; }
+    const right = left + w;
+    // the lowest lane where this label hits no label, covers no deeper leader, and whose own leader clears every label above it
+    let lane = 0;
+    while (lane < boxes.length && boxes.some((p) => (p.lane === lane && p.left < right + 6 && left < p.right + 6)
+      || (p.lane > lane && p.cx >= left && p.cx <= right)
+      || (p.lane < lane && cx >= p.left && cx <= p.right))) lane++;
+    boxes.push({ left, right, cx, lane });
     (out[lane] ||= []).push(`<span class="lad-lbl${align}${v.sets[i].pick ? " pick" : ""}" style="left:${x(yds[i])}"><b>${esc(v.sets[i].name)}</b> ${esc(v.sets[i].yards_text)}</span>`);
-  }
-  $("lad-lbls").innerHTML = out.map((l) => `<div class="lad-lane">${l.join("")}</div>`).join("");
+    leads.push(`<span class="lad-lead${v.sets[i].pick ? " pick" : ""}" style="left:${x(yds[i])};height:calc(${lane} * 1.5rem + .15rem)"></span>`);
+  });
+  $("lad-lbls").innerHTML = leads.join("") + Array.from(out, (l) => `<div class="lad-lane">${(l || []).join("")}</div>`).join("");
   $("ladder-ctx").textContent = v.ladder_caption;
   lad.setAttribute("aria-label", `Tee It Forward chart rows from 100 to 275 yd with your drive marked. ${v.ladder_caption} `
     + v.sets.map((s) => `${s.name} ${s.yards_text} ${v.unit}, ${s.verdict_text}`).join("; ") + ".");
@@ -320,6 +331,12 @@ function buildHandicapRows() {
     }
   });
 }
+/** What an empty Course Handicap cell still needs, as a short prompt. */
+function needText(i) {
+  const miss = [st.cr[i] === null && "rating", st.sl[i] === null && "Slope", st.par[i] === null && "par"].filter(Boolean);
+  if (miss.length) return `Type ${miss.length > 1 ? `${miss.slice(0, -1).join(", ")} and ${miss[miss.length - 1]}` : miss[0]}`;
+  return "Type your Index";
+}
 function renderHandicap(v) {
   if ($("hc-body").dataset.n !== String(st.y.length)) buildHandicapRows();
   fieldText($("hi-in"), v.hi_text);
@@ -332,7 +349,7 @@ function renderHandicap(v) {
     $(`cr-${i}`).setAttribute("aria-label", `${h.name} Course Rating`);
     $(`sl-${i}`).setAttribute("aria-label", `${h.name} Slope Rating`);
     $(`par-${i}`).setAttribute("aria-label", `${h.name} par`);
-    $(`hc-ch-${i}`).innerHTML = h.ready ? `${esc(h.ch_round_text)}<small>${esc(h.ch_text)}</small>` : `<span class="u-dash" aria-label="not typed">&middot;</span>`;
+    $(`hc-ch-${i}`).innerHTML = h.ready ? `${esc(h.ch_round_text)}<small>${esc(h.ch_text)}</small>` : `<span class="hc-need">${esc(needText(i))}</span>`;
     $(`hc-chg-${i}`).textContent = h.change_text;
   });
   $("hc-lines").innerHTML = v.handicap_lines.map((l) => `<p>${linkRefs(l)}</p>`).join("");
@@ -342,7 +359,8 @@ function renderHandicap(v) {
 // ------------------------------------------------------------------ coach card
 
 function renderCoach(v) {
-  $("coach-card").innerHTML = v.coach.map(([k, val], i) => `<dt>${esc(k)}</dt><dd${i === 2 ? ' class="big-dd"' : ""}>${esc(val)}</dd>`).join("");
+  // One <div> per row (valid in a <dl>): the row carries the rule, so label and value share one rule and one baseline.
+  $("coach-card").innerHTML = v.coach.map(([k, val], i) => `<div class="cc-row"><dt>${esc(k)}</dt><dd${i === 2 ? ' class="big-dd"' : ""}>${esc(val)}</dd></div>`).join("");
 }
 
 // ------------------------------------------------------------------ main loop

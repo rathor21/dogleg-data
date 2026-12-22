@@ -18,6 +18,8 @@ Any agent proposes a lesson through a PR. The evaluator merges it or rejects it;
 - Follow-ups in a pass comment had no owner until 2026-12-21. The ones from 009 and 010 waited for a separate PR. ([PR 110](https://github.com/rathor21/dogleg-data/pull/110))
 - Name the source beside a benchmark number, not only in the chart caption. Tool 011 lost c7 in four phone cases because "TrackMan average" sat under the ladder, a screen away from 1.44. ([PR 109](https://github.com/rathor21/dogleg-data/pull/109#issuecomment-7930779807))
 - Phone landscape (844 x 390) gets its own input order: the fields a reader types first go first. Tool 011's speed fields sat 52 px below the fold there until they moved up. ([PR 109](https://github.com/rathor21/dogleg-data/pull/109#issuecomment-7930779807))
+- A pill or chip that holds a number and its unit stays on one line (`white-space: nowrap`) and its row cells share a baseline. Tool 013 passed c8 in 3 of 12 cases: "1,400 yd short" broke in two and PLAY sat off its value. ([PR 125](https://github.com/rathor21/dogleg-data/pull/125#issuecomment-7936359124))
+- An output cell with no input yet says what to type, never a lone dot. Tool 013's empty Course Handicap rows cost c5 on tablet. ([PR 125](https://github.com/rathor21/dogleg-data/pull/125#issuecomment-7936359124))
 
 ## Posting
 
