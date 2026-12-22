@@ -42,3 +42,9 @@ Conductor notes, newest last. 150 lines at most; older attempts trimmed to one l
   - `site/putting-speed/index.html`, "What it leaves out" list, append to the "Straight putts." item: ` For where the face and path start the ball, see the <a href="/putt-start-line/">putt start-line lab</a>.`
   - `site/tools/index.html`, new item after the newest "Tool N&ordm;" item: `<li><span class="kicker">Tool N&ordm; 017</span><h2><a href="../putt-start-line/">Putt start-line lab</a></h2><p class="q">Why do I miss putts left or right?</p><p>Set the putt length, the face and the path. See where the putt starts, whether it drops and the modeled make chance from start line alone.</p></li>` Add `{"@type": "ListItem", "position": (next), "url": "https://doglegdata.com/putt-start-line/", "name": "Putt start-line lab"}` to the page's ItemList.
   - `site/index.html`, new first tool card, same markup as the other tool cards: thumb `putt-start-line/art/hero-720.webp` (720x305, alt as on the page), kicker "Tool N&ordm; 017", h3 "Why Do You Miss Putts Left or Right?", meta (promotion date), dek "Set a putt length, the face and the path and see where the putt starts. Every miss and make chance is <span class=\"badge-modeled\">modeled</span>.", button "Open the putt start-line lab" to `putt-start-line/`.
+
+## Build run wrap-up (conductor, 2026-12-22 11:12 UTC), attempt 1
+- Crew: builder 6b0a36e..88bfe89, artist 486811b (hero cap 2.5rem, under focal type), writer e8ea22a (017-01 to 017-05, no LinkedIn), search 39ebf19. None held add_repo.
+- Conductor check: "0.83 deg right" sits in `.nw`; at 768 and 1280 only "Starts" breaks to its own line. Left as is.
+- `check.mjs putt-start-line --queue` exit 0: 80 tests, parity 1.06e-12, 16 states, queue 62. Files outside 017: post-queue.jsonl, prerender.mjs, llms.txt only.
+- Not run: judge, holdout (evaluator's gate). Next: gate on the build PR; on a fail raise the lowest rubric claims first.
