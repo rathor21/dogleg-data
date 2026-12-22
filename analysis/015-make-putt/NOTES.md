@@ -39,3 +39,10 @@ Conductor notes, newest last. 150 lines at most; older attempts trimmed to one l
   - `site/putting-speed/index.html`, "What it leaves out" list, append to the "No best roll-past, no make odds." item: ` For make odds by distance and handicap, see the <a href="/make-putt/">make-putt odds</a>.`
   - `site/tools/index.html`, new item after the newest "Tool N&ordm;" item: `<li><span class="kicker">Tool N&ordm; 015</span><h2><a href="../make-putt/">Make-putt odds</a></h2><p class="q">What percentage of putts should I make?</p><p>Set the putt length and your handicap, guess, then see your modeled make percent beside the Tour figure.</p></li>`
   - `site/index.html`, new first tool card, same markup as the other tool cards: thumb `make-putt/art/hero-720.webp` (1376x584, alt as on the page), kicker "Tool N&ordm; 015", h3 "What Percentage of Putts Should You Make?", dek "Set a length and handicap, guess, then see the make percent. Handicap figures are modeled.", button "Open the make-putt odds" to `make-putt/`.
+
+## Build run (conductor, 2026-12-22 06:47 to 07:12 UTC, on the merge of #129), attempt 1
+- Builder (Opus, no add_repo held): 7f06396 model/export/results, b5912a5 page/parity/prerender. Focal number: the reader's handicap make percent, big serif, first in the answer card on phone; Tour beside it, smaller; hidden until a guess or "Show me" (decision 6).
+- Artist (Opus): cc21061. Writer (Sonnet): db2d4d8, posts 015-01 to 015-05 (all after stage:live, link on 015-05), no LinkedIn draft. Search specialist (Sonnet): 2fcffc9. None held add_repo.
+- Check: `check.mjs make-putt --queue` exit 0 on 2fcffc9: 49 tests, parity max dev 5.68e-14, 15 page states, queue 52 entries. Prerender second run: every page unchanged.
+- Not run: the judge, the holdout (evaluator's gate).
+- Next: evaluator gate on the build PR. On a fail, raise the lowest-scoring rubric claims first; open risk is c1/c3 on the first-visit phone case (answer hidden until guess).
