@@ -1,0 +1,222 @@
+[
+ {
+  "id": "phone-default-first-visit",
+  "page": "make-putt/",
+  "tags": [
+   "phone",
+   "search",
+   "headline"
+  ],
+  "scenario": "A golfer arrives from search on a phone asking what percentage of putts they should make. No inputs are set.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "",
+  "focus": "The line that Tour players make half their 8-footers with S1 named; length 8 ft and handicap 15 set; a guess field and a Show me control; the handicap answer not yet shown."
+ },
+ {
+  "id": "phone-guess-reveal",
+  "page": "make-putt/",
+  "tags": [
+   "phone",
+   "headline",
+   "guess"
+  ],
+  "scenario": "A 15 handicap on a phone after a round guesses they should make 60 percent from 8 ft.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "d=8&h=15&g=60",
+  "focus": "Make percent about 23 for a 15 handicap, the focal number, labeled MODELED; Tour about 50 beside it; the guess gap of about 37 points in one sentence; Arccos 6-9 ft band 28 named beside the number."
+ },
+ {
+  "id": "phone-short-putt",
+  "page": "make-putt/",
+  "tags": [
+   "phone",
+   "headline"
+  ],
+  "scenario": "A golfer on a phone checks a 4 ft putt at 15 handicap and taps Show me.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "d=4&h=15&v=1",
+  "focus": "15 handicap about 49 percent; Tour about 87; PGA Tour 2026 bands 92.46 (3-4 ft) and 81.81 (4-5 ft) with attempts; Arccos 3-5 ft value 47."
+ },
+ {
+  "id": "phone-high-handicap",
+  "page": "make-putt/",
+  "tags": [
+   "phone",
+   "state"
+  ],
+  "scenario": "A 25 handicap types their handicap on a phone at 8 ft and taps Show me.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "d=8&h=25&v=1",
+  "focus": "No handicap number: the page says no source covers handicaps above 20; Tour about 50 still shown with its source."
+ },
+ {
+  "id": "phone-long-putt",
+  "page": "make-putt/",
+  "tags": [
+   "phone",
+   "state"
+  ],
+  "scenario": "A golfer on a phone checks a 20 ft putt at 15 handicap.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "d=20&h=15&v=1",
+  "focus": "Tour about 15 percent; PGA Tour 2026 bands 20.17 (15-20 ft) and 12.62 (20-25 ft); no handicap number, with the note that the handicap data stop at 14 ft."
+ },
+ {
+  "id": "phone-landscape-metres",
+  "page": "make-putt/",
+  "tags": [
+   "phone_land",
+   "units"
+  ],
+  "scenario": "A golfer in Europe holds the phone sideways and reads lengths in metres.",
+  "viewport": {
+   "w": 844,
+   "h": 390,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "d=8&h=15&m=1&v=1",
+  "focus": "Length shown as 2.4 m; 15 handicap about 23 percent; Tour about 50; every length on screen in metres."
+ },
+ {
+  "id": "tablet-coach-reveal",
+  "page": "make-putt/",
+  "tags": [
+   "tablet",
+   "headline",
+   "guess"
+  ],
+  "scenario": "A coach on the practice green sets 8 ft and 20 handicap; the student guesses 60.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "d=8&h=20&g=60",
+  "focus": "20 handicap about 21 percent as the focal number; guess gap about 39 points; Tour about 50; Arccos 6-9 ft value 26 named beside the number; all on the first screen."
+ },
+ {
+  "id": "tablet-curve",
+  "page": "make-putt/",
+  "tags": [
+   "tablet",
+   "chart"
+  ],
+  "scenario": "A coach shows a student the make-odds curve for a 10 handicap at 6 ft.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "d=6&h=10&v=1",
+  "focus": "Tour curve from 2 to 40 ft and the 10 handicap curve from 2 to 14 ft; the 6 ft mark with Tour about 66 and 10 handicap about 38; S2 and S6 bands drawn behind as steps, each labeled with its source.",
+  "actions": [
+   "scrollTo:#curve"
+  ]
+ },
+ {
+  "id": "tablet-drill",
+  "page": "make-putt/",
+  "tags": [
+   "tablet",
+   "coach"
+  ],
+  "scenario": "A coach scrolls to the drill card to run guess-then-reveal with a student.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "d=8&h=15&v=1",
+  "focus": "A drill card: guess, reveal, and what the gap means for lag practice; the 8 ft and 15 handicap numbers it refers to.",
+  "actions": [
+   "scrollTo:#drill"
+  ]
+ },
+ {
+  "id": "laptop-compare",
+  "page": "make-putt/",
+  "tags": [
+   "laptop",
+   "headline",
+   "chart"
+  ],
+  "scenario": "A golfer at a desk compares a scratch golfer with Tour from 5 ft.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "d=5&h=0&v=1",
+  "focus": "Scratch about 57 percent; Tour about 76; Arccos 3-5 ft value 69 and PGA Tour 2026 bands 81.81 (4-5 ft) and 70.41 (5-6 ft) beside the numbers; the curve with 5 ft marked."
+ },
+ {
+  "id": "laptop-ladder-three-putts",
+  "page": "make-putt/",
+  "tags": [
+   "laptop",
+   "table"
+  ],
+  "scenario": "A golfer reads the distance ladder and the three-putt odds for a 15 handicap.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "d=8&h=15&v=1",
+  "focus": "Ladder 3 to 30 ft with Tour and 15 handicap percent (3 ft 95 and 64, 8 ft 50 and 23, 14 ft 25 and 11); handicap cells at 20 and 30 ft say no data in words; three-putt rates with their years if on screen.",
+  "actions": [
+   "scrollTo:#ladder"
+  ]
+ },
+ {
+  "id": "laptop-sources",
+  "page": "make-putt/",
+  "tags": [
+   "laptop",
+   "sources"
+  ],
+  "scenario": "A skeptical reader opens the sources and assumptions.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "",
+  "focus": "Arccos prints no sample size; the band-mean assumption; sd fixed at the Tour value; Tour model 2003 to 2010 against 2026 bands; why the handicap curve stops at 14 ft; Shot Scope not blended.",
+  "actions": [
+   "scrollTo:#sources"
+  ]
+ }
+]

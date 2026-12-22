@@ -1,0 +1,229 @@
+[
+ {
+  "id": "phone-default-first-visit",
+  "page": "swing-speed/",
+  "tags": [
+   "phone",
+   "search",
+   "headline"
+  ],
+  "scenario": "A golfer searches 'how many yards is 1 mph of swing speed' on a phone and opens the page. No inputs are set.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "",
+  "focus": "The headline '+5 mph: about 10 yd longer, worth about 1.0 stroke a round' as the one focal element, with MODELED beside the yards and S16 beside the strokes; speed now 94 mph club speed and the 5 mph gain selected; all on the first screen."
+ },
+ {
+  "id": "phone-two-mph",
+  "page": "swing-speed/",
+  "tags": [
+   "phone",
+   "headline",
+   "presets"
+  ],
+  "scenario": "A golfer on a phone taps the 2 mph gain, the size of gain training trials measured.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "g=2",
+  "focus": "'+2 mph: about 4 yd longer, worth about 0.4 strokes a round'; the 2 mph preset selected and labeled with trials and S20 beside it; 94 mph club speed."
+ },
+ {
+  "id": "phone-ball-speed",
+  "page": "swing-speed/",
+  "tags": [
+   "phone",
+   "headline",
+   "units"
+  ],
+  "scenario": "A golfer after a launch monitor session switches to ball speed and types 133.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "k=ball&v=133",
+  "focus": "Ball speed selected with 133 mph typed; the converted club speed 92 mph at smash 1.44 shown; headline '+5 mph: about 10 yd longer, worth about 1.0 stroke a round'."
+ },
+ {
+  "id": "phone-land-default",
+  "page": "swing-speed/",
+  "tags": [
+   "phone_land",
+   "headline"
+  ],
+  "scenario": "A golfer holds the phone sideways at the range. No inputs are set.",
+  "viewport": {
+   "w": 844,
+   "h": 390,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "",
+  "focus": "The headline '+5 mph: about 10 yd longer, worth about 1.0 stroke a round' and the speed input (94 mph) on the first screen of a landscape phone; the gain control reachable."
+ },
+ {
+  "id": "phone-strip-metres",
+  "page": "swing-speed/",
+  "tags": [
+   "phone",
+   "strip",
+   "units"
+  ],
+  "scenario": "A golfer on a phone who reads metres scrolls to the before and after strip.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "u=m",
+  "focus": "Now and after rows: club 94 and 99 mph, ball 135 and 143 mph, carry 194 and 208 m (+14), total 218 and 227 m (+9); carry and total marked MODELED; one precision per column.",
+  "actions": [
+   "scrollTo:#strip"
+  ]
+ },
+ {
+  "id": "tablet-tour-speed",
+  "page": "swing-speed/",
+  "tags": [
+   "tablet",
+   "headline",
+   "tour"
+  ],
+  "scenario": "A coach on a tablet sets a fast student at 112 mph.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "v=112",
+  "focus": "'+5 mph: about 8 yd longer, worth about 0.8 strokes a round' with a second, quieter Tour line of 0.6 strokes a round with S16 beside it; 112 mph shown as the speed now."
+ },
+ {
+  "id": "tablet-ladder",
+  "page": "swing-speed/",
+  "tags": [
+   "tablet",
+   "ladder"
+  ],
+  "scenario": "A coach on a tablet plans a 10 mph speed block for an average golfer and scrolls to where the speeds sit.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "g=10",
+  "focus": "The reader's 94 and 104 mph placed on the ladder; S9 rows with Men average 94 mph and Men 5 handicap 101 mph each naming S9; PGA Tour 115 mph naming S10; men and women rows told apart.",
+  "actions": [
+   "scrollTo:#ladder"
+  ]
+ },
+ {
+  "id": "tablet-thumb",
+  "page": "swing-speed/",
+  "tags": [
+   "tablet",
+   "thumb"
+  ],
+  "scenario": "A coach on a tablet checks the page's figure against the rules of thumb.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "",
+  "focus": "The caution that vendor figures are ceilings sits before any figure; the page's 2.0 yd total and 3.0 yd carry per mph marked MODELED; TrackMan up to 3 (S1), FlightScope up to 2.5 carry (S3), about 2 per mph of ball speed (S2, S4), 3.2 from the 2010 chart (S5).",
+  "actions": [
+   "scrollTo:#thumb"
+  ]
+ },
+ {
+  "id": "tablet-coach-card",
+  "page": "swing-speed/",
+  "tags": [
+   "tablet",
+   "coach"
+  ],
+  "scenario": "A coach on a tablet reads the coach card before a lesson.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "",
+  "focus": "Measure three swings on the same monitor; compare club to club and ball to ball; check strike and dispersion before banking yards; the strokes figure assumes fairways hit stay the same (S16).",
+  "actions": [
+   "scrollTo:#coach"
+  ]
+ },
+ {
+  "id": "laptop-default",
+  "page": "swing-speed/",
+  "tags": [
+   "laptop",
+   "headline"
+  ],
+  "scenario": "A golfer on a laptop deciding whether to buy a speed training system opens the page. No inputs are set.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "",
+  "focus": "The headline '+5 mph: about 10 yd longer, worth about 1.0 stroke a round' as the one focal element with MODELED and S16; the speed, kind and gain inputs beside or above it, quieter."
+ },
+ {
+  "id": "laptop-training",
+  "page": "swing-speed/",
+  "tags": [
+   "laptop",
+   "training"
+  ],
+  "scenario": "The same reader on a laptop scrolls to what training has measured.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "",
+  "focus": "S20 pooled +2.3 mph (0.9 to 3.8) with low certainty shown first; S21 and S22 after it; Par4Success (S23) and SuperSpeed (S24) labeled company run, SuperSpeed with no control group shown; no sentence promises a gain.",
+  "actions": [
+   "scrollTo:#training"
+  ]
+ },
+ {
+  "id": "laptop-sources",
+  "page": "swing-speed/",
+  "tags": [
+   "laptop",
+   "sources"
+  ],
+  "scenario": "A reader on a laptop checks the sources and assumptions.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "",
+  "focus": "The 004 model and its amateur driver preset marked MODELED; the range starts at 75 mph; smash changes only the ball speed column; the strokes figure is an average association with fairway hit held (S16); S6 not read.",
+  "actions": [
+   "scrollTo:#sources"
+  ]
+ }
+]

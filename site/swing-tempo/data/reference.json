@@ -1,0 +1,205 @@
+{
+ "points": [
+  {
+   "back_s": 0.731,
+   "down_hi_s": null,
+   "down_lo_s": null,
+   "down_s": 0.258,
+   "id": "s4-pro",
+   "kind": "one_golfer",
+   "label": "Pro golfer",
+   "n": 1,
+   "ratio": 2.833333333333333,
+   "ratio_basis": "derived",
+   "source": "S4"
+  },
+  {
+   "back_s": 0.724,
+   "down_hi_s": null,
+   "down_lo_s": null,
+   "down_s": 0.248,
+   "id": "s4-pga",
+   "kind": "one_golfer",
+   "label": "PGA Tour pro",
+   "n": 1,
+   "ratio": 2.9193548387096775,
+   "ratio_basis": "derived",
+   "source": "S4"
+  },
+  {
+   "back_s": 0.692,
+   "down_hi_s": null,
+   "down_lo_s": null,
+   "down_s": 0.201,
+   "id": "s4-college",
+   "kind": "one_golfer",
+   "label": "College player",
+   "n": 1,
+   "ratio": 3.4427860696517407,
+   "ratio_basis": "derived",
+   "source": "S4"
+  },
+  {
+   "back_s": 0.817,
+   "down_hi_s": null,
+   "down_lo_s": null,
+   "down_s": 0.385,
+   "id": "s4-hcp10",
+   "kind": "one_golfer",
+   "label": "10 handicap",
+   "n": 1,
+   "ratio": 2.122077922077922,
+   "ratio_basis": "derived",
+   "source": "S4"
+  },
+  {
+   "back_s": 0.83,
+   "down_hi_s": null,
+   "down_lo_s": null,
+   "down_s": 0.433,
+   "id": "s4-hcp25",
+   "kind": "one_golfer",
+   "label": "25 handicap",
+   "n": 1,
+   "ratio": 1.9168591224018474,
+   "ratio_basis": "derived",
+   "source": "S4"
+  },
+  {
+   "back_s": 0.75,
+   "down_hi_s": null,
+   "down_lo_s": null,
+   "down_s": 0.31,
+   "id": "s4-longdrive",
+   "kind": "one_golfer",
+   "label": "Long drive pro",
+   "n": 1,
+   "ratio": 2.4193548387096775,
+   "ratio_basis": "derived",
+   "source": "S4"
+  },
+  {
+   "back_s": 0.8,
+   "down_hi_s": null,
+   "down_lo_s": null,
+   "down_s": 0.29,
+   "id": "s10-skilled",
+   "kind": "group_mean",
+   "label": "Scratch group",
+   "n": 10,
+   "ratio": 2.7586206896551726,
+   "ratio_basis": "derived",
+   "source": "S10"
+  },
+  {
+   "back_s": 1.04,
+   "down_hi_s": null,
+   "down_lo_s": null,
+   "down_s": 0.34,
+   "id": "s10-unskilled",
+   "kind": "group_mean",
+   "label": "20 handicap group",
+   "n": 10,
+   "ratio": 3.0588235294117645,
+   "ratio_basis": "derived",
+   "source": "S10"
+  },
+  {
+   "back_s": 0.847,
+   "down_hi_s": 0.296,
+   "down_lo_s": 0.233,
+   "down_s": null,
+   "id": "s7-tour",
+   "kind": "tour_figure",
+   "label": "PGA Tour, driver",
+   "n": null,
+   "ratio": 3.2,
+   "ratio_basis": "stated",
+   "source": "S7"
+  },
+  {
+   "back_s": 1.14,
+   "down_hi_s": null,
+   "down_lo_s": null,
+   "down_s": 0.32,
+   "id": "s11-girls",
+   "kind": "group_mean",
+   "label": "Elite junior girls, 7 iron",
+   "n": 11,
+   "ratio": 3.56,
+   "ratio_basis": "stated",
+   "source": "S11"
+  },
+  {
+   "back_s": 0.67,
+   "down_hi_s": null,
+   "down_lo_s": null,
+   "down_s": 0.317,
+   "id": "s15-putt",
+   "kind": "group_mean",
+   "label": "Tour putting stroke",
+   "n": 99,
+   "ratio": 2.1,
+   "ratio_basis": "stated",
+   "source": "S15"
+  }
+ ],
+ "ratios": [
+  {
+   "hi": 3.5,
+   "label": "Tour pros, 5 iron, n=12, preprint",
+   "lo": 2.5,
+   "ratio": 3.0,
+   "source": "S1",
+   "verified": "yes"
+  },
+  {
+   "hi": null,
+   "label": "Tour average, vendor help page",
+   "lo": null,
+   "ratio": 3.0,
+   "source": "S8",
+   "verified": "yes"
+  },
+  {
+   "hi": null,
+   "label": "PGA Tour, driver, TPI 3D database",
+   "lo": null,
+   "ratio": 3.2,
+   "source": "S7",
+   "verified": "yes"
+  },
+  {
+   "hi": null,
+   "label": "Elite junior girls, 7 iron, n=11",
+   "lo": null,
+   "ratio": 3.56,
+   "source": "S11",
+   "verified": "yes"
+  },
+  {
+   "hi": null,
+   "label": "Elite junior girls, driver, n=11",
+   "lo": null,
+   "ratio": 3.67,
+   "source": "S11",
+   "verified": "yes"
+  },
+  {
+   "hi": 3.9,
+   "label": "Tour players, 4 groups of 100, vendor database",
+   "lo": 3.7,
+   "ratio": null,
+   "source": "S9",
+   "verified": "no"
+  },
+  {
+   "hi": null,
+   "label": "Tour putting, n=99",
+   "lo": null,
+   "ratio": 2.1,
+   "source": "S15",
+   "verified": "yes"
+  }
+ ]
+}

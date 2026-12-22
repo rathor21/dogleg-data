@@ -1,0 +1,8 @@
+source,label,ratio,lo,hi,verified
+S1,"Tour pros, 5 iron, n=12, preprint",3.0,2.5,3.5,yes
+S8,"Tour average, vendor help page",3.0,,,yes
+S7,"PGA Tour, driver, TPI 3D database",3.2,,,yes
+S11,"Elite junior girls, 7 iron, n=11",3.56,,,yes
+S11,"Elite junior girls, driver, n=11",3.67,,,yes
+S9,"Tour players, 4 groups of 100, vendor database",,3.7,3.9,no
+S15,"Tour putting, n=99",2.1,,,yes

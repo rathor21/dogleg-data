@@ -145,12 +145,13 @@
   padding:22px 0;
   border-left:3px solid transparent;
   padding-left:18px;
-  opacity:.55;
-  transition:opacity .2s ease, border-color .2s ease;
+  transition:border-color .2s ease;
 }
+/* Waiting steps dim their text to .8, the lowest that keeps 4.5:1. The small tier label stays full. */
+.chapter-steps-col .step > :not(.step-tier){opacity:.8;transition:opacity .2s ease;}
+.chapter-steps-col .step.is-active > *{opacity:1;}
 .chapter-steps-col .step:first-child{min-height:auto;padding-top:0;}
 .chapter-steps-col .step.is-active{
-  opacity:1;
   border-left-color:var(--clay);
 }
 .chapter-steps-col .step .step-tier{
@@ -182,7 +183,7 @@
 }
 
 @media (prefers-reduced-motion: reduce){
-  .chapter-steps-col .step{transition:none;}
+  .chapter-steps-col .step,.chapter-steps-col .step > *{transition:none;}
 }
 
 @media (max-width:820px){

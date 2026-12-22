@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<!--
+Tool 015: what percentage of putts should I make from this distance? Make-putt odds.
+Contract: analysis/015-make-putt/CONTRACT.md. Unlisted until promotion: no nav link, no sitemap entry, no tools hub card.
+The llms.txt entry ships with the build, as for 005 and 006.
+
+Every number on this page comes from one of two places:
+- SOURCES.md (S-numbers), written into the markup below with its S-number beside it, or
+- the model: makeputt.js (browser port of analysis/015-make-putt/makeputt.py), rendered live by app.js through
+  view.js. analysis/015-make-putt/results/published.json holds every number the page prints on its default screen
+  and on each browser scenario; tests/parity.mjs checks view.js against it. The answers section after </main> is
+  written by scripts/seo/prerender.mjs from makeputt.js and checked against results/curves.csv.
+
+URL keys: d, h, m, v, g (see CONTRACT.md, "The page"). g is read on load and never written back.
+Artist: the hero slot is #hero below #answer. Add class "has-art" and the <img> (art/hero-720.webp,
+art/hero-1376.webp), then the og:image and twitter:image tags, as site/range-ball does.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>What percentage of putts should I make from this distance? · Dogleg Data</title>
+<!-- seo -->
+<meta name="description" content="Make percent by distance and handicap: Tour players make half their 8-footers, a 15 handicap about 23 percent (modeled). Set your length and handicap.">
+<link rel="canonical" href="https://doglegdata.com/make-putt/">
+<meta name="theme-color" content="#F4EDE0">
+<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="What percentage of putts should I make from this distance? · Dogleg Data">
+<meta property="og:description" content="Make percent by distance and handicap: Tour players make half their 8-footers, a 15 handicap about 23 percent (modeled). Set your length and handicap.">
+<meta property="og:url" content="https://doglegdata.com/make-putt/">
+<meta property="og:site_name" content="Dogleg Data">
+<meta property="og:image" content="https://doglegdata.com/make-putt/art/hero-1376.webp">
+<meta property="og:image:width" content="1376">
+<meta property="og:image:height" content="584">
+<meta property="og:image:alt" content="Retro illustration of a quiet putting green from a low side angle: a cream ball rests a few feet from the cup, a slim flagstick with a clay pennant stands in the hole, and trees, blue hills and a low sun sit beyond">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="What percentage of putts should I make from this distance? · Dogleg Data">
+<meta name="twitter:description" content="Make percent by distance and handicap: Tour players make half their 8-footers, a 15 handicap about 23 percent (modeled). Set your length and handicap.">
+<meta name="twitter:image" content="https://doglegdata.com/make-putt/art/hero-1376.webp">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://doglegdata.com/make-putt/#tool",
+      "name": "Dogleg Data Make-Putt Odds",
+      "url": "https://doglegdata.com/make-putt/",
+      "applicationCategory": "Sports",
+      "operatingSystem": "Any (web browser)",
+      "image": "https://doglegdata.com/make-putt/art/hero-1376.webp",
+      "description": "What percentage of putts should I make from this distance? Set a putt length and a handicap, guess, and see the make percent for that handicap (modeled from Arccos bands) beside a Tour make percent from Broadie's ShotLink model, with the PGA Tour 2026 bands, a curve, a distance ladder, three-putt odds and a drill card for coaches.",
+      "publisher": {
+        "@id": "https://doglegdata.com/#org"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://doglegdata.com/make-putt/#page",
+      "url": "https://doglegdata.com/make-putt/",
+      "name": "What percentage of putts should I make from this distance? \u00b7 Dogleg Data",
+      "description": "Make percent by distance and handicap: Tour players make half their 8-footers, a 15 handicap about 23 percent (modeled). Set your length and handicap.",
+      "abstract": "PGA Tour players make half their putts from 8 ft, in Broadie's ShotLink model (S1). In 2026 they made 53.91 percent from 7 to 8 ft over 8,741 attempts (PGA Tour, S2). From 8 ft a 15 handicap makes about 23 percent of putts (modeled from Arccos bands, S6). A Tour player makes about 50. Arccos prints 28 percent for a 15 handicap from 6 to 9 ft (S6).",
+      "primaryImageOfPage": "https://doglegdata.com/make-putt/art/hero-1376.webp",
+      "mainEntity": {
+        "@id": "https://doglegdata.com/make-putt/#tool"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Dogleg Data",
+        "url": "https://doglegdata.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://doglegdata.com/#org",
+        "name": "Dogleg Data",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://doglegdata.com/assets/brand/avatar-512.png"
+        }
+      }
+    }
+  ]
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/make-putt/makeputt.css">
+</head>
+<body>
+<a class="skip-link" href="#answer">Skip to the make-putt odds</a>
+<div class="wrap">
+
+<header class="page-head">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dogleg Data mark">
+      <path d="M8 28 V14 Q8 8 14 8 H21" fill="none" stroke="#1C1B18" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="26" cy="8" r="3.5" fill="#C05A36"/>
+    </svg>
+    <span class="wordmark">Dogleg Data</span>
+    <span class="tagline">Play the percentages</span>
+    <a class="home-link" href="/">&larr; <span class="long">Dogleg Data </span>home</a>
+  </div>
+</header>
+
+<div id="app-loading" class="state-msg" role="status">Loading the make-putt odds&hellip;</div>
+<div id="app-error" class="state-msg state-error" role="alert" hidden>Could not load the make-putt odds. Try refreshing the page.</div>
+<noscript><div class="state-msg state-error">The make-putt odds need JavaScript. Turn it on and reload.</div></noscript>
+
+<main id="app" class="layout" hidden>
+
+  <section class="intro" aria-labelledby="page-title">
+    <p class="kicker">Tool N&ordm; 015 &middot; Make-putt odds</p>
+    <h1 id="page-title">What share of putts should you make?</h1>
+    <p class="always" id="always"><b id="always-b">Tour players make half their 8-footers.</b> <span class="always-src">Broadie, ShotLink 2003 to 2010 <span class="srcs">(<a class="sref" href="#s1">S1</a>)</span>. <span id="always-m"></span></span></p>
+    <!-- Hero art: inside the intro, beside the title at 700 px and up, hidden on a phone. Its height stays under the focal number's type. -->
+    <figure class="hero has-art" id="hero"><img src="art/hero-720.webp" srcset="art/hero-720.webp 720w, art/hero-1376.webp 1376w" sizes="(min-width:700px) 132px, 100vw" width="1376" height="584" decoding="async" alt="Retro illustration of a quiet putting green from a low side angle: a cream ball rests a few feet from the cup, a slim flagstick with a clay pennant stands in the hole, and trees, blue hills and a low sun sit beyond"></figure>
+    <p class="lede">Set a length and your handicap, guess how many of 100 you hole, then tap Show me. Coaches: get the student&rsquo;s guess first.</p>
+  </section>
+
+  <section class="card answer" id="answer" aria-label="Your make percent and your inputs" data-revealed="false">
+    <div class="ans" aria-live="polite">
+      <p class="ans-kicker" id="ans-label"></p>
+      <p class="caution" id="caution"></p>
+      <p class="ans-main" id="ans-main"><span class="big" id="big"></span><span class="tour-side" id="tour-side"><span class="tour-k">Tour</span> <span class="tour-v" id="tour-v"></span></span></p>
+      <p class="prompt" id="prompt"></p>
+      <p class="ans-note" id="ans-note"></p>
+      <div class="pills" id="pills"></div>
+      <p class="ans-head" id="ans-head"></p>
+      <p class="guess-text" id="guess-text"></p>
+    </div>
+
+    <div class="inputs">
+      <div class="fld fld-len">
+        <label class="field-label" for="d-in">Putt length</label>
+        <div class="row">
+          <div class="step">
+            <button type="button" class="step-b" id="d-dn" aria-label="Shorter putt">&minus;</button>
+            <div class="unit-in"><input type="text" id="d-in" class="num-in" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="d-err"><span class="unit" id="d-unit">ft</span></div>
+            <button type="button" class="step-b" id="d-up" aria-label="Longer putt">+</button>
+          </div>
+          <div class="seg seg-u" role="group" aria-label="Units">
+            <button type="button" id="m-off" aria-pressed="true">ft</button>
+            <button type="button" id="m-on" aria-pressed="false">m</button>
+          </div>
+        </div>
+        <p class="err" id="d-err"></p>
+      </div>
+      <div class="fld fld-hcp">
+        <label class="field-label" for="h-in">Handicap</label>
+        <div class="step">
+          <button type="button" class="step-b" id="h-dn" aria-label="Lower handicap, 1 down">&minus;</button>
+          <div class="unit-in"><input type="text" id="h-in" class="num-in" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="h-err"><span class="unit">hcp</span></div>
+          <button type="button" class="step-b" id="h-up" aria-label="Higher handicap, 1 up">+</button>
+        </div>
+        <p class="err" id="h-err"></p>
+      </div>
+      <div class="fld fld-guess">
+        <label class="field-label" for="g-in">Your guess <span class="unit-lbl">share you make, optional</span></label>
+        <div class="row">
+          <div class="unit-in guess-in"><input type="text" id="g-in" class="num-in solo" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0 to 100" aria-describedby="g-err"><span class="unit">%</span></div>
+          <button type="button" class="btn-show" id="show-btn">Show me</button>
+        </div>
+        <p class="err" id="g-err"></p>
+      </div>
+      <div class="share">
+        <button type="button" class="btn" id="copy-btn">Copy link</button>
+        <span class="copy-msg" id="copy-msg" role="status"></span>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="card curve" id="curve" aria-labelledby="curve-h">
+    <div class="card-head">
+      <h2 id="curve-h">From every distance</h2>
+      <span class="tag tag-model">handicap curve modeled</span>
+    </div>
+    <p class="readout" id="readout"></p>
+    <div class="chart" id="chart"></div>
+    <ul class="legend" id="legend"></ul>
+    <p class="source-line">Tour curve: Broadie&rsquo;s one-putt model on ShotLink 2003 to 2010 <span class="srcs">(<a class="sref" href="#s1">S1</a>)</span>. Steps: PGA Tour 2026 bands <span class="srcs">(<a class="sref" href="#s2">S2</a>)</span> and Arccos handicap bands <span class="srcs">(<a class="sref" href="#s6">S6</a>)</span>. Length runs on a log scale so the short putts get room.</p>
+  </section>
+
+  <section class="card ladder" id="ladder" aria-labelledby="ladder-h">
+    <div class="card-head">
+      <h2 id="ladder-h">The distance ladder</h2>
+      <span class="tag tag-ctx" id="ladder-tag"></span>
+    </div>
+    <p class="ctx" id="ladder-note"></p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Make percent by putt length, Tour and your handicap">
+      <table class="tbl ladder-tbl">
+        <thead><tr><th scope="col">Length</th><th scope="col" class="num">Tour <span class="u">% made, S1 model</span></th><th scope="col" class="num mod-h" id="ladder-h-hcp"></th></tr></thead>
+        <tbody id="ladder-body"></tbody>
+      </table>
+    </div>
+    <p class="source-line">Tour: <span class="srcs">(<a class="sref" href="#s1">S1</a>)</span>. Handicap: fitted to the Arccos bands <span class="srcs">(<a class="sref" href="#s6">S6</a>)</span>, 2 to 14 ft and 0 to 20 handicap.</p>
+  </section>
+
+  <section class="card half" id="half" aria-labelledby="half-h">
+    <div class="card-head">
+      <h2 id="half-h">Where half go in</h2>
+      <span class="tag tag-ctx">50 percent one-putt length</span>
+    </div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="The length where golfers make half their putts">
+      <table class="tbl half-tbl">
+        <thead><tr><th scope="col">Golfers</th><th scope="col" class="num">Length <span class="u" id="half-u">ft</span></th><th scope="col">Source</th></tr></thead>
+        <tbody id="half-body"></tbody>
+      </table>
+    </div>
+    <p class="source-line">S5 groups golfers by 18-hole score, not by Handicap Index <span class="srcs">(<a class="sref" href="#s5">S5</a>)</span>.</p>
+  </section>
+
+  <section class="card three" id="three" aria-labelledby="three-h">
+    <div class="card-head">
+      <h2 id="three-h">Three-putts</h2>
+      <span class="tag tag-src">measured, no model</span>
+    </div>
+    <div class="three-grid">
+      <div>
+        <h3>PGA Tour 2026, by first-putt length</h3>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="PGA Tour 2026 three-putt rate by first-putt length">
+          <table class="tbl three-tbl">
+            <thead><tr><th scope="col">First putt</th><th scope="col" class="num">Three-putt</th><th scope="col" class="num">Three-putts / attempts</th></tr></thead>
+            <tbody id="three-body"></tbody>
+          </table>
+        </div>
+        <p class="source-line">PGA Tour, 2026 season to 2026-12-21 <span class="srcs">(<a class="sref" href="#s3">S3</a>)</span>.</p>
+      </div>
+      <div>
+        <h3>Amateurs 2017, all putts, by handicap</h3>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Arccos 2017 three-putt rate by handicap band">
+          <table class="tbl three-tbl">
+            <thead><tr><th scope="col">Handicap</th><th scope="col" class="num">Three-putt</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">1 to 5</th><td class="num">9.44%</td></tr>
+              <tr><th scope="row">6 to 10</th><td class="num">11.71%</td></tr>
+              <tr><th scope="row">11 to 15</th><td class="num">14.51%</td></tr>
+              <tr><th scope="row">15 and up</th><td class="num">19.58%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="source-line">Arccos, 2017, over 75 million shots, no band sample sizes <span class="srcs">(<a class="sref" href="#s11">S11</a>)</span>. These rates cover putts of every length, so they do not line up with the Tour bands.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card drill" id="drill" aria-labelledby="drill-h">
+    <div class="card-head">
+      <h2 id="drill-h">With a student</h2>
+      <span class="tag tag-ctx">built from your numbers</span>
+    </div>
+    <p class="ctx">Set the length and handicap at the top. Take the student&rsquo;s guess, show the number, then talk about the miss.</p>
+    <dl class="drill-card" id="drill-card"></dl>
+    <p class="source-line">Make odds: <span class="srcs">(<a class="sref" href="#s1">S1</a>, <a class="sref" href="#s6">S6</a>)</span>. Finish window: in Broadie&rsquo;s model, a holed putt has the pace to stop no more than 2 ft past the cup <span class="srcs">(<a class="sref" href="#s1">S1</a>)</span>.</p>
+  </section>
+
+  <section class="card sources" id="sources" aria-labelledby="sources-h">
+    <div class="card-head">
+      <h2 id="sources-h">Sources and assumptions</h2>
+    </div>
+    <p class="ctx">Tour numbers come from Broadie&rsquo;s model and PGA Tour stats. Handicap numbers come from the same model, fitted to Arccos bands.</p>
+    <div class="src-grid">
+      <div>
+        <h3>What the page assumes</h3>
+        <ul class="plain">
+          <li><b>Arccos prints no sample size.</b> The handicap bands (3 to 5, 6 to 9, 10 to 14 ft for 0, 5, 10, 15 and 20 handicap) come from an Arccos chart with no sample size or date range <span class="srcs">(<a class="sref" href="#s6">S6</a>)</span>.</li>
+          <li><b>Band mean.</b> To fit a band, the page averages the model over 21 equal steps from the band&rsquo;s low edge to its high edge, both included. Nobody knows the real mix of putts inside a band.</li>
+          <li><b>Distance spread (SD) fixed at Tour&rsquo;s value.</b> Three bands cannot pin down both aim and distance, so every handicap keeps Tour&rsquo;s 0.057 for distance and the page fits aim alone <span class="srcs">(<a class="sref" href="#s1">S1</a>)</span>. <span id="fit-line"></span></li>
+          <li><b>Tour data by era.</b> The Tour curve is Broadie&rsquo;s model on ShotLink 2003 to 2010 <span class="srcs">(<a class="sref" href="#s1">S1</a>)</span>, not refitted. The 2026 bands sit behind it on the chart and beside the number <span class="srcs">(<a class="sref" href="#s2">S2</a>)</span>; the model lands within about 2 points of them from 3 to 10 ft.</li>
+          <li><b>Why the handicap curve stops at 14 ft.</b> Arccos&rsquo; last band ends at 14 ft. Past it the fitted curve runs at about half of what Shot Scope prints for 18 to 24 ft, 11.8 percent at 20 handicap <span class="srcs">(<a class="sref" href="#s8">S8</a>)</span>, and of the 12 percent or so we read off an Arccos chart for 15 to 24 ft <span class="srcs">(<a class="sref" href="#s7">S7</a>)</span>. So the page prints Tour alone there.</li>
+          <li><b>No source above 20 handicap.</b> Arccos covers 0 to 20. For 21 to 36 the page prints Tour and no handicap number.</li>
+          <li><b>Shot Scope is not blended.</b> Shot Scope has a scratch golfer at 92.8 percent from 0 to 6 ft <span class="srcs">(<a class="sref" href="#s8">S8</a>)</span> and the company&rsquo;s two pages disagree at 18 to 24 ft <span class="srcs">(<a class="sref" href="#s9">S9</a>)</span>. Its bands differ from Arccos&rsquo;, so the page keeps the two apart and fits Arccos alone.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Source list</h3>
+        <ol class="src-list">
+          <li id="s1"><b>S1</b> M. Broadie, Assessing Golfer Performance on the PGA TOUR, Interfaces 42(2), 2012. ShotLink 2003 to 2010, Appendix A. <a href="https://business.columbia.edu/sites/default/files-efs/pubfiles/4996/assessing_golfer_performance.full.pdf">columbia.edu</a></li>
+          <li id="s2"><b>S2</b> PGA Tour stats, Putting from bands, 2026 season to 2026-12-21, 173 ranked players. <a href="https://www.pgatour.com/stats/detail/346">pgatour.com</a></li>
+          <li id="s3"><b>S3</b> PGA Tour stats, three-putt avoidance by first-putt band, same season. <a href="https://www.pgatour.com/stats/detail/069">pgatour.com</a></li>
+          <li id="s4"><b>S4</b> Quintic, a ShotLink table quoted secondhand. Unverified, not used.</li>
+          <li id="s5"><b>S5</b> M. Broadie, Assessing Golfer Performance Using Golfmetrics, Science and Golf V, 2008, Table 1. <a href="https://www.columbia.edu/~mnb2/broadie/Assets/broadie_wscg_v_200804.pdf">columbia.edu</a></li>
+          <li id="s6"><b>S6</b> Arccos, Get Your Putter Rolling This Season, 2024-02-15. Values printed on the bars. <a href="https://eu.arccosgolf.com/blogs/community/get-your-putter-rolling-this-season">arccosgolf.com</a></li>
+          <li id="s7"><b>S7</b> Golf Monthly, Arccos data on amateur putting, 2024-10-12. Chart read by us. <a href="https://www.golfmonthly.com/features/amateur-golfers-make-less-than-40-percent-of-putts-from-this-crucial-length-arccos-data-reveals-stark-putting-truths">golfmonthly.com</a></li>
+          <li id="s8"><b>S8</b> Shot Scope, putting make percentages by handicap, updated 2025-03-17. <a href="https://shotscope.com/blog/practice-green/stats-and-data/putting-make-percentages-by-handicap-how-do-you-compare/">shotscope.com</a></li>
+          <li id="s9"><b>S9</b> Shot Scope release on First Call Golf, 2025-11-21. <a href="https://www.firstcallgolf.com/industry-news/release/2025-11-21/the-thrill-of-draining-bombs-and-the-agony-of-short-misses">firstcallgolf.com</a></li>
+          <li id="s10"><b>S10</b> Our first fit of the S1 model to the S6 bands, with both spreads free. Replaced by the fit above.</li>
+          <li id="s11"><b>S11</b> Arccos, Pros vs. Joes: Analyzing 3-Putts, 2017-11-09. <a href="https://ca.arccosgolf.com/blogs/community/pros-vs-joes-analyzing-3-putts">arccosgolf.com</a></li>
+          <li id="s12"><b>S12</b> MyGolfSpy chart of Shot Scope data. The page refused us. Unverified, not used.</li>
+        </ol>
+        <p class="source-line">Full source log: <a href="https://github.com/rathor21/dogleg-data/blob/main/analysis/015-make-putt/SOURCES.md">SOURCES.md</a></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- prerender:start -->
+<!-- Generated by scripts/seo/prerender.mjs from this page's own model. Edit the script and rerun it; hand edits here are overwritten. -->
+<section class="card answers" id="answers" aria-labelledby="answers-h">
+  <h2 id="answers-h">What percentage of putts should I make from this distance?</h2>
+  <p class="answers-lead">PGA Tour players make half their putts from 8 ft, in Broadie's ShotLink model (S1). In 2026 they made 53.91 percent from 7 to 8 ft over 8,741 attempts (PGA Tour, S2). From 8 ft a 15 handicap makes about 23 percent of putts (modeled from Arccos bands, S6). A Tour player makes about 50. Arccos prints 28 percent for a 15 handicap from 6 to 9 ft (S6).</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
+    <table class="tbl answers-table">
+      <caption id="answers-cap">Share of putts made by length: Tour from Broadie's model (S1), the PGA Tour 2026 band that ends at or holds the length (S2), and 0, 10 and 20 handicap fitted to Arccos bands (S6). Handicap data stop at 14 ft.</caption>
+      <thead><tr><th scope="col">Length <span class="u">ft</span></th><th scope="col" class="num">Tour <span class="u">S1 model</span></th><th scope="col" class="num">PGA Tour 2026 <span class="u">S2, measured</span></th><th scope="col">Band <span class="u">attempts</span></th><th scope="col" class="num">0 hcp <span class="u">MODELED</span></th><th scope="col" class="num">10 hcp <span class="u">MODELED</span></th><th scope="col" class="num">20 hcp <span class="u">MODELED</span></th></tr></thead>
+      <tbody><tr><th scope="row">3</th><td class="num">95%</td><td class="num">99.50%</td><td>under 3 ft, 125,376</td><td class="num">84%</td><td class="num">72%</td><td class="num">59%</td></tr><tr><th scope="row">4</th><td class="num">87%</td><td class="num">92.46%</td><td>3-4 ft, 21,619</td><td class="num">70%</td><td class="num">57%</td><td class="num">45%</td></tr><tr><th scope="row">5</th><td class="num">76%</td><td class="num">81.81%</td><td>4-5 ft, 14,789</td><td class="num">57%</td><td class="num">46%</td><td class="num">36%</td></tr><tr><th scope="row">6</th><td class="num">66%</td><td class="num">70.41%</td><td>5-6 ft, 11,480</td><td class="num">48%</td><td class="num">38%</td><td class="num">29%</td></tr><tr><th scope="row">8</th><td class="num">50%</td><td class="num">53.91%</td><td>7-8 ft, 8,741</td><td class="num">35%</td><td class="num">27%</td><td class="num">21%</td></tr><tr><th scope="row">10</th><td class="num">39%</td><td class="num">43.76%</td><td>9-10 ft, 7,517</td><td class="num">27%</td><td class="num">20%</td><td class="num">16%</td></tr><tr><th scope="row">12</th><td class="num">31%</td><td class="num">31.86%</td><td>10-15 ft, 30,429</td><td class="num">21%</td><td class="num">16%</td><td class="num">12%</td></tr><tr><th scope="row">14</th><td class="num">25%</td><td class="num">31.86%</td><td>10-15 ft, 30,429</td><td class="num">17%</td><td class="num">13%</td><td class="num">10%</td></tr><tr><th scope="row">20</th><td class="num">15%</td><td class="num">20.17%</td><td>15-20 ft, 21,995</td><td class="num">no data</td><td class="num">no data</td><td class="num">no data</td></tr><tr><th scope="row">30</th><td class="num">7%</td><td class="num">5.40%</td><td>over 25 ft, 51,096</td><td class="num">no data</td><td class="num">no data</td><td class="num">no data</td></tr></tbody>
+    </table>
+  </div>
+  <p class="source-line">Tour model: ShotLink 2003 to 2010 <span class="srcs">(<a class="sref" href="#s1">S1</a>)</span>. Bands: PGA Tour stats, 2026 season <span class="srcs">(<a class="sref" href="#s2">S2</a>)</span>. Handicap: fitted to the Arccos 3 to 5, 6 to 9 and 10 to 14 ft bands, which print no sample size <span class="srcs">(<a class="sref" href="#s6">S6</a>)</span>. Use the tool above for your own length and handicap.</p>
+</section>
+<!-- prerender:end -->
+
+<footer class="foot">
+  <p class="signoff">Dogleg Data &middot; Play the percentages.</p>
+  <p>Charts are free to use with credit: <a href="/cite/">doglegdata.com/cite</a></p>
+</footer>
+
+</div>
+
+<script>
+/* If the app does not start (a failed module import, an old browser), swap the loading text for the error. */
+(function(){
+  function fail(){
+    if (window.__puttReady) return;
+    var l=document.getElementById('app-loading'), e=document.getElementById('app-error');
+    if (l) l.hidden=true;
+    if (e) e.hidden=false;
+  }
+  window.addEventListener('error', function(ev){ if (ev && ev.filename && /make-putt/.test(ev.filename)) fail(); });
+  setTimeout(fail, 20000);
+})();
+</script>
+<script type="module" src="/make-putt/app.js"></script>
+</body>
+</html>

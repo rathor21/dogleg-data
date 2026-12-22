@@ -1,0 +1,227 @@
+[
+ {
+  "id": "phone-default-first-visit",
+  "page": "putting-speed/",
+  "tags": [
+   "phone",
+   "search",
+   "headline"
+  ],
+  "scenario": "A golfer arrives from search on a phone asking how hard to hit a putt. No inputs are set.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "",
+  "focus": "The inputs stimp 10, 10 ft, level and 17 in past; the hole speed 0.69 m/s beside the 1.63 m/s capture limit; the catchable width about 8.2 cm; the launch speed 1.96 m/s."
+ },
+ {
+  "id": "phone-club-stimp",
+  "page": "putting-speed/",
+  "tags": [
+   "phone",
+   "headline"
+  ],
+  "scenario": "Before a round a golfer types the club's posted stimp of 11.5 and an 8 ft putt.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "s=11.5&d=8",
+  "focus": "The inputs stimp 11.5 and 8 ft; the hole speed 0.64 m/s against 1.63 m/s; the catchable width about 8.4 cm; the launch speed 1.66 m/s."
+ },
+ {
+  "id": "phone-downhill-fast",
+  "page": "putting-speed/",
+  "tags": [
+   "phone",
+   "headline",
+   "slope"
+  ],
+  "scenario": "On a fast stimp 12 green a golfer faces a 10 ft putt down a 4 percent slope.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "s=12&d=10&p=-4",
+  "focus": "The inputs stimp 12, 10 ft and 4 percent downhill; the hole speed 0.39 m/s; the launch speed 1.11 m/s; the catchable width about 9.4 cm; a note that a slope beyond 3 percent is steeper than the guidance for a hole."
+ },
+ {
+  "id": "phone-no-stop",
+  "page": "putting-speed/",
+  "tags": [
+   "phone",
+   "headline",
+   "edge"
+  ],
+  "scenario": "A golfer sets a 7 percent downhill on a stimp 12 green to see what happens.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "s=12&d=10&p=-7",
+  "focus": "A headline that the ball does not stop on this slope at this green speed, the grade where that starts (6.5 percent), and the reason in one line; no NaN, blank or infinite speed."
+ },
+ {
+  "id": "phone-ladder",
+  "page": "putting-speed/",
+  "tags": [
+   "phone",
+   "ladder"
+  ],
+  "scenario": "The golfer from the default screen scrolls to see how far past the hole to aim.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "",
+  "focus": "The ladder rows 0, 6 in, 17 in, 18 in, 3 ft and 6 ft with launch speed, hole speed and width (10.8 cm at 0, 8.2 cm at 17 in, 3.9 cm at 6 ft); the 18 in row marked as a convention; the 1.63 m/s limit at about 7.9 ft.",
+  "actions": [
+   "scrollTo:#ladder"
+  ]
+ },
+ {
+  "id": "phone-landscape-metric-mph",
+  "page": "putting-speed/",
+  "tags": [
+   "phone_land",
+   "headline",
+   "units"
+  ],
+  "scenario": "A golfer who thinks in metres and mph turns the phone sideways for a 6 ft putt on a stimp 9 green.",
+  "viewport": {
+   "w": 844,
+   "h": 390,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "s=9&d=6&m=1&mph=1",
+  "focus": "Distances in metres (about 1.83 m putt, 0.43 m past) and speeds in mph (about 1.6 mph at the hole, 3.7 mph launch); the catchable width about 8.0 cm."
+ },
+ {
+  "id": "tablet-coach-six-feet",
+  "page": "putting-speed/",
+  "tags": [
+   "tablet",
+   "headline",
+   "hole"
+  ],
+  "scenario": "A coach on a tablet sets the roll-past to 6 ft to show a student what a firm putt costs.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "r=72",
+  "focus": "The inputs stimp 10, 10 ft, level, 6 ft past; the hole speed 1.42 m/s near the 1.63 m/s limit; the catchable width about 3.9 cm drawn on the hole picture."
+ },
+ {
+  "id": "tablet-same-stroke",
+  "page": "putting-speed/",
+  "tags": [
+   "tablet",
+   "greens"
+  ],
+  "scenario": "A coach shows a student the same stroke on slower and faster greens.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "",
+  "focus": "Stimp 8, 10 and 12 for the same stroke: stops about 10 in short on stimp 8, 17 in past on stimp 10, about 44 in (3.7 ft) past on stimp 12.",
+  "actions": [
+   "scrollTo:#greens"
+  ]
+ },
+ {
+  "id": "tablet-claims",
+  "page": "putting-speed/",
+  "tags": [
+   "tablet",
+   "claims"
+  ],
+  "scenario": "A coach checks where the 17 inch figure comes from.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "",
+  "focus": "The three claims: Pelz 17 in (vendor claim, no data shown), Broadie 1.5 ft (a model assumption), Hyvärinen 0.5 m (a model output), and the line that none is a measured optimum.",
+  "actions": [
+   "scrollTo:#claims"
+  ]
+ },
+ {
+  "id": "laptop-off-center-lip-out",
+  "page": "putting-speed/",
+  "tags": [
+   "laptop",
+   "headline",
+   "hole"
+  ],
+  "scenario": "On a laptop a coach models a ball entering 30 mm off center with a putt hit to finish 4 ft past.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "r=48&o=30",
+  "focus": "The inputs 4 ft past and 30 mm off center; the capture limit at that offset about 1.13 m/s; the hole speed 1.16 m/s; a clear statement that this ball lips out."
+ },
+ {
+  "id": "laptop-slope-panel",
+  "page": "putting-speed/",
+  "tags": [
+   "laptop",
+   "slope"
+  ],
+  "scenario": "A golfer on a laptop compares the same stroke uphill and downhill.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "",
+  "focus": "The five grades -4, -2, 0, +2 and +4 percent: the level stroke rolls about 13.3 ft past at 4 percent down and stops about 29 in short at 4 percent up; the no-stop grade for stimp 10, about 7.8 percent.",
+  "actions": [
+   "scrollTo:#slope"
+  ]
+ },
+ {
+  "id": "laptop-sources",
+  "page": "putting-speed/",
+  "tags": [
+   "laptop",
+   "sources"
+  ],
+  "scenario": "A reader on a laptop checks how the numbers were made.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "",
+  "focus": "The notes: MODELED; the 1.83 m/s exit speed is calculated, not measured, and its error squares; constant deceleration; straight putts only; no grain or skid; capture held at 1.63 m/s on slopes; flagstick out; historic stimp tables.",
+  "actions": [
+   "scrollTo:#sources"
+  ]
+ }
+]

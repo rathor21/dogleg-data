@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<!--
+Tool 012: how hard should I hit a putt? The putting speed lab. Contract: analysis/012-putting-speed/CONTRACT.md.
+Unlisted until promotion: no nav link, no sitemap entry, no tools hub card, no llms.txt line.
+
+Every number on this page comes from one of two places:
+- SOURCES.md (S-numbers), written into the markup below with its S-number beside it, or
+- the model: putt.js (browser port of analysis/012-putting-speed/putt.py), rendered live by app.js
+  through view.js. analysis/012-putting-speed/results/published.json holds every number the page
+  prints on its default screen and on each browser scenario; tests/parity.mjs checks view.js against it.
+  The answers section after </main> is written by scripts/seo/prerender.mjs from putt.js and checked
+  against results/grid.csv.
+
+URL keys: s, d, p, r, o, m, mph (see CONTRACT.md, "The page").
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>How hard to hit a putt, and how far past the hole · Dogleg Data</title>
+<!-- seo -->
+<meta name="description" content="How hard to hit a putt, and how far past the hole? Set the stimp, length, slope and finish distance to see modeled putting speed off the putter and at the hole, and how wide the hole plays.">
+<link rel="canonical" href="https://doglegdata.com/putting-speed/">
+<meta name="theme-color" content="#F4EDE0">
+<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="How hard to hit a putt, and how far past the hole · Dogleg Data">
+<meta property="og:description" content="Set the stimp, putt length, slope and how far past the hole. See modeled putting speed off the putter and at the hole, and how wide the hole plays.">
+<meta property="og:url" content="https://doglegdata.com/putting-speed/">
+<meta property="og:site_name" content="Dogleg Data">
+<meta property="og:image" content="https://doglegdata.com/putting-speed/art/hero-1376.webp">
+<meta property="og:image:width" content="1376">
+<meta property="og:image:height" content="508">
+<meta property="og:image:alt" content="Retro illustration of a putt seen at ground level: a golf ball with speed lines behind it rolls along a dotted track toward the hole and flagstick, with trees, hills and a low sun behind">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How hard to hit a putt, and how far past the hole · Dogleg Data">
+<meta name="twitter:description" content="Set the stimp, putt length, slope and how far past the hole. See modeled putting speed off the putter and at the hole, and how wide the hole plays.">
+<meta name="twitter:image" content="https://doglegdata.com/putting-speed/art/hero-1376.webp">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://doglegdata.com/putting-speed/#tool",
+      "name": "Dogleg Data Putting Speed Lab",
+      "url": "https://doglegdata.com/putting-speed/",
+      "applicationCategory": "Sports",
+      "operatingSystem": "Any (web browser)",
+      "image": "https://doglegdata.com/putting-speed/art/hero-1376.webp",
+      "description": "How hard should you hit a putt? Set the stimp, putt length, slope, how far past the hole to finish and how far off center the ball arrives. The lab shows the modeled speed off the putter and at the hole, the width of hole that still catches the ball, the same stroke on stimp 8, 10 and 12, uphill and downhill grades, and when a downhill putt does not stop. Straight putts only.",
+      "publisher": {
+        "@id": "https://doglegdata.com/#org"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://doglegdata.com/putting-speed/#page",
+      "url": "https://doglegdata.com/putting-speed/",
+      "name": "How hard to hit a putt, and how far past the hole \u00b7 Dogleg Data",
+      "description": "How hard to hit a putt, and how far past the hole? Set the stimp, length, slope and finish distance to see modeled putting speed off the putter and at the hole, and how wide the hole plays.",
+      "abstract": "On a stimp 10 green, a straight, level 10 ft putt hit to finish 17 in past leaves the putter at 1.96 m/s and reaches the hole at 0.69 m/s (modeled from Penner, S1). A centered ball drops at up to 1.63 m/s (S6), so at that speed the hole catches it across 8.2 cm (3.2 in) of its 10.8 cm (4.3 in) width. Hit it to finish 6 ft past and the catch width falls to 3.9 cm; past 7.9 ft a centered ball lips out.",
+      "primaryImageOfPage": "https://doglegdata.com/putting-speed/art/hero-1376.webp",
+      "mainEntity": {
+        "@id": "https://doglegdata.com/putting-speed/#tool"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Dogleg Data",
+        "url": "https://doglegdata.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://doglegdata.com/#org",
+        "name": "Dogleg Data",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://doglegdata.com/assets/brand/avatar-512.png"
+        }
+      }
+    }
+  ]
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/putting-speed/putt.css">
+</head>
+<body>
+<a class="skip-link" href="#answer">Skip to the putting speed lab</a>
+<div class="wrap">
+
+<header class="page-head">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dogleg Data mark">
+      <path d="M8 28 V14 Q8 8 14 8 H21" fill="none" stroke="#1C1B18" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="26" cy="8" r="3.5" fill="#C05A36"/>
+    </svg>
+    <span class="wordmark">Dogleg Data</span>
+    <span class="tagline">Play the percentages</span>
+    <a class="home-link" href="/">&larr; <span class="long">Dogleg Data </span>home</a>
+  </div>
+</header>
+
+<!-- HERO SLOT: the artist adds the hero image here later.
+     To turn it on: add class "has-art" to the figure and put the <img> inside (pattern: site/smash-factor/index.html).
+     Without "has-art" the figure is not displayed, so the page is complete without it. Shown from 700 px wide
+     on tall screens only, so the inputs and the answer stay on a phone's first screen. -->
+<figure class="hero has-art" id="hero">
+  <img src="/putting-speed/art/hero-720.webp" srcset="/putting-speed/art/hero-720.webp 720w, /putting-speed/art/hero-1376.webp 1376w" sizes="(min-width:1440px) 88rem, 100vw" width="1376" height="508" loading="lazy" decoding="async" alt="Retro illustration of a putt seen at ground level: a golf ball with speed lines behind it rolls along a dotted track toward the hole and flagstick, with trees, hills and a low sun behind">
+</figure>
+
+<div id="app-loading" class="state-msg" role="status">Loading the putting speed lab&hellip;</div>
+<div id="app-error" class="state-msg state-error" role="alert" hidden>Could not load the putting speed lab. Try refreshing the page.</div>
+<noscript><div class="state-msg state-error">The putting speed lab needs JavaScript. Turn it on and reload.</div></noscript>
+
+<main id="app" class="layout" hidden>
+
+  <section class="intro" aria-labelledby="page-title">
+    <p class="kicker">Tool N&ordm; 012 &middot; Putting speed lab</p>
+    <h1 id="page-title">How hard should I hit a putt?</h1>
+    <p class="oneliner">Firm enough to finish past the hole, soft enough to drop.</p>
+    <p class="lede">Set the green speed, the putt length, the slope and how far past the hole a miss should finish. You get the speed off the putter, the speed at the hole and how much of the hole still catches the ball. A coach can change the finish and show a student the catch width move.</p>
+  </section>
+
+  <section class="card answer" id="answer" aria-label="Speed at the hole and your inputs">
+    <div class="ans" aria-live="polite">
+      <div class="ans-top">
+        <div class="ans-hole">
+          <p class="ans-kicker">At the hole <span class="tag tag-model">modeled</span></p>
+          <p class="ans-main" id="ans-main"></p>
+        </div>
+        <div class="ans-limit" id="ans-limit"></div>
+      </div>
+      <div class="ans-stats" id="ans-stats"></div>
+      <p class="ans-head" id="ans-head"></p>
+      <p class="ans-reason" id="ans-reason"></p>
+      <p class="ans-warn" id="ans-warn"></p>
+      <p class="ans-note" id="ans-note"></p>
+    </div>
+
+    <div class="inputs">
+      <div class="fld">
+        <label class="field-label" for="s-in">Stimp</label>
+        <div class="step">
+          <button type="button" class="step-b" id="s-dn" aria-label="Slower green, stimp down 0.5">&minus;</button>
+          <div class="unit-in"><input type="text" id="s-in" class="num-in" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="s-err"><span class="unit">ft</span></div>
+          <button type="button" class="step-b" id="s-up" aria-label="Faster green, stimp up 0.5">+</button>
+        </div>
+        <p class="err" id="s-err"></p>
+      </div>
+      <div class="fld">
+        <label class="field-label" for="d-in">Putt length</label>
+        <div class="step">
+          <button type="button" class="step-b" id="d-dn" aria-label="Shorter putt">&minus;</button>
+          <div class="unit-in"><input type="text" id="d-in" class="num-in" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="d-err"><span class="unit" id="d-unit">ft</span></div>
+          <button type="button" class="step-b" id="d-up" aria-label="Longer putt">+</button>
+        </div>
+        <p class="err" id="d-err"></p>
+      </div>
+      <div class="fld">
+        <label class="field-label" for="p-in">Slope <span class="unit-lbl" id="p-words"></span></label>
+        <div class="step">
+          <button type="button" class="step-b" id="p-dn" aria-label="More downhill, grade down 0.5 percent">&minus;</button>
+          <div class="unit-in"><input type="text" id="p-in" class="num-in" inputmode="text" autocomplete="off" spellcheck="false" aria-describedby="p-err p-help"><span class="unit">%</span></div>
+          <button type="button" class="step-b" id="p-up" aria-label="More uphill, grade up 0.5 percent">+</button>
+        </div>
+        <p class="help" id="p-help">+ uphill, &minus; downhill</p>
+        <p class="err" id="p-err"></p>
+      </div>
+      <div class="fld">
+        <label class="field-label" for="r-in">Finish past the hole</label>
+        <div class="step">
+          <button type="button" class="step-b" id="r-dn" aria-label="Finish closer to the hole">&minus;</button>
+          <div class="unit-in"><input type="text" id="r-in" class="num-in" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="r-err"><span class="unit" id="r-unit">in</span></div>
+          <button type="button" class="step-b" id="r-up" aria-label="Finish farther past the hole">+</button>
+        </div>
+        <p class="err" id="r-err"></p>
+      </div>
+      <div class="fld">
+        <label class="field-label" for="o-in">Off center <span class="unit-lbl">at the hole</span></label>
+        <div class="step">
+          <button type="button" class="step-b" id="o-dn" aria-label="Closer to center, 1 mm">&minus;</button>
+          <div class="unit-in"><input type="text" id="o-in" class="num-in" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="o-err"><span class="unit">mm</span></div>
+          <button type="button" class="step-b" id="o-up" aria-label="Farther off center, 1 mm">+</button>
+        </div>
+        <p class="err" id="o-err"></p>
+      </div>
+      <div class="fld fld-units">
+        <span class="field-label" id="units-lbl">Units</span>
+        <div class="unit-segs" role="group" aria-labelledby="units-lbl">
+          <div class="seg" role="group" aria-label="Speed unit">
+            <button type="button" id="mph-off" aria-pressed="true">m/s</button>
+            <button type="button" id="mph-on" aria-pressed="false">mph</button>
+          </div>
+          <div class="seg" role="group" aria-label="Distance unit">
+            <button type="button" id="m-off" aria-pressed="true">ft</button>
+            <button type="button" id="m-on" aria-pressed="false">m</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ans-actions">
+      <button type="button" class="btn" id="copy-btn">Copy link</button>
+      <span class="copy-msg" id="copy-msg" role="status"></span>
+    </div>
+  </section>
+
+  <section class="card hole" id="hole" aria-labelledby="hole-h">
+    <div class="card-head">
+      <h2 id="hole-h">The hole at this speed</h2>
+      <span class="tag tag-model">modeled</span>
+    </div>
+    <div class="hole-body">
+      <figure class="fig-hole">
+        <svg id="hole-svg" viewBox="0 0 300 318" role="img" aria-labelledby="hole-svg-t"><title id="hole-svg-t">The hole from above</title></svg>
+      </figure>
+      <div class="gauge-wrap">
+        <p class="ctx" id="gauge-ctx"></p>
+        <div class="gauge" id="gauge" aria-hidden="true">
+          <div class="g-row g-top" id="g-top"></div>
+          <div class="g-track" id="g-track"></div>
+          <div class="g-row g-bot" id="g-bot"></div>
+          <div class="g-row g-ticks" id="g-ticks"></div>
+        </div>
+        <p class="source-line">Hole 108 mm (<a class="sref" href="#s9">S9</a>) and ball 42.67 mm (<a class="sref" href="#s8">S8</a>), drawn to scale from above. The shaded band is the width that still catches the ball at its speed: 2 &times; hole radius &times; &radic;(1 &minus; speed &divide; 1.63 m/s), from Penner's fit to Holmes (<a class="sref" href="#s6">S6</a>).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card ladder" id="ladder" aria-labelledby="ladder-h">
+    <div class="card-head">
+      <h2 id="ladder-h">How far past?</h2>
+      <span class="tag tag-model">modeled</span>
+    </div>
+    <p class="ctx" id="ladder-ctx"></p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Roll-past ladder: speed off the putter, speed at the hole and catch width for each finish past the hole">
+      <table class="tbl lad-tbl">
+        <thead><tr><th scope="col">Past the hole</th><th scope="col" class="num">Off the putter <span class="u" id="lad-u1">m/s</span></th><th scope="col" class="num">At the hole <span class="u" id="lad-u2">m/s</span></th><th scope="col" class="num">Catch width <span class="u">cm</span></th></tr></thead>
+        <tbody id="lad-body"></tbody>
+      </table>
+    </div>
+    <p class="lad-limit" id="lad-limit"></p>
+  </section>
+
+  <section class="card greens" id="greens" aria-labelledby="greens-h">
+    <div class="card-head">
+      <h2 id="greens-h">Same stroke, other greens</h2>
+      <span class="tag tag-model">modeled</span>
+    </div>
+    <p class="ctx" id="greens-ctx"></p>
+    <div class="lanes" id="greens-list" role="list"></div>
+    <p class="source-line">Stimp 8, 10 and 12 sit inside the 7 to 12 ft that the USGA Green Section Record gave for US courses in 2003 (<a class="sref" href="#s16">S16</a>). Each lane puts the hole at the dark dot and the ball where it stops.</p>
+  </section>
+
+  <section class="card slope" id="slope" aria-labelledby="slope-h">
+    <div class="card-head">
+      <h2 id="slope-h">Uphill and downhill</h2>
+      <span class="tag tag-model">modeled</span>
+    </div>
+    <p class="ctx" id="slope-ctx"></p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Slope panel: speeds and where your stroke ends on each grade">
+      <table class="tbl slope-tbl">
+        <thead><tr><th scope="col">Grade</th><th scope="col" class="num">Off putter <span class="u" id="sl-u1">m/s</span></th><th scope="col" class="num">At hole <span class="u" id="sl-u2">m/s</span></th><th scope="col">Your stroke ends</th></tr></thead>
+        <tbody id="slope-body"></tbody>
+      </table>
+    </div>
+    <p class="nostop-line" id="nostop-line"></p>
+    <p class="note">Grades marked <span class="tag tag-steep">steep</span> sit past the USGA Green Section guidance cited in <a class="sref" href="#s16">S16</a>, which calls a 3% slope at stimp 10 too steep for a hole location.</p>
+  </section>
+
+  <section class="card claims" id="claims" aria-labelledby="claims-h">
+    <div class="card-head">
+      <h2 id="claims-h">What about 17 inches?</h2>
+    </div>
+    <p class="claims-lead">Golfers hear three figures for how far past the hole to aim. Each rests on a different kind of evidence, and no source we read measured an optimum.</p>
+    <div class="claim-grid" id="claim-grid"></div>
+  </section>
+
+  <section class="card context" id="context" aria-labelledby="context-h">
+    <div class="card-head">
+      <h2 id="context-h">For context</h2>
+      <span class="tag tag-ctx">context the model does not use</span>
+    </div>
+    <div class="ctx-grid">
+      <div class="ctx-item"><p class="ctx-v">1.6</p><p class="ctx-k">three-putts per round, 1 to 5 handicap (<a class="sref" href="#s14">S14</a>)</p></div>
+      <div class="ctx-item"><p class="ctx-v">3.2</p><p class="ctx-k">three-putts per round, 15+ handicap (<a class="sref" href="#s14">S14</a>)</p></div>
+      <div class="ctx-item"><p class="ctx-v">8 ft</p><p class="ctx-k">PGA Tour players one-putt half the time from here (<a class="sref" href="#s13">S13</a>)</p></div>
+      <div class="ctx-item"><p class="ctx-v">5 ft</p><p class="ctx-k">90-golfers one-putt half the time from here (<a class="sref" href="#s13">S13</a>)</p></div>
+    </div>
+  </section>
+
+  <section class="card drill" id="drill" aria-labelledby="drill-h">
+    <div class="card-head">
+      <h2 id="drill-h">With a student</h2>
+      <span class="tag tag-model">built from your numbers</span>
+    </div>
+    <p class="ctx">Set the lab to the green and putt in front of you, then run these steps with your student.</p>
+    <ol class="drill-list" id="drill-list"></ol>
+  </section>
+
+  <section class="card sources" id="sources" aria-labelledby="sources-h">
+    <div class="card-head">
+      <h2 id="sources-h">Sources and assumptions</h2>
+      <span class="tag tag-model">modeled</span>
+    </div>
+    <p class="src-lead">The lab's speeds, catch widths and finish distances are <b>modeled</b>: closed-form rolling physics from the sources below, with no putt measured for this page. The claims and context cards quote published figures. An S-number points to its entry below.</p>
+    <div class="src-grid">
+      <div>
+        <h3>The model</h3>
+        <ul class="plain">
+          <li><b>Green speed sets the drag.</b> The Stimpmeter rolls a ball onto the green at 1.83 m/s; the distance it rolls, the stimp, fixes a constant deceleration on a level green (<a class="sref" href="#s1">S1</a>, <a class="sref" href="#s2">S2</a>).</li>
+          <li><b>The 1.83 m/s exit speed is calculated, not measured.</b> Penner takes it from Holmes, and Grober knows of no direct measurement (<a class="sref" href="#s1">S1</a>, <a class="sref" href="#s2">S2</a>). An error in it gets squared: 6.4 ft/s in place of 6.0 ft/s raises the deceleration by 14%.</li>
+          <li><b>Constant deceleration.</b> The model holds the drag fixed along the putt. Penner cites a 10% variation over a 14 ft putt (<a class="sref" href="#s1">S1</a>).</li>
+          <li><b>Slope adds or removes 5/7 of gravity's pull</b> along the line, the share for a rolling solid ball (<a class="sref" href="#s1">S1</a>, eq. 36). When the downhill pull beats the drag, the ball does not stop (eq. 18).</li>
+        </ul>
+      </div>
+      <div>
+        <h3>What it leaves out</h3>
+        <ul class="plain">
+          <li><b>Straight putts.</b> The line runs straight up or down the slope. No break, no aim.</li>
+          <li><b>No grain, skid or hop.</b> The ball rolls from the putter face; speed-dependent drag is left out too (<a class="sref" href="#s1">S1</a>).</li>
+          <li><b>Capture held at 1.63 m/s on slopes.</b> On a slope the hole's capture limit shifts a little; this page holds 1.63 m/s. Penner's approximation gives 1.71 m/s uphill and 1.56 m/s downhill at 5 deg (<a class="sref" href="#s6">S6</a>).</li>
+          <li><b>Flagstick out.</b> The 1.63 m/s limit comes from a model of a ball and an open hole (<a class="sref" href="#s6">S6</a>, <a class="sref" href="#s7">S7</a>). No source in the log measured capture with the flagstick in.</li>
+          <li><b>Historic stimp tables.</b> The USGA green speed tables date from 1977 to 2008, and greens run faster now (<a class="sref" href="#s15">S15</a>, <a class="sref" href="#s16">S16</a>).</li>
+          <li><b>No best roll-past, no make odds.</b> The page shows the trade between speed and catch width. It names no best finish and gives no chance of holing.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Source list</h3>
+        <ol class="src-list">
+          <li id="s1"><b>S1</b> A. R. Penner, The physics of putting, Can. J. Phys. 80:83-96, 2002. <a href="http://www.raypenner.com/golf-putting.pdf">raypenner.com PDF</a></li>
+          <li id="s2"><b>S2</b> R. D. Grober, The Geometry of Putting on a Planar Surface, arXiv:1106.1698. <a href="https://arxiv.org/pdf/1106.1698">arxiv.org</a></li>
+          <li id="s4"><b>S4</b> Deceleration by stimp, our arithmetic from S1.</li>
+          <li id="s6"><b>S6</b> Capture speed and off-center entry, Penner restating Holmes 1991 (document in S1).</li>
+          <li id="s7"><b>S7</b> Hogan and Antali, Mechanics of the golf lip out, R. Soc. Open Sci. 12:250907, 2025. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12585879/">pmc.ncbi.nlm.nih.gov</a></li>
+          <li id="s8"><b>S8</b> R&amp;A Equipment Rules, Part 4, ball diameter. <a href="https://www.randa.org/roe/the-rules-of-equipment/part-4-conformance-of-balls">randa.org</a></li>
+          <li id="s9"><b>S9</b> Hole size, Rules of Golf definition, as quoted in S7.</li>
+          <li id="s10"><b>S10</b> Pelz Golf, tribute timeline. <a href="https://pelzgolf.com/tribute/">pelzgolf.com</a></li>
+          <li id="s11"><b>S11</b> Martin Hyv&auml;rinen, Optimal putting speed, 2025. <a href="https://mhgolf.se/optimal-putting-speed/">mhgolf.se</a></li>
+          <li id="s13"><b>S13</b> Mark Broadie, Assessing Golfer Performance on the PGA TOUR, 2011 draft. <a href="http://www.columbia.edu/~mnb2/broadie/Assets/strokes_gained_pga_broadie_20110408.pdf">columbia.edu PDF</a></li>
+          <li id="s14"><b>S14</b> Arccos, Pros vs. Joes: Analyzing 3-Putts, 2017. <a href="https://ca.arccosgolf.com/blogs/community/pros-vs-joes-analyzing-3-putts">arccosgolf.com</a></li>
+          <li id="s15"><b>S15</b> A. M. Eadko, The Stimpmeter: A Perspective, USGA Green Section Record, 1984. <a href="https://gsrpdf.lib.msu.edu/?file=%2F1980s%2F1984%2F840912.pdf">msu.edu PDF</a></li>
+          <li id="s16"><b>S16</b> Jerry Lemons, USGA Green Section Record, July-August 2008. <a href="https://gsrpdf.lib.msu.edu/?file=%2F2000s%2F2008%2F080721.pdf">msu.edu PDF</a></li>
+        </ol>
+        <p class="source-line">Full source log: <a href="https://github.com/rathor21/dogleg-data/blob/main/analysis/012-putting-speed/SOURCES.md">SOURCES.md</a></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- prerender:start -->
+<!-- Generated by scripts/seo/prerender.mjs from this page's own model. Edit the script and rerun it; hand edits here are overwritten. -->
+<section class="card answers" id="answers" aria-labelledby="answers-h">
+  <h2 id="answers-h">How fast should a putt reach the hole?</h2>
+  <p class="answers-lead">On a stimp 10 green, a straight, level 10 ft putt hit to finish 17 in past leaves the putter at 1.96 m/s and reaches the hole at 0.69 m/s (modeled from Penner, S1). A centered ball drops at up to 1.63 m/s (S6), so at that speed the hole catches it across 8.2 cm (3.2 in) of its 10.8 cm (4.3 in) width. Hit it to finish 6 ft past and the catch width falls to 3.9 cm; past 7.9 ft a centered ball lips out.</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
+    <table class="tbl answers-table">
+      <caption id="answers-cap">A straight, level 10 ft putt hit to finish 17 in past, by green speed. Every value is modeled.</caption>
+      <thead><tr><th scope="col">Stimp <span class="u">ft</span></th><th scope="col" class="num">Off the putter <span class="u">m/s</span></th><th scope="col" class="num">At the hole <span class="u">m/s</span></th><th scope="col" class="num">Catch width <span class="u">cm</span></th><th scope="col" class="num">Centered ball lips out past <span class="u">ft</span></th><th scope="col" class="num">Ball does not stop from <span class="u">% downhill</span></th></tr></thead>
+      <tbody><tr><th scope="row">7</th><td class="num">2.34</td><td class="num">0.82</td><td class="num">7.6</td><td class="num">5.6</td><td class="num">11.2</td></tr><tr><th scope="row">8</th><td class="num">2.19</td><td class="num">0.77</td><td class="num">7.8</td><td class="num">6.3</td><td class="num">9.8</td></tr><tr><th scope="row">9</th><td class="num">2.06</td><td class="num">0.73</td><td class="num">8.0</td><td class="num">7.1</td><td class="num">8.7</td></tr><tr><th scope="row">10</th><td class="num">1.96</td><td class="num">0.69</td><td class="num">8.2</td><td class="num">7.9</td><td class="num">7.8</td></tr><tr><th scope="row">11</th><td class="num">1.86</td><td class="num">0.66</td><td class="num">8.3</td><td class="num">8.7</td><td class="num">7.1</td></tr><tr><th scope="row">12</th><td class="num">1.78</td><td class="num">0.63</td><td class="num">8.5</td><td class="num">9.5</td><td class="num">6.5</td></tr><tr><th scope="row">13</th><td class="num">1.71</td><td class="num">0.60</td><td class="num">8.6</td><td class="num">10.3</td><td class="num">6.0</td></tr></tbody>
+    </table>
+  </div>
+  <p class="source-line">Modeled: deceleration from the Stimpmeter's calculated 1.83 m/s exit speed (<a href="#s1">S1</a>, <a href="#s2">S2</a>, <a href="#s4">S4</a>), capture at up to 1.63 m/s for a centered ball, flagstick out (<a href="#s6">S6</a>). 17 in past is the figure Pelz names, a vendor claim (<a href="#s10">S10</a>); no source measured a best roll-past. Use the lab above for your own green, putt, slope and roll-past.</p>
+</section>
+<!-- prerender:end -->
+
+<footer class="foot">
+  <p class="signoff">Dogleg Data &middot; Play the percentages.</p>
+  <p>Charts are free to use with credit: <a href="/cite/">doglegdata.com/cite</a></p>
+</footer>
+
+</div>
+
+<script>
+/* If the app does not start (a failed module import, an old browser), swap the loading text for the error. */
+(function(){
+  function fail(){
+    if (window.__puttReady) return;
+    var l=document.getElementById('app-loading'), e=document.getElementById('app-error');
+    if (l) l.hidden=true;
+    if (e) e.hidden=false;
+  }
+  window.addEventListener('error', function(ev){ if (ev && ev.filename && /putting-speed/.test(ev.filename)) fail(); });
+  setTimeout(fail, 20000);
+})();
+</script>
+<script type="module" src="/putting-speed/app.js"></script>
+</body>
+</html>

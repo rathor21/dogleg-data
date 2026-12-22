@@ -1,0 +1,15 @@
+situation,id,name,rule,penalty,relief_size,source
+red,sd,Stroke and distance,17.1d(1),1,"1 club-length, or the teeing area from the tee",S1; S9
+red,line,Back-on-the-line,17.1d(2),1,"1 club-length, no limit back",S2; S3
+red,lateral,Lateral drop,17.1d(3),1,2 club-lengths,S1; S3
+yellow,sd,Stroke and distance,17.1d(1),1,"1 club-length, or the teeing area from the tee",S1; S9
+yellow,line,Back-on-the-line,17.1d(2),1,"1 club-length, no limit back",S2; S3
+unplayable,sd,Stroke and distance,19.2a,1,"1 club-length, or the teeing area from the tee",S3; S9
+unplayable,line,Back-on-the-line,19.2b,1,"1 club-length, no limit back",S2; S3
+unplayable,lateral,Lateral drop,19.2c,1,2 club-lengths,S1; S3
+bunker,sd,Stroke and distance,19.3a,1,"1 club-length, or the teeing area from the tee",S4; S9
+bunker,line_in,Back-on-the-line in the bunker,19.3a,1,"1 club-length, no limit back, inside the bunker",S4
+bunker,lateral_in,Lateral drop in the bunker,19.3a,1,"2 club-lengths, inside the bunker",S4
+bunker,line_out,Back-on-the-line outside the bunker,19.3b,2,"1 club-length, no limit back",S4
+lost,sd,Stroke and distance,18.2b,1,"1 club-length, or the teeing area from the tee",S5; S9
+lost,e5,E-5 fairway drop,E-5,2,2 club-lengths beyond each line of the corridor,S6

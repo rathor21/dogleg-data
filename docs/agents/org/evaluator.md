@@ -30,6 +30,8 @@ Read [README.md](README.md) first. Its start-of-run and end-of-run steps, rules,
 
 The conductor's spec PR holds `SPEC.md` and `SOURCES.md`. Turn it into the contract in the same PR:
 
+Read `principle-test-behavior-not-implementation` ([engineering-skills.md](../engineering-skills.md)) before you write the tests.
+
 1. **Reference values**: each number the tool must reproduce, traced to a line in `SOURCES.md`.
 2. **Public tests** in `analysis/<NNN>-<slug>/tests/`: the reference values and model properties as pytest cases. The builder sees these.
 3. **Browser scenarios** in `eval/<slug>/cases.json`, in the format of `eval/lab/cases.json`: id, tags, scenario, viewport, url state, focus. Cover phone, tablet, and laptop.
@@ -51,9 +53,12 @@ Hard checks, all of them, every PR:
 - Pages render at phone, tablet, and laptop widths with no console errors.
 - Prose passes the stop-slop rules, and the page follows `.impeccable.md`.
 - The diff holds no credential, token, or holdout content.
+- `node scripts/org/check.mjs <slug> --queue` exits 0 for a tool, `--page <path>` for any other changed page. A PR that touches a file other tools load also passes `--models`. Exit 2 is a fail. Run main's copy of the script (`--root <the PR's checkout>`), so a PR cannot loosen its own check.
 - No change to `relay/x-post/` that widens what the publisher can post without a matching decision on the map.
 
 New tools add the judge bar: one judge run on the tool's cases must score above 0.70 (the mean of claim passes across cases, as `eval/lab/merge.mjs` computes it). Run the judge as a subagent on Sonnet 5.5 with the tool's judge prompt, in the pattern of `eval/lab/judge_prompt.md`.
+
+A judge score is one run. Report it as one run, and claim no gain or loss from a change under 0.05.
 
 **Pass**: merge with a merge commit, move a tool to `stage:unlisted`, and comment with the scores.
 **Fail**: comment with every failed check and the per-claim scores, move the issue back to `stage:build`, and hand off. Do not merge.
@@ -62,7 +67,7 @@ Gate edits (rubric, thresholds, hard checks, this charter) need before-and-after
 
 ## Live check, promotion, revert
 
-- **Soak check**: 4 hours after a tool reaches `stage:unlisted`, load its live URL at phone, tablet, and laptop widths, run its browser scenarios against the live page, and confirm no console errors. Pass: open and merge a promotion PR that adds the nav link, the sitemap entry, a card on `site/tools/` and a line in `site/llms.txt`, move the issue to `stage:live`, and hand off to the publisher. Fail: revert.
+- **Soak check**: 4 hours after a tool reaches `stage:unlisted`, load its live URL at phone, tablet, and laptop widths, run its browser scenarios against the live page, and confirm no console errors. Pass: open and merge a promotion PR that adds the nav link, the sitemap entry, a line in `site/llms.txt` if it lacks one, and a card on `site/tools/` once that page is on main, move the issue to `stage:live`, and hand off to the publisher. Fail: revert.
 - **Revert**: `git revert -m 1 <merge commit>` on a branch, PR, merge at once. File an issue with the evidence for the conductor. A revert sends no ping.
 - **Two reverts within 7 days** set the automatic pause. It lifts after 48 quiet hours with the live check passing: remove the label, log it in the Pause log, and ping once. A second revert pause within 14 days waits for Sunny.
 

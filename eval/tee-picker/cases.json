@@ -1,0 +1,228 @@
+[
+  {
+    "id": "phone-default-first-visit",
+    "page": "tee-picker/",
+    "tags": [
+      "phone",
+      "search",
+      "headline"
+    ],
+    "scenario": "A golfer arrives from search on a phone asking which tees to play. No inputs are set.",
+    "viewport": {
+      "w": 390,
+      "h": 844,
+      "dpr": 3,
+      "mobile": true
+    },
+    "url": "",
+    "focus": "The drive 225 yd total; the band 5,800 to 6,000 yd; the pick Back (6,000); the five default sets."
+  },
+  {
+    "id": "phone-off-row",
+    "page": "tee-picker/",
+    "tags": [
+      "phone",
+      "headline",
+      "modeled"
+    ],
+    "scenario": "A golfer who drives it 212 yards types that distance.",
+    "viewport": {
+      "w": 390,
+      "h": 844,
+      "dpr": 3,
+      "mobile": true
+    },
+    "url": "d=212",
+    "focus": "The drive 212 yd; the band 5,488 to 5,688 yd marked modeled, between the 200 and 225 yd rows; no set in the band; the pick Middle (5,200), 288 yd short."
+  },
+  {
+    "id": "phone-handicap-fallback",
+    "page": "tee-picker/",
+    "tags": [
+      "phone",
+      "handicap"
+    ],
+    "scenario": "A 16 handicap who does not know their driving distance picks the 13 to 20 band.",
+    "viewport": {
+      "w": 390,
+      "h": 844,
+      "dpr": 3,
+      "mobile": true
+    },
+    "url": "hb=13-20",
+    "focus": "The 13-20 band chosen; the drive 200.0 yd from the R&A average, labeled an average; the band 5,200 to 5,400 yd; the pick Middle (5,200)."
+  },
+  {
+    "id": "phone-own-card",
+    "page": "tee-picker/",
+    "tags": [
+      "phone",
+      "card"
+    ],
+    "scenario": "In the car park a golfer types the three tee sets from the scorecard and a 240 yard drive.",
+    "viewport": {
+      "w": 390,
+      "h": 844,
+      "dpr": 3,
+      "mobile": true
+    },
+    "url": "d=240&y=6520,6110,5240&n=Blue,White,Red",
+    "focus": "The drive 240 yd; the sets Blue 6,520, White 6,110 and Red 5,240; the band 6,040 to 6,240 yd marked modeled; the pick White (6,110), in band."
+  },
+  {
+    "id": "phone-landscape-metres",
+    "page": "tee-picker/",
+    "tags": [
+      "phone_land",
+      "units"
+    ],
+    "scenario": "A golfer abroad turns the phone sideways and switches to metres with a 250 yard drive.",
+    "viewport": {
+      "w": 844,
+      "h": 390,
+      "dpr": 3,
+      "mobile": true
+    },
+    "url": "d=250&m=1",
+    "focus": "Distances in metres: the drive about 229 m; the band about 5,669 to 5,852 m; the pick Back, about 183 m short (200 yd)."
+  },
+  {
+    "id": "phone-ladder",
+    "page": "tee-picker/",
+    "tags": [
+      "phone",
+      "ladder"
+    ],
+    "scenario": "A golfer scrolls to the band strip to see where each tee set sits against the chart.",
+    "viewport": {
+      "w": 390,
+      "h": 844,
+      "dpr": 3,
+      "mobile": true
+    },
+    "url": "",
+    "focus": "The S1 rows from 100 to 275 yd; the 225 yd drive marked; the five sets placed by length; Back inside the 5,800 to 6,000 band.",
+    "actions": [
+      "scrollTo:#ladder"
+    ]
+  },
+  {
+    "id": "tablet-coach-approach",
+    "page": "tee-picker/",
+    "tags": [
+      "tablet",
+      "coach",
+      "approach"
+    ],
+    "scenario": "A coach types a student's 212 yard drive and the par 4s from the card: 440 on the tips, 400 on the back, 360 on the middle.",
+    "viewport": {
+      "w": 820,
+      "h": 1180,
+      "dpr": 2,
+      "mobile": true
+    },
+    "url": "d=212&p4=440,400,360,,",
+    "focus": "Tips 440 and Back 400: more than a 3-metal left (228 and 188 yd); Middle 360: 148 yd left, 4-iron; Forward and Family par 4s marked default and modeled.",
+    "actions": [
+      "scrollTo:#approach"
+    ]
+  },
+  {
+    "id": "tablet-handicap",
+    "page": "tee-picker/",
+    "tags": [
+      "tablet",
+      "handicap"
+    ],
+    "scenario": "A 14.2 index golfer types the ratings for the back and middle tees to see what moving up does to the handicap.",
+    "viewport": {
+      "w": 820,
+      "h": 1180,
+      "dpr": 2,
+      "mobile": true
+    },
+    "url": "hi=14.2&cr=,71.8,69.4,,&sl=,131,124,,&par=,72,72,,",
+    "focus": "Course Handicap Back 16 and Middle 13; the change about 3 shots fewer from the middle; the CR, Slope and par per set shown.",
+    "actions": [
+      "scrollTo:#handicap"
+    ]
+  },
+  {
+    "id": "tablet-context",
+    "page": "tee-picker/",
+    "tags": [
+      "tablet",
+      "context"
+    ],
+    "scenario": "A coach scrolls to the context panel to explain the program to a student.",
+    "viewport": {
+      "w": 820,
+      "h": 1180,
+      "dpr": 2,
+      "mobile": true
+    },
+    "url": "",
+    "focus": "The 6,700 yd vs 8,100 yd Tour line; the R&A averages by handicap with the 15 percent note; the Best Tees 7-iron anchors (138 yd to about 6,100) named as not modeled.",
+    "actions": [
+      "scrollTo:#context"
+    ]
+  },
+  {
+    "id": "laptop-long-hitter",
+    "page": "tee-picker/",
+    "tags": [
+      "laptop",
+      "headline",
+      "clamped"
+    ],
+    "scenario": "A long hitter at a desk types a 290 yard drive.",
+    "viewport": {
+      "w": 1440,
+      "h": 900,
+      "dpr": 1,
+      "mobile": false
+    },
+    "url": "d=290",
+    "focus": "The drive 290 yd; the band 6,700 to 6,900 yd with a note that the chart stops at 275 yd; the pick Tips (6,800)."
+  },
+  {
+    "id": "laptop-coach-card",
+    "page": "tee-picker/",
+    "tags": [
+      "laptop",
+      "coach"
+    ],
+    "scenario": "A coach prepares a first-tee card for a student who drives it 212 yards.",
+    "viewport": {
+      "w": 1440,
+      "h": 900,
+      "dpr": 1,
+      "mobile": false
+    },
+    "url": "d=212",
+    "focus": "The coach card with the drive 212 yd, the band 5,488 to 5,688 yd marked modeled, the pick Middle (5,200) and its approach club, 7-iron.",
+    "actions": [
+      "scrollTo:#coach"
+    ]
+  },
+  {
+    "id": "laptop-sources",
+    "page": "tee-picker/",
+    "tags": [
+      "laptop",
+      "sources"
+    ],
+    "scenario": "A skeptical reader scrolls to the sources and assumptions.",
+    "viewport": {
+      "w": 1440,
+      "h": 900,
+      "dpr": 1,
+      "mobile": false
+    },
+    "url": "",
+    "focus": "Total distance stated; S1 guideline with rows every 25 yd; interpolation and the par-4 scale marked modeled; Longleaf club percentages credited to TrackMan with data not shown; handicap a weak guide to distance.",
+    "actions": [
+      "scrollTo:#sources"
+    ]
+  }
+]

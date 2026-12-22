@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<!--
+Tool 013: what tees should I play? The tee picker. Contract: analysis/013-tee-picker/CONTRACT.md.
+Unlisted until promotion: no nav link, no sitemap entry, no tools hub card, no llms.txt line.
+
+Every number on this page comes from one of two places:
+- SOURCES.md (S-numbers), written into the markup below with its S-number beside it, or
+- the model: tees.js (browser port of analysis/013-tee-picker/tees.py), rendered live by app.js
+  through view.js. analysis/013-tee-picker/results/published.json holds every number the page
+  prints on its default screen and on each browser scenario; tests/parity.mjs checks view.js against it.
+  The answers section after </main> is written by scripts/seo/prerender.mjs from tees.js and checked
+  against results/bands.csv.
+
+URL keys: d, g, hb, y, n, p4, hi, cr, sl, par, m (see CONTRACT.md, "The page").
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>What tees should I play, based on driver distance · Dogleg Data</title>
+<!-- seo -->
+<meta name="description" content="What tees should I play? Use the Tee It Forward chart: a length band based on driver distance, the set on your card, and the modeled club into a par 4.">
+<link rel="canonical" href="https://doglegdata.com/tee-picker/">
+<meta name="theme-color" content="#F4EDE0">
+<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="What tees should I play, based on driver distance · Dogleg Data">
+<meta property="og:description" content="The Tee It Forward chart by driver distance: your length band, the set on your card, and the modeled club left into a par 4.">
+<meta property="og:url" content="https://doglegdata.com/tee-picker/">
+<meta property="og:site_name" content="Dogleg Data">
+<meta property="og:image" content="https://doglegdata.com/tee-picker/art/hero-1376.webp">
+<meta property="og:image:width" content="1376">
+<meta property="og:image:height" content="508">
+<meta property="og:image:alt" content="Retro illustration of a fairway seen at ground level from the tee: five pairs of round tee markers in black, blue, cream, clay and oxblood stand one behind another down the hole, each pair farther back, toward a flagstick, trees, hills and a low sun">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="What tees should I play, based on driver distance · Dogleg Data">
+<meta name="twitter:description" content="The Tee It Forward chart by driver distance: your length band, the set on your card, and the modeled club left into a par 4.">
+<meta name="twitter:image" content="https://doglegdata.com/tee-picker/art/hero-1376.webp">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://doglegdata.com/tee-picker/#tool",
+      "name": "Dogleg Data Tee Picker",
+      "url": "https://doglegdata.com/tee-picker/",
+      "applicationCategory": "Sports",
+      "operatingSystem": "Any (web browser)",
+      "image": "https://doglegdata.com/tee-picker/art/hero-1376.webp",
+      "description": "What tees should you play? Type your total driver distance, or pick a handicap band for an R&A average, and the 18-hole length of each tee set on your scorecard. The tool reads the length band from the PGA of America and USGA Tee It Forward chart, points to the set on your card in or nearest that band, shows the club left into an example par 4 from each set, and, with your ratings, your Course Handicap from each set.",
+      "publisher": {
+        "@id": "https://doglegdata.com/#org"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://doglegdata.com/tee-picker/#page",
+      "url": "https://doglegdata.com/tee-picker/",
+      "name": "What tees should I play, based on driver distance \u00b7 Dogleg Data",
+      "description": "What tees should I play? Use the Tee It Forward chart: a length band based on driver distance, the set on your card, and the modeled club into a par 4.",
+      "abstract": "With a 225-yard total drive, the PGA of America and USGA Tee It Forward chart (S1) says play 5,800 to 6,000 yards. On a card of the USGA's five suggested lengths, 3,600 to 6,800 yd (S4), that is Back (6,000). From Back, the example par 4 of 386 yd (modeled from Longleaf, S5) leaves 161 yd: a 4-iron.",
+      "primaryImageOfPage": "https://doglegdata.com/tee-picker/art/hero-1376.webp",
+      "mainEntity": {
+        "@id": "https://doglegdata.com/tee-picker/#tool"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Dogleg Data",
+        "url": "https://doglegdata.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://doglegdata.com/#org",
+        "name": "Dogleg Data",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://doglegdata.com/assets/brand/avatar-512.png"
+        }
+      }
+    }
+  ]
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tee-picker/tees.css">
+</head>
+<body>
+<a class="skip-link" href="#answer">Skip to the tee picker</a>
+<div class="wrap">
+
+<header class="page-head">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dogleg Data mark">
+      <path d="M8 28 V14 Q8 8 14 8 H21" fill="none" stroke="#1C1B18" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="26" cy="8" r="3.5" fill="#C05A36"/>
+    </svg>
+    <span class="wordmark">Dogleg Data</span>
+    <span class="tagline">Play the percentages</span>
+    <a class="home-link" href="/">&larr; <span class="long">Dogleg Data </span>home</a>
+  </div>
+</header>
+
+<div id="app-loading" class="state-msg" role="status">Loading the tee picker&hellip;</div>
+<div id="app-error" class="state-msg state-error" role="alert" hidden>Could not load the tee picker. Try refreshing the page.</div>
+<noscript><div class="state-msg state-error">The tee picker needs JavaScript. Turn it on and reload.</div></noscript>
+
+<main id="app" class="layout" hidden>
+
+  <section class="intro" aria-labelledby="page-title">
+    <p class="kicker">Tool N&ordm; 013 &middot; Tee picker</p>
+    <h1 id="page-title">What tees should I play?</h1>
+    <p class="oneliner">Pick your tees by how far you drive it.</p>
+    <p class="lede">Type your drive and the sets on your card. The PGA of America and USGA Tee It Forward chart gives a length band. You see the set in or nearest it and the club each set leaves into a par 4. Coaches: type a student’s drive to compare tees.</p>
+  </section>
+
+  <section class="card answer" id="answer" aria-label="Your length band, the set to play, and your inputs">
+    <div class="ans" aria-live="polite">
+      <p class="ans-kicker"><span>Your 18-hole length</span> <span class="tag" id="band-tag"></span></p>
+      <p class="ans-main"><span class="big" id="band-big"></span><span class="big-u" id="band-u">yd</span></p>
+      <p class="ans-pick" id="ans-pick"></p>
+      <p class="ans-head" id="ans-head"></p>
+      <p class="ans-proof" id="ans-proof"></p>
+    </div>
+
+    <div class="inputs">
+      <div class="fld fld-drive">
+        <label class="field-label" for="d-in">Driver distance <span class="unit-lbl">total, carry + roll</span></label>
+        <div class="step">
+          <button type="button" class="step-b" id="d-dn" aria-label="Shorter drive, 5 down">&minus;</button>
+          <div class="unit-in"><input type="text" id="d-in" class="num-in" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="d-err d-src"><span class="unit" id="d-unit">yd</span></div>
+          <button type="button" class="step-b" id="d-up" aria-label="Longer drive, 5 up">+</button>
+        </div>
+        <p class="err" id="d-err"></p>
+      </div>
+      <div class="fld fld-units">
+        <span class="field-label" id="units-lbl">Units</span>
+        <div class="seg" role="group" aria-labelledby="units-lbl">
+          <button type="button" id="m-off" aria-pressed="true">yd</button>
+          <button type="button" id="m-on" aria-pressed="false">m</button>
+        </div>
+      </div>
+    </div>
+    <p class="d-src" id="d-src"></p>
+
+    <div class="hb">
+      <button type="button" class="hb-toggle" id="hb-toggle" aria-expanded="false" aria-controls="hb-panel">No distance? Use a handicap average</button>
+      <div class="hb-panel" id="hb-panel" hidden>
+        <div class="hb-row">
+          <div class="seg seg-g" role="group" aria-label="Group for the average">
+            <button type="button" id="g-men" aria-pressed="true">Men</button>
+            <button type="button" id="g-women" aria-pressed="false">Women</button>
+          </div>
+        </div>
+        <div class="chips" id="hb-chips" role="group" aria-label="Handicap band"></div>
+        <p class="hb-help">Average total drive of club golfers measured on course in the UK <span class="srcs">(<a class="sref" href="#s7">S7</a>)</span>. Handicap explains about 15 percent of driving distance <span class="srcs">(<a class="sref" href="#s7c">S7c</a>)</span>, so your own number beats the average.</p>
+      </div>
+    </div>
+
+    <div class="sets" id="sets" aria-labelledby="sets-h">
+      <div class="sets-head">
+        <h2 id="sets-h">Tee sets on your card</h2>
+        <span class="sets-u" id="sets-u">18 holes, yd</span>
+      </div>
+      <div class="set-list" id="set-list" role="list"></div>
+      <div class="sets-actions">
+        <button type="button" class="btn" id="add-set">Add a set</button>
+        <button type="button" class="btn" id="reset-sets">Default card</button>
+        <button type="button" class="btn" id="copy-btn">Copy link</button>
+        <span class="copy-msg" id="copy-msg" role="status"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- HERO SLOT: the artist adds the hero image here later. Add class "has-art" and put the <img> inside.
+       It sits after #answer in the page, so on a phone the headline and inputs come first. -->
+  <figure class="hero has-art" id="hero"><img src="art/hero-720.webp" srcset="art/hero-720.webp 720w, art/hero-1376.webp 1376w" sizes="(min-width:700px) 596px, 100vw" width="1376" height="508" decoding="async" alt="Retro illustration of a fairway seen at ground level from the tee: five pairs of round tee markers in black, blue, cream, clay and oxblood stand one behind another down the hole, each pair farther back, toward a flagstick, trees, hills and a low sun"></figure>
+
+  <section class="card ladder" id="ladder" aria-labelledby="ladder-h">
+    <div class="card-head">
+      <h2 id="ladder-h">Your card on the chart</h2>
+      <span class="tag tag-ctx">S1, a guideline</span>
+    </div>
+    <p class="ctx" id="ladder-ctx"></p>
+    <div class="lad" id="lad" role="img" aria-label=""></div>
+    <p class="source-line">Rows: the Tee It Forward chart, driver distance against an 18-hole length band, every 25 yd from 100 to 275 yd <span class="srcs">(<a class="sref" href="#s1">S1</a>)</span>. The clay row is your drive. Each vertical line is a set on your card, placed by its length.</p>
+  </section>
+
+  <section class="card approach" id="approach" aria-labelledby="approach-h">
+    <div class="card-head">
+      <h2 id="approach-h">What you hit into a par 4</h2>
+      <span class="tag tag-model">modeled</span>
+    </div>
+    <p class="ctx" id="approach-ctx"></p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Approach table: par 4 length, yards left and club for each set">
+      <table class="tbl ap-tbl">
+        <thead><tr><th scope="col">Set</th><th scope="col">Par 4 <span class="u" id="ap-u1">yd</span></th><th scope="col" class="num">Left <span class="u" id="ap-u2">yd</span></th><th scope="col">Club</th></tr></thead>
+        <tbody id="ap-body"></tbody>
+      </table>
+    </div>
+    <p class="note" id="longleaf"></p>
+    <p class="source-line">Default par 4: the set's length &times; 361 / 5,618, from Longleaf's 361 yd par 4 for a driver and a 6-iron on its 5,618 yd course <span class="srcs">(<a class="sref" href="#s5">S5</a>)</span>. Type your card's par 4 to replace it. Clubs: the S5 carry, a percent of your driver carry, nearest the yards left.</p>
+  </section>
+
+  <section class="card handicap" id="handicap" aria-labelledby="handicap-h">
+    <div class="card-head">
+      <h2 id="handicap-h">Does it change my handicap?</h2>
+      <span class="tag tag-ctx">Rule 6.1a, <a class="sref" href="#s10">S10</a></span>
+    </div>
+    <div class="fld fld-hi">
+      <label class="field-label" for="hi-in">Handicap Index <span class="unit-lbl">plus index as +2.4</span></label>
+      <input type="text" id="hi-in" class="txt-in" inputmode="text" autocomplete="off" spellcheck="false" aria-describedby="hi-err">
+      <p class="err" id="hi-err"></p>
+    </div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Course Handicap from each set">
+      <table class="tbl hc-tbl">
+        <thead><tr><th scope="col">Set</th><th scope="col">Course Rating</th><th scope="col">Slope</th><th scope="col">Par</th><th scope="col" class="num">Course Handicap</th><th scope="col" class="num">Change</th></tr></thead>
+        <tbody id="hc-body"></tbody>
+      </table>
+    </div>
+    <div class="hc-lines" id="hc-lines" aria-live="polite"></div>
+    <p class="note" id="hc-rule"></p>
+    <p class="source-line">Course Handicap = Index &times; Slope / 113 + (Course Rating &minus; par), Rule 6.1a <span class="srcs">(<a class="sref" href="#s10">S10</a>)</span>, rounded as in our shots received tool. Change: from the set the chart points to, before rounding.</p>
+  </section>
+
+  <section class="card context" id="context" aria-labelledby="context-h">
+    <div class="card-head">
+      <h2 id="context-h">Where the chart comes from</h2>
+      <span class="tag tag-ctx">context</span>
+    </div>
+    <div class="ctx-grid">
+      <div class="ctx-block">
+        <h3>Tee It Forward</h3>
+        <p>The PGA of America and the USGA launched the program in 2011 and call the chart a guideline <span class="srcs">(<a class="sref" href="#s1">S1</a>)</span>. It sizes the course to the golfer.</p>
+        <div class="ctx-pair">
+          <div class="ctx-item"><p class="ctx-v">6,700 yd</p><p class="ctx-k">an amateur's course</p></div>
+          <div class="ctx-item"><p class="ctx-v">8,100 yd</p><p class="ctx-k">the same test for a Tour player, in proportion</p></div>
+        </div>
+        <p class="ctx-src">The launch release <span class="srcs">(<a class="sref" href="#s3">S3</a>)</span> sets those two side by side.</p>
+      </div>
+      <div class="ctx-block">
+        <h3>Average drive by handicap</h3>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="R&amp;A average total drive by handicap band">
+          <table class="tbl ra-tbl">
+            <thead><tr><th scope="col">Handicap</th><th scope="col" class="num">Men <span class="u">yd</span></th><th scope="col" class="num">Women <span class="u">yd</span></th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Under 6</th><td class="num">239.2</td><td class="num">196.7</td></tr>
+              <tr><th scope="row">6 to 12</th><td class="num">219.8</td><td class="num">177.5</td></tr>
+              <tr><th scope="row">13 to 20</th><td class="num">200.0</td><td class="num">155.0</td></tr>
+              <tr><th scope="row">21 to 28</th><td class="num" rowspan="2">176.6</td><td class="num">141.5</td></tr>
+              <tr><th scope="row">29 and over</th><td class="num">119.8</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="ctx-src">Total drive, UK club golfers measured on course: men in 2019, with 21 and over as one group; women 2013 to 2019 <span class="srcs">(<a class="sref" href="#s7">S7</a>)</span>. Handicap explains about 15 percent of driving distance <span class="srcs">(<a class="sref" href="#s7c">S7c</a>)</span>.</p>
+      </div>
+      <div class="ctx-block">
+        <h3>Best Tees: 7-iron</h3>
+        <div class="ctx-pair">
+          <div class="ctx-item"><p class="ctx-v">138 yd</p><p class="ctx-k">7-iron: about 6,100 yd</p></div>
+          <div class="ctx-item"><p class="ctx-v">100 yd</p><p class="ctx-k">7-iron: about 4,400 yd</p></div>
+        </div>
+        <p class="ctx-src">The USGA's 2023 Best Tees method starts from 7-iron distance <span class="srcs">(<a class="sref" href="#s4">S4</a>)</span>. Its full bands sit in a graphic we could not read, so this page does not model it.</p>
+        <p class="ctx-src">Longleaf <span class="srcs">(<a class="sref" href="#s5">S5</a>)</span> runs longer and starts from driver carry: 200 yd of carry points to 5,618 yd.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card coach" id="coach" aria-labelledby="coach-h">
+    <div class="card-head">
+      <h2 id="coach-h">First tee card</h2>
+      <span class="tag tag-model">built from your numbers</span>
+    </div>
+    <p class="ctx">With a student: show this on the first tee and ask what club they expect to hit into the par 4.</p>
+    <dl class="coach-card" id="coach-card"></dl>
+    <p class="source-line">Band: Tee It Forward <span class="srcs">(<a class="sref" href="#s1">S1</a>)</span>, a guideline. Example par 4 and club: modeled from Longleaf <span class="srcs">(<a class="sref" href="#s5">S5</a>)</span>.</p>
+  </section>
+
+  <section class="card sources" id="sources" aria-labelledby="sources-h">
+    <div class="card-head">
+      <h2 id="sources-h">Sources and assumptions</h2>
+    </div>
+    <p class="ctx">An S-number marks a published figure, listed below. The page marks our own math modeled: bands between chart rows, the default par 4, your carry and the club.</p>
+    <div class="src-grid">
+      <div>
+        <h3>What the page assumes</h3>
+        <ul class="plain">
+          <li><b>Total distance.</b> The drive is carry plus roll. The R&amp;A measured total <span class="srcs">(<a class="sref" href="#s7">S7</a>)</span>; the chart says "average driving distance" and does not say which <span class="srcs">(<a class="sref" href="#s1">S1</a>)</span>.</li>
+          <li><b>A guideline, every 25 yd.</b> The chart rows step 25 yd from 100 to 275 yd <span class="srcs">(<a class="sref" href="#s1">S1</a>)</span>. Above 275 yd the page holds the top row; a draft 300 yd row <span class="srcs">(<a class="sref" href="#s2">S2</a>)</span> is not used.</li>
+          <li><b>Between rows: modeled.</b> Off a row the page draws a straight line between the two rows around your drive and labels the band modeled.</li>
+          <li><b>Example par 4: modeled.</b> The set's length &times; 361 / 5,618, after Longleaf's par 4 for a driver and a 6-iron <span class="srcs">(<a class="sref" href="#s5">S5</a>)</span>. Your card's own par 4 replaces it.</li>
+          <li><b>Carry and club: modeled.</b> Carry is your total minus the S5 roll for that carry. Club carry as a percent of driver carry comes from Longleaf, which credits TrackMan measurements and shows no data <span class="srcs">(<a class="sref" href="#s5">S5</a>)</span>. Clubs go by carry alone.</li>
+          <li><b>Handicap is a weak guide to distance.</b> It explains about 15 percent of driving distance <span class="srcs">(<a class="sref" href="#s7c">S7c</a>)</span>. Use your own drive when you have it.</li>
+          <li><b>Default card.</b> The five lengths, 3,600 to 6,800 yd, are the USGA's suggested setup <span class="srcs">(<a class="sref" href="#s4">S4</a>)</span>. The names Tips, Back, Middle, Forward and Family are ours.</li>
+          <li><b>Two systems, two answers.</b> At 225 yd the chart points to 5,800 to 6,000 yd, while Longleaf builds a driver-and-6-iron par 4 on a 5,618 yd course <span class="srcs">(<a class="sref" href="#s5">S5</a>)</span>. So the 6,000 yd set's example par 4 leaves a longer club than a 6-iron. The page shows that gap.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Source list</h3>
+        <ol class="src-list">
+          <li id="s1"><b>S1</b> PGA of America and USGA, Tee It Forward: Guidelines for Selecting Tees, 2011. <a href="https://www.massgolf.org/wp-content/uploads/2023/06/Tee_It_Forward_Guidelines.pdf">massgolf.org PDF</a></li>
+          <li id="s2"><b>S2</b> PGA of America, draft distance chart. <a href="https://pdf.pgalinks.com/regmemos/DistanceChart.doc">pgalinks.com</a></li>
+          <li id="s3"><b>S3</b> Tee It Forward launch release, 2011-05-24, reproduced by G. Shackelford. <a href="https://www.geoffshackelford.com/homepage/2011/5/24/pga-usga-launch-tee-it-forward.html">geoffshackelford.com</a></li>
+          <li id="s4"><b>S4</b> D. Pierce (USGA), Helping Golfers Choose Their Best Tees, Green Section Record, June 2023, as reprinted by NGCOA. <a href="https://www.ngcoa.org/golf-business-weekly/2023/july-2023/week-1781/best-tees">ngcoa.org</a></li>
+          <li id="s5"><b>S5</b> ASGCA Foundation and U.S. Kids Golf Foundation, Longleaf Tee System, 2016. <a href="https://longleafgfc.com/wp-content/uploads/sites/9351/2024/02/Longleaf-Tee-System.pdf">longleafgfc.com PDF</a></li>
+          <li id="s7"><b>S7</b> R&amp;A and USGA, 2024 Distance Report, UK club golfers. <a href="https://assets.randa.org/c42c7bf4-dca7-00ea-4f2e-373223f80f76/138e4fb6-ef49-4d22-bc26-d759fc07e3f2/Distance%20Report%202024%20Annual%20Driving%20Distance%20Report.pdf">randa.org PDF</a></li>
+          <li id="s7c"><b>S7c</b> R&amp;A and USGA, The Value of Distance. <a href="https://assets.randa.org/c42c7bf4-dca7-00ea-4f2e-373223f80f76/099206c0-a888-4918-97a3-56c7fd9614a6/R56%20-%20The%20Value%20of%20Distance.pdf">randa.org PDF</a></li>
+          <li id="s10"><b>S10</b> USGA and R&amp;A, Rules of Handicapping, 2020 edition, Rule 6.1a. <a href="https://scga.org/pdfs/Rules%20of%20Handicapping_USGA_Final.pdf">scga.org PDF</a></li>
+          <li id="s10b"><b>S10b</b> The same, Rule 6.2b, tees with different pars.</li>
+        </ol>
+        <p class="source-line">Full source log: <a href="https://github.com/rathor21/dogleg-data/blob/main/analysis/013-tee-picker/SOURCES.md">SOURCES.md</a></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- prerender:start -->
+<!-- Generated by scripts/seo/prerender.mjs from this page's own model. Edit the script and rerun it; hand edits here are overwritten. -->
+<section class="card answers" id="answers" aria-labelledby="answers-h">
+  <h2 id="answers-h">What tees should I play for my driving distance?</h2>
+  <p class="answers-lead">With a 225-yard total drive, the PGA of America and USGA Tee It Forward chart (S1) says play 5,800 to 6,000 yards. On a card of the USGA's five suggested lengths, 3,600 to 6,800 yd (S4), that is Back (6,000). From Back, the example par 4 of 386 yd (modeled from Longleaf, S5) leaves 161 yd: a 4-iron.</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
+    <table class="tbl answers-table">
+      <caption id="answers-cap">The Tee It Forward chart rows (S1), and the set each row points to on a card of 3,600, 4,400, 5,200, 6,000 and 6,800 yd (S4).</caption>
+      <thead><tr><th scope="col">Driver distance <span class="u">total, yd</span></th><th scope="col" class="num">18-hole length <span class="u">yd</span></th><th scope="col">Set on a five-set card</th></tr></thead>
+      <tbody><tr><th scope="row">100</th><td class="num">2,100 to 2,300</td><td>Family (3,600), 1,300 yd long</td></tr><tr><th scope="row">125</th><td class="num">2,800 to 3,000</td><td>Family (3,600), 600 yd long</td></tr><tr><th scope="row">150</th><td class="num">3,500 to 3,700</td><td>Family (3,600), in band</td></tr><tr><th scope="row">175</th><td class="num">4,400 to 4,600</td><td>Forward (4,400), in band</td></tr><tr><th scope="row">200</th><td class="num">5,200 to 5,400</td><td>Middle (5,200), in band</td></tr><tr><th scope="row">225</th><td class="num">5,800 to 6,000</td><td>Back (6,000), in band</td></tr><tr><th scope="row">250</th><td class="num">6,200 to 6,400</td><td>Back (6,000), 200 yd short</td></tr><tr><th scope="row">275</th><td class="num">6,700 to 6,900</td><td>Tips (6,800), in band</td></tr></tbody>
+    </table>
+  </div>
+  <p class="source-line">Chart: PGA of America and USGA, Tee It Forward <span class="srcs">(<a class="sref" href="#s1">S1</a>)</span>, a guideline, rows every 25 yd. Set lengths: the USGA's suggested setup <span class="srcs">(<a class="sref" href="#s4">S4</a>)</span>; the names are ours. Between rows the tool above draws a straight line, labeled modeled. Use it for your own drive and card.</p>
+</section>
+<!-- prerender:end -->
+
+<footer class="foot">
+  <p class="signoff">Dogleg Data &middot; Play the percentages.</p>
+  <p>Charts are free to use with credit: <a href="/cite/">doglegdata.com/cite</a></p>
+</footer>
+
+</div>
+
+<script>
+/* If the app does not start (a failed module import, an old browser), swap the loading text for the error. */
+(function(){
+  function fail(){
+    if (window.__teeReady) return;
+    var l=document.getElementById('app-loading'), e=document.getElementById('app-error');
+    if (l) l.hidden=true;
+    if (e) e.hidden=false;
+  }
+  window.addEventListener('error', function(ev){ if (ev && ev.filename && /tee-picker|shots-received/.test(ev.filename)) fail(); });
+  setTimeout(fail, 20000);
+})();
+</script>
+<script type="module" src="/tee-picker/app.js"></script>
+</body>
+</html>
