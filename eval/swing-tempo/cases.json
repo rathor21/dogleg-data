@@ -1,0 +1,222 @@
+[
+ {
+  "id": "phone-default-first-visit",
+  "page": "swing-tempo/",
+  "tags": [
+   "phone",
+   "search",
+   "headline"
+  ],
+  "scenario": "A golfer arrives from search on a phone asking what a good golf swing tempo is. No inputs are set.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "",
+  "focus": "The count 0.80 s back, 0.27 s down: 3.0 to 1 as the one focal element with the play button beside it, no larger; the 24/8 preset selected and named with 30 fps (S5); the other preset chips and the visual count's marks at 0, 0.80 s and 1.07 s on the first screen."
+ },
+ {
+  "id": "phone-preset-21-7",
+  "page": "swing-tempo/",
+  "tags": [
+   "phone",
+   "headline"
+  ],
+  "scenario": "A golfer on a phone picks the quicker 21/7 count.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "t=21-7",
+  "focus": "The count 0.70 s back, 0.23 s down: 3.0 to 1 as the focal element; 21/7 selected and named with 30 fps (S5); play beside the count."
+ },
+ {
+  "id": "phone-putting",
+  "page": "swing-tempo/",
+  "tags": [
+   "phone",
+   "headline",
+   "putting"
+  ],
+  "scenario": "A golfer on the practice green switches the page to putting.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "m=putt",
+  "focus": "The count 0.67 s back, 0.32 s down: 2.1 to 1 as the focal element; putting mode selected; the preset named SAM PuttLab tour mean, n=99 (S15) beside it."
+ },
+ {
+  "id": "phone-beat-mode",
+  "page": "swing-tempo/",
+  "tags": [
+   "phone",
+   "beat"
+  ],
+  "scenario": "A golfer on a phone switches the sound to a steady beat.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "s=beat",
+  "focus": "The count 0.80 s back, 0.27 s down: 3.0 to 1 still the focal element; the beat shown as 0.27 s a beat and 225 bpm, with the backswing as three beats; the beat choice shown as selected."
+ },
+ {
+  "id": "phone-landscape-27-9",
+  "page": "swing-tempo/",
+  "tags": [
+   "phone_land",
+   "headline"
+  ],
+  "scenario": "A golfer props the phone sideways on a range bag and picks 27/9.",
+  "viewport": {
+   "w": 844,
+   "h": 390,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "t=27-9",
+  "focus": "The count 0.90 s back, 0.30 s down: 3.0 to 1, the play button and the preset chips on the first screen; 27/9 selected."
+ },
+ {
+  "id": "phone-custom-student",
+  "page": "swing-tempo/",
+  "tags": [
+   "phone",
+   "headline",
+   "custom"
+  ],
+  "scenario": "A coach types a student's measured times into the page on a phone.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "b=1040&d=340",
+  "focus": "The count 1.04 s back, 0.34 s down: 3.1 to 1 as the focal element, labeled as your times; the backswing input reads 1.04 s and the downswing 0.34 s; no preset chip selected."
+ },
+ {
+  "id": "tablet-where-student",
+  "page": "swing-tempo/",
+  "tags": [
+   "tablet",
+   "where"
+  ],
+  "scenario": "A coach on a tablet scrolls to the chart to show a student where their times sit.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "b=1040&d=340",
+  "focus": "The student's point at 1.04 s and 0.34 s labeled as your times; the 20 handicap group mean (S10, n=10) at the same place labeled; the scratch group (S10) and the S4 points labeled one golfer; guide lines for 2 to 1 and 3 to 1 labeled; every label in clear space.",
+  "actions": [
+   "scrollTo:#where"
+  ]
+ },
+ {
+  "id": "tablet-lock-off",
+  "page": "swing-tempo/",
+  "tags": [
+   "tablet",
+   "headline",
+   "inputs"
+  ],
+  "scenario": "A coach on a tablet turns the ratio lock off and sets a slower backswing and a 6 s pause.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "l=0&b=900&d=250&p=6",
+  "focus": "The count 0.90 s back, 0.25 s down: 3.6 to 1 as the focal element; the ratio lock shown off; the pause reads 6 s; backswing 0.90 s and downswing 0.25 s in their inputs."
+ },
+ {
+  "id": "tablet-three-to-one",
+  "page": "swing-tempo/",
+  "tags": [
+   "tablet",
+   "ratio"
+  ],
+  "scenario": "A coach on a tablet scrolls to the section that asks whether 3 to 1 is right.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "",
+  "focus": "The caution that each system times the swing its own way and that no source shows a ratio improves results, before the figures; 3.0 (S1), 3.2 (S7), 3.6 junior girls 7 iron (S11), 3.7 to 3.9 (S9) marked UNVERIFIED, 3:1 (S8), and putting 2.1 (S15), each with its source beside it.",
+  "actions": [
+   "scrollTo:#ratio"
+  ]
+ },
+ {
+  "id": "laptop-default",
+  "page": "swing-tempo/",
+  "tags": [
+   "laptop",
+   "headline"
+  ],
+  "scenario": "A reader on a laptop opens the page with no inputs set.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "",
+  "focus": "The count 0.80 s back, 0.27 s down: 3.0 to 1 as the one focal element with play beside it; the presets with 24/8 selected; the backswing and downswing inputs, the ratio lock, the pause of 4 s and the sound choice visible; the visual count's marks at 0, 0.80 s and 1.07 s."
+ },
+ {
+  "id": "laptop-coach-card",
+  "page": "swing-tempo/",
+  "tags": [
+   "laptop",
+   "coach"
+  ],
+  "scenario": "A coach on a laptop scrolls to the advice on working with a student.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "",
+  "focus": "Measure on video: frames divided by frame rate, 24 frames at 30 fps is 0.80 s; time it three times; work on the backswing time and its consistency first, since the skilled and unskilled groups differed in backswing time (S10, S11).",
+  "actions": [
+   "scrollTo:#coach"
+  ]
+ },
+ {
+  "id": "laptop-sources",
+  "page": "swing-tempo/",
+  "tags": [
+   "laptop",
+   "sources"
+  ],
+  "scenario": "A skeptical reader on a laptop scrolls to the sources and assumptions.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "",
+  "focus": "Frame counts at 30 fps (S5); preprints S1, S4 and S16 marked as preprints; vendor figures marked as vendor; S9 UNVERIFIED; no ratio by handicap (G1); no evidence that changing a ratio improves results (G2); no chip or pitch measurement (G3), so no short game preset.",
+  "actions": [
+   "scrollTo:#sources"
+  ]
+ }
+]
