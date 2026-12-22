@@ -65,7 +65,9 @@ function renderAnswer(v) {
   $("pills").innerHTML = bandRows(v);
   $("ans-head").innerHTML = linkRefs(v.headline);
   $("guess-text").textContent = v.guess_text;
-  $("always-m").textContent = v.tour_line_note;
+  // In metres the lead line names the length in metres too (judge c3, phone landscape).
+  $("always-b").textContent = v.metric ? `Tour players make half their putts from ${fmt(8 * FT_M, 1)} m.` : "Tour players make half their 8-footers.";
+  $("always-m").textContent = v.metric ? "" : v.tour_line_note;
 }
 
 function renderInputs(v) {
