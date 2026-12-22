@@ -1,5 +1,10 @@
 # Fairway vs. Rough, by Handicap: Post Package (v2)
 
+> **Correction, 2026-12-22.** The GIR simulation described here was replaced. Charts 3, 4 and 5
+> and the dashboard's GIR tab now start from published miss distances, and the "tour is 25%
+> tighter than scratch" assumption is gone. See `analysis/001-fairway-vs-rough/README.md`.
+> The text below is the July record.
+
 **Interactive companion:** `Fairway_vs_Rough_Dashboard.html`, a self-contained page (open it in any browser, no install needed) with three tools: a break-even explorer, the Monte Carlo GIR% simulator, and a scramble decision calculator you can run your own numbers through. Worth linking directly for the LinkedIn/data-community audience and anyone on the Golfwell side who wants to poke at the model themselves.
 
 **Images (5 total):**

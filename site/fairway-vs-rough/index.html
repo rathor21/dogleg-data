@@ -39,6 +39,7 @@ To create ANALYSIS Nº 002 from this file:
   "description": "The fairway is worth 75 yards to a tour pro at 150 out, and 17 to a 20-handicap. Sourced data on when the old advice stops applying to you.",
   "image": "https://doglegdata.com/assets/img/chart1_handicap_breakeven.png",
   "datePublished": "2026-07-02",
+  "dateModified": "2026-12-22",
   "author": {
     "@type": "Person",
     "name": "Sunny Rathor",
@@ -286,15 +287,17 @@ To create ANALYSIS Nº 002 from this file:
 
       <figure>
         <img src="../assets/img/chart5_landing_pattern.png" width="2800" height="1520" alt="Two green landing-pattern diagrams for a 20-handicap 150-yard shot, one from the fairway and one from the rough, showing which simulated shots land on the green">
-        <figcaption><strong>Chart 5.</strong> A 20-handicap's simulated shot pattern from 150 yards, fairway versus rough. Solid dots land on the green, faded dots miss. <span class="source-line">Source: Monte Carlo dispersion simulation, calibrated to GOLFTEC fitting data.</span> <span class="badge-modeled">modeled</span></figcaption>
+        <figcaption><strong>Chart 5.</strong> A 20-handicap's simulated shot pattern from 150 yards, fairway versus rough. Solid dots land on the green, faded dots miss. <span class="source-line">Source: Monte Carlo simulation built on Stagner/Arccos proximity.</span> <span class="badge-modeled">modeled</span></figcaption>
       </figure>
 
-      <p>The same 20-handicap, same-distance comparison also shows up as a bar and line chart, if you want the percentages behind the picture.</p>
+      <p>Chart 3 has the percentages behind the picture, for five skill levels. From 150 yards in moderate rough, a tour pro gives up 14 points of green-hitting chance and a 20-handicap gives up 8.</p>
 
       <figure>
-        <img src="../assets/img/chart3_montecarlo_gir.png" width="2500" height="1440" alt="Bar and line chart comparing simulated GIR percent for a 20-handicap from 150 yards across fairway, light rough, moderate rough, and deep rough">
-        <figcaption><strong>Chart 3.</strong> Same-distance GIR%, fairway versus rough severity, for a 20-handicap at 150 yards. <span class="source-line">Source: Monte Carlo dispersion simulation, calibrated to GOLFTEC fitting data.</span> <span class="badge-modeled">modeled</span></figcaption>
+        <img src="../assets/img/chart3_montecarlo_gir.png" width="2500" height="1440" alt="Bar chart of simulated GIR percent from 150 yards, fairway versus moderate rough: tour pro 71 and 57, scratch 55 and 45, 10-handicap 42 and 32, 20-handicap 30 and 22, 30-handicap 24 and 17">
+        <figcaption><strong>Chart 3.</strong> GIR% from 150 yards, fairway versus moderate rough, by skill level. <span class="source-line">Source: Monte Carlo simulation built on Stagner/Arccos and PGA Tour proximity.</span> <span class="badge-modeled">modeled</span></figcaption>
       </figure>
+
+      <p><strong>Correction, December 22, 2026.</strong> The first version of charts 3, 4 and 5 and the GIR tool read far too low for higher handicaps and a few points high for the tour. Chart 3 showed a 20-handicap hitting 9% of greens from 150 yards. The corrected figure is 30%. My model spread higher-handicap shots wider than the Arccos data does, used too small a green, and in the tool left shot distance out of the miss. The new version starts from published miss distances. The break-even yardages, the scramble calculator and the 240-yard crossover never used this simulation, so they stand.</p>
 
       <section class="sources" aria-labelledby="sources-heading">
         <h2 id="sources-heading">Sources</h2>
@@ -312,7 +315,7 @@ To create ANALYSIS Nº 002 from this file:
           <dd>2021 USGA/R&amp;A rough-difficulty simulation, checked against a 2025 Golf Digest field test and against public rough-height figures for regular Tour events, municipal courses, and U.S. Open setups.</dd>
 
           <dt>Dispersion simulation</dt>
-          <dd>Calibrated to real GOLFTEC swing data but stretched well past its measured range to cover higher handicaps. The tour dispersion figure assumes pros are 25% tighter than a scratch amateur, a judgment call rather than a cited number. This is the most model-dependent piece of the set<span class="badge-modeled">modeled</span>.</dd>
+          <dd>Miss distances come from the Stagner/Arccos proximity table for amateurs and PGA Tour averages for pros. The green's size is fitted to published GIR figures from Arccos, Shot Scope and the PGA Tour. GOLFTEC swing data sets the shape of the pattern. The tour's rough penalty is published; the amateur one is my assumption. This is the most model-dependent piece of the set<span class="badge-modeled">modeled</span>.</dd>
         </dl>
       </section>
 
