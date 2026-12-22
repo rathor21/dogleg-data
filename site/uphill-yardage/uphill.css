@@ -266,8 +266,9 @@ ul.plain{list-style:none;display:flex;flex-direction:column;gap:.45rem;}
   .intro .lede{grid-column:2;grid-row:1 / span 3;align-self:end;}
   .intro .hero{grid-column:3;grid-row:1 / span 3;align-self:end;}
   .intro h1{font-size:2rem;}
-  .big{font-size:2.9rem;}
+  .big{font-size:clamp(2.3rem,3vw,2.9rem);}
   .answer{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);}
+  .fld{grid-template-columns:minmax(0,1fr) 10rem;}
   .co-row{grid-template-columns:minmax(0,1fr);}
   .src-grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);}
   .club-tbl td.num{font-size:1rem;}
