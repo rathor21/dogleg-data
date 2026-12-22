@@ -30,3 +30,12 @@ Conductor notes, newest last. 150 lines at most; older attempts trimmed to one l
 ## Writer, 2026-12-22
 - No add_repo held. `sepia` refactor on page prose: lede, drill ctx, finish-window line, source notes, three-putt note; "Tour only" became "Tour alone" (view.js, export.py, regenerated; parity OK). No number, id or model changed.
 - Queue 015-01 to 015-05 (`after: stage:live`, 015-05 carries the one link), screenshots in launch/015-social/. No LinkedIn draft: not live, no milestone.
+
+## Search specialist, 2026-12-22
+- Head: title, description, og and twitter tags (summary_large_image, hero-1376.webp), JSON-LD WebApplication + WebPage with image (no FAQ), as 014. `site/llms.txt` line added with the build. No add_repo held.
+- No sitemap, nav, hub, home or inbound link edit: the page stays unlisted until the soak check.
+- Sitemap at promotion: `<url><loc>https://doglegdata.com/make-putt/</loc><lastmod>(promotion date)</lastmod><priority>0.9</priority></url>`
+- Inbound links at promotion (site/ball-flight/ gets none: read only):
+  - `site/putting-speed/index.html`, "What it leaves out" list, append to the "No best roll-past, no make odds." item: ` For make odds by distance and handicap, see the <a href="/make-putt/">make-putt odds</a>.`
+  - `site/tools/index.html`, new item after the newest "Tool N&ordm;" item: `<li><span class="kicker">Tool N&ordm; 015</span><h2><a href="../make-putt/">Make-putt odds</a></h2><p class="q">What percentage of putts should I make?</p><p>Set the putt length and your handicap, guess, then see your modeled make percent beside the Tour figure.</p></li>`
+  - `site/index.html`, new first tool card, same markup as the other tool cards: thumb `make-putt/art/hero-720.webp` (1376x584, alt as on the page), kicker "Tool N&ordm; 015", h3 "What Percentage of Putts Should You Make?", dek "Set a length and handicap, guess, then see the make percent. Handicap figures are modeled.", button "Open the make-putt odds" to `make-putt/`.
