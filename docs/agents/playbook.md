@@ -21,6 +21,9 @@ Any agent proposes a lesson through a PR. The evaluator merges it or rejects it;
 - Phone landscape (844 x 390) gets its own input order: the fields a reader types first go first. Tool 011's speed fields sat 52 px below the fold there until they moved up. ([PR 109](https://github.com/rathor21/dogleg-data/pull/109#issuecomment-7930779807))
 - A pill or chip that holds a number and its unit stays on one line (`white-space: nowrap`) and its row cells share a baseline. Tool 013 passed c8 in 3 of 12 cases: "1,400 yd short" broke in two and PLAY sat off its value. ([PR 125](https://github.com/rathor21/dogleg-data/pull/125#issuecomment-7936359124))
 - An output cell with no input yet says what to type, never a lone dot. Tool 013's empty Course Handicap rows cost c5 on tablet. ([PR 125](https://github.com/rathor21/dogleg-data/pull/125#issuecomment-7936359124))
+- The odd row in a comparison strip keeps the shared left edge; mark it with a tint or a dashed rule, not an inset. Tool 014 passed c8 in 1 of 12 cases with its S3 pill and strip row set in. ([PR 127](https://github.com/rathor21/dogleg-data/pull/127#issuecomment-7938669190))
+- One precision per table column. Tool 014's flight check printed 15, 10.23 and 190.75 beside whole numbers and lost c8. ([PR 127](https://github.com/rathor21/dogleg-data/pull/127#issuecomment-7938669190))
+- A caution that changes how to read a number sits before the number at every width. Tool 014's wedge caution came first on phone and after "131 to 132 yd" on laptop, and cost c7. ([PR 127](https://github.com/rathor21/dogleg-data/pull/127#issuecomment-7938669190))
 
 ## Posting
 

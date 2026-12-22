@@ -192,8 +192,8 @@ def page_view(st):
     in_group = {"driver": ("driver",), "mid": ("7i", "6i"), "wedge": ("pw",)}[g]
     v["why_rows"] = [{
         "source": r["source"], "club_text": CLUB_TEXT[r["club"]], "ball_text": "Premium" if r["ball"] == "premium" else "Range",
-        "speed_text": trim(row[3], 1), "launch_text": trim(row[4], 2), "spin_text": fmt(row[5], 0),
-        "printed_text": fmt(conv(r["printed_yd"]), 0) if metric else trim(r["printed_yd"], 2),
+        "speed_text": fmt(row[3], 1), "launch_text": fmt(row[4], 1), "spin_text": fmt(row[5], 0),
+        "printed_text": fmt(conv(r["printed_yd"]), 0),
         "modeled_text": ln(r["modeled_yd"]), "diff_text": f"{signed(r['diff_pct'], 1)}%",
         "flagged": r["flagged"], "mine": r["club"] in in_group,
     } for r, row in zip(fc, R.LAUNCH)]
@@ -223,8 +223,9 @@ def page_view(st):
               "limited": "No number for limited flight"}[state]
     group_full = f"{GROUP_LABEL[g]} ({GROUP_CLUBS[g]})" if GROUP_CLUBS[g] else GROUP_LABEL[g]
     v["group_full"] = group_full
+    # The caution comes before the course carry, as the wedge warning comes before the band.
     v["coach"] = [["Club group", group_full], ["Range carry", f"{c_text} {u}, range ball"],
-                  ["Course carry", course], ["Caution", caution]]
+                  ["Caution", caution], ["Course carry", course]]
     return v
 
 

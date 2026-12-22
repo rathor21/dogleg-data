@@ -131,7 +131,7 @@ function renderBall(v) {
 }
 
 function renderWhy(v) {
-  $("why-ctx").textContent = `${v.group_label} rows are shaded. Printed numbers are as each test published them.`;
+  $("why-ctx").textContent = `${v.group_label} rows are shaded. Each test published the printed numbers; the table rounds carry to the yard and launch to a tenth.`;
   $("why-lead").textContent = v.why_lead;
   $("why-u1").textContent = v.unit;
   $("why-u2").textContent = v.unit;
@@ -147,7 +147,7 @@ function renderWhy(v) {
 }
 
 function renderCoach(v) {
-  $("coach-card").innerHTML = v.coach.map(([k, val], i) => `<div class="cc-row"><dt>${esc(k)}</dt><dd${i === 2 ? ' class="big-dd"' : ""}>${esc(val)}</dd></div>`).join("");
+  $("coach-card").innerHTML = v.coach.map(([k, val]) => `<div class="cc-row"><dt>${esc(k)}</dt><dd${k === "Course carry" ? ' class="big-dd"' : ""}>${esc(val)}</dd></div>`).join("");
 }
 
 // ------------------------------------------------------------------ main loop
