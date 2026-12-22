@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<!--
+Tool 019: what is a good golf swing tempo? Swing tempo trainer.
+Contract: analysis/019-swing-tempo/CONTRACT.md. Unlisted until promotion: no nav link, no sitemap entry, no tools hub card.
+
+Every number on this page comes from one of two places:
+- SOURCES.md (S-numbers), written into the markup below with its S-number beside it, or
+- the model: tempo.js (browser port of analysis/019-swing-tempo/tempo.py) and data/reference.json (the rows of
+  results/points.csv and ratios.csv), rendered live by app.js through view.js. analysis/019-swing-tempo/results/
+  published.json holds every text the page prints on its default screen and on each browser scenario; tests/parity.mjs
+  checks view.js against it. The answers section after </main> is written by scripts/seo/prerender.mjs from tempo.js
+  and checked against results/presets.csv and published.json.
+
+URL keys: m, t, b, d, l, p, s (see CONTRACT.md, "The page").
+Focal element: the count, "0.80 s back, 0.27 s down: 3.0 to 1" (#big), with the play button (#play) beside it, smaller.
+Audio: audio.js. Every tone time comes from schedule() or beatSchedule() and starts with osc.start(ctx0 + t) on the
+AudioContext clock in a look-ahead loop; the timer only wakes the loop. No sound before a tap on play.
+Artist: the hero slot is #hero in the intro. Add class "has-art" and the <img> (art/hero-720.webp,
+art/hero-1376.webp), then the og:image and twitter:image tags, as site/uphill-yardage does. Keep its height under
+the count's type.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Golf swing tempo trainer: hear a 3 to 1 count · Dogleg Data</title>
+<meta name="description" content="What is a good golf swing tempo? Tour players swing near 3 to 1: about 0.80 s back and 0.27 s down, 24/8 frames at 30 fps. Play the count, set your own times and see measured tempos with sources.">
+<link rel="canonical" href="https://doglegdata.com/swing-tempo/">
+<meta name="theme-color" content="#F4EDE0">
+<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Golf swing tempo trainer: hear a 3 to 1 count · Dogleg Data">
+<meta property="og:description" content="What is a good golf swing tempo? Tour players swing near 3 to 1: about 0.80 s back and 0.27 s down, 24/8 frames at 30 fps. Play the count, set your own times and see measured tempos with sources.">
+<meta property="og:url" content="https://doglegdata.com/swing-tempo/">
+<meta property="og:site_name" content="Dogleg Data">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Golf swing tempo trainer: hear a 3 to 1 count · Dogleg Data">
+<meta name="twitter:description" content="What is a good golf swing tempo? Tour players swing near 3 to 1: about 0.80 s back and 0.27 s down, 24/8 frames at 30 fps. Play the count, set your own times and see measured tempos with sources.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://doglegdata.com/swing-tempo/#tool",
+      "name": "Dogleg Data Swing Tempo Trainer",
+      "url": "https://doglegdata.com/swing-tempo/",
+      "applicationCategory": "Sports",
+      "operatingSystem": "Any (web browser)",
+      "description": "What is a good golf swing tempo? Pick a tour count or type your own backswing and downswing times, hear three tones at takeaway, top and impact or a steady beat, and see where your times sit among measured swings, each with its source.",
+      "publisher": {
+        "@id": "https://doglegdata.com/#org"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://doglegdata.com/swing-tempo/#page",
+      "url": "https://doglegdata.com/swing-tempo/",
+      "name": "Golf swing tempo trainer: hear a 3 to 1 count \u00b7 Dogleg Data",
+      "description": "What is a good golf swing tempo? Tour players swing near 3 to 1: about 0.80 s back and 0.27 s down, 24/8 frames at 30 fps. Play the count, set your own times and see measured tempos with sources.",
+      "mainEntity": {
+        "@id": "https://doglegdata.com/swing-tempo/#tool"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Dogleg Data",
+        "url": "https://doglegdata.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://doglegdata.com/#org",
+        "name": "Dogleg Data",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://doglegdata.com/assets/brand/avatar-512.png"
+        }
+      }
+    }
+  ]
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/swing-tempo/tempo.css">
+</head>
+<body>
+<a class="skip-link" href="#answer">Skip to the count</a>
+<div class="wrap">
+
+<header class="page-head">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dogleg Data mark">
+      <path d="M8 28 V14 Q8 8 14 8 H21" fill="none" stroke="#1C1B18" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="26" cy="8" r="3.5" fill="#C05A36"/>
+    </svg>
+    <span class="wordmark">Dogleg Data</span>
+    <span class="tagline">Play the percentages</span>
+    <a class="home-link" href="/">&larr; <span class="long">Dogleg Data </span>home</a>
+  </div>
+</header>
+
+<div id="app-loading" class="state-msg" role="status">Loading the swing tempo trainer&hellip;</div>
+<div id="app-error" class="state-msg state-error" role="alert" hidden>Could not load the swing tempo trainer. Try refreshing the page.</div>
+<noscript><div class="state-msg state-error">The swing tempo trainer needs JavaScript. Turn it on and reload.</div></noscript>
+
+<main id="app" class="layout" hidden>
+
+  <section class="intro" aria-labelledby="page-title">
+    <p class="kicker">Tool N&ordm; 019 &middot; Swing tempo trainer</p>
+    <h1 id="page-title">What is a good golf swing tempo?</h1>
+    <p class="always" id="lead"></p>
+    <!-- Hero art: inside the intro, beside the title at 700 px and up, hidden on a phone and until the artist adds it. Its height stays under the count's type. -->
+    <figure class="hero" id="hero"></figure>
+    <p class="lede">Pick a count or type your own times, press play and swing to three tones: takeaway, top and impact. The tones keep looping until you stop them.</p>
+  </section>
+
+  <section class="card answer" id="answer" aria-label="Your count, the play button, the presets and the inputs">
+    <div class="ans">
+      <div class="ans-main">
+        <p class="big" id="big" aria-live="polite"></p>
+        <button type="button" class="play" id="play" aria-pressed="false">
+          <svg class="play-ic" viewBox="0 0 20 20" aria-hidden="true"><path class="ic-play" d="M5 3.5v13l11-6.5z"/><path class="ic-stop" d="M4.5 4.5h11v11h-11z"/></svg>
+          <span id="play-word">Play</span>
+        </button>
+      </div>
+      <p class="preset-line" id="preset-line"></p>
+    </div>
+
+    <div class="vis" id="count" aria-labelledby="vis-h">
+      <div class="vis-head">
+        <p class="field-label" id="vis-h">What you hear</p>
+        <div class="seg seg-sound" role="group" aria-label="Sound">
+          <button type="button" id="s-tones" aria-pressed="true">Three tones</button>
+          <button type="button" id="s-beat" aria-pressed="false">Steady beat</button>
+        </div>
+      </div>
+      <p class="phase" id="phase" aria-live="polite"></p>
+      <div class="track" id="track" role="img">
+        <div class="tk-row tk-names" id="tk-names"></div>
+        <div class="tk-bar" id="tk-bar">
+          <div class="tk-back" id="tk-back"></div>
+          <div class="tk-down" id="tk-down"></div>
+          <div class="tk-fill" id="tk-fill"></div>
+          <div class="tk-ticks" id="tk-ticks"></div>
+        </div>
+        <div class="tk-row tk-times" id="tk-times"></div>
+      </div>
+      <p class="vis-note" id="vis-note"></p>
+    </div>
+
+    <div class="grp presets" role="group" aria-labelledby="preset-h">
+      <div class="seg seg-mode" role="group" aria-label="Mode">
+        <button type="button" id="m-full" aria-pressed="true">Full swing</button>
+        <button type="button" id="m-putt" aria-pressed="false">Putting</button>
+      </div>
+      <p class="field-label" id="preset-h"></p>
+      <div class="chips" id="chips"></div>
+      <p class="hint" id="chips-note"></p>
+    </div>
+
+    <div class="set">
+      <div class="fld">
+        <label class="field-label" for="b-in">Backswing</label>
+        <div class="step">
+          <button type="button" class="step-b" id="b-dn" aria-label="Backswing 0.01 s shorter">&minus;</button>
+          <input type="text" id="b-in" class="num-in" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="b-err">
+          <button type="button" class="step-b" id="b-up" aria-label="Backswing 0.01 s longer">+</button>
+        </div>
+        <p class="err" id="b-err"></p>
+      </div>
+      <div class="fld">
+        <label class="field-label" for="d-in">Downswing</label>
+        <div class="step">
+          <button type="button" class="step-b" id="d-dn" aria-label="Downswing 0.01 s shorter">&minus;</button>
+          <input type="text" id="d-in" class="num-in" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="d-err">
+          <button type="button" class="step-b" id="d-up" aria-label="Downswing 0.01 s longer">+</button>
+        </div>
+        <p class="err" id="d-err"></p>
+      </div>
+      <div class="fld">
+        <p class="field-label" id="lock-h">Ratio lock</p>
+        <div class="seg seg-lock" role="group" aria-labelledby="lock-h">
+          <button type="button" id="l-on" aria-pressed="true">On</button>
+          <button type="button" id="l-off" aria-pressed="false">Off</button>
+        </div>
+      </div>
+      <div class="fld">
+        <p class="field-label" id="pause-h">Pause between reps</p>
+        <div class="step" role="group" aria-labelledby="pause-h">
+          <button type="button" class="step-b" id="p-dn" aria-label="Pause 1 s shorter">&minus;</button>
+          <output class="num-in num-out" id="p-out" aria-live="polite"></output>
+          <button type="button" class="step-b" id="p-up" aria-label="Pause 1 s longer">+</button>
+        </div>
+      </div>
+      <p class="hint set-hint" id="lock-note"></p>
+    </div>
+
+    <div class="share">
+      <button type="button" class="btn" id="copy-btn">Copy link with these settings</button>
+      <span class="copy-msg" id="copy-msg" role="status"></span>
+    </div>
+  </section>
+
+  <section class="card where" id="where" aria-labelledby="where-h">
+    <div class="card-head">
+      <h2 id="where-h">Where this sits</h2>
+    </div>
+    <p class="ctx" id="where-line"></p>
+    <ul class="w-key" aria-hidden="true">
+      <li><span class="sw sw-back"></span>Backswing</li>
+      <li><span class="sw sw-down"></span>Downswing</li>
+      <li><span class="sw sw-range"></span>Downswing range</li>
+      <li><span class="sw sw-dot"></span>Ratio</li>
+    </ul>
+    <div class="wtab" id="wtab" role="table" aria-labelledby="where-h">
+      <div class="w-row w-head" role="row">
+        <span class="w-name" role="columnheader">Golfer and source</span>
+        <span class="w-time" role="columnheader"><span class="w-ch">Backswing + downswing</span><span class="w-axis" id="w-taxis"></span></span>
+        <span class="w-ratio" role="columnheader"><span class="w-ch">Ratio</span><span class="w-axis" id="w-raxis"></span></span>
+      </div>
+      <div id="w-body" role="rowgroup"></div>
+    </div>
+    <p class="source-line">Single golfers come from one preprint and cannot stand for a handicap&nbsp;<span class="srcs">(<a class="sref" href="#s4">S4</a>)</span>. No source gives a ratio for a handicap&nbsp;<span class="srcs">(<a class="sref" href="#g1">G1</a>)</span>. The putting stroke is a different motion, shown for scale.</p>
+  </section>
+
+  <section class="card ratio" id="ratio" aria-labelledby="ratio-h">
+    <div class="card-head">
+      <h2 id="ratio-h">Is 3 to 1 right?</h2>
+    </div>
+    <p class="caution"><b>Read this first.</b> Each system times the start and the top of the swing its own way, so these figures may not compare. No source shows that changing a golfer&rsquo;s ratio improves results&nbsp;<span class="srcs">(<a class="sref" href="#g2">G2</a>)</span>.</p>
+    <table class="tbl ratio-tbl">
+      <thead><tr><th scope="col">Who and how</th><th scope="col" class="num">Ratio <span class="u">to 1</span></th><th scope="col">Source</th></tr></thead>
+      <tbody id="ratio-body"></tbody>
+    </table>
+    <p class="ratio-sum">3 to 1 holds up as a tour reference count. Putting runs near 2 to 1&nbsp;<span class="srcs">(<a class="sref" href="#s15">S15</a>, <a class="sref" href="#s16">S16</a>)</span>. In the one study with amateur group averages, the ratio did not separate skill; the times and their spread did&nbsp;<span class="srcs">(<a class="sref" href="#s2">S2</a>, <a class="sref" href="#s10">S10</a>)</span>.</p>
+  </section>
+
+  <section class="card coach" id="coach" aria-labelledby="coach-h">
+    <div class="card-head">
+      <h2 id="coach-h">With a student</h2>
+    </div>
+    <dl class="coach-card" id="coach-card"></dl>
+  </section>
+
+  <section class="card sources" id="sources" aria-labelledby="sources-h">
+    <div class="card-head">
+      <h2 id="sources-h">Sources and assumptions</h2>
+    </div>
+    <div class="src-grid">
+      <div>
+        <h3>What the page assumes</h3>
+        <ul class="plain">
+          <li><b>Frame counts at 30 fps.</b> The presets turn Tour Tempo&rsquo;s frame counts into seconds at 30 frames a second&nbsp;<span class="srcs">(<a class="sref" href="#s5">S5</a>, <a class="sref" href="#s6">S6</a>)</span>. We read the book&rsquo;s counts as S1 reports them; the book&rsquo;s own data is UNVERIFIED.</li>
+          <li><b>Each source times the top its own way.</b> Accelerometers, video and 3D capture mark the start and the top at different moments, so the ratios may not compare.</li>
+          <li><b>Preprints.</b> S1, S4 and S16 are preprints with no peer review found.</li>
+          <li><b>Vendor figures.</b> S6, S8, S9, S14, S15 and S17 come from companies that sell tempo or measuring products.</li>
+          <li><b>S9 is UNVERIFIED.</b> We read it in a reprint; the original page refused us, and the vendor&rsquo;s database is not public.</li>
+          <li><b>No ratio for your handicap.</b> No source measures the ratio by handicap with a usable sample&nbsp;<span class="srcs">(<a class="sref" href="#g1">G1</a>)</span>.</li>
+          <li><b>No outcome evidence.</b> We found no study that changed golfers&rsquo; ratio and measured the result&nbsp;<span class="srcs">(<a class="sref" href="#g2">G2</a>)</span>.</li>
+          <li><b>No short game preset.</b> We found no chip or pitch measurement&nbsp;<span class="srcs">(<a class="sref" href="#g3">G3</a>)</span>. The 2 to 1 short game count in the Tour Tempo app is a vendor claim with no data&nbsp;<span class="srcs">(<a class="sref" href="#s17">S17</a>)</span>.</li>
+          <li><b>Timing.</b> The page schedules each tone on the browser&rsquo;s audio clock. Bluetooth speakers and earbuds add their own delay.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Source list</h3>
+        <ol class="src-list">
+          <li id="s1"><b>S1</b> Grober and Cholewicki, tempo in the golf swing, arXiv preprint, 2006. Tour pros, 5 iron, n=12. <a href="https://arxiv.org/pdf/physics/0611291">arxiv.org</a></li>
+          <li id="s2"><b>S2</b> The same paper: teaching pros, good amateurs and other golfers. <a href="https://arxiv.org/pdf/physics/0611291">arxiv.org</a></li>
+          <li id="s4"><b>S4</b> Grober, measuring tempo, rhythm and timing, arXiv preprint, 2010. Single golfers. <a href="https://arxiv.org/pdf/1001.1137">arxiv.org</a></li>
+          <li id="s5"><b>S5</b> Novosel and Garrity, Tour Tempo, 2004, as S1 reports it. Frames at 30 fps. Book not read: UNVERIFIED.</li>
+          <li id="s6"><b>S6</b> Tour Tempo press release and app page. Vendor. <a href="https://thegolfwire.com/105752-2">thegolfwire.com</a></li>
+          <li id="s7"><b>S7</b> Cheetham, Titleist Performance Institute, timing from video. TPI 3D database, PGA Tour, driver. <a href="https://www.mytpi.com/articles/biomechanics/measuring-the-timing-of-the-golf-swing-from-video">mytpi.com</a></li>
+          <li id="s8"><b>S8</b> Sportsbox AI help page, tempo. Vendor. <a href="https://help.sportsbox.ai/what-is-tempo-in-golf">sportsbox.ai</a></li>
+          <li id="s9"><b>S9</b> MyGolfSpy on the Sportsbox AI tour database, read in a reprint. Vendor data, UNVERIFIED. <a href="https://lewlewsports.com/the-ideal-tempo-is-3-to-1-myth-or-fact-heres-what-tour-players-do/">reprint</a></li>
+          <li id="s10"><b>S10</b> Keogh and others, movement variability in the golf swing, ISBS conference, 2007. 5 iron, n=10 a group. <a href="https://ojs.ub.uni-konstanz.de/cpa/article/download/516/455">uni-konstanz.de</a></li>
+          <li id="s11"><b>S11</b> Gryc and others, swing variability in elite female junior golfers, 2019. n=11. <a href="https://ojs.cvut.cz/ojs/index.php/CTJ/article/download/5496/5509">cvut.cz</a></li>
+          <li id="s12"><b>S12</b> Scientific Reports, 2022, a video software check: 2 to 1 in a mixed group of 12. <a href="https://www.nature.com/articles/s41598-022-17175-2">nature.com</a></li>
+          <li id="s13"><b>S13</b> Sommer and R&ouml;nnqvist, 2009: metronome training of hand and foot timing, not swing tempo. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3761554/">nih.gov</a></li>
+          <li id="s14"><b>S14</b> Garmin manual, ideal swing tempo. Vendor, no data. <a href="https://www8.garmin.com/manuals/webhelp/GUID-E5C62F3F-DCE3-4197-8CA5-E419B2A55D12/EN-US/GUID-CB50B901-3CE5-4E40-98C5-F5DC4CC6E128.html">garmin.com</a></li>
+          <li id="s15"><b>S15</b> SAM PuttLab tour data, 2007. 99 PGA Tour players, 4 m putt. Its authors sell the system. <a href="https://www.scienceandmotion.com/download/science/ARGC07_SAM_PuttLab_Concept_and_Tour_Data_2007.pdf">scienceandmotion.com</a></li>
+          <li id="s16"><b>S16</b> Grober, resonance in putting, arXiv preprints. A putting ratio close to 2. <a href="https://arxiv.org/pdf/1103.2827">arxiv.org</a></li>
+          <li id="s17"><b>S17</b> Tour Tempo app page: short game 2 to 1. Vendor claim, UNVERIFIED as a measurement. <a href="https://tourtempo.com/pages/tour-tempo-app">tourtempo.com</a></li>
+          <li id="g1"><b>G1</b> The ratio by handicap band with a usable sample: none found.</li>
+          <li id="g2"><b>G2</b> A link between ratio and results: none found.</li>
+          <li id="g3"><b>G3</b> Chip and pitch timing, measured: none found.</li>
+        </ol>
+        <p class="source-line">Full source log: <a href="https://github.com/rathor21/dogleg-data/blob/main/analysis/019-swing-tempo/SOURCES.md">SOURCES.md</a></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p class="signoff">Dogleg Data &middot; Play the percentages.</p>
+  <p>Charts are free to use with credit: <a href="/cite/">doglegdata.com/cite</a></p>
+</footer>
+
+</div>
+
+<script>
+/* If the app does not start (a failed module import, an old browser), swap the loading text for the error. */
+(function(){
+  function fail(){
+    if (window.__tempoReady) return;
+    var l=document.getElementById('app-loading'), e=document.getElementById('app-error');
+    if (l) l.hidden=true;
+    if (e) e.hidden=false;
+  }
+  window.addEventListener('error', function(ev){ if (ev && ev.filename && /swing-tempo/.test(ev.filename)) fail(); });
+  setTimeout(fail, 20000);
+})();
+</script>
+<script type="module" src="/swing-tempo/app.js"></script>
+</body>
+</html>
