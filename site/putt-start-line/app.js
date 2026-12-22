@@ -23,11 +23,18 @@ function parseNum(s) {
   return Number.isFinite(x) ? x : null;
 }
 const sref = (n) => `<a class="sref" href="#s${n}">S${n}</a>`;
-/** S-numbers in view texts become links, kept on one line with any bracket that touches them (the .srcs span). */
-const linkRefs = (s) => esc(s).replace(/(\()?\bS(\d{1,2})\b(\))?/g, (_, o, n, c) => `<span class="srcs">${o || ""}${sref(n)}${c || ""}</span>`);
-/** "0.83 deg right" and "62 in 100" never break (playbook, tool 013 c8). */
-const keepNumbers = (html) => html.replace(/(\d+\.\d+ (?:deg (?:right|left)|cm|in)|\d+ in 100)/g, '<span class="nw">$1</span>');
+const NBSP = "\u00a0";
+/** S-numbers in view texts become links. A bracket that holds S-numbers stays on one line (the .srcs span) and a
+ * no-break space ties it to the word before it, so "(S1)" never starts a line on its own. */
+const linkRefs = (s) => esc(s).replace(/ \(([^()]*?\bS\d{1,2}\b[^()]*)\)|(\()?\bS(\d{1,2})\b(\))?/g, (_, inner, o, n, c) => (
+  inner !== undefined
+    ? `${NBSP}<span class="srcs">(${inner.replace(/\bS(\d{1,2})\b/g, (__, k) => sref(k))})</span>`
+    : `<span class="srcs">${o || ""}${sref(n)}${c || ""}</span>`));
+/** A number and its unit never break: "0.83 deg right", "1.25 deg", "62 in 100", "17 in" (playbook, tool 013 c8). */
+const keepNumbers = (html) => html.replace(/(\d+(?:\.\d+)? (?:deg(?: (?:right|left))?|in 100|cm|mm|in|ft|m\/s|m)(?![\w/]))/g, '<span class="nw">$1</span>');
 const f1 = (x) => x.toFixed(1);
+/** The Tour top and elite spreads are S1's, measured relative to each putt's own aim (SOURCES.md S1). */
+const relAim = (who) => who.replace(/ deg, /, " deg relative to aim, ");
 const snap1 = (x) => roundHalfUp(x, 1) + 0;
 
 function fieldText(el, value) {
@@ -44,7 +51,7 @@ const sdNow = () => (st.sd !== null ? st.sd : presetSd(st.c));
 // ------------------------------------------------------------------ answer, inputs, split
 
 function renderAnswer(v) {
-  $("ans-label").textContent = v.ans_label;
+  $("ans-label").innerHTML = keepNumbers(esc(v.ans_label));
   const deg = v.start_text.replace(/^Starts /, "");
   $("start").innerHTML = `Starts <span class="nw">${esc(deg)}</span>`;
   $("result").innerHTML = keepNumbers(esc(v.result_text));
@@ -71,8 +78,8 @@ function renderInputs(v) {
   $("p-up").disabled = st.p >= PATH[1];
   $("chips").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(st.sd === null && b.dataset.key === st.c)));
   $("sd-in").classList.toggle("on", st.sd !== null);
-  $("spread-note").innerHTML = linkRefs(v.spread_note);
-  $("speed-note").innerHTML = linkRefs(v.speed_note);
+  $("spread-note").innerHTML = keepNumbers(linkRefs(v.spread_note));
+  $("speed-note").innerHTML = keepNumbers(linkRefs(v.speed_note));
   $("v-dying").setAttribute("aria-pressed", String(st.v === "dying"));
   $("v-firm").setAttribute("aria-pressed", String(st.v === "firm"));
   $("m-off").setAttribute("aria-pressed", String(!st.m));
@@ -92,8 +99,8 @@ function renderSplit(v) {
   $("sum").setAttribute("aria-label", `${s.wf} times ${s.face} plus ${s.wp} times ${s.path} equals ${s.sum} deg`);
   $("split-range").textContent = v.split_range;
   $("split-parts").innerHTML = keepNumbers(esc(v.split_parts));
-  $("impact").innerHTML = `<b>Strike point:</b> ${linkRefs(v.impact_text)}`;
-  $("impact-src").innerHTML = linkRefs(v.impact_text);
+  $("impact").innerHTML = `<b>Strike point:</b> ${keepNumbers(linkRefs(v.impact_text))}`;
+  $("impact-src").innerHTML = keepNumbers(linkRefs(v.impact_text));
 }
 
 // ------------------------------------------------------------------ the picture
@@ -105,7 +112,7 @@ const BALL_R = 0.02134; // m, the 42.67 mm ball (012 S8)
 function renderPicture(v) {
   $("picture-readout").innerHTML = keepNumbers(esc(v.picture_readout));
   $("picture-width").innerHTML = keepNumbers(esc(v.picture_width));
-  $("picture-fan").innerHTML = linkRefs(v.picture_fan);
+  $("picture-fan").innerHTML = keepNumbers(linkRefs(v.picture_fan));
   const box = $("pic");
   const W = Math.max(260, Math.round(box.clientWidth || 320));
   const H = Math.round(Math.min(420, Math.max(250, W * 0.78)));
@@ -135,14 +142,21 @@ function renderPicture(v) {
   // sideways to scale, lengthwise squashed like the rest of the drawing (at least 6 px so it reads as a hole)
   const hr = RH * kx, hry = Math.max(9, RH * ky, hr * 0.2);
   out.push(`<ellipse class="p-hole" cx="${f1(cx)}" cy="${yHole}" rx="${f1(hr)}" ry="${f1(hry)}"/>`);
-  const ww = r.w_m * kx, cy2 = yHole + hry + 8;
-  out.push(`<line class="p-catch" x1="${f1(cx - ww)}" x2="${f1(cx + ww)}" y1="${f1(cy2)}" y2="${f1(cy2)}"/>`);
-  out.push(`<line class="p-catch-t" x1="${f1(cx - ww)}" x2="${f1(cx - ww)}" y1="${f1(cy2 - 4)}" y2="${f1(cy2 + 4)}"/><line class="p-catch-t" x1="${f1(cx + ww)}" x2="${f1(cx + ww)}" y1="${f1(cy2 - 4)}" y2="${f1(cy2 + 4)}"/>`);
   // aim line through the hole centre, start line from the ball
   out.push(`<line class="p-aim" x1="${f1(cx)}" x2="${f1(cx)}" y1="${f1(yBall)}" y2="4"/>`);
   out.push(`<g clip-path="url(#pic-clip)"><line class="p-start" x1="${f1(cx)}" y1="${f1(yBall)}" x2="${f1(X(far, mu))}" y2="${f1(Y(far))}"/></g>`);
   out.push(`<circle class="p-cross ${r.drops ? "in" : "out"}" cx="${f1(X(d, mu))}" cy="${yHole}" r="4"/>`);
   out.push(`<ellipse class="p-ball" cx="${f1(cx)}" cy="${f1(yBall)}" rx="${f1(Math.max(5, BALL_R * kx))}" ry="${f1(Math.max(5, BALL_R * ky, BALL_R * kx * 0.2))}"/>`);
+  // The catch width gets its own labeled strip above the drawing, lined up with the hole, so no line crosses it and
+  // it cannot pass for a scale bar (playbook, tool 016 c5).
+  const ST = 30, ww = r.w_m * kx, cyS = ST / 2;
+  const top = [`<rect class="p-strip" x="0" y="0" width="${W}" height="${ST}"/>`, `<line class="p-edge" x1="0" x2="${W}" y1="${ST}" y2="${ST}"/>`];
+  top.push(`<line class="p-catch" x1="${f1(cx - ww)}" x2="${f1(cx + ww)}" y1="${cyS}" y2="${cyS}"/>`);
+  top.push(`<line class="p-catch-t" x1="${f1(cx - ww)}" x2="${f1(cx - ww)}" y1="${cyS - 5}" y2="${cyS + 5}"/><line class="p-catch-t" x1="${f1(cx + ww)}" x2="${f1(cx + ww)}" y1="${cyS - 5}" y2="${cyS + 5}"/>`);
+  const catchLabel = `catch width, ${st.v}`;
+  const lw = catchLabel.length * 7.3;
+  if (cx - ww - 8 - lw >= 6) top.push(`<text class="p-txt p-catch-l" x="${f1(cx - ww - 8)}" y="${cyS + 4}" text-anchor="end">${catchLabel}</text>`);
+  else top.push(`<text class="p-txt p-catch-l" x="${f1(cx + ww + 8)}" y="${cyS + 4}">${catchLabel}</text>`);
   // scale bar in its own strip under the drawing (playbook, tool 016 c5)
   const SB = 32;
   const choices = st.m ? BAR_CM.map((b) => [b / 100, `${b} cm sideways`]) : BAR_IN.map((b) => [b * IN, `${b} in sideways`]);
@@ -154,7 +168,7 @@ function renderPicture(v) {
   out.push(`<line class="p-bar" x1="12" x2="12" y1="${by - 5}" y2="${by + 5}"/><line class="p-bar" x1="${f1(12 + bpx)}" x2="${f1(12 + bpx)}" y1="${by - 5}" y2="${by + 5}"/>`);
   out.push(`<text class="p-txt" x="${f1(20 + bpx)}" y="${by + 4}">${bar[1]}</text>`);
   const label = `Top-down picture. ${v.picture_readout} ${v.picture_width} ${v.picture_fan}`;
-  box.innerHTML = `<svg viewBox="0 0 ${W} ${H + SB}" width="${W}" height="${H + SB}" role="img" aria-label="${esc(label)}">${out.join("")}</svg>`;
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${ST + H + SB}" width="${W}" height="${ST + H + SB}" role="img" aria-label="${esc(label)}">${top.join("")}<g transform="translate(0 ${ST})">${out.join("")}</g></svg>`;
   $("picture-legend").innerHTML = [
     `<li><span class="sw sw-aim"></span>Aim line</li>`,
     `<li><span class="sw sw-start"></span>Start line</li>`,
@@ -170,20 +184,20 @@ function renderChance(v) {
   $("chance-ctx").innerHTML = keepNumbers(linkRefs(v.chance_ctx));
   $("caution").textContent = v.caution;
   $("chance-big").innerHTML = keepNumbers(esc(v.chance_text));
-  $("chance-rows").innerHTML = v.chance_rows.map((r) => `<div class="crow"><span class="c-who">${esc(r.who)}${r.src ? ` <span class="srcs">(${sref(r.src.slice(1))})</span>` : ""}</span><span class="c-val">${esc(r.val)}</span></div>`).join("");
+  $("chance-rows").innerHTML = v.chance_rows.map((r) => `<div class="crow"><span class="c-who">${keepNumbers(esc(r.src === "S1" ? relAim(r.who) : r.who))}${r.src ? `${NBSP}<span class="srcs">(${sref(r.src.slice(1))})</span>` : ""}</span><span class="c-val">${esc(r.val)}</span></div>`).join("");
 }
 
 // ------------------------------------------------------------------ the chart
 
 function renderChart(v) {
   $("chart-caution").textContent = v.caution;
-  $("chart-ctx").textContent = v.chart_ctx;
+  $("chart-ctx").innerHTML = keepNumbers(esc(v.chart_ctx));
   $("chart-at").textContent = v.chart_at;
-  $("chart-checks").textContent = v.chart_checks;
+  $("chart-checks").innerHTML = keepNumbers(esc(v.chart_checks));
   const box = $("plot");
   const W = Math.max(280, Math.round(box.clientWidth || 320));
   const H = Math.round(Math.min(330, Math.max(220, W * 0.58)));
-  const pad = { l: 40, r: 14, t: 10, b: 30 };
+  const pad = { l: 40, r: 14, t: checks ? 34 : 10, b: 30 };
   const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
   const lo = v.chart_lo, hi = v.chart_hi;
   const toM = (x) => (st.m ? x : x * FT);
@@ -222,6 +236,10 @@ function renderChart(v) {
       });
       return pts.join("");
     };
+    // the check lines' label sits in its own band above the 100 line, clear of every curve
+    const ly = 14;
+    out.push(`<line class="chk chk-tour" x1="${pad.l}" x2="${pad.l + 16}" y1="${ly - 4}" y2="${ly - 4}"/><line class="chk chk-15" x1="${pad.l + 22}" x2="${pad.l + 38}" y1="${ly - 4}" y2="${ly - 4}"/>`);
+    out.push(`<text class="tick chk-label" x="${pad.l + 46}" y="${ly}">real make rates, all causes</text>`);
     out.push(`<path class="chk chk-tour" d="${line("tour_pct")}"/>`);
     out.push(`<path class="chk chk-15" d="${line("hcp_15")}"/>`);
   }
@@ -237,9 +255,9 @@ function renderChart(v) {
   out.push(`<circle class="dot-you" cx="${mx}" cy="${at(mu, sdNow())}" r="5.5"/>`);
   const label = `${v.chart_ctx} ${v.chart_at} ${v.chart_rows.map((r) => `${r.who}: ${r.val}`).join("; ")}.`;
   box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(label)}">${out.join("")}</svg>`;
-  const items = v.chart_rows.map((r) => `<li><span class="sw sw-${r.key}"></span><span class="lg-who">${keepNumbers(linkRefs(r.who))}</span><b>${esc(r.val)}</b></li>`);
-  items.push(`<li><span class="sw sw-chk-tour"></span><span class="lg-who">Tour, all causes, 015</span></li>`);
-  items.push(`<li><span class="sw sw-chk-15"></span><span class="lg-who">15 hcp, all causes, 015</span></li>`);
+  const items = v.chart_rows.map((r) => `<li><span class="sw sw-${r.key}"></span><span class="lg-who">${keepNumbers(linkRefs(r.key === "you" ? r.who : relAim(r.who)))}</span><b>${esc(r.val)}</b></li>`);
+  items.push(`<li><span class="sw sw-chk-tour"></span><span class="lg-who">Tour, real make rates, all causes, 015</span></li>`);
+  items.push(`<li><span class="sw sw-chk-15"></span><span class="lg-who">15 hcp, real make rates, all causes, 015</span></li>`);
   $("chart-legend").innerHTML = items.join("");
 }
 
@@ -252,12 +270,14 @@ function renderLadder(v) {
     return `<tr class="${r.mine ? "mine" : ""}"><th scope="row">${esc(r.len_text)}</th><td class="num">${esc(r.dying)}</td><td class="num">${esc(r.firm)}</td>${s3}</tr>`;
   }).join("");
   $("ladder-you").innerHTML = keepNumbers(esc(v.ladder_you));
-  $("ladder-s3").innerHTML = linkRefs(v.ladder_s3_line);
+  $("ladder-s3").innerHTML = keepNumbers(linkRefs(v.ladder_s3_line));
   $("ladder-s3").hidden = !v.ladder_s3_line;
 }
 
 function renderCoach(v) {
-  $("coach-card").innerHTML = v.coach.map(([k, val]) => `<div class="co-row"><dt>${esc(k)}</dt><dd>${keepNumbers(linkRefs(val))}</dd></div>`).join("");
+  // The worked putt in the first row ("starts 0.83 deg right") is the model's, so it carries the MODELED tag.
+  const tagModeled = (html) => html.replace(/(On this )/, '<span class="tag tag-model">MODELED</span> $1');
+  $("coach-card").innerHTML = v.coach.map(([k, val], i) => `<div class="co-row"><dt>${esc(k)}</dt><dd>${(i === 0 ? tagModeled : String)(keepNumbers(linkRefs(val)))}</dd></div>`).join("");
 }
 
 // ------------------------------------------------------------------ main loop
