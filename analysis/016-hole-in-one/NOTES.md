@@ -25,3 +25,13 @@ Conductor notes, newest last. 150 lines at most; older attempts trimmed to one l
 ## Writer, 2026-12-22
 - No add_repo held. `sepia` refactor on page prose: lede, coach ctx and short-hole line, upper-bound and above-25 notes, three source bullets (view.js, export.py, regenerated; parity OK). No number, id or model changed.
 - Queue 016-01 to 016-05 (`after: stage:live`, 016-05 carries the one link), screenshots in launch/016-social/. No LinkedIn draft: not live, no milestone.
+
+## Search specialist, 2026-12-22
+- Head: title, description, og and twitter tags (summary_large_image, hero-1376.webp), JSON-LD WebApplication + WebPage with image (no FAQ), as 015. `site/llms.txt` line added. No add_repo held.
+- No sitemap, nav, hub, home or inbound link edit: the page stays unlisted until the soak check.
+- Sitemap at promotion: `<url><loc>https://doglegdata.com/hole-in-one/</loc><lastmod>(promotion date)</lastmod><priority>0.9</priority></url>`
+- Inbound links at promotion (site/ball-flight/ gets none: read only):
+  - `site/aim-sandbox/index.html`, "What the tool leaves out" list, new last item: `<li><b>No ace odds.</b> For the chance of a hole in one by length and handicap, see the <a href="/hole-in-one/">hole-in-one odds</a>.</li>`
+  - `site/putting-speed/index.html`, "What it leaves out" list, append to the "Flagstick out." item: ` The same capture speed sets the catch zone in the <a href="/hole-in-one/">hole-in-one odds</a>.`
+  - `site/tools/index.html`, new item after the newest "Tool N&ordm;" item: `<li><span class="kicker">Tool N&ordm; 016</span><h2><a href="../hole-in-one/">Hole-in-one odds</a></h2><p class="q">What are my odds of a hole in one?</p><p>Set the hole length, your handicap and the green speed. See the modeled odds for one tee shot beside the Tour figure and the famous claims.</p></li>` Add `{"@type": "ListItem", "position": (next), "url": "https://doglegdata.com/hole-in-one/", "name": "Hole-in-one odds"}` to the page's ItemList.
+  - `site/index.html`, new first tool card, same markup as the other tool cards: thumb `hole-in-one/art/hero-720.webp` (1376x584, alt as on the page), kicker "Tool N&ordm; 016", h3 "What Are Your Odds of a Hole in One?", meta (promotion date), dek "Set a length and handicap and see the odds for one tee shot. Every odds figure is <span class=\"badge-modeled\">modeled</span>.", button "Open the hole-in-one odds" to `hole-in-one/`.
