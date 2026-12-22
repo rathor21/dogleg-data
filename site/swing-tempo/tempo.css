@@ -307,8 +307,10 @@ ul.plain{list-style:none;display:flex;flex-direction:column;gap:.45rem;}
   .layout{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"intro intro" "answer answer" "where where" "ratio coach" "sources sources";column-gap:1.1rem;align-items:start;}
   .intro{grid-area:intro;} .answer{grid-area:answer;} .where{grid-area:where;} .ratio{grid-area:ratio;} .coach{grid-area:coach;} .sources{grid-area:sources;}
   .intro{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;column-gap:1.5rem;align-items:end;}
-  .intro .kicker,.intro h1,.intro .always{grid-column:1;}
-  .intro .lede{grid-column:2;grid-row:1 / span 3;align-self:end;}
+  .intro .kicker,.intro h1{grid-column:1 / span 2;}
+  /* The two intro paragraphs share row 3 and one first baseline. */
+  .intro .always{grid-column:1;grid-row:3;align-self:baseline;}
+  .intro .lede{grid-column:2;grid-row:3;align-self:baseline;}
   .intro .hero{grid-column:3;grid-row:1 / span 3;align-self:end;}
   .intro h1{font-size:1.9rem;}
   /* the count and the visual count side by side, the presets beside the inputs */
