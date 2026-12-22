@@ -10,3 +10,10 @@ Conductor notes, newest last. 150 lines at most; older attempts trimmed to one l
 - My check of A1 with sd fixed at 0.057, band-mean fit to S6: sa 2.26 / 2.60 / 2.98 / 3.57 / 3.94 deg for 0 / 5 / 10 / 15 / 20 hcp, RMS 1.0 to 3.7 points. 8 ft: Tour 50.4, 15 hcp 22.7, 20 hcp 20.7 percent.
 - SPEC.md written; six open questions for the contract. Expected putts out of v1 (S1's three-putt parameters unpublished).
 - Next: evaluator writes CONTRACT.md. Then builder, artist, writer, search specialist.
+
+## 2026-12-22 build (builder, Opus 5.5)
+- makeputt.py per the contract: the fit runs bisection on the slope of the squared error (60 steps inside SA_BOUNDS), so Python and JS land on the same sa to 1e-14. 49 tests pass.
+- makeputt.js: erfc from a positive-term series below 2.5 and Lentz's continued fraction above; within 8e-16 of math.erfc from -10 to 10. Parity max deviation 5.7e-14.
+- Focal number: the reader's handicap make percent, whole, Fraunces 900 in clay, after a MODELED caution and before the inputs at phone width; Tour beside it, smaller. Hidden until a guess or Show me.
+- Build bug, first wrong step: the handicap stepper sat in a column flex box, so its 11rem flex-basis set its height. Fixed with `.fld > .step{flex:none}`.
+- `node scripts/org/check.mjs make-putt --queue`: exit 0 (tests, parity, 15 page states, post queue). Prerender second run: every page unchanged. Hero slot empty for the artist.
