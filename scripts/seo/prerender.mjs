@@ -421,7 +421,7 @@ function teePicker() {
       <tbody>${tbody}</tbody>
     </table>
   </div>
-  <p class="source-line">Chart: PGA of America and USGA, Tee It Forward (<a href="#s1">S1</a>), a guideline, rows every 25 yd. Set lengths: the USGA's suggested setup (<a href="#s4">S4</a>); the names are ours. Between rows the tool above draws a straight line, labeled modeled. Use it for your own drive and card.</p>
+  <p class="source-line">Chart: PGA of America and USGA, Tee It Forward <span class="srcs">(<a class="sref" href="#s1">S1</a>)</span>, a guideline, rows every 25 yd. Set lengths: the USGA's suggested setup <span class="srcs">(<a class="sref" href="#s4">S4</a>)</span>; the names are ours. Between rows the tool above draws a straight line, labeled modeled. Use it for your own drive and card.</p>
 </section>`;
   return { file: "tee-picker/index.html", section, answer, anchor: afterMain };
 }
