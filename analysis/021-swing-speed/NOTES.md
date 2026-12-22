@@ -8,3 +8,9 @@
 - Focal element proposed: "+5 mph: about 10 yd longer, worth about 1.0 stroke a round".
 - `check.mjs --queue`: pass, 77 entries. No page yet.
 - Next: evaluator writes the contract.
+
+## Contract (evaluator, 2026-12-22 ~19:05 UTC)
+- CONTRACT.md: the five open questions decided (004 model total in the headline with the published range beside it; total, not carry; one amateur strokes figure, Tour line from 110 mph; default gain 5; S6 off the page), plus range 75 to 125 mph (the 004 roll cap sets total below 75), whole mph, gain in club mph, printed values first.
+- Public tests: `tests/test_contract_speed.py` (constants, R1 to R8, M1 to M11, P1 to P6, URL rules) and `tests/test_contract_parity.py` (fixture coverage, `results/` files). They fail until `speed.py`, `export.py` and the page exist.
+- Browser scenarios `eval/swing-speed/cases.json` (12: four phone, one phone landscape, four tablet, three laptop), rubric and judge prompt in `eval/swing-speed/`.
+- Holdout written in the evaluator's private repo. Next: the conductor builds.
