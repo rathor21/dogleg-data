@@ -14,6 +14,20 @@ The decisions behind every rule here live on the map, [Map: Dogleg Data agent or
 
 The conductor runs five subagents, one at a time, five at most per run. Their briefs sit in [crew/](crew/): researcher, builder, writer, artist, search specialist.
 
+## Models
+
+This table is the one place that names a model. A subagent's row is the `model` to pass when you spawn it.
+
+| Role | Model |
+|---|---|
+| Conductor, evaluator | Opus 5.6 |
+| Builder, artist | Opus 5.6 (`opus`) |
+| Researcher, writer, search specialist, scoreboard writer | Sonnet 5.5 (`sonnet`) |
+| Judge | Sonnet 5.5 (`sonnet`). Changing it is a gate edit: rescore shipped tools first. |
+| Publisher | Haiku 5.5 |
+
+The three tasks' own models are set in their cloud task configs. Change the config and this table together.
+
 ## The stores
 
 | Store | Where | Limit | Who writes |

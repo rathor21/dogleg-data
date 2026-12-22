@@ -12,7 +12,8 @@
 // Each page is loaded at phone, tablet and laptop widths, plus each URL state in
 // eval/<slug>/cases.json and each pair of those states that sets different inputs
 // (some sentences only print when two inputs are set), and checked for: HTTP and console errors, sideways scroll,
-// serious axe failures, and the prose rules in prose.mjs on the text as rendered.
+// serious axe failures, the row rule in layout.mjs, and the prose rules in prose.mjs on
+// the text as rendered.
 // Exit 0: all passed. Exit 1: something failed. Exit 2: a check could not run, which
 // is never a pass. The judge, the holdout set and the speed pass stay with eval/lab/run.mjs
 // and the evaluator.
@@ -25,6 +26,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { MAX_WEIGHTED_LENGTH, findLinks, weightedLength } from "../../relay/x-post/src/policy.mjs";
+import { layoutSlips } from "./layout.mjs";
 import { lintProse } from "./prose.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -153,6 +155,7 @@ async function checkState(browser, port, axePath, s) {
     if (seen.error) notes.push("the page shows its own load error");
     if (seen.wide > 0) notes.push(`scrolls sideways by ${seen.wide} px`);
     for (const f of lintProse(seen.text)) notes.push(`prose, ${f.rule}: "${f.sample}"`);
+    for (const slip of await page.evaluate(layoutSlips)) notes.push(`layout: ${slip}`);
     await page.addScriptTag({ path: axePath });
     const violations = await page.evaluate(async () => (await window.axe.run(document, { resultTypes: ["violations"] })).violations
       .filter((v) => v.impact === "serious" || v.impact === "critical")
