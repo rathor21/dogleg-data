@@ -157,10 +157,11 @@ export function pageView(st) {
   };
   vw.caution = "Start line alone. Read, speed and the green add misses on top.";
   vw.chance_text = `${chance(r.p)} from ${L}`;
-  vw.chance_ctx = `${L}, ${v}. ${startText}, ${resultText}. ${spreadName[0].toUpperCase() + spreadName.slice(1)}.`;
+  const inputs = `${L}, ${v}, face ${fmt(f, 1)}, path ${fmt(pa, 1)}`;
+  vw.chance_ctx = `${inputs}. ${startText}, ${resultText}. ${spreadName[0].toUpperCase() + spreadName.slice(1)}.`;
   const rows = [];
   if (degText(r.start) !== "straight") rows.push({ who: "Your spread, starting straight", src: "", val: pctText(pMake(dM, 0, sd, v)) });
-  for (const key of ["tour", "elite"]) {
+  for (const key of ["tour", "elite"].filter((k) => typed || k !== st.c)) {
     rows.push({ who: `${PRESET_INFO[key].name} ${fmt(presetSd(key), 2)} deg, your start`, src: "S1", val: pctText(pMake(dM, r.start, presetSd(key), v)) });
   }
   vw.chance_rows = rows;
@@ -172,7 +173,7 @@ export function pageView(st) {
   const atHole = r.side === "centre" || off.startsWith("0.0 ")
     ? "At the hole the start line runs through the centre."
     : `At the hole the start line sits ${off} ${r.side} of centre.`;
-  vw.picture_readout = `${startText} on a ${L} putt, so it ${resultText}. ${atHole}`;
+  vw.picture_readout = `${inputs}. ${startText}, so it ${resultText}. ${atHole}`;
   vw.picture_width = v === "dying"
     ? `The hole is ${hole} across, and a dying putt can use all of it.`
     : `The hole is ${hole} across; at firm speed the ball needs the middle ${catchT}.`;
@@ -203,7 +204,9 @@ export function pageView(st) {
   const s10 = S3_TOL[7];
   vw.ladder_s3_line = !metric ? ""
     : `S3's robot gives ${fmt(s10[1], 2)} deg at ${s10[0]} ft (${fmt(s10[0] * FT, 2)} m), no speed stated; the model gives ${fmt(tolDeg(s10[0] * FT, "dying"), 2)} deg dying.`;
-  vw.ladder_you = `Your start, ${degText(r.start)}, against ${fmt(r.tol, 2)} deg at ${L}, ${v}: it ${resultText}.`;
+  vw.ladder_you = degText(r.start) === "straight"
+    ? `Your putt starts straight, inside the ${fmt(r.tol, 2)} deg at ${L}, ${v}: it ${resultText}.`
+    : `Your putt starts ${degText(r.start)}, against ${fmt(r.tol, 2)} deg at ${L}, ${v}: it ${resultText}.`;
 
   // impact, speed, coach
   vw.impact_text = `A strike 5 mm off centre turns the start about ${fmt(5 * IMPACT_DEG_PER_MM, 2)} deg (S1). The sources do not say which way toe and heel turn it.`;

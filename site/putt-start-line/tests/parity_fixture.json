@@ -44113,7 +44113,7 @@
     "ans_label": "10 ft putt · firm speed · Amateur average 0.87 deg, S10, derived",
     "catch_text": "3.2 in",
     "caution": "Start line alone. Read, speed and the green add misses on top.",
-    "chance_ctx": "10 ft, firm. Starts straight, drops. Amateur average spread 0.87 deg (S10, derived).",
+    "chance_ctx": "10 ft, firm, face 0.0, path 0.0. Starts straight, drops. Amateur average spread 0.87 deg (S10, derived).",
     "chance_rows": [
      {
       "src": "S1",
@@ -44216,7 +44216,7 @@
      }
     ],
     "ladder_s3_line": "",
-    "ladder_you": "Your start, straight, against 0.77 deg at 10 ft, firm: it drops.",
+    "ladder_you": "Your putt starts straight, inside the 0.77 deg at 10 ft, firm: it drops.",
     "len_field": "10",
     "len_text": "10 ft",
     "metric": false,
@@ -44224,7 +44224,7 @@
     "path_field": "0.0",
     "path_side": "square",
     "picture_fan": "Fans: 1 and 2 SD around the start line, amateur average spread 0.87 deg (S10, derived).",
-    "picture_readout": "Starts straight on a 10 ft putt, so it drops. At the hole the start line runs through the centre.",
+    "picture_readout": "10 ft, firm, face 0.0, path 0.0. Starts straight, so it drops. At the hole the start line runs through the centre.",
     "picture_width": "The hole is 4.25 in across; at firm speed the ball needs the middle 3.2 in.",
     "preset": "amateur",
     "result_text": "drops",
@@ -44253,7 +44253,7 @@
     "ans_label": "2 ft putt · firm speed · your number 0.20 deg",
     "catch_text": "3.2 in",
     "caution": "Start line alone. Read, speed and the green add misses on top.",
-    "chance_ctx": "2 ft, firm. Starts 3.34 deg right, drops. Your own spread, 0.20 deg (your number).",
+    "chance_ctx": "2 ft, firm, face 3.0, path 5.0. Starts 3.34 deg right, drops. Your own spread, 0.20 deg (your number).",
     "chance_rows": [
      {
       "src": "",
@@ -44361,7 +44361,7 @@
      }
     ],
     "ladder_s3_line": "",
-    "ladder_you": "Your start, 3.34 deg right, against 3.85 deg at 2 ft, firm: it drops.",
+    "ladder_you": "Your putt starts 3.34 deg right, against 3.85 deg at 2 ft, firm: it drops.",
     "len_field": "2",
     "len_text": "2 ft",
     "metric": false,
@@ -44369,7 +44369,7 @@
     "path_field": "5.0",
     "path_side": "right (in-to-out)",
     "picture_fan": "Fans: 1 and 2 SD around the start line, your own spread, 0.20 deg (your number).",
-    "picture_readout": "Starts 3.34 deg right on a 2 ft putt, so it drops. At the hole the start line sits 1.4 in right of centre.",
+    "picture_readout": "2 ft, firm, face 3.0, path 5.0. Starts 3.34 deg right, so it drops. At the hole the start line sits 1.4 in right of centre.",
     "picture_width": "The hole is 4.25 in across; at firm speed the ball needs the middle 3.2 in.",
     "preset": "amateur",
     "result_text": "drops",
@@ -44398,7 +44398,7 @@
     "ans_label": "20 ft putt · firm speed · your number 2.00 deg",
     "catch_text": "3.2 in",
     "caution": "Start line alone. Read, speed and the green add misses on top.",
-    "chance_ctx": "20 ft, firm. Starts 3.34 deg left, misses 12.4 in left of the edge. Your own spread, 2.00 deg (your number).",
+    "chance_ctx": "20 ft, firm, face −3.0, path −5.0. Starts 3.34 deg left, misses 12.4 in left of the edge. Your own spread, 2.00 deg (your number).",
     "chance_rows": [
      {
       "src": "",
@@ -44506,7 +44506,7 @@
      }
     ],
     "ladder_s3_line": "",
-    "ladder_you": "Your start, 3.34 deg left, against 0.39 deg at 20 ft, firm: it misses 12.4 in left of the edge.",
+    "ladder_you": "Your putt starts 3.34 deg left, against 0.39 deg at 20 ft, firm: it misses 12.4 in left of the edge.",
     "len_field": "20",
     "len_text": "20 ft",
     "metric": false,
@@ -44514,7 +44514,7 @@
     "path_field": "−5.0",
     "path_side": "left (out-to-in)",
     "picture_fan": "Fans: 1 and 2 SD around the start line, your own spread, 2.00 deg (your number).",
-    "picture_readout": "Starts 3.34 deg left on a 20 ft putt, so it misses 12.4 in left of the edge. At the hole the start line sits 14.0 in left of centre.",
+    "picture_readout": "20 ft, firm, face −3.0, path −5.0. Starts 3.34 deg left, so it misses 12.4 in left of the edge. At the hole the start line sits 14.0 in left of centre.",
     "picture_width": "The hole is 4.25 in across; at firm speed the ball needs the middle 3.2 in.",
     "preset": "amateur",
     "result_text": "misses 12.4 in left of the edge",
@@ -44543,7 +44543,7 @@
     "ans_label": "0.5 m putt · firm speed · Amateur average 0.87 deg, S10, derived",
     "catch_text": "8.2 cm",
     "caution": "Start line alone. Read, speed and the green add misses on top.",
-    "chance_ctx": "0.5 m, firm. Starts straight, drops. Amateur average spread 0.87 deg (S10, derived).",
+    "chance_ctx": "0.5 m, firm, face 0.0, path 0.0. Starts straight, drops. Amateur average spread 0.87 deg (S10, derived).",
     "chance_rows": [
      {
       "src": "S1",
@@ -44646,7 +44646,7 @@
      }
     ],
     "ladder_s3_line": "S3's robot gives 0.90 deg at 10 ft (3.05 m), no speed stated; the model gives 1.01 deg dying.",
-    "ladder_you": "Your start, straight, against 4.69 deg at 0.5 m, firm: it drops.",
+    "ladder_you": "Your putt starts straight, inside the 4.69 deg at 0.5 m, firm: it drops.",
     "len_field": "0.5",
     "len_text": "0.5 m",
     "metric": true,
@@ -44654,7 +44654,7 @@
     "path_field": "0.0",
     "path_side": "square",
     "picture_fan": "Fans: 1 and 2 SD around the start line, amateur average spread 0.87 deg (S10, derived).",
-    "picture_readout": "Starts straight on a 0.5 m putt, so it drops. At the hole the start line runs through the centre.",
+    "picture_readout": "0.5 m, firm, face 0.0, path 0.0. Starts straight, so it drops. At the hole the start line runs through the centre.",
     "picture_width": "The hole is 10.8 cm across; at firm speed the ball needs the middle 8.2 cm.",
     "preset": "amateur",
     "result_text": "drops",
@@ -44683,17 +44683,12 @@
     "ans_label": "6.0 m putt · dying speed · Elite 0.59 deg, S1 Table I",
     "catch_text": "10.8 cm",
     "caution": "Start line alone. Read, speed and the green add misses on top.",
-    "chance_ctx": "6.0 m, dying. Starts straight, drops. Elite spread 0.59 deg (S1 Table I).",
+    "chance_ctx": "6.0 m, dying, face 0.0, path 0.0. Starts straight, drops. Elite spread 0.59 deg (S1 Table I).",
     "chance_rows": [
      {
       "src": "S1",
       "val": "81 in 100",
       "who": "Tour top 0.39 deg, your start"
-     },
-     {
-      "src": "S1",
-      "val": "62 in 100",
-      "who": "Elite 0.59 deg, your start"
      }
     ],
     "chance_text": "About 62 in 100 from 6.0 m",
@@ -44786,7 +44781,7 @@
      }
     ],
     "ladder_s3_line": "S3's robot gives 0.90 deg at 10 ft (3.05 m), no speed stated; the model gives 1.01 deg dying.",
-    "ladder_you": "Your start, straight, against 0.52 deg at 6.0 m, dying: it drops.",
+    "ladder_you": "Your putt starts straight, inside the 0.52 deg at 6.0 m, dying: it drops.",
     "len_field": "6.0",
     "len_text": "6.0 m",
     "metric": true,
@@ -44794,7 +44789,7 @@
     "path_field": "0.0",
     "path_side": "square",
     "picture_fan": "Fans: 1 and 2 SD around the start line, elite spread 0.59 deg (S1 Table I).",
-    "picture_readout": "Starts straight on a 6.0 m putt, so it drops. At the hole the start line runs through the centre.",
+    "picture_readout": "6.0 m, dying, face 0.0, path 0.0. Starts straight, so it drops. At the hole the start line runs through the centre.",
     "picture_width": "The hole is 10.8 cm across, and a dying putt can use all of it.",
     "preset": "elite",
     "result_text": "drops",
@@ -44823,7 +44818,7 @@
     "ans_label": "10 ft putt · firm speed · Amateur average 0.87 deg, S10, derived",
     "catch_text": "3.2 in",
     "caution": "Start line alone. Read, speed and the green add misses on top.",
-    "chance_ctx": "10 ft, firm. Starts straight, drops. Amateur average spread 0.87 deg (S10, derived).",
+    "chance_ctx": "10 ft, firm, face 0.0, path 0.0. Starts straight, drops. Amateur average spread 0.87 deg (S10, derived).",
     "chance_rows": [
      {
       "src": "S1",
@@ -44926,7 +44921,7 @@
      }
     ],
     "ladder_s3_line": "",
-    "ladder_you": "Your start, straight, against 0.77 deg at 10 ft, firm: it drops.",
+    "ladder_you": "Your putt starts straight, inside the 0.77 deg at 10 ft, firm: it drops.",
     "len_field": "10",
     "len_text": "10 ft",
     "metric": false,
@@ -44934,7 +44929,7 @@
     "path_field": "0.0",
     "path_side": "square",
     "picture_fan": "Fans: 1 and 2 SD around the start line, amateur average spread 0.87 deg (S10, derived).",
-    "picture_readout": "Starts straight on a 10 ft putt, so it drops. At the hole the start line runs through the centre.",
+    "picture_readout": "10 ft, firm, face 0.0, path 0.0. Starts straight, so it drops. At the hole the start line runs through the centre.",
     "picture_width": "The hole is 4.25 in across; at firm speed the ball needs the middle 3.2 in.",
     "preset": "amateur",
     "result_text": "drops",
@@ -44963,7 +44958,7 @@
     "ans_label": "13 ft putt · firm speed · your number 0.56 deg",
     "catch_text": "3.2 in",
     "caution": "Start line alone. Read, speed and the green add misses on top.",
-    "chance_ctx": "13 ft, firm. Starts 0.20 deg right, drops. Your own spread, 0.56 deg (your number).",
+    "chance_ctx": "13 ft, firm, face 0.3, path −0.3. Starts 0.20 deg right, drops. Your own spread, 0.56 deg (your number).",
     "chance_rows": [
      {
       "src": "",
@@ -45071,7 +45066,7 @@
      }
     ],
     "ladder_s3_line": "",
-    "ladder_you": "Your start, 0.20 deg right, against 0.59 deg at 13 ft, firm: it drops.",
+    "ladder_you": "Your putt starts 0.20 deg right, against 0.59 deg at 13 ft, firm: it drops.",
     "len_field": "13",
     "len_text": "13 ft",
     "metric": false,
@@ -45079,7 +45074,7 @@
     "path_field": "−0.3",
     "path_side": "left (out-to-in)",
     "picture_fan": "Fans: 1 and 2 SD around the start line, your own spread, 0.56 deg (your number).",
-    "picture_readout": "Starts 0.20 deg right on a 13 ft putt, so it drops. At the hole the start line sits 0.5 in right of centre.",
+    "picture_readout": "13 ft, firm, face 0.3, path −0.3. Starts 0.20 deg right, so it drops. At the hole the start line sits 0.5 in right of centre.",
     "picture_width": "The hole is 4.25 in across; at firm speed the ball needs the middle 3.2 in.",
     "preset": "amateur",
     "result_text": "drops",
@@ -45108,7 +45103,7 @@
     "ans_label": "10 ft putt · firm speed · Amateur average 0.87 deg, S10, derived",
     "catch_text": "3.2 in",
     "caution": "Start line alone. Read, speed and the green add misses on top.",
-    "chance_ctx": "10 ft, firm. Starts straight, drops. Amateur average spread 0.87 deg (S10, derived).",
+    "chance_ctx": "10 ft, firm, face 0.0, path 0.0. Starts straight, drops. Amateur average spread 0.87 deg (S10, derived).",
     "chance_rows": [
      {
       "src": "S1",
@@ -45211,7 +45206,7 @@
      }
     ],
     "ladder_s3_line": "",
-    "ladder_you": "Your start, straight, against 0.77 deg at 10 ft, firm: it drops.",
+    "ladder_you": "Your putt starts straight, inside the 0.77 deg at 10 ft, firm: it drops.",
     "len_field": "10",
     "len_text": "10 ft",
     "metric": false,
@@ -45219,7 +45214,7 @@
     "path_field": "0.0",
     "path_side": "square",
     "picture_fan": "Fans: 1 and 2 SD around the start line, amateur average spread 0.87 deg (S10, derived).",
-    "picture_readout": "Starts straight on a 10 ft putt, so it drops. At the hole the start line runs through the centre.",
+    "picture_readout": "10 ft, firm, face 0.0, path 0.0. Starts straight, so it drops. At the hole the start line runs through the centre.",
     "picture_width": "The hole is 4.25 in across; at firm speed the ball needs the middle 3.2 in.",
     "preset": "amateur",
     "result_text": "drops",
@@ -45248,7 +45243,7 @@
     "ans_label": "3.1 m putt · firm speed · 10 hcp 0.81 deg, S1's fit",
     "catch_text": "8.2 cm",
     "caution": "Start line alone. Read, speed and the green add misses on top.",
-    "chance_ctx": "3.1 m, firm. Starts 0.66 deg left, drops. 10 hcp spread 0.81 deg (S1's fit).",
+    "chance_ctx": "3.1 m, firm, face −1.0, path 1.0. Starts 0.66 deg left, drops. 10 hcp spread 0.81 deg (S1's fit).",
     "chance_rows": [
      {
       "src": "",
@@ -45356,7 +45351,7 @@
      }
     ],
     "ladder_s3_line": "S3's robot gives 0.90 deg at 10 ft (3.05 m), no speed stated; the model gives 1.01 deg dying.",
-    "ladder_you": "Your start, 0.66 deg left, against 0.76 deg at 3.1 m, firm: it drops.",
+    "ladder_you": "Your putt starts 0.66 deg left, against 0.76 deg at 3.1 m, firm: it drops.",
     "len_field": "3.1",
     "len_text": "3.1 m",
     "metric": true,
@@ -45364,7 +45359,7 @@
     "path_field": "1.0",
     "path_side": "right (in-to-out)",
     "picture_fan": "Fans: 1 and 2 SD around the start line, 10 hcp spread 0.81 deg (S1's fit).",
-    "picture_readout": "Starts 0.66 deg left on a 3.1 m putt, so it drops. At the hole the start line sits 3.6 cm left of centre.",
+    "picture_readout": "3.1 m, firm, face −1.0, path 1.0. Starts 0.66 deg left, so it drops. At the hole the start line sits 3.6 cm left of centre.",
     "picture_width": "The hole is 10.8 cm across; at firm speed the ball needs the middle 8.2 cm.",
     "preset": "hcp10",
     "result_text": "drops",
@@ -45393,7 +45388,7 @@
     "ans_label": "3.0 m putt · dying speed · Amateur average 0.87 deg, S10, derived",
     "catch_text": "10.8 cm",
     "caution": "Start line alone. Read, speed and the green add misses on top.",
-    "chance_ctx": "3.0 m, dying. Starts 0.83 deg right, drops. Amateur average spread 0.87 deg (S10, derived).",
+    "chance_ctx": "3.0 m, dying, face 1.0, path 0.0. Starts 0.83 deg right, drops. Amateur average spread 0.87 deg (S10, derived).",
     "chance_rows": [
      {
       "src": "",
@@ -45501,7 +45496,7 @@
      }
     ],
     "ladder_s3_line": "S3's robot gives 0.90 deg at 10 ft (3.05 m), no speed stated; the model gives 1.01 deg dying.",
-    "ladder_you": "Your start, 0.83 deg right, against 1.03 deg at 3.0 m, dying: it drops.",
+    "ladder_you": "Your putt starts 0.83 deg right, against 1.03 deg at 3.0 m, dying: it drops.",
     "len_field": "3.0",
     "len_text": "3.0 m",
     "metric": true,
@@ -45509,7 +45504,7 @@
     "path_field": "0.0",
     "path_side": "square",
     "picture_fan": "Fans: 1 and 2 SD around the start line, amateur average spread 0.87 deg (S10, derived).",
-    "picture_readout": "Starts 0.83 deg right on a 3.0 m putt, so it drops. At the hole the start line sits 4.3 cm right of centre.",
+    "picture_readout": "3.0 m, dying, face 1.0, path 0.0. Starts 0.83 deg right, so it drops. At the hole the start line sits 4.3 cm right of centre.",
     "picture_width": "The hole is 10.8 cm across, and a dying putt can use all of it.",
     "preset": "amateur",
     "result_text": "drops",
@@ -45538,17 +45533,12 @@
     "ans_label": "20 ft putt · firm speed · Tour top 0.39 deg, S1's fit",
     "catch_text": "3.2 in",
     "caution": "Start line alone. Read, speed and the green add misses on top.",
-    "chance_ctx": "20 ft, firm. Starts 0.05 deg left, drops. Tour top spread 0.39 deg (S1's fit).",
+    "chance_ctx": "20 ft, firm, face −0.1, path 0.2. Starts 0.05 deg left, drops. Tour top spread 0.39 deg (S1's fit).",
     "chance_rows": [
      {
       "src": "",
       "val": "68 in 100",
       "who": "Your spread, starting straight"
-     },
-     {
-      "src": "S1",
-      "val": "67 in 100",
-      "who": "Tour top 0.39 deg, your start"
      },
      {
       "src": "S1",
@@ -45646,7 +45636,7 @@
      }
     ],
     "ladder_s3_line": "",
-    "ladder_you": "Your start, 0.05 deg left, against 0.39 deg at 20 ft, firm: it drops.",
+    "ladder_you": "Your putt starts 0.05 deg left, against 0.39 deg at 20 ft, firm: it drops.",
     "len_field": "20",
     "len_text": "20 ft",
     "metric": false,
@@ -45654,7 +45644,7 @@
     "path_field": "0.2",
     "path_side": "right (in-to-out)",
     "picture_fan": "Fans: 1 and 2 SD around the start line, tour top spread 0.39 deg (S1's fit).",
-    "picture_readout": "Starts 0.05 deg left on a 20 ft putt, so it drops. At the hole the start line sits 0.2 in left of centre.",
+    "picture_readout": "20 ft, firm, face −0.1, path 0.2. Starts 0.05 deg left, so it drops. At the hole the start line sits 0.2 in left of centre.",
     "picture_width": "The hole is 4.25 in across; at firm speed the ball needs the middle 3.2 in.",
     "preset": "tour",
     "result_text": "drops",
@@ -45683,7 +45673,7 @@
     "ans_label": "10 ft putt · firm speed · Amateur average 0.87 deg, S10, derived",
     "catch_text": "3.2 in",
     "caution": "Start line alone. Read, speed and the green add misses on top.",
-    "chance_ctx": "10 ft, firm. Starts 0.03 deg right, drops. Amateur average spread 0.87 deg (S10, derived).",
+    "chance_ctx": "10 ft, firm, face 0.2, path −0.8. Starts 0.03 deg right, drops. Amateur average spread 0.87 deg (S10, derived).",
     "chance_rows": [
      {
       "src": "",
@@ -45791,7 +45781,7 @@
      }
     ],
     "ladder_s3_line": "",
-    "ladder_you": "Your start, 0.03 deg right, against 0.77 deg at 10 ft, firm: it drops.",
+    "ladder_you": "Your putt starts 0.03 deg right, against 0.77 deg at 10 ft, firm: it drops.",
     "len_field": "10",
     "len_text": "10 ft",
     "metric": false,
@@ -45799,7 +45789,7 @@
     "path_field": "−0.8",
     "path_side": "left (out-to-in)",
     "picture_fan": "Fans: 1 and 2 SD around the start line, amateur average spread 0.87 deg (S10, derived).",
-    "picture_readout": "Starts 0.03 deg right on a 10 ft putt, so it drops. At the hole the start line sits 0.1 in right of centre.",
+    "picture_readout": "10 ft, firm, face 0.2, path −0.8. Starts 0.03 deg right, so it drops. At the hole the start line sits 0.1 in right of centre.",
     "picture_width": "The hole is 4.25 in across; at firm speed the ball needs the middle 3.2 in.",
     "preset": "amateur",
     "result_text": "drops",
@@ -45828,7 +45818,7 @@
     "ans_label": "6 ft putt · dying speed · Amateur average 0.87 deg, S10, derived",
     "catch_text": "4.3 in",
     "caution": "Start line alone. Read, speed and the green add misses on top.",
-    "chance_ctx": "6 ft, dying. Starts 0.50 deg right, drops. Amateur average spread 0.87 deg (S10, derived).",
+    "chance_ctx": "6 ft, dying, face 0.6, path 0.0. Starts 0.50 deg right, drops. Amateur average spread 0.87 deg (S10, derived).",
     "chance_rows": [
      {
       "src": "",
@@ -45936,7 +45926,7 @@
      }
     ],
     "ladder_s3_line": "",
-    "ladder_you": "Your start, 0.50 deg right, against 1.69 deg at 6 ft, dying: it drops.",
+    "ladder_you": "Your putt starts 0.50 deg right, against 1.69 deg at 6 ft, dying: it drops.",
     "len_field": "6",
     "len_text": "6 ft",
     "metric": false,
@@ -45944,7 +45934,7 @@
     "path_field": "0.0",
     "path_side": "square",
     "picture_fan": "Fans: 1 and 2 SD around the start line, amateur average spread 0.87 deg (S10, derived).",
-    "picture_readout": "Starts 0.50 deg right on a 6 ft putt, so it drops. At the hole the start line sits 0.6 in right of centre.",
+    "picture_readout": "6 ft, dying, face 0.6, path 0.0. Starts 0.50 deg right, so it drops. At the hole the start line sits 0.6 in right of centre.",
     "picture_width": "The hole is 4.25 in across, and a dying putt can use all of it.",
     "preset": "amateur",
     "result_text": "drops",

@@ -212,12 +212,13 @@ def page_view(st):
         return f"About {t}" if t[0].isdigit() else t[0].upper() + t[1:]
     vw["caution"] = "Start line alone. Read, speed and the green add misses on top."
     vw["chance_text"] = f"{chance(r['p'])} from {L}"
-    vw["chance_ctx"] = f"{L}, {v}. {start_text}, {result_text}. {spread_name[0].upper() + spread_name[1:]}."
+    inputs = f"{L}, {v}, face {fmt(f, 1)}, path {fmt(pa, 1)}"
+    vw["chance_ctx"] = f"{inputs}. {start_text}, {result_text}. {spread_name[0].upper() + spread_name[1:]}."
     rows = []
     if S.deg_text(r["start"]) != "straight":
         rows.append({"who": "Your spread, starting straight", "src": "",
                      "val": S.pct_text(S.p_make(d_m, 0, sd, v))})
-    for key in ("tour", "elite"):
+    for key in [k for k in ("tour", "elite") if typed or k != st["c"]]:
         info = PRESET_INFO[key]
         rows.append({"who": f"{info['name']} {fmt(preset_sd(key), 2)} deg, your start", "src": "S1",
                      "val": S.pct_text(S.p_make(d_m, r["start"], preset_sd(key), v))})
@@ -231,7 +232,7 @@ def page_view(st):
                else f"At the hole the start line sits {off} {r['side']} of centre.")
     width = (f"The hole is {hole} across, and a dying putt can use all of it." if v == "dying"
              else f"The hole is {hole} across; at firm speed the ball needs the middle {catch}.")
-    vw["picture_readout"] = f"{start_text} on a {L} putt, so it {result_text}. {at_hole}"
+    vw["picture_readout"] = f"{inputs}. {start_text}, so it {result_text}. {at_hole}"
     vw["picture_width"] = width
     vw["picture_fan"] = f"Fans: 1 and 2 SD around the start line, {spread_name}."
     vw["catch_text"] = catch
@@ -266,7 +267,9 @@ def page_view(st):
     vw["ladder_s3_line"] = ("" if not metric else
                             f"S3's robot gives {fmt(s10[1], 2)} deg at {s10[0]} ft ({fmt(s10[0] * S.FT, 2)} m), no "
                             f"speed stated; the model gives {fmt(S.tol_deg(s10[0] * S.FT, 'dying'), 2)} deg dying.")
-    vw["ladder_you"] = (f"Your start, {S.deg_text(r['start'])}, against {fmt(r['tol'], 2)} deg at {L}, {v}: "
+    vw["ladder_you"] = (f"Your putt starts straight, inside the {fmt(r['tol'], 2)} deg at {L}, {v}: it {result_text}."
+                        if S.deg_text(r["start"]) == "straight" else
+                        f"Your putt starts {S.deg_text(r['start'])}, against {fmt(r['tol'], 2)} deg at {L}, {v}: "
                         f"it {result_text}.")
 
     # impact, speed, coach
@@ -400,6 +403,14 @@ def published():
                     "STIMP_FIRM": STIMP_FIRM, "half_width_firm_m": S.half_width_m("firm"),
                     "hole_mm": 2 * S.RH * 1000, "face_share_pct": round(100 * S.WF),
                     "path_share_pct": round(100 * (1 - S.WF))},
+        "headline": {
+            "about": "The meta description, the intro and the prerendered lead: a 1 deg open face and a 1 deg "
+                     "out-to-in path alone on a dying 4 m putt, amateur average spread.",
+            "face_open_4m_dying": S.make(4, 1, 0, 0.87, "dying"),
+            "path_out_in_4m_dying": S.make(4, 0, -1, 0.87, "dying"),
+            "face_open_texts": [S.deg_text(0.83), S.miss_text(S.make(4, 1, 0, 0.87, "dying")["miss_m"], "m")],
+            "path_out_in_texts": [S.deg_text(-0.17)],
+        },
         "default": {"url": "", "view": page_view(parse_query(""))},
         "scenarios": {c["id"]: {"url": c.get("url", ""), "view": page_view(parse_query(c.get("url", "")))} for c in cases},
     }
