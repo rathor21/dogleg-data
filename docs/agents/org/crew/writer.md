@@ -18,5 +18,6 @@ The built tool, `SOURCES.md`, and the spec.
 - Sunny's stop-slop rules: no em dashes, no -ly adverbs, active voice, no throat-clearing, no "not X, but Y" contrasts.
 - Voice on X: a casual golfer with receipts. One clip or one number per post.
 - Every number traces to `SOURCES.md` or a results file.
+- `node scripts/org/check.mjs --queue` exits 0 after you append to the post queue.
 - The job test from [publisher.md](../publisher.md) applies to every post you draft.
 - Never mention Sunny's employer or his work there.

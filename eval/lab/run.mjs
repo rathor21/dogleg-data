@@ -698,4 +698,5 @@ async function main() {
   if (failed.size) process.exitCode = 1;
 }
 
-main().catch((e) => { console.error(e); process.exit(1); });
+// Chrome's crash reporter can outlive the browser and hold its pipes, which keeps node alive after the last row.
+main().then(() => process.exit(), (e) => { console.error(e); process.exit(1); });

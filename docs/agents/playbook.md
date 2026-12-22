@@ -7,6 +7,15 @@ Any agent proposes a lesson through a PR. The evaluator merges it or rejects it;
 ## Building
 
 - The ball flight lab is the quality bar. A hillclimb loop against the judge rubric raised it. ([rubric](../../eval/lab/rubric.md))
+- Judge claim c6 (one focal point) lost four or five cases on each of tools 006, 007, 008 and 010. Before the page is built, name the one number or picture a phone reader sees first, and make the hero art smaller than it. ([PR 86](https://github.com/rathor21/dogleg-data/pull/86), [PR 88](https://github.com/rathor21/dogleg-data/pull/88), [PR 90](https://github.com/rathor21/dogleg-data/pull/90), [PR 108](https://github.com/rathor21/dogleg-data/pull/108))
+- Text drawn on a map or chart gets its own clear space. Tool 008 passed c5 in 3 of 12 cases because captions sat under ring lines. ([PR 90](https://github.com/rathor21/dogleg-data/pull/90))
+- When one hidden case fails twice, the two fixes share a wrong assumption. Tool 008's `best_aim` failed the same edge case on attempts 1 and 3. ([PR 90](https://github.com/rathor21/dogleg-data/pull/90))
+- A fix for accuracy reruns the speed check. Attempt 2 on the same function was right and too slow. ([PR 90](https://github.com/rathor21/dogleg-data/pull/90))
+- A sentence built at runtime needs reading in pairs of states. "Than the your tee" showed up when two inputs were both set. `check.mjs` now pairs them. ([PR 106](https://github.com/rathor21/dogleg-data/pull/106))
+- A number typed into static HTML goes stale. Write it from `export.py` to `results/`, and have the page build stop on a mismatch. ([PR 100](https://github.com/rathor21/dogleg-data/pull/100))
+- A box that scrolls sideways needs `tabindex="0"`, a role and a label. ([PR 100](https://github.com/rathor21/dogleg-data/pull/100))
+- Test a tap target at 390 px with the browser's text at full size: tool 005 shipped clipped steppers. ([PR 80](https://github.com/rathor21/dogleg-data/pull/80))
+- Follow-ups in a pass comment had no owner until 2026-12-21. The ones from 009 and 010 waited for a separate PR. ([PR 110](https://github.com/rathor21/dogleg-data/pull/110))
 
 ## Posting
 
