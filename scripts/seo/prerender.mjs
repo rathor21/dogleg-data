@@ -34,6 +34,8 @@ import * as Ace from "../../site/hole-in-one/ace.js";
 import { pageView as aceView, parseQuery as aceQuery } from "../../site/hole-in-one/view.js";
 import * as Start from "../../site/putt-start-line/startline.js";
 import { pageView as startView, parseQuery as startQuery, fmt as startFmt } from "../../site/putt-start-line/view.js";
+import * as Up from "../../site/uphill-yardage/elevation.js";
+import { pageView as upView, parseQuery as upQuery, signed as upSigned, PLAYER_INFO as UP_PLAYERS } from "../../site/uphill-yardage/view.js";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "site");
 const readJson = (p) => JSON.parse(readFileSync(join(SITE, p), "utf8"));
@@ -647,6 +649,56 @@ function puttStartLine() {
   return { file: "putt-start-line/index.html", section, answer, anchor: afterMain };
 }
 
+// ---------------------------------------------------------------- 018 uphill and downhill yardage
+
+function uphillYardage(model) {
+  // The lead prints the page's own default screen (view.js), checked against results/published.json, and the
+  // table is checked cell by cell against results/table.csv.
+  const E = Up.createElevation(model, readJson("uphill-yardage/data/launch.json"));
+  const v = upView(E, upQuery(""));
+  const pub = readResults("018-uphill-yardage/results/published.json");
+  for (const k of ["big", "change_line", "club_line", "lead", "h_text", "d_text"]) mustMatch(`uphill-yardage default ${k}`, v[k], pub.default.view[k]);
+  const lines = readFileSync(join(SITE, "..", "analysis", "018-uphill-yardage", "results", "table.csv"), "utf8").trim().split(/\r?\n/);
+  const head = lines[0].split(",");
+  const rows = new Map(lines.slice(1).map((l) => Object.fromEntries(l.split(",").map((c, i) => [head[i], c]))).map((r) => [`${r.player}|${r.club}`, r]));
+  const cols = ["h_m30", "h_m20", "h_m10", "h_p10", "h_p20", "h_p30"];
+  const c7 = Object.fromEntries(Up.PLAYERS.map((p) => [p, Up.distText(-E.changeYd("7i", p, 10), "yd")]));
+  for (const p of Up.PLAYERS) mustMatch(`uphill-yardage 7 iron +10 yd ${p}`, c7[p], pub.headline.change_7i_plus10_texts[p]);
+  const body = Up.PLAYERS.map((p) => {
+    const r = rows.get(`${p}|7i`);
+    if (!r) throw new Error(`uphill-yardage: no results row for ${p} 7i`);
+    const flat = String(Math.floor(E.carryTo("7i", p, 0) + 0.5));
+    mustMatch(`uphill-yardage ${p} 7i level carry`, flat, String(Math.floor(Number(r.flat_yd) + 0.5)));
+    const cells = Up.TABLE_H_YD.map((h, i) => {
+      const x = E.changeYd("7i", p, h);
+      const t = x === null ? "does not reach" : upSigned(x);
+      mustMatch(`uphill-yardage ${p} 7i ${h} yd`, t, r[cols[i]] === "" ? "does not reach" : upSigned(Number(r[cols[i]])));
+      return t;
+    });
+    const info = UP_PLAYERS[p];
+    const src = info.ref ? `${info.src}, ${info.ref}` : info.src;
+    return `<tr><th scope="row">${esc(info.name)} <span class="u">${esc(src)}</span></th><td class="num">${flat}</td>${cells.map((t) => `<td class="num">${esc(t)}</td>`).join("")}</tr>`;
+  }).join("");
+  const answer =
+    `A green 30 ft (10 yd) above you plays about ${c7.pga.replace(/ yd$/, "")} to ${c7.amateur} longer with a 7 iron, modeled: Tour men ${c7.pga}, Tour women ${c7.lpga} and an average amateur ${c7.amateur}, from the Dogleg Data ball flight model with TrackMan 2023 Tour presets (S1, S2). ` +
+    `At ${v.d_text} to a green ${v.h_text}, an average amateur's shot ${v.big.replace(/^Plays/, "plays")} with a ${v.club_line.replace(/^(\w+ \w+)/, (m) => m.toLowerCase())}. ` +
+    "Higher, steeper flights lose less to a rise, and downhill gains less than uphill costs. Measuring elevation change is not allowed in a round under Rule 4.3a(1) (S11).";
+  const thead = `<thead><tr><th scope="col">7 iron</th><th scope="col" class="num">Level carry <span class="u">yd</span></th>${Up.TABLE_H_YD.map((h) => `<th scope="col" class="num">${Math.abs(h)} yd ${h > 0 ? "up" : "down"} <span class="u">${Math.abs(h) * 3} ft</span></th>`).join("")}</tr></thead>`;
+  const section = `<section class="card answers" id="answers" aria-labelledby="answers-h">
+  <h2 id="answers-h">How much club for an uphill shot?</h2>
+  <p class="answers-lead">${esc(answer)}</p>
+  <p class="answers-cap" id="answers-cap">Change in 7 iron carry, yd, for a green above (up) or below (down) the ball, against the model's own level carry. Negative is shorter. MODELED: no published test measures carry to a raised green.</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
+    <table class="tbl answers-table">
+      ${thead}
+      <tbody>${body}</tbody>
+    </table>
+  </div>
+  <p class="source-line">Model: the 004 ball flight model in still, standard air, with the flight ending where the ball comes down through the green&rsquo;s height <span class="srcs">(<a class="sref" href="#s16">S16</a>)</span>. Tour presets from TrackMan 2023 <span class="srcs">(<a class="sref" href="#s1">S1</a>,</span> <span class="srcs"><a class="sref" href="#s2">S2</a>)</span>; the average amateur preset has no handicap source. Use the tool above for your own distance, height and player.</p>
+</section>`;
+  return { file: "uphill-yardage/index.html", section, answer, anchor: afterMain };
+}
+
 // ---------------------------------------------------------------- page writing
 
 // Anchors return the index just past where the block goes on the first run.
@@ -699,7 +751,7 @@ function writeAbstract(html, answer) {
 }
 
 const model = flightModel();
-const pages = [clubGapping(model), weatherCarry(model), strokesBenchmark(), aimSandbox(), puttingSpeed(), teePicker(), rangeBall(model), makePutt(), holeInOne(), puttStartLine()];
+const pages = [clubGapping(model), weatherCarry(model), strokesBenchmark(), aimSandbox(), puttingSpeed(), teePicker(), rangeBall(model), makePutt(), holeInOne(), puttStartLine(), uphillYardage(model)];
 for (const p of pages) {
   if (/\u2014/.test(p.section)) throw new Error(`${p.file}: em dash in generated text`);
   const path = join(SITE, p.file);

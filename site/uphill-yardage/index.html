@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<!--
+Tool 018: how much club for an uphill shot? Uphill and downhill yardage.
+Contract: analysis/018-uphill-yardage/CONTRACT.md. Unlisted until promotion: no nav link, no sitemap entry, no tools hub card.
+
+Every number on this page comes from one of two places:
+- SOURCES.md (S-numbers), written into the markup below with its S-number beside it, or
+- the model: elevation.js (browser port of analysis/018-uphill-yardage/elevation.py), rendered live by app.js through
+  view.js. analysis/018-uphill-yardage/results/published.json holds every number the page prints on its default
+  screen and on each browser scenario, plus the headline figures in the meta description ("headline");
+  tests/parity.mjs checks view.js against it. The answers section after </main> is written by
+  scripts/seo/prerender.mjs from elevation.js and checked against results/table.csv.
+
+URL keys: d, h, p, m (see CONTRACT.md, "The page").
+Focal element: "Plays like 165 yd" (#big). The change and height (#change-line) and the club and its margin
+(#club-line) sit beside it, no larger. The rules note (#rules) comes before it at every width.
+Artist: the hero slot is #hero in the intro. Add class "has-art" and the <img> (art/hero-720.webp,
+art/hero-1376.webp), then the og:image and twitter:image tags, as site/putt-start-line does. Keep its height under
+the focal line's type.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Uphill shot: how much more club? Plays like yardage · Dogleg Data</title>
+<!-- seo -->
+<meta name="description" content="How much does elevation change yardage? Modeled: a green 30 ft up plays 9 to 11 yd longer with a 7 iron. An average amateur's 150 yd plays like 165: 4 iron.">
+<link rel="canonical" href="https://doglegdata.com/uphill-yardage/">
+<meta name="theme-color" content="#F4EDE0">
+<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Uphill shot: how much more club? Plays like yardage · Dogleg Data">
+<meta property="og:description" content="How much does elevation change yardage? Modeled: a green 30 ft up plays 9 to 11 yd longer with a 7 iron. An average amateur's 150 yd plays like 165: 4 iron.">
+<meta property="og:url" content="https://doglegdata.com/uphill-yardage/">
+<meta property="og:site_name" content="Dogleg Data">
+<meta property="og:image" content="https://doglegdata.com/uphill-yardage/art/hero-1376.webp">
+<meta property="og:image:width" content="1376">
+<meta property="og:image:height" content="584">
+<meta property="og:image:alt" content="Retro illustration of an uphill approach: a saddle tan fairway climbs to a raised green on a plateau, where a slim flagstick carries a clay pennant above a clay bank, with trees, blue hills and a low sun beyond">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Uphill shot: how much more club? Plays like yardage · Dogleg Data">
+<meta name="twitter:description" content="How much does elevation change yardage? Modeled: a green 30 ft up plays 9 to 11 yd longer with a 7 iron. An average amateur's 150 yd plays like 165: 4 iron.">
+<meta name="twitter:image" content="https://doglegdata.com/uphill-yardage/art/hero-1376.webp">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://doglegdata.com/uphill-yardage/#tool",
+      "name": "Dogleg Data Uphill and Downhill Yardage",
+      "url": "https://doglegdata.com/uphill-yardage/",
+      "applicationCategory": "Sports",
+      "operatingSystem": "Any (web browser)",
+      "image": "https://doglegdata.com/uphill-yardage/art/hero-1376.webp",
+      "description": "How much club for an uphill shot? Set the horizontal distance, the height change to the green and a player, and see what the shot plays like, the club that reaches and its margin, a side view of the flight, the rules of thumb beside the model, and the carry change by club.",
+      "publisher": {
+        "@id": "https://doglegdata.com/#org"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://doglegdata.com/uphill-yardage/#page",
+      "url": "https://doglegdata.com/uphill-yardage/",
+      "name": "Uphill shot: how much more club? Plays like yardage \u00b7 Dogleg Data",
+      "description": "How much does elevation change yardage? Modeled: a green 30 ft up plays 9 to 11 yd longer with a 7 iron. An average amateur's 150 yd plays like 165: 4 iron.",
+      "abstract": "A green 30 ft (10 yd) above you plays about 9 to 11 yd longer with a 7 iron, modeled: Tour men 9 yd, Tour women 11 yd and an average amateur 11 yd, from the Dogleg Data ball flight model with TrackMan 2023 Tour presets (S1, S2). At 150 yd to a green 30 ft up, an average amateur's shot plays like 165 yd with a 4 iron, 6 yd to spare. Higher, steeper flights lose less to a rise, and downhill gains less than uphill costs. Measuring elevation change is not allowed in a round under Rule 4.3a(1) (S11).",
+      "primaryImageOfPage": "https://doglegdata.com/uphill-yardage/art/hero-1376.webp",
+      "mainEntity": {
+        "@id": "https://doglegdata.com/uphill-yardage/#tool"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Dogleg Data",
+        "url": "https://doglegdata.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://doglegdata.com/#org",
+        "name": "Dogleg Data",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://doglegdata.com/assets/brand/avatar-512.png"
+        }
+      }
+    }
+  ]
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/uphill-yardage/uphill.css">
+</head>
+<body>
+<a class="skip-link" href="#answer">Skip to what your shot plays like</a>
+<div class="wrap">
+
+<header class="page-head">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dogleg Data mark">
+      <path d="M8 28 V14 Q8 8 14 8 H21" fill="none" stroke="#1C1B18" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="26" cy="8" r="3.5" fill="#C05A36"/>
+    </svg>
+    <span class="wordmark">Dogleg Data</span>
+    <span class="tagline">Play the percentages</span>
+    <a class="home-link" href="/">&larr; <span class="long">Dogleg Data </span>home</a>
+  </div>
+</header>
+
+<div id="app-loading" class="state-msg" role="status">Loading the uphill yardage tool&hellip;</div>
+<div id="app-error" class="state-msg state-error" role="alert" hidden>Could not load the uphill yardage tool. Try refreshing the page.</div>
+<noscript><div class="state-msg state-error">The uphill yardage tool needs JavaScript. Turn it on and reload.</div></noscript>
+
+<main id="app" class="layout" hidden>
+
+  <section class="intro" aria-labelledby="page-title">
+    <p class="kicker">Tool N&ordm; 018 &middot; Uphill and downhill yardage</p>
+    <h1 id="page-title">How much club for an uphill shot?</h1>
+    <p class="always" id="lead"></p>
+    <!-- Hero art: inside the intro, beside the title at 700 px and up, hidden on a phone. Its height stays under the focal line's type. -->
+    <figure class="hero has-art" id="hero"><img src="art/hero-720.webp" srcset="art/hero-720.webp 720w, art/hero-1376.webp 1376w" sizes="(min-width:700px) 80px, 100vw" width="1376" height="584" decoding="async" alt="Retro illustration of an uphill approach: a saddle tan fairway climbs to a raised green on a plateau, where a slim flagstick carries a clay pennant above a clay bank, with trees, blue hills and a low sun beyond"></figure>
+    <p class="lede">Set the distance and how far the green sits above or below you. A model of the ball&rsquo;s flight gives the plays-like yardage and the club that reaches.</p>
+  </section>
+
+  <section class="card answer" id="answer" aria-label="What your shot plays like, the rules note and your inputs">
+    <p class="rules" id="rules"><b>Rules:</b> measuring elevation change is not allowed in a round under Rule 4.3a(1) unless a Local Rule allows it&nbsp;<span class="srcs">(<a class="sref" href="#s11">S11</a>, <a class="sref" href="#s12">S12</a>)</span>. Use this page to plan and practise.</p>
+    <div class="ans" aria-live="polite">
+      <p class="ans-top"><span class="tag tag-model">MODELED</span> <span class="ans-kicker" id="ans-label"></span></p>
+      <div class="ans-main">
+        <p class="big" id="big"></p>
+        <div class="beside">
+          <p class="chg" id="change-line"></p>
+          <p class="clubl" id="club-line"></p>
+        </div>
+      </div>
+      <p class="ans-sub" id="ans-sub"></p>
+    </div>
+
+    <div class="inputs">
+      <div class="fld fld-d">
+        <div class="fl-text"><label class="field-label" for="d-in">Distance, <span id="d-unit">yd</span></label><span class="fl-hint">flat, to the pin</span></div>
+        <div class="step">
+          <button type="button" class="step-b" id="d-dn" aria-label="Shorter">&minus;</button>
+          <input type="text" id="d-in" class="num-in" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="d-err los-line">
+          <button type="button" class="step-b" id="d-up" aria-label="Longer">+</button>
+        </div>
+        <p class="err" id="d-err"></p>
+      </div>
+      <div class="fld fld-h">
+        <div class="fl-text">
+          <label class="field-label" for="h-in">Height change, <span id="h-unit">ft</span></label>
+          <div class="seg seg-dir" role="group" aria-label="Green above or below the ball">
+            <button type="button" id="h-upb" aria-pressed="true">Up</button>
+            <button type="button" id="h-dnb" aria-pressed="false">Down</button>
+          </div>
+        </div>
+        <div class="step">
+          <button type="button" class="step-b" id="h-dn" aria-label="Less height change">&minus;</button>
+          <input type="text" id="h-in" class="num-in" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="h-err">
+          <button type="button" class="step-b" id="h-up" aria-label="More height change">+</button>
+        </div>
+        <p class="err" id="h-err"></p>
+      </div>
+      <p class="hint" id="los-line"></p>
+
+      <div class="grp" role="group" aria-labelledby="player-h">
+        <p class="field-label" id="player-h">Player</p>
+        <div class="chips" id="chips"></div>
+      </div>
+
+      <div class="share">
+        <div class="seg" role="group" aria-label="Units">
+          <button type="button" id="m-off" aria-pressed="true">yd, ft</button>
+          <button type="button" id="m-on" aria-pressed="false">m</button>
+        </div>
+        <button type="button" class="btn" id="copy-btn">Copy link</button>
+        <span class="copy-msg" id="copy-msg" role="status"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card picture" id="picture" aria-labelledby="picture-h">
+    <div class="card-head">
+      <h2 id="picture-h">Your shot from the side</h2>
+      <span class="tag tag-model">MODELED</span>
+    </div>
+    <p class="readout" id="picture-readout"></p>
+    <figure class="pic-fig">
+      <div class="pic" id="pic"></div>
+      <ul class="legend" id="picture-legend"></ul>
+    </figure>
+    <p class="source-line"><span id="stretch-note"></span> The 004 ball flight model in still, standard air. The flight ends where the ball comes down through the green&rsquo;s height.</p>
+  </section>
+
+  <section class="card thumbs" id="thumbs" aria-labelledby="thumbs-h">
+    <div class="card-head">
+      <h2 id="thumbs-h">What the rules of thumb say</h2>
+    </div>
+    <p class="ctx" id="thumbs-ctx"></p>
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="thumbs-h">
+      <table class="tbl thumbs-tbl">
+        <thead><tr><th scope="col">Rule</th><th scope="col" class="num" id="thumbs-per-h"></th><th scope="col" class="num">Plays like</th></tr></thead>
+        <tbody id="thumbs-body"></tbody>
+      </table>
+    </div>
+    <p class="source-line">Bushnell and Leupold print a worked example and no formula; we divided each example&rsquo;s change by its rise&nbsp;<span class="srcs">(<a class="sref" href="#s7">S7</a>, <a class="sref" href="#s9">S9</a>)</span>. Nikon adds the height to the horizontal distance&nbsp;<span class="srcs">(<a class="sref" href="#s8">S8</a>)</span>. The forum rules have no primary test&nbsp;<span class="srcs">(<a class="sref" href="#s15">S15</a>)</span>.</p>
+  </section>
+
+  <section class="card table-card" id="table" aria-labelledby="table-h">
+    <div class="card-head">
+      <h2 id="table-h"></h2>
+      <span class="tag tag-model">MODELED</span>
+    </div>
+    <p class="ctx" id="table-ctx">Change in carry against level ground, <span id="table-unit">yd</span>. Negative is shorter: the green sits up and the ball lands sooner.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="table-h">
+      <table class="tbl club-tbl">
+        <thead id="club-head"></thead>
+        <tbody id="club-body"></tbody>
+      </table>
+    </div>
+    <p class="ladder-you" id="table-note"></p>
+  </section>
+
+  <section class="card coach" id="coach" aria-labelledby="coach-h">
+    <div class="card-head">
+      <h2 id="coach-h">With a student</h2>
+      <span class="tag tag-model">MODELED</span>
+    </div>
+    <p class="ctx">A higher, steeper flight loses less to a rise. Set the student&rsquo;s shot at the top, then read the card together.</p>
+    <dl class="coach-card" id="coach-card"></dl>
+  </section>
+
+  <section class="card sources" id="sources" aria-labelledby="sources-h">
+    <div class="card-head">
+      <h2 id="sources-h">Sources and assumptions</h2>
+    </div>
+    <p class="ctx">We found no published test that measures carry to a raised or lowered green&nbsp;<span class="srcs">(<a class="sref" href="#g1">G1</a>)</span>, so every change, plays-like figure and club pick on this page is MODELED.</p>
+    <div class="src-grid">
+      <div>
+        <h3>What the page assumes</h3>
+        <ul class="plain">
+          <li><b>Tour presets from TrackMan 2023.</b> Tour men and Tour women use TrackMan&rsquo;s 2023 Tour averages for each club&nbsp;<span class="srcs">(<a class="sref" href="#s1">S1</a>, <a class="sref" href="#s2">S2</a>)</span>. The Tour women&rsquo;s table has no 3 iron.</li>
+          <li><b>The average amateur has no handicap source.</b> That preset comes from the 004 ball flight model&nbsp;<span class="srcs">(<a class="sref" href="#s16">S16</a>)</span>. No source gives amateur landing angle or peak height by handicap&nbsp;<span class="srcs">(<a class="sref" href="#g2">G2</a>)</span>.</li>
+          <li><b>Carry ends at launch height.</b> TrackMan measures carry where the ball crosses the launch height again&nbsp;<span class="srcs">(<a class="sref" href="#s5">S5</a>)</span>. Here the flight ends where the ball comes down through the green&rsquo;s height instead.</li>
+          <li><b>Change in carry.</b> The model lands Tour short irons 8 to 12 yd short of TrackMan&nbsp;<span class="srcs">(<a class="sref" href="#s17">S17</a>)</span>, so the page reports each change against the model&rsquo;s own level carry.</li>
+          <li><b>Left out.</b> Wind, temperature, altitude, roll on the green, the lie and your stance on a slope. A rangefinder reads line of sight; this page takes the horizontal distance&nbsp;<span class="srcs">(<a class="sref" href="#s8">S8</a>)</span>.</li>
+          <li><b>The rules.</b> Rule 4.3a(1) does not allow measuring elevation change in a round&nbsp;<span class="srcs">(<a class="sref" href="#s11">S11</a>)</span>, and the USGA lists slope and plays-like distances as not allowed&nbsp;<span class="srcs">(<a class="sref" href="#s12">S12</a>)</span>. Model Local Rule G-5 can ban distance devices altogether&nbsp;<span class="srcs">(<a class="sref" href="#s13">S13</a>)</span>.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Source list</h3>
+        <ol class="src-list">
+          <li id="s1"><b>S1</b> TrackMan, PGA Tour averages, 2023. <a href="https://www.trackman.com/blog/golf/introducing-updated-tour-averages">trackman.com</a></li>
+          <li id="s2"><b>S2</b> TrackMan, LPGA Tour averages, 2023, same page. <a href="https://www.trackman.com/blog/golf/introducing-updated-tour-averages">trackman.com</a></li>
+          <li id="s3"><b>S3</b> TrackMan, PGA Tour averages, 2020 PDF. Superseded by S1. <a href="https://support.trackmangolf.com/hc/en-us/article_attachments/7349802113051">trackmangolf.com</a></li>
+          <li id="s4"><b>S4</b> TrackMan, LPGA averages, 2020 PDF. Superseded by S2. <a href="https://support.trackmangolf.com/hc/en-us/article_attachments/7349801987483">trackmangolf.com</a></li>
+          <li id="s5"><b>S5</b> TrackMan, guide to its numbers: carry ends at launch height. <a href="https://www.trackman.com/blog/the-ultimate-guide-to-understanding-trackman">trackman.com</a></li>
+          <li id="s6"><b>S6</b> TrackMan, launch angle: amateur driver launch, no landing data. <a href="https://www.trackman.com/blog/launch-angle">trackman.com</a></li>
+          <li id="s7"><b>S7</b> Bushnell Tour V6 Shift manual, slope example. <a href="https://www.bushnellgolf.com/content/product/Laser%20Rangfinders/Tour-V6-Tour-V6-Shift/TourV6_TourV6Shift_Manual_12L-0323.pdf">bushnellgolf.com</a></li>
+          <li id="s8"><b>S8</b> Nikon COOLSHOT 2026 catalogue: horizontal distance plus height. <a href="https://imaging.nikon.com/sport-optics/lineup/dl/catalogue/COOLSHOT_2026_EN.pdf">nikon.com</a></li>
+          <li id="s9"><b>S9</b> Leupold GX-5i3 manual, incline example. <a href="https://www.leupold.com/media/manuals/gx-5i3-manual.pdf">leupold.com</a></li>
+          <li id="s10"><b>S10</b> Garmin Approach G82 manual, PlaysLike. Garmin publishes no formula. <a href="https://static.garmin.com/pumac/approachg82_OM_EN-SG.pdf">garmin.com</a></li>
+          <li id="s11"><b>S11</b> R&amp;A, Rules of Golf, Rule 4.3a(1). <a href="https://www.randa.org/en/rog/the-rules-of-golf/rule-4">randa.org</a></li>
+          <li id="s12"><b>S12</b> USGA, distance measuring device guide. <a href="https://rulesworkshops.usga.org/content/dam/usga/pdf/2025/2023%20Update%20USGA-DMD.pdf">usga.org</a></li>
+          <li id="s13"><b>S13</b> R&amp;A, Committee Procedures, Model Local Rule G-5. <a href="https://www.randa.org/en/rog/committee-procedures/8">randa.org</a></li>
+          <li id="s14"><b>S14</b> Suzuki and others, tee shots toward sloped fairways, Open Sports Sciences Journal, 2021. Studies the swing and measures no carry to a raised green. <a href="https://opensportssciencesjournal.com/VOLUME/14/PAGE/137/FULLTEXT/">opensportssciencesjournal.com</a></li>
+          <li id="s15"><b>S15</b> Forum and blog rules of thumb. Unverified, no primary test. <a href="https://forum.practical-golf.com/t/severe-uphill-approach-shots/1220">practical-golf.com</a></li>
+          <li id="s16"><b>S16</b> The 004 ball flight model and its TrackMan anchors. <a href="/ball-flight/">ball flight lab</a></li>
+          <li id="s17"><b>S17</b> Our run of the 004 model against TrackMan&rsquo;s published rows. <a href="https://github.com/rathor21/dogleg-data/blob/main/analysis/018-uphill-yardage/SOURCES.md">018 sources</a></li>
+          <li id="g1"><b>G1</b> A measured test of carry to a raised or lowered green: none found.</li>
+          <li id="g2"><b>G2</b> Amateur landing angle and peak height by handicap: none found.</li>
+        </ol>
+        <p class="source-line">Full source log: <a href="https://github.com/rathor21/dogleg-data/blob/main/analysis/018-uphill-yardage/SOURCES.md">SOURCES.md</a></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- prerender:start -->
+<!-- Generated by scripts/seo/prerender.mjs from this page's own model. Edit the script and rerun it; hand edits here are overwritten. -->
+<section class="card answers" id="answers" aria-labelledby="answers-h">
+  <h2 id="answers-h">How much club for an uphill shot?</h2>
+  <p class="answers-lead">A green 30 ft (10 yd) above you plays about 9 to 11 yd longer with a 7 iron, modeled: Tour men 9 yd, Tour women 11 yd and an average amateur 11 yd, from the Dogleg Data ball flight model with TrackMan 2023 Tour presets (S1, S2). At 150 yd to a green 30 ft up, an average amateur's shot plays like 165 yd with a 4 iron, 6 yd to spare. Higher, steeper flights lose less to a rise, and downhill gains less than uphill costs. Measuring elevation change is not allowed in a round under Rule 4.3a(1) (S11).</p>
+  <p class="answers-cap" id="answers-cap">Change in 7 iron carry, yd, for a green above (up) or below (down) the ball, against the model's own level carry. Negative is shorter. MODELED: no published test measures carry to a raised green.</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
+    <table class="tbl answers-table">
+      <thead><tr><th scope="col">7 iron</th><th scope="col" class="num">Level carry <span class="u">yd</span></th><th scope="col" class="num">30 yd down <span class="u">90 ft</span></th><th scope="col" class="num">20 yd down <span class="u">60 ft</span></th><th scope="col" class="num">10 yd down <span class="u">30 ft</span></th><th scope="col" class="num">10 yd up <span class="u">30 ft</span></th><th scope="col" class="num">20 yd up <span class="u">60 ft</span></th><th scope="col" class="num">30 yd up <span class="u">90 ft</span></th></tr></thead>
+      <tbody><tr><th scope="row">Tour men <span class="u">TrackMan 2023, S1</span></th><td class="num">172</td><td class="num">+24</td><td class="num">+16</td><td class="num">+8</td><td class="num">−9</td><td class="num">−20</td><td class="num">−34</td></tr><tr><th scope="row">Tour women <span class="u">TrackMan 2023, S2</span></th><td class="num">141</td><td class="num">+26</td><td class="num">+18</td><td class="num">+9</td><td class="num">−11</td><td class="num">−26</td><td class="num">does not reach</td></tr><tr><th scope="row">Average amateur <span class="u">004 preset, no handicap source</span></th><td class="num">141</td><td class="num">+26</td><td class="num">+18</td><td class="num">+9</td><td class="num">−11</td><td class="num">−26</td><td class="num">does not reach</td></tr></tbody>
+    </table>
+  </div>
+  <p class="source-line">Model: the 004 ball flight model in still, standard air, with the flight ending where the ball comes down through the green&rsquo;s height <span class="srcs">(<a class="sref" href="#s16">S16</a>)</span>. Tour presets from TrackMan 2023 <span class="srcs">(<a class="sref" href="#s1">S1</a>,</span> <span class="srcs"><a class="sref" href="#s2">S2</a>)</span>; the average amateur preset has no handicap source. Use the tool above for your own distance, height and player.</p>
+</section>
+<!-- prerender:end -->
+
+<footer class="foot">
+  <p class="signoff">Dogleg Data &middot; Play the percentages.</p>
+  <p>Charts are free to use with credit: <a href="/cite/">doglegdata.com/cite</a></p>
+</footer>
+
+</div>
+
+<script>
+/* If the app does not start (a failed module import, an old browser), swap the loading text for the error. */
+(function(){
+  function fail(){
+    if (window.__uphillReady) return;
+    var l=document.getElementById('app-loading'), e=document.getElementById('app-error');
+    if (l) l.hidden=true;
+    if (e) e.hidden=false;
+  }
+  window.addEventListener('error', function(ev){ if (ev && ev.filename && /uphill-yardage|ball-flight/.test(ev.filename)) fail(); });
+  setTimeout(fail, 20000);
+})();
+</script>
+<script type="module" src="/uphill-yardage/app.js"></script>
+</body>
+</html>
