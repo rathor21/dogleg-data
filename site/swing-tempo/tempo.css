@@ -34,10 +34,10 @@ button,input,output{font:inherit;color:inherit;}
 .home-link .long{display:none;}
 .home-link:hover{color:var(--clay-text);}
 /* Hero slot: art by the artist (class "has-art"). Hidden until then, hidden on a phone, beside the title at 700 px and
-   up, and capped at 2.25rem (36 px), under the count's smallest type here (playbook c6). */
+   up, and capped at 2rem (32 px), under the count's smallest type here, 2.05rem (32.8 px) at 1100 px and up (playbook c6). */
 .hero{display:none;margin:0;}
 .hero img{display:block;width:100%;height:auto;object-fit:cover;border:3px double var(--line);border-radius:var(--radius);background:var(--card);}
-@media (min-width:700px){.hero.has-art{display:block;} .hero img{width:auto;max-width:100%;height:2.25rem;}}
+@media (min-width:700px){.hero.has-art{display:block;} .hero img{width:auto;max-width:100%;height:2rem;}}
 @media (min-width:700px) and (max-height:500px){.hero.has-art{display:none;}}
 .state-msg{padding:3rem 1.25rem;text-align:center;color:var(--muted);font-family:var(--mono);font-size:.85rem;}
 .state-error{color:var(--clay-text);}
