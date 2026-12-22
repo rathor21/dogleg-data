@@ -36,6 +36,8 @@ import * as Start from "../../site/putt-start-line/startline.js";
 import { pageView as startView, parseQuery as startQuery, fmt as startFmt } from "../../site/putt-start-line/view.js";
 import * as Up from "../../site/uphill-yardage/elevation.js";
 import { pageView as upView, parseQuery as upQuery, signed as upSigned, PLAYER_INFO as UP_PLAYERS } from "../../site/uphill-yardage/view.js";
+import * as Tempo from "../../site/swing-tempo/tempo.js";
+import { pageView as tempoView, PRESET_INFO as TEMPO_PRESETS } from "../../site/swing-tempo/view.js";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "site");
 const readJson = (p) => JSON.parse(readFileSync(join(SITE, p), "utf8"));
@@ -699,6 +701,54 @@ function uphillYardage(model) {
   return { file: "uphill-yardage/index.html", section, answer, anchor: afterMain };
 }
 
+// ---------------------------------------------------------------- 019 swing tempo trainer
+
+function swingTempo() {
+  // The lead prints the page's own default screen (view.js), checked against results/published.json, and the table
+  // is checked cell by cell against results/presets.csv.
+  const ref = readJson("swing-tempo/data/reference.json");
+  const v = tempoView(Tempo.stateFromUrl(""), ref);
+  const pub = readResults("019-swing-tempo/results/published.json");
+  for (const k of ["count", "lead", "beat_line"]) mustMatch(`swing-tempo default ${k}`, v[k], pub.default.view[k]);
+  const lines = readFileSync(join(SITE, "..", "analysis", "019-swing-tempo", "results", "presets.csv"), "utf8").trim().split(/\r?\n/);
+  const head = lines[0].split(",");
+  const rows = new Map(lines.slice(1).map((l) => Object.fromEntries(l.split(",").map((c, i) => [head[i], c]))).map((r) => [r.key, r]));
+  const keys = [...Tempo.PRESET_KEYS.full, ...Tempo.PRESET_KEYS.putt];
+  const body = keys.map((k) => {
+    const r = rows.get(k);
+    if (!r) throw new Error(`swing-tempo: no results row for ${k}`);
+    const [b, d] = Tempo.presetTimes(k);
+    const cells = [Tempo.timeText(b), Tempo.timeText(d), Tempo.timeText(b + d), Tempo.ratioText(b, d), Tempo.beat(d).bpm_text];
+    const want = [Tempo.timeText(Number(r.back_s)), Tempo.timeText(Number(r.down_s)), Tempo.timeText(Number(r.back_s) + Number(r.down_s)),
+      `${Tempo.fixed(Number(r.ratio), 1)} to 1`, `${Tempo.fixed(Number(r.bpm), 0)} bpm`];
+    cells.forEach((c, i) => mustMatch(`swing-tempo ${k} column ${i}`, c, want[i]));
+    const info = TEMPO_PRESETS[k];
+    const sub = k === "sam" ? `SAM PuttLab tour mean, n=99, ${info.src}` : `frames at 30 fps, ${info.src}`;
+    return `<tr><th scope="row">${esc(k === "sam" ? "Putting" : info.chip)} <span class="u">${esc(sub)}</span></th>${cells.map((c) => `<td class="num">${esc(c)}</td>`).join("")}</tr>`;
+  }).join("");
+  const h = pub.headline;
+  const [pb, pd] = Tempo.presetTimes("sam");
+  mustMatch("swing-tempo putting ratio", Tempo.ratioText(pb, pd), h.putt_ratio);
+  mustMatch("swing-tempo 24/8 bpm", Tempo.beat(Tempo.presetTimes("24-8")[1]).bpm_text, h.bpm_24_8);
+  const answer =
+    `A good full swing tempo is a count near 3 to 1: tour players take about ${v.back_text} from takeaway to the top and ${v.down_text} from the top to impact, 24/8 frames at 30 fps (S5). ` +
+    `Measured tour ratios run from ${h.s1_ratio} (S1) to ${h.s7_ratio} (S7), and the putting stroke runs near ${h.putt_ratio} (S15). ` +
+    "No source shows that changing your ratio improves results (G2); in the one study of skilled and less skilled golfers, the backswing time and its spread differed, and the study tested no ratio (S10).";
+  const section = `<section class="card answers" id="answers" aria-labelledby="answers-h">
+  <h2 id="answers-h">What is a good golf swing tempo?</h2>
+  <p class="answers-lead">${esc(answer)}</p>
+  <p class="answers-cap" id="answers-cap">Tour Tempo counts in frames at 30 fps (S5, S6) and the tour putting mean (S15): backswing (takeaway to top), downswing (top to impact), the time to impact, the ratio, and a steady beat one downswing apart.</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
+    <table class="tbl answers-table">
+      <thead><tr><th scope="col">Count</th><th scope="col" class="num">Backswing</th><th scope="col" class="num">Downswing</th><th scope="col" class="num">To impact</th><th scope="col" class="num">Ratio</th><th scope="col" class="num">Steady beat</th></tr></thead>
+      <tbody>${body}</tbody>
+    </table>
+  </div>
+  <p class="source-line">Frame counts from Tour Tempo as S1 reports them <span class="srcs">(<a class="sref" href="#s5">S5</a>)</span>; 18/6 from the vendor&rsquo;s app <span class="srcs">(<a class="sref" href="#s6">S6</a>)</span>; putting from SAM PuttLab tour data, n=99 <span class="srcs">(<a class="sref" href="#s15">S15</a>)</span>. Use the tool above to hear a count or type your own times.</p>
+</section>`;
+  return { file: "swing-tempo/index.html", section, answer, anchor: afterMain };
+}
+
 // ---------------------------------------------------------------- page writing
 
 // Anchors return the index just past where the block goes on the first run.
@@ -751,7 +801,7 @@ function writeAbstract(html, answer) {
 }
 
 const model = flightModel();
-const pages = [clubGapping(model), weatherCarry(model), strokesBenchmark(), aimSandbox(), puttingSpeed(), teePicker(), rangeBall(model), makePutt(), holeInOne(), puttStartLine(), uphillYardage(model)];
+const pages = [clubGapping(model), weatherCarry(model), strokesBenchmark(), aimSandbox(), puttingSpeed(), teePicker(), rangeBall(model), makePutt(), holeInOne(), puttStartLine(), uphillYardage(model), swingTempo()];
 for (const p of pages) {
   if (/\u2014/.test(p.section)) throw new Error(`${p.file}: em dash in generated text`);
   const path = join(SITE, p.file);
