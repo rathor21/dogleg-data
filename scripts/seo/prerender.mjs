@@ -30,6 +30,8 @@ import * as Range from "../../site/range-ball/rangeball.js";
 import { pageView as rangeView, parseQuery as rangeQuery, fmt as rangeFmt } from "../../site/range-ball/view.js";
 import * as Putts from "../../site/make-putt/makeputt.js";
 import { pageView as puttsView, parseQuery as puttsQuery, fmt as puttsFmt, LADDER_FT as PUTTS_LADDER } from "../../site/make-putt/view.js";
+import * as Ace from "../../site/hole-in-one/ace.js";
+import { pageView as aceView, parseQuery as aceQuery } from "../../site/hole-in-one/view.js";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "site");
 const readJson = (p) => JSON.parse(readFileSync(join(SITE, p), "utf8"));
@@ -529,6 +531,59 @@ function makePutt() {
   return { file: "make-putt/index.html", section, answer, anchor: afterMain };
 }
 
+// ---------------------------------------------------------------- 016 hole-in-one odds
+
+function holeInOne() {
+  // The lead prints the page's own default screen (view.js), checked against results/published.json and results/grid.csv.
+  const v = aceView(aceQuery(""));
+  const pub = readResults("016-hole-in-one/results/published.json").default.view;
+  for (const k of ["hcp_text", "tour_text", "len_text"]) mustMatch(`hole-in-one default ${k}`, v[k], pub[k]);
+  const lines = readFileSync(join(SITE, "..", "analysis", "016-hole-in-one", "results", "grid.csv"), "utf8").trim().split(/\r?\n/);
+  const head = lines[0].split(",");
+  const col = (name) => head.indexOf(name);
+  const grid = new Map(lines.slice(1).map((l) => l.split(",")).map((c) => [Number(c[col("yd")]), c]));
+  const cell = (yd, key) => {
+    const g = grid.get(yd);
+    if (!g) throw new Error(`hole-in-one: no grid.csv row for ${yd} yd`);
+    return Ace.oddsText(Number(g[col(key)]));
+  };
+  mustMatch("hole-in-one default hcp", v.hcp_text, cell(v.yd, `hcp_${v.hcp}_n`));
+  mustMatch("hole-in-one default tour", v.tour_text, cell(v.yd, "tour_n"));
+  const avg = Ace.CLAIMS.find(([src, who]) => src === "S1" && who === "average")[2];
+  const answer =
+    `From ${v.len_text} a ${v.hcp} handicap makes about ${v.hcp_text.replace("1 in", "1 ace in")} tee shots, modeled from Shot Scope par-3 misses by handicap (S10). ` +
+    `A PGA Tour player makes about ${v.tour_text}, modeled from PGA Tour 2026 proximity (S7). ` +
+    `The famous ${avg.toLocaleString("en-US")} to 1 for an average player (National Hole in One Registry, S1) comes with no method.`;
+
+  const HC = [0, 10, 15, 20, 25];
+  const rows = [100, 125, 150, 175, 200, 225, 250].map((yd) => {
+    const r = Ace.make(yd, 0);
+    const tour = Ace.oddsText(r.tour_n);
+    mustMatch(`hole-in-one ${yd} yd tour`, tour, cell(yd, "tour_n"));
+    const hcps = HC.map((h) => {
+      const text = Ace.oddsText(Ace.make(yd, h).hcp_n);
+      mustMatch(`hole-in-one ${yd} yd hcp ${h}`, text, cell(yd, `hcp_${h}_n`));
+      return text;
+    });
+    return { yd, note: yd < Ace.S10_MID_YD[0] ? "held flat" : r.extrap ? "extended" : "", tour, hcps };
+  });
+  const thead = `<thead><tr><th scope="col">Length <span class="u">yd</span></th>${HC.map((h) => `<th scope="col" class="num">${h} hcp <span class="u">MODELED, S10</span></th>`).join("")}<th scope="col" class="num">PGA Tour <span class="u">MODELED, S7</span></th></tr></thead>`;
+  const tbody = rows.map((r) => `<tr><th scope="row">${r.yd}${r.note ? ` <span class="u">${r.note}</span>` : ""}</th>${r.hcps.map((t) => `<td class="num">${t}</td>`).join("")}<td class="num">${r.tour}</td></tr>`).join("");
+  const section = `<section class="card answers" id="answers" aria-labelledby="answers-h">
+  <h2 id="answers-h">What are my odds of a hole in one?</h2>
+  <p class="answers-lead">${esc(answer)}</p>
+  <p class="answers-cap" id="answers-cap">Odds of an ace with one tee shot at stimp 10, by par-3 length: 0 to 25 handicap from Shot Scope par-3 misses (S10) and PGA Tour from 2026 proximity (S7), both modeled. Under 125 yd the model holds the odds flat; past 225 yd it runs the last line on, past the data.</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
+    <table class="tbl answers-table">
+      ${thead}
+      <tbody>${tbody}</tbody>
+    </table>
+  </div>
+  <p class="source-line">Model: a round pattern of tee shots centred on the pin, its spread set by the mean miss, times the area where a rolling ball still drops <span class="srcs">(<a class="sref" href="#s12">S12</a>)</span>. That area is an upper bound: no bounce, spin or fly-in, so real odds run longer. Misses: Shot Scope <span class="srcs">(<a class="sref" href="#s10">S10</a>)</span>, PGA Tour 2026 <span class="srcs">(<a class="sref" href="#s7">S7</a>)</span>. Use the tool above for your own length, handicap and green speed.</p>
+</section>`;
+  return { file: "hole-in-one/index.html", section, answer, anchor: afterMain };
+}
+
 // ---------------------------------------------------------------- page writing
 
 // Anchors return the index just past where the block goes on the first run.
@@ -581,7 +636,7 @@ function writeAbstract(html, answer) {
 }
 
 const model = flightModel();
-const pages = [clubGapping(model), weatherCarry(model), strokesBenchmark(), aimSandbox(), puttingSpeed(), teePicker(), rangeBall(model), makePutt()];
+const pages = [clubGapping(model), weatherCarry(model), strokesBenchmark(), aimSandbox(), puttingSpeed(), teePicker(), rangeBall(model), makePutt(), holeInOne()];
 for (const p of pages) {
   if (/\u2014/.test(p.section)) throw new Error(`${p.file}: em dash in generated text`);
   const path = join(SITE, p.file);
