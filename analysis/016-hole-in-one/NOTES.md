@@ -21,3 +21,7 @@ Conductor notes, newest last. 150 lines at most; older attempts trimmed to one l
 - Wired: `#hero` gets "has-art" and the img (sizes 132px at 700 px and up, 100vw below), plus og:image (with width, height, alt) and twitter:image. twitter:card left as "summary" for the search specialist.
 - Fit (builder's CSS unchanged): 390x844 and 844x390 no hero (hidden by the builder's CSS); 768x1024 hero 124x56 at y 129, in the intro beside the title, vs "1 in 14,800" 318x62 (60.8 px type) at y 325; 1280x800 hero 124x56 at y 233, intro column 3, vs "1 in 14,800" 348x69 (67.2 px type) at y 362. No console errors, no sideways scroll at any size. For the builder: at 1280 the lede in intro column 2 is about 110 px wide and runs to nine lines beside the hero.
 - `node scripts/org/check.mjs hole-in-one`: exit 0 (60 tests, parity max deviation 0, 15 page states).
+
+## Writer, 2026-12-22
+- No add_repo held. `sepia` refactor on page prose: lede, coach ctx and short-hole line, upper-bound and above-25 notes, three source bullets (view.js, export.py, regenerated; parity OK). No number, id or model changed.
+- Queue 016-01 to 016-05 (`after: stage:live`, 016-05 carries the one link), screenshots in launch/016-social/. No LinkedIn draft: not live, no milestone.

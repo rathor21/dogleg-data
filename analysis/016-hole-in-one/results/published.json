@@ -252,7 +252,7 @@
     ],
     [
      "Short par 3s",
-     "From 125 yd a 15 handicap gets 1 in 8,670; from 200 yd, 1 in 32,900. The pattern widens with length, so the wedge holes give the best chance."
+     "From 125 yd a 15 handicap gets 1 in 8,670; from 200 yd, 1 in 32,900. The pattern widens with length, so short holes give the best chance."
     ],
     [
      "Try",
@@ -364,7 +364,7 @@
     }
    ],
    "n_field": "",
-   "note": "Upper bound: a rolling ball with the flagstick out, no bounce, spin or fly-in. Real odds run longer.",
+   "note": "Upper bound: a rolling ball with the flagstick out, no bounce, spin or fly-in. Expect longer odds in real play.",
    "par3s": null,
    "pattern_ft": 74.5,
    "pattern_readout": "15 handicap from 150 yd: mean miss 75 ft, Shot Scope (S10).",
@@ -431,7 +431,7 @@
      ],
      [
       "Short par 3s",
-      "From 125 yd a 5 handicap gets 1 in 3,380; from 200 yd, 1 in 10,100. The pattern widens with length, so the wedge holes give the best chance."
+      "From 125 yd a 5 handicap gets 1 in 3,380; from 200 yd, 1 in 10,100. The pattern widens with length, so short holes give the best chance."
      ],
      [
       "Try",
@@ -543,7 +543,7 @@
      }
     ],
     "n_field": "",
-    "note": "Upper bound: a rolling ball with the flagstick out, no bounce, spin or fly-in. Real odds run longer.",
+    "note": "Upper bound: a rolling ball with the flagstick out, no bounce, spin or fly-in. Expect longer odds in real play.",
     "par3s": null,
     "pattern_ft": 46.5,
     "pattern_readout": "5 handicap from 150 yd: mean miss 47 ft, Shot Scope (S10).",
@@ -609,7 +609,7 @@
      ],
      [
       "Short par 3s",
-      "From 125 yd a 15 handicap gets 1 in 8,670; from 200 yd, 1 in 32,900. The pattern widens with length, so the wedge holes give the best chance."
+      "From 125 yd a 15 handicap gets 1 in 8,670; from 200 yd, 1 in 32,900. The pattern widens with length, so short holes give the best chance."
      ],
      [
       "Try",
@@ -721,7 +721,7 @@
      }
     ],
     "n_field": "",
-    "note": "Upper bound: a rolling ball with the flagstick out, no bounce, spin or fly-in. Real odds run longer.",
+    "note": "Upper bound: a rolling ball with the flagstick out, no bounce, spin or fly-in. Expect longer odds in real play.",
     "par3s": null,
     "pattern_ft": 74.5,
     "pattern_readout": "15 handicap from 150 yd: mean miss 75 ft, Shot Scope (S10).",
@@ -787,7 +787,7 @@
      ],
      [
       "Short par 3s",
-      "From 125 yd a 15 handicap gets 1 in 8,670; from 200 yd, 1 in 32,900. The pattern widens with length, so the wedge holes give the best chance."
+      "From 125 yd a 15 handicap gets 1 in 8,670; from 200 yd, 1 in 32,900. The pattern widens with length, so short holes give the best chance."
      ],
      [
       "Try",
@@ -899,7 +899,7 @@
      }
     ],
     "n_field": "",
-    "note": "Upper bound: a rolling ball with the flagstick out, no bounce, spin or fly-in. Real odds run longer.",
+    "note": "Upper bound: a rolling ball with the flagstick out, no bounce, spin or fly-in. Expect longer odds in real play.",
     "par3s": null,
     "pattern_ft": 74.5,
     "pattern_readout": "15 handicap from 150 yd: mean miss 75 ft, Shot Scope (S10).",
@@ -965,7 +965,7 @@
      ],
      [
       "Short par 3s",
-      "From 125 yd a 15 handicap gets 1 in 8,670; from 200 yd, 1 in 32,900. The pattern widens with length, so the wedge holes give the best chance."
+      "From 125 yd a 15 handicap gets 1 in 8,670; from 200 yd, 1 in 32,900. The pattern widens with length, so short holes give the best chance."
      ],
      [
       "Try",
@@ -1077,7 +1077,7 @@
      }
     ],
     "n_field": "",
-    "note": "Upper bound: a rolling ball with the flagstick out, no bounce, spin or fly-in. Real odds run longer.",
+    "note": "Upper bound: a rolling ball with the flagstick out, no bounce, spin or fly-in. Expect longer odds in real play.",
     "par3s": null,
     "pattern_ft": 74.5,
     "pattern_readout": "15 handicap from 150 yd: mean miss 75 ft, Shot Scope (S10).",
@@ -1143,7 +1143,7 @@
      ],
      [
       "Short par 3s",
-      "From 125 yd a Tour player gets 1 in 1,280; from 200 yd, 1 in 4,160. The pattern widens with length, so the wedge holes give the best chance."
+      "From 125 yd a Tour player gets 1 in 1,280; from 200 yd, 1 in 4,160. The pattern widens with length, so short holes give the best chance."
      ],
      [
       "Try",
@@ -1250,7 +1250,7 @@
      }
     ],
     "n_field": "",
-    "note": "Shot Scope prints par-3 misses for 0 to 25 handicap (S10), so the page prints no odds for a 30 handicap. Tour still shows.",
+    "note": "Shot Scope prints par-3 misses for 0 to 25 handicap (S10), so the page prints no odds for a 30 handicap. You still get the Tour figure.",
     "par3s": null,
     "pattern_ft": 26.041666666666664,
     "pattern_readout": "No source covers a 30 handicap, so this is Tour's pattern from 150 yd: mean miss 26 ft, PGA Tour 2026 (S7).",
@@ -1316,7 +1316,7 @@
      ],
      [
       "Short par 3s",
-      "From 114 m a 10 handicap gets 1 in 6,150; from 183 m, 1 in 17,500. The pattern widens with length, so the wedge holes give the best chance."
+      "From 114 m a 10 handicap gets 1 in 6,150; from 183 m, 1 in 17,500. The pattern widens with length, so short holes give the best chance."
      ],
      [
       "Try",
@@ -1428,7 +1428,7 @@
      }
     ],
     "n_field": "",
-    "note": "Upper bound: a rolling ball with the flagstick out, no bounce, spin or fly-in. Real odds run longer.",
+    "note": "Upper bound: a rolling ball with the flagstick out, no bounce, spin or fly-in. Expect longer odds in real play.",
     "par3s": null,
     "pattern_ft": 65.6,
     "pattern_readout": "10 handicap from 151 m: mean miss 20.0 m, Shot Scope (S10).",
@@ -1494,7 +1494,7 @@
      ],
      [
       "Short par 3s",
-      "From 125 yd a 15 handicap gets 1 in 8,670; from 200 yd, 1 in 32,900. The pattern widens with length, so the wedge holes give the best chance."
+      "From 125 yd a 15 handicap gets 1 in 8,670; from 200 yd, 1 in 32,900. The pattern widens with length, so short holes give the best chance."
      ],
      [
       "Try",
@@ -1606,7 +1606,7 @@
      }
     ],
     "n_field": "",
-    "note": "Upper bound: a rolling ball with the flagstick out, no bounce, spin or fly-in. Real odds run longer.",
+    "note": "Upper bound: a rolling ball with the flagstick out, no bounce, spin or fly-in. Expect longer odds in real play.",
     "par3s": null,
     "pattern_ft": 111.0,
     "pattern_readout": "15 handicap from 200 yd: mean miss 111 ft, Shot Scope (S10).",
@@ -1672,7 +1672,7 @@
      ],
      [
       "Short par 3s",
-      "From 125 yd a 0 handicap gets 1 in 2,560; from 200 yd, 1 in 6,540. The pattern widens with length, so the wedge holes give the best chance."
+      "From 125 yd a 0 handicap gets 1 in 2,560; from 200 yd, 1 in 6,540. The pattern widens with length, so short holes give the best chance."
      ],
      [
       "Try",
@@ -1784,7 +1784,7 @@
      }
     ],
     "n_field": "",
-    "note": "Upper bound: a rolling ball with the flagstick out, no bounce, spin or fly-in. Real odds run longer.",
+    "note": "Upper bound: a rolling ball with the flagstick out, no bounce, spin or fly-in. Expect longer odds in real play.",
     "par3s": null,
     "pattern_ft": 31,
     "pattern_readout": "0 handicap from 125 yd: mean miss 31 ft, Shot Scope (S10).",
@@ -1847,7 +1847,7 @@
      ],
      [
       "Short par 3s",
-      "From 125 yd a 15 handicap gets 1 in 8,670; from 200 yd, 1 in 32,900. The pattern widens with length, so the wedge holes give the best chance."
+      "From 125 yd a 15 handicap gets 1 in 8,670; from 200 yd, 1 in 32,900. The pattern widens with length, so short holes give the best chance."
      ],
      [
       "Try",
@@ -2014,7 +2014,7 @@
      ],
      [
       "Short par 3s",
-      "From 125 yd a 20 handicap gets 1 in 10,900; from 200 yd, 1 in 50,400. The pattern widens with length, so the wedge holes give the best chance."
+      "From 125 yd a 20 handicap gets 1 in 10,900; from 200 yd, 1 in 50,400. The pattern widens with length, so short holes give the best chance."
      ],
      [
       "Try",
@@ -2126,7 +2126,7 @@
      }
     ],
     "n_field": "",
-    "note": "Upper bound: a rolling ball with the flagstick out, no bounce, spin or fly-in. Real odds run longer.",
+    "note": "Upper bound: a rolling ball with the flagstick out, no bounce, spin or fly-in. Expect longer odds in real play.",
     "par3s": null,
     "pattern_ft": 100,
     "pattern_readout": "20 handicap from 175 yd: mean miss 100 ft, Shot Scope (S10).",
@@ -2192,7 +2192,7 @@
      ],
      [
       "Short par 3s",
-      "From 125 yd a 15 handicap gets 1 in 8,670; from 200 yd, 1 in 32,900. The pattern widens with length, so the wedge holes give the best chance."
+      "From 125 yd a 15 handicap gets 1 in 8,670; from 200 yd, 1 in 32,900. The pattern widens with length, so short holes give the best chance."
      ],
      [
       "Try",
@@ -2304,7 +2304,7 @@
      }
     ],
     "n_field": "",
-    "note": "Upper bound: a rolling ball with the flagstick out, no bounce, spin or fly-in. Real odds run longer.",
+    "note": "Upper bound: a rolling ball with the flagstick out, no bounce, spin or fly-in. Expect longer odds in real play.",
     "par3s": null,
     "pattern_ft": 74.5,
     "pattern_readout": "15 handicap from 150 yd: mean miss 75 ft, Shot Scope (S10).",
@@ -2370,7 +2370,7 @@
      ],
      [
       "Short par 3s",
-      "From 125 yd a 15 handicap gets 1 in 8,670; from 200 yd, 1 in 32,900. The pattern widens with length, so the wedge holes give the best chance."
+      "From 125 yd a 15 handicap gets 1 in 8,670; from 200 yd, 1 in 32,900. The pattern widens with length, so short holes give the best chance."
      ],
      [
       "Try",
@@ -2482,7 +2482,7 @@
      }
     ],
     "n_field": "60",
-    "note": "Upper bound: a rolling ball with the flagstick out, no bounce, spin or fly-in. Real odds run longer.",
+    "note": "Upper bound: a rolling ball with the flagstick out, no bounce, spin or fly-in. Expect longer odds in real play.",
     "par3s": 60,
     "pattern_ft": 74.5,
     "pattern_readout": "15 handicap from 150 yd: mean miss 75 ft, Shot Scope (S10).",

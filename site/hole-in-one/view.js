@@ -114,8 +114,8 @@ export function pageView(st) {
   } else v.lead = `The data cover par 3s from ${range}`;
 
   v.note = {
-    model: "Upper bound: a rolling ball with the flagstick out, no bounce, spin or fly-in. Real odds run longer.",
-    hcp_no_source: `Shot Scope prints par-3 misses for 0 to 25 handicap (S10), so the page prints no odds for ${who}. Tour still shows.`,
+    model: "Upper bound: a rolling ball with the flagstick out, no bounce, spin or fly-in. Expect longer odds in real play.",
+    hcp_no_source: `Shot Scope prints par-3 misses for 0 to 25 handicap (S10), so the page prints no odds for ${who}. You still get the Tour figure.`,
     length_no_source: `No source gives par-3 misses for ${L}, so the page prints no odds, Tour included. Set a length from ${range}.`,
   }[state];
   if (state === "model") v.misses.push({ who: "Your mean miss", value: ft(x.hcp_ft), src: "Shot Scope (S10)" });
@@ -202,7 +202,7 @@ export function pageView(st) {
       : `From ${L} ${cm.who} misses by ${ft(cm.ft)} on average. Half the tee shots stop inside ${ft(ringFt(cm.ft, 0.5))}, nine in ten inside ${ft(ringFt(cm.ft, 0.9))}. The odds follow the area of that pattern.`],
     ["Halve the miss", cm === null ? "Halving the mean miss makes an ace four times as likely: the odds follow the pattern's area."
       : `Halve the ${ft(cm.ft)} miss and an ace becomes four times as likely: ${oddsText(cm.n / 4)} against ${oddsText(cm.n)}.`],
-    ["Short par 3s", `From ${len(S10_MID_YD[0])} ${shortWho} gets ${oddsText(nearN)}; from ${len(200)}, ${oddsText(farN)}. The pattern widens with length, so the wedge holes give the best chance.`],
+    ["Short par 3s", `From ${len(S10_MID_YD[0])} ${shortWho} gets ${oddsText(nearN)}; from ${len(200)}, ${oddsText(farN)}. The pattern widens with length, so short holes give the best chance.`],
     ["Try", `Set the student's handicap, then step the length from ${len(125)} to ${len(200)} and watch the rings grow on the green.`],
   ];
   return v;

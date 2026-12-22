@@ -151,9 +151,9 @@ def page_view(st):
         v["lead"] = f"The data cover par 3s from {rng}"
 
     v["note"] = {
-        "model": "Upper bound: a rolling ball with the flagstick out, no bounce, spin or fly-in. Real odds run longer.",
+        "model": "Upper bound: a rolling ball with the flagstick out, no bounce, spin or fly-in. Expect longer odds in real play.",
         "hcp_no_source": (f"Shot Scope prints par-3 misses for 0 to 25 handicap (S10), so the page prints no odds for "
-                          f"{who}. Tour still shows."),
+                          f"{who}. You still get the Tour figure."),
         "length_no_source": (f"No source gives par-3 misses for {L}, so the page prints no odds, Tour included. "
                              f"Set a length from {rng}."),
     }[state]
@@ -263,7 +263,7 @@ def page_view(st):
          if cm is None else (f"Halve the {ft(cm[1])} miss and an ace becomes four times as likely: "
                              f"{A.odds_text(cm[2] / 4)} against {A.odds_text(cm[2])}.")],
         ["Short par 3s", (f"From {ln(A.S10_MID_YD[0])} {short_who} gets {A.odds_text(near_n)}; from {ln(200)}, "
-                          f"{A.odds_text(far_n)}. The pattern widens with length, so the wedge holes give the best "
+                          f"{A.odds_text(far_n)}. The pattern widens with length, so short holes give the best "
                           f"chance.")],
         ["Try", (f"Set the student's handicap, then step the length from {ln(125)} to {ln(200)} and watch the rings "
                  f"grow on the green.")],
