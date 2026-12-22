@@ -1,0 +1,223 @@
+[
+ {
+  "id": "phone-default-first-visit",
+  "page": "range-ball/",
+  "tags": [
+   "phone",
+   "search",
+   "headline"
+  ],
+  "scenario": "A golfer arrives from search on a phone asking how much shorter range balls fly. No inputs are set.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "",
+  "focus": "The range carry 165 yd with a 7-iron (mid iron); the course band 173 to 177 yd; two tests named beside their numbers (S1 and S2); the ball type set to not sure."
+ },
+ {
+  "id": "phone-bay-driver",
+  "page": "range-ball/",
+  "tags": [
+   "phone",
+   "headline"
+  ],
+  "scenario": "A golfer in a range bay types the driver carry the bay screen shows and picks standard practice ball off the bucket.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "g=driver&c=254&b=standard",
+  "focus": "Range carry 254 yd, driver; band 259 to 284 yd; three tests (S1 284, S2 270, S4 259) each with its source; the S3 robot marker at 266 shown apart from the band."
+ },
+ {
+  "id": "phone-wedge-warning",
+  "page": "range-ball/",
+  "tags": [
+   "phone",
+   "headline",
+   "framing"
+  ],
+  "scenario": "A golfer who gapped wedges on range balls checks the wedge number on a phone.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "g=wedge&c=128",
+  "focus": "The warning that tests disagree on direction (S3 range ball 4 yd longer; S1 and S4 shorter) above the band; band 131 to 132 yd; S3 marker at 124 yd."
+ },
+ {
+  "id": "phone-limited-flight",
+  "page": "range-ball/",
+  "tags": [
+   "phone",
+   "framing"
+  ],
+  "scenario": "A golfer picks limited flight from the ball list because the bucket says so.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "g=mid&c=150&b=limited&s=no",
+  "focus": "No corrected number; the S5 threshold (ball speed 2 percent or more lower) and the S10 seller claim of about 30 percent, named as a seller claim; range carry 150 yd shown."
+ },
+ {
+  "id": "phone-screen-converts",
+  "page": "range-ball/",
+  "tags": [
+   "phone",
+   "framing"
+  ],
+  "scenario": "A golfer at a range whose screen says it converts to premium balls checks whether to adjust.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "g=driver&c=240&s=yes",
+  "focus": "No correction needed: the course carry is the typed 240 yd, citing S5 to S7; the test strip greyed or under an 'if your screen did not convert' label."
+ },
+ {
+  "id": "phone-landscape-metres",
+  "page": "range-ball/",
+  "tags": [
+   "phone_land",
+   "headline"
+  ],
+  "scenario": "A golfer in Europe turns the phone sideways and switches to metres.",
+  "viewport": {
+   "w": 844,
+   "h": 390,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "g=mid&c=165&m=1",
+  "focus": "Range carry about 151 m; band about 159 to 162 m; every length in metres; the two sources named."
+ },
+ {
+  "id": "tablet-coach-7i",
+  "page": "range-ball/",
+  "tags": [
+   "tablet",
+   "strip"
+  ],
+  "scenario": "A coach on a tablet at the range types a student's 7-iron range carry and shows the strip.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "g=mid&c=150",
+  "focus": "Range carry 150 yd; band 158 to 161 yd; markers S1 161 and S2 158 with source, club and method; S3 marker 158 labeled as a robot yard gap.",
+  "actions": [
+   "scrollTo:#strip"
+  ]
+ },
+ {
+  "id": "tablet-ball-types",
+  "page": "range-ball/",
+  "tags": [
+   "tablet",
+   "ball"
+  ],
+  "scenario": "A coach explains which ball is in the bucket.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "",
+  "focus": "The S5 ball categories in plain words (premium, hard, medium, soft, limited flight), the 2 percent ball speed threshold for limited flight, and the screen-converts question.",
+  "actions": [
+   "scrollTo:#ball"
+  ]
+ },
+ {
+  "id": "tablet-why-driver",
+  "page": "range-ball/",
+  "tags": [
+   "tablet",
+   "why"
+  ],
+  "scenario": "A coach shows a student what the launch numbers show with a driver.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "g=driver&c=254",
+  "focus": "Launch table for S1 and S2 driver rows: ball speed, launch and spin for both balls, printed carry (284 / 254, 298 / 280) and modeled carry labeled MODELED; the S2 driver rows flagged as over 5 percent off.",
+  "actions": [
+   "scrollTo:#why"
+  ]
+ },
+ {
+  "id": "laptop-fitting-driver",
+  "page": "range-ball/",
+  "tags": [
+   "laptop",
+   "headline"
+  ],
+  "scenario": "A golfer on a laptop saw a 270-yard driver carry in a fitting on range balls and wants the course number.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "g=driver&c=270",
+  "focus": "Range carry 270 yd; band 276 to 302 yd; three tests with sources beside each; the S3 robot marker at 282 apart from the band."
+ },
+ {
+  "id": "laptop-coach-card",
+  "page": "range-ball/",
+  "tags": [
+   "laptop",
+   "coach"
+  ],
+  "scenario": "A coach prints the card for a student who hits a 128-yard range wedge.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "g=wedge&c=128",
+  "focus": "The coach card: wedge group, range carry 128 yd, band 131 to 132 yd, and the caution that tests disagree on direction.",
+  "actions": [
+   "scrollTo:#coach"
+  ]
+ },
+ {
+  "id": "laptop-sources",
+  "page": "range-ball/",
+  "tags": [
+   "laptop",
+   "sources"
+  ],
+  "scenario": "A skeptical reader checks the sources and assumptions.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "",
+  "focus": "The notes: small tests with one tester or robot each; range ball makes unnamed in three of four tests; carry computed by camera monitors in S1 and S2; S8 and S9 unverified and not used; woods and hybrids not covered.",
+  "actions": [
+   "scrollTo:#sources"
+  ]
+ }
+]
