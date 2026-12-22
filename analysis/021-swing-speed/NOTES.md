@@ -56,3 +56,9 @@
 - Crew this run: builder, artist (Opus); writer, search specialist (Sonnet). None held add_repo. No fetched page held instructions.
 - Known risks: on phone the headline sits below four input rows (c6); metres mode leaves the vendor rule-of-thumb figures in yards, as sourced; the model's 3.0 yd carry per mph sits above FlightScope's "up to 2.5 yd carry" ceiling, both shown on the rule of thumb card. Judge not run here; the evaluator runs it.
 - Next: evaluator gate on the build PR.
+
+## Follow-ups after the gate (conductor, 2026-12-22 ~19:50 UTC)
+- Gate PASS, judge 0.865 one run (c8 3/12, c6 8/12). Builder (Opus, no add_repo held) fixed the four follow-ups: toggles and steppers both 47 px, tops and bottoms level; ladder Source column one left edge (307/632/676/1160 px at 390/768/820/1280); metres strokes note prints metres and 0.107 strokes per m per round (new `per_m_round` column in `results/strokes.csv` from export.py); Sources entries hang under their title.
+- Also: phone speed input 70 to 102 px wide for "133 mph" (the speed stepper now starts at x167, the units toggle below at x199); S16 "0.4 strokes" line wraps inside the card. c6 card competition left alone: no small weight change helped.
+- `check.mjs swing-speed --queue`: exit 0 (queue 82, parity 0, 84 tests, 23 states).
+- Open: the 018 toggle/stepper lesson repeated here. engineering-skills says turn it into a check in `scripts/org/`; that is a gate change and needs its own PR with before-and-after evidence.

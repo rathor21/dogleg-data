@@ -39,7 +39,7 @@ export function pageView(st) {
     head_gain: `+${st.gain} mph`,
     head_dist: `${a.total_gain} ${u}`,
     head_strokes: strokesWord(a.strokes_round),
-    tour_line: a.strokes_round_tour === null ? "" : `Tour value of the same ${a.total_gain_yd} yd: about ${strokesWord(a.strokes_round_tour)} a round`,
+    tour_line: a.strokes_round_tour === null ? "" : `Tour value of the same ${a.total_gain} ${u}: about ${strokesWord(a.strokes_round_tour)} a round`,
     tour_note: a.club_now >= TOUR_FROM_MPH ? "" : `The Tour line shows from ${TOUR_FROM_MPH} mph.`,
     strip: {
       after_label: after,
@@ -53,7 +53,11 @@ export function pageView(st) {
     per_mph: `${a.per_mph_total} ${u} total and ${a.per_mph_carry} ${u} carry per mph`,
     thumb_own: `${a.per_mph_total} ${u} total, ${a.per_mph_carry} ${u} carry`,
     thumb_span: `per mph of club speed from ${a.club_now} to ${a.club_after} mph`,
-    strokes_math: `${a.total_gain_yd} yd x 0.098 strokes per yard a round = ${a.strokes_round}`,
+    // Metres: strokes still come from the printed gain in yards (CONTRACT.md decision 11), so the metres note names the
+    // metres gain and the rate, not a product that rounding could leave 0.1 off.
+    strokes_math: u === "m"
+      ? `the ${a.total_gain} m gained are worth about ${strokesWord(a.strokes_round)} a round, at 0.098 strokes per yard, or 0.107 per metre`
+      : `${a.total_gain_yd} yd x 0.098 strokes per yard a round = ${a.strokes_round}`,
     ladder: rows,
   };
 }
