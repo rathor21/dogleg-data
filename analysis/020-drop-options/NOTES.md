@@ -32,3 +32,11 @@
 - Prose (sepia, minimal edits): lede, coach card, list heading ("Relief options, best first"), source line, interpolation line; "every legal option" became "each relief option" in meta and JSON-LD (play as it lies and Local Rule B-2 are not ranked). No ids, numbers or JS changed; prerender run left the page as is.
 - Queue 020-01 to 020-05 (`after: stage:live`, 020-05 carries the one link), element shots at 2x in `launch/020-social/`.
 - No LinkedIn draft or carousel: none of the publisher.md triggers holds yet. It qualifies when the tool is promoted to live.
+
+## Search (search specialist), 2026-12-22
+- Head: title and description in golfers' phrasing, twitter:card summary_large_image, JSON-LD image and primaryImageOfPage (no FAQ, as 019), `site/llms.txt` line. No add_repo held. No sitemap, nav, hub, home or inbound edit: unlisted until promotion, as 019.
+- Sitemap at promotion: `<url><loc>https://doglegdata.com/drop-options/</loc><lastmod>(promotion date)</lastmod><priority>0.9</priority></url>`
+- `site/tee-shot-distance/index.html`, after the paragraph starting "So when does the safe club pay?": `<p>Already out of bounds or lost? Compare your <a href="/drop-options/?s=lost">lost ball and out of bounds options</a>.</p>`
+- `site/augusta-12/index.html`, end of the chapter on April 14, 2019 (before the `model-vs-history` section): `<p>When your own ball finds water, see <a href="/drop-options/">where you can drop</a>.</p>`
+- `site/tools/index.html`, new item after the newest "Tool N&ordm;" item: `<li><span class="kicker">Tool N&ordm; 020</span><h2><a href="../drop-options/">Drop options helper</a></h2><p class="q">Where do I drop, and which option is best?</p><p>Pick the situation and set each spot. See your relief options ranked by expected strokes, handicap values modeled.</p></li>` Add `{"@type": "ListItem", "position": (next), "url": "https://doglegdata.com/drop-options/", "name": "Drop options helper"}` to the page's ItemList.
+- `site/index.html`, new first tool card, same markup as the others: thumb `drop-options/art/hero-720.webp` (720x305, alt as the page's og:image:alt), kicker "Tool N&ordm; 020", h3 "Where Do I Drop?", meta (promotion date), dek "See your relief options ranked by expected strokes to hole out. Handicap values are modeled.", button "Open the drop options helper" to `drop-options/`.
