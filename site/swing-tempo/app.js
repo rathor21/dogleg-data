@@ -45,8 +45,8 @@ function markBad(key, msg) {
 
 function renderAnswer() {
   $("lead").innerHTML = keepNumbers(linkRefs(v.lead));
-  $("big").innerHTML = `<span class="nw">${esc(v.back_text)}</span> back, <span class="nw">${esc(v.down_text)}</span> down: <span class="nw">${esc(v.ratio_text)}</span>`;
-  $("big").setAttribute("aria-label", v.count);
+  // Two lines: the times, then the ratio beside the play button.
+  $("big").innerHTML = `<span class="b-t"><span class="nw">${esc(v.back_text)}</span> back, <span class="nw">${esc(v.down_text)}</span> down:</span> <span class="b-r nw">${esc(v.ratio_text)}</span>`;
   $("preset-line").innerHTML = st.preset === null
     ? `<span class="pl-you">${esc(v.preset_label)}</span>`
     : `<span class="pl-name">${keepNumbers(esc(v.preset_label))}</span>${NBSP}<span class="srcs">(${sref(v.preset_src)})</span>`;

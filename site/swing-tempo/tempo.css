@@ -69,8 +69,17 @@ button,input,output{font:inherit;color:inherit;}
 .set{grid-area:set;}
 .share{grid-area:share;}
 /* The count: the one focal element. Each number with its unit stays on one line (playbook, tool 013 c8). */
-.ans-main{display:flex;align-items:center;gap:.75rem;}
-.big{flex:1 1 auto;min-width:0;font-family:var(--serif);font-weight:900;font-size:2rem;line-height:1.1;color:var(--clay-text);letter-spacing:-.01em;font-variant-numeric:lining-nums tabular-nums;}
+/* Line 1 the two times, line 2 the ratio with play beside it, smaller (playbook c6). */
+.ans-main{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;column-gap:.75rem;}
+.ans-main .play{grid-column:2;grid-row:2;align-self:center;}
+/* #big is display:contents so its two lines are grid items: the times across, the ratio beside play */
+.b-t{grid-column:1 / -1;grid-row:1;}
+.b-r{grid-column:1;grid-row:2;align-self:center;}
+.b-t,.b-r{display:block;font-family:var(--serif);font-weight:900;color:var(--clay-text);letter-spacing:-.01em;font-variant-numeric:lining-nums tabular-nums;}
+.answer[data-custom="true"] .b-t,.answer[data-custom="true"] .b-r{color:var(--ink);}
+.b-r{font-size:1.4em;line-height:1.05;}
+.b-t{font-size:1em;line-height:1.15;}
+.big{display:contents;min-width:0;font-family:var(--serif);font-weight:900;font-size:min(1.6rem,6.4vw);line-height:1.15;color:var(--clay-text);letter-spacing:-.01em;font-variant-numeric:lining-nums tabular-nums;}
 .answer[data-custom="true"] .big{color:var(--ink);}
 /* Play: beside the count, smaller than it, a thumb-sized target. */
 .play{flex:none;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;width:4rem;height:4rem;border-radius:50%;border:2px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer;font-family:var(--mono);font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;touch-action:manipulation;}
@@ -248,7 +257,6 @@ ul.plain{list-style:none;display:flex;flex-direction:column;gap:.45rem;}
 
 /* ---------- small phones ---------- */
 @media (max-width:380px){
-  .big{font-size:1.75rem;}
   .play{width:3.5rem;height:3.5rem;}
   .chip{font-size:.85rem;}
 }
@@ -266,7 +274,7 @@ ul.plain{list-style:none;display:flex;flex-direction:column;gap:.45rem;}
      height, so neither leaves a blank (playbook, tool 018). */
   .answer{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"ans ans" "vis vis" "presets set" "share set";grid-template-rows:auto auto auto 1fr;column-gap:1.4rem;}
   .share{align-self:end;}
-  .big{font-size:2.6rem;}
+  .big{font-size:2.3rem;}
   .play{width:4.5rem;height:4.5rem;}
   .presets{border-top:1px dashed var(--line);}
   .set{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
@@ -285,7 +293,8 @@ ul.plain{list-style:none;display:flex;flex-direction:column;gap:.45rem;}
   .intro h1{font-size:1.1rem;}
   .layout{gap:.5rem;}
   .answer{padding:.4rem .7rem .55rem;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"ans presets" "vis set" "share set";column-gap:1.1rem;row-gap:.4rem;}
-  .big{font-size:1.75rem;}
+  .big{font-size:1.45rem;}
+  .b-r{font-size:1.3em;}
   .play{width:3.6rem;height:3.6rem;}
   .presets{border-top:0;padding-top:0;gap:.3rem;}
   .presets .field-label{display:none;}
@@ -295,20 +304,23 @@ ul.plain{list-style:none;display:flex;flex-direction:column;gap:.45rem;}
 }
 /* ---------- laptop ---------- */
 @media (min-width:1100px){
-  .layout{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"intro intro" "answer answer" "where ratio" "where coach" "sources sources";column-gap:1.1rem;align-items:start;}
+  .layout{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"intro intro" "answer answer" "where where" "ratio coach" "sources sources";column-gap:1.1rem;align-items:start;}
   .intro{grid-area:intro;} .answer{grid-area:answer;} .where{grid-area:where;} .ratio{grid-area:ratio;} .coach{grid-area:coach;} .sources{grid-area:sources;}
   .intro{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;column-gap:1.5rem;align-items:end;}
   .intro .kicker,.intro h1,.intro .always{grid-column:1;}
   .intro .lede{grid-column:2;grid-row:1 / span 3;align-self:end;}
   .intro .hero{grid-column:3;grid-row:1 / span 3;align-self:end;}
-  .intro h1{font-size:2rem;}
+  .intro h1{font-size:1.9rem;}
   /* the count and the visual count side by side, the presets beside the inputs */
   .answer{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"ans vis" "presets set" "share set";grid-template-rows:auto auto 1fr;column-gap:2rem;row-gap:.8rem;align-items:start;}
   .vis{border-top:0;padding-top:0;}
-  .big{font-size:2.9rem;}
-  .where{grid-row:3 / span 2;}
+  .big{font-size:clamp(2.05rem,2.6vw,2.3rem);}
   .w-row{grid-template-columns:minmax(0,12rem) minmax(0,1fr) minmax(0,10rem);}
   .co-row{grid-template-columns:minmax(0,1fr);}
+  /* the 3 to 1 card and the coach card end on one line: the shorter one stretches (playbook, tool 018) */
+  .ratio,.coach{align-self:stretch;}
+  .coach{display:flex;flex-direction:column;}
+  .coach-card{flex:1 1 auto;}
   .src-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);}
 }
 
