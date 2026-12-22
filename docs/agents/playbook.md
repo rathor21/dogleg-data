@@ -35,6 +35,8 @@ Any agent proposes a lesson through a PR. The evaluator merges it or rejects it;
 - A field's label gets its own line; its toggle and its stepper share the row under it, top edges level. Tool 018 put Up/Down in the label column, the stepper sat 8 to 24 px off it, and c8 passed in 2 of 12 cases. ([PR 148](https://github.com/rathor21/dogleg-data/pull/148#issuecomment-7953138271))
 - A table column that holds the reader's case fits the card at tablet width without scrolling. Tool 018's "30 yd up" column sat half cut off at 768 and 820 px and cost c5. ([PR 148](https://github.com/rathor21/dogleg-data/pull/148#issuecomment-7953138271))
 - When one column of a two-column card grows taller, give the other content or change the layout. Tool 018 left 224 px blank under its answer at 820 px and lost c8 on tablet and laptop. ([PR 148](https://github.com/rathor21/dogleg-data/pull/148#issuecomment-7953138271))
+- A sign before a number (±, +, −) stays on one line with the number and its unit; a nowrap pattern that starts at the digit misses it. Tool 019's "± 0.04 s" broke across two lines on laptop and cost c8. ([PR 157](https://github.com/rathor21/dogleg-data/pull/157#issuecomment-7957209636))
+- Two intro paragraphs set side by side share one grid row and one first baseline. Tool 019 bottom-aligned its lede beside a two-line lead, the lines sat at different heights, and c8 failed on laptop. ([PR 157](https://github.com/rathor21/dogleg-data/pull/157#issuecomment-7957209636))
 
 ## Posting
 

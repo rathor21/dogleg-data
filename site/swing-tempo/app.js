@@ -28,7 +28,7 @@ const NBSP = "\u00a0";
 /** S-numbers in view texts become links; a bracket of them stays on one line, tied to the word before it. */
 const linkRefs = (s) => esc(s).replace(/ \(([^()]*?\b[SG]\d{1,2}\b[^()]*)\)/g, (_, inner) => `${NBSP}<span class="srcs">(${inner.replace(/\b[SG]\d{1,2}\b/g, (k) => sref(k))})</span>`);
 /** A number and its unit never break: "0.80 s", "225 bpm", "3.0 to 1", "4 s" (playbook, tool 013 c8). */
-const keepNumbers = (html) => html.replace(/(\d+(?:\.\d+)? (?:s|bpm|to 1|to \d+(?:\.\d+)? s)|\d+(?:\.\d+)? to \d+(?:\.\d+)?)(?![\w])/g, '<span class="nw">$1</span>');
+const keepNumbers = (html) => html.replace(/((?:± )?\d+(?:\.\d+)? (?:s|bpm|to 1|to \d+(?:\.\d+)? s)|\d+(?:\.\d+)? to \d+(?:\.\d+)?)(?![\w])/g, '<span class="nw">$1</span>');
 const pct = (x) => `${(100 * x).toFixed(3)}%`;
 const NUM_RE = /^\s*(\d+(\.\d*)?|\.\d+)\s*s?\s*$/i;
 
