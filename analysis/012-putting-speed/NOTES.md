@@ -16,3 +16,6 @@ Conductor notes, newest last. 150 lines at most; older attempts trimmed to one l
 - Decisions: exit speed 1.83 m/s alone; default roll-past 17 in labeled a vendor claim; capture held at 1.63 m/s on slopes; slope range -10 to +10 percent; m/s default with an mph toggle; parity 1e-9.
 - Spec fix: 4 percent down on stimp 12 still stops (no-stop starts at 6.53 percent). The done list uses 7 percent.
 - Next: conductor builds `putt.py`, `export.py`, `results/` and `site/putting-speed/` against the contract.
+
+## Build attempt 1, 2026-12-22 00:43 UTC (conductor)
+- Preflight 0 (5h 0.10, 7d 0.26). Branch `tool/012-putting-speed` recreated from main 60debad (the spec branch was deleted at merge).
