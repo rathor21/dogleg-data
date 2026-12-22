@@ -37,3 +37,7 @@ Conductor notes, newest last. 150 lines at most; older attempts trimmed to one l
 - Found after the artist's flag: at 1100 and 1280 px the headline "5,800 to 6,000 yd" ran past `#answer`, set names clipped ("Forwar"), and verdict chips spilled into the remove button at 1100 (100 yd drive). At 700 px Middle, Forward, Family clipped.
 - Fix in `tees.css` only: 1100 to 1399 px gives the answer column 1.55fr; 700 to 1399 px tightens set rows (name column at least 4.9rem, verdict 6.7rem) and the answer's inner columns; verdict chips wrap; laptop headline clamps 2rem to 2.7rem.
 - Playwright sweep 390 to 1440 px over the default, `d=212&m=1`, `d=100`, `d=300` and a six-set custom card: nothing runs past `#answer`, no set-row cell overlaps. Left: a 12-letter set name ("Championship") clips inside its input, and names clip at 360 px. `check.mjs tee-picker` exit 0.
+
+## Writer
+- Sonnet 5.6, no add_repo held. Page prose in index.html only: one-liner, lede with a coach line, "With a student" lead on the coach card, sources lead splitting published from modeled. No number, id, URL key, required sentence or view.js string changed.
+- Posts 013-01 to 013-05 (`after: stage:live`, 013-05 carries the link), element screenshots in `launch/013-social/`. No LinkedIn draft: it qualifies at promotion to live.
