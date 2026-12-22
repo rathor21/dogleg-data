@@ -1,0 +1,42 @@
+drive_yd,lo_yd,hi_yd,exact,clamped,pick,pick_yards,pick_status,pick_gap_yd,carry_yd,back_par4_yd,back_left_yd,back_state,back_club,back_partial,source
+100,2100.0,2300.0,True,,Family,3600.0,long,1300.0,75.0,386.0,286.0,beyond,,False,S1 row
+105,2240.0,2440.0,False,,Family,3600.0,long,1160.0,80.0,386.0,281.0,beyond,,False,MODELED (S1 interpolated)
+110,2380.0,2580.0,False,,Family,3600.0,long,1020.0,85.0,386.0,276.0,beyond,,False,MODELED (S1 interpolated)
+115,2520.0,2720.0,False,,Family,3600.0,long,880.0,90.0,386.0,271.0,beyond,,False,MODELED (S1 interpolated)
+120,2660.0,2860.0,False,,Family,3600.0,long,740.0,95.0,386.0,266.0,beyond,,False,MODELED (S1 interpolated)
+125,2800.0,3000.0,True,,Family,3600.0,long,600.0,100.0,386.0,261.0,beyond,,False,S1 row
+130,2940.0,3140.0,False,,Family,3600.0,long,460.0,105.0,386.0,256.0,beyond,,False,MODELED (S1 interpolated)
+135,3080.0,3280.0,False,,Family,3600.0,long,320.0,110.0,386.0,251.0,beyond,,False,MODELED (S1 interpolated)
+140,3220.0,3420.0,False,,Family,3600.0,long,180.0,115.0,386.0,246.0,beyond,,False,MODELED (S1 interpolated)
+145,3360.0,3560.0,False,,Family,3600.0,long,40.0,120.0,386.0,241.0,beyond,,False,MODELED (S1 interpolated)
+150,3500.0,3700.0,True,,Family,3600.0,in,0.0,125.0,386.0,236.0,beyond,,False,S1 row
+155,3680.0,3880.0,False,,Family,3600.0,short,80.0,130.43478260869566,386.0,231.0,beyond,,False,MODELED (S1 interpolated)
+160,3860.0,4060.0,False,,Family,3600.0,short,260.0,135.8695652173913,386.0,226.0,beyond,,False,MODELED (S1 interpolated)
+165,4040.0,4240.0,False,,Forward,4400.0,long,160.0,141.30434782608697,386.0,221.0,beyond,,False,MODELED (S1 interpolated)
+170,4220.0,4420.0,False,,Forward,4400.0,in,0.0,146.73913043478262,386.0,216.0,beyond,,False,MODELED (S1 interpolated)
+175,4400.0,4600.0,True,,Forward,4400.0,in,0.0,152.0,386.0,211.0,beyond,,False,S1 row
+180,4560.0,4760.0,False,,Forward,4400.0,short,160.0,157.0,386.0,206.0,beyond,,False,MODELED (S1 interpolated)
+185,4720.0,4920.0,False,,Middle,5200.0,long,280.0,162.0,386.0,201.0,beyond,,False,MODELED (S1 interpolated)
+190,4880.0,5080.0,False,,Middle,5200.0,long,120.0,167.0,386.0,196.0,beyond,,False,MODELED (S1 interpolated)
+195,5040.0,5240.0,False,,Middle,5200.0,in,0.0,172.0,386.0,191.0,beyond,,False,MODELED (S1 interpolated)
+200,5200.0,5400.0,True,,Middle,5200.0,in,0.0,177.27272727272728,386.0,186.0,beyond,,False,S1 row
+205,5320.0,5520.0,False,,Middle,5200.0,short,120.0,182.95454545454547,386.0,181.0,beyond,,False,MODELED (S1 interpolated)
+210,5440.0,5640.0,False,,Middle,5200.0,short,240.0,188.63636363636363,386.0,176.0,beyond,,False,MODELED (S1 interpolated)
+215,5560.0,5760.0,False,,Back,6000.0,long,240.0,194.3181818181818,386.0,171.0,club,3w,False,MODELED (S1 interpolated)
+220,5680.0,5880.0,False,,Back,6000.0,long,120.0,200.0,386.0,166.0,club,3h,False,MODELED (S1 interpolated)
+225,5800.0,6000.0,True,,Back,6000.0,in,0.0,205.0,386.0,161.0,club,4i,False,S1 row
+230,5880.0,6080.0,False,,Back,6000.0,in,0.0,210.0,386.0,156.0,club,5i,False,MODELED (S1 interpolated)
+235,5960.0,6160.0,False,,Back,6000.0,in,0.0,215.0,386.0,151.0,club,6i,False,MODELED (S1 interpolated)
+240,6040.0,6240.0,False,,Back,6000.0,short,40.0,220.0,386.0,146.0,club,7i,False,MODELED (S1 interpolated)
+245,6120.0,6320.0,False,,Back,6000.0,short,120.0,225.0,386.0,141.0,club,7i,False,MODELED (S1 interpolated)
+250,6200.0,6400.0,True,,Back,6000.0,short,200.0,231.25,386.0,136.0,club,8i,False,S1 row
+255,6300.0,6500.0,False,,Back,6000.0,short,300.0,237.5,386.0,131.0,club,9i,False,MODELED (S1 interpolated)
+260,6400.0,6600.0,False,,Tips,6800.0,long,200.0,243.75,386.0,126.0,club,pw,False,MODELED (S1 interpolated)
+265,6500.0,6700.0,False,,Tips,6800.0,long,100.0,250.0,386.0,121.0,club,pw,False,MODELED (S1 interpolated)
+270,6600.0,6800.0,False,,Tips,6800.0,in,0.0,255.0,386.0,116.0,club,gw,False,MODELED (S1 interpolated)
+275,6700.0,6900.0,True,,Tips,6800.0,in,0.0,260.0,386.0,111.0,club,sw,False,S1 row
+280,6700.0,6900.0,True,high,Tips,6800.0,in,0.0,265.0,386.0,106.0,club,lw,False,S1 top row (clamped)
+285,6700.0,6900.0,True,high,Tips,6800.0,in,0.0,270.0,386.0,101.0,club,lw,True,S1 top row (clamped)
+290,6700.0,6900.0,True,high,Tips,6800.0,in,0.0,275.0,386.0,96.0,club,lw,True,S1 top row (clamped)
+295,6700.0,6900.0,True,high,Tips,6800.0,in,0.0,280.0,386.0,91.0,club,lw,True,S1 top row (clamped)
+300,6700.0,6900.0,True,high,Tips,6800.0,in,0.0,285.0,386.0,86.0,club,lw,True,S1 top row (clamped)

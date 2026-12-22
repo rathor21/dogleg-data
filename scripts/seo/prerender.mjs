@@ -24,6 +24,8 @@ import { createBenchmark } from "../../site/strokes-benchmark/benchmark.js";
 import { createAim } from "../../site/aim-sandbox/aim.js";
 import * as Putt from "../../site/putting-speed/putt.js";
 import { pageView as puttView, parseQuery as puttQuery } from "../../site/putting-speed/view.js";
+import * as Tees from "../../site/tee-picker/tees.js";
+import { pageView as teeView, parseQuery as teeQuery } from "../../site/tee-picker/view.js";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "site");
 const readJson = (p) => JSON.parse(readFileSync(join(SITE, p), "utf8"));
@@ -379,6 +381,51 @@ function puttingSpeed() {
   return { file: "putting-speed/index.html", section, answer, anchor: afterMain };
 }
 
+// ---------------------------------------------------------------- 013 tee picker
+
+function teePicker() {
+  // The lead prints the page's own default screen (view.js), checked against results/published.json.
+  const v = teeView(teeQuery(""));
+  const pub = readResults("013-tee-picker/results/published.json").default.view;
+  for (const k of ["drive_text", "band_text", "pick_name", "pick_len_text", "proof", "headline"]) mustMatch(`tee-picker default ${k}`, v[k], pub[k]);
+  const answer =
+    `${v.headline.replace(" play ", " the PGA of America and USGA Tee It Forward chart (S1) says play ").replace("drive,", "total drive,")
+      .replace(" On this card that is ", " On a card of the USGA's five suggested lengths, 3,600 to 6,800 yd (S4), that is ")} ` +
+    `${v.proof.replace("(default, modeled)", "(modeled from Longleaf, S5)")}`;
+
+  // The eight chart rows, with the set the default card points to. Checked against results/bands.csv.
+  const card = Tees.DEFAULT_SETS.map(([name, yards]) => ({ name, yards }));
+  const rows = Tees.CHART.map(([d]) => {
+    const p = Tees.plan(d, card);
+    const pick = p.sets[p.pick];
+    return { d, lo: p.band.lo_yd, hi: p.band.hi_yd, pick: pick.name, yards: pick.yards, verdict: pick.status === "in" ? "in band" : `${n0(pick.gap_yd)} yd ${pick.status}` };
+  });
+  const lines = readFileSync(join(SITE, "..", "analysis", "013-tee-picker", "results", "bands.csv"), "utf8").trim().split("\n");
+  const head = lines[0].split(",");
+  const col = (name) => head.indexOf(name);
+  const grid = new Map(lines.slice(1).map((l) => l.split(",")).map((c) => [Number(c[col("drive_yd")]), c]));
+  for (const r of rows) {
+    const g = grid.get(r.d);
+    if (!g) throw new Error(`tee-picker: no bands.csv row for ${r.d} yd`);
+    mustMatch(`tee-picker ${r.d} yd`, [n0(r.lo), n0(r.hi), r.pick].join(" "), [n0(Number(g[col("lo_yd")])), n0(Number(g[col("hi_yd")])), g[col("pick")]].join(" "));
+  }
+  const thead = `<thead><tr><th scope="col">Driver distance <span class="u">total, yd</span></th><th scope="col" class="num">18-hole length <span class="u">yd</span></th><th scope="col">Set on a five-set card</th></tr></thead>`;
+  const tbody = rows.map((r) => `<tr><th scope="row">${r.d}</th><td class="num">${n0(r.lo)} to ${n0(r.hi)}</td><td>${esc(r.pick)} (${n0(r.yards)}), ${r.verdict}</td></tr>`).join("");
+  const section = `<section class="card answers" id="answers" aria-labelledby="answers-h">
+  <h2 id="answers-h">What tees should I play for my driving distance?</h2>
+  <p class="answers-lead">${esc(answer)}</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
+    <table class="tbl answers-table">
+      <caption id="answers-cap">The Tee It Forward chart rows (S1), and the set each row points to on a card of 3,600, 4,400, 5,200, 6,000 and 6,800 yd (S4).</caption>
+      ${thead}
+      <tbody>${tbody}</tbody>
+    </table>
+  </div>
+  <p class="source-line">Chart: PGA of America and USGA, Tee It Forward (<a href="#s1">S1</a>), a guideline, rows every 25 yd. Set lengths: the USGA's suggested setup (<a href="#s4">S4</a>); the names are ours. Between rows the tool above draws a straight line, labeled modeled. Use it for your own drive and card.</p>
+</section>`;
+  return { file: "tee-picker/index.html", section, answer, anchor: afterMain };
+}
+
 // ---------------------------------------------------------------- page writing
 
 // Anchors return the index just past where the block goes on the first run.
@@ -431,7 +478,7 @@ function writeAbstract(html, answer) {
 }
 
 const model = flightModel();
-const pages = [clubGapping(model), weatherCarry(model), strokesBenchmark(), aimSandbox(), puttingSpeed()];
+const pages = [clubGapping(model), weatherCarry(model), strokesBenchmark(), aimSandbox(), puttingSpeed(), teePicker()];
 for (const p of pages) {
   if (/\u2014/.test(p.section)) throw new Error(`${p.file}: em dash in generated text`);
   const path = join(SITE, p.file);
