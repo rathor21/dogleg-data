@@ -58,3 +58,8 @@ Conductor notes, newest last. 150 lines at most; older attempts trimmed to one l
 - Conductor re-ran after the crew (`npm ci`, `check.mjs putting-speed --queue`): PASS post queue (37 entries), PASS parity (1.78e-15), PASS tests (54), PASS 23 page states. 004 and 011 parity OK. Outside 012 only `docs/agents/post-queue.jsonl` and `scripts/seo/prerender.mjs` change; no other tool folder, no sitemap, no llms.txt.
 - Not run here: the gate's browser runner with the judge, and the holdout.
 - Next: evaluator gate on the build PR.
+
+## Follow-ups from the pass verdict, 2026-12-22 02:15 UTC (conductor)
+- Builder (Opus 5.5), no add_repo held, b8a2e1b: `putt.css` only. Table values on one line; phone stepper fits "11.5 ft" and "18.29 m"; gauge unit on the tick row; hero a small stamp from 700 px, hole speed number larger, claims figures smaller; S-links get 44 px boxes as in 010.
+- Phone targets under 44 px: 35 of 71 before, 0 after; tablet 35 to 0; laptop 4 to 0. Playwright 390/768/1280: no console errors, no sideways scroll.
+- `check.mjs putting-speed` exit 0 (parity 1.78e-15, 54 tests, 23 states). Judge may note: slope table spans two columns on laptop, so its columns sit far apart.
