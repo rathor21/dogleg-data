@@ -42,3 +42,10 @@
 - `site/putting-speed/index.html`, `section#drill`, after `ol#drill-list`: `<p class="ctx">To time the stroke, open the <a href="/swing-tempo/?m=putt">putting tempo count</a>.</p>`
 - `site/tools/index.html`, new item after the newest "Tool N&ordm;" item: `<li><span class="kicker">Tool N&ordm; 019</span><h2><a href="../swing-tempo/">Swing tempo trainer</a></h2><p class="q">What is a good golf swing tempo?</p><p>Pick a count or type your own times and hear it. See measured tempos with their sources.</p></li>` Add `{"@type": "ListItem", "position": (next), "url": "https://doglegdata.com/swing-tempo/", "name": "Swing tempo trainer"}` to the page's ItemList.
 - `site/index.html`, new first tool card, same markup as the others: thumb `swing-tempo/art/hero-720.webp` (720x305, alt as on the page), kicker "Tool N&ordm; 019", h3 "What Is a Good Golf Swing Tempo?", meta (promotion date), dek "Hear a 3 to 1 count or set your own times, with measured tempos and their sources.", button "Open the swing tempo trainer" to `swing-tempo/`.
+
+## Build run wrap-up (conductor, 2026-12-22 15:15 UTC), attempt 1
+- Contract merged with #151 (3b9f233); #139 `stage:build`. Branch `tool/019-swing-tempo` recreated from main.
+- Crew: builder c6a2641..0bb7800, then 8da0df3 (laptop Where gap 224 to 309 px to 0; count 3 lines to 2 at 390), artist 4156a22 (hero 32 px, under the count's type), writer 791cfd2 (019-01 to 019-05, no LinkedIn), search 8c74908. None held add_repo.
+- `npm ci`, then `check.mjs swing-tempo --queue` exit 0: 103 tests, parity 0, 28 states, queue 72. Files outside 019: post-queue.jsonl, prerender.mjs, llms.txt only.
+- Builder's open risks: Where is a row chart, not a scatter (labels collide at 390 in a scatter); the coach card stretches up to 24 px at laptop; reduced-motion phase words show only while playing; prerender table scrolls inside its own region on a phone.
+- Not run: judge, holdout (evaluator's gate). Next: gate on the build PR; on a fail raise the lowest rubric claims first.
