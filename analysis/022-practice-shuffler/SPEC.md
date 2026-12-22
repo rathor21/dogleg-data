@@ -32,7 +32,7 @@ The tool answers with a session: the golfer sets the balls, clubs and targets, a
 - **Scorecard**: hits per club and in total, with the caution placed before the totals at every width: "Expect a lower range score in shuffled order. In the putting study the random group scored worse in practice and better a week later (S4)."
 - **What the research says**: three rows, each source named beside its value: all studies 0.63 (S1), applied settings 0.23, not significant (S2), golf studies putting and chipping with novices (S6). A plain-language reading of SMD. Then the skill note: one putting study read secondhand favoured blocked for novices and random for skilled golfers (S15, not read), and the challenge point idea (S16).
 - **Why these settings**: the most-in-a-row rule from S18 by level, no club twice in a row in shuffled order (S11), the ball presets (S21) as facility sizes, not a recommendation.
-- **Coach card**: start a new skill blocked, move to mixed when the coach judges the student ready (a design choice with no threshold; S18 aims for about 70% good shots in practice and gives no cue to switch), keep the range score out of any progress claim, and check on the course.
+- **Coach card**: start a new skill blocked, then move to mixed, aim for about 70% good shots in practice (S18), keep the range score out of any progress claim, and check on the course.
 - Share URL with every input and the seed. A print view of the shot list.
 
 ## The model
