@@ -32,6 +32,8 @@ import * as Putts from "../../site/make-putt/makeputt.js";
 import { pageView as puttsView, parseQuery as puttsQuery, fmt as puttsFmt, LADDER_FT as PUTTS_LADDER } from "../../site/make-putt/view.js";
 import * as Ace from "../../site/hole-in-one/ace.js";
 import { pageView as aceView, parseQuery as aceQuery } from "../../site/hole-in-one/view.js";
+import * as Start from "../../site/putt-start-line/startline.js";
+import { pageView as startView, parseQuery as startQuery, fmt as startFmt } from "../../site/putt-start-line/view.js";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "site");
 const readJson = (p) => JSON.parse(readFileSync(join(SITE, p), "utf8"));
@@ -584,6 +586,67 @@ function holeInOne() {
   return { file: "hole-in-one/index.html", section, answer, anchor: afterMain };
 }
 
+// ---------------------------------------------------------------- 017 putt start-line lab
+
+function puttStartLine() {
+  // The lead prints the page's own default screen (view.js), checked against results/published.json, and the
+  // table is checked cell by cell against results/answers_ft.csv and results/ladder.csv.
+  const v = startView(startQuery(""));
+  const pub = readResults("017-putt-start-line/results/published.json");
+  for (const k of ["start_text", "result_text", "chance_text", "len_text"]) mustMatch(`putt-start-line default ${k}`, v[k], pub.default.view[k]);
+  const face = Start.make(4, 1, 0, 0.87, "dying");
+  const path = Start.make(4, 0, -1, 0.87, "dying");
+  mustMatch("putt-start-line face 1 open start", Start.degText(face.start), pub.headline.face_open_texts[0]);
+  mustMatch("putt-start-line face 1 open miss", Start.missText(face.miss_m, "m"), pub.headline.face_open_texts[1]);
+  mustMatch("putt-start-line path 1 out-to-in start", Start.degText(path.start), pub.headline.path_out_in_texts[0]);
+  if (face.drops || !path.drops) throw new Error("putt-start-line: the headline pair no longer splits into a miss and a make");
+  const read = (name) => {
+    const lines = readFileSync(join(SITE, "..", "analysis", "017-putt-start-line", "results", name), "utf8").trim().split(/\r?\n/);
+    const head = lines[0].split(",");
+    return lines.slice(1).map((l) => Object.fromEntries(l.split(",").map((c, i) => [head[i], c])));
+  };
+  const answers = new Map(read("answers_ft.csv").map((r) => [Number(r.ft), r]));
+  const ladder = new Map(read("ladder.csv").filter((r) => r.unit === "ft").map((r) => [Number(r.len), r]));
+  const deg = (x) => startFmt(x, 2);
+  const share = (x) => startFmt(100 * x, 0);
+  const amateur = Start.PRESETS.find(([k]) => k === "amateur")[1];
+  const answer =
+    `A putt starts where the face points. The face sets about ${share(Start.WF)}% of the start direction and the path ${share(1 - Start.WF)}%, in Karlsen's study and the SAM PuttLab software (S1, S5); other sources give ${share(Start.WF_RANGE[0])} to ${share(Start.WF_RANGE[1])}% (S2 to S6). ` +
+    `A face 1 deg open starts a putt ${Start.degText(face.start)} and on a dying 4 m putt misses the edge of the hole by ${Start.missText(face.miss_m, "m")}; a 1 deg out-to-in path alone starts it ${Start.degText(path.start)} and drops. ` +
+    `From ${v.len_text} at firm speed, an amateur's ${deg(amateur)} deg start spread (S10) holes ${v.chance_text.replace(/ from .*$/, "").replace(/^About/, "about")} from start line alone, modeled; read, speed and the green add misses on top.`;
+  const rows = Start.LADDER_FT.map((ft) => {
+    const d = ft * Start.FT;
+    const a = answers.get(ft), l = ladder.get(ft);
+    if (!a || !l) throw new Error(`putt-start-line: no results row for ${ft} ft`);
+    const dy = deg(Start.tolDeg(d, "dying")), fi = deg(Start.tolDeg(d, "firm"));
+    mustMatch(`putt-start-line ${ft} ft dying`, dy, deg(Number(l.tol_dying)));
+    mustMatch(`putt-start-line ${ft} ft firm`, fi, deg(Number(l.tol_firm)));
+    const ps = Start.PRESETS.map(([k, sd]) => {
+      const t = Start.pctText(Start.pMake(d, 0, sd, "firm"));
+      mustMatch(`putt-start-line ${ft} ft ${k}`, t, Start.pctText(Number(a[`${k}_firm`])));
+      return t;
+    });
+    return { ft, dy, fi, ps };
+  });
+  const names = { tour: "Tour top", elite: "Elite", hcp10: "10 hcp", amateur: "Amateur avg" };
+  const srcs = { tour: "S1 fit", elite: "S1", hcp10: "S1 fit", amateur: "S10" };
+  const thead = `<thead><tr><th scope="col">Length <span class="u">ft</span></th><th scope="col" class="num">Tolerance, dying <span class="u">deg</span></th><th scope="col" class="num">Tolerance, firm <span class="u">deg</span></th>${Start.PRESETS.map(([k, sd]) => `<th scope="col" class="num">${names[k]} ${deg(sd)} <span class="u">MODELED, ${srcs[k]}</span></th>`).join("")}</tr></thead>`;
+  const tbody = rows.map((r) => `<tr><th scope="row">${r.ft}</th><td class="num">${r.dy}</td><td class="num">${r.fi}</td>${r.ps.map((t) => `<td class="num">${t}</td>`).join("")}</tr>`).join("");
+  const section = `<section class="card answers" id="answers" aria-labelledby="answers-h">
+  <h2 id="answers-h">Why do I miss putts left or right?</h2>
+  <p class="answers-lead">${esc(answer)}</p>
+  <p class="answers-cap" id="answers-cap">Start tolerance (the largest start error that still drops, aimed at the centre) and the make chance from start line alone at firm speed for each start spread, putts that start on average straight at the hole. Spreads: Tour top, elite and 10 hcp relative to the player's aim (S1), amateur average relative to the target (S10).</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
+    <table class="tbl answers-table">
+      ${thead}
+      <tbody>${tbody}</tbody>
+    </table>
+  </div>
+  <p class="source-line">Model: start direction 0.83 face plus 0.17 path <span class="srcs">(<a class="sref" href="#s1">S1</a>,</span> <span class="srcs"><a class="sref" href="#s5">S5</a>)</span>, a normal spread of starts, and the catch width of the hole at the hole speed from 012&rsquo;s capture speed <span class="srcs">(<a class="sref" href="#s17">S17</a>)</span>. Straight, flat putts with no read, speed or aim error, so real make rates sit lower <span class="srcs">(<a class="sref" href="#s18">S18</a>)</span>. Use the tool above for your own face, path and length.</p>
+</section>`;
+  return { file: "putt-start-line/index.html", section, answer, anchor: afterMain };
+}
+
 // ---------------------------------------------------------------- page writing
 
 // Anchors return the index just past where the block goes on the first run.
@@ -636,7 +699,7 @@ function writeAbstract(html, answer) {
 }
 
 const model = flightModel();
-const pages = [clubGapping(model), weatherCarry(model), strokesBenchmark(), aimSandbox(), puttingSpeed(), teePicker(), rangeBall(model), makePutt(), holeInOne()];
+const pages = [clubGapping(model), weatherCarry(model), strokesBenchmark(), aimSandbox(), puttingSpeed(), teePicker(), rangeBall(model), makePutt(), holeInOne(), puttStartLine()];
 for (const p of pages) {
   if (/\u2014/.test(p.section)) throw new Error(`${p.file}: em dash in generated text`);
   const path = join(SITE, p.file);
