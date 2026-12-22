@@ -32,3 +32,13 @@ Conductor notes, newest last. 150 lines at most; older attempts trimmed to one l
 ## Writer, 2026-12-22
 - No add_repo held. `sepia` refactor on page prose: lede, answer note, picture source line, S10 bullet, coach "Why the face" (view.js, export.py, regenerated; parity OK). No number, id, model or caution wording changed.
 - Queue 017-01 to 017-05 (`after: stage:live`, 017-05 carries the one link), screenshots in launch/017-social/. No LinkedIn draft: not live, no milestone.
+
+## Search specialist, 2026-12-22
+- Head: title kept; description now says "Modeled" and is shorter; og and twitter tags (summary_large_image, hero-1376.webp), JSON-LD WebApplication + WebPage with image (no FAQ), as 016. `site/llms.txt` line added. No add_repo held.
+- No sitemap, nav, hub, home or inbound link edit: the page stays unlisted until the soak check.
+- Sitemap at promotion: `<url><loc>https://doglegdata.com/putt-start-line/</loc><lastmod>(promotion date)</lastmod><priority>0.9</priority></url>`
+- Inbound links at promotion (site/ball-flight/ gets none: read only):
+  - `site/make-putt/index.html`, "What the page assumes" list, new last item: `<li><b>Start line.</b> For where the face and path start a putt, see the <a href="/putt-start-line/">putt start-line lab</a>.</li>`
+  - `site/putting-speed/index.html`, "What it leaves out" list, append to the "Straight putts." item: ` For where the face and path start the ball, see the <a href="/putt-start-line/">putt start-line lab</a>.`
+  - `site/tools/index.html`, new item after the newest "Tool N&ordm;" item: `<li><span class="kicker">Tool N&ordm; 017</span><h2><a href="../putt-start-line/">Putt start-line lab</a></h2><p class="q">Why do I miss putts left or right?</p><p>Set the putt length, the face and the path. See where the putt starts, whether it drops and the modeled make chance from start line alone.</p></li>` Add `{"@type": "ListItem", "position": (next), "url": "https://doglegdata.com/putt-start-line/", "name": "Putt start-line lab"}` to the page's ItemList.
+  - `site/index.html`, new first tool card, same markup as the other tool cards: thumb `putt-start-line/art/hero-720.webp` (720x305, alt as on the page), kicker "Tool N&ordm; 017", h3 "Why Do You Miss Putts Left or Right?", meta (promotion date), dek "Set a putt length, the face and the path and see where the putt starts. Every miss and make chance is <span class=\"badge-modeled\">modeled</span>.", button "Open the putt start-line lab" to `putt-start-line/`.
