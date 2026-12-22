@@ -130,10 +130,10 @@ What the page must show:
 - The one-line answer under the title, then the next shot as the one focal element: "Ball 1 of 50: Driver, left flag" at the default, with Hit and Miss buttons under it, thumb sized. On a phone the next shot and both buttons sit on the first screen, and on phone landscape too. Hero art smaller than the next shot (playbook c6). The setup sits quieter: on a phone it may fold behind one labeled control once a session has results.
 - Hit and Miss append to `r` and move the headline to the next ball. An undo control removes the last result. After the last ball the headline reads "Done: 30 of 50 hits" and offers a new session.
 - The session strip: numbered chips grouped by run, the club named once per run, the current ball marked, played balls marked hit or miss. The mixed start reads as its own part ("Blocked start, 10 balls"). One line per chip.
-- The scorecard: the caution first, before any total, at every width: "Expect a lower range score in shuffled order. In the putting study the random group scored worse in practice and better a week later (S4)." Then rows per club and the total, whole numbers and whole percents. A row with no attempts says so in words, never a lone dash. The 70% figure shows as the S18 guide for when to move from blocked to mixed, not as a pass mark.
+- The scorecard: the caution first, before any total, at every width: "Expect a lower range score in shuffled order. In the putting study the random group scored worse in practice and better a week later (S4)." Then rows per club and the total, whole numbers and whole percents. A row with no attempts says so in words, never a lone dash. The 70% figure shows as the success level the S18 guide aims for in practice, not as a pass mark and not as a cue to change order.
 - What the research says: one sentence on what SMD means, then three rows, each source beside its value: all studies 0.63 (0.33 to 0.93), a medium effect (S1); applied settings 0.23 (-0.16 to 0.62), small and not significant (S2); golf studies: 5 trials, all putting, novices (S6). Then the lab figure 0.92 (S2) and transfer 0.37, not significant (S5), quieter. Then the skill note: S15 (not read, reported secondhand) and S16, named as weak evidence.
 - Why these settings: the most-in-a-row rule by level (S18) with the reader's level marked; no club twice in a row (S11); the 20% blocked start (design choice after S8); the ball presets as facility sizes (S21); targets, club list and default clubs as design choices.
-- The coach card: start a new skill blocked; move to mixed as the student reaches about 70% good shots (S18); keep the range score out of any progress claim (S4); check on the course; no study measured score or handicap (G2).
+- The coach card: start a new skill blocked; then move to mixed (design choice after S8, no sourced threshold); aim for about 70% good shots in practice (S18); keep the range score out of any progress claim (S4); check on the course; no study measured score or handicap (G2).
 - Sources and assumptions: the design choices listed; S15, S25 and S26 not read or unverified; G1 and G2; the PRNG named and the seed explained.
 - A share link with every input, the seed and the results. A print view of the shot list (`@media print`).
 - The page never promises a lower score, a lower handicap or faster learning.
@@ -156,3 +156,7 @@ A second set of rule checks, values and browser scenarios lives in the evaluator
 - Hit and Miss are thumb sized at 390 px with text at full size (playbook, tool 005).
 - A sentence built at runtime reads right in every state, including a finished session and one club (playbook, PR 106).
 - State the URL decoding rule in code the same way in Python and JS (lesson from 019).
+
+## Correction, 2026-12-22 (evaluator)
+
+The first version tied the 70% figure to the step from blocked to mixed. SOURCES.md S18 gives about 70% good shots as a level to practice at and names no such cue. The scorecard and coach card lines above now say that. No test, value or rubric claim changes.
