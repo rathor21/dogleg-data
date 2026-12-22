@@ -10,3 +10,39 @@ Conductor notes, newest last. 150 lines at most; older attempts trimmed to one l
 - My check of A1 with sd fixed at 0.057, band-mean fit to S6: sa 2.26 / 2.60 / 2.98 / 3.57 / 3.94 deg for 0 / 5 / 10 / 15 / 20 hcp, RMS 1.0 to 3.7 points. 8 ft: Tour 50.4, 15 hcp 22.7, 20 hcp 20.7 percent.
 - SPEC.md written; six open questions for the contract. Expected putts out of v1 (S1's three-putt parameters unpublished).
 - Next: evaluator writes CONTRACT.md. Then builder, artist, writer, search specialist.
+
+## 2026-12-22 build (builder, Opus 5.5)
+- makeputt.py per the contract: the fit runs bisection on the slope of the squared error (60 steps inside SA_BOUNDS), so Python and JS land on the same sa to 1e-14. 49 tests pass.
+- makeputt.js: erfc from a positive-term series below 2.5 and Lentz's continued fraction above; within 8e-16 of math.erfc from -10 to 10. Parity max deviation 5.7e-14.
+- Focal number: the reader's handicap make percent, whole, Fraunces 900 in clay, after a MODELED caution and before the inputs at phone width; Tour beside it, smaller. Hidden until a guess or Show me.
+- Build bug, first wrong step: the handicap stepper sat in a column flex box, so its 11rem flex-basis set its height. Fixed with `.fld > .step{flex:none}`.
+- `node scripts/org/check.mjs make-putt --queue`: exit 0 (tests, parity, 15 page states, post queue). Prerender second run: every page unchanged. Hero slot empty for the artist.
+
+## Artist, 2026-12-22
+- Opus 5.5, no add_repo held. `gemini-3-pro-image` (generateContent, IMAGE only, aspectRatio 21:9, 1584x672), 1 generation kept; no text part returned.
+- Prompt v1: 010's house-style preamble (through "Never use green or yellow."), then "A wide horizontal retro travel-poster illustration, like a 1970s screen print, of a quiet putting green seen from a low side angle near ground level. In the right half, a round dark ink cup cut into the putting surface with a slim ink flagstick standing in it, carrying a small plain clay pennant with no letters. A few feet to the left of the cup, a single cream golf ball with simple dimples rests on the surface. No putter, no club. The putting surface is a broad flat oval in muted cool dusty saddle tan with a lighter greyish tan collar ring around it, never green, with no gold, ochre, mustard or yellow cast. Beyond the green, low ink tree silhouettes, layered faded denim hills, a low clay sun and a calm cream sky. Calm, sparse, lots of empty space, big flat shapes, clean edges. The artwork bleeds off all four edges of the canvas with no cream margin, no border, no vignette, no strip at any edge. No text, letters, numbers, logos, frame, people or hands."
+- No crop: the art bleeds on all four edges (left, right and bottom are turf; top is sky). Art: `site/make-putt/art/hero-1376.webp` (22 KB, 1376x584), `hero-720.webp` (10 KB, 720x305), webp q82.
+- Pixel check (as 014: hue 75 to 170, sat over 0.12, value over 0.25): 0 px; yellow (hue 45 to 75, sat over 0.30): 0 px. Putting surface is saddle tan with a grey-tan collar.
+- Wired: `#hero` gets "has-art" and the img (sizes 132px at 700 px and up), plus og:image and twitter:image (builder's slot). twitter:card left as "summary" for the search specialist (014 uses summary_large_image).
+- Fit (builder's CSS unchanged, after Show me): 390x844 and 844x390 no hero; 768x1024 hero 124x56 at y 541 vs "23%" 128x64 (64 px type) at y 269; 1280x800 and 1280x1024 hero 124x56 at y 704 vs "23%" 133x67. No console errors, no sideways scroll.
+- `node scripts/org/check.mjs make-putt --queue`: exit 0 (49 tests, parity 5.68e-14, 15 page states, queue 47 entries).
+
+## Writer, 2026-12-22
+- No add_repo held. `sepia` refactor on page prose: lede, drill ctx, finish-window line, source notes, three-putt note; "Tour only" became "Tour alone" (view.js, export.py, regenerated; parity OK). No number, id or model changed.
+- Queue 015-01 to 015-05 (`after: stage:live`, 015-05 carries the one link), screenshots in launch/015-social/. No LinkedIn draft: not live, no milestone.
+
+## Search specialist, 2026-12-22
+- Head: title, description, og and twitter tags (summary_large_image, hero-1376.webp), JSON-LD WebApplication + WebPage with image (no FAQ), as 014. `site/llms.txt` line added with the build. No add_repo held.
+- No sitemap, nav, hub, home or inbound link edit: the page stays unlisted until the soak check.
+- Sitemap at promotion: `<url><loc>https://doglegdata.com/make-putt/</loc><lastmod>(promotion date)</lastmod><priority>0.9</priority></url>`
+- Inbound links at promotion (site/ball-flight/ gets none: read only):
+  - `site/putting-speed/index.html`, "What it leaves out" list, append to the "No best roll-past, no make odds." item: ` For make odds by distance and handicap, see the <a href="/make-putt/">make-putt odds</a>.`
+  - `site/tools/index.html`, new item after the newest "Tool N&ordm;" item: `<li><span class="kicker">Tool N&ordm; 015</span><h2><a href="../make-putt/">Make-putt odds</a></h2><p class="q">What percentage of putts should I make?</p><p>Set the putt length and your handicap, guess, then see your modeled make percent beside the Tour figure.</p></li>`
+  - `site/index.html`, new first tool card, same markup as the other tool cards: thumb `make-putt/art/hero-720.webp` (1376x584, alt as on the page), kicker "Tool N&ordm; 015", h3 "What Percentage of Putts Should You Make?", dek "Set a length and handicap, guess, then see the make percent. Handicap figures are modeled.", button "Open the make-putt odds" to `make-putt/`.
+
+## Build run (conductor, 2026-12-22 06:47 to 07:12 UTC, on the merge of #129), attempt 1
+- Builder (Opus, no add_repo held): 7f06396 model/export/results, b5912a5 page/parity/prerender. Focal number: the reader's handicap make percent, big serif, first in the answer card on phone; Tour beside it, smaller; hidden until a guess or "Show me" (decision 6).
+- Artist (Opus): cc21061. Writer (Sonnet): db2d4d8, posts 015-01 to 015-05 (all after stage:live, link on 015-05), no LinkedIn draft. Search specialist (Sonnet): 2fcffc9. None held add_repo.
+- Check: `check.mjs make-putt --queue` exit 0 on 2fcffc9: 49 tests, parity max dev 5.68e-14, 15 page states, queue 52 entries. Prerender second run: every page unchanged.
+- Not run: the judge, the holdout (evaluator's gate).
+- Next: evaluator gate on the build PR. On a fail, raise the lowest-scoring rubric claims first; open risk is c1/c3 on the first-visit phone case (answer hidden until guess).

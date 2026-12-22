@@ -28,6 +28,8 @@ import * as Tees from "../../site/tee-picker/tees.js";
 import { pageView as teeView, parseQuery as teeQuery } from "../../site/tee-picker/view.js";
 import * as Range from "../../site/range-ball/rangeball.js";
 import { pageView as rangeView, parseQuery as rangeQuery, fmt as rangeFmt } from "../../site/range-ball/view.js";
+import * as Putts from "../../site/make-putt/makeputt.js";
+import { pageView as puttsView, parseQuery as puttsQuery, fmt as puttsFmt, LADDER_FT as PUTTS_LADDER } from "../../site/make-putt/view.js";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "site");
 const readJson = (p) => JSON.parse(readFileSync(join(SITE, p), "utf8"));
@@ -471,6 +473,62 @@ function rangeBall(model) {
   return { file: "range-ball/index.html", section, answer, anchor: afterMain };
 }
 
+// ---------------------------------------------------------------- 015 make-putt odds
+
+function makePutt() {
+  // The lead prints the page's own default length and handicap, revealed (view.js), checked against results/curves.csv.
+  const v = puttsView({ ...puttsQuery(""), v: true });
+  const lines = readFileSync(join(SITE, "..", "analysis", "015-make-putt", "results", "curves.csv"), "utf8").trim().split(/\r?\n/);
+  const head = lines[0].split(",");
+  const col = (name) => head.indexOf(name);
+  const grid = new Map(lines.slice(1).map((l) => l.split(",")).map((c) => [Number(c[col("ft")]), c]));
+  const pct = (x) => `${puttsFmt(x, 0)}%`;
+  const cell = (ft, key) => {
+    const g = grid.get(ft);
+    if (!g) throw new Error(`make-putt: no curves.csv row for ${ft} ft`);
+    return g[col(key)] === "" ? "no data" : pct(Number(g[col(key)]));
+  };
+  mustMatch("make-putt default tour", v.tour_text, cell(v.ft, "tour_pct"));
+  mustMatch("make-putt default hcp", v.hcp_text, cell(v.ft, `hcp_${v.hcp}`));
+  const band = (ft) => Putts.S2.find(([, lo, hi]) => lo < ft && (hi === null || ft <= hi));
+  const [, b8lo, b8hi, b8pct, b8n] = band(8);
+  const s6 = Putts.make(v.ft, v.hcp).s6[0];
+  const answer =
+    `PGA Tour players make half their putts from 8 ft, in Broadie's ShotLink model (S1). In 2026 they made ${puttsFmt(b8pct, 2)} percent from ${b8lo} to ${b8hi} ft over ${puttsFmt(b8n, 0)} attempts (PGA Tour, S2). ` +
+    `${v.headline.replace(" of putts.", " of putts (modeled from Arccos bands, S6).")} ` +
+    `Arccos prints ${s6.values[0][1]} percent for a ${v.hcp} handicap from ${s6.lo_ft} to ${s6.hi_ft} ft (S6).`;
+
+  const HC = [0, 10, 20];
+  const rows = PUTTS_LADDER.map((ft) => {
+    const r = Putts.make(ft, 0);
+    mustMatch(`make-putt ${ft} ft tour`, pct(r.tour_pct), cell(ft, "tour_pct"));
+    const [, lo, hi, p, n] = band(ft);
+    const bandText = lo === 0 ? `under ${hi} ft` : hi === null ? `over ${lo} ft` : `${lo}-${hi} ft`;
+    const hcps = HC.map((h) => {
+      const m = Putts.make(ft, h);
+      const text = m.hcp_pct === null ? "no data" : pct(m.hcp_pct);
+      mustMatch(`make-putt ${ft} ft hcp ${h}`, text, cell(ft, `hcp_${h}`));
+      return text;
+    });
+    return { ft, tour: pct(r.tour_pct), s2: `${puttsFmt(p, 2)}%`, band: bandText, n: puttsFmt(n, 0), hcps };
+  });
+  const thead = `<thead><tr><th scope="col">Length <span class="u">ft</span></th><th scope="col" class="num">Tour <span class="u">S1 model</span></th><th scope="col" class="num">PGA Tour 2026 <span class="u">S2, measured</span></th><th scope="col">Band <span class="u">attempts</span></th>${HC.map((h) => `<th scope="col" class="num">${h} hcp <span class="u">MODELED</span></th>`).join("")}</tr></thead>`;
+  const tbody = rows.map((r) => `<tr><th scope="row">${r.ft}</th><td class="num">${r.tour}</td><td class="num">${r.s2}</td><td>${r.band}, ${r.n}</td>${r.hcps.map((t) => `<td class="num">${t}</td>`).join("")}</tr>`).join("");
+  const section = `<section class="card answers" id="answers" aria-labelledby="answers-h">
+  <h2 id="answers-h">What percentage of putts should I make from this distance?</h2>
+  <p class="answers-lead">${esc(answer)}</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
+    <table class="tbl answers-table">
+      <caption id="answers-cap">Share of putts made by length: Tour from Broadie's model (S1), the PGA Tour 2026 band that ends at or holds the length (S2), and 0, 10 and 20 handicap fitted to Arccos bands (S6). Handicap data stop at 14 ft.</caption>
+      ${thead}
+      <tbody>${tbody}</tbody>
+    </table>
+  </div>
+  <p class="source-line">Tour model: ShotLink 2003 to 2010 <span class="srcs">(<a class="sref" href="#s1">S1</a>)</span>. Bands: PGA Tour stats, 2026 season <span class="srcs">(<a class="sref" href="#s2">S2</a>)</span>. Handicap: fitted to the Arccos 3 to 5, 6 to 9 and 10 to 14 ft bands, which print no sample size <span class="srcs">(<a class="sref" href="#s6">S6</a>)</span>. Use the tool above for your own length and handicap.</p>
+</section>`;
+  return { file: "make-putt/index.html", section, answer, anchor: afterMain };
+}
+
 // ---------------------------------------------------------------- page writing
 
 // Anchors return the index just past where the block goes on the first run.
@@ -523,7 +581,7 @@ function writeAbstract(html, answer) {
 }
 
 const model = flightModel();
-const pages = [clubGapping(model), weatherCarry(model), strokesBenchmark(), aimSandbox(), puttingSpeed(), teePicker(), rangeBall(model)];
+const pages = [clubGapping(model), weatherCarry(model), strokesBenchmark(), aimSandbox(), puttingSpeed(), teePicker(), rangeBall(model), makePutt()];
 for (const p of pages) {
   if (/\u2014/.test(p.section)) throw new Error(`${p.file}: em dash in generated text`);
   const path = join(SITE, p.file);
