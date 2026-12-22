@@ -27,3 +27,8 @@
 - Wired as 019: `#hero` gets "has-art" and the img with alt="" (the figure is aria-hidden), sizes 80px at 700 px and up; og:image (width, height, alt) and twitter:image. twitter:card left as "summary" for the search specialist. No CSS change (builder's cap is 2rem).
 - Fit (puppeteer-core, deviceScaleFactor 1, default state): 390x844 no hero, no sideways scroll. 820x1180 hero 67x32 at y 110 beside the title vs headline 739x82 (36.8 px type). 1440x900 hero 67x32 at y 99 beside the title vs headline 598x79 (35.2 px). No console errors or failed requests.
 - `node scripts/org/check.mjs drop-options`: exit 0 (49 tests, parity max deviation 0, 19 page states).
+
+## Writer (2026-12-22)
+- Prose (sepia, minimal edits): lede, coach card, list heading ("Relief options, best first"), source line, interpolation line; "every legal option" became "each relief option" in meta and JSON-LD (play as it lies and Local Rule B-2 are not ranked). No ids, numbers or JS changed; prerender run left the page as is.
+- Queue 020-01 to 020-05 (`after: stage:live`, 020-05 carries the one link), element shots at 2x in `launch/020-social/`.
+- No LinkedIn draft or carousel: none of the publisher.md triggers holds yet. It qualifies when the tool is promoted to live.
