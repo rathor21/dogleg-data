@@ -70,7 +70,10 @@ function renderAnswer() {
   const tag = v.baseline_src === "S11" ? `${esc(v.baseline_label)}${NBSP}${srcs("S11")}` : `${esc(v.baseline_label)} <span class="tag tag-mod">MODELED</span>`;
   $("ans-tag").innerHTML = `Best option, ${tag}`;
   $("headline").innerHTML = `<span class="h-name">${esc(v.head_name)}:</span> <span class="nw h-math">${esc(v.head_math)}</span> strokes to hole out`;
-  $("gap").innerHTML = /^\d/.test(v.gap) ? v.gap.replace(/^(\d+\.\d+) better/, '<span class="nw">$1 better</span>') : esc(v.gap);
+  // the runner-up's spot beside the gap, so its figure is on the first screen with the headline
+  const nxt = v.rows[1];
+  const spot = nxt ? ` ${nw(`(${nxt.dist_text}, ${nxt.lie_text.toLowerCase()})`)}` : "";
+  $("gap").innerHTML = (/^\d/.test(v.gap) ? v.gap.replace(/^(\d+\.\d+) better/, '<span class="nw">$1 better</span>') : esc(v.gap)) + spot;
   $("answer").dataset.tied = String(v.rows.length > 1 && v.rows[1].tied);
 }
 
@@ -111,6 +114,11 @@ function renderOptions() {
   $("u-yd").setAttribute("aria-pressed", String(st.units === "yd"));
   $("u-m").setAttribute("aria-pressed", String(st.units === "m"));
   const tour = v.baseline_src === "S11";
+  // the situation and the baseline beside the options, with the gap from 700 px up (c2, c3 when scrolled here)
+  const sit = v.chips.find((c) => c.on).label;
+  const gapLow = v.gap.charAt(0).toLowerCase() + v.gap.slice(1);
+  $("ctx").innerHTML = `<span class="ctx-chip">${nw(sit)} &middot; ${nw(tour ? "Tour" : `${st.baseline} hcp`)}${NBSP}${tour ? srcs("S11") : '<span class="tag tag-mod">MODELED</span>'}</span>`
+    + `<span class="ctx-gap"><b>${esc(v.head_name)}</b>, ${esc(gapLow).replace(/^(\d+\.\d+) better/, '<span class="nw">$1 better</span>')}</span>`;
   $("o-h-str").innerHTML = `Strokes ${tour ? sref("S11") : '<span class="tag tag-mod">MODELED</span>'}`;
   $("str-src").innerHTML = tour
     ? `Tour values from PGA Tour shots${NBSP}${srcs("S11")}.`

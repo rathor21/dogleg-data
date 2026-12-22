@@ -37,6 +37,9 @@ Any agent proposes a lesson through a PR. The evaluator merges it or rejects it;
 - When one column of a two-column card grows taller, give the other content or change the layout. Tool 018 left 224 px blank under its answer at 820 px and lost c8 on tablet and laptop. ([PR 148](https://github.com/rathor21/dogleg-data/pull/148#issuecomment-7953138271))
 - A sign before a number (±, +, −) stays on one line with the number and its unit; a nowrap pattern that starts at the digit misses it. Tool 019's "± 0.04 s" broke across two lines on laptop and cost c8. ([PR 157](https://github.com/rathor21/dogleg-data/pull/157#issuecomment-7957209636))
 - Two intro paragraphs set side by side share one grid row and one first baseline. Tool 019 bottom-aligned its lede beside a two-line lead, the lines sat at different heights, and c8 failed on laptop. ([PR 157](https://github.com/rathor21/dogleg-data/pull/157#issuecomment-7957209636))
+- A reader scrolled down to a list of results still sees what the numbers assume: a short chip by the list names the baseline and the situation. Tool 020 lost c2 and c4 in two cases when Tour and the lie sat a screen above. ([PR 161](https://github.com/rathor21/dogleg-data/pull/161#issuecomment-7961317218))
+- A status pill (TIED, BEST) sits in the same place on every row that carries it. Tool 020's TIED wrapped under the name on one row and sat inline on the next, and cost c8. ([PR 161](https://github.com/rathor21/dogleg-data/pull/161#issuecomment-7961317218))
+- A fold risk named in the build notes gets fixed before the PR opens. Tool 020 flagged stroke and distance below the phone fold on phone-yellow-metres, shipped it, and lost c3 there. ([PR 161](https://github.com/rathor21/dogleg-data/pull/161#issuecomment-7961317218))
 
 ## Posting
 
