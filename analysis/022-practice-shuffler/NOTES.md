@@ -38,3 +38,9 @@
 - `site/practice-shuffler/art/hero-1376.webp` (18 KB, 1376x584), `hero-720.webp` (9 KB, 720x305), webp q82. Wired as 021: `has-art`, alt="", sizes, og:image (width, height, alt), twitter:image. twitter:card left as "summary" and JSON-LD image left out for the search specialist. No CSS change needed.
 - Fit (Playwright, default state): hero hidden at 390x844 and 844x390; 181x80 beside the title at 820x1180 and 1440x900, against a next-shot block 104 and 109 px high. Hit and Miss end at y 413, 206, 415 and 278. No sideways scroll, failed requests or console errors.
 - `node scripts/org/check.mjs practice-shuffler`: exit 0 (106 tests, parity OK, 16 page states).
+
+## Writer (2026-12-22)
+- Prose (sepia, minimal edits, all shorter or equal): cut "Your range is closer to this row" (no source); 70% lines now say it is our reading of S18; coach card "Break every 3 to 5 balls" replaces "breaks between runs"; S16 is "a theory, not a golf test". view.js, export.py and prerender text unchanged.
+- S18 PDF read: it gives about 70% good shots as the success level to keep while changing clubs, not a cue to move from blocked to mixed. SPEC, CONTRACT, rubric and the S18 log line still carry the older framing; researcher or evaluator to settle.
+- "novices in most" (golf row) kept: S6 says its studies use novices in most cases, and every golf trial in our log that reports level is novices.
+- Queue 022-01 to 022-05 (`after: stage:live`, 022-05 carries the one link), 2x element shots in `launch/022-social/`. No LinkedIn draft: no publisher.md trigger holds before promotion.
