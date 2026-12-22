@@ -192,7 +192,7 @@ def page_view(st):
     v["los_line"] = f"Line of sight: {D(s['los_yd'])}. A rangefinder shows that; type the horizontal distance (S8)."
     c7 = [-E.change_yd("7i", q, 10) for q in E.PLAYERS]
     v["lead"] = (f"A green {Hh(10)} plays {n(min(c7))} to {D(max(c7))} longer with a 7 iron. "
-                 f"Lower, flatter shots lose more.")
+                 f"A lower, flatter flight loses more.")
 
     pic_h = E.carry_to(pic, p, h_yd) if s["reach"] else None
     v["picture_readout"] = f"{d_text}, {h_text}, {info['name']}, {E.club_name(pic)}."
@@ -262,8 +262,8 @@ def page_view(st):
         ["Downhill gains less",
          f"The {info['name'].lower()} 7 iron loses {D(-chg(p, 10))} to a green {Hh(10)} and gains {D(chg(p, -10))} "
          f"to one {Hh(-10)}."],
-        ["Try", "Switch the player between Tour men and Average amateur and watch the change move with the height of "
-                "the flight."],
+        ["Try", "Switch the player between Tour men and Average amateur and see how the flight's height changes "
+                "the yardage."],
     ]
     return v
 

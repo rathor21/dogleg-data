@@ -25,3 +25,7 @@ Issue #138. Branch tool/018-uphill-yardage.
 - CSS: hero height cap 2.5rem to 2.25rem (uphill.css). At 2.5rem the hero was 40 px tall against the focal line's 38.4 px type at 1280 (and 36.8 px at 1100), against the page's own rule.
 - Fit, default state ("Plays like 165 yd"): 390x844 and 844x390 no hero (hidden by the builder's CSS); 768x1024 hero 77x36 at y 110, in the intro beside the title, vs focal 360x48 (44.8 px type) at y 303; 1280x800 hero 77x36 at y 107, intro column 3 beside the lede, vs focal 311x41 (38.4 px type) at y 252; 1100x800 hero 77x36 vs focal 36.8 px type. No console errors, no failed requests, no sideways scroll at any size.
 - `node scripts/org/check.mjs uphill-yardage`: exit 0 (43 tests, parity max deviation 1.77e-10, 20 page states).
+
+## Writer, 2026-12-22
+- No add_repo held. `sepia` refactor on page prose: lede, lead line, coach intro and "Try", sources bullets, S10 and S14 (view.js, export.py, regenerated; parity OK). No number, id, model or rules note changed.
+- Queue 018-01 to 018-05 (`after: stage:live`, 018-05 carries the one link), screenshots in launch/018-social/. No LinkedIn draft: not live, no milestone.

@@ -13014,7 +13014,7 @@
      ],
      [
       "Try",
-      "Switch the player between Tour men and Average amateur and watch the change move with the height of the flight."
+      "Switch the player between Tour men and Average amateur and see how the flight's height changes the yardage."
      ]
     ],
     "d": 150,
@@ -13027,7 +13027,7 @@
     "h_text": "30 ft up",
     "hunit": "ft",
     "kind": "plays",
-    "lead": "A green 30 ft up plays 9 to 11 yd longer with a 7 iron. Lower, flatter shots lose more.",
+    "lead": "A green 30 ft up plays 9 to 11 yd longer with a 7 iron. A lower, flatter flight loses more.",
     "legend_flat": "4 iron on level ground: carries 171 yd",
     "legend_h": "4 iron to the green 30 ft up: carries 156 yd",
     "los_line": "Line of sight: 150 yd. A rangefinder shows that; type the horizontal distance (S8).",
@@ -13319,7 +13319,7 @@
      ],
      [
       "Try",
-      "Switch the player between Tour men and Average amateur and watch the change move with the height of the flight."
+      "Switch the player between Tour men and Average amateur and see how the flight's height changes the yardage."
      ]
     ],
     "d": 137,
@@ -13332,7 +13332,7 @@
     "h_text": "9 m up",
     "hunit": "m",
     "kind": "plays",
-    "lead": "A green 9 m up plays 8 to 10 m longer with a 7 iron. Lower, flatter shots lose more.",
+    "lead": "A green 9 m up plays 8 to 10 m longer with a 7 iron. A lower, flatter flight loses more.",
     "legend_flat": "5 iron on level ground: carries 149 m",
     "legend_h": "5 iron to the green 9 m up: carries 137 m",
     "los_line": "Line of sight: 137 m. A rangefinder shows that; type the horizontal distance (S8).",
@@ -13624,7 +13624,7 @@
      ],
      [
       "Try",
-      "Switch the player between Tour men and Average amateur and watch the change move with the height of the flight."
+      "Switch the player between Tour men and Average amateur and see how the flight's height changes the yardage."
      ]
     ],
     "d": 150,
@@ -13637,7 +13637,7 @@
     "h_text": "30 ft up",
     "hunit": "ft",
     "kind": "plays",
-    "lead": "A green 30 ft up plays 9 to 11 yd longer with a 7 iron. Lower, flatter shots lose more.",
+    "lead": "A green 30 ft up plays 9 to 11 yd longer with a 7 iron. A lower, flatter flight loses more.",
     "legend_flat": "4 iron on level ground: carries 171 yd",
     "legend_h": "4 iron to the green 30 ft up: carries 156 yd",
     "los_line": "Line of sight: 150 yd. A rangefinder shows that; type the horizontal distance (S8).",
@@ -13929,7 +13929,7 @@
      ],
      [
       "Try",
-      "Switch the player between Tour men and Average amateur and watch the change move with the height of the flight."
+      "Switch the player between Tour men and Average amateur and see how the flight's height changes the yardage."
      ]
     ],
     "d": 50,
@@ -13942,7 +13942,7 @@
     "h_text": "100 ft down",
     "hunit": "ft",
     "kind": "plays",
-    "lead": "A green 30 ft up plays 9 to 11 yd longer with a 7 iron. Lower, flatter shots lose more.",
+    "lead": "A green 30 ft up plays 9 to 11 yd longer with a 7 iron. A lower, flatter flight loses more.",
     "legend_flat": "PW on level ground: carries 109 yd",
     "legend_h": "PW to the green 100 ft down: carries 136 yd",
     "los_line": "Line of sight: 60 yd. A rangefinder shows that; type the horizontal distance (S8).",
@@ -14219,7 +14219,7 @@
      ],
      [
       "Try",
-      "Switch the player between Tour men and Average amateur and watch the change move with the height of the flight."
+      "Switch the player between Tour men and Average amateur and see how the flight's height changes the yardage."
      ]
     ],
     "d": 300,
@@ -14232,7 +14232,7 @@
     "h_text": "100 ft up",
     "hunit": "ft",
     "kind": "beyond",
-    "lead": "A green 30 ft up plays 9 to 11 yd longer with a 7 iron. Lower, flatter shots lose more.",
+    "lead": "A green 30 ft up plays 9 to 11 yd longer with a 7 iron. A lower, flatter flight loses more.",
     "legend_flat": "Driver on level ground: carries 282 yd",
     "legend_h": "Driver to the green 100 ft up: carries 209 yd",
     "los_line": "Line of sight: 302 yd. A rangefinder shows that; type the horizontal distance (S8).",
@@ -14524,7 +14524,7 @@
      ],
      [
       "Try",
-      "Switch the player between Tour men and Average amateur and watch the change move with the height of the flight."
+      "Switch the player between Tour men and Average amateur and see how the flight's height changes the yardage."
      ]
     ],
     "d": 45,
@@ -14537,7 +14537,7 @@
     "h_text": "30 m down",
     "hunit": "m",
     "kind": "plays",
-    "lead": "A green 9 m up plays 8 to 10 m longer with a 7 iron. Lower, flatter shots lose more.",
+    "lead": "A green 9 m up plays 8 to 10 m longer with a 7 iron. A lower, flatter flight loses more.",
     "legend_flat": "PW on level ground: carries 97 m",
     "legend_h": "PW to the green 30 m down: carries 121 m",
     "los_line": "Line of sight: 54 m. A rangefinder shows that; type the horizontal distance (S8).",
@@ -14829,7 +14829,7 @@
      ],
      [
       "Try",
-      "Switch the player between Tour men and Average amateur and watch the change move with the height of the flight."
+      "Switch the player between Tour men and Average amateur and see how the flight's height changes the yardage."
      ]
     ],
     "d": 275,
@@ -14842,7 +14842,7 @@
     "h_text": "30 m up",
     "hunit": "m",
     "kind": "beyond",
-    "lead": "A green 9 m up plays 8 to 10 m longer with a 7 iron. Lower, flatter shots lose more.",
+    "lead": "A green 9 m up plays 8 to 10 m longer with a 7 iron. A lower, flatter flight loses more.",
     "legend_flat": "Driver on level ground: carries 258 m",
     "legend_h": "Driver to the green 30 m up: carries 195 m",
     "los_line": "Line of sight: 277 m. A rangefinder shows that; type the horizontal distance (S8).",
@@ -15134,7 +15134,7 @@
      ],
      [
       "Try",
-      "Switch the player between Tour men and Average amateur and watch the change move with the height of the flight."
+      "Switch the player between Tour men and Average amateur and see how the flight's height changes the yardage."
      ]
     ],
     "d": 151,
@@ -15147,7 +15147,7 @@
     "h_text": "1 ft down",
     "hunit": "ft",
     "kind": "plays",
-    "lead": "A green 30 ft up plays 9 to 11 yd longer with a 7 iron. Lower, flatter shots lose more.",
+    "lead": "A green 30 ft up plays 9 to 11 yd longer with a 7 iron. A lower, flatter flight loses more.",
     "legend_flat": "6 iron on level ground: carries 152 yd",
     "legend_h": "6 iron to the green 1 ft down: carries 153 yd",
     "los_line": "Line of sight: 151 yd. A rangefinder shows that; type the horizontal distance (S8).",
@@ -15439,7 +15439,7 @@
      ],
      [
       "Try",
-      "Switch the player between Tour men and Average amateur and watch the change move with the height of the flight."
+      "Switch the player between Tour men and Average amateur and see how the flight's height changes the yardage."
      ]
     ],
     "d": 150,
@@ -15452,7 +15452,7 @@
     "h_text": "30 ft up",
     "hunit": "ft",
     "kind": "plays",
-    "lead": "A green 30 ft up plays 9 to 11 yd longer with a 7 iron. Lower, flatter shots lose more.",
+    "lead": "A green 30 ft up plays 9 to 11 yd longer with a 7 iron. A lower, flatter flight loses more.",
     "legend_flat": "4 iron on level ground: carries 171 yd",
     "legend_h": "4 iron to the green 30 ft up: carries 156 yd",
     "los_line": "Line of sight: 150 yd. A rangefinder shows that; type the horizontal distance (S8).",
@@ -15744,7 +15744,7 @@
      ],
      [
       "Try",
-      "Switch the player between Tour men and Average amateur and watch the change move with the height of the flight."
+      "Switch the player between Tour men and Average amateur and see how the flight's height changes the yardage."
      ]
     ],
     "d": 150,
@@ -15757,7 +15757,7 @@
     "h_text": "level",
     "hunit": "ft",
     "kind": "plays",
-    "lead": "A green 30 ft up plays 9 to 11 yd longer with a 7 iron. Lower, flatter shots lose more.",
+    "lead": "A green 30 ft up plays 9 to 11 yd longer with a 7 iron. A lower, flatter flight loses more.",
     "legend_flat": "6 iron on level ground: carries 152 yd",
     "legend_h": "",
     "los_line": "Line of sight: 150 yd. A rangefinder shows that; type the horizontal distance (S8).",
@@ -16049,7 +16049,7 @@
      ],
      [
       "Try",
-      "Switch the player between Tour men and Average amateur and watch the change move with the height of the flight."
+      "Switch the player between Tour men and Average amateur and see how the flight's height changes the yardage."
      ]
     ],
     "d": 137,
@@ -16062,7 +16062,7 @@
     "h_text": "level",
     "hunit": "m",
     "kind": "plays",
-    "lead": "A green 9 m up plays 8 to 10 m longer with a 7 iron. Lower, flatter shots lose more.",
+    "lead": "A green 9 m up plays 8 to 10 m longer with a 7 iron. A lower, flatter flight loses more.",
     "legend_flat": "6 iron on level ground: carries 139 m",
     "legend_h": "",
     "los_line": "Line of sight: 137 m. A rangefinder shows that; type the horizontal distance (S8).",
@@ -16339,7 +16339,7 @@
      ],
      [
       "Try",
-      "Switch the player between Tour men and Average amateur and watch the change move with the height of the flight."
+      "Switch the player between Tour men and Average amateur and see how the flight's height changes the yardage."
      ]
     ],
     "d": 200,
@@ -16352,7 +16352,7 @@
     "h_text": "60 ft up",
     "hunit": "ft",
     "kind": "beyond",
-    "lead": "A green 30 ft up plays 9 to 11 yd longer with a 7 iron. Lower, flatter shots lose more.",
+    "lead": "A green 30 ft up plays 9 to 11 yd longer with a 7 iron. A lower, flatter flight loses more.",
     "legend_flat": "Driver on level ground: carries 227 yd",
     "legend_h": "Driver to the green 60 ft up: carries 188 yd",
     "los_line": "Line of sight: 201 yd. A rangefinder shows that; type the horizontal distance (S8).",
@@ -16629,7 +16629,7 @@
      ],
      [
       "Try",
-      "Switch the player between Tour men and Average amateur and watch the change move with the height of the flight."
+      "Switch the player between Tour men and Average amateur and see how the flight's height changes the yardage."
      ]
     ],
     "d": 120,
@@ -16642,7 +16642,7 @@
     "h_text": "45 ft down",
     "hunit": "ft",
     "kind": "plays",
-    "lead": "A green 30 ft up plays 9 to 11 yd longer with a 7 iron. Lower, flatter shots lose more.",
+    "lead": "A green 30 ft up plays 9 to 11 yd longer with a 7 iron. A lower, flatter flight loses more.",
     "legend_flat": "PW on level ground: carries 131 yd",
     "legend_h": "PW to the green 45 ft down: carries 142 yd",
     "los_line": "Line of sight: 121 yd. A rangefinder shows that; type the horizontal distance (S8).",
@@ -16934,7 +16934,7 @@
      ],
      [
       "Try",
-      "Switch the player between Tour men and Average amateur and watch the change move with the height of the flight."
+      "Switch the player between Tour men and Average amateur and see how the flight's height changes the yardage."
      ]
     ],
     "d": 50,
@@ -16947,7 +16947,7 @@
     "h_text": "1 ft up",
     "hunit": "ft",
     "kind": "plays",
-    "lead": "A green 30 ft up plays 9 to 11 yd longer with a 7 iron. Lower, flatter shots lose more.",
+    "lead": "A green 30 ft up plays 9 to 11 yd longer with a 7 iron. A lower, flatter flight loses more.",
     "legend_flat": "PW on level ground: carries 106 yd",
     "legend_h": "PW to the green 1 ft up: carries 106 yd",
     "los_line": "Line of sight: 50 yd. A rangefinder shows that; type the horizontal distance (S8).",
@@ -17239,7 +17239,7 @@
      ],
      [
       "Try",
-      "Switch the player between Tour men and Average amateur and watch the change move with the height of the flight."
+      "Switch the player between Tour men and Average amateur and see how the flight's height changes the yardage."
      ]
     ],
     "d": 100,
@@ -17252,7 +17252,7 @@
     "h_text": "9 m down",
     "hunit": "m",
     "kind": "plays",
-    "lead": "A green 9 m up plays 8 to 10 m longer with a 7 iron. Lower, flatter shots lose more.",
+    "lead": "A green 9 m up plays 8 to 10 m longer with a 7 iron. A lower, flatter flight loses more.",
     "legend_flat": "PW on level ground: carries 97 m",
     "legend_h": "PW to the green 9 m down: carries 105 m",
     "los_line": "Line of sight: 100 m. A rangefinder shows that; type the horizontal distance (S8).",
@@ -17544,7 +17544,7 @@
      ],
      [
       "Try",
-      "Switch the player between Tour men and Average amateur and watch the change move with the height of the flight."
+      "Switch the player between Tour men and Average amateur and see how the flight's height changes the yardage."
      ]
     ],
     "d": 180,
@@ -17557,7 +17557,7 @@
     "h_text": "60 ft down",
     "hunit": "ft",
     "kind": "plays",
-    "lead": "A green 30 ft up plays 9 to 11 yd longer with a 7 iron. Lower, flatter shots lose more.",
+    "lead": "A green 30 ft up plays 9 to 11 yd longer with a 7 iron. A lower, flatter flight loses more.",
     "legend_flat": "5 iron on level ground: carries 163 yd",
     "legend_h": "5 iron to the green 60 ft down: carries 184 yd",
     "los_line": "Line of sight: 181 yd. A rangefinder shows that; type the horizontal distance (S8).",
@@ -17849,7 +17849,7 @@
      ],
      [
       "Try",
-      "Switch the player between Tour men and Average amateur and watch the change move with the height of the flight."
+      "Switch the player between Tour men and Average amateur and see how the flight's height changes the yardage."
      ]
     ],
     "d": 150,
@@ -17862,7 +17862,7 @@
     "h_text": "30 ft up",
     "hunit": "ft",
     "kind": "plays",
-    "lead": "A green 30 ft up plays 9 to 11 yd longer with a 7 iron. Lower, flatter shots lose more.",
+    "lead": "A green 30 ft up plays 9 to 11 yd longer with a 7 iron. A lower, flatter flight loses more.",
     "legend_flat": "4 iron on level ground: carries 171 yd",
     "legend_h": "4 iron to the green 30 ft up: carries 156 yd",
     "los_line": "Line of sight: 150 yd. A rangefinder shows that; type the horizontal distance (S8).",

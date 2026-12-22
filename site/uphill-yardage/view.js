@@ -135,7 +135,7 @@ export function pageView(E, st) {
   v.los_line = `Line of sight: ${D(s.los_yd)}. A rangefinder shows that; type the horizontal distance (S8).`;
   const c7 = Object.fromEntries(PLAYERS.map((p) => [p, -E.changeYd("7i", p, 10)]));
   const lo = Math.min(...Object.values(c7)), hi = Math.max(...Object.values(c7));
-  v.lead = `A green ${Hh(10)} plays ${n(lo)} to ${D(hi)} longer with a 7 iron. Lower, flatter shots lose more.`;
+  v.lead = `A green ${Hh(10)} plays ${n(lo)} to ${D(hi)} longer with a 7 iron. A lower, flatter flight loses more.`;
 
   // the picture
   const picH = s.reach ? E.carryTo(pic, st.p, hYd) : null;
@@ -196,7 +196,7 @@ export function pageView(E, st) {
       `Read the student's peak height on the launch monitor. A green above the peak cannot be reached on the way down: the ${info.name.toLowerCase()} ${lower(pic)} peaks at ${D(E.peakYd(pic, st.p))}.`],
     ["Downhill gains less",
       `The ${info.name.toLowerCase()} 7 iron loses ${D(-ch(st.p, 10))} to a green ${Hh(10)} and gains ${D(ch(st.p, -10))} to one ${Hh(-10)}.`],
-    ["Try", "Switch the player between Tour men and Average amateur and watch the change move with the height of the flight."],
+    ["Try", "Switch the player between Tour men and Average amateur and see how the flight's height changes the yardage."],
   ];
   return v;
 }
