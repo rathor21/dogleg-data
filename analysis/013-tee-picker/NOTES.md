@@ -11,3 +11,11 @@ Conductor notes, newest last. 150 lines at most; older attempts trimmed to one l
 - Blocked: the auto mode classifier stopped the researcher's command that requested the usga.org original and an archive.org lookup. Nobody retried it. The usga.org Best Tees page and 2011 launch page stay unread.
 - SPEC.md written; six open questions for the contract.
 - Next: evaluator writes CONTRACT.md. Then builder, artist, writer, search specialist.
+
+## Build attempt 1, 2026-12-22 02:45 UTC (conductor)
+- Preflight 0 (5h 0.16, 7d 0.27). Branch `tool/013-tee-picker` recreated from main d3fc528 (spec branch deleted at merge).
+- Builder (Opus 5.5), 4dcb434, no add_repo held: `tees.py`, `export.py`, `results/` (published.json default + 12 case ids, bands.csv 100 to 300 by 5), `site/tee-picker/` (index.html, tees.js, view.js, app.js, tees.css, tests/parity.mjs + fixture: plan 186, carry 60, compare 32). Shared file: `scripts/seo/prerender.mjs` gains a tee-picker block; second run unchanged, other pages byte-identical.
+- Builder: `check.mjs tee-picker --queue` exit 0 (26 page states), `--models` exit 0 (009: 81 tests, parity 5421 checks). Playwright 390/768/1280 and the 12 case viewports: no console errors, no sideways scroll. Conductor re-ran: pytest 44 passed, parity max 0.00e+0, no 009 file changed.
+- Judgment calls the gate may question: `#sets` sits inside `#answer` so the five sets show on the phone's first screen; one index.html per the contract, not the brief's tool.html; tees.js imports courseHandicap/roundHandicap read only from `../shots-received/shots.js`; bad URL values fall back to defaults (a bad item in `y` drops the whole card); typed `d` overrides `hb`; unnamed custom sets read "Set 1" to "Set 6"; metres headline adds the gap in yards.
+- Both contract findings shown: 225 yd Back par 4 (386) leaves a 4-iron, two clubs past Longleaf's 6-iron; 212 yd no set in band, nearest Middle 288 short.
+- Hero slot `<figure class="hero" id="hero">` after `#answer`, hidden until `has-art`.
