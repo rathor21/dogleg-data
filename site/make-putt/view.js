@@ -109,7 +109,7 @@ export function pageView(st) {
     note: {
       model: "",
       hcp_no_source: `Arccos prints bands for 0 to 20 handicap, so the page prints no number for ${a} ${h} handicap. Tour still shows.`,
-      past_data: `Past ${stop} the fitted curve runs at about half of what Arccos and Shot Scope print, so the page shows Tour only.`,
+      past_data: `Past ${stop} the fitted curve runs at about half of what Arccos and Shot Scope print, so the page shows Tour alone.`,
     }[state],
     prompt: revealed ? "" : `Type a guess for ${a} ${h} handicap from ${L}, or tap Show me.`,
   };

@@ -13563,7 +13563,7 @@
     "len_field": "9.1",
     "len_text": "9.1 m",
     "metric": true,
-    "note": "Past 4.3 m (14 ft) the fitted curve runs at about half of what Arccos and Shot Scope print, so the page shows Tour only.",
+    "note": "Past 4.3 m (14 ft) the fitted curve runs at about half of what Arccos and Shot Scope print, so the page shows Tour alone.",
     "prompt": "",
     "readout": "At 9.1 m: Tour 7%. 0 hcp: no data past 4.3 m (14 ft).",
     "revealed": true,

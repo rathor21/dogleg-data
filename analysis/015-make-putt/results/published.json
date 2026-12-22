@@ -2369,7 +2369,7 @@
     "len_field": "20",
     "len_text": "20 ft",
     "metric": false,
-    "note": "Past 14 ft the fitted curve runs at about half of what Arccos and Shot Scope print, so the page shows Tour only.",
+    "note": "Past 14 ft the fitted curve runs at about half of what Arccos and Shot Scope print, so the page shows Tour alone.",
     "prompt": "",
     "readout": "At 20 ft: Tour 15%. 15 hcp: no data past 14 ft.",
     "revealed": true,

@@ -26,3 +26,7 @@ Conductor notes, newest last. 150 lines at most; older attempts trimmed to one l
 - Wired: `#hero` gets "has-art" and the img (sizes 132px at 700 px and up), plus og:image and twitter:image (builder's slot). twitter:card left as "summary" for the search specialist (014 uses summary_large_image).
 - Fit (builder's CSS unchanged, after Show me): 390x844 and 844x390 no hero; 768x1024 hero 124x56 at y 541 vs "23%" 128x64 (64 px type) at y 269; 1280x800 and 1280x1024 hero 124x56 at y 704 vs "23%" 133x67. No console errors, no sideways scroll.
 - `node scripts/org/check.mjs make-putt --queue`: exit 0 (49 tests, parity 5.68e-14, 15 page states, queue 47 entries).
+
+## Writer, 2026-12-22
+- No add_repo held. `sepia` refactor on page prose: lede, drill ctx, finish-window line, source notes, three-putt note; "Tour only" became "Tour alone" (view.js, export.py, regenerated; parity OK). No number, id or model changed.
+- Queue 015-01 to 015-05 (`after: stage:live`, 015-05 carries the one link), screenshots in launch/015-social/. No LinkedIn draft: not live, no milestone.
