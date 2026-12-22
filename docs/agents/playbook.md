@@ -32,6 +32,9 @@ Any agent proposes a lesson through a PR. The evaluator merges it or rejects it;
 - A preset value says beside it what it is measured against, aim or target. Tool 017's Tour top and Elite spread rows did not, and lost c7 in 5 of 12 cases. ([PR 144](https://github.com/rathor21/dogleg-data/pull/144#issuecomment-7949414878))
 - A check line from another source carries its own label on the chart, in clear space. Tool 017's real make-rate lines sat unlabeled among the modeled curves. ([PR 144](https://github.com/rathor21/dogleg-data/pull/144#issuecomment-7949414878))
 - The lead sentence keeps one type style to its end, source links included. Tool 017's lead dropped from bold sans to grey mono mid-sentence and lost c8 in 9 of 12 cases. ([PR 144](https://github.com/rathor21/dogleg-data/pull/144#issuecomment-7949414878))
+- A field's label gets its own line; its toggle and its stepper share the row under it, top edges level. Tool 018 put Up/Down in the label column, the stepper sat 8 to 24 px off it, and c8 passed in 2 of 12 cases. ([PR 148](https://github.com/rathor21/dogleg-data/pull/148#issuecomment-7953138271))
+- A table column that holds the reader's case fits the card at tablet width without scrolling. Tool 018's "30 yd up" column sat half cut off at 768 and 820 px and cost c5. ([PR 148](https://github.com/rathor21/dogleg-data/pull/148#issuecomment-7953138271))
+- When one column of a two-column card grows taller, give the other content or change the layout. Tool 018 left 224 px blank under its answer at 820 px and lost c8 on tablet and laptop. ([PR 148](https://github.com/rathor21/dogleg-data/pull/148#issuecomment-7953138271))
 
 ## Posting
 
