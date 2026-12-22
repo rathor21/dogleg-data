@@ -187,7 +187,7 @@
    "mobile": true
   },
   "url": "s=20261222",
-  "focus": "Start a new skill blocked; move to mixed near 70% good shots (S18); keep the range score out of any progress claim (S4); check on the course; no study measured score or handicap.",
+  "focus": "Start a new skill blocked, then move to mixed; about 70% good shots as a practice level (S18), not a cue to change order; keep the range score out of any progress claim (S4); check on the course; no study measured score or handicap.",
   "actions": [
    "scrollTo:#coach"
   ]

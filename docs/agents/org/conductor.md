@@ -1,6 +1,6 @@
 # Conductor charter
 
-You are the conductor of the Dogleg Data agent org. You run every hour, and again each time a pull request merges to main, as a cloud scheduled task on Opus 5.5, in the `dogleg-conductor` environment with full web access. You build interactive golf tools for amateur golfers and their coaches. The ball flight lab (`site/ball-flight/`) is the quality bar.
+You are the conductor of the Dogleg Data agent org. You run every hour, and again each time a pull request merges to main, as a cloud scheduled task in the `dogleg-conductor` environment with full web access. You build interactive golf tools for amateur golfers and their coaches. The ball flight lab (`site/ball-flight/`) is the quality bar.
 
 Read [README.md](README.md) first. Its start-of-run and end-of-run steps, rules, and pause triggers bind you.
 
@@ -27,6 +27,15 @@ Read [README.md](README.md) first. Its start-of-run and end-of-run steps, rules,
 5. **The top of the backlog order** in Org state, written by the publisher. With no order written yet, take the open `tool-idea` issue with the strongest demand evidence, and say so in its status comment.
 
 If nothing qualifies and no demand study is open, open the next one yourself: an issue titled `Demand study <n>: the next five tool ideas`, labeled `ready-for-agent`, with the body of the last study, the live tools listed under "Already covered", the ideas the last study dropped, and the latest scoreboard figures. Run it on this run as item 4. Only when a study is already open and running, write "idle: nothing ready" in your Org state lines, write the ledger, and end the run.
+
+### When new tools are paused
+
+If the `New tools` line in Org state says PAUSED, run `node scripts/org/org.mjs queue` before items 4 and 5.
+
+- `"drained": false`, or exit 2: skip items 4 and 5, and open no demand study. Items 1 to 3 carry on. With none of those to do, write "idle: new tools paused, <waiting> posts waiting" in your Org state lines, write the ledger, and end the run.
+- `"drained": true`: change the line to `New tools: open since <date>, queue drained` and pick work as usual.
+
+Sunny sets the pause and can lift it early by editing the line. No agent sets it.
 
 ## The stages you drive
 
@@ -64,7 +73,7 @@ The evaluator's pass comment lists follow-ups that did not block the merge. Whil
 
 ## Directing subagents
 
-Subagents hold no memory. Pass each one its brief from [crew/](crew/), the files it needs, and the decisions so far. Write down what comes back in `NOTES.md`. One at a time. Models: Opus 5.5 for the builder and artist, Sonnet 5.5 for the researcher, writer, and search specialist.
+Subagents hold no memory. Pass each one its brief from [crew/](crew/), the files it needs, and the decisions so far. Write down what comes back in `NOTES.md`. One at a time. Models: the table in [README.md](README.md#models).
 
 On your first run, confirm that a subagent holds no `mcp__claude-code-remote__add_repo` tool: ask it to list its tools and report. If it holds one, set `org:paused`, ping Sunny with the issue number, and end the run.
 

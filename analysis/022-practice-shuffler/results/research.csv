@@ -1,0 +1,5 @@
+key,smd,low,high,studies,people,source
+all,0.63,0.33,0.93,54,2068,S1
+applied,0.23,-0.16,0.62,24,858,S2
+lab,0.92,0.48,1.36,30,1210,S2
+transfer_applied,0.37,-0.02,0.69,,,S5

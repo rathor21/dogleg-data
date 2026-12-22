@@ -21,7 +21,7 @@ Default label vocabulary: needs-triage, needs-info, ready-for-agent, ready-for-h
 
 ### Domain docs
 
-Single-context layout — one `CONTEXT.md` + `docs/adr/` at the repo root (not created yet; `/domain-modeling` writes these lazily when concepts actually get resolved). See `docs/agents/domain.md`.
+Single-context layout — one `CONTEXT.md` (the binding glossary) + `docs/adr/` at the repo root. Skills that ask for `GLOSSARY.md` mean `CONTEXT.md`. See `docs/agents/domain.md`.
 
 ### Engineering skills
 
