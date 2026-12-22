@@ -38746,7 +38746,7 @@
     "metric": false,
     "misses": [
      {
-      "src": "Shot Scope (S10)",
+      "src": "Shot Scope (S10), 15 hcp row",
       "value": "75 ft",
       "who": "Your mean miss"
      },
@@ -38925,7 +38925,7 @@
     "metric": false,
     "misses": [
      {
-      "src": "Shot Scope (S10)",
+      "src": "Shot Scope (S10), 15 hcp row",
       "value": "141 ft",
       "who": "Your mean miss"
      },
@@ -39277,7 +39277,7 @@
     "metric": true,
     "misses": [
      {
-      "src": "Shot Scope (S10)",
+      "src": "Shot Scope (S10), 0 hcp row",
       "value": "9.4 m",
       "who": "Your mean miss"
      },
@@ -39619,7 +39619,7 @@
     "metric": true,
     "misses": [
      {
-      "src": "Shot Scope (S10)",
+      "src": "Shot Scope (S10), 5 and 10 hcp rows",
       "value": "18.7 m",
       "who": "Your mean miss"
      },
@@ -39797,7 +39797,7 @@
     "metric": false,
     "misses": [
      {
-      "src": "Shot Scope (S10)",
+      "src": "Shot Scope (S10), 15 hcp row",
       "value": "75 ft",
       "who": "Your mean miss"
      },
@@ -39975,7 +39975,7 @@
     "metric": false,
     "misses": [
      {
-      "src": "Shot Scope (S10)",
+      "src": "Shot Scope (S10), 25 hcp row",
       "value": "190 ft",
       "who": "Your mean miss"
      },
@@ -40153,7 +40153,7 @@
     "metric": false,
     "misses": [
      {
-      "src": "Shot Scope (S10)",
+      "src": "Shot Scope (S10), 10 and 15 hcp rows",
       "value": "62 ft",
       "who": "Your mean miss"
      },
@@ -40331,7 +40331,7 @@
     "metric": true,
     "misses": [
      {
-      "src": "Shot Scope (S10)",
+      "src": "Shot Scope (S10), 15 and 20 hcp rows",
       "value": "18.7 m",
       "who": "Your mean miss"
      },

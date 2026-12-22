@@ -43,3 +43,10 @@ Conductor notes, newest last. 150 lines at most; older attempts trimmed to one l
 - Check: `check.mjs hole-in-one --queue` exit 0: 60 tests, parity max dev 0, 15 page states, queue 57 entries. Prerender second run unchanged.
 - Known risks (builder): years line sentence lacks the word MODELED (pill only); "PGA Tour, 1994 most since 1983" wraps on phone; tighter line 1 in 3,650 (scratch, 37 ft) beside coach card's 1 in 3,700 (half of 74.5 ft), both correct.
 - Not run: judge, holdout (evaluator's gate). Next: gate on the build PR; on a fail raise the lowest rubric claims first.
+
+## Follow-ups (conductor, 2026-12-22 09:45 UTC, on the merge of #140), during the soak
+- Gate PASS 0.979 (c5 11/12 laptop-compare scale bar on the ring; c6 11/12 laptop-ladder). Fixed on `fix/016-follow-ups`:
+- Scale bar: moved out of the turf into a 30 px paper strip under the green (bar picks the largest step at most 40% of the width). The old `fits()` tested one corner of the box, so a 200 ft box sat on the 90% ring at 1440.
+- Hero card: the S10 source cell names the printed rows: "15 hcp row" on a row, "10 and 15 hcp rows" between rows (export.py and view.js, results regenerated, parity 0).
+- Not done: laptop-ladder c6 (one focal point on the ladder screen); the judge named no single element to cut.
+- check.mjs hole-in-one --queue exit 0: 60 tests, parity 0, 15 states, queue 57.

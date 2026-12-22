@@ -139,20 +139,18 @@ function renderPattern(v) {
     out.push(`<polygon class="p-zone" points="${zonePoints(rm * FT_M, k / FT_M, cx, cy, "up")}"/>`);
     out.push(`<circle class="p-cup" cx="${cx}" cy="${cy}" r="3.2"/>`);
     out.push(`<polygon class="p-flag" points="${f1(cx + 1)},${f1(cy - 1)} ${f1(cx + 11)},${f1(cy - 5)} ${f1(cx + 1)},${f1(cy - 9)}"/>`);
-    // scale bar in the bottom-left corner, on its own backing, kept clear of the 90 percent ring
+    // scale bar in its own strip under the turf, so it never covers a ring or a shot dot
+    const SB = 30;
     const choices = st.m ? BAR_M.map((b) => [b / FT_M, `${b} m`]) : BAR_FT.map((b) => [b, `${b} ft`]);
-    const fits = (px) => {
-      const nx = 10 + px + 8, ny = H - 38;
-      return Math.hypot(cx - nx, cy - ny) > r90 * k + 6 && px >= 30;
-    };
-    let bar = choices.filter(([b]) => fits(b * k)).pop() || choices[0];
-    const bpx = bar[0] * k;
-    out.push(`<rect class="p-box" x="4" y="${H - 38}" width="${f1(bpx + 20)}" height="34" rx="3"/>`);
-    out.push(`<line class="p-bar" x1="12" x2="${f1(12 + bpx)}" y1="${H - 11}" y2="${H - 11}"/>`);
-    out.push(`<line class="p-bar" x1="12" x2="12" y1="${H - 15}" y2="${H - 7}"/><line class="p-bar" x1="${f1(12 + bpx)}" x2="${f1(12 + bpx)}" y1="${H - 15}" y2="${H - 7}"/>`);
-    out.push(`<text class="p-txt" x="12" y="${H - 20}">${bar[1]}</text>`);
+    const bar = choices.filter(([b]) => b * k <= W * 0.4).pop() || choices[0];
+    const bpx = bar[0] * k, by = H + SB / 2;
+    out.push(`<rect class="p-strip" x="0" y="${H}" width="${W}" height="${SB}"/>`);
+    out.push(`<line class="p-edge" x1="0" x2="${W}" y1="${H}" y2="${H}"/>`);
+    out.push(`<line class="p-bar" x1="12" x2="${f1(12 + bpx)}" y1="${by}" y2="${by}"/>`);
+    out.push(`<line class="p-bar" x1="12" x2="12" y1="${by - 4}" y2="${by + 4}"/><line class="p-bar" x1="${f1(12 + bpx)}" x2="${f1(12 + bpx)}" y1="${by - 4}" y2="${by + 4}"/>`);
+    out.push(`<text class="p-txt" x="${f1(20 + bpx)}" y="${by + 4}">${bar[1]}</text>`);
     const label = `Top-down green: ${v.pattern_readout} Half the tee shots stop inside ${v.ring_50}, nine in ten inside ${v.ring_90}.`;
-    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(label)}">${out.join("")}</svg>`;
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H + SB}" width="${W}" height="${H + SB}" role="img" aria-label="${esc(label)}">${out.join("")}</svg>`;
     $("pattern-legend").innerHTML = [
       `<li><span class="sw sw-r50"></span>Half stop inside <b>${esc(v.ring_50)}</b></li>`,
       `<li><span class="sw sw-r90"></span>Nine in ten inside <b>${esc(v.ring_90)}</b></li>`,

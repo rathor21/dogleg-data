@@ -5,7 +5,7 @@
  */
 
 import {
-  CLAIMS, COUNTS, S10_MID_YD, S7_MID_YD, YD_INPUT, YD_MODEL, HCP_INPUT, HCP_MODEL, STIMP, PAR3S,
+  CLAIMS, COUNTS, S10_HCPS, S10_MID_YD, S7_MID_YD, YD_INPUT, YD_MODEL, HCP_INPUT, HCP_MODEL, STIMP, PAR3S,
   DEFAULT_YD, DEFAULT_HCP, DEFAULT_STIMP, LADDER_YD, RH, FT, make, ringFt, rmaxM, years, oddsText,
 } from "./ace.js";
 
@@ -118,7 +118,12 @@ export function pageView(st) {
     hcp_no_source: `Shot Scope prints par-3 misses for 0 to 25 handicap (S10), so the page prints no odds for ${who}. You still get the Tour figure.`,
     length_no_source: `No source gives par-3 misses for ${L}, so the page prints no odds, Tour included. Set a length from ${range}.`,
   }[state];
-  if (state === "model") v.misses.push({ who: "Your mean miss", value: ft(x.hcp_ft), src: "Shot Scope (S10)" });
+  if (state === "model") {
+    const exact = S10_HCPS.filter((r) => r === h);
+    const rows = exact.length ? exact : [Math.max(...S10_HCPS.filter((r) => r < h)), Math.min(...S10_HCPS.filter((r) => r > h))];
+    const trace = rows.length === 1 ? `${rows[0]} hcp row` : `${rows[0]} and ${rows[1]} hcp rows`;
+    v.misses.push({ who: "Your mean miss", value: ft(x.hcp_ft), src: `Shot Scope (S10), ${trace}` });
+  }
   if (state !== "length_no_source") v.misses.push({ who: "Tour mean miss", value: ft(x.tour_ft), src: tourSrc });
 
   if (n === null) v.years_text = state === "model" ? "Type your par 3s a year to see the years to an ace." : "";

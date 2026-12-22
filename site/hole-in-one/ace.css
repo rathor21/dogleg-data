@@ -134,7 +134,7 @@ button,input{font:inherit;color:inherit;}
 .c-val{font-weight:600;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums;}
 .c-src{min-width:2.4rem;text-align:right;}
 
-/* ---------- pattern picture: no text inside the drawing but the scale bar in its own clear corner ---------- */
+/* ---------- pattern picture: no text inside the drawing; the scale bar sits in its own strip below the turf ---------- */
 .readout{font-family:var(--mono);font-size:.86rem;font-weight:600;color:var(--ink);margin-bottom:.4rem;line-height:1.45;}
 .pattern-row{display:grid;grid-template-columns:minmax(0,1fr);gap:.8rem;}
 .green-fig,.zoom-fig{margin:0;min-width:0;}
@@ -151,7 +151,8 @@ button,input{font:inherit;color:inherit;}
 .p-cup{fill:var(--ink);}
 .p-zone{fill:var(--clay);fill-opacity:.35;stroke:var(--clay-text);stroke-width:1;}
 .p-bar{stroke:var(--ink);stroke-width:2;}
-.p-box{fill:var(--paper);fill-opacity:.92;}
+.p-strip{fill:var(--paper);}
+.p-edge{stroke:var(--line);stroke-width:1;}
 .p-txt{font-family:var(--mono);font-size:12px;fill:var(--ink);}
 .p-arrow{stroke:var(--muted);stroke-width:1.5;fill:none;}
 .zoom-cap{font-size:.82rem;color:var(--ink-soft);margin-top:.35rem;line-height:1.45;}
