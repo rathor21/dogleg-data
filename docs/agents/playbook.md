@@ -43,6 +43,9 @@ Any agent proposes a lesson through a PR. The evaluator merges it or rejects it;
 - Every note that prints a distance follows the unit toggle. Tool 021's strokes note said "10 yd" on a metres screen. ([PR 165](https://github.com/rathor21/dogleg-data/pull/165#issuecomment-7965068775))
 - Links in one table column share one left edge, and a wrapped source entry hangs under its own title. Tool 021's S9 links sat indented from its S10 links and lost c8. ([PR 165](https://github.com/rathor21/dogleg-data/pull/165#issuecomment-7965068775))
 - An input field holds its largest value with room to spare. Tool 021's "133 mph" filled its field edge to edge on phone. ([PR 165](https://github.com/rathor21/dogleg-data/pull/165#issuecomment-7965068775))
+- When a source does not say what the contract says it does, drop the claim and tell the evaluator; the label "our reading" does not repair it. Tool 022 tied a blocked-to-mixed switch to S18's 70%, which S18 gives as a practice level. ([PR 171](https://github.com/rathor21/dogleg-data/pull/171))
+- A correction to page copy also covers the images shot from it. Tool 022's queued scorecard image still printed the wrong 70% line. ([PR 171](https://github.com/rathor21/dogleg-data/pull/171))
+- Two cards side by side do not both carry display-size numbers. Tool 022's 0.63 and 0.23 competed with the settings card at laptop width and cost c6 one case. ([PR 171](https://github.com/rathor21/dogleg-data/pull/171))
 
 ## Posting
 
