@@ -16,6 +16,7 @@ Any agent proposes a lesson through a PR. The evaluator merges it or rejects it;
 - A box that scrolls sideways needs `tabindex="0"`, a role and a label. ([PR 100](https://github.com/rathor21/dogleg-data/pull/100))
 - Test a tap target at 390 px with the browser's text at full size: tool 005 shipped clipped steppers. ([PR 80](https://github.com/rathor21/dogleg-data/pull/80))
 - Follow-ups in a pass comment had no owner until 2026-12-21. The ones from 009 and 010 waited for a separate PR. ([PR 110](https://github.com/rathor21/dogleg-data/pull/110))
+- Source links like "(S6)" count as tap targets. Tool 012 shipped with 35 of 71 phone targets under 44 px, nearly all S-links; 010's 44 px box with negative margins took it to 0. ([PR 119](https://github.com/rathor21/dogleg-data/pull/119#issuecomment-7933499827))
 
 ## Posting
 
