@@ -41,3 +41,4 @@ Conductor notes, newest last. 150 lines at most; older attempts trimmed to one l
 ## Writer
 - Sonnet 5.6, no add_repo held. Page prose in index.html only: one-liner, lede with a coach line, "With a student" lead on the coach card, sources lead splitting published from modeled. No number, id, URL key, required sentence or view.js string changed.
 - Posts 013-01 to 013-05 (`after: stage:live`, 013-05 carries the link), element screenshots in `launch/013-social/`. No LinkedIn draft: it qualifies at promotion to live.
+- Conductor: context panel's "a 275-yard hitter's course" had no line in S3; now "an amateur's course" against "the same test for a Tour player, in proportion", S3's wording. Writer's add_repo answer read "yes" then corrected to "no" (not in its tool lists).
