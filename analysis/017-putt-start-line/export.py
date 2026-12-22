@@ -299,7 +299,7 @@ def page_view(st):
          "with the path, and the page shows where the putt starts."],
         ["Why the face",
          f"S2's Tour players vary the face {fmt(S2_SD_FACE, 2)} deg and the path {fmt(S2_SD_PATH, 2)} deg from putt "
-         f"to putt. Times their shares, the face spreads the start {fmt(S.WF * S2_SD_FACE, 2)} deg and the path "
+         f"to putt. Multiply each by its share: the face spreads the start {fmt(S.WF * S2_SD_FACE, 2)} deg and the path "
          f"{fmt((1 - S.WF) * S2_SD_PATH, 2)} deg, so a steady face matters more."],
         ["The spreads",
          f"Tour top {fmt(preset_sd('tour'), 2)} and 10 hcp {fmt(preset_sd('hcp10'), 2)} deg come from S1's fit, elite "

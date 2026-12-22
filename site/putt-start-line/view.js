@@ -224,7 +224,7 @@ export function pageView(st) {
     ["Measure the face",
       "Read the face angle at impact, relative to the aim, from SAM PuttLab, Quintic or Trackman. Type it above with the path, and the page shows where the putt starts."],
     ["Why the face",
-      `S2's Tour players vary the face ${fmt(S2_SD_FACE, 2)} deg and the path ${fmt(S2_SD_PATH, 2)} deg from putt to putt. Times their shares, the face spreads the start ${fmt(WF * S2_SD_FACE, 2)} deg and the path ${fmt((1 - WF) * S2_SD_PATH, 2)} deg, so a steady face matters more.`],
+      `S2's Tour players vary the face ${fmt(S2_SD_FACE, 2)} deg and the path ${fmt(S2_SD_PATH, 2)} deg from putt to putt. Multiply each by its share: the face spreads the start ${fmt(WF * S2_SD_FACE, 2)} deg and the path ${fmt((1 - WF) * S2_SD_PATH, 2)} deg, so a steady face matters more.`],
     ["The spreads",
       `Tour top ${fmt(presetSd("tour"), 2)} and 10 hcp ${fmt(presetSd("hcp10"), 2)} deg come from S1's fit, elite ${fmt(presetSd("elite"), 2)} deg from S1's Table I. All three count the start relative to the player's own aim. Amateur average ${fmt(presetSd("amateur"), 2)} deg comes from S10's ${S10_N} golfers and counts it relative to the target, so aim error sits inside it.`],
     ["Try",

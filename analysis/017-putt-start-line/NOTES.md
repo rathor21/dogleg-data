@@ -28,3 +28,7 @@ Conductor notes, newest last. 150 lines at most; older attempts trimmed to one l
 - CSS: hero height cap 3.5rem to 2.5rem (startline.css). At 3.5rem the hero was 56 px tall against the focal line's 44.8 px type at 768 and 49.6 px at 1280, against the page's own rule (height under the focal type).
 - Fit, state ?f=1 ("Starts 0.83 deg right"): 390x844 and 844x390 no hero (hidden by the builder's CSS); 768x1024 hero 86x40 at y 119, in the intro beside the title, vs focal 332x97 (44.8 px type, two lines) at y 293; 1280x800 hero 86x40 at y 103, intro column 3 beside the lede, vs focal 346x107 (49.6 px type, two lines) at y 219. Default state ("Starts straight") the same hero sizes. No console errors, no failed requests, no sideways scroll at any size.
 - `node scripts/org/check.mjs putt-start-line`: exit 0 (80 tests, parity max deviation 1.06e-12, 16 page states).
+
+## Writer, 2026-12-22
+- No add_repo held. `sepia` refactor on page prose: lede, answer note, picture source line, S10 bullet, coach "Why the face" (view.js, export.py, regenerated; parity OK). No number, id, model or caution wording changed.
+- Queue 017-01 to 017-05 (`after: stage:live`, 017-05 carries the one link), screenshots in launch/017-social/. No LinkedIn draft: not live, no milestone.
