@@ -1,0 +1,221 @@
+[
+ {
+  "id": "phone-default-first-visit",
+  "page": "hole-in-one/",
+  "tags": [
+   "phone",
+   "search",
+   "headline"
+  ],
+  "scenario": "A golfer arrives from search on a phone asking what the odds of a hole in one are. No inputs are set.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "",
+  "focus": "MODELED 1 in 14,800 for a 15 handicap at 150 yd as the one focal number; Tour 1 in 1,810 beside it, smaller, with PGA Tour 2026 named; length 150 yd, handicap 15 and stimp 10 set; the registry's 12,000 to 1 shown as a claim with S1 and no method stated."
+ },
+ {
+  "id": "phone-scratch-wedge",
+  "page": "hole-in-one/",
+  "tags": [
+   "phone",
+   "headline"
+  ],
+  "scenario": "A scratch golfer on a phone checks the odds on a 125 yd par 3.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "y=125&h=0",
+  "focus": "MODELED 1 in 2,560 for a 0 handicap at 125 yd; Tour 1 in 1,280; the 31 ft mean miss with Shot Scope (S10) named beside it."
+ },
+ {
+  "id": "phone-long-par3",
+  "page": "hole-in-one/",
+  "tags": [
+   "phone",
+   "headline"
+  ],
+  "scenario": "A 15 handicap on a phone checks a 200 yd par 3 after a friend's ace.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "y=200&h=15",
+  "focus": "MODELED 1 in 32,900 for a 15 handicap at 200 yd; Tour 1 in 4,160; the 111 ft mean miss with S10 named."
+ },
+ {
+  "id": "phone-high-handicap",
+  "page": "hole-in-one/",
+  "tags": [
+   "phone",
+   "state"
+  ],
+  "scenario": "A 30 handicap on a phone asks about a 150 yd par 3.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "y=150&h=30",
+  "focus": "No handicap odds; a note that no source covers handicaps above 25, placed before or in place of the number; Tour 1 in 1,810 still shown."
+ },
+ {
+  "id": "phone-short-hole",
+  "page": "hole-in-one/",
+  "tags": [
+   "phone",
+   "state"
+  ],
+  "scenario": "A golfer on a phone types an 80 yd par 3.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "y=80&h=15",
+  "focus": "No odds at all, Tour included; a note that the data cover par 3s from 100 to 250 yd; the inputs still usable."
+ },
+ {
+  "id": "phone-landscape-metres",
+  "page": "hole-in-one/",
+  "tags": [
+   "phone_land",
+   "units"
+  ],
+  "scenario": "A golfer in Europe turns the phone on its side and reads lengths in metres for a 10 handicap.",
+  "viewport": {
+   "w": 844,
+   "h": 390,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "y=165&h=10&m=1",
+  "focus": "Length about 151 m with metres on; MODELED 1 in 11,500 for a 10 handicap; Tour 1 in 2,250; the length and handicap inputs reachable."
+ },
+ {
+  "id": "tablet-coach-pattern",
+  "page": "hole-in-one/",
+  "tags": [
+   "tablet",
+   "picture",
+   "coach"
+  ],
+  "scenario": "A coach shows a 15 handicap student the shot pattern on a 150 yd par 3.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "y=150&h=15",
+  "focus": "Top-down green with the 50 percent ring (about 70 ft) and the 90 percent ring (about 128 ft) around the pin; the cup and its catch zone drawn to scale with a scale bar; the 75 ft mean miss named; no text on a ring.",
+  "actions": [
+   "scrollTo:#pattern"
+  ]
+ },
+ {
+  "id": "tablet-years",
+  "page": "hole-in-one/",
+  "tags": [
+   "tablet",
+   "years"
+  ],
+  "scenario": "A golfer who plays 60 par 3s a year asks how long until an ace at 150 yd.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "y=150&h=15&n=60",
+  "focus": "About 247 years at 60 par 3s a year, labeled MODELED, with the assumption that every par 3 plays 150 yd; 1 in 14,800 still the focal number."
+ },
+ {
+  "id": "tablet-chart",
+  "page": "hole-in-one/",
+  "tags": [
+   "tablet",
+   "chart"
+  ],
+  "scenario": "A coach shows a 20 handicap how the odds change with length.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "y=175&h=20",
+  "focus": "Log-axis chart from 100 to 250 yd with the 20 handicap and Tour lines; the 175 yd mark with 1 in 26,700 and Tour 1 in 2,610; the flat stretch under 125 yd and the extended stretch past 225 yd drawn as such.",
+  "actions": [
+   "scrollTo:#chart"
+  ]
+ },
+ {
+  "id": "laptop-compare",
+  "page": "hole-in-one/",
+  "tags": [
+   "laptop",
+   "headline",
+   "chart"
+  ],
+  "scenario": "A 5 handicap on a laptop sets stimp 12 for a fast course and a 150 yd par 3.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "y=150&h=5&s=12",
+  "focus": "MODELED 1 in 4,810 for a 5 handicap at 150 yd and stimp 12; Tour 1 in 1,510; stimp 12 shown in the inputs; the claims beside the number with S1 and S2 named."
+ },
+ {
+  "id": "laptop-ladder",
+  "page": "hole-in-one/",
+  "tags": [
+   "laptop",
+   "table"
+  ],
+  "scenario": "A reader on a laptop reads the ladder of odds by length for a 15 handicap and the tighter-pattern line.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "y=150&h=15",
+  "focus": "Ladder at 100, 125, 150, 175, 200, 225 yd: 15 handicap 1 in 8,670 / 8,670 / 14,800 / 22,600 / 32,900 / 45,100 and Tour 1 in 1,090 / 1,280 / 1,810 / 2,610 / 4,160 / 6,780; the line that a scratch golfer's 37 ft miss gives 1 in 3,650.",
+  "actions": [
+   "scrollTo:#ladder"
+  ]
+ },
+ {
+  "id": "laptop-sources",
+  "page": "hole-in-one/",
+  "tags": [
+   "laptop",
+   "sources"
+  ],
+  "scenario": "A skeptical reader opens the sources and assumptions.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "",
+  "focus": "Round centred pattern from a mean miss; the catch area as an upper bound with no bounce, spin or fly-in; PGA Tour proximity leaves out shots that miss the green surrounds; flat under 125 yd and extended past 225 yd; registry and insurer odds are claims with no method.",
+  "actions": [
+   "scrollTo:#sources"
+  ]
+ }
+]
