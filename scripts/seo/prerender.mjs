@@ -22,6 +22,8 @@ import * as Air from "../../site/weather-carry/air.js";
 import { clubTable } from "../../site/weather-carry/carry.js";
 import { createBenchmark } from "../../site/strokes-benchmark/benchmark.js";
 import { createAim } from "../../site/aim-sandbox/aim.js";
+import * as Putt from "../../site/putting-speed/putt.js";
+import { pageView as puttView, parseQuery as puttQuery } from "../../site/putting-speed/view.js";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "site");
 const readJson = (p) => JSON.parse(readFileSync(join(SITE, p), "utf8"));
@@ -325,6 +327,58 @@ function aimSandbox() {
   return { file: "aim-sandbox/index.html", section, answer, anchor: afterMain };
 }
 
+// ---------------------------------------------------------------- 012 putting speed
+
+function puttingSpeed() {
+  // The lead prints the page's own default screen (view.js), checked against results/published.json.
+  const v = puttView(puttQuery(""));
+  const pub = readResults("012-putting-speed/results/published.json").default.view;
+  for (const k of ["hole_speed_text", "launch_text", "width_text", "hole_d_text", "limit_center_text", "len_text", "roll_text", "s_text"]) {
+    mustMatch(`putting-speed default ${k}`, v[k], pub[k]);
+  }
+  const ladder = v.ladder.find((x) => x.roll_in === 72);
+  const limit = Putt.maxRollPast(10, 0, 0) / Putt.FT;
+  const answer =
+    `On a stimp ${v.s_text} green, a straight, level ${v.len_text} putt hit to finish ${v.roll_text} past leaves the putter at ${v.launch_text} m/s and reaches the hole at ${v.hole_speed_text} m/s (modeled from Penner, S1). ` +
+    `A centered ball drops at up to ${v.limit_center_text} m/s (S6), so at that speed the hole catches it across ${v.width_text} of its ${v.hole_d_text} width. ` +
+    `Hit it to finish 6 ft past and the catch width falls to ${ladder.width_cm_text} cm; past ${n1(limit)} ft a centered ball lips out.`;
+
+  // Stimp 7 to 13, the S4 table's range: a level 10 ft putt to finish 17 in past. Checked against results/grid.csv.
+  const D = 10 * Putt.FT, R = 17 * Putt.IN;
+  const rows = [7, 8, 9, 10, 11, 12, 13].map((s) => {
+    const vh = Putt.holeSpeed(s, R, 0);
+    return { s, v0: Putt.launchSpeed(s, D, R, 0), vh, w: Putt.effectiveWidth(vh), lim: Putt.maxRollPast(s, 0, 0), ns: Putt.noStopGradePct(s) };
+  });
+  const lines = readFileSync(join(SITE, "..", "analysis", "012-putting-speed", "results", "grid.csv"), "utf8").trim().split("\n");
+  const head = lines[0].split(",");
+  const col = (name) => head.indexOf(name);
+  const grid = new Map(lines.slice(1).map((l) => l.split(",")).filter((c) => c[col("length_ft")] === "10" && c[col("slope_pct")] === "0.0" && c[col("roll_in")] === "17")
+    .map((c) => [Number(c[col("stimp")]), c]));
+  const cells = (v0, vh, w, lim, ns) => [n2(v0), n2(vh), n1(w * 100), n1(lim / Putt.FT), n1(ns)].join(" ");
+  for (const r of rows) {
+    const g = grid.get(r.s);
+    if (!g) throw new Error(`putting-speed: no grid.csv row for stimp ${r.s}`);
+    mustMatch(`putting-speed stimp ${r.s}`, cells(r.v0, r.vh, r.w, r.lim, r.ns),
+      cells(...["launch_speed", "hole_speed", "effective_width_m", "max_roll_past_m", "no_stop_grade_pct"].map((k) => Number(g[col(k)]))));
+  }
+  const thead = `<thead><tr><th scope="col">Stimp <span class="u">ft</span></th><th scope="col" class="num">Off the putter <span class="u">m/s</span></th><th scope="col" class="num">At the hole <span class="u">m/s</span></th><th scope="col" class="num">Catch width <span class="u">cm</span></th><th scope="col" class="num">Centered ball lips out past <span class="u">ft</span></th><th scope="col" class="num">Ball does not stop from <span class="u">% downhill</span></th></tr></thead>`;
+  const tbody = rows.map((r) => `<tr><th scope="row">${r.s}</th><td class="num">${n2(r.v0)}</td><td class="num">${n2(r.vh)}</td><td class="num">${n1(r.w * 100)}</td><td class="num">${n1(r.lim / Putt.FT)}</td><td class="num">${n1(r.ns)}</td></tr>`).join("");
+
+  const section = `<section class="card answers" id="answers" aria-labelledby="answers-h">
+  <h2 id="answers-h">How fast should a putt reach the hole?</h2>
+  <p class="answers-lead">${answer}</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
+    <table class="tbl answers-table">
+      <caption id="answers-cap">A straight, level 10 ft putt hit to finish 17 in past, by green speed. Every value is modeled.</caption>
+      ${thead}
+      <tbody>${tbody}</tbody>
+    </table>
+  </div>
+  <p class="source-line">Modeled: deceleration from the Stimpmeter's calculated 1.83 m/s exit speed (<a href="#s1">S1</a>, <a href="#s2">S2</a>, <a href="#s4">S4</a>), capture at up to 1.63 m/s for a centered ball, flagstick out (<a href="#s6">S6</a>). 17 in past is the figure Pelz names, a vendor claim (<a href="#s10">S10</a>); no source measured a best roll-past. Use the lab above for your own green, putt, slope and roll-past.</p>
+</section>`;
+  return { file: "putting-speed/index.html", section, answer, anchor: afterMain };
+}
+
 // ---------------------------------------------------------------- page writing
 
 // Anchors return the index just past where the block goes on the first run.
@@ -377,7 +431,7 @@ function writeAbstract(html, answer) {
 }
 
 const model = flightModel();
-const pages = [clubGapping(model), weatherCarry(model), strokesBenchmark(), aimSandbox()];
+const pages = [clubGapping(model), weatherCarry(model), strokesBenchmark(), aimSandbox(), puttingSpeed()];
 for (const p of pages) {
   if (/\u2014/.test(p.section)) throw new Error(`${p.file}: em dash in generated text`);
   const path = join(SITE, p.file);
