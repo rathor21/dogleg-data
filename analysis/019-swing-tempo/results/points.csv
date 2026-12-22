@@ -1,0 +1,12 @@
+id,source,label,kind,n,back_s,down_s,down_lo_s,down_hi_s,ratio,ratio_basis
+s4-pro,S4,Pro golfer,one_golfer,1,0.731,0.258,,,2.833333333333333,derived
+s4-pga,S4,PGA Tour pro,one_golfer,1,0.724,0.248,,,2.9193548387096775,derived
+s4-college,S4,College player,one_golfer,1,0.692,0.201,,,3.4427860696517407,derived
+s4-hcp10,S4,10 handicap,one_golfer,1,0.817,0.385,,,2.122077922077922,derived
+s4-hcp25,S4,25 handicap,one_golfer,1,0.83,0.433,,,1.9168591224018474,derived
+s4-longdrive,S4,Long drive pro,one_golfer,1,0.75,0.31,,,2.4193548387096775,derived
+s10-skilled,S10,Scratch group,group_mean,10,0.8,0.29,,,2.7586206896551726,derived
+s10-unskilled,S10,20 handicap group,group_mean,10,1.04,0.34,,,3.0588235294117645,derived
+s7-tour,S7,"PGA Tour, driver",tour_figure,,0.847,,0.233,0.296,3.2,stated
+s11-girls,S11,"Elite junior girls, 7 iron",group_mean,11,1.14,0.32,,,3.56,stated
+s15-putt,S15,Tour putting stroke,group_mean,99,0.67,0.317,,,2.1,stated
