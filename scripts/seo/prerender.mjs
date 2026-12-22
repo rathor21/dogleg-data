@@ -38,6 +38,8 @@ import * as Up from "../../site/uphill-yardage/elevation.js";
 import { pageView as upView, parseQuery as upQuery, signed as upSigned, PLAYER_INFO as UP_PLAYERS } from "../../site/uphill-yardage/view.js";
 import * as Tempo from "../../site/swing-tempo/tempo.js";
 import { pageView as tempoView, PRESET_INFO as TEMPO_PRESETS } from "../../site/swing-tempo/view.js";
+import * as Drop from "../../site/drop-options/relief.js";
+import { pageView as dropView, CHIPS as DROP_CHIPS, LIE_TEXT as DROP_LIES } from "../../site/drop-options/view.js";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "site");
 const readJson = (p) => JSON.parse(readFileSync(join(SITE, p), "utf8"));
@@ -749,6 +751,55 @@ function swingTempo() {
   return { file: "swing-tempo/index.html", section, answer, anchor: afterMain };
 }
 
+// ---------------------------------------------------------------- 020 drop options helper
+
+function dropOptions() {
+  // The lead prints the page's own default screen (view.js), checked against results/published.json; each table row
+  // runs the page's model on a situation's preset and is checked against published.json "answers".
+  const pub = readResults("020-drop-options/results/published.json");
+  const v = dropView(Drop.stateFromUrl(""));
+  for (const k of ["headline", "gap", "head_math"]) mustMatch(`drop-options default ${k}`, v[k], pub.default.view[k]);
+  const st = Drop.stateFromUrl("");
+  const lower = (s) => s.slice(0, 1).toLowerCase() + s.slice(1);
+  const spot = (id) => `${st.spots[id][0]} yd in the ${DROP_LIES[st.spots[id][1]].toLowerCase()}`;
+  const best = v.rows[0], next = v.rows[1];
+  const answer =
+    `At red stakes with the ball crossing the edge ${st.ref} yd out, ${lower(best.name)} at ${spot(best.id)} scores best: ` +
+    `${v.head_math} strokes to hole out for a ${v.baseline_label} (MODELED from S11), ${v.gap} at ${spot(next.id)}. ` +
+    "Each relief option costs 1 penalty stroke, apart from the drop outside a bunker and the E-5 fairway drop at 2 (S4, S6), so compare where each option lets you drop, then check the Rules for where you may drop.";
+  const body = Object.keys(DROP_CHIPS).map((sit) => {
+    const want = pub.answers[sit];
+    const cells = {};
+    for (const h of ["tour", "15"]) {
+      const s2 = Drop.stateFromUrl(want[h].url);
+      const rows = Drop.rank(s2.situation, s2.e5, s2.baseline, s2.ref, s2.spots);
+      const hd = Drop.headline(rows);
+      mustMatch(`drop-options ${sit} ${h} best`, rows[0].id, want[h].best);
+      mustMatch(`drop-options ${sit} ${h} total`, rows[0].total_text, want[h].total_text);
+      mustMatch(`drop-options ${sit} ${h} gap`, hd.gap, want[h].gap);
+      cells[h] = { row: rows[0], gap: hd.gap, ref: s2.ref };
+    }
+    if (cells.tour.row.id !== cells["15"].row.id) throw new Error(`drop-options ${sit}: Tour and 15 pick different options`);
+    const r = cells["15"].row;
+    const where = `${DROP_CHIPS[sit]}${sit === "lost" ? ", E-5 in play" : ""}, ${cells["15"].ref} yd`;
+    return `<tr><th scope="row">${esc(where)}</th><td>${esc(r.name)} <span class="u">${esc(`${r.yd} yd, ${r.lie}`)}</span></td><td class="nw">${esc(r.rule)}</td>` +
+      `<td class="num">${esc(cells.tour.row.total_text)}</td><td class="num">${esc(r.total_text)}</td><td>${esc(cells["15"].gap)}</td></tr>`;
+  }).join("");
+  const section = `<section class="card answers" id="answers" aria-labelledby="answers-h">
+  <h2 id="answers-h">Where do I drop, and which relief option is best?</h2>
+  <p class="answers-lead">${esc(answer)}</p>
+  <p class="answers-cap" id="answers-cap">The best option for each situation's worked example: penalty strokes plus expected strokes to hole out from the drop spot. Tour totals from PGA Tour shots (S11); 15 handicap totals MODELED from that table (G1).</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
+    <table class="tbl answers-table">
+      <thead><tr><th scope="col">Situation, distance to the hole</th><th scope="col">Best option and spot</th><th scope="col">Rule</th><th scope="col" class="num">Tour total</th><th scope="col" class="num">15 hcp total</th><th scope="col">15 hcp, next option</th></tr></thead>
+      <tbody>${body}</tbody>
+    </table>
+  </div>
+  <p class="source-line">Expected strokes from Broadie, PGA Tour 2003 to 2010 <span class="srcs">(<a class="sref" href="#s11">S11</a>)</span>; relief options from the Rules of Golf <span class="srcs">(<a class="sref" href="#s1">S1</a>, <a class="sref" href="#s3">S3</a>, <a class="sref" href="#s4">S4</a>, <a class="sref" href="#s5">S5</a>, <a class="sref" href="#s6">S6</a>)</span>. The table compares expected scores; the Rules decide where you may drop. Use the tool above to set your own spots.</p>
+</section>`;
+  return { file: "drop-options/index.html", section, answer, anchor: afterMain };
+}
+
 // ---------------------------------------------------------------- page writing
 
 // Anchors return the index just past where the block goes on the first run.
@@ -801,7 +852,7 @@ function writeAbstract(html, answer) {
 }
 
 const model = flightModel();
-const pages = [clubGapping(model), weatherCarry(model), strokesBenchmark(), aimSandbox(), puttingSpeed(), teePicker(), rangeBall(model), makePutt(), holeInOne(), puttStartLine(), uphillYardage(model), swingTempo()];
+const pages = [clubGapping(model), weatherCarry(model), strokesBenchmark(), aimSandbox(), puttingSpeed(), teePicker(), rangeBall(model), makePutt(), holeInOne(), puttStartLine(), uphillYardage(model), swingTempo(), dropOptions()];
 for (const p of pages) {
   if (/\u2014/.test(p.section)) throw new Error(`${p.file}: em dash in generated text`);
   const path = join(SITE, p.file);
