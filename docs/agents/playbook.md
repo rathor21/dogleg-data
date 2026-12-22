@@ -29,6 +29,9 @@ Any agent proposes a lesson through a PR. The evaluator merges it or rejects it;
 - With no number for the reader, the caution outweighs any context number on the card. Tool 015's "TOUR 50%" outweighed its no-source note above 20 handicap and cost c6. ([PR 132](https://github.com/rathor21/dogleg-data/pull/132#issuecomment-7941793747))
 - A scale bar gets its own strip under the drawing, not a box on it. Tool 016 tested one corner of its box against the 90 percent ring, and at laptop width the "200 ft" box covered the ring and shot dots, which cost c5. ([PR 140](https://github.com/rathor21/dogleg-data/pull/140#issuecomment-7945802735))
 - A number read between two printed source rows names both rows beside it. Tool 016's card cited S10 for a 12 handicap's mean miss but not the 10 and 15 hcp rows behind it. ([PR 140](https://github.com/rathor21/dogleg-data/pull/140#issuecomment-7945802735))
+- A preset value says beside it what it is measured against, aim or target. Tool 017's Tour top and Elite spread rows did not, and lost c7 in 5 of 12 cases. ([PR 144](https://github.com/rathor21/dogleg-data/pull/144#issuecomment-7949414878))
+- A check line from another source carries its own label on the chart, in clear space. Tool 017's real make-rate lines sat unlabeled among the modeled curves. ([PR 144](https://github.com/rathor21/dogleg-data/pull/144#issuecomment-7949414878))
+- The lead sentence keeps one type style to its end, source links included. Tool 017's lead dropped from bold sans to grey mono mid-sentence and lost c8 in 9 of 12 cases. ([PR 144](https://github.com/rathor21/dogleg-data/pull/144#issuecomment-7949414878))
 
 ## Posting
 

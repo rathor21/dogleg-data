@@ -58,9 +58,8 @@ button,input{font:inherit;color:inherit;}
 /* ---------- intro ---------- */
 .kicker{display:none;font-family:var(--mono);font-size:.75rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--clay-text);margin-bottom:.15rem;}
 .intro h1{font-family:var(--serif);font-weight:900;font-size:clamp(1.3rem,5.6vw,2.1rem);line-height:1.1;letter-spacing:-.015em;}
-.always{margin-top:.3rem;font-size:.9rem;line-height:1.4;}
-.always b{font-weight:600;}
-.always-src{font-family:var(--mono);font-size:.75rem;color:var(--ink-soft);}
+/* The lead is one sentence pair in one type style: Inter 600, ink. */
+.always{margin-top:.3rem;font-size:.9rem;font-weight:600;line-height:1.4;color:var(--ink);}
 .lede{display:none;font-size:.92rem;color:var(--ink-soft);margin-top:.35rem;max-width:62ch;}
 
 /* ---------- answer: the start direction is the one focal element ---------- */
@@ -161,6 +160,7 @@ button,input{font:inherit;color:inherit;}
 .p-strip{fill:var(--paper);}
 .p-edge{stroke:var(--line);stroke-width:1;}
 .p-txt{font-family:var(--mono);font-size:12px;fill:var(--ink);}
+.p-catch-l{fill:var(--blue-text);font-weight:600;}
 .pic-note{font-size:.86rem;color:var(--ink);margin-top:.45rem;line-height:1.45;}
 .legend{list-style:none;display:flex;flex-wrap:wrap;gap:.25rem 1rem;margin-top:.45rem;}
 .legend li{display:inline-flex;align-items:center;gap:.4rem;font-family:var(--mono);font-size:.75rem;color:var(--ink-soft);}
@@ -193,6 +193,7 @@ button,input{font:inherit;color:inherit;}
 .plot .grid{stroke:var(--line);stroke-width:1;}
 .plot .axis{stroke:var(--ink-soft);stroke-width:1;}
 .plot .tick{font-family:var(--mono);font-size:12px;fill:var(--muted);}
+.plot .chk-label{fill:var(--ink-soft);font-weight:600;}
 .plot .ln-you{fill:none;stroke:var(--clay-text);stroke-width:3;}
 .plot .ln-tour{fill:none;stroke:var(--ink);stroke-width:2.2;}
 .plot .ln-elite{fill:none;stroke:var(--blue-text);stroke-width:2.2;}
@@ -312,7 +313,21 @@ ul.plain{list-style:none;display:flex;flex-direction:column;gap:.45rem;}
 }
 /* ---------- laptop ---------- */
 @media (min-width:1100px){
-  .layout{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-areas:"intro intro" "answer chance" "picture chart" "ladder coach" "sources sources";column-gap:1.1rem;align-items:start;}
+  .layout{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-areas:"intro intro" "answer chance" "picture chart" "ladder ladder" "coach coach" "sources sources";column-gap:1.1rem;align-items:start;}
+  /* The ladder is the focal band of its row: table on the left at full weight, its notes beside it. The coach card
+     below flows its rows into balanced columns, so no column runs long and no blank gap opens. */
+  .ladder{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:2rem;align-items:start;}
+  .ladder > .card-head{grid-column:1 / -1;}
+  .ladder > .ctx{grid-column:1;grid-row:2;}
+  .ladder > .table-wrap{grid-column:1;grid-row:3 / span 3;}
+  .ladder > .ladder-you{grid-column:2;grid-row:2 / span 2;margin-top:0;font-size:1rem;}
+  .ladder > #ladder-s3{grid-column:2;grid-row:4;margin-top:.3rem;}
+  .ladder > .source-line:last-child{grid-column:2;grid-row:4;margin-top:.3rem;}
+  .ladder > #ladder-s3:not([hidden]) ~ .source-line:last-child{grid-row:5;}
+  .ladder-tbl td.num{font-size:1.1rem;}
+  .ladder-tbl tbody th{font-size:1rem;}
+  .coach-card{columns:3;column-gap:1.6rem;column-rule:1px solid var(--line);padding:.5rem .9rem;}
+  .co-row{grid-template-columns:minmax(0,1fr);break-inside:avoid;border-bottom:0;padding:.3rem 0 .6rem;}
   .intro{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;column-gap:1.5rem;align-items:end;}
   .intro .kicker,.intro h1,.intro .always{grid-column:1;}
   .intro .lede{grid-column:2;grid-row:1 / span 3;align-self:end;}
