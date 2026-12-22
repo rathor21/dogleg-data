@@ -17,6 +17,11 @@
 //       Lists open PRs to main whose last gate verdict is FAIL and whose
 //       branch has had no commit for STUCK_HOURS. Tool PRs are left out.
 //
+//   node scripts/org/org.mjs postlog <entry id | reply> <X post id>
+//   node scripts/org/org.mjs postlog <entry id> skipped "<reason>"
+//       Writes one comment on "Post log" and reads it back. Safe to rerun: an
+//       X post or a skipped entry already on the log is left alone.
+//
 // Agents: conductor, evaluator, publisher.
 
 import { spawnSync } from "node:child_process";
@@ -29,6 +34,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const REPO = "rathor21/dogleg-data";
 export const CONTROL_ISSUE = 63;
 export const LEDGER_ISSUE = 69;
+export const POST_LOG_ISSUE = 70;
 export const PAUSE_LABEL = "org:paused";
 const AGENTS = new Set(["conductor", "evaluator", "publisher"]);
 
@@ -200,8 +206,47 @@ function stuck() {
   }
 }
 
+// The Post log line for one entry, or null when the arguments cannot make one.
+export function postLogLine(entry, xId, reason, at) {
+  if (!/^(\d{3}-\d{2}|reply)$/.test(entry ?? "")) return null;
+  if (xId === "skipped") return entry !== "reply" && reason ? `Entry ${entry} · skipped · ${reason} · ${at}` : null;
+  if (!/^\d{15,20}$/.test(xId ?? "")) return null;
+  return `${entry === "reply" ? "Reply" : `Entry ${entry}`} · X post ${xId} · https://x.com/doglegdata/status/${xId} · ${at}`;
+}
+
+export function alreadyLogged(bodies, entry, xId) {
+  const mark = xId === "skipped" ? `Entry ${entry} · skipped · ` : ` · X post ${xId} · `;
+  return bodies.some((body) => body.includes(mark));
+}
+
+function postlog(entry, xId, reason) {
+  const line = postLogLine(entry, xId, reason, `${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC`);
+  if (!line) {
+    console.error('usage: postlog <NNN-NN | reply> <X post id>, or postlog <NNN-NN> skipped "<reason>"');
+    return 2;
+  }
+  const route = `repos/${REPO}/issues/${POST_LOG_ISSUE}/comments`;
+  const read = run("gh", ["api", `${route}?per_page=100`, "--paginate", "--jq", ".[].body | @json"]);
+  if (read.code !== 0) {
+    console.error(`could not read Post log: ${read.err || read.out}`);
+    return 2;
+  }
+  if (alreadyLogged(read.out.split("\n").filter(Boolean).map((l) => JSON.parse(l)), entry, xId)) {
+    console.log("already on Post log");
+    return 0;
+  }
+  const post = run("gh", ["api", "-X", "POST", route, "-f", `body=${line}`, "--jq", ".body"]);
+  if (post.code !== 0 || !post.out.startsWith(line)) {
+    console.error(`Post log write failed: ${post.err || post.out}`);
+    return 2;
+  }
+  console.log(line);
+  return 0;
+}
+
 function main([command, agent, ...rest]) {
   if (command === "stuck") return stuck();
+  if (command === "postlog") return postlog(agent, rest[0], rest.slice(1).join(" ").trim());
   if (!AGENTS.has(agent)) {
     console.error(`agent must be one of ${[...AGENTS].join(", ")}`);
     return 2;
@@ -211,7 +256,7 @@ function main([command, agent, ...rest]) {
     return preflight(agent, lane);
   }
   if (command === "ledger") return ledger(agent, rest.join(" ").trim() || "no summary given");
-  console.error("command must be preflight, ledger or stuck");
+  console.error("command must be preflight, ledger, postlog or stuck");
   return 2;
 }
 

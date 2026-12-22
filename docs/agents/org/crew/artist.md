@@ -1,7 +1,5 @@
 # Artist brief
 
-Model: Opus 5.5.
-
 ## Input
 
 The spec, the page layout, `.impeccable.md`, and `Gemini_Image_Prompts.md` for the house style.

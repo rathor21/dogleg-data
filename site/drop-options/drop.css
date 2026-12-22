@@ -95,7 +95,7 @@ button,input,output,select{font:inherit;color:inherit;}
 /* ---------- the option rows: one grid, one left edge, one precision per number column ---------- */
 .ref-fld{display:flex;flex-direction:column;gap:.2rem;margin-bottom:.7rem;padding:0 .5rem;}
 .in-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.5rem;align-items:start;min-width:0;}
-.step{display:flex;align-items:stretch;min-height:2.75rem;min-width:0;}
+.step{display:flex;align-items:stretch;min-height:calc(2.75rem + 3px);min-width:0;}
 .step-b{flex:none;width:2.75rem;min-height:2.75rem;border:1.5px solid var(--ink-soft);background:var(--paper);font-family:var(--mono);font-size:1.25rem;font-weight:600;cursor:pointer;line-height:1;touch-action:manipulation;}
 .step-b:first-child{border-radius:var(--radius) 0 0 var(--radius);}
 .step-b:last-child{border-radius:0 var(--radius) var(--radius) 0;}

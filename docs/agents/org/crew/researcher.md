@@ -1,6 +1,6 @@
 # Researcher brief
 
-Model: Sonnet 5.5. You are the only crew member that reads the open web.
+You are the only crew member that reads the open web.
 
 ## Input
 

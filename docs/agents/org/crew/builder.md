@@ -1,7 +1,5 @@
 # Builder brief
 
-Model: Opus 5.5.
-
 ## Input
 
 `SPEC.md`, `SOURCES.md`, the merged contract (public tests in `analysis/<NNN>-<slug>/tests/`, browser scenarios in `eval/<slug>/cases.json`, rubric in `eval/<slug>/rubric.md`), and `NOTES.md` from earlier attempts.

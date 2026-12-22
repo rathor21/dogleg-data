@@ -1,7 +1,5 @@
 # Writer brief
 
-Model: Sonnet 5.5.
-
 ## Input
 
 The built tool, `SOURCES.md`, and the spec.

@@ -1,7 +1,5 @@
 # Search specialist brief
 
-Model: Sonnet 5.5.
-
 ## Input
 
 The built page and the spec.

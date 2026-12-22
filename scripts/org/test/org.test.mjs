@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { claimComment, claimHolder, formatReading, isPaused, isStuck, lastVerdict, ledgerComment } from "../org.mjs";
+import { alreadyLogged, claimComment, claimHolder, formatReading, isPaused, isStuck, lastVerdict, ledgerComment, postLogLine } from "../org.mjs";
 
 describe("org steps", () => {
   it("sees the pause label", () => {
@@ -49,6 +49,29 @@ describe("run claims", () => {
       at("2026-12-21T18:00:00Z", 11, claimComment("evaluator", "x")),
     ];
     assert.equal(claimHolder(comments, "conductor", now), null);
+  });
+});
+
+describe("post log", () => {
+  const id = "2135380240192970967";
+
+  it("writes the line the publisher matches entries on", () => {
+    assert.equal(postLogLine("005-04", id, "", "t"), `Entry 005-04 · X post ${id} · https://x.com/doglegdata/status/${id} · t`);
+    assert.equal(postLogLine("reply", id, "", "t").startsWith("Reply · X post "), true);
+    assert.equal(postLogLine("005-04", "skipped", "names a person", "t"), "Entry 005-04 · skipped · names a person · t");
+  });
+
+  it("refuses the file path that replaced entries 005-04 and 005-05", () => {
+    assert.equal(postLogLine("@/tmp/claude-0/scratchpad/log-005-04.md", undefined, "", "t"), null);
+    assert.equal(postLogLine("005-04", "@/tmp/log.md", "", "t"), null);
+    assert.equal(postLogLine("005-04", "skipped", "", "t"), null);
+  });
+
+  it("finds a post that is already logged, and only that one", () => {
+    const log = [postLogLine("005-04", id, "", "t")];
+    assert.equal(alreadyLogged(log, "005-04", id), true);
+    assert.equal(alreadyLogged(log, "005-05", "2135440595640270900"), false);
+    assert.equal(alreadyLogged(log, "005-04", "skipped"), false);
   });
 });
 
