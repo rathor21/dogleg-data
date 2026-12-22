@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<!--
+Tool 021: how many yards is 1 mph of swing speed worth? Swing speed gain calculator.
+Contract: analysis/021-swing-speed/CONTRACT.md. Unlisted until promotion: no nav link, no sitemap entry, no tools hub card.
+
+Every number on this page comes from one of two places:
+- SOURCES.md (S-numbers), written into the markup below with its S-number beside it, or
+- the model: speed.js (browser port of analysis/021-swing-speed/speed.py, reading the 004 model through table.js),
+  rendered live by app.js through view.js. analysis/021-swing-speed/results/published.json holds every text the page
+  prints from the model on its default screen and on each browser scenario; tests/parity.mjs checks view.js against
+  it. The answers section below the main element is written by scripts/seo/prerender.mjs from speed.js and checked
+  against results/.
+
+URL keys: k, v, g, s, u (see CONTRACT.md, "URL rules").
+Focal element: the headline (#headline), "+5 mph: about 10 yd longer, worth about 1.0 stroke a round", with its
+source chips (#head-src) under it. The speed, gain, smash and unit inputs sit above it, quieter.
+Artist: the hero slot is #hero in the intro, beside the title at 700 px and up, hidden on a phone. Add class "has-art"
+and the <img> (art/hero-720.webp, art/hero-1376.webp), then the og:image and twitter:image tags, as
+site/drop-options does. Keep its height under the headline's type.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Swing speed to distance: how much does 5 mph add? · Dogleg Data</title>
+<meta name="description" content="How much distance does 5 mph of swing speed add? About 10 yd at 94 mph, modeled. Swing speed to distance with carry, total and strokes a round.">
+<link rel="canonical" href="https://doglegdata.com/swing-speed/">
+<meta name="theme-color" content="#F4EDE0">
+<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Swing speed to distance: how much does 5 mph add? · Dogleg Data">
+<meta property="og:description" content="How much distance does 5 mph of swing speed add? About 10 yd at 94 mph, modeled. Swing speed to distance with carry, total and strokes a round.">
+<meta property="og:url" content="https://doglegdata.com/swing-speed/">
+<meta property="og:site_name" content="Dogleg Data">
+<meta property="og:image" content="https://doglegdata.com/swing-speed/art/hero-1376.webp">
+<meta property="og:image:width" content="1376">
+<meta property="og:image:height" content="584">
+<meta property="og:image:alt" content="Retro illustration of a golf ball flying along a long dotted arc from a tee to a far fairway, with a flagstick, trees, blue hills and a low sun beyond">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Swing speed to distance: how much does 5 mph add? · Dogleg Data">
+<meta name="twitter:description" content="How much distance does 5 mph of swing speed add? About 10 yd at 94 mph, modeled. Swing speed to distance with carry, total and strokes a round.">
+<meta name="twitter:image" content="https://doglegdata.com/swing-speed/art/hero-1376.webp">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://doglegdata.com/swing-speed/#tool",
+      "name": "Dogleg Data Swing Speed Gain Calculator",
+      "url": "https://doglegdata.com/swing-speed/",
+      "applicationCategory": "Sports",
+      "operatingSystem": "Any (web browser)",
+      "image": "https://doglegdata.com/swing-speed/art/hero-1376.webp",
+      "description": "How many yards is 1 mph of swing speed worth? Type your driver club speed or ball speed and a gain in mph, and see the carry and total before and after from a ball flight model, where your speed sits among published averages, and the strokes a round the extra yards are worth on average.",
+      "publisher": {
+        "@id": "https://doglegdata.com/#org"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://doglegdata.com/swing-speed/#page",
+      "url": "https://doglegdata.com/swing-speed/",
+      "name": "Swing speed to distance: how much does 5 mph add? \u00b7 Dogleg Data",
+      "description": "How much distance does 5 mph of swing speed add? About 10 yd at 94 mph, modeled. Swing speed to distance with carry, total and strokes a round.",
+      "abstract": "For an average amateur driver at 94 mph club speed, our ball flight model gives about 2.0 yd of total and 3.0 yd of carry per mph (MODELED, S8). +5 mph: about 10 yd longer, worth about 1.0 stroke a round, at 0.098 strokes per yard of driving distance (S16, an average from amateur rounds). Vendor rules of thumb of up to 3 yd per mph are ceilings (S1, S3), and pooled controlled training trials measured +2.3 mph of club speed with low certainty (S20).",
+      "primaryImageOfPage": "https://doglegdata.com/swing-speed/art/hero-1376.webp",
+      "mainEntity": {
+        "@id": "https://doglegdata.com/swing-speed/#tool"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Dogleg Data",
+        "url": "https://doglegdata.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://doglegdata.com/#org",
+        "name": "Dogleg Data",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://doglegdata.com/assets/brand/avatar-512.png"
+        }
+      }
+    }
+  ]
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/swing-speed/swing.css">
+</head>
+<body>
+<a class="skip-link" href="#answer">Skip to the answer</a>
+<div class="wrap">
+
+<header class="page-head">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dogleg Data mark">
+      <path d="M8 28 V14 Q8 8 14 8 H21" fill="none" stroke="#1C1B18" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="26" cy="8" r="3.5" fill="#C05A36"/>
+    </svg>
+    <span class="wordmark">Dogleg Data</span>
+    <span class="tagline">Play the percentages</span>
+    <a class="home-link" href="/">&larr; <span class="long">Dogleg Data </span>home</a>
+  </div>
+</header>
+
+<div id="app-loading" class="state-msg" role="status">Loading the swing speed calculator&hellip;</div>
+<div id="app-error" class="state-msg state-error" role="alert" hidden>Could not load the swing speed calculator. Try refreshing the page.</div>
+<noscript><div class="state-msg state-error">The swing speed calculator needs JavaScript. Turn it on and reload.</div></noscript>
+
+<main id="app" class="layout" hidden>
+
+  <section class="intro" aria-labelledby="page-title">
+    <p class="kicker">Tool N&ordm; 021 &middot; Swing speed gain calculator</p>
+    <h1 id="page-title">How many yards is 1&nbsp;mph of swing speed worth?</h1>
+    <!-- Hero art: inside the intro, beside the title at 700 px and up, hidden on a phone. Its height stays under the headline's type. -->
+    <figure class="hero has-art" id="hero" aria-hidden="true"><img src="art/hero-720.webp" srcset="art/hero-720.webp 720w, art/hero-1376.webp 1376w" sizes="(min-width:700px) 190px, 100vw" width="1376" height="584" decoding="async" alt=""></figure>
+    <p class="lede">About 2 to 3 yards per mph of driver club speed, and about a tenth of a stroke a round per yard. Type your speed and a gain.</p>
+  </section>
+
+  <section class="card answer" id="answer" aria-label="Your speed, the gain and the answer">
+    <div class="pick">
+      <div class="fld">
+        <label class="field-label" for="speed-in" id="speed-h">Driver speed now</label>
+        <div class="in-row">
+          <div class="seg seg-kind" role="group" aria-label="Speed you type">
+            <button type="button" id="k-club" aria-pressed="true">Club<span class="seg-long"> speed</span></button>
+            <button type="button" id="k-ball" aria-pressed="false">Ball<span class="seg-long"> speed</span></button>
+          </div>
+          <div class="step">
+            <button type="button" class="step-b" id="speed-dn" aria-label="1 mph slower">&minus;</button>
+            <input type="text" id="speed-in" class="num-in" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="speed-err conv">
+            <button type="button" class="step-b" id="speed-up" aria-label="1 mph faster">+</button>
+          </div>
+        </div>
+        <p class="conv" id="conv"></p>
+        <p class="err" id="speed-err"></p>
+      </div>
+      <div class="fld">
+        <p class="field-label" id="gain-h">Gain in club speed</p>
+        <div class="seg seg-gain" id="gain-presets" role="group" aria-labelledby="gain-h">
+          <button type="button" data-g="2" aria-pressed="false"><span class="pg">2 mph</span><span class="pg-note">trials, S20</span></button>
+          <button type="button" data-g="5" aria-pressed="true"><span class="pg">5 mph</span></button>
+          <button type="button" data-g="10" aria-pressed="false"><span class="pg">10 mph</span></button>
+        </div>
+      </div>
+      <div class="in-row in-row-2">
+        <div class="fld">
+          <label class="field-label" for="gain-in">Any gain, 1 to 15</label>
+          <div class="step">
+            <button type="button" class="step-b" id="gain-dn" aria-label="Gain 1 mph smaller">&minus;</button>
+            <input type="text" id="gain-in" class="num-in" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="gain-err">
+            <button type="button" class="step-b" id="gain-up" aria-label="Gain 1 mph larger">+</button>
+          </div>
+        </div>
+        <div class="fld">
+          <p class="field-label" id="units-h">Distance in</p>
+          <div class="seg seg-units" role="group" aria-labelledby="units-h">
+            <button type="button" id="u-yd" aria-pressed="true">Yards</button>
+            <button type="button" id="u-m" aria-pressed="false">Metres</button>
+          </div>
+        </div>
+      </div>
+      <p class="err" id="gain-err"></p>
+      <div class="in-row in-row-2">
+        <div class="fld">
+          <label class="field-label" for="smash-in">Smash factor</label>
+          <div class="step">
+            <button type="button" class="step-b" id="smash-dn" aria-label="Smash 0.01 lower">&minus;</button>
+            <input type="text" id="smash-in" class="num-in" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="smash-err">
+            <button type="button" class="step-b" id="smash-up" aria-label="Smash 0.01 higher">+</button>
+          </div>
+        </div>
+        <p class="smash-note" id="smash-note">Sets the ball speed column. Average man 1.44&nbsp;<span class="srcs">(<a class="sref" href="#s9">S9</a>)</span></p>
+      </div>
+      <p class="err" id="smash-err"></p>
+    </div>
+    <div class="ans">
+      <p class="ans-tag">Driver, average amateur swing</p>
+      <p class="headline" id="headline" aria-live="polite"></p>
+      <p class="head-src" id="head-src"></p>
+      <p class="tour-line" id="tour-line"></p>
+    </div>
+  </section>
+
+  <section class="card strip" id="strip" aria-labelledby="strip-h">
+    <div class="card-head">
+      <h2 id="strip-h">Before and after</h2>
+      <span class="ctx-chip" id="strip-ctx"></span>
+    </div>
+    <div class="tbl-fit">
+      <table class="tbl strip-tbl">
+        <caption class="sr-only">Club speed, ball speed, carry and total, now and with the gain</caption>
+        <thead>
+          <tr class="th-group"><td></td><th scope="colgroup" colspan="2">Speed</th><th scope="colgroup" colspan="2"><span class="tag tag-mod">MODELED</span></th></tr>
+          <tr><td></td><th scope="col" class="num">Club mph</th><th scope="col" class="num" id="ball-head"></th><th scope="col" class="num" id="carry-head"></th><th scope="col" class="num" id="total-head"></th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Now</th><td class="num" id="s-now-0"></td><td class="num" id="s-now-1"></td><td class="num" id="s-now-2"></td><td class="num" id="s-now-3"></td></tr>
+          <tr><th scope="row" id="s-after-l"></th><td class="num" id="s-after-0"></td><td class="num" id="s-after-1"></td><td class="num" id="s-after-2"></td><td class="num" id="s-after-3"></td></tr>
+          <tr class="gain-row"><th scope="row">Gain</th><td class="num" id="s-gain-0"></td><td class="num" id="s-gain-1"></td><td class="num" id="s-gain-2"></td><td class="num" id="s-gain-3"></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="per-mph" id="per-mph"></p>
+    <p class="source-line" id="strip-note"></p>
+    <div class="share">
+      <button type="button" class="btn" id="copy-btn">Copy link with these settings</button>
+      <span class="copy-msg" id="copy-msg" role="status"></span>
+    </div>
+  </section>
+
+  <section class="card ladder" id="ladder" aria-labelledby="ladder-h">
+    <div class="card-head">
+      <h2 id="ladder-h">Where your speed sits</h2>
+    </div>
+    <p class="legend"><span class="lg lg-you">You</span><span class="lg lg-men">Men</span><span class="lg lg-women">Women</span><span class="lg lg-tour">Tour</span></p>
+    <div class="tbl-fit">
+      <table class="tbl ladder-tbl">
+        <caption class="sr-only">Driver club and ball speed by group, fastest first, with your two speeds placed among them</caption>
+        <thead><tr><th scope="col">Driver, fastest first</th><th scope="col" class="num">Club mph</th><th scope="col" class="num">Ball mph</th><th scope="col" class="src-col">Source</th></tr></thead>
+        <tbody id="ladder-body"></tbody>
+      </table>
+    </div>
+    <p class="source-line">Men and women by handicap from the TrackMan Combine&nbsp;<span class="srcs">(<a class="sref" href="#s9">S9</a>)</span>; Tour from TrackMan 2023 averages&nbsp;<span class="srcs">(<a class="sref" href="#s10">S10</a>)</span>. Ball speeds as published; your rows use your smash.</p>
+  </section>
+
+  <section class="card thumb" id="thumb" aria-labelledby="thumb-h">
+    <div class="card-head">
+      <h2 id="thumb-h">The rule of thumb check</h2>
+    </div>
+    <p class="caution"><b>Read the vendor figures as ceilings.</b> TrackMan and FlightScope say &ldquo;up to&rdquo;, and TrackMan&rsquo;s blog figures do not say whether they mean carry or total.</p>
+    <div class="own">
+      <p class="own-k">This page</p>
+      <p class="own-v"><span id="thumb-own"></span>&nbsp;<span class="tag tag-mod">MODELED</span></p>
+      <p class="own-s" id="thumb-span"></p>
+    </div>
+    <ul class="fig-list">
+      <li><span class="fig">up to 3 yd</span><span class="fig-t">per mph of club speed; carry or total not stated. TrackMan&nbsp;<span class="srcs">(<a class="sref" href="#s1">S1</a>)</span></span></li>
+      <li><span class="fig">up to 2.5 yd carry</span><span class="fig-t">per mph of club speed, with no data shown. FlightScope&nbsp;<span class="srcs">(<a class="sref" href="#s3">S3</a>)</span></span></li>
+      <li><span class="fig">up to 2 yd</span><span class="fig-t">per mph of ball speed. TrackMan&nbsp;<span class="srcs">(<a class="sref" href="#s2">S2</a>)</span></span></li>
+      <li><span class="fig">about 2 yd carry</span><span class="fig-t">per mph of ball speed, called a rough guide. Foresight&nbsp;<span class="srcs">(<a class="sref" href="#s4">S4</a>)</span></span></li>
+      <li><span class="fig">3.2 yd carry</span><span class="fig-t">per mph of club speed from 75 to 120 mph, with launch and spin re-optimised at each speed. TrackMan 2010 fitting chart&nbsp;<span class="srcs">(<a class="sref" href="#s5">S5</a>)</span></span></li>
+    </ul>
+    <p class="source-line">Per mph of ball speed is a different scale: 1 mph of club speed gives about 1.4 mph of ball speed at an average smash&nbsp;<span class="srcs">(<a class="sref" href="#s9">S9</a>)</span>.</p>
+  </section>
+
+  <section class="card training" id="training" aria-labelledby="training-h">
+    <div class="card-head">
+      <h2 id="training-h">What training has measured</h2>
+    </div>
+    <div class="t-lead">
+      <p class="t-fig"><span class="nw">+2.3 mph</span> club speed <span class="nw">(0.9 to 3.8)</span></p>
+      <p class="t-text">Pooled from the controlled trials in a review of 33 studies and 798 golfers: physical training of any kind, 4 weeks or more. Certainty of the evidence: <b>low</b>&nbsp;<span class="srcs">(<a class="sref" href="#s20">S20</a>)</span>.</p>
+    </div>
+    <h3>Other studies</h3>
+    <ul class="t-list">
+      <li><span class="t-k">Strength work</span><span class="t-v">General strength plus golf-specific training averaged 4.1% more club speed; general strength alone 1.6%. A review of 20 studies&nbsp;<span class="srcs">(<a class="sref" href="#s21">S21</a>)</span>.</span></li>
+      <li><span class="t-k">Overspeed warm-up</span><span class="t-v">A weighted-club warm-up added 2.6 mph of club speed on the first set, with no ball speed change, and the effect faded. 12 golfers under 3 handicap, one session&nbsp;<span class="srcs">(<a class="sref" href="#s22">S22</a>)</span>.</span></li>
+    </ul>
+    <h3>Company run</h3>
+    <ul class="t-list t-co">
+      <li><span class="t-k">Par4Success</span><span class="t-v">+1.8 mph on average over 6 weeks, 29 golfers. An in-house trial by a training business, not peer reviewed&nbsp;<span class="srcs">(<a class="sref" href="#s23">S23</a>)</span>.</span></li>
+      <li><span class="t-k">SuperSpeed Golf</span><span class="t-v">+4 to +8 mph over 6 weeks in studies its own research director led. The page shows no control group&nbsp;<span class="srcs">(<a class="sref" href="#s24">S24</a>)</span>.</span></li>
+    </ul>
+    <p class="t-close">The pooled trials gained less than this page&rsquo;s 5 mph default. No study here tells you what a plan will add for you: measure your own speed before and after.</p>
+  </section>
+
+  <section class="card coach" id="coach" aria-labelledby="coach-h">
+    <div class="card-head">
+      <h2 id="coach-h">With a student</h2>
+    </div>
+    <dl class="coach-card">
+      <div class="co-row"><dt>Three swings, one monitor</dt><dd>Measure three swings on the same launch monitor before and after a speed block, and compare the averages.</dd></div>
+      <div class="co-row"><dt>Like with like</dt><dd>Compare club speed to club speed and ball speed to ball speed. A ball speed gain can come from better strike as well as more speed.</dd></div>
+      <div class="co-row"><dt>Strike, then yards</dt><dd>Check strike with our <a href="/smash-factor/">smash factor checker</a> and check dispersion before you bank the yards. We found no source that measures how added speed changes accuracy&nbsp;<span class="srcs">(<a class="sref" href="#g5">G5</a>)</span>.</dd></div>
+      <div class="co-row"><dt>Fairways held</dt><dd>The strokes figure assumes the fairways you hit stay the same&nbsp;<span class="srcs">(<a class="sref" href="#s16">S16</a>)</span>. Yards that cost fairways are worth less.</dd></div>
+    </dl>
+  </section>
+
+  <section class="card sources" id="sources" aria-labelledby="sources-h">
+    <div class="card-head">
+      <h2 id="sources-h">Sources and assumptions</h2>
+    </div>
+    <div class="src-grid">
+      <div>
+        <h3>What the page assumes</h3>
+        <ul class="plain">
+          <li><b>Distances are MODELED.</b> Carry and total come from our ball flight model&rsquo;s average amateur driver (tool 004, the TrackMan Combine average golfer). The model scales the speed and holds loft, attack, path, face and spin trim, with a center strike at every smash&nbsp;<span class="srcs">(<a class="sref" href="#s8">S8</a>)</span>.</li>
+          <li><b>The range starts at 75 mph.</b> Below 75 mph the model&rsquo;s roll cap sets the total. Above 120 mph the model runs past the 2010 chart&rsquo;s rows&nbsp;<span class="srcs">(<a class="sref" href="#s5">S5</a>)</span>.</li>
+          <li><b>Smash changes only the ball speed column.</b> It also converts a typed ball speed to club speed, half up to a whole mph. The gain is always club speed.</li>
+          <li><b>Strokes are an average association.</b> 0.0070 strokes per yard per hole, times 14 drives, from amateur rounds with handicap and hole length controlled. The fit is loose (R&sup2; 0.16 to 0.26) and holds fairways hit the same. It does not show that added speed causes the gain. Tour row: 0.0050 per yard per hole&nbsp;<span class="srcs">(<a class="sref" href="#s16">S16</a>)</span>.</li>
+          <li><b>Printed values first.</b> Each gain is the after value minus the now value as printed, so the strip adds up on screen. Strokes use the yards gained, in yards, in either unit.</li>
+          <li><b>One USGA figure stays off this page.</b> We could not open the USGA report on recreational golfers, so nothing here rests on it&nbsp;<span class="srcs">(<a class="sref" href="#s6">S6</a>, not read)</span>.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Source list</h3>
+        <ol class="src-list">
+          <li id="s1"><b>S1</b> TrackMan, What is Club Speed?, 2024. <a href="https://www.trackman.com/blog/golf/what-is-club-speed">trackman.com</a></li>
+          <li id="s2"><b>S2</b> TrackMan, What is Ball Speed?, 2024. <a href="https://www.trackman.com/blog/golf/ball-speed">trackman.com</a></li>
+          <li id="s3"><b>S3</b> FlightScope, Optimizing Your Club Speed in Golf. <a href="https://flightscope.com/pages/optimizing-your-club-speed-in-golf">flightscope.com</a></li>
+          <li id="s4"><b>S4</b> Foresight Sports, What Is Ball Speed in Golf. <a href="https://www.foresightsports.com/blog/what-ball-speed-golf-breaking-down-data">foresightsports.com</a></li>
+          <li id="s5"><b>S5</b> TrackMan Driver Fitting Chart, 2010, model output. <a href="https://wishongolf.com/wp-content/uploads/2012/07/TrackMan-Driver-Optimization_2010.pdf">wishongolf.com</a></li>
+          <li id="s6"><b>S6</b> USGA, TrackMan DI Project, Golfer Performance Measurement, 2023 update. Not read: the file refused us.</li>
+          <li id="s8"><b>S8</b> Our ball flight model, tool 004, amateur driver preset. MODELED. <a href="https://github.com/rathor21/dogleg-data/tree/main/analysis/004-ball-flight-laws">github.com</a></li>
+          <li id="s9"><b>S9</b> TrackMan Combine driver averages by handicap, men and women. <a href="https://www.trackman.com/blog/golf/smash-factor">trackman.com</a></li>
+          <li id="s10"><b>S10</b> TrackMan 2023 PGA Tour and LPGA driver averages. <a href="https://github.com/rathor21/dogleg-data/blob/main/docs/sources/004_Source_Log.md">source log</a></li>
+          <li id="s16"><b>S16</b> R&amp;A and USGA, The Value of Distance, Distance Insights R56. <a href="https://assets.randa.org/c42c7bf4-dca7-00ea-4f2e-373223f80f76/099206c0-a888-4918-97a3-56c7fd9614a6/R56%20-%20The%20Value%20of%20Distance.pdf">randa.org</a></li>
+          <li id="s20"><b>S20</b> Johansen et al., Effects of Physical Training Interventions on Golf Shot Performance, Sports Medicine, 2026. <a href="https://link.springer.com/article/10.1007/s40279-026-02531-3">springer.com</a></li>
+          <li id="s21"><b>S21</b> Uthoff, Sommerfield and Pichardo, J Strength Cond Res, 2021. <a href="https://pubmed.ncbi.nlm.nih.gov/34224506/">pubmed</a></li>
+          <li id="s22"><b>S22</b> H&eacute;bert-Losier and Wardell, Sports Biomechanics, 2024. <a href="https://pubmed.ncbi.nlm.nih.gov/36112940/">pubmed</a></li>
+          <li id="s23"><b>S23</b> Par4Success, Low Volume Overspeed Training, 2019. Company run. <a href="https://par4success.com/wp-content/uploads/2019/09/Overspeed-Training-Low-Volume-Protocol-Research-1.pdf">par4success.com</a></li>
+          <li id="s24"><b>S24</b> SuperSpeed Golf, Does overspeed training work? Seller&rsquo;s page. <a href="https://superspeedgolf.com/pages/does-overspeed-training-work">superspeedgolf.com</a></li>
+          <li id="g5"><b>G5</b> How added speed changes strike, accuracy and net score: none found.</li>
+        </ol>
+        <p class="source-line">Full source log: <a href="https://github.com/rathor21/dogleg-data/blob/main/analysis/021-swing-speed/SOURCES.md">SOURCES.md</a></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- prerender:start -->
+<!-- Generated by scripts/seo/prerender.mjs from this page's own model. Edit the script and rerun it; hand edits here are overwritten. -->
+<section class="card answers" id="answers" aria-labelledby="answers-h">
+  <h2 id="answers-h">How many yards is 1 mph of swing speed worth?</h2>
+  <p class="answers-lead">For an average amateur driver at 94 mph club speed, our ball flight model gives about 2.0 yd of total and 3.0 yd of carry per mph (MODELED, S8). +5 mph: about 10 yd longer, worth about 1.0 stroke a round, at 0.098 strokes per yard of driving distance (S16, an average from amateur rounds). Vendor rules of thumb of up to 3 yd per mph are ceilings (S1, S3), and pooled controlled training trials measured +2.3 mph of club speed with low certainty (S20).</p>
+  <p class="answers-cap" id="answers-cap">A 5 mph gain in driver club speed at each published average speed (S9, S10): total now, the yards gained in total and carry, total yards per mph, all MODELED with the 004 ball flight model&rsquo;s average amateur swing (S8), and the strokes a round at the amateur value of distance (S16).</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
+    <table class="tbl answers-table">
+      <thead><tr><th scope="col">Driver average</th><th scope="col" class="num">Club mph</th><th scope="col" class="num">Total yd now</th><th scope="col" class="num">+5 mph, total yd</th><th scope="col" class="num">+5 mph, carry yd</th><th scope="col" class="num">Total yd per mph</th><th scope="col" class="num">Strokes a round</th></tr></thead>
+      <tbody><tr><th scope="row">PGA Tour <span class="u">S10</span></th><td class="num">115</td><td class="num">278</td><td class="num">+8</td><td class="num">+10</td><td class="num">1.6</td><td class="num">0.8</td></tr><tr><th scope="row">Men scratch or better <span class="u">S9</span></th><td class="num">110</td><td class="num">269</td><td class="num">+9</td><td class="num">+10</td><td class="num">1.8</td><td class="num">0.9</td></tr><tr><th scope="row">Men 5 handicap <span class="u">S9</span></th><td class="num">101</td><td class="num">252</td><td class="num">+10</td><td class="num">+13</td><td class="num">2.0</td><td class="num">1.0</td></tr><tr><th scope="row">LPGA Tour <span class="u">S10</span></th><td class="num">96</td><td class="num">242</td><td class="num">+10</td><td class="num">+14</td><td class="num">2.0</td><td class="num">1.0</td></tr><tr><th scope="row">Men 10 handicap <span class="u">S9</span></th><td class="num">95</td><td class="num">240</td><td class="num">+10</td><td class="num">+14</td><td class="num">2.0</td><td class="num">1.0</td></tr><tr><th scope="row">Men average (14.5) <span class="u">S9</span></th><td class="num">94</td><td class="num">238</td><td class="num">+10</td><td class="num">+15</td><td class="num">2.0</td><td class="num">1.0</td></tr><tr><th scope="row">Men bogey <span class="u">S9</span></th><td class="num">92</td><td class="num">234</td><td class="num">+10</td><td class="num">+16</td><td class="num">2.0</td><td class="num">1.0</td></tr><tr><th scope="row">Women scratch or better <span class="u">S9</span></th><td class="num">90</td><td class="num">230</td><td class="num">+10</td><td class="num">+16</td><td class="num">2.0</td><td class="num">1.0</td></tr><tr><th scope="row">Women 5 handicap <span class="u">S9</span></th><td class="num">87</td><td class="num">223</td><td class="num">+11</td><td class="num">+16</td><td class="num">2.2</td><td class="num">1.1</td></tr><tr><th scope="row">Women 10 handicap <span class="u">S9</span></th><td class="num">83</td><td class="num">215</td><td class="num">+11</td><td class="num">+18</td><td class="num">2.2</td><td class="num">1.1</td></tr><tr><th scope="row">Women 15 handicap <span class="u">S9</span></th><td class="num">79</td><td class="num">206</td><td class="num">+11</td><td class="num">+18</td><td class="num">2.2</td><td class="num">1.1</td></tr></tbody>
+    </table>
+  </div>
+  <p class="source-line">Speeds from the TrackMan Combine <span class="srcs">(<a class="sref" href="#s9">S9</a>)</span> and TrackMan 2023 Tour averages <span class="srcs">(<a class="sref" href="#s10">S10</a>)</span>; distances MODELED <span class="srcs">(<a class="sref" href="#s8">S8</a>)</span>; strokes from the R&amp;A and USGA value of distance, 0.0070 per yard per hole over 14 drives <span class="srcs">(<a class="sref" href="#s16">S16</a>)</span>. From 110 mph the tool also shows the Tour value, 0.0050 per yard per hole. Use the tool above for your own speed and gain.</p>
+</section>
+<!-- prerender:end -->
+
+<footer class="foot">
+  <p class="signoff">Dogleg Data &middot; Play the percentages.</p>
+  <p>Charts are free to use with credit: <a href="/cite/">doglegdata.com/cite</a></p>
+</footer>
+
+</div>
+
+<script>
+/* If the app does not start (a failed module import, an old browser), swap the loading text for the error. */
+(function(){
+  function fail(){
+    if (window.__speedReady) return;
+    var l=document.getElementById('app-loading'), e=document.getElementById('app-error');
+    if (l) l.hidden=true;
+    if (e) e.hidden=false;
+  }
+  window.addEventListener('error', function(ev){ if (ev && ev.filename && /swing-speed/.test(ev.filename)) fail(); });
+  setTimeout(fail, 20000);
+})();
+</script>
+<script type="module" src="/swing-speed/app.js"></script>
+</body>
+</html>
