@@ -155,17 +155,17 @@ URL keys: c, cs, bs, sf, g, h, mon, m, ms (see CONTRACT.md, "The page").
         <label class="field-label" for="h-in">Handicap column</label>
         <select id="h-in" class="select"></select>
       </div>
-      <div class="fld">
+      <div class="fld fld-cs">
         <label class="field-label" for="cs-in">Club speed</label>
         <div class="unit-in"><input type="text" id="cs-in" class="num-in" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="cs-err"><span class="unit" id="cs-unit">mph</span></div>
         <p class="err" id="cs-err"></p>
       </div>
-      <div class="fld">
+      <div class="fld fld-bs">
         <label class="field-label" for="bs-in">Ball speed</label>
         <div class="unit-in"><input type="text" id="bs-in" class="num-in" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="bs-err"><span class="unit" id="bs-unit">mph</span></div>
         <p class="err" id="bs-err"></p>
       </div>
-      <div class="fld">
+      <div class="fld fld-sf">
         <label class="field-label" for="sf-in">Or smash <span class="unit-lbl">from the monitor</span></label>
         <input type="text" id="sf-in" class="num-in num-plain" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="sf-err">
         <p class="err" id="sf-err"></p>
@@ -246,7 +246,7 @@ URL keys: c, cs, bs, sf, g, h, mon, m, ms (see CONTRACT.md, "The page").
       <tbody id="face-body"></tbody>
     </table>
     <p class="note" id="lab-line"></p>
-    <p class="source-line">R&amp;A robot face mapping, modern 457 cc driver, 10 shots per point (<a class="sref" href="#s19">S19</a>). The report prints a 12.7 mm grid; the 25.4 mm rows are the researcher's reading of that grid. Face height 53 mm (<a class="sref" href="#s18">S18</a>), drawn to scale; the face width is a sketch.</p>
+    <p class="source-line">R&amp;A robot face mapping, modern 457 cc driver, 10 shots per point <span class="srcs">(<a class="sref" href="#s19">S19</a>)</span>. The report prints a 12.7 mm grid; the 25.4 mm rows are the researcher's reading of that grid. Face height 53 mm <span class="srcs">(<a class="sref" href="#s18">S18</a>)</span>, drawn to scale; the face width is a sketch.</p>
   </section>
 
   <section class="card irons" id="irons" aria-labelledby="irons-h">
@@ -256,8 +256,8 @@ URL keys: c, cs, bs, sf, g, h, mon, m, ms (see CONTRACT.md, "The page").
     </div>
     <p class="irons-you" id="irons-you"></p>
     <ul class="tour" id="tour-list"></ul>
-    <p class="irons-why">TrackMan says no standard exists for a good smash factor beyond the driver (<a class="sref" href="#s6">S6</a>). We found no published amateur average for any iron or wedge, so the page shows the Tour value as the one reference. Loft lowers smash: a pitching wedge sits near 1.25 (<a class="sref" href="#s1">S1</a>).</p>
-    <p class="source-line">PGA Tour, TrackMan 2023 averages (<a class="sref" href="#s5">S5</a>).</p>
+    <p class="irons-why">TrackMan says no standard exists for a good smash factor beyond the driver <span class="srcs">(<a class="sref" href="#s6">S6</a>)</span>. We found no published amateur average for any iron or wedge, so the page shows the Tour value as the one reference. Loft lowers smash: a pitching wedge sits near 1.25 <span class="srcs">(<a class="sref" href="#s1">S1</a>)</span>.</p>
+    <p class="source-line">PGA Tour, TrackMan 2023 averages <span class="srcs">(<a class="sref" href="#s5">S5</a>)</span>.</p>
   </section>
 
   <section class="card ceiling" id="ceiling" aria-labelledby="ceiling-h">
@@ -270,15 +270,15 @@ URL keys: c, cs, bs, sf, g, h, mon, m, ms (see CONTRACT.md, "The page").
       <div class="tile">
         <p class="tile-k">Face flexibility (CT)</p>
         <p class="tile-v">239 <span class="tile-u">&micro;s</span></p>
-        <p class="tile-s">plus an 18 &micro;s tolerance, at the face center and in the impact area (<a class="sref" href="#s11">S11</a>)</p>
+        <p class="tile-s">plus an 18 &micro;s tolerance, at the face center and in the impact area <span class="srcs">(<a class="sref" href="#s11">S11</a>)</span></p>
       </div>
       <div class="tile">
         <p class="tile-k">Spring effect (COR)</p>
         <p class="tile-v">0.822</p>
-        <p class="tile-s">plus a 0.008 tolerance, for woods since 1998 (<a class="sref" href="#s14">S14</a>)</p>
+        <p class="tile-s">plus a 0.008 tolerance, for woods since 1998 <span class="srcs">(<a class="sref" href="#s14">S14</a>)</span></p>
       </div>
     </div>
-    <p class="note">The R&amp;A ties a CT of 239 &micro;s to a COR of 0.822 (<a class="sref" href="#s14">S14</a>). A reading above 1.50 sits above every published average on this page. The tool still computes it and asks you to check the reading.</p>
+    <p class="note">The R&amp;A ties a CT of 239 &micro;s to a COR of 0.822 <span class="srcs">(<a class="sref" href="#s14">S14</a>)</span>. A reading above 1.50 sits above every published average on this page. The tool still computes it and asks you to check the reading.</p>
   </section>
 
   <section class="card coach" aria-labelledby="coach-h">
@@ -305,10 +305,10 @@ URL keys: c, cs, bs, sf, g, h, mon, m, ms (see CONTRACT.md, "The page").
       <div>
         <h3>The benchmarks</h3>
         <ul class="plain">
-          <li><b>TrackMan Combine averages, sample size not published.</b> The handicap columns give no sample size, dates or spread, so the page names no percentile and no target (<a class="sref" href="#s1">S1</a>).</li>
-          <li><b>1.44 against 1.415.</b> TrackMan lists the average golfer's smash as 1.44, yet its average speeds, 94 mph and 133 mph, give 1.415 (<a class="sref" href="#s1">S1</a> to <a class="sref" href="#s3">S3</a>). The page shows the columns as published.</li>
+          <li><b>TrackMan Combine averages, sample size not published.</b> The handicap columns give no sample size, dates or spread, so the page names no percentile and no target <span class="srcs">(<a class="sref" href="#s1">S1</a>)</span>.</li>
+          <li><b>1.44 against 1.415.</b> TrackMan lists the average golfer's smash as 1.44, yet its average speeds, 94 mph and 133 mph, give 1.415 <span class="srcs">(<a class="sref" href="#s1">S1</a> to <a class="sref" href="#s3">S3</a>)</span>. The page shows the columns as published.</li>
           <li><b>Published columns, nothing between.</b> The page offers the handicap columns TrackMan prints and no value between them. It never guesses a handicap from a smash.</li>
-          <li><b>No amateur iron numbers.</b> Irons and wedges get PGA Tour values alone (<a class="sref" href="#s5">S5</a>, <a class="sref" href="#s6">S6</a>).</li>
+          <li><b>No amateur iron numbers.</b> Irons and wedges get PGA Tour values alone <span class="srcs">(<a class="sref" href="#s5">S5</a>, <a class="sref" href="#s6">S6</a>)</span>.</li>
         </ul>
       </div>
       <div>
@@ -317,8 +317,8 @@ URL keys: c, cs, bs, sf, g, h, mon, m, ms (see CONTRACT.md, "The page").
           <li><b>The lab's amateur delivery.</b> Each carry uses the ball flight lab's amateur preset for the club at your club speed: center strike, square face, zero path. <span id="lab-smash-line"></span></li>
           <li><b>A forced smash moves ball speed and spin.</b> The page sets ball speed to club speed times the smash and scales spin with it. Launch angle holds.</li>
           <li><b>Women's columns run on the same preset.</b> The lab has one amateur delivery per club, so the women's columns use it too.</li>
-          <li><b>Robot data on one driver.</b> The face losses come from one robot and one modern 457 cc driver at 109 mph (<a class="sref" href="#s19">S19</a>). The 25.4 mm rows are the researcher's reading of the 12.7 mm grid.</li>
-          <li><b>Monitors differ.</b> Radar and camera units measure club speed at different points on the head (<a class="sref" href="#s7">S7</a>, <a class="sref" href="#s8">S8</a>).</li>
+          <li><b>Robot data on one driver.</b> The face losses come from one robot and one modern 457 cc driver at 109 mph <span class="srcs">(<a class="sref" href="#s19">S19</a>)</span>. The 25.4 mm rows are the researcher's reading of the 12.7 mm grid.</li>
+          <li><b>Monitors differ.</b> Radar and camera units measure club speed at different points on the head <span class="srcs">(<a class="sref" href="#s7">S7</a>, <a class="sref" href="#s8">S8</a>)</span>.</li>
         </ul>
       </div>
       <div>

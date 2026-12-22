@@ -228,16 +228,23 @@ def page_view(st):
             v["headline"] = f"{head} The {who}{COLUMN_NAME['scratch']} column shows {sc['smash_text']}."
         else:
             v["headline"] = f"{head} The {who}{COLUMN_NAME[ch['key']]} column shows {ch['smash_text']}; scratch shows {sc['smash_text']}."
-        gap = (f"{at}, {name}'s {ch['smash_text']} gives {ch['ball_text']} {su} of ball speed "
-               f"({ch['ball_gain_text']} {su}) and {ch['carry_gain_text']} {du} of modeled carry.")
+        if ch["ball_gain_text"] == signed(0, 1):
+            gap = f"{at}, your {v['smash_text']} matches {name}'s {ch['smash_text']}: {ch['ball_text']} {su} of ball speed."
+        else:
+            gap = (f"{at}, {name}'s {ch['smash_text']} gives {ch['ball_text']} {su} of ball speed "
+                   f"({ch['ball_gain_text']} {su}) and {ch['carry_gain_text']} {du} of modeled carry.")
         if ch["key"] != "scratch":
             gap += f" Scratch's {sc['smash_text']} gives {sc['carry_gain_text']} {du}."
         v["gap_text"] = gap
     else:
         v["scratch_smash_text"] = ""
         v["headline"] = f"{head} The PGA Tour average for the {CLUB_NAME[club]} is {ch['smash_text']}."
-        v["gap_text"] = (f"{at}, the Tour {CLUB_NAME[club]}'s {ch['smash_text']} gives {ch['ball_text']} {su} of ball "
-                         f"speed ({ch['ball_gain_text']} {su}) and {ch['carry_gain_text']} {du} of modeled carry.")
+        if ch["ball_gain_text"] == signed(0, 1):
+            v["gap_text"] = (f"{at}, your {v['smash_text']} matches the Tour {CLUB_NAME[club]}'s {ch['smash_text']}: "
+                             f"{ch['ball_text']} {su} of ball speed.")
+        else:
+            v["gap_text"] = (f"{at}, the Tour {CLUB_NAME[club]}'s {ch['smash_text']} gives {ch['ball_text']} {su} of ball "
+                             f"speed ({ch['ball_gain_text']} {su}) and {ch['carry_gain_text']} {du} of modeled carry.")
     v["tour"] = [{"club": c, "club_name": CLUB_NAME[c], "smash_text": fmt(S.TOUR_SMASH[c], 2), "chosen": c == club}
                  for c in S.CLUBS]
     strikes = []

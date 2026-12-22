@@ -77,6 +77,8 @@ button,select,input,output{font:inherit;color:inherit;}
 .ans-main{display:flex;flex-wrap:wrap;align-items:baseline;gap:.1rem .9rem;margin-top:.1rem;}
 .ans-main .big{font-family:var(--serif);font-weight:900;font-size:3rem;line-height:1;color:var(--clay-text);letter-spacing:-.01em;font-variant-numeric:lining-nums tabular-nums;}
 .ans-main .vs{font-family:var(--mono);font-size:.9rem;color:var(--ink-soft);display:inline-flex;align-items:baseline;gap:.4rem;}
+.ans-main .vs .vs-k{display:inline-flex;flex-direction:column;line-height:1.2;}
+.ans-main .vs .vs-src{font-size:.75rem;color:var(--muted);}
 .ans-main .vs b{font-size:1.5rem;font-weight:600;color:var(--blue-text);}
 .ans-head{font-size:.98rem;color:var(--ink);margin-top:.35rem;line-height:1.4;font-weight:500;}
 .ans-warn{font-size:.9rem;color:var(--maroon);margin-top:.35rem;line-height:1.4;font-weight:600;}
@@ -204,6 +206,7 @@ ul.plain{list-style:none;display:flex;flex-direction:column;gap:.5rem;}
 .sref{font-family:var(--mono);font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;min-width:2.75rem;min-height:2.75rem;margin:-.9rem -.62rem;vertical-align:middle;}
 .src-list a:not(.sref),.source-line a:not(.sref),.foot a{display:inline-flex;align-items:center;min-height:2.75rem;padding:0 .15rem;margin:-.9rem 0;vertical-align:middle;}
 .foot a{margin:0;}
+.srcs{white-space:nowrap;}
 .next a{display:inline-block;padding:.75rem 0;margin:-.75rem 0;}
 .foot{margin-top:1.6rem;padding-top:.8rem;border-top:4px double var(--line);font-size:.8rem;color:var(--ink-soft);}
 .foot .signoff{font-family:var(--serif);font-weight:600;color:var(--ink);}
@@ -211,6 +214,8 @@ ul.plain{list-style:none;display:flex;flex-direction:column;gap:.5rem;}
 /* ---------- phone: tighten the first screen ---------- */
 @media (max-width:699px){
   .fld-units{grid-column:1 / -1;}
+  /* the smash field gets its own row so its label reads in full; benchmark group and monitor share the next */
+  .fld-sf{grid-column:1 / -1;}
 }
 @media (max-width:420px){
   .lad-row,.lad-axis{grid-template-columns:minmax(0,7.6rem) minmax(0,1fr) 3.4rem;gap:.45rem;}
@@ -245,12 +250,19 @@ ul.plain{list-style:none;display:flex;flex-direction:column;gap:.5rem;}
   .intro{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .8rem;}
   .intro h1{font-size:1.2rem;}
   .oneliner{font-size:.92rem;margin:0;}
-  .layout{gap:.6rem;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);}
-  .answer{padding:.5rem .75rem .6rem;}
-  .ans{padding-bottom:.4rem;margin-bottom:.4rem;}
+  .layout{gap:.45rem;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);}
+  .answer{padding:.35rem .75rem .6rem;}
+  .ans{padding-bottom:.3rem;margin-bottom:.3rem;}
   .ans-main .big{font-size:2.5rem;}
   .ans-head{font-size:.9rem;margin-top:.2rem;}
-  .ans-gap{font-size:.82rem;}
+  .ans-gap{font-size:.82rem;line-height:1.35;}
+  .ans-warn,.ans-note,.ans-gap{margin-top:.2rem;}
+  .ans-main{margin-top:0;}
+  .oneliner,.fld-sf .unit-lbl{display:none;}
+  /* the speeds come first, three across, so they sit on the first screen */
+  .inputs{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .fld-cs,.fld-bs,.fld-sf{order:-1;}
+  .fld-units{grid-column:span 2;}
 }
 /* ---------- laptop ---------- */
 @media (min-width:1100px){
