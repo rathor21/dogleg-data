@@ -16,3 +16,6 @@ launch/003-social/out/
 # Python bytecode
 __pycache__/
 *.pyc
+
+# verify-dogleg-data runs (state and proof artifacts)
+.verify/
