@@ -48,7 +48,9 @@ URL keys: s, d, p, r, o, m, mph (see CONTRACT.md, "The page").
      To turn it on: add class "has-art" to the figure and put the <img> inside (pattern: site/smash-factor/index.html).
      Without "has-art" the figure is not displayed, so the page is complete without it. Shown from 700 px wide
      on tall screens only, so the inputs and the answer stay on a phone's first screen. -->
-<figure class="hero" id="hero"></figure>
+<figure class="hero has-art" id="hero">
+  <img src="/putting-speed/art/hero-720.webp" srcset="/putting-speed/art/hero-720.webp 720w, /putting-speed/art/hero-1376.webp 1376w" sizes="(min-width:1440px) 88rem, 100vw" width="1376" height="508" loading="lazy" decoding="async" alt="Retro illustration of a putt seen at ground level: a golf ball with speed lines behind it rolls along a dotted track toward the hole and flagstick, with trees, hills and a low sun behind">
+</figure>
 
 <div id="app-loading" class="state-msg" role="status">Loading the putting speed lab&hellip;</div>
 <div id="app-error" class="state-msg state-error" role="alert" hidden>Could not load the putting speed lab. Try refreshing the page.</div>

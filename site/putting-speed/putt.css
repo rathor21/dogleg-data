@@ -31,10 +31,21 @@ button,input{font:inherit;color:inherit;}
 .home-link{font-family:var(--mono);font-size:.75rem;color:var(--ink-soft);text-decoration:none;margin-left:auto;padding:0 .3rem;line-height:2.75rem;display:inline-block;}
 .home-link .long{display:none;}
 .home-link:hover{color:var(--clay-text);}
-/* Hero slot: empty until the artist adds art and the "has-art" class. Shown from 700 px on tall screens only. */
+/* Hero slot: shown from 700 px wide, as a band that never pushes #answer's foot off the first screen. */
 .hero{margin:0 0 1rem;display:none;}
-.hero img{display:block;width:100%;height:auto;border:3px double var(--line);border-radius:var(--radius);background:var(--card);}
-@media (min-width:700px) and (min-height:1000px){.hero.has-art{display:block;}}
+.hero img{display:block;width:100%;height:auto;aspect-ratio:1376/508;object-fit:cover;border:3px double var(--line);border-radius:var(--radius);background:var(--card);}
+@media (min-width:700px){.hero.has-art{display:block;}}
+/* Art fit (011's rule): the band takes only the room left below #answer's foot (answer foot without art + 26 px for margin,
+   border, slack), per width tier, and hides where under 96 px would be left. Answer foot without art, widest case per tier:
+   781 px at 700-1099, 873 at 1100-1279, 796 at 1280-1399, 780 from 1400. The ball and hole sit low in the image. */
+@media (min-width:700px){.hero img{aspect-ratio:auto;height:clamp(96px,calc(100vh - 807px),220px);object-position:50% 84%;}}
+@media (min-width:1100px){.hero img{height:clamp(96px,calc(100vh - 899px),220px);}}
+@media (min-width:1280px){.hero img{height:clamp(96px,calc(100vh - 822px),220px);}}
+@media (min-width:1400px){.hero img{height:clamp(96px,calc(100vh - 806px),220px);}}
+@media (min-width:700px) and (max-width:1099px) and (max-height:902px){.hero.has-art{display:none;}}
+@media (min-width:1100px) and (max-width:1279px) and (max-height:994px){.hero.has-art{display:none;}}
+@media (min-width:1280px) and (max-width:1399px) and (max-height:917px){.hero.has-art{display:none;}}
+@media (min-width:1400px) and (max-height:901px){.hero.has-art{display:none;}}
 .state-msg{padding:3rem 1.25rem;text-align:center;color:var(--muted);font-family:var(--mono);font-size:.85rem;}
 .state-error{color:var(--clay-text);}
 
