@@ -37,3 +37,8 @@
 - Wired as 020: `#hero` gets "has-art" and the img with alt="" (the figure is aria-hidden), sizes "(min-width:700px) 190px, 100vw"; og:image (width, height, alt) and twitter:image. twitter:card left as "summary" for the search specialist. No CSS change (builder's cap is 5rem high).
 - Fit (puppeteer-core, deviceScaleFactor 1, default state): 390x844 no hero, no sideways scroll. 820x1180 hero 181x80 at y 93 beside the title vs headline 739x86 (38.4 px type). 1440x900 hero 181x80 at y 75 beside the title vs headline 607x90 (40 px). No console errors or failed requests.
 - `node scripts/org/check.mjs swing-speed`: exit 0 (84 tests, parity max deviation 0, 23 page states).
+
+## Writer (2026-12-22)
+- Prose (sepia, minimal edits): rule of thumb caution now says TrackMan's blog figures leave carry or total unstated (the old "most of these figures" was wrong: S3, S4 and S5 state carry); coach card says a ball speed gain "can come from" better strike, and "We found no source" for accuracy (G5 is a search gap); training card no longer reads as if all 33 studies were controlled trials (S20). Lede and source lines unchanged. No ids, numbers or JS changed.
+- Queue 021-01 to 021-05 (`after: stage:live`, 021-05 carries the one link), element shots at 2x in `launch/021-social/`.
+- No LinkedIn draft or carousel: none of the publisher.md triggers holds yet. It qualifies when the tool is promoted to live.
