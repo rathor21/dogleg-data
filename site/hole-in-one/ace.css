@@ -226,7 +226,8 @@ ul.plain{list-style:none;display:flex;flex-direction:column;gap:.45rem;}
 .answers{margin-top:var(--gap);}
 .answers h2{font-family:var(--serif);font-weight:600;font-size:1.15rem;line-height:1.25;padding-bottom:.4rem;border-bottom:3px double var(--line);margin-bottom:.55rem;}
 .answers-lead{font-size:.95rem;color:var(--ink);line-height:1.5;margin-bottom:.6rem;max-width:80ch;}
-.answers-table caption{text-align:left;font-size:.8rem;color:var(--ink-soft);padding-bottom:.4rem;caption-side:top;}
+.tbl tbody th .u{font-family:var(--mono);font-size:.75rem;font-weight:500;color:var(--ink-soft);}
+.answers-cap{font-size:.8rem;color:var(--ink-soft);padding-bottom:.4rem;max-width:80ch;}
 .answers-table{min-width:30rem;}
 
 /* ---------- small phones ---------- */

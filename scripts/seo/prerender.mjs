@@ -572,9 +572,9 @@ function holeInOne() {
   const section = `<section class="card answers" id="answers" aria-labelledby="answers-h">
   <h2 id="answers-h">What are my odds of a hole in one?</h2>
   <p class="answers-lead">${esc(answer)}</p>
+  <p class="answers-cap" id="answers-cap">Odds of an ace with one tee shot at stimp 10, by par-3 length: 0 to 25 handicap from Shot Scope par-3 misses (S10) and PGA Tour from 2026 proximity (S7), both modeled. Under 125 yd the model holds the odds flat; past 225 yd it runs the last line on, past the data.</p>
   <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
     <table class="tbl answers-table">
-      <caption id="answers-cap">Odds of an ace with one tee shot at stimp 10, by par-3 length: 0 to 25 handicap from Shot Scope par-3 misses (S10) and PGA Tour from 2026 proximity (S7), both modeled. Under 125 yd the model holds the odds flat; past 225 yd it runs the last line on, past the data.</caption>
       ${thead}
       <tbody>${tbody}</tbody>
     </table>
