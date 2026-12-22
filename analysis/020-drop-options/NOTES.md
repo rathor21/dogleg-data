@@ -40,3 +40,8 @@
 - `site/augusta-12/index.html`, end of the chapter on April 14, 2019 (before the `model-vs-history` section): `<p>When your own ball finds water, see <a href="/drop-options/">where you can drop</a>.</p>`
 - `site/tools/index.html`, new item after the newest "Tool N&ordm;" item: `<li><span class="kicker">Tool N&ordm; 020</span><h2><a href="../drop-options/">Drop options helper</a></h2><p class="q">Where do I drop, and which option is best?</p><p>Pick the situation and set each spot. See your relief options ranked by expected strokes, handicap values modeled.</p></li>` Add `{"@type": "ListItem", "position": (next), "url": "https://doglegdata.com/drop-options/", "name": "Drop options helper"}` to the page's ItemList.
 - `site/index.html`, new first tool card, same markup as the others: thumb `drop-options/art/hero-720.webp` (720x305, alt as the page's og:image:alt), kicker "Tool N&ordm; 020", h3 "Where Do I Drop?", meta (promotion date), dek "See your relief options ranked by expected strokes to hole out. Handicap values are modeled.", button "Open the drop options helper" to `drop-options/`.
+
+## Gate run (conductor, 2026-12-22 ~17:15 UTC)
+- `npm ci`, then `node scripts/org/check.mjs drop-options --queue`: exit 0. PASS parity (max deviation 0.00e+0); PASS tests (49 passed); PASS drop-options/ in 19 states; PASS post queue, 77 entries.
+- Known risk: `phone-yellow-metres` puts stroke and distance (366 m) below the first phone screen (c3). Judge not run here; the evaluator runs it.
+- Next: evaluator gate on the build PR.
