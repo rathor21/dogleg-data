@@ -36,8 +36,10 @@ function parseNum(s) {
   return Number.isFinite(x) ? x : null;
 }
 const sref = (id) => `<a class="sref" href="#${id}">${id.toUpperCase()}</a>`;
+/** "(S7)" kept on one line: without the group the bracket can wrap alone. */
+const srcs = (...ids) => `<span class="srcs">(${ids.map(sref).join(", ")})</span>`;
 /** Turn "(S7)" style references in view texts into links. */
-const linkRefs = (s) => esc(s).replace(/\(S(\d+)\)/g, (_, n) => `(${sref("s" + n)})`);
+const linkRefs = (s) => esc(s).replace(/\(S(\d+)\)/g, (_, n) => srcs("s" + n));
 const SHORT = { scratch: "Scratch", "14.5": "14.5, average", bogey: "Bogey" };
 const toMph = (x) => (st.ms ? x / MPH_TO_MS : x);
 
@@ -169,11 +171,11 @@ function renderAnswer(v) {
   $("ans-smash").textContent = v.smash_text;
   const ch = v.rungs.find((r) => r.chosen);
   $("ans-vs").innerHTML = v.amateur_benchmark
-    ? `<span class="vs-k">${esc(ch.label)}</span> <b>${esc(ch.smash_text)}</b>`
-    : `<span class="vs-k">PGA Tour ${esc(v.club_name)}</span> <b>${esc(ch.smash_text)}</b>`;
+    ? `<span class="vs-k">${esc(ch.label)} <span class="vs-src">TrackMan average</span></span> <b>${esc(ch.smash_text)}</b>`
+    : `<span class="vs-k">PGA Tour ${esc(v.club_name)} <span class="vs-src">TrackMan average</span></span> <b>${esc(ch.smash_text)}</b>`;
   $("ans-head").textContent = v.headline;
   $("ans-warn").innerHTML = v.warn_text ? `<span class="tag tag-warn">Check</span> ${esc(v.warn_text)}` : "";
-  $("ans-note").innerHTML = v.benchmark_note ? `${esc(v.benchmark_note)} (${sref("s6")})` : "";
+  $("ans-note").innerHTML = v.benchmark_note ? `${esc(v.benchmark_note)} ${srcs("s6")}` : "";
   $("ans-gap").innerHTML = `${esc(v.gap_text)} <span class="tag tag-model">modeled</span>`;
   $("mon-note").innerHTML = `<b>${st.mon === "camera" ? "Camera unit." : "Radar unit."}</b> ${linkRefs(v.monitor_note)}`;
   $("lab-smash-line").textContent = `At ${v.cs_text} ${v.speed_unit} the lab's own ${v.club_name} center strike makes a smash of ${v.lab_smash_text}.`;
@@ -205,8 +207,8 @@ function renderLadder(v) {
   $("lad-axis").innerHTML = `<span class="lad-k"></span><span class="lad-scale">${ticks.map((t) =>
     `<span class="tk" style="left:${pos(t).toFixed(2)}%">${fmt(t, 2)}</span>`).join("")}</span><span class="lad-v"></span>`;
   $("ladder-src").innerHTML = v.amateur_benchmark
-    ? `TrackMan Combine averages; sample size not published (${sref("s1")}). Each column is an average, not a target.`
-    : `PGA Tour, TrackMan 2023 averages (${sref("s5")}). No published amateur benchmark exists for this club (${sref("s6")}).`;
+    ? `TrackMan Combine averages; sample size not published ${srcs("s1")}. Each column is an average, not a target.`
+    : `PGA Tour, TrackMan 2023 averages ${srcs("s5")}. No published amateur benchmark exists for this club ${srcs("s6")}.`;
   $("ratio-note").textContent = v.ratio_note;
   $("ratio-note").hidden = !v.amateur_benchmark;
 }
@@ -266,7 +268,7 @@ function drawFace(v) {
   svg.appendChild(svgEl("text", { x: x0 + W - 4, y: y0 + H + 22, "text-anchor": "end", class: "f-side" }, "Toe"));
   svg.appendChild(svgEl("text", { x: cx, y: y0 + H + 22, "text-anchor": "middle", class: "f-unit" }, `${v.speed_unit} against center`));
 
-  $("face-ctx").innerHTML = `Ball speed the robot lost off center. Center: <b>${esc(v.robot_center_text)} ${esc(v.speed_unit)}</b> at ${esc(v.robot_cs_text)} ${esc(v.speed_unit)} club speed (${sref("s19")}).`;
+  $("face-ctx").innerHTML = `Ball speed the robot lost off center. Center: <b>${esc(v.robot_center_text)} ${esc(v.speed_unit)}</b> at ${esc(v.robot_cs_text)} ${esc(v.speed_unit)} club speed ${srcs("s19")}.`;
   $("face-mph-h").textContent = `Ball speed, ${v.speed_unit}`;
   const name = { toe: "Toe", heel: "Heel", high: "High", low: "Low" };
   $("face-body").innerHTML = v.strikes.map((s) => `<tr${s.gained ? ' class="gain"' : ""}>

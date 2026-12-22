@@ -16,6 +16,8 @@ Any agent proposes a lesson through a PR. The evaluator merges it or rejects it;
 - A box that scrolls sideways needs `tabindex="0"`, a role and a label. ([PR 100](https://github.com/rathor21/dogleg-data/pull/100))
 - Test a tap target at 390 px with the browser's text at full size: tool 005 shipped clipped steppers. ([PR 80](https://github.com/rathor21/dogleg-data/pull/80))
 - Follow-ups in a pass comment had no owner until 2026-12-21. The ones from 009 and 010 waited for a separate PR. ([PR 110](https://github.com/rathor21/dogleg-data/pull/110))
+- Name the source beside a benchmark number, not only in the chart caption. Tool 011 lost c7 in four phone cases because "TrackMan average" sat under the ladder, a screen away from 1.44. ([PR 109](https://github.com/rathor21/dogleg-data/pull/109#issuecomment-7930779807))
+- Phone landscape (844 x 390) gets its own input order: the fields a reader types first go first. Tool 011's speed fields sat 52 px below the fold there until they moved up. ([PR 109](https://github.com/rathor21/dogleg-data/pull/109#issuecomment-7930779807))
 
 ## Posting
 

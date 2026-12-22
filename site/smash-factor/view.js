@@ -182,13 +182,17 @@ export function pageView(sm, st) {
     v.headline = ch.key === "scratch"
       ? `${head} The ${who}${COLUMN_NAME.scratch} column shows ${sc.smash_text}.`
       : `${head} The ${who}${COLUMN_NAME[ch.key]} column shows ${ch.smash_text}; scratch shows ${sc.smash_text}.`;
-    let gap = `${at}, ${name}'s ${ch.smash_text} gives ${ch.ball_text} ${su} of ball speed (${ch.ball_gain_text} ${su}) and ${ch.carry_gain_text} ${du} of modeled carry.`;
+    let gap = ch.ball_gain_text === signed(0, 1)
+      ? `${at}, your ${v.smash_text} matches ${name}'s ${ch.smash_text}: ${ch.ball_text} ${su} of ball speed.`
+      : `${at}, ${name}'s ${ch.smash_text} gives ${ch.ball_text} ${su} of ball speed (${ch.ball_gain_text} ${su}) and ${ch.carry_gain_text} ${du} of modeled carry.`;
     if (ch.key !== "scratch") gap += ` Scratch's ${sc.smash_text} gives ${sc.carry_gain_text} ${du}.`;
     v.gap_text = gap;
   } else {
     v.scratch_smash_text = "";
     v.headline = `${head} The PGA Tour average for the ${CLUB_NAME[club]} is ${ch.smash_text}.`;
-    v.gap_text = `${at}, the Tour ${CLUB_NAME[club]}'s ${ch.smash_text} gives ${ch.ball_text} ${su} of ball speed (${ch.ball_gain_text} ${su}) and ${ch.carry_gain_text} ${du} of modeled carry.`;
+    v.gap_text = ch.ball_gain_text === signed(0, 1)
+      ? `${at}, your ${v.smash_text} matches the Tour ${CLUB_NAME[club]}'s ${ch.smash_text}: ${ch.ball_text} ${su} of ball speed.`
+      : `${at}, the Tour ${CLUB_NAME[club]}'s ${ch.smash_text} gives ${ch.ball_text} ${su} of ball speed (${ch.ball_gain_text} ${su}) and ${ch.carry_gain_text} ${du} of modeled carry.`;
   }
   v.tour = CLUBS.map((c) => ({ club: c, club_name: CLUB_NAME[c], smash_text: fmt(TOUR_SMASH[c], 2), chosen: c === club }));
   v.strikes = sm.strikeLosses().map((x) => ({
