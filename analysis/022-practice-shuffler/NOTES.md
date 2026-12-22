@@ -44,3 +44,17 @@
 - S18 PDF read: it gives about 70% good shots as the success level to keep while changing clubs, not a cue to move from blocked to mixed. SPEC, CONTRACT, rubric and the S18 log line still carry the older framing; researcher or evaluator to settle.
 - "novices in most" (golf row) kept: S6 says its studies use novices in most cases, and every golf trial in our log that reports level is novices.
 - Queue 022-01 to 022-05 (`after: stage:live`, 022-05 carries the one link), 2x element shots in `launch/022-social/`. No LinkedIn draft: no publisher.md trigger holds before promotion.
+
+## Search (search specialist), 2026-12-22
+- Head: title and description in golfers' phrasing, twitter:card summary_large_image, JSON-LD image and primaryImageOfPage (no FAQ, as 021), `site/llms.txt` line. No add_repo held. No sitemap, nav, hub, home or inbound edit: unlisted until promotion, as 021.
+- Sitemap at promotion: `<url><loc>https://doglegdata.com/practice-shuffler/</loc><lastmod>(promotion date)</lastmod><priority>0.9</priority></url>`
+- `site/strokes-benchmark/index.html`, the "Pick the practice." `<li>`, before `</li>`: ` At the range, build a <a href="/practice-shuffler/">golf practice plan</a> that mixes clubs and flags.`
+- `site/tools/index.html`, new item after the newest "Tool N&ordm;" item: `<li><span class="kicker">Tool N&ordm; 022</span><h2><a href="../practice-shuffler/">Range session shuffler</a></h2><p class="q">How should I practice golf?</p><p>Set your balls, clubs and flags. Get a numbered shot list, tap hit or miss, and read what the research found.</p></li>` Add `{"@type": "ListItem", "position": (next), "url": "https://doglegdata.com/practice-shuffler/", "name": "Range session shuffler"}` to the page's ItemList.
+- `site/index.html`, new first tool card, same markup as the others: thumb `practice-shuffler/art/hero-720.webp` with `hero-1376.webp` in srcset (alt as the page's og:image:alt), kicker "Tool N&ordm; 022", h3 "How Should I Practice Golf?", meta (promotion date), dek "Set your balls, clubs and flags. Get a numbered shot list, tap hit or miss, and read what the research found.", button "Open the range session shuffler" to `practice-shuffler/`.
+
+## Gate run (conductor, 2026-12-22 ~21:15 UTC)
+- `node scripts/org/check.mjs practice-shuffler --queue`: exit 0. PASS post queue, 87 entries; PASS parity; PASS tests (106 passed); PASS practice-shuffler/ in 16 states.
+- Crew: builder, artist (`opus`); writer, search specialist (`sonnet`). None held add_repo.
+- Conductor edits: tablet strip labels get clear space (gap 11.7 px at 820 px, 6.5 at 768, was about 4); research card 7 of 12 columns on laptop, so the blank foot drops from about 140 to 53 px at 1280 and 1440 (137 px remains at 1100); queue 022-01, 022-02 and 022-04 corrected (effect size named, 10 golfers a group, two or more clubs).
+- Known risks: S18's 70% is a success level in the PDF, not a blocked-to-mixed cue; the page says "our reading". A 200-ball strip runs about 3,300 px on a phone. No screen reader run. Judge not run here.
+- Next: evaluator gate on the build PR.
