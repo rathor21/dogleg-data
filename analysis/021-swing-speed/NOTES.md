@@ -42,3 +42,17 @@
 - Prose (sepia, minimal edits): rule of thumb caution now says TrackMan's blog figures leave carry or total unstated (the old "most of these figures" was wrong: S3, S4 and S5 state carry); coach card says a ball speed gain "can come from" better strike, and "We found no source" for accuracy (G5 is a search gap); training card no longer reads as if all 33 studies were controlled trials (S20). Lede and source lines unchanged. No ids, numbers or JS changed.
 - Queue 021-01 to 021-05 (`after: stage:live`, 021-05 carries the one link), element shots at 2x in `launch/021-social/`.
 - No LinkedIn draft or carousel: none of the publisher.md triggers holds yet. It qualifies when the tool is promoted to live.
+
+## Search (search specialist), 2026-12-22
+- Head: title and description in golfers' phrasing, twitter:card summary_large_image, JSON-LD image and primaryImageOfPage (no FAQ, as 020), `site/llms.txt` line. No add_repo held. No sitemap, nav, hub, home or inbound edit: unlisted until promotion, as 020.
+- Sitemap at promotion: `<url><loc>https://doglegdata.com/swing-speed/</loc><lastmod>(promotion date)</lastmod><priority>0.9</priority></url>`
+- `site/ball-flight/index.html`, section `ch6-h`, after the `</ol>` of moves and before the `cta-card`: `<p>Planning a speed block? See <a href="/swing-speed/">how much distance 5 mph of swing speed adds</a>.</p>`
+- `site/smash-factor/index.html`, section `#next`, after the paragraph starting "Smash is one number from the strike.": `<p>Chasing more speed? Turn <a href="/swing-speed/?v=94&amp;g=5">swing speed into distance</a> and strokes a round.</p>`
+- `site/tools/index.html`, new item after the newest "Tool N&ordm;" item: `<li><span class="kicker">Tool N&ordm; 021</span><h2><a href="../swing-speed/">Swing speed gain calculator</a></h2><p class="q">How much distance does 5 mph of swing speed add?</p><p>Type your driver speed and a gain. See carry and total before and after, modeled, and the strokes a round the yards are worth on average.</p></li>` Add `{"@type": "ListItem", "position": (next), "url": "https://doglegdata.com/swing-speed/", "name": "Swing speed gain calculator"}` to the page's ItemList.
+- `site/index.html`, new first tool card, same markup as the others: thumb `swing-speed/art/hero-720.webp` with `hero-1376.webp` in srcset (alt as the page's og:image:alt), kicker "Tool N&ordm; 021", h3 "How Much Is 5 mph of Swing Speed Worth?", meta (promotion date), dek "Type your driver speed and a gain. See the yards before and after, modeled, and the strokes a round they are worth on average.", button "Open the swing speed calculator" to `swing-speed/`.
+
+## Gate run (conductor, 2026-12-22 ~19:10 UTC)
+- `npm ci`, then `node scripts/org/check.mjs swing-speed --queue`: exit 0. PASS post queue, 82 entries; PASS parity (max deviation 0.00e+0); PASS tests (84 passed); PASS swing-speed/ in 23 states.
+- Crew this run: builder, artist (Opus); writer, search specialist (Sonnet). None held add_repo. No fetched page held instructions.
+- Known risks: on phone the headline sits below four input rows (c6); metres mode leaves the vendor rule-of-thumb figures in yards, as sourced; the model's 3.0 yd carry per mph sits above FlightScope's "up to 2.5 yd carry" ceiling, both shown on the rule of thumb card. Judge not run here; the evaluator runs it.
+- Next: evaluator gate on the build PR.
