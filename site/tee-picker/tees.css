@@ -31,10 +31,23 @@ button,input{font:inherit;color:inherit;}
 .home-link{font-family:var(--mono);font-size:.75rem;color:var(--ink-soft);text-decoration:none;margin-left:auto;padding:0 .3rem;line-height:2.75rem;display:inline-block;}
 .home-link .long{display:none;}
 .home-link:hover{color:var(--clay-text);}
-/* Hero slot: empty until the artist adds art and the class "has-art". It sits after #answer, so the headline comes first. */
+/* Hero slot: art by the artist (class "has-art"). It sits after #answer, so the headline comes first; at 1100 px and up
+   it takes the left column under #answer ("hero ladder" / "hero approach"). */
 .hero{display:none;margin:0;}
-.hero.has-art{display:block;}
-.hero img{display:block;width:100%;height:auto;max-height:14rem;object-fit:cover;border:3px double var(--line);border-radius:var(--radius);background:var(--card);}
+.hero img{display:block;width:100%;height:auto;aspect-ratio:1376/508;object-fit:cover;border:3px double var(--line);border-radius:var(--radius);background:var(--card);}
+@media (min-width:700px){.hero.has-art{display:block;}}
+/* Art fit (011 and 012's rule): shown from 700 px wide, as a band that takes only the room left below #answer's foot
+   (answer foot without art + 26 px for gap, border, slack), per width tier, and hides where under 96 px would be left.
+   Answer foot without art, widest case per tier: 640 px at 700-1099, 599 at 1100-1279, 567 at 1280-1399, 516 from 1400.
+   The band shows uncropped: its width follows the height (1376/508), so the flag and all five pairs of tee markers stay in. */
+@media (min-width:700px){.hero img{width:auto;max-width:100%;height:clamp(96px,calc(100vh - 666px),220px);object-position:50% 50%;}}
+@media (min-width:1100px){.hero img{height:clamp(96px,calc(100vh - 625px),220px);}}
+@media (min-width:1280px){.hero img{height:clamp(96px,calc(100vh - 593px),220px);}}
+@media (min-width:1400px){.hero img{height:clamp(96px,calc(100vh - 542px),220px);}}
+@media (min-width:700px) and (max-width:1099px) and (max-height:761px){.hero.has-art{display:none;}}
+@media (min-width:1100px) and (max-width:1279px) and (max-height:720px){.hero.has-art{display:none;}}
+@media (min-width:1280px) and (max-width:1399px) and (max-height:688px){.hero.has-art{display:none;}}
+@media (min-width:1400px) and (max-height:637px){.hero.has-art{display:none;}}
 .state-msg{padding:3rem 1.25rem;text-align:center;color:var(--muted);font-family:var(--mono);font-size:.85rem;}
 .state-error{color:var(--clay-text);}
 
@@ -287,7 +300,7 @@ ul.plain{list-style:none;display:flex;flex-direction:column;gap:.5rem;}
 }
 /* ---------- laptop ---------- */
 @media (min-width:1100px){
-  .layout{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-areas:"intro intro" "answer ladder" "answer approach" "hero approach" "handicap handicap" "context context" "coach sources";column-gap:1.1rem;}
+  .layout{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-areas:"intro intro" "answer ladder" "hero ladder" "hero approach" "handicap handicap" "context context" "coach sources";column-gap:1.1rem;}
   .intro{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:1.5rem;align-items:end;}
   .intro .kicker,.intro h1,.intro .oneliner{grid-column:1;}
   .intro .lede{grid-column:2;grid-row:1 / span 3;align-self:end;}
