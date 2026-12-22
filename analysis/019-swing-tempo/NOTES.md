@@ -29,3 +29,8 @@
 - CSS: hero height cap 2.25rem to 2rem (tempo.css). The count's type is 2.05rem (32.8 px) at 1100 px and 33.28 px at 1280, under the 36 px hero; the old comment's claim was wrong.
 - Fit (Playwright, default 24/8 count, two lines): 390x844 and 844x390 no hero (builder's CSS); count, play and presets on the first screen (presets foot 682 px and 200 px). 768x1024 hero 67x32 at y 122 beside the title vs count 685x111 (36.8 px type); 1280x800 hero 67x32 at y 129, intro column 3, vs count 610x105 (33.28 px); 1100x800 hero 67x32 vs count 516x104 (32.8 px). No console errors, no failed requests, no sideways scroll.
 - `node scripts/org/check.mjs swing-tempo`: exit 0 (103 tests, parity max deviation 0, 28 page states).
+
+## Writer, 2026-12-22
+- No add_repo held. `sepia` refactor: lede, lead line, coach card, ratio summary, sources bullets (view.js, export.py, regenerated; parity OK). No number, id, model or URL rule changed; the caution is as built.
+- Coach card fix: it now says to turn the ratio lock off before typing two times (lock on moves the other time).
+- Queue 019-01 to 019-05 (`after: stage:live`, 019-05 carries the one link), screenshots in launch/019-social/. No LinkedIn draft: not live, no milestone.

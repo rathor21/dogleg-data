@@ -70,7 +70,7 @@ export function pageView(st, ref) {
 
   const s10 = Object.fromEntries(ref.points.filter((p) => p.source === "S10").map((p) => [p.id, p]));
   return {
-    lead: `Tour players swing near 3 to 1: about ${timeText(db)} back and ${timeText(dd)} down (S1, S5). The ratio matters less than repeating it.`,
+    lead: `Tour players swing near 3 to 1: about ${timeText(db)} back and ${timeText(dd)} down (S1, S5). Pick a count you can repeat.`,
     count: countText(b, d),
     back_text: timeText(b),
     down_text: timeText(d),
@@ -92,10 +92,10 @@ export function pageView(st, ref) {
       range: x.ratio !== null && x.lo !== null ? `range ${fixed(x.lo, 1)} to ${fixed(x.hi, 1)}` : "",
     })),
     coach: [
-      ["Measure on video", `Film the swing at 30 or 60 frames a second. Count the frames from takeaway to the top and from the top to impact, then divide by the frame rate: 24 frames at 30 fps is ${timeText(framesToS(24, 30))}, and 48 frames at 60 fps is the same ${timeText(framesToS(48, 60))}.`],
-      ["Time it three times", "Measure three swings, not one. The spread from swing to swing tells you as much as the average (S10, S11)."],
-      ["Backswing time first", `Work on the backswing time and its consistency before the ratio. The scratch group took ${timeText(s10["s10-skilled"].back_s)} back and the 20 handicap group ${timeText(s10["s10-unskilled"].back_s)}; the groups differed in backswing time, and the study tested no ratio (S10). Elite junior girls repeated their backswing to within 0.04 s (S11).`],
-      ["Then pick a count", "Type the student's times at the top, play their count, then play a tour count beside it. Keep the one they can repeat."],
+      ["Measure on video", `Film the swing at 30 or 60 frames a second. Count the frames from takeaway to the top and from the top to impact, then divide by the frame rate: 24 frames at 30 fps is ${timeText(framesToS(24, 30))}, and 48 frames at 60 fps gives the same ${timeText(framesToS(48, 60))}.`],
+      ["Time it three times", "Measure three swings. Note the spread from swing to swing along with the average (S10, S11)."],
+      ["Backswing time first", `Work on the backswing time and its consistency before the ratio. The scratch group took ${timeText(s10["s10-skilled"].back_s)} back and the 20 handicap group ${timeText(s10["s10-unskilled"].back_s)}; the groups differed in backswing time, and the study tested no ratio (S10). Elite junior girls' backswing times had a spread of ± 0.04 s (S11).`],
+      ["Then pick a count", "Turn the ratio lock off, type the student's two times and play their count. Then pick a tour count and play it. Keep the one they can repeat."],
     ],
     chips: PRESET_KEYS[st.mode].map((k) => ({ key: k, chip: PRESET_INFO[k].chip, frames: presetFrames(k), on: k === st.preset })),
   };
