@@ -36,3 +36,8 @@ Conductor notes, newest last. 150 lines at most; older attempts trimmed to one l
 - Sonnet 5.6, no add_repo held. Page: tighter lede with a coach line, "With a student" lead line, sources lead separates modeled from published figures, claims lead reworded, and the greens source line now cites the 7 to 12 ft range (S16) in place of "slow to fast". No model number, id, URL key, required sentence or view.js string changed.
 - Posts 012-01 to 012-05 (`after: stage:live`, 012-05 carries the link), element screenshots in `launch/012-social/`.
 - No LinkedIn draft: it qualifies at promotion to live, as 010 and 011.
+
+## Writer
+- Sonnet, no add_repo held. Page prose in index.html only: tighter one-liner and lede, coach line, "With a student" lead, sources lead separates modeled from published figures, claims lead reworded. Fix: greens note no longer says S15 spans slow to fast; cites the 7 to 12 ft US range for 2003 (S16). view.js, export.py, published.json unchanged.
+- Posts 012-01 to 012-05, all `after: stage:live`, screenshots in `launch/012-social/`; 012-05 carries the link. No LinkedIn draft (qualifies at promotion, as 010 and 011).
+- pytest 54, parity OK, `check.mjs putting-speed --queue` exit 0.
