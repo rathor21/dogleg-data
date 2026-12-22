@@ -1,0 +1,232 @@
+[
+ {
+  "id": "phone-default-first-visit",
+  "page": "drop-options/",
+  "tags": [
+   "phone",
+   "search",
+   "headline"
+  ],
+  "scenario": "A golfer on the course hits into a red penalty area and opens the page from search on a phone. No inputs are set.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "",
+  "focus": "The headline 'Back-on-the-line: 1 + 3.74 = 4.74 strokes to hole out' as the one focal element with '0.16 better than lateral drop' under it; Red penalty area selected among the situation chips; the 15 handicap baseline shown with MODELED; all on the first screen."
+ },
+ {
+  "id": "phone-yellow-metres",
+  "page": "drop-options/",
+  "tags": [
+   "phone",
+   "headline",
+   "units"
+  ],
+  "scenario": "A golfer on a phone at a yellow penalty area switches to metres.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "s=yellow&u=m",
+  "focus": "Yellow penalty area selected; two options and no lateral drop; back-on-the-line first at 4.74 with '1.08 better than stroke and distance'; distances in metres (back-on-the-line 160 m, stroke and distance 366 m)."
+ },
+ {
+  "id": "phone-tour-tie",
+  "page": "drop-options/",
+  "tags": [
+   "phone",
+   "options",
+   "tie"
+  ],
+  "scenario": "A golfer on a phone compares Tour values with back-on-the-line in the fairway at 200 yd.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "h=tour&line=200-fairway",
+  "focus": "Back-on-the-line and lateral drop both total 4.19 and both rows say tied; 'Tied with lateral drop' under the headline; Tour selected with S11 beside the values.",
+  "actions": [
+   "scrollTo:#options"
+  ]
+ },
+ {
+  "id": "phone-land-unplayable",
+  "page": "drop-options/",
+  "tags": [
+   "phone_land",
+   "headline"
+  ],
+  "scenario": "A golfer holds the phone sideways beside an unplayable ball under a bush, Tour baseline.",
+  "viewport": {
+   "w": 844,
+   "h": 390,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "s=unplayable&h=tour",
+  "focus": "'Lateral drop: 1 + 3.15 = 4.15 strokes to hole out' and '0.10 better than back-on-the-line' on the first screen with the Unplayable chip selected."
+ },
+ {
+  "id": "phone-bunker-options",
+  "page": "drop-options/",
+  "tags": [
+   "phone",
+   "options"
+  ],
+  "scenario": "A golfer on a phone with a plugged ball in a bunker reads the ranked options.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "s=bunker",
+  "focus": "Four rows best first: lateral drop in the bunker 4.29, back-on-the-line in the bunker 4.36, stroke and distance 4.48, back-on-the-line outside the bunker 5.46 with a 2 stroke penalty marked; rule numbers 19.3a and 19.3b; two decimals in each number column.",
+  "actions": [
+   "scrollTo:#options"
+  ]
+ },
+ {
+  "id": "tablet-red-diagram",
+  "page": "drop-options/",
+  "tags": [
+   "tablet",
+   "diagram"
+  ],
+  "scenario": "A coach on a tablet walks a student through the red penalty area relief areas.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "",
+  "focus": "Three relief areas labeled: lateral drop 2 club-lengths, back-on-the-line 1 club-length with 'no limit back', stroke and distance at the tee; the reference point where the ball crossed the edge; 'not nearer the hole' drawn; a caption that the drawing is in club-lengths and the hole is not to scale.",
+  "actions": [
+   "scrollTo:#diagram"
+  ]
+ },
+ {
+  "id": "tablet-recovery-lateral",
+  "page": "drop-options/",
+  "tags": [
+   "tablet",
+   "options",
+   "coach"
+  ],
+  "scenario": "A coach on a tablet sets the lateral drop into the trees to show that going back can win, Tour baseline.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "h=tour&lateral=recovery",
+  "focus": "Back-on-the-line first at 4.06; lateral drop in recovery at 3.81 and 4.81; '0.75 better than lateral drop'; each row's distance and lie (175 yd fairway, 150 yd recovery, 400 yd tee) and rule number.",
+  "actions": [
+   "scrollTo:#options"
+  ]
+ },
+ {
+  "id": "tablet-lost-e5",
+  "page": "drop-options/",
+  "tags": [
+   "tablet",
+   "diagram",
+   "e5"
+  ],
+  "scenario": "A coach on a tablet turns E-5 on for a ball lost off the tee, Tour baseline.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "s=lost&e=1&h=tour",
+  "focus": "E-5 toggle on and labeled 'only if the Committee adopted it'; stroke and distance 5.07 first and the E-5 fairway drop 5.39 with a 2 stroke penalty; '0.32 better than E-5 fairway drop'; the E-5 corridor on the diagram if it is on screen."
+ },
+ {
+  "id": "tablet-coach-card",
+  "page": "drop-options/",
+  "tags": [
+   "tablet",
+   "coach"
+  ],
+  "scenario": "A coach on a tablet scrolls to the coach card.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "",
+  "focus": "Compare spots, not penalties; the bunker's outside option costs a second stroke (S4); E-5 only where adopted and not in elite events (S6); in a penalty area you may play it as it lies for no penalty (S2).",
+  "actions": [
+   "scrollTo:#coach"
+  ]
+ },
+ {
+  "id": "laptop-default",
+  "page": "drop-options/",
+  "tags": [
+   "laptop",
+   "headline"
+  ],
+  "scenario": "A golfer at home on a laptop opens the page with no inputs set.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "",
+  "focus": "The headline 'Back-on-the-line: 1 + 3.74 = 4.74 strokes to hole out' as the focal element, the ranked rows (4.74, 4.90, 5.82) with rule numbers 17.1d(2), 17.1d(3), 17.1d(1), and the 15 baseline marked MODELED."
+ },
+ {
+  "id": "laptop-rules-bunker",
+  "page": "drop-options/",
+  "tags": [
+   "laptop",
+   "rules"
+  ],
+  "scenario": "A reader on a laptop reads the rule card for a ball unplayable in a bunker.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "s=bunker",
+  "focus": "Each bunker option in one sentence with its rule number (19.3a for stroke and distance and the two in-bunker drops at 1 stroke, 19.3b back-on-the-line outside at 2 strokes) and its source; the drop procedure: knee height, must come to rest in the relief area (S10).",
+  "actions": [
+   "scrollTo:#rules"
+  ]
+ },
+ {
+  "id": "laptop-sources",
+  "page": "drop-options/",
+  "tags": [
+   "laptop",
+   "sources"
+  ],
+  "scenario": "A skeptical reader on a laptop scrolls to the sources and assumptions.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "",
+  "focus": "Tour values from PGA Tour shots 2003 to 2010 (S11); handicap values MODELED with one scale on every lie and no amateur table (G1); recovery stands in for trees and bushes (S12, G5); values between table rows MODELED; the 2023 Rules edition with the next in 2028 (S0); no data on which options golfers choose (G3).",
+  "actions": [
+   "scrollTo:#sources"
+  ]
+ }
+]
