@@ -1,0 +1,252 @@
+[
+ {
+  "id": "phone-default-first-visit",
+  "page": "practice-shuffler/",
+  "tags": [
+   "phone",
+   "search",
+   "headline"
+  ],
+  "scenario": "A golfer searches 'how should I practice golf' on a phone at the range and opens the page. No inputs are set.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "s=20261222",
+  "focus": "The next shot 'Ball 1 of 50: Driver' with its flag as the one focal element, Hit and Miss buttons under it; 50 balls, 4 clubs, mid handicap and mixed order shown or one labeled tap away; all on the first screen."
+ },
+ {
+  "id": "phone-mid-session",
+  "page": "practice-shuffler/",
+  "tags": [
+   "phone",
+   "headline",
+   "session"
+  ],
+  "scenario": "A golfer on a phone has hit 10 balls and logged each one. They look for the next shot.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "s=7&r=hhmhhmhhhm",
+  "focus": "The next shot 'Ball 11 of 50' with its club and flag as the focal element; Hit, Miss and an undo control within thumb reach; the result so far visible or one tap away."
+ },
+ {
+  "id": "phone-scorecard",
+  "page": "practice-shuffler/",
+  "tags": [
+   "phone",
+   "scorecard"
+  ],
+  "scenario": "The same golfer scrolls to the scorecard after 10 balls.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "s=7&r=hhmhhmhhhm",
+  "focus": "The caution 'Expect a lower range score in shuffled order...' with S4 sits above the totals; total 7 of 10 and 70%; a row per club, clubs with no balls yet say so in words.",
+  "actions": [
+   "scrollTo:#scorecard"
+  ]
+ },
+ {
+  "id": "phone-land-range",
+  "page": "practice-shuffler/",
+  "tags": [
+   "phone_land",
+   "headline"
+  ],
+  "scenario": "A golfer holds the phone sideways in a range bay: 100 balls, high handicap, 3 balls logged.",
+  "viewport": {
+   "w": 844,
+   "h": 390,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "b=100&l=high&s=9&r=hhm",
+  "focus": "The next shot 'Ball 4 of 100' with its club and flag, and the Hit and Miss buttons, all on the first screen; high handicap shown."
+ },
+ {
+  "id": "phone-one-club",
+  "page": "practice-shuffler/",
+  "tags": [
+   "phone",
+   "strip"
+  ],
+  "scenario": "A golfer works on one club, the 7-iron, at three flags in shuffled order and scrolls to the session strip.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "c=7i&t=3&o=shuffled&s=3",
+  "focus": "The strip of 50 numbered balls names 7-iron and each ball's flag; no flag twice in a row; a note that with one club the flags rotate.",
+  "actions": [
+   "scrollTo:#strip"
+  ]
+ },
+ {
+  "id": "phone-done",
+  "page": "practice-shuffler/",
+  "tags": [
+   "phone",
+   "headline",
+   "done"
+  ],
+  "scenario": "A golfer finishes a 10 ball blocked session with driver and PW and looks at the result.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "b=10&c=driver,pw&t=1&o=blocked&s=1&r=hhhhhmmmhh",
+  "focus": "'Done: 7 of 10 hits' as the focal element with a control to start a new session; driver 5 of 5 and PW 2 of 5 visible or one scroll away; no Hit or Miss for an eleventh ball."
+ },
+ {
+  "id": "tablet-coach-plan",
+  "page": "practice-shuffler/",
+  "tags": [
+   "tablet",
+   "strip",
+   "mixed"
+  ],
+  "scenario": "A coach on a tablet builds a lesson block: 50 balls, driver, 7-iron, PW and a 50 yd pitch, two targets, mid handicap, mixed order, and reads the session strip.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "b=50&c=driver,7i,pw,pitch&t=2&l=mid&o=mixed&s=42",
+  "focus": "The strip marks a blocked start of 10 balls: driver 3, 7-iron 3, PW 2, pitch 2; after it no club twice in a row; no run passes 3 balls; each run names its club once; mid handicap and mixed shown.",
+  "actions": [
+   "scrollTo:#strip"
+  ]
+ },
+ {
+  "id": "tablet-blocked",
+  "page": "practice-shuffler/",
+  "tags": [
+   "tablet",
+   "strip",
+   "blocked"
+  ],
+  "scenario": "The coach switches the same block to blocked order to compare.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "o=blocked&s=42",
+  "focus": "The strip shows driver balls 1 to 13, 7-iron 14 to 26, PW 27 to 38, pitch 39 to 50; a label that blocked is the order the studies compare against and passes the S18 cap.",
+  "actions": [
+   "scrollTo:#strip"
+  ]
+ },
+ {
+  "id": "tablet-research",
+  "page": "practice-shuffler/",
+  "tags": [
+   "tablet",
+   "research"
+  ],
+  "scenario": "A coach on a tablet reads what the research says before changing a student's practice.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "s=20261222",
+  "focus": "A plain sentence on what SMD means; all studies 0.63 (0.33 to 0.93), a medium effect, S1; applied settings 0.23 (-0.16 to 0.62), small and not significant, S2; golf: 5 trials, all putting, novices, S6.",
+  "actions": [
+   "scrollTo:#research"
+  ]
+ },
+ {
+  "id": "tablet-coach-card",
+  "page": "practice-shuffler/",
+  "tags": [
+   "tablet",
+   "coach"
+  ],
+  "scenario": "A coach on a tablet reads the coach card before a lesson.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "s=20261222",
+  "focus": "Start a new skill blocked; move to mixed near 70% good shots (S18); keep the range score out of any progress claim (S4); check on the course; no study measured score or handicap.",
+  "actions": [
+   "scrollTo:#coach"
+  ]
+ },
+ {
+  "id": "laptop-default",
+  "page": "practice-shuffler/",
+  "tags": [
+   "laptop",
+   "headline"
+  ],
+  "scenario": "A golfer on a laptop plans a session before buying a bucket. No inputs are set.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "s=20261222",
+  "focus": "The next shot 'Ball 1 of 50: Driver' with its flag as the focal element; balls 50 with presets 25, 50, 100; four clubs; 2 targets; mid handicap; mixed order; share link."
+ },
+ {
+  "id": "laptop-why-settings",
+  "page": "practice-shuffler/",
+  "tags": [
+   "laptop",
+   "why"
+  ],
+  "scenario": "A high handicap golfer on a laptop reads why the session looks the way it does.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "l=high&s=5",
+  "focus": "Most balls in a row: high 5 (marked as the reader's level), mid 3, low 3, S18; no club twice in a row, S11; the 20% blocked start a design choice after S8; 25, 50 and 100 balls as facility sizes, S21.",
+  "actions": [
+   "scrollTo:#why"
+  ]
+ },
+ {
+  "id": "laptop-sources",
+  "page": "practice-shuffler/",
+  "tags": [
+   "laptop",
+   "sources"
+  ],
+  "scenario": "A reader on a laptop checks the sources and assumptions.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "s=20261222",
+  "focus": "Design choices listed (clubs, targets, 20% start, default order by level); S15 not read; S25 and S26 unverified; no full-swing study (G1) and no score or handicap study (G2); the shuffle generator named and the seed explained.",
+  "actions": [
+   "scrollTo:#sources"
+  ]
+ }
+]
