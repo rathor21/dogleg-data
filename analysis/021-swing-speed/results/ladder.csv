@@ -1,0 +1,12 @@
+key,label,club_mph,ball_mph,source
+men-scratch,Men scratch or better,110,161,S9
+men-5,Men 5 handicap,101,147,S9
+men-10,Men 10 handicap,95,138,S9
+men-avg,Men average (14.5),94,133,S9
+men-bogey,Men bogey,92,131,S9
+women-scratch,Women scratch or better,90,131,S9
+women-5,Women 5 handicap,87,125,S9
+women-10,Women 10 handicap,83,119,S9
+women-15,Women 15 handicap,79,111,S9
+pga,PGA Tour,115,171,S10
+lpga,LPGA Tour,96,143,S10

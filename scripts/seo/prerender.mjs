@@ -40,6 +40,8 @@ import * as Tempo from "../../site/swing-tempo/tempo.js";
 import { pageView as tempoView, PRESET_INFO as TEMPO_PRESETS } from "../../site/swing-tempo/view.js";
 import * as Drop from "../../site/drop-options/relief.js";
 import { pageView as dropView, CHIPS as DROP_CHIPS, LIE_TEXT as DROP_LIES } from "../../site/drop-options/view.js";
+import * as Speed from "../../site/swing-speed/speed.js";
+import { pageView as speedView } from "../../site/swing-speed/view.js";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "site");
 const readJson = (p) => JSON.parse(readFileSync(join(SITE, p), "utf8"));
@@ -800,6 +802,45 @@ function dropOptions() {
   return { file: "drop-options/index.html", section, answer, anchor: afterMain };
 }
 
+// ---------------------------------------------------------------- 021 swing speed gain calculator
+
+function swingSpeed() {
+  // The lead prints the page's own default screen (view.js), checked against results/published.json; each table row
+  // runs the page's model at a ladder speed with +5 mph and is checked against published.json "answers".
+  const pub = readResults("021-swing-speed/results/published.json");
+  const st = Speed.stateFromUrl("");
+  const v = speedView(st);
+  for (const k of ["headline", "per_mph", "strokes_math"]) mustMatch(`swing-speed default ${k}`, v[k], pub.default.view[k]);
+  const a = Speed.answer(st.speed, st.gain, st.smash, st.kind, st.units);
+  const answer =
+    `For an average amateur driver at ${a.club_now} mph club speed, our ball flight model gives about ${a.per_mph_total} yd of total and ${a.per_mph_carry} yd of carry per mph (MODELED, S8). ` +
+    `${a.headline}, at 0.098 strokes per yard of driving distance (S16, an average from amateur rounds). ` +
+    "Vendor rules of thumb of up to 3 yd per mph are ceilings (S1, S3), and pooled controlled training trials measured +2.3 mph of club speed with low certainty (S20).";
+  const want = new Map(pub.answers.map((r) => [r.key, r]));
+  const rows = [...Speed.LADDER].filter((r) => r[2] >= Speed.SPEED_MPH[0] && r[2] <= Speed.SPEED_MPH[1]).sort((x, y) => y[2] - x[2]);
+  const body = rows.map(([key, label, club, , src]) => {
+    const r = Speed.answer(club, 5);
+    const w = want.get(key);
+    if (!w) throw new Error(`swing-speed: no answers row for ${key}`);
+    for (const k of ["total_now", "total_gain", "carry_gain", "per_mph_total", "per_mph_carry", "strokes_round"]) mustMatch(`swing-speed ${key} ${k}`, String(r[k]), String(w[k]));
+    const cells = [String(club), String(r.total_now), `+${r.total_gain}`, `+${r.carry_gain}`, r.per_mph_total, r.strokes_round];
+    return `<tr><th scope="row">${esc(label)} <span class="u">${esc(src)}</span></th>${cells.map((c) => `<td class="num">${esc(c)}</td>`).join("")}</tr>`;
+  }).join("");
+  const section = `<section class="card answers" id="answers" aria-labelledby="answers-h">
+  <h2 id="answers-h">How many yards is 1 mph of swing speed worth?</h2>
+  <p class="answers-lead">${esc(answer)}</p>
+  <p class="answers-cap" id="answers-cap">A 5 mph gain in driver club speed at each published average speed (S9, S10): total now, the yards gained in total and carry, total yards per mph, all MODELED with the 004 ball flight model&rsquo;s average amateur swing (S8), and the strokes a round at the amateur value of distance (S16).</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
+    <table class="tbl answers-table">
+      <thead><tr><th scope="col">Driver average</th><th scope="col" class="num">Club mph</th><th scope="col" class="num">Total yd now</th><th scope="col" class="num">+5 mph, total yd</th><th scope="col" class="num">+5 mph, carry yd</th><th scope="col" class="num">Total yd per mph</th><th scope="col" class="num">Strokes a round</th></tr></thead>
+      <tbody>${body}</tbody>
+    </table>
+  </div>
+  <p class="source-line">Speeds from the TrackMan Combine <span class="srcs">(<a class="sref" href="#s9">S9</a>)</span> and TrackMan 2023 Tour averages <span class="srcs">(<a class="sref" href="#s10">S10</a>)</span>; distances MODELED <span class="srcs">(<a class="sref" href="#s8">S8</a>)</span>; strokes from the R&amp;A and USGA value of distance, 0.0070 per yard per hole over 14 drives <span class="srcs">(<a class="sref" href="#s16">S16</a>)</span>. From 110 mph the tool also shows the Tour value, 0.0050 per yard per hole. Use the tool above for your own speed and gain.</p>
+</section>`;
+  return { file: "swing-speed/index.html", section, answer, anchor: afterMain };
+}
+
 // ---------------------------------------------------------------- page writing
 
 // Anchors return the index just past where the block goes on the first run.
@@ -852,7 +893,7 @@ function writeAbstract(html, answer) {
 }
 
 const model = flightModel();
-const pages = [clubGapping(model), weatherCarry(model), strokesBenchmark(), aimSandbox(), puttingSpeed(), teePicker(), rangeBall(model), makePutt(), holeInOne(), puttStartLine(), uphillYardage(model), swingTempo(), dropOptions()];
+const pages = [clubGapping(model), weatherCarry(model), strokesBenchmark(), aimSandbox(), puttingSpeed(), teePicker(), rangeBall(model), makePutt(), holeInOne(), puttStartLine(), uphillYardage(model), swingTempo(), dropOptions(), swingSpeed()];
 for (const p of pages) {
   if (/\u2014/.test(p.section)) throw new Error(`${p.file}: em dash in generated text`);
   const path = join(SITE, p.file);
