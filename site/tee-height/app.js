@@ -45,6 +45,8 @@ function parseNum(s) {
 }
 const round = (x, dp) => Math.round(x * 10 ** dp) / 10 ** dp;
 const sourceRef = (id) => `<a class="sref" href="#${id}">${id.toUpperCase()}</a>`;
+// "(S4)." stays on one line, brackets tight, like the static citations.
+const sources = (ids, tail = "") => `<span class="srcs">(${ids.map(sourceRef).join(", ")})${tail}</span>`;
 
 // ------------------------------------------------------------------ inputs
 
@@ -174,8 +176,8 @@ function renderInputs(v) {
 
   const isDefaultU = Math.abs(st.u - 1.3) < 1e-9;
   $("u-hint").innerHTML = isDefaultU
-    ? `${v.u_text} ${v.tee_unit} is the 2021 US Open mean (${sourceRef("s4")}).`
-    : `Default 1.3 in: the 2021 US Open mean (${sourceRef("s4")}).`;
+    ? `${v.u_text} ${v.tee_unit} is the 2021 US Open mean ${sources(["s4"], ".")}`
+    : `Default 1.3 in: the 2021 US Open mean ${sources(["s4"], ".")}`;
 
   const slider = $("t-in");
   const lo = st.mm ? 7 : TEE_INPUT_IN[0];
@@ -214,7 +216,7 @@ function renderAnswer(v) {
   if (!v.u_tested) outside.push(`${outside.length ? "usual" : "Usual"} tee ${esc(v.u_text)} ${v.tee_unit}`);
   if (!v.t_tested && !v.equal) outside.push(`${outside.length ? "new" : "New"} tee ${esc(v.t_text)} ${v.tee_unit}`);
   if (outside.length) {
-    warn.push(`<span class="tag tag-warn">Outside the heights the sources cover</span><span>${outside.join(" and ")}; the sources cover 0.6 to 1.669 in (${sourceRef("s8")}, ${sourceRef("s4")}).</span>`);
+    warn.push(`<span class="tag tag-warn">Outside the heights the sources cover</span><span>${outside.join(" and ")}; the sources cover 0.6 to 1.669 in ${sources(["s8", "s4"], ".")}</span>`);
   }
   $("ans-warn").innerHTML = warn.join(" ");
   $("set-line-name").textContent = v.set_name;
