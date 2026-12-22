@@ -242,6 +242,9 @@ ul.plain{list-style:none;display:flex;flex-direction:column;gap:.45rem;}
 .table-wrap:focus-visible{outline-offset:-2px;}
 .answers-table td.num{white-space:nowrap;}
 .answers-table thead th{white-space:normal;}
+.answers-table{min-width:36rem;}
+.answers-table tbody th .u{display:block;font-family:var(--mono);font-size:.75rem;font-weight:500;color:var(--ink-soft);white-space:nowrap;}
+.answers-table tbody th{white-space:nowrap;}
 
 /* ---------- small phones ---------- */
 @media (max-width:380px){
