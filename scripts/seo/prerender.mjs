@@ -42,6 +42,8 @@ import * as Drop from "../../site/drop-options/relief.js";
 import { pageView as dropView, CHIPS as DROP_CHIPS, LIE_TEXT as DROP_LIES } from "../../site/drop-options/view.js";
 import * as Speed from "../../site/swing-speed/speed.js";
 import { pageView as speedView } from "../../site/swing-speed/view.js";
+import * as Shuffle from "../../site/practice-shuffler/shuffler.js";
+import { pageView as shuffleView } from "../../site/practice-shuffler/view.js";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "site");
 const readJson = (p) => JSON.parse(readFileSync(join(SITE, p), "utf8"));
@@ -841,6 +843,54 @@ function swingSpeed() {
   return { file: "swing-speed/index.html", section, answer, anchor: afterMain };
 }
 
+// ---------------------------------------------------------------- 022 range session shuffler
+
+function practiceShuffler() {
+  // The lead prints the research values and the default session (view.js, seed 20261222), checked against results/:
+  // published.json for the session, research.csv and rules.csv for each table row.
+  const dir = "022-practice-shuffler/results";
+  const pub = readResults(`${dir}/published.json`).default;
+  const v = shuffleView(Shuffle.stateFromUrl(pub.url));
+  for (const k of ["summary", "strip_line", "order_note"]) mustMatch(`practice-shuffler default ${k}`, v[k], pub.view[k]);
+  const csv = (name) => {
+    const [head, ...lines] = readFileSync(join(SITE, "..", "analysis", dir, name), "utf8").trim().split("\n").map((l) => l.split(","));
+    return lines.map((l) => Object.fromEntries(l.map((c, i) => [head[i], c])));
+  };
+  const R = Shuffle.RESEARCH;
+  const range = (r) => `${n2(r.low)} to ${n2(r.high)}`;
+  const answer =
+    `Mix your clubs and targets instead of hitting one club over and over, and expect a worse range score for it. Across ${R.all.studies} studies, people kept more from mixed practice: a medium effect, SMD ${n2(R.all.smd)} (${range(R.all)}, S1). ` +
+    `In applied sport settings the effect was small and not significant, ${n2(R.applied.smd)} (${range(R.applied)}, S2). ` +
+    `A review counts ${R.golf_trials.trials} golf trials on practice order, all ${R.golf_trials.task} (S6), and we found none that measured score or handicap (G2).`;
+  const names = { all: ["Kept later, all studies", "medium"], lab: ["Kept later, laboratory", "larger than in applied settings"], applied: ["Kept later, applied settings", "small, not significant"], transfer_applied: ["New task, applied settings", "small, not significant"] };
+  const want = new Map(csv("research.csv").map((r) => [r.key, r]));
+  const body = Object.entries(names).map(([k, [name, reading]]) => {
+    const r = R[k];
+    const w = want.get(k);
+    mustMatch(`practice-shuffler ${k}`, `${n2(r.smd)} ${range(r)} ${r.source}`, `${w.smd} ${w.low} to ${w.high} ${w.source}`);
+    return `<tr><th scope="row">${esc(name)} <span class="u">${esc(r.source)}</span></th><td class="num">${n2(r.smd)}</td><td class="num">${range(r)}</td><td>${esc(reading)}</td></tr>`;
+  }).join("");
+  const rules = csv("rules.csv").map((w) => {
+    const row = [w.level, String(Shuffle.maxRun(w.level)), Shuffle.defaultOrder(w.level)];
+    mustMatch(`practice-shuffler rule ${w.level}`, row.join(), [w.level, w.max_run, w.default_order].join());
+    return `${row[1]} for a ${row[0]} handicap`;
+  });
+  const section = `<section class="card answers" id="answers" aria-labelledby="answers-h">
+  <h2 id="answers-h">How should I practice golf at the range?</h2>
+  <p class="answers-lead">${esc(answer)}</p>
+  <p class="answers-lead">The tool starts with ${esc(v.summary)}: a blocked start of 10 balls, then no club twice in a row (S11). Coach advice from a researcher caps balls in a row at ${rules.slice(0, 2).join(", ")} and ${rules[2]} (S18).</p>
+  <p class="answers-cap" id="answers-cap">Mixed (random) against blocked practice: the standardized mean difference (SMD) with its 95% range. Above 0 favors mixed practice.</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
+    <table class="tbl answers-table">
+      <thead><tr><th scope="col">What was tested</th><th scope="col" class="num">SMD</th><th scope="col" class="num">95% range</th><th scope="col">Reading</th></tr></thead>
+      <tbody>${body}</tbody>
+    </table>
+  </div>
+  <p class="source-line">Retention from Czy&#380; and others, Scientific Reports 2024 <span class="srcs">(<a class="sref" href="#s1">S1</a>, <a class="sref" href="#s2">S2</a>)</span>; transfer from Czy&#380; and others, Frontiers in Psychology 2024 <span class="srcs">(<a class="sref" href="#s5">S5</a>)</span>; golf trials from Barzyk and Gruber 2024 <span class="srcs">(<a class="sref" href="#s6">S6</a>)</span>. The starting clubs, targets and order are design choices.</p>
+</section>`;
+  return { file: "practice-shuffler/index.html", section, answer, anchor: afterMain };
+}
+
 // ---------------------------------------------------------------- page writing
 
 // Anchors return the index just past where the block goes on the first run.
@@ -893,7 +943,7 @@ function writeAbstract(html, answer) {
 }
 
 const model = flightModel();
-const pages = [clubGapping(model), weatherCarry(model), strokesBenchmark(), aimSandbox(), puttingSpeed(), teePicker(), rangeBall(model), makePutt(), holeInOne(), puttStartLine(), uphillYardage(model), swingTempo(), dropOptions(), swingSpeed()];
+const pages = [clubGapping(model), weatherCarry(model), strokesBenchmark(), aimSandbox(), puttingSpeed(), teePicker(), rangeBall(model), makePutt(), holeInOne(), puttStartLine(), uphillYardage(model), swingTempo(), dropOptions(), swingSpeed(), practiceShuffler()];
 for (const p of pages) {
   if (/\u2014/.test(p.section)) throw new Error(`${p.file}: em dash in generated text`);
   const path = join(SITE, p.file);
