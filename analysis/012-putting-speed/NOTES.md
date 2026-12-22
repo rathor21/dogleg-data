@@ -19,3 +19,7 @@ Conductor notes, newest last. 150 lines at most; older attempts trimmed to one l
 
 ## Build attempt 1, 2026-12-22 00:43 UTC (conductor)
 - Preflight 0 (5h 0.10, 7d 0.26). Branch `tool/012-putting-speed` recreated from main 60debad (the spec branch was deleted at merge).
+- Builder (Opus 5.5), 1384205, no add_repo held: `putt.py`, `export.py`, `results/` (published.json default + 12 case ids, grid.csv with two extra columns: centre-hit limit roll-past and no-stop grade), `site/putting-speed/` (index.html, putt.js, view.js, app.js, putt.css, tests/parity.mjs + fixture). Shared file: `scripts/seo/prerender.mjs` gains a putting-speed answers block; two runs leave all pages unchanged, other tools' pages byte-identical, `npm run test:org` 24 pass.
+- Conductor re-ran: pytest 012 54 passed; parity OK (max 1.78e-15). Builder: `check.mjs putting-speed` exit 0 (parity, tests 54, 23 page states); Playwright 390/768/1280 no console errors, no sideways scroll, targets >= 44 px; prose linter over 11,520 URL states clean (fixed an a/an article bug).
+- Builder's judgment calls the gate may question: URL values clamp but do not round to a step; metric mode writes converted values to the URL (`d=10.170604`); the ladder hides its table on no-stop and shows one line.
+- Hero slot `<figure class="hero" id="hero">` is empty for the artist.
