@@ -140,7 +140,8 @@ the focal line's type.
 
     <div class="inputs">
       <div class="fld fld-d">
-        <div class="fl-text"><label class="field-label" for="d-in">Distance, <span id="d-unit">yd</span></label><span class="fl-hint">flat, to the pin</span></div>
+        <label class="field-label" for="d-in">Distance, <span id="d-unit">yd</span></label>
+        <span class="fl-hint">flat, to the pin</span>
         <div class="step">
           <button type="button" class="step-b" id="d-dn" aria-label="Shorter">&minus;</button>
           <input type="text" id="d-in" class="num-in" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="d-err los-line">
@@ -149,12 +150,10 @@ the focal line's type.
         <p class="err" id="d-err"></p>
       </div>
       <div class="fld fld-h">
-        <div class="fl-text">
-          <label class="field-label" for="h-in">Height change, <span id="h-unit">ft</span></label>
-          <div class="seg seg-dir" role="group" aria-label="Green above or below the ball">
-            <button type="button" id="h-upb" aria-pressed="true">Up</button>
-            <button type="button" id="h-dnb" aria-pressed="false">Down</button>
-          </div>
+        <label class="field-label" for="h-in">Height change, <span id="h-unit">ft</span></label>
+        <div class="seg seg-dir" role="group" aria-label="Green above or below the ball">
+          <button type="button" id="h-upb" aria-pressed="true">Up</button>
+          <button type="button" id="h-dnb" aria-pressed="false">Down</button>
         </div>
         <div class="step">
           <button type="button" class="step-b" id="h-dn" aria-label="Less height change">&minus;</button>
@@ -164,20 +163,20 @@ the focal line's type.
         <p class="err" id="h-err"></p>
       </div>
       <p class="hint" id="los-line"></p>
+    </div>
 
-      <div class="grp" role="group" aria-labelledby="player-h">
-        <p class="field-label" id="player-h">Player</p>
-        <div class="chips" id="chips"></div>
-      </div>
+    <div class="grp" role="group" aria-labelledby="player-h">
+      <p class="field-label" id="player-h">Player</p>
+      <div class="chips" id="chips"></div>
+    </div>
 
-      <div class="share">
-        <div class="seg" role="group" aria-label="Units">
-          <button type="button" id="m-off" aria-pressed="true">yd, ft</button>
-          <button type="button" id="m-on" aria-pressed="false">m</button>
-        </div>
-        <button type="button" class="btn" id="copy-btn">Copy link</button>
-        <span class="copy-msg" id="copy-msg" role="status"></span>
+    <div class="share">
+      <div class="seg" role="group" aria-label="Units">
+        <button type="button" id="m-off" aria-pressed="true">yd, ft</button>
+        <button type="button" id="m-on" aria-pressed="false">m</button>
       </div>
+      <button type="button" class="btn" id="copy-btn">Copy link</button>
+      <span class="copy-msg" id="copy-msg" role="status"></span>
     </div>
   </section>
 
