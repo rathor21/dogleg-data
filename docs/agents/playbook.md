@@ -24,6 +24,9 @@ Any agent proposes a lesson through a PR. The evaluator merges it or rejects it;
 - The odd row in a comparison strip keeps the shared left edge; mark it with a tint or a dashed rule, not an inset. Tool 014 passed c8 in 1 of 12 cases with its S3 pill and strip row set in. ([PR 127](https://github.com/rathor21/dogleg-data/pull/127#issuecomment-7938669190))
 - One precision per table column. Tool 014's flight check printed 15, 10.23 and 190.75 beside whole numbers and lost c8. ([PR 127](https://github.com/rathor21/dogleg-data/pull/127#issuecomment-7938669190))
 - A caution that changes how to read a number sits before the number at every width. Tool 014's wedge caution came first on phone and after "131 to 132 yd" on laptop, and cost c7. ([PR 127](https://github.com/rathor21/dogleg-data/pull/127#issuecomment-7938669190))
+- Hero art at 700 px and up sits in the intro beside the title, never alone in a layout row. Tool 015's small hero sat by itself below the answer card on tablet and laptop and cost c8. ([PR 132](https://github.com/rathor21/dogleg-data/pull/132#issuecomment-7941793747))
+- Input rows in one card end at the same right edge, unit toggles included. Tool 015's length and handicap rows ended at different widths on phone and lost c8. ([PR 132](https://github.com/rathor21/dogleg-data/pull/132#issuecomment-7941793747))
+- With no number for the reader, the caution outweighs any context number on the card. Tool 015's "TOUR 50%" outweighed its no-source note above 20 handicap and cost c6. ([PR 132](https://github.com/rathor21/dogleg-data/pull/132#issuecomment-7941793747))
 
 ## Posting
 

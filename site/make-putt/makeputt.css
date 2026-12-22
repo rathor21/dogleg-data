@@ -32,12 +32,12 @@ button,input{font:inherit;color:inherit;}
 .home-link{font-family:var(--mono);font-size:.75rem;color:var(--ink-soft);text-decoration:none;margin-left:auto;padding:0 .3rem;line-height:2.75rem;display:inline-block;}
 .home-link .long{display:none;}
 .home-link:hover{color:var(--clay-text);}
-/* Hero slot: art by the artist (class "has-art"). Hidden until then. It sits after #answer, so the number comes first,
+/* Hero slot: art by the artist (class "has-art"). Hidden until then. It sits in the intro beside the title at 700 px and up and stays hidden on a phone,
    and its height stays capped at 3.5rem, under the focal number's type (playbook: hero art smaller than the focal number). */
 .hero{display:none;margin:0;}
 .hero img{display:block;width:100%;height:auto;object-fit:cover;border:3px double var(--line);border-radius:var(--radius);background:var(--card);}
 @media (min-width:700px){.hero.has-art{display:block;} .hero img{width:auto;max-width:100%;height:3.5rem;}}
-@media (min-width:700px) and (max-height:760px){.hero.has-art{display:none;}}
+@media (min-width:700px) and (max-height:500px){.hero.has-art{display:none;}}
 .state-msg{padding:3rem 1.25rem;text-align:center;color:var(--muted);font-family:var(--mono);font-size:.85rem;}
 .state-error{color:var(--clay-text);}
 
@@ -72,6 +72,8 @@ button,input{font:inherit;color:inherit;}
 .caution{display:inline-block;margin-top:.2rem;font-family:var(--mono);font-size:.75rem;font-weight:600;letter-spacing:.04em;color:var(--maroon);border:1px dashed var(--maroon);border-radius:999px;padding:0 .5rem;white-space:nowrap;}
 .answer[data-revealed="false"] .caution,.answer[data-revealed="false"] .ans-main{display:none;}
 .answer[data-state="hcp_no_source"] .caution,.answer[data-state="past_data"] .caution{display:block;white-space:normal;border:0;border-left:4px solid var(--maroon);border-radius:0;padding:.1rem 0 .1rem .55rem;font-family:var(--serif);font-weight:600;font-size:1.3rem;line-height:1.2;letter-spacing:0;color:var(--ink);margin-top:.3rem;}
+/* With no handicap number, the caution leads and Tour reads as context (judge c6, tool 015). */
+.answer[data-state="hcp_no_source"] .tour-v,.answer[data-state="past_data"] .tour-v{font-size:1.1rem;}
 .ans-main{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 1rem;margin-top:.15rem;}
 .ans-main .big{font-family:var(--serif);font-weight:900;font-size:3.4rem;line-height:1;color:var(--clay-text);letter-spacing:-.01em;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap;}
 .ans-main .big:empty{display:none;}
@@ -97,6 +99,7 @@ button,input{font:inherit;color:inherit;}
 .pill .pill-v{font-weight:600;color:var(--ink);}
 .pill-s6{border-color:var(--clay-text);}
 .pill-s6 .pill-v{color:var(--clay-text);}
+.ans-head,.always,.ans-note,.guess-text{text-wrap:pretty;}
 .ans-head{font-size:.92rem;color:var(--ink);margin-top:.5rem;line-height:1.45;}
 .ans-head:empty,.guess-text:empty,.ans-note:empty{display:none;}
 .guess-text{font-size:.92rem;font-weight:600;margin-top:.35rem;line-height:1.45;border-left:3px solid var(--clay);padding-left:.5rem;}
@@ -109,7 +112,8 @@ button,input{font:inherit;color:inherit;}
 .unit-lbl{text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink-soft);}
 .row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:stretch;}
 .fld > .step{flex:none;}
-.step{display:flex;align-items:stretch;min-height:2.75rem;flex:1 1 11rem;min-width:11rem;max-width:15rem;}
+/* Every input row runs to the same right edge (judge c8, tool 015). */
+.step{display:flex;align-items:stretch;min-height:2.75rem;flex:1 1 11rem;min-width:11rem;}
 .step-b{flex:none;width:2.75rem;min-height:2.75rem;border:1.5px solid var(--ink);background:var(--paper);font-family:var(--mono);font-size:1.25rem;font-weight:600;cursor:pointer;line-height:1;}
 .step-b:first-child{border-radius:var(--radius) 0 0 var(--radius);}
 .step-b:last-child{border-radius:0 var(--radius) var(--radius) 0;}
@@ -122,7 +126,7 @@ button,input{font:inherit;color:inherit;}
 .num-in.solo{border:1.5px solid var(--ink);border-radius:var(--radius);}
 .num-in::placeholder{color:var(--muted);font-weight:500;font-size:.9rem;}
 .num-in.bad{outline:2px dashed var(--maroon);outline-offset:-3px;}
-.guess-in{flex:1 1 8rem;max-width:11rem;}
+.guess-in{flex:1 1 8rem;}
 .btn-show{flex:none;min-height:2.75rem;min-width:7rem;padding:.3rem 1rem;border:1.5px solid var(--clay-text);border-radius:var(--radius);background:var(--clay-text);color:var(--paper);font-family:var(--sans);font-size:.95rem;font-weight:600;cursor:pointer;}
 .btn-show:hover{background:var(--maroon);border-color:var(--maroon);}
 .btn-show.ghost{background:var(--paper);color:var(--clay-text);}
@@ -139,7 +143,7 @@ button,input{font:inherit;color:inherit;}
 .seg-u button{width:2.9rem;flex:none;}
 .share{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;}
 .copy-msg{font-size:.8rem;color:var(--ink-soft);}
-.btn{display:inline-flex;align-items:center;justify-content:center;font-family:var(--sans);font-size:.85rem;font-weight:600;padding:.4rem .95rem;min-height:2.75rem;border-radius:999px;border:1px solid var(--muted);background:transparent;color:var(--ink-soft);cursor:pointer;}
+.btn{display:inline-flex;align-items:center;justify-content:center;font-family:var(--sans);font-size:.85rem;font-weight:600;padding:.4rem .95rem;min-height:2.75rem;border-radius:var(--radius);border:1.5px solid var(--muted);background:transparent;color:var(--ink-soft);cursor:pointer;}
 .btn:hover{border-color:var(--clay);color:var(--clay-text);}
 
 /* ---------- curve: no text inside the plot but the axis ticks; the readout and legend sit in HTML ---------- */
@@ -228,8 +232,11 @@ ul.plain{list-style:none;display:flex;flex-direction:column;gap:.45rem;}
   .brand .tagline{display:inline;}
   .home-link .long{display:inline;}
   .kicker,.lede{display:block;}
-  .layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"intro intro" "answer answer" "hero hero" "curve curve" "ladder half" "three three" "drill drill" "sources sources";align-items:start;}
-  .intro{grid-area:intro;} .answer{grid-area:answer;} .hero{grid-area:hero;} .curve{grid-area:curve;} .ladder{grid-area:ladder;}
+  .intro{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:1.2rem;align-items:start;}
+  .intro > :not(.hero){grid-column:1;}
+  .intro .hero{grid-column:2;grid-row:1 / span 4;align-self:center;}
+  .layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"intro intro" "answer answer" "curve curve" "ladder half" "three three" "drill drill" "sources sources";align-items:start;}
+  .intro{grid-area:intro;} .answer{grid-area:answer;} .curve{grid-area:curve;} .ladder{grid-area:ladder;}
   .half{grid-area:half;} .three{grid-area:three;} .drill{grid-area:drill;} .sources{grid-area:sources;}
   .answer{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:1.3rem;align-items:start;}
   .answer .ans{grid-column:1;grid-row:1;border-bottom:0;margin:0;padding-bottom:0;}
@@ -255,15 +262,17 @@ ul.plain{list-style:none;display:flex;flex-direction:column;gap:.45rem;}
 }
 /* ---------- laptop ---------- */
 @media (min-width:1100px){
-  .layout{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-areas:"intro intro" "answer curve" "hero curve" "ladder three" "half drill" "sources sources";column-gap:1.1rem;}
-  .intro{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:1.5rem;align-items:end;}
+  .layout{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-areas:"intro intro" "answer curve" "ladder three" "half drill" "sources sources";column-gap:1.1rem;}
+  .intro{grid-template-columns:auto minmax(0,1fr) auto;column-gap:1.5rem;align-items:end;}
   .intro .kicker,.intro h1,.intro .always{grid-column:1;}
   .intro .lede{grid-column:2;grid-row:1 / span 3;align-self:end;}
+  .intro .hero{grid-column:3;grid-row:1 / span 3;align-self:end;}
   .intro h1{font-size:2rem;}
   .answer{grid-template-columns:minmax(0,1fr);}
   .answer .ans{border-bottom:1px dashed var(--line);padding-bottom:.55rem;margin-bottom:.6rem;}
   .answer .inputs{grid-column:1;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.5rem 1rem;}
   .answer .fld-guess{grid-column:1 / -1;}
+  .fld-len .step{min-width:8rem;flex-basis:8rem;}
   .answer .share{grid-column:1 / -1;}
   .ans-main .big{font-size:4.2rem;}
   .three-grid{grid-template-columns:minmax(0,1fr);}
