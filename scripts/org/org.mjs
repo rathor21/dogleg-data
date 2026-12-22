@@ -17,7 +17,7 @@
 //       Lists open PRs to main whose last gate verdict is FAIL and whose
 //       branch has had no commit for STUCK_HOURS. Tool PRs are left out.
 //
-//   node scripts/org/org.mjs postlog <entry id | reply> <X post id>
+//   node scripts/org/org.mjs postlog <entry id | reply | riff> <X post id>
 //   node scripts/org/org.mjs postlog <entry id> skipped "<reason>"
 //       Writes one comment on "Post log" and reads it back. Safe to rerun: an
 //       X post or a skipped entry already on the log is left alone.
@@ -211,12 +211,14 @@ function stuck() {
   }
 }
 
+const UNQUEUED = { reply: "Reply", riff: "Riff" }; // posts with no queue entry, so nothing to skip
+
 // The Post log line for one entry, or null when the arguments cannot make one.
 export function postLogLine(entry, xId, reason, at) {
-  if (!/^(\d{3}-\d{2}|reply)$/.test(entry ?? "")) return null;
-  if (xId === "skipped") return entry !== "reply" && reason ? `Entry ${entry} · skipped · ${reason} · ${at}` : null;
+  if (!/^(\d{3}-\d{2}|reply|riff)$/.test(entry ?? "")) return null;
+  if (xId === "skipped") return !UNQUEUED[entry] && reason ? `Entry ${entry} · skipped · ${reason} · ${at}` : null;
   if (!/^\d{15,20}$/.test(xId ?? "")) return null;
-  return `${entry === "reply" ? "Reply" : `Entry ${entry}`} · X post ${xId} · https://x.com/doglegdata/status/${xId} · ${at}`;
+  return `${UNQUEUED[entry] ?? `Entry ${entry}`} · X post ${xId} · https://x.com/doglegdata/status/${xId} · ${at}`;
 }
 
 export function alreadyLogged(bodies, entry, xId) {
@@ -252,7 +254,7 @@ function queue() {
 function postlog(entry, xId, reason) {
   const line = postLogLine(entry, xId, reason, `${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC`);
   if (!line) {
-    console.error('usage: postlog <NNN-NN | reply> <X post id>, or postlog <NNN-NN> skipped "<reason>"');
+    console.error('usage: postlog <NNN-NN | reply | riff> <X post id>, or postlog <NNN-NN> skipped "<reason>"');
     return 2;
   }
   const route = `repos/${REPO}/issues/${POST_LOG_ISSUE}/comments`;

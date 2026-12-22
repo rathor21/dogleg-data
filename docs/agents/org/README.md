@@ -22,9 +22,9 @@ This table is the one place that names a model. A subagent's row is the `model` 
 |---|---|
 | Conductor, evaluator | Opus 5.6 |
 | Builder, artist | Opus 5.6 (`opus`) |
-| Researcher, writer, search specialist, scoreboard writer | Sonnet 5.5 (`sonnet`) |
+| Researcher, writer, search specialist, scoreboard writer, post judge | Sonnet 5.5 (`sonnet`) |
 | Judge | Sonnet 5.5 (`sonnet`). Changing it is a gate edit: rescore shipped tools first. |
-| Publisher | Haiku 5.5 |
+| Publisher | Opus 5.6. It writes every X post. |
 
 The three tasks' own models are set in their cloud task configs. Change the config and this table together.
 
