@@ -9,7 +9,7 @@ const srv = http.createServer((q, r) => { let f = path.join(site, decodeURICompo
 await new Promise(r => srv.listen(0, "127.0.0.1", r));
 const base = `http://127.0.0.1:${srv.address().port}/`;
 const pages = only.length ? only : fs.readdirSync(site, { recursive: true }).filter(f => f.endsWith(".html")).sort();
-const b = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: true });
+const b = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: true, args: process.getuid?.() === 0 ? ["--no-sandbox"] : [] });
 const jobs = pages.flatMap(p => [["laptop", 1440, 900], ["phone", 390, 844]].map(v => [p, ...v])), res = {};
 await Promise.all(Array.from({ length: 6 }, async () => { while (jobs.length) {
   const [p, n, w, h] = jobs.shift(), pg = await b.newPage(), errors = [];

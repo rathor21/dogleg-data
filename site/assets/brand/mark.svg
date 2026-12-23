@@ -1,4 +1,1 @@
-<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dogleg Data mark">
-  <path d="M8 28 V14 Q8 8 14 8 H21" fill="none" stroke="#1C1B18" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="26" cy="8" r="3.5" fill="#C05A36"/>
-</svg>
+<svg role="img" aria-label="Dogleg Data mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="6" fill="#0c5239"/><g transform="translate(3.31 4.11) scale(1.5940)"><path d="M8 28V14Q8 8 14 8H21" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="27" cy="8" r="3.8" fill="#f6b3c6"/></g></svg>
