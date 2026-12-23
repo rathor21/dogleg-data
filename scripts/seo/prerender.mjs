@@ -71,6 +71,10 @@ import { createTeeShot, dataIn as teeShotData } from "../../site/tee-shot-distan
 import { DEFAULTS as TEE_SHOT_START, createView as createTeeShotView } from "../../site/tee-shot-distance/view.js";
 import { createWorth, dataIn as worthData } from "../../site/fairway-vs-rough/worth.js";
 import { DEFAULTS as WORTH_START, createView as createWorthView } from "../../site/fairway-vs-rough/view.js";
+import { figureHtml } from "../../site/assets/js/article.js";
+import { CHARTS as FAIRWAY_CHARTS } from "../../site/fairway-vs-rough/charts.js";
+import { createCharts as flightCharts } from "../../site/ball-flight/charts.js";
+import { CHARTS as TEE_SHOT_CHARTS } from "../../site/tee-shot-distance/charts.js";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "site");
 const readJson = (p) => JSON.parse(readFileSync(join(SITE, p), "utf8"));
@@ -1043,4 +1047,15 @@ for (const p of pages) {
   if (html !== before) writeFileSync(path, html);
   console.log(`${p.file}: ${html === before ? "unchanged" : "updated"} (${ab.note})`);
   console.log(`  ${strip(p.answer)}`);
+}
+
+// Articles have no search block. Each chart in the page's charts.js goes into its slot, "chart-<name>".
+const articles = [["fairway-vs-rough/index.html", FAIRWAY_CHARTS], ["tee-shot-distance/index.html", TEE_SHOT_CHARTS], ["ball-flight/index.html", flightCharts(model)]];
+for (const [file, charts] of articles) {
+  const path = join(SITE, file);
+  const before = readFileSync(path, "utf8");
+  const html = writeSlots(before, Object.fromEntries(Object.entries(charts).filter(([id]) => before.includes(`slot:chart-${id} `)).map(([id, c]) => [`chart-${id}`, figureHtml(id, c)])));
+  if (/\u2014/.test(html)) throw new Error(`${file}: em dash in the page`);
+  if (html !== before) writeFileSync(path, html);
+  console.log(`${file}: ${html === before ? "unchanged" : "updated"} (${(html.match(/data-chart=/g) ?? []).length} charts)`);
 }

@@ -15,12 +15,12 @@ export function drawAttack(fig, model) {
   const rows = S.rows;
   const plot = fig.querySelector(".fig-plot");
   fig.querySelector("[data-legend]").replaceChildren(
-    legendItem("line", T.ink, `Model, tour spin trim ${S.spinTrim.toFixed(2)}`),
-    legendItem("line", T.muted, "Model, no trim"),
-    legendItem("line", T.maroon, "Model, loft follows attack, no trim"),
-    legendItem("dotted", T.ink, "Dotted: extrapolated"),
-    legendItem("square", T.blue, "TrackMan 2010 carry chart"),
-    legendItem("diamond", T.clay, "PING 2019"),
+    legendItem("line", T.ink, "Loft held, Tour spin"),
+    legendItem("line", T.gray, "Loft held, chart spin"),
+    legendItem("line", T.red, "Loft follows attack angle"),
+    legendItem("dotted", T.ink, "Dotted: past the data"),
+    legendItem("square", T.blue, "TrackMan 2010"),
+    legendItem("diamond", T.green, "PING 2019"),
     legendItem("ring", T.ink, "Tour average"));
 
   fillTable(fig.querySelector(".fig-table"),
@@ -34,21 +34,21 @@ export function drawAttack(fig, model) {
   const folEx = (r) => r.fol.extrapolated;
   const panels = [
     { id: "launch", title: "Launch angle, degrees", dom: [6, 20], ticks: [6, 8, 10, 12, 14, 16, 18, 20],
-      series: [{ get: (r) => r.fol.launch, ex: folEx, color: T.maroon, w: 2, main: false, name: "model, loft follows" }, { get: (r) => r.launch, ex: heldEx, color: T.ink, w: 2, main: true, name: "model, loft held" }],
+      series: [{ get: (r) => r.fol.launch, ex: folEx, color: T.red, w: 2, main: false, name: "loft follows" }, { get: (r) => r.launch, ex: heldEx, color: T.ink, w: 2, main: true, name: "loft held" }],
       tm: (r) => r.tm && r.tm.launch, ping: (r) => r.ping.launch, avg: S.tour.launch_deg, fmt: (v) => v.toFixed(1), unit: "°" },
     { id: "spin", title: "Spin rate, rpm", dom: [0, 5000], ticks: [0, 1000, 2000, 3000, 4000, 5000],
-      series: [{ get: (r) => r.spinUntrimmed, ex: heldEx, color: T.muted, w: 1.75, main: false, name: "model, loft held, no trim" }, { get: (r) => r.fol.spin, ex: folEx, color: T.maroon, w: 2, main: false, name: "model, loft follows" }, { get: (r) => r.spin, ex: heldEx, color: T.ink, w: 2, main: true, name: "model, loft held, trimmed" }],
+      series: [{ get: (r) => r.spinUntrimmed, ex: heldEx, color: T.gray, w: 1.75, main: false, name: "loft held, chart spin" }, { get: (r) => r.fol.spin, ex: folEx, color: T.red, w: 2, main: false, name: "loft follows" }, { get: (r) => r.spin, ex: heldEx, color: T.ink, w: 2, main: true, name: "loft held, Tour spin" }],
       tm: (r) => r.tm && r.tm.spin, ping: (r) => r.ping.spin, avg: S.tour.spin_rpm, fmt: grp, unit: " rpm" },
     { id: "carry", title: "Carry, yards", wide: true, dom: [250, 300], ticks: [250, 260, 270, 280, 290, 300],
-      series: [{ get: (r) => r.carryUntrimmed, ex: heldEx, color: T.muted, w: 1.75, main: false, name: "model, loft held, no trim" }, { get: (r) => r.carry, ex: heldEx, color: T.ink, w: 2, main: false, end: true, name: "model, loft held, trimmed" }, { get: (r) => r.fol.carry, ex: folEx, color: T.maroon, w: 2, main: true, end: true, name: "model, loft follows" }],
+      series: [{ get: (r) => r.carryUntrimmed, ex: heldEx, color: T.gray, w: 1.75, main: false, name: "loft held, chart spin" }, { get: (r) => r.carry, ex: heldEx, color: T.ink, w: 2, main: false, end: true, name: "loft held, Tour spin" }, { get: (r) => r.fol.carry, ex: folEx, color: T.red, w: 2, main: true, end: true, name: "loft follows" }],
       tm: (r) => r.tmCarry, ping: null, avg: S.tour.carry_yd, fmt: (v) => v.toFixed(0), unit: " yd" },
   ];
 
   mountResponsive(plot, (w) => {
     const stacked = w < 640;
     const half = stacked ? w : Math.floor((w - 24) / 2);
-    const H = 250;
-    const m = { l: 46, r: 34, t: 28, b: 34 };
+    const H = 270;
+    const m = { l: 48, r: 44, t: 30, b: 44 };
     const wrap = html("div", { class: "fig-panels" });
     panels.forEach((P) => {
       const pw = P.wide && !stacked ? w : half;
@@ -65,29 +65,29 @@ export function drawAttack(fig, model) {
           : P.id === "spin"
             ? `Model spin falls from ${grp(first.spin)} to ${grp(last.spin)} rpm with the tour spin trim, and from ${grp(first.spinUntrimmed)} to ${grp(last.spinUntrimmed)} rpm without it, as attack angle goes from minus 6 to plus 10 at fixed loft. At plus 6 the values are ${grp(at6.spin)} and ${grp(at6.spinUntrimmed)} rpm. With the loft following the attack angle, spin falls from ${grp(first.fol.spin)} to ${grp(last.fol.spin)} rpm. Values above plus 6 are extrapolated.`
             : `Model carry with the loft held rises to ${peakHeld.carry.toFixed(0)} yards at attack angle ${sgn(peakHeld.attack, 0)} and falls to ${last.carry.toFixed(0)} yards at plus 10. With the loft following the attack angle it rises from ${first.fol.carry.toFixed(0)} to ${last.fol.carry.toFixed(0)} yards. TrackMan's 2010 carry chart rises from ${at(-5).tmCarry.toFixed(0)} to ${at(5).tmCarry.toFixed(0)} yards from minus 5 to plus 5.`));
-      root.append(svg("text", { x: 2, y: 14, fill: T.ink, "font-family": T.sans, "font-size": 13, "font-weight": 600 }, P.title));
+      root.append(svg("text", { x: 2, y: 14, fill: T.ink, "font-family": T.text, "font-size": 15, "font-weight": 600 }, P.title));
       // Extrapolated region.
       const lastIn = [...rows].reverse().find((r) => !r.extrapolated);
       const x0 = x(lastIn.attack + 0.5);
-      root.append(svg("rect", { x: x0, y: m.t, width: x(10) - x0, height: H - m.t - m.b, fill: T.line, opacity: 0.45, "pointer-events": "none" }));
-      root.append(svg("text", { x: (x0 + x(10)) / 2, y: m.t + 12, "text-anchor": "middle", fill: T.soft, "font-family": T.mono, "font-size": 11 }, "extrapolated"));
+      root.append(svg("rect", { x: x0, y: m.t, width: x(10) - x0, height: H - m.t - m.b, fill: T.line, opacity: 0.6, "pointer-events": "none" }));
+      root.append(svg("text", { x: (x0 + x(10)) / 2, y: m.t + 12, "text-anchor": "middle", fill: T.soft, "font-family": T.text, "font-size": 14 }, "guess"));
       for (const t of P.ticks) {
         root.append(svg("line", { x1: m.l, x2: pw - m.r, y1: y(t), y2: y(t), stroke: T.line, "stroke-width": 1 }));
-        root.append(svg("text", { x: m.l - 6, y: y(t) + 4, "text-anchor": "end", fill: T.soft, "font-family": T.mono, "font-size": 11 }, P.id === "spin" ? grp(t) : String(t)));
+        root.append(svg("text", { x: m.l - 6, y: y(t) + 4, "text-anchor": "end", fill: T.soft, "font-family": T.text, "font-size": 14 }, P.id === "spin" ? grp(t) : String(t)));
       }
       for (const t of ticks(-6, 10, 2)) {
         root.append(svg("line", { x1: x(t), x2: x(t), y1: m.t, y2: H - m.b, stroke: t === 0 ? T.soft : "none", "stroke-width": 1 }));
-        root.append(svg("text", { x: x(t), y: H - m.b + 16, "text-anchor": "middle", fill: T.soft, "font-family": T.mono, "font-size": 11 }, t === 0 ? "0" : sgn(t, 0)));
+        root.append(svg("text", { x: x(t), y: H - m.b + 16, "text-anchor": "middle", fill: T.soft, "font-family": T.text, "font-size": 14 }, t === 0 ? "0" : sgn(t, 0)));
       }
-      root.append(svg("text", { x: m.l, y: H - 4, fill: T.soft, "font-family": T.mono, "font-size": 11 }, `attack angle, degrees (down ${"−"}, up +)`));
+      root.append(svg("text", { x: m.l, y: H - 6, fill: T.soft, "font-family": T.text, "font-size": 14 }, "Attack angle, degrees up"));
 
       const path = (pick, from, to) => rows.filter((r) => r.attack >= from && r.attack <= to && pick(r) != null)
         .map((r, i) => `${i ? "L" : "M"}${x(r.attack).toFixed(1)} ${y(pick(r)).toFixed(1)}`).join("");
       root.append(svg("path", { d: path(P.tm, -5, 5), fill: "none", stroke: T.blue, "stroke-width": 1.5, "stroke-linejoin": "round", "pointer-events": "none" }));
-      if (P.ping) root.append(svg("path", { d: path(P.ping, -6, 10), fill: "none", stroke: T.clay, "stroke-width": 1.5, "stroke-linejoin": "round", "pointer-events": "none" }));
+      if (P.ping) root.append(svg("path", { d: path(P.ping, -6, 10), fill: "none", stroke: T.green, "stroke-width": 1.5, "stroke-linejoin": "round", "pointer-events": "none" }));
       for (const r of rows) {
-        if (r.tm && r.attack % 5 === 0) root.append(svg("rect", { x: x(r.attack) - 4, y: y(P.tm(r)) - 4, width: 8, height: 8, fill: T.blue, stroke: T.card, "stroke-width": 2, "pointer-events": "none" }));
-        if (P.ping && r.attack % 2 === 0) root.append(svg("path", { d: `M${x(r.attack)} ${y(P.ping(r)) - 5}L${x(r.attack) + 5} ${y(P.ping(r))}L${x(r.attack)} ${y(P.ping(r)) + 5}L${x(r.attack) - 5} ${y(P.ping(r))}Z`, fill: T.clay, stroke: T.card, "stroke-width": 1.5, "pointer-events": "none" }));
+        if (r.tm && r.attack % 5 === 0) root.append(svg("rect", { x: x(r.attack) - 4, y: y(P.tm(r)) - 4, width: 8, height: 8, fill: T.blue, stroke: T.paper, "stroke-width": 2, "pointer-events": "none" }));
+        if (P.ping && r.attack % 2 === 0) root.append(svg("path", { d: `M${x(r.attack)} ${y(P.ping(r)) - 5}L${x(r.attack) + 5} ${y(P.ping(r))}L${x(r.attack)} ${y(P.ping(r)) + 5}L${x(r.attack) - 5} ${y(P.ping(r))}Z`, fill: T.green, stroke: T.paper, "stroke-width": 1.5, "pointer-events": "none" }));
       }
       // Model lines: solid where calibrated, dotted where extrapolated.
       for (const s of P.series) {
@@ -98,18 +98,18 @@ export function drawAttack(fig, model) {
         if (a0 > -6) root.append(svg("path", { ...line, d: path(s.get, -6, a0), "stroke-dasharray": "1 4" }));
         if (a1 < 10) root.append(svg("path", { ...line, d: path(s.get, a1, 10), "stroke-dasharray": "1 4" }));
       }
-      root.append(svg("circle", { cx: x(-0.9), cy: y(P.avg), r: 5, fill: T.card, stroke: T.ink, "stroke-width": 2, "pointer-events": "none" }));
+      root.append(svg("circle", { cx: x(-0.9), cy: y(P.avg), r: 5, fill: T.paper, stroke: T.ink, "stroke-width": 2, "pointer-events": "none" }));
       const main = P.series[P.series.length - 1];
       const deg = P.id === "launch" ? "°" : "";
-      root.append(svg("text", { x: x(first.attack) + 2, y: y(main.get(first)) - 10, fill: T.ink, "font-family": T.mono, "font-size": 12, "font-weight": 500 }, P.fmt(main.get(first)) + deg));
+      root.append(svg("text", { x: x(first.attack) + 2, y: y(main.get(first)) - 10, fill: T.ink, "font-family": T.text, "font-size": 15, "font-weight": 600 }, P.fmt(main.get(first)) + deg));
       for (const s of P.series) {
-        if (s.main || s.end) root.append(svg("text", { x: x(last.attack) + 5, y: y(s.get(last)) + 4, fill: T.ink, "font-family": T.mono, "font-size": 12, "font-weight": 500 }, P.fmt(s.get(last)) + deg));
+        if (s.main || s.end) root.append(svg("text", { x: x(last.attack) + 5, y: y(s.get(last)) + 4, fill: T.ink, "font-family": T.text, "font-size": 15, "font-weight": 600 }, P.fmt(s.get(last)) + deg));
       }
 
       // Crosshair snapped to whole degrees of attack angle.
       const cross = svg("g", { "pointer-events": "none", visibility: "hidden" });
       const vline = svg("line", { y1: m.t, y2: H - m.b, stroke: T.ink, "stroke-width": 1, "stroke-dasharray": "2 3" });
-      const cdot = svg("circle", { r: 4, fill: T.ink, stroke: T.card, "stroke-width": 2 });
+      const cdot = svg("circle", { r: 4, fill: T.ink, stroke: T.paper, "stroke-width": 2 });
       cross.append(vline, cdot);
       let idx = null;
       const setIdx = (i, cx, cy) => {
@@ -119,11 +119,11 @@ export function drawAttack(fig, model) {
         cdot.setAttribute("cx", x(r.attack)); cdot.setAttribute("cy", y(main.get(r)));
         cross.setAttribute("visibility", "visible");
         const tr = [...P.series].reverse().map((s) => {
-          const extra = s.color === T.maroon ? `, loft ${r.fol.loft.toFixed(1)}°` : s.main ? `, spin loft ${r.spinLoft.toFixed(1)}°` : "";
-          return { key: s.color, dash: s.ex(r), value: P.fmt(s.get(r)) + P.unit, label: `${s.name}${extra}${s.ex(r) ? " (extrapolated)" : ""}` };
+          const extra = s.color === T.red ? `, loft ${r.fol.loft.toFixed(1)}°` : s.main ? `, spin loft ${r.spinLoft.toFixed(1)}°` : "";
+          return { key: s.color, dash: s.ex(r), value: P.fmt(s.get(r)) + P.unit, label: `${s.name}${extra}${s.ex(r) ? " (past the data)" : ""}` };
         });
         if (P.tm(r) != null) tr.push({ key: T.blue, value: P.fmt(P.tm(r)) + P.unit, label: P.id === "carry" ? "TrackMan 2010 carry chart" : "TrackMan 2010" });
-        if (P.ping) tr.push({ key: T.clay, value: P.fmt(P.ping(r)) + P.unit, label: "PING 2019" });
+        if (P.ping) tr.push({ key: T.green, value: P.fmt(P.ping(r)) + P.unit, label: "PING 2019" });
         tip.show({ heading: `Attack angle ${sgn(r.attack, 0)}°`, rows: tr }, cx, cy);
       };
       const hide = () => { cross.setAttribute("visibility", "hidden"); tip.hide(); };

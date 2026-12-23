@@ -1,40 +1,49 @@
 <!DOCTYPE html>
+<!--
+Analysis 002. charts.js draws every chart from article-data.js, which scripts/seo/article-numbers.py writes from analysis/002-tee-shot-distance.
+scripts/seo/prerender.mjs fills the parts between "slot" comments. scripts/seo/chart-images.mjs makes the images to download.
+-->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>230 Yards Is Enough: How Far You Need to Drive It · Dogleg Data</title>
+<title>230 yards off the tee is enough for a 10 handicap · Dogleg Data</title>
 <!-- seo -->
-<meta name="description" content="How far do you need to hit it to score like your handicap? 230 yards for a 10-handicap on a 360-yard par 4. And keep hitting driver, unless it costs you a lost ball about every two rounds or the fairway pinches tight.">
+<meta name="description" content="How far do you need to hit it to score like your handicap? About 230 yards for a 10 handicap on a 360-yard par 4. See every handicap, what a 3-wood costs, and when a safer club pays.">
 <link rel="canonical" href="https://doglegdata.com/tee-shot-distance/">
-<meta name="theme-color" content="#F4EDE0">
+<meta name="theme-color" content="#0c5239">
 <link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
 <meta property="og:type" content="article">
-<meta property="og:title" content="230 Yards Is Enough: How Far You Need to Drive It · Dogleg Data">
-<meta property="og:description" content="How far do you need to hit it to score like your handicap? 230 yards for a 10-handicap on a 360-yard par 4. And keep hitting driver, unless it costs you a lost ball about every two rounds or the fairway pinches tight.">
+<meta property="og:title" content="230 yards off the tee is enough for a 10 handicap · Dogleg Data">
+<meta property="og:description" content="How far do you need to hit it to score like your handicap? About 230 yards for a 10 handicap on a 360-yard par 4. See every handicap, what a 3-wood costs, and when a safer club pays.">
 <meta property="og:url" content="https://doglegdata.com/tee-shot-distance/">
 <meta property="og:site_name" content="Dogleg Data">
-<meta property="og:image" content="https://doglegdata.com/assets/img/002_chart1_cost_line.png">
-<meta property="og:image:width" content="2680">
-<meta property="og:image:height" content="1920">
-<meta property="og:image:alt" content="Chart showing the cost line by par-4 length for seven handicap tiers: the drive distance below which the hole costs more than a tenth of a stroke, sitting well under every tier's average drive">
+<meta property="og:image" content="https://doglegdata.com/tee-shot-distance/article-share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A 10 handicap needs about 230 yards off the tee on a 360-yard par 4. A chart shows the drive each handicap needs by hole length.">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="article:published_time" content="2026-07-24">
+<meta property="article:modified_time" content="2026-12-22">
 <meta property="article:author" content="Sunny Rathor">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "Article",
-  "headline": "230 Yards Is Enough: How Far You Need to Drive It at Your Handicap",
-  "description": "How far do you need to hit it to score like your handicap? 230 yards for a 10-handicap on a 360-yard par 4. And keep hitting driver, unless it costs you a lost ball about every two rounds or the fairway pinches tight.",
-  "image": "https://doglegdata.com/assets/img/002_chart1_cost_line.png",
+  "headline": "230 yards off the tee is enough for a 10 handicap",
+  "description": "How far do you need to hit it to score like your handicap? About 230 yards for a 10 handicap on a 360-yard par 4. See every handicap, what a 3-wood costs, and when a safer club pays.",
+  "image": "https://doglegdata.com/tee-shot-distance/article-share.png",
   "datePublished": "2026-07-24",
+  "dateModified": "2026-12-22",
   "author": {
     "@type": "Person",
     "name": "Sunny Rathor",
     "jobTitle": "Founder, Dogleg Data",
-    "sameAs": ["https://x.com/DoglegData", "https://www.linkedin.com/in/sunnyrathor"]
+    "sameAs": [
+      "https://x.com/DoglegData",
+      "https://www.linkedin.com/in/sunnyrathor"
+    ]
   },
   "publisher": {
     "@type": "Organization",
@@ -49,317 +58,236 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Gothic&amp;family=Libre+Franklin:wght@400;600;800&amp;display=swap">
+<link rel="stylesheet" href="../assets/css/dd.css">
 <style>
-/* ---------- post page, scoped under .post ---------- */
-.post .article-header{max-width:72ch;margin-bottom:32px;}
-.post .article-header .kicker{display:block;margin-bottom:14px;}
-.post .article-header h1{margin-bottom:14px;}
-.post .article-header .dek{
-  font-size:17px;
-  color:var(--ink-soft);
-  max-width:60ch;
-  line-height:1.6;
-  margin-bottom:18px;
-}
-.post .article-header .byline{
-  font-family:var(--mono);
-  font-size:12px;
-  color:var(--ink-soft);
-  letter-spacing:.02em;
-  padding-top:14px;
-  border-top:1px solid var(--line);
-}
-.post .article-header .byline .sep{margin:0 8px;color:var(--line);}
-
-.post figure{margin:32px 0;}
-.post figure figcaption strong{color:var(--ink);}
-
-.post .cta-card{
-  background:var(--card);
-  border:1px solid var(--line);
-  border-radius:var(--radius);
-  padding:28px 30px;
-  margin:36px 0;
-}
-.post .cta-card .kicker{display:block;margin-bottom:10px;}
-.post .cta-card h3{
-  font-family:var(--serif);
-  font-weight:600;
-  font-size:22px;
-  max-width:42ch;
-  line-height:1.3;
-  margin-bottom:10px;
-}
-.post .cta-card p{
-  font-size:14.5px;
-  color:var(--ink-soft);
-  line-height:1.65;
-  max-width:60ch;
-  margin-bottom:8px;
-}
-.post .cta-card ul{
-  margin:14px 0 20px 0;
-  padding-left:0;
-  list-style:none;
-}
-.post .cta-card li{
-  font-size:14px;
-  color:var(--ink-soft);
-  line-height:1.6;
-  padding-left:20px;
-  position:relative;
-  margin-bottom:6px;
-}
-.post .cta-card li::before{
-  content:"→";
-  position:absolute;
-  left:0;
-  color:var(--clay-text);
-}
-.post .cta-card .btn{margin-top:4px;}
-
-/* ---------- sources ---------- */
-.post .sources h2{margin-top:44px;}
-.post .sources dl{max-width:72ch;}
-.post .sources dt{
-  font-family:var(--mono);
-  font-size:11px;
-  font-weight:500;
-  letter-spacing:.08em;
-  text-transform:uppercase;
-  color:var(--clay-text);
-  margin-top:18px;
-  margin-bottom:6px;
-}
-.post .sources dt:first-child{margin-top:0;}
-.post .sources dd{
-  font-size:14.5px;
-  color:var(--ink-soft);
-  line-height:1.65;
-  margin-left:0;
-}
-.post .sources dd .badge-modeled{margin-left:6px;}
-
-/* ---------- closer ---------- */
-.post .closer{
-  text-align:left;
-  padding:36px 0 8px;
-}
-.post .closer p{
-  font-family:var(--serif);
-  font-weight:600;
-  font-size:21px;
-  max-width:38ch;
-  line-height:1.4;
-  margin-bottom:16px;
-}
-
+/* Three words in one tile need a smaller size where the tiles are narrowest. */
+@media (min-width: 861px) and (max-width: 980px) { .facts .is-odds { font-size: 34px; line-height: 44px; } }
 </style>
 </head>
-<body class="post">
-<div class="wrap">
-
-<header class="site-header">
-  <div class="header-row">
-    <div class="brand">
-      <svg class="mark" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dogleg Data mark">
-        <path d="M8 28 V14 Q8 8 14 8 H21" fill="none" stroke="#1C1B18" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="26" cy="8" r="3.5" fill="#C05A36"/>
-      </svg>
-      <a class="wordmark" href="../index.html">Dogleg Data</a>
-      <span class="tagline">Play the percentages</span>
-    </div>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="logo" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 28V14Q8 8 14 8H21" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/><circle cx="27" cy="8" r="3.8" fill="#f6b3c6"/></svg>Dogleg Data</a>
     <nav class="site-nav" aria-label="Primary">
-      <a href="../ball-flight/">Analyses</a>
       <a href="../tools/">Tools</a>
-      <a href="../about/index.html">About</a>
-      <a href="../cite/index.html">Cite</a>
+      <a href="../#research">Research</a>
+      <a href="../about/#method">Method</a>
+      <a href="../cite/">Cite us</a>
     </nav>
   </div>
 </header>
 
-<main>
-  <article>
+<main id="main">
+<article>
 
-    <div class="article-header">
-      <span class="kicker">Analysis Nº 002</span>
-      <h1>230 Yards Is Enough: How Far You Need to Drive It at Your Handicap</h1>
-      <p class="dek">Hack It Out Golf asked how far you need to hit it to score like your handicap. I built the model to answer it. A 10-handicap needs 230 yards on a 360-yard par 4. The 3-wood saves you almost nothing. And keep hitting driver, unless it costs you a lost ball about every two rounds or the fairway pinches tight.</p>
-      <div class="byline">Sunny Rathor · Founder, Dogleg Data<span class="sep">·</span>July 24, 2026<span class="sep">·</span>11 min read</div>
+<section class="band is-green is-top">
+  <div class="wrap">
+    <h1>230 yards off the tee is enough for a 10 handicap</h1>
+    <p class="byline">By Sunny Rathor, July 24, 2026. An 8 minute read.</p>
+  </div>
+</section>
+
+<section class="band is-rough" data-card>
+  <div class="wrap duo">
+    <div class="answer is-tight">
+      <div class="tile is-red">230</div>
+      <p class="unit">yards off the tee keeps a 10 handicap level with other 10 handicaps on a 360-yard par&nbsp;4, an estimate</p>
+      <ul class="facts is-three"><li><b>259</b>yards, their average drive</li><li><b>0.12</b>strokes at most, for hitting 3&#8288;-&#8288;wood</li><li><b class="is-odds">1 in 32</b>extra drives lost, and 3&#8288;-&#8288;wood wins</li></ul>
+      <p>Golfers at every handicap already hit it far enough, on average. Keep hitting driver, unless it costs you a lost ball about every two rounds or the fairway gets tight.</p>
+      <p class="source">Our model, fitted to Shot Scope averages. Level means within a tenth of a stroke. <a href="../assets/img/002_chart5_quote_card.png" download>Save this as an image</a></p>
     </div>
+    <div>
+      <div class="chart-card"><figure id="chart-need"><!-- slot:chart-need --><h3 class="figure-title">Your handicap sets the drive you need more than the hole does</h3><p class="chart-unit">Yards off the tee to score within a tenth of a stroke of your handicap</p><div class="picture chart" data-chart="need"><svg viewBox="0 0 700 290" role="img" aria-label="The drive each handicap needs on par 4s from 300 to 480 yards. On a 400-yard hole: Scratch 256 yards, 5 handicap 237 yards, 10 handicap 237 yards, 15 handicap 218 yards, 20 handicap 209 yards, 25 handicap 190 yards, 30 handicap 178 yards."><path d="M41.9 240.0H574.4" stroke="var(--line)"/><text x="33.9" y="245.0" font-size="15" fill="var(--ink)" text-anchor="end">160</text><path d="M41.9 171.3H574.4" stroke="var(--line)"/><text x="33.9" y="176.3" font-size="15" fill="var(--ink)" text-anchor="end">200</text><path d="M41.9 102.7H574.4" stroke="var(--line)"/><text x="33.9" y="107.7" font-size="15" fill="var(--ink)" text-anchor="end">240</text><path d="M41.9 34.0H574.4" stroke="var(--line)"/><text x="33.9" y="39.0" font-size="15" fill="var(--ink)" text-anchor="end">280</text><text x="41.9" y="262.0" font-size="15" fill="var(--ink)" text-anchor="middle">300</text><text x="160.2" y="262.0" font-size="15" fill="var(--ink)" text-anchor="middle">340</text><text x="278.6" y="262.0" font-size="15" fill="var(--ink)" text-anchor="middle">380</text><text x="396.9" y="262.0" font-size="15" fill="var(--ink)" text-anchor="middle">420</text><text x="515.2" y="262.0" font-size="15" fill="var(--ink)" text-anchor="middle">460</text><text x="0.0" y="15.0" font-size="15" fill="var(--ink)" >Drive you need, yards</text><text x="308.1" y="284.0" font-size="15" fill="var(--ink)" text-anchor="middle">Length of the par 4, yards</text><path class="line" d="M41.9 86.2L71.5 75.2L101.1 67.3L130.7 63.7L160.2 64.7L189.8 69.5L219.4 76.2L249.0 79.5L278.6 79.8L308.1 77.9L337.7 75.0L367.3 72.1L396.9 70.1L426.5 67.3L456.1 64.6L485.6 61.5L515.2 58.5L544.8 57.2L574.4 56.1" fill="none" stroke="#073a28" stroke-width="3" stroke-linejoin="round"/><path class="line" d="M41.9 103.5L71.5 102.3L101.1 104.7L130.7 110.6L160.2 116.6L189.8 119.1L219.4 118.1L249.0 115.5L278.6 112.6L308.1 110.2L337.7 108.2L367.3 105.6L396.9 102.7L426.5 99.9L456.1 97.5L485.6 96.0L515.2 95.5L544.8 95.3L574.4 95.3" fill="none" stroke="#9cc9ae" stroke-width="9" stroke-linejoin="round"/><path class="line" d="M41.9 145.2L71.5 151.9L101.1 156.2L130.7 156.9L160.2 155.0L189.8 152.3L219.4 149.7L249.0 147.8L278.6 146.3L308.1 144.0L337.7 140.8L367.3 138.2L396.9 136.5L426.5 135.8L456.1 135.5L485.6 135.5L515.2 135.5L544.8 135.5L574.4 135.5" fill="none" stroke="#23804f" stroke-width="3" stroke-linejoin="round"/><path class="line" d="M41.9 169.6L71.5 173.6L101.1 173.9L130.7 171.8L160.2 168.9L189.8 166.5L219.4 165.0L249.0 163.6L278.6 161.4L308.1 158.3L337.7 155.5L367.3 154.0L396.9 153.5L426.5 153.3L456.1 153.3L485.6 153.3L515.2 153.3L544.8 153.3L574.4 153.3" fill="none" stroke="#3f9c66" stroke-width="3" stroke-linejoin="round"/><path class="line" d="M41.9 207.0L71.5 205.0L101.1 202.1L130.7 199.7L160.2 198.3L189.8 197.3L219.4 195.4L249.0 192.3L278.6 189.7L308.1 188.3L337.7 187.8L367.3 187.6L396.9 187.6L426.5 187.6L456.1 187.6L485.6 187.6L515.2 187.6L544.8 187.6L574.4 187.6" fill="none" stroke="#5fae80" stroke-width="3" stroke-linejoin="round"/><path class="line" d="M41.9 224.6L71.5 221.8L101.1 219.7L130.7 218.5L160.2 217.5L189.8 215.5L219.4 212.5L249.0 210.1L278.6 208.9L308.1 208.6L337.7 208.6L367.3 208.6L396.9 208.6L426.5 208.6L456.1 208.6L485.6 208.6L515.2 208.6L544.8 208.6L574.4 208.6" fill="none" stroke="#6f9c80" stroke-width="3" stroke-dasharray="7 5" stroke-linejoin="round"/><path class="line" d="M41.9 103.5L71.5 103.2L101.1 106.1L130.7 111.6L160.2 116.9L189.8 118.8L219.4 117.8L249.0 115.2L278.6 112.5L308.1 110.4L337.7 108.5L367.3 106.1L396.9 103.2L426.5 100.6L456.1 98.5L485.6 97.3L515.2 96.8L544.8 96.8L574.4 96.7" fill="none" stroke="var(--red)" stroke-width="4" stroke-linejoin="round"/><circle cx="219.4" cy="117.8" r="6" fill="var(--red)" stroke="#fff" stroke-width="2"/><text x="219.4" y="142.8" font-size="15" fill="var(--ink)" class="halo" text-anchor="middle">About 230</text><g class="names"><text x="582.4" y="61.1" font-size="15" fill="var(--ink)" >Scratch</text><text x="582.4" y="100.3" font-size="15" fill="var(--ink)" >5 handicap</text><text x="582.4" y="119.3" font-size="15" fill="var(--ink)" >10 handicap</text><text x="582.4" y="140.5" font-size="15" fill="var(--ink)" >15 handicap</text><text x="582.4" y="159.5" font-size="15" fill="var(--ink)" >20 handicap</text><text x="582.4" y="192.6" font-size="15" fill="var(--ink)" >25 handicap</text><text x="582.4" y="213.6" font-size="15" fill="var(--ink)" >30 handicap*</text></g></svg></div><figcaption>Our model, fitted to Shot Scope averages. *The 30 handicap is past the Shot Scope data. Every number is an estimate.</figcaption><p class="figure-links"><a href="#chart-need">Link to this chart</a> <a href="../assets/img/002_chart1_cost_line.png" download>Download the image</a></p><!-- /slot:chart-need --></figure></div>
+      <p class="btns after"><a class="btn is-green" href="tool.html">How far do you need to hit it?</a></p>
+    </div>
+  </div>
+</section>
 
-    <div class="article-body">
+<section class="band">
+  <div class="wrap duo is-side is-article">
+    <div>
 
-      <p>Three days before this analysis started, the <a href="https://www.hackitoutgolf.com/sms-400-yard-hole-drive-length-for-0sg-scratch-and-10/" target="_blank" rel="noopener">Hack It Out Golf podcast</a> ran a Saturday Morning Golf Stat asking one question: "<span data-verbatim>How far do you need to hit it&mdash;in the fairway&mdash;to break even on a strokes gained against your handicap peers?</span>" Mark Crossfield, Lou Stagner, and Greg Chalmers ran it for scratch and a 10-index on a 400-yard hole. I could not let the question go, so I built the model and ran it at every handicap.</p>
-
-      <p>Club ads sell distance, and most tee-box advice does too. The numbers below put an exact price on it, and the price is smaller than the pitch. The episode asks the question for a drive that finds the fairway; this model prices the miss odds too, so fairway, rough, and trouble all weigh in.</p>
-
-      <p>The model plays the whole hole, because judging the tee shot on its own hides half the cost. A 220-yard drive on a 400-yard par 4 looks harmless until you price the 180-yard approach it creates. So the model prices it: your dispersion sets the odds of fairway, rough, and trouble, the leftover yardage and lie set the expected strokes to hole out, and the sum is an expected score. Strokes gained zero means you played the hole like a typical golfer at your handicap.</p>
-
-      <h2>The cost line</h2>
-
-      <p>The number that matters is what I call the cost line: the drive distance below which a hole starts costing you more than a tenth of a stroke against your own number. That margin works out to one shot per ten rounds. Chart 1 draws it for every handicap tier and every par-4 length, and it sits under every tier's average drive, everywhere on the grid.</p>
-
-      <figure>
-        <img src="../assets/img/002_chart1_cost_line.png" width="2680" height="1920" alt="Chart showing the cost line by par-4 length for seven handicap tiers, each line sitting below that tier's average drive; a 15-handicap needs about 218 yards on a 400-yard hole; scratch needs about 80 more yards than a 30-handicap">
-        <figcaption><strong>Chart 1.</strong> The cost line by par-4 length: the drive distance below which the hole costs more than 0.10 strokes against your tier's typical score. <span class="source-line">Source: model built on Shot Scope, Stagner/Arccos, and Broadie data; benchmark calibrated to published Shot Scope aggregates.</span> <span class="badge-modeled">modeled</span></figcaption>
-      </figure>
-
-      <p>Read your own row. A 15-handicap on a 400-yard par 4 clears the line at 218 yards, against a 236-yard tier average. A 20-handicap clears it at 209. A scratch golfer needs about 80 more yards than a 30-handicap (a modeled tier) because the benchmark to match is so much tougher. Within your own tier, though, your usual drive clears the bar with room.</p>
-
-      <h2>Their answer, and mine</h2>
-
-      <p>After this analysis was built, I got the episode's own numbers. Stagner ran them from the Arccos database for a drive that finds the fairway: 230 yards for scratch and 200 for a 10-index on the same 400-yard hole, with a rule of thumb that the break-even sits about 30 yards under the typical player's average drive at that level.</p>
-
-      <p>My model never saw those numbers. It runs on Shot Scope's published aggregates, and under their exact setup, drive in the fairway, strict zero strokes gained, it answers 228 for scratch and 208 for the 10-index. Two yards apart on one, eight on the other, from a different dataset and a different method.</p>
-
-      <p>The rest of this analysis prices the misses too, which is why the cost line sits above the fairway-conditioned break-even. The distance bases differ as well: Shot Scope's mishit-filtered averages run about 25 yards longer than Arccos medians. The rule survives both framings. Theirs: about 30 yards under your average drive. Mine: 22 to 29 under, at the cost line.</p>
-
-      <h2>Your average drive clears the line</h2>
-
-      <p>Chart 2 shows the same fact as a curve. Expected score falls as drives get longer, then flattens, and the shaded zone marks every drive distance that keeps the hole within a tenth of a stroke of your benchmark. The headroom runs from 24 yards for a 5-handicap down to 16 for a 20. Give back that many yards off your average and you still lose less than a tenth of a stroke.</p>
-
-      <figure>
-        <img src="../assets/img/002_chart2_flat_zone.png" width="2680" height="1920" alt="Four panels for 5, 10, 15, and 20 handicaps showing expected strokes falling as drive distance grows and flattening past the cost line; each tier's average drive sits inside the shaded within-margin zone with 16 to 24 yards of headroom">
-        <figcaption><strong>Chart 2.</strong> Expected strokes on a 400-yard par 4 as drive distance varies, with the within-a-tenth zone shaded. Every tier's average drive already sits inside it. <span class="source-line">Source: same model; benchmark modeled, calibrated to published Shot Scope aggregates.</span> <span class="badge-modeled">modeled</span></figcaption>
-      </figure>
-
-      <h2>The 180-yard approach, priced</h2>
-
-      <p>My doubt going in was the second shot. A short drive looks cheap at the tee, and then you stand over 180 in. I expected the real bill to show up there.</p>
-
-      <p>It does, all of it. When a 15-handicap drives 220 instead of their usual 236 on a 400-yard hole, the cost is 0.09 strokes, and every hundredth of it is the longer approach. The lie mix doesn't move, because with the same club in your hands, a shorter carry buys no fairways. Shot Scope's published accuracy numbers back this up: fairway-hit rates hold between 46 and 49 percent from scratch to 25-handicap.</p>
-
-      <figure>
-        <img src="../assets/img/002_chart3_decomposition.png" width="2680" height="1920" alt="Two panels: shorter drives with the same club cost 0.09 to 0.35 strokes, all of it approach; switching to 3-wood costs 0.15 in approach but accuracy buys back 0.07, netting 0.08">
-        <figcaption><strong>Chart 3.</strong> Where the cost of a shorter tee shot lives, for a 15-handicap on a 400-yard par 4. Same club: all approach. Shorter club: accuracy pays back about half the approach cost. <span class="source-line">Source: same model; lie mix frozen at the tier average to isolate the approach effect.</span> <span class="badge-modeled">modeled</span></figcaption>
-      </figure>
-
-      <p>Accuracy enters when the club changes. The 3-wood gives up 0.15 strokes of approach position and buys back 0.07 of it in tighter misses, for a net cost of 0.08. That trade is the real driver-versus-wood question, and it turns out to be pocket change.</p>
-
-      <h2>Squeeze the fairway and the club changes</h2>
-
-      <p>Every number above holds at Stagner's published 36-yard fairway, and nothing moves above that width. Below it, the model prices what makes a narrow hole narrow: the tighter the corridor, the more of the miss zone plays as out of bounds, water, or trees instead of rough. The OB share ramps from zero at 36 yards to full at 16, and the rough band thins to match<span class="badge-modeled">modeled</span>.</p>
-
-      <p>A 25-yard fairway costs a mid-handicap golfer about 0.37 strokes on a 400-yard hole, and a corridor that tight plays over your usual number at any drive distance. The club call changes more. At tier-average distances, every handicap starts clubbing down on some holes once the fairway drops into the low 30s, and by the low 20s the wood or an iron takes the tee on short holes. Crossfield measured his home course's landing gap at 25 yards on the same episode; the width control is for that hole.</p>
-
-      <p>Widen the fairway to 45 yards and you get back about 0.05 strokes<span class="badge-modeled">modeled</span>. The benchmark stays at the published 36-yard width, so a tight fairway shows up as strokes lost against a fixed goalpost, which matches how the hole plays.</p>
-
-      <div class="cta-card">
-        <span class="kicker">Run your own hole</span>
-        <h3>Your par 4, your handicap, your drive.</h3>
-        <p>The calculator behind this post is the working model. It takes your fairway width too, and returns your expected score, your strokes gained against your tier, the cost line for the hole, and a driver-or-backup call for the club you trust.</p>
-        <a class="btn btn-solid" href="tool.html">Open the calculator</a>
-      </div>
-
-      <h2>The club off the tee is a rounding error</h2>
-
-      <p>Chart 4 runs the driver-versus-3-wood trade across the full grid, seven tiers by ten hole lengths, at the standard 36-yard fairway. The driver wins every cell on average, and it never wins big. The worst case anywhere is 0.12 strokes, on the longest holes for the tiers that hit it far enough to exploit them. For a 25-handicap on a 320-yard hole, the 3-wood costs 0.02.</p>
-
-      <figure>
-        <img src="../assets/img/002_chart4_club_map.png" width="2680" height="1920" alt="Heat grid of strokes lost hitting 3-wood instead of driver across seven handicap tiers and par-4 lengths from 300 to 480 yards; values run from 0.01 to a worst case of 0.12 strokes">
-        <figcaption><strong>Chart 4.</strong> What the 3-wood costs against the driver, per tier and hole length. The driver always wins on average, and never by more than 0.12 strokes. <span class="source-line">Source: same model; 30-handicap row extrapolated.</span> <span class="badge-modeled">modeled</span></figcaption>
-      </figure>
-
-      <p>So the honest club advice is boring: hit the one you trust. The scorecard cost of the safe club is an eighth of a stroke at worst, and confidence over the ball is worth more than that. Irons are a different story. A 4-iron off the tee costs a 15-handicap 0.23 strokes on a 400-yard hole, a 7-iron costs 0.39, and neither ever wins a single cell of the grid. On a straight par 4 with no forced layup, the iron hands strokes back.</p>
-
-      <h2>The move</h2>
-
-      <p>Four questions kept coming back, in the episode and in the replies to release 001. The model answers all four.</p>
-
-      <p><strong>Do you hit driver on most par 4s?</strong> Yes, at any normal fairway width. The driver wins every tier-by-length cell on average. The longest club you can keep in play is the right call, and your average drive already clears the cost line everywhere. Scott Fawcett's DECADE system preaches this, and Shot Scope's scoring data backs it: longer drives on a hole go with lower scores. A fair objection is that the raw scoring tables mix the trouble in with the good drives and cannot tell you how many punch-outs and penalties hide inside those averages. So this model charges the trouble up front: every driver swing here carries a 14-to-15 percent chance of a punch-out, drop, or penalty, the same range as Arccos's published 17-to-25 percent trouble rates. Even with that charge included, the driver wins.</p>
-
-      <p><strong>Is the 3-wood ever worth it off the tee?</strong> On an open hole, no. It runs 0.05 to 0.09 strokes behind the driver on a 400-yard hole, depending on tier, and its tighter dispersion never pays back the full distance it gives up. The studies you have read saying the 3-wood is a placebo hold up in this model, with the caveat Stagner raised on the episode: about one golfer in four is much straighter with the 3-wood than the driver, and for that quarter the tight-hole switch is real. The calculator's backup-club input is there for them.</p>
-
-      <p><strong>So when does the safe club pay?</strong> When you hit OB with the driver on drives the safe club would keep in play. Price it: an out-of-bounds drive costs about two strokes. For a 15-handicap on a 400-yard hole, you break even on the 3-wood once the driver puts you OB one extra time every 26 driver holes. A 20-handicap breaks even at one every 23. Call it 14 tee shots a round: if you lose an extra ball about once every two rounds with the driver, the 3-wood pays on the holes where the trouble lives. Lose one a season and you keep hitting driver.</p>
-
-      <figure>
-        <img src="../assets/img/002_chart6_bailout.png" width="2680" height="1920" alt="Chart showing the excess OB rate at which a 3-wood or hybrid beats the driver, by handicap: roughly one extra OB every 23 to 40 driver holes for the 3-wood, every 10 to 15 for the hybrid">
-        <figcaption><strong>Chart 6.</strong> The bailout threshold: how often you must lose an extra ball with the driver before the safe club wins, at a 400-yard par 4. OB modeled at 2.0 strokes, stroke and distance. <span class="source-line">Source: same model; benchmark modeled, calibrated to published Shot Scope aggregates.</span> <span class="badge-modeled">modeled</span></figcaption>
-      </figure>
-
-      <p><strong>Should you build a thriver or buy a 5-wood or 7-wood for the tee?</strong> Run the same test. A 5-wood or 7-wood sits between the 3-wood and hybrid rungs, so its break-even sits between one extra OB every 23 and one every 10 driver holes at mid handicaps. Count your last ten rounds. If you went out of bounds with the driver five or more times on drives the wood would have kept in play, pull the wood on those holes. One OB all season? Keep swinging the driver and stop shopping.</p>
-
-      <h2>What this does not say</h2>
-
-      <p>Two cautions before you screenshot chart 5 at your longest-hitting friend. First, distance still separates tiers. Scratch golfers drive it 285 and 25-handicaps drive it 204 in Shot Scope's data, and that gap is part of why their benchmarks sit four strokes apart on a 400-yard hole. This analysis holds your skill fixed and asks what one hole demands of it; it does not claim distance is worthless in the long run. Your average drive moves with the day, too: see <a href="../weather-carry/">how cold air and altitude change your carry</a>.</p>
-
-      <p>Second, the benchmark here is modeled. No published table of par-4 score by hole length by handicap exists, so the model calibrates its own: its expected scores, averaged across a par-4 length mix, reproduce Shot Scope's published average par-4 scores at all six published handicap bands to within 0.0001 strokes, and a Monte Carlo harness agrees with the analytic model within 0.003 strokes. The 30-handicap tier, the length resolution, the mishit rates, and the trouble costs are all modeled, and every chart says so where they appear.</p>
-
-      <figure>
-        <img src="../assets/img/002_chart5_quote_card.png" width="2680" height="1920" alt="Quote card: a 10-handicap on a 360-yard par 4 needs 230 yards off the tee to stay within a tenth of a stroke of a typical 10-handicap score, 28 yards under the tier's average drive">
-        <figcaption><strong>Chart 5.</strong> The number to remember. <span class="source-line">Source: same model; benchmark modeled, calibrated to published Shot Scope aggregates.</span> <span class="badge-modeled">modeled</span></figcaption>
-      </figure>
-
-      <section class="sources" aria-labelledby="sources-heading">
-        <h2 id="sources-heading">Sources</h2>
-        <dl>
-          <dt>The question</dt>
-          <dd>Hack It Out Golf, Saturday Morning Golf Stat: <a href="https://www.hackitoutgolf.com/sms-400-yard-hole-drive-length-for-0sg-scratch-and-10/" target="_blank" rel="noopener">"SMS: 400 Yard Hole, Drive Length for 0SG, Scratch and 10"</a> (Jul 3, 2026), with Mark Crossfield, Lou Stagner, and Greg Chalmers. The episode posed the question this analysis answers; its framing conditions on finding the fairway, this model prices the miss odds too. No transcript is public, so nothing here quotes the episode beyond its published show notes.</dd>
-
-          <dt>Out-of-bounds cost</dt>
-          <dd>Each OB drive is priced at 2.0 strokes, the standard stroke-and-distance rule of thumb; the bailout thresholds scale with that assumption across a 1.5-to-2.5 stroke sensitivity range. Below the 36-yard reference width, a growing share of the trouble zone is priced at the OB cost, reaching full OB pricing at 16 yards<span class="badge-modeled">modeled</span>.</dd>
-
-          <dt>Driving distance, club distances, accuracy, and par-4 scoring by handicap</dt>
-          <dd>Shot Scope performance-tracking data at six handicap bands (0/5/10/15/20/25), read via MyGolfSpy's published transcriptions; the primary Shot Scope pages render the tables as images. The 30 band is my least-squares extrapolation across all six published bands<span class="badge-modeled">modeled</span>.</dd>
-
-          <dt>Fairway geometry and tee-shot targets</dt>
-          <dd>Lou Stagner / Arccos, "Tee Shot Targets": the published 36-yard fairway and on-course dispersion patterns. Lateral dispersion per tier is derived by inverting Shot Scope's fairway-hit rates through that geometry, cross-checked against Broadie's published angular dispersion<span class="badge-modeled">modeled</span>.</dd>
-
-          <dt>Strokes to hole out by distance and lie</dt>
-          <dd>Mark Broadie: the 2011 ShotLink tour curves and the 2008 Golfmetrics amateur tables (proximity and green-hit rates by distance, lie, and skill group). The per-tier curves between those anchors are constructed and calibrated<span class="badge-modeled">modeled</span>.</dd>
-
-          <dt>Benchmark calibration</dt>
-          <dd>The model's expected scores reproduce Shot Scope's published average par-4 scores at all six published bands (max gap 0.0001 strokes). A Monte Carlo harness agrees with the analytic model within 0.003 strokes.</dd>
-        </dl>
+      <section id="the-question">
+        <div class="text">
+          <h2>How far do you need to hit it?</h2>
+          <p>The question came from the <a href="https://www.hackitoutgolf.com/sms-400-yard-hole-drive-length-for-0sg-scratch-and-10/">Hack It Out Golf podcast</a>: "<span data-verbatim>How far do you need to hit it&mdash;in the fairway&mdash;to break even on a strokes gained against your handicap peers?</span>" Mark Crossfield, Lou Stagner and Greg Chalmers ran it for scratch and a 10 handicap on a 400-yard hole. I could not let it go, so I built a model and ran every handicap.</p>
+          <p>Read your own line in the chart. A 15 handicap on a 400-yard par 4 needs 218 yards and hits 236 on average. A 20 handicap needs 209. Scratch needs about 80 more yards than a 30 handicap, because the score to match is so much lower.</p>
+          <p>The drive you need sits below the average drive at every handicap, on every hole length I ran. Below it, the hole starts to cost you more than a tenth of a stroke. That is one shot in ten rounds.</p>
+        </div>
       </section>
 
-      <div class="cta-card">
-        <span class="kicker">Run your own numbers</span>
-        <h3>Take the cost line to the course</h3>
-        <p>The calculator returns the cost line for any par 4 at your handicap, plus the strokes-gained verdict on the drive you hit. Built on the same data this post cites, source lines included.</p>
-        <a class="btn btn-solid" href="tool.html">Open the calculator</a>
-      </div>
+      <section id="extra-yards">
+        <div class="text">
+          <h2>How many yards can you give up?</h2>
+          <p>Your average score falls as drives get longer, and it falls faster on the short end. On a 400-yard hole a 5 handicap has 24 yards to spare under the average drive, and a 20 handicap has 16. Give back that many and you lose a tenth of a stroke.</p>
+        </div>
+        <figure class="figure" id="chart-flat"><!-- slot:chart-flat --><h3 class="figure-title">Give back 16 to 24 yards and you lose a tenth of a stroke</h3><p class="chart-unit">Strokes over or under your handicap's average on a 400-yard par 4, by drive</p><div class="picture chart" data-chart="flat"><div class="panels" style="--n:2"><div><p>5 handicap: 24 yards to spare</p><svg viewBox="0 0 336 230" role="img" aria-label="A 5 handicap on a 400-yard par 4. The average drive of 261 yards matches the average score. A drive of 237 costs a tenth of a stroke."><rect class="zone" x="198.1" y="34" width="123.9" height="146.0" fill="var(--rough)"/><path d="M51.2 167.8H322.0" stroke="var(--line)"/><text x="43.2" y="172.8" font-size="15" fill="var(--ink)" text-anchor="end">−0.4</text><path d="M51.2 119.2H322.0" stroke="var(--soft)"/><text x="43.2" y="124.2" font-size="15" fill="var(--ink)" text-anchor="end">0</text><path d="M51.2 70.5H322.0" stroke="var(--line)"/><text x="43.2" y="75.5" font-size="15" fill="var(--ink)" text-anchor="end">+0.4</text><text x="51.2" y="202.0" font-size="15" fill="var(--ink)" text-anchor="middle">150</text><text x="135.8" y="202.0" font-size="15" fill="var(--ink)" text-anchor="middle">200</text><text x="220.4" y="202.0" font-size="15" fill="var(--ink)" text-anchor="middle">250</text><text x="305.1" y="202.0" font-size="15" fill="var(--ink)" text-anchor="middle">300</text><text x="0.0" y="15.0" font-size="15" fill="var(--ink)" >Strokes</text><text x="186.6" y="224.0" font-size="15" fill="var(--ink)" text-anchor="middle">Drive, yards</text><path class="line" d="M51.2 46.8L59.7 50.4L68.1 54.0L76.6 57.7L85.1 61.3L93.5 65.0L102.0 68.6L110.4 72.3L118.9 75.9L127.4 79.6L135.8 83.2L144.3 86.8L152.8 90.3L161.2 93.8L169.7 97.1L178.1 100.3L186.6 103.1L195.1 106.0L203.5 108.7L212.0 111.2L220.4 113.8L228.9 116.2L237.4 118.7L245.8 121.0L254.3 123.3L262.8 125.5L271.2 127.6L279.7 129.7L288.2 131.7L296.6 133.6L305.1 135.7L313.5 137.8L322.0 139.8" fill="none" stroke="var(--g)" stroke-width="4" stroke-linejoin="round"/><circle cx="198.1" cy="107.0" r="6" fill="var(--red)" stroke="#fff" stroke-width="2"/><circle cx="239.1" cy="119.2" r="6" fill="var(--tour)" stroke="#fff" stroke-width="2"/><text x="186.1" y="112.0" font-size="15" fill="var(--ink)" class="halo" text-anchor="end">Needs 237</text><text x="248.1" y="110.2" font-size="15" fill="var(--ink)" class="halo" text-anchor="start">Hits 261</text><g class="names"><text x="330.0" y="144.8" font-size="15" fill="var(--ink)" ></text></g></svg></div><div><p>10 handicap: 22 yards to spare</p><svg viewBox="0 0 336 230" role="img" aria-label="A 10 handicap on a 400-yard par 4. The average drive of 259 yards matches the average score. A drive of 237 costs a tenth of a stroke."><rect class="zone" x="197.8" y="34" width="124.2" height="146.0" fill="var(--rough)"/><path d="M51.2 167.8H322.0" stroke="var(--line)"/><text x="43.2" y="172.8" font-size="15" fill="var(--ink)" text-anchor="end">−0.4</text><path d="M51.2 119.2H322.0" stroke="var(--soft)"/><text x="43.2" y="124.2" font-size="15" fill="var(--ink)" text-anchor="end">0</text><path d="M51.2 70.5H322.0" stroke="var(--line)"/><text x="43.2" y="75.5" font-size="15" fill="var(--ink)" text-anchor="end">+0.4</text><text x="51.2" y="202.0" font-size="15" fill="var(--ink)" text-anchor="middle">150</text><text x="135.8" y="202.0" font-size="15" fill="var(--ink)" text-anchor="middle">200</text><text x="220.4" y="202.0" font-size="15" fill="var(--ink)" text-anchor="middle">250</text><text x="305.1" y="202.0" font-size="15" fill="var(--ink)" text-anchor="middle">300</text><text x="0.0" y="15.0" font-size="15" fill="var(--ink)" >Strokes</text><text x="186.6" y="224.0" font-size="15" fill="var(--ink)" text-anchor="middle">Drive, yards</text><path class="line" d="M51.2 42.5L59.7 46.4L68.1 50.3L76.6 54.2L85.1 58.1L93.5 62.0L102.0 65.9L110.4 69.9L118.9 73.8L127.4 77.7L135.8 81.6L144.3 85.5L152.8 89.2L161.2 93.0L169.7 96.5L178.1 99.9L186.6 103.0L195.1 106.1L203.5 108.9L212.0 111.7L220.4 114.4L228.9 117.1L237.4 119.7L245.8 122.2L254.3 124.6L262.8 127.1L271.2 129.3L279.7 131.5L288.2 133.7L296.6 135.8L305.1 138.0L313.5 140.2L322.0 142.4" fill="none" stroke="var(--g)" stroke-width="4" stroke-linejoin="round"/><circle cx="197.8" cy="107.0" r="6" fill="var(--red)" stroke="#fff" stroke-width="2"/><circle cx="235.7" cy="119.2" r="6" fill="var(--tour)" stroke="#fff" stroke-width="2"/><text x="185.8" y="112.0" font-size="15" fill="var(--ink)" class="halo" text-anchor="end">Needs 237</text><text x="244.7" y="110.2" font-size="15" fill="var(--ink)" class="halo" text-anchor="start">Hits 259</text><g class="names"><text x="330.0" y="147.4" font-size="15" fill="var(--ink)" ></text></g></svg></div><div><p>15 handicap: 18 yards to spare</p><svg viewBox="0 0 336 230" role="img" aria-label="A 15 handicap on a 400-yard par 4. The average drive of 236 yards matches the average score. A drive of 218 costs a tenth of a stroke."><rect class="zone" x="166.0" y="34" width="156.0" height="146.0" fill="var(--rough)"/><path d="M51.2 167.8H322.0" stroke="var(--line)"/><text x="43.2" y="172.8" font-size="15" fill="var(--ink)" text-anchor="end">−0.4</text><path d="M51.2 119.2H322.0" stroke="var(--soft)"/><text x="43.2" y="124.2" font-size="15" fill="var(--ink)" text-anchor="end">0</text><path d="M51.2 70.5H322.0" stroke="var(--line)"/><text x="43.2" y="75.5" font-size="15" fill="var(--ink)" text-anchor="end">+0.4</text><text x="51.2" y="202.0" font-size="15" fill="var(--ink)" text-anchor="middle">150</text><text x="135.8" y="202.0" font-size="15" fill="var(--ink)" text-anchor="middle">200</text><text x="220.4" y="202.0" font-size="15" fill="var(--ink)" text-anchor="middle">250</text><text x="305.1" y="202.0" font-size="15" fill="var(--ink)" text-anchor="middle">300</text><text x="0.0" y="15.0" font-size="15" fill="var(--ink)" >Strokes</text><text x="186.6" y="224.0" font-size="15" fill="var(--ink)" text-anchor="middle">Drive, yards</text><path class="line" d="M51.2 52.9L59.7 56.9L68.1 61.0L76.6 65.0L85.1 69.1L93.5 73.1L102.0 77.1L110.4 81.2L118.9 85.2L127.4 89.2L135.8 93.3L144.3 97.3L152.8 101.2L161.2 105.0L169.7 108.6L178.1 112.2L186.6 115.4L195.1 118.5L203.5 121.5L212.0 124.4L220.4 127.2L228.9 130.0L237.4 132.7L245.8 135.3L254.3 137.8L262.8 140.3L271.2 142.6L279.7 144.9L288.2 147.2L296.6 149.4L305.1 151.7L313.5 154.0L322.0 156.3" fill="none" stroke="var(--g)" stroke-width="4" stroke-linejoin="round"/><circle cx="166.0" cy="107.0" r="6" fill="var(--red)" stroke="#fff" stroke-width="2"/><circle cx="196.8" cy="119.2" r="6" fill="var(--tour)" stroke="#fff" stroke-width="2"/><text x="154.0" y="112.0" font-size="15" fill="var(--ink)" class="halo" text-anchor="end">Needs 218</text><text x="205.8" y="110.2" font-size="15" fill="var(--ink)" class="halo" text-anchor="start">Hits 236</text><g class="names"><text x="330.0" y="161.3" font-size="15" fill="var(--ink)" ></text></g></svg></div><div><p>20 handicap: 16 yards to spare</p><svg viewBox="0 0 336 230" role="img" aria-label="A 20 handicap on a 400-yard par 4. The average drive of 225 yards matches the average score. A drive of 209 costs a tenth of a stroke."><rect class="zone" x="151.4" y="34" width="170.6" height="146.0" fill="var(--rough)"/><path d="M51.2 167.8H322.0" stroke="var(--line)"/><text x="43.2" y="172.8" font-size="15" fill="var(--ink)" text-anchor="end">−0.4</text><path d="M51.2 119.2H322.0" stroke="var(--soft)"/><text x="43.2" y="124.2" font-size="15" fill="var(--ink)" text-anchor="end">0</text><path d="M51.2 70.5H322.0" stroke="var(--line)"/><text x="43.2" y="75.5" font-size="15" fill="var(--ink)" text-anchor="end">+0.4</text><text x="51.2" y="202.0" font-size="15" fill="var(--ink)" text-anchor="middle">150</text><text x="135.8" y="202.0" font-size="15" fill="var(--ink)" text-anchor="middle">200</text><text x="220.4" y="202.0" font-size="15" fill="var(--ink)" text-anchor="middle">250</text><text x="305.1" y="202.0" font-size="15" fill="var(--ink)" text-anchor="middle">300</text><text x="0.0" y="15.0" font-size="15" fill="var(--ink)" >Strokes</text><text x="186.6" y="224.0" font-size="15" fill="var(--ink)" text-anchor="middle">Drive, yards</text><path class="line" d="M51.2 57.4L59.7 61.6L68.1 65.8L76.6 70.0L85.1 74.2L93.5 78.4L102.0 82.6L110.4 86.9L118.9 91.0L127.4 95.3L135.8 99.4L144.3 103.6L152.8 107.7L161.2 111.7L169.7 115.4L178.1 119.2L186.6 122.5L195.1 125.8L203.5 128.9L212.0 131.9L220.4 134.9L228.9 137.7L237.4 140.6L245.8 143.3L254.3 146.0L262.8 148.6L271.2 151.0L279.7 153.5L288.2 155.9L296.6 158.1L305.1 160.6L313.5 163.0L322.0 165.4" fill="none" stroke="var(--g)" stroke-width="4" stroke-linejoin="round"/><circle cx="151.4" cy="107.0" r="6" fill="var(--red)" stroke="#fff" stroke-width="2"/><circle cx="178.1" cy="119.2" r="6" fill="var(--tour)" stroke="#fff" stroke-width="2"/><text x="139.4" y="112.0" font-size="15" fill="var(--ink)" class="halo" text-anchor="end">Needs 209</text><text x="187.1" y="110.2" font-size="15" fill="var(--ink)" class="halo" text-anchor="start">Hits 225</text><g class="names"><text x="330.0" y="170.4" font-size="15" fill="var(--ink)" ></text></g></svg></div></div></div><figcaption>Our model, fitted to Shot Scope averages. Every number is an estimate. The shaded part is every drive within a tenth of a stroke.</figcaption><p class="figure-links"><a href="#chart-flat">Link to this chart</a> <a href="../assets/img/002_chart2_flat_zone.png" download>Download the image</a></p><!-- /slot:chart-flat --></figure>
+      </section>
 
-      <div class="closer">
-        <p>Think your course's toughest par 4 breaks the model? Send me the hole.</p>
-        <a class="btn btn-outline" href="https://x.com/DoglegData" target="_blank" rel="noopener">Send it on X</a>
-      </div>
+      <section id="the-approach">
+        <div class="text">
+          <h2>Where does a short drive cost you?</h2>
+          <p>A short drive looks cheap on the tee. Then you stand over 180 yards in. I expected the bill to show up there, and all of it does.</p>
+          <p>When a 15 handicap drives it 220 in place of 236 on a 400-yard hole, it costs 0.09 strokes, all from the longer approach. A shorter drive with the same club finds no more fairways. Shot Scope's own numbers agree: golfers from scratch to 25 all hit between 46 and 49 percent of fairways.</p>
+        </div>
+        <figure class="figure" id="chart-shorter"><!-- slot:chart-shorter --><h3 class="figure-title">You pay for a shorter tee shot on the approach</h3><p class="chart-unit">Strokes lost on a 400-yard par 4, 15 handicap</p><div class="picture chart" data-chart="shorter"><div class="panels" style="--n:2"><div><p>Driver, but shorter</p><svg viewBox="0 0 336 244.0" role="img" aria-label="Strokes lost with driver at each distance. 180 yards: +0.35, 200 yards: +0.21, 220 yards: +0.09, 240 yards: −0.02, 260 yards: −0.11."><path d="M178.8 0V240.0" stroke="var(--ink)"/><text x="83.0" y="21.0" font-size="15" fill="var(--ink)" text-anchor="end">180 yards</text><rect class="bar" x="178.8" y="0.0" width="77.0" height="32.0" fill="var(--red)"/><text x="262.8" y="22.0" font-size="15" fill="var(--ink)"><tspan class="value" font-size="17">+0.35</tspan></text><text x="83.0" y="73.0" font-size="15" fill="var(--ink)" text-anchor="end">200 yards</text><rect class="bar" x="178.8" y="52.0" width="47.5" height="32.0" fill="var(--red)"/><text x="233.2" y="74.0" font-size="15" fill="var(--ink)"><tspan class="value" font-size="17">+0.21</tspan></text><text x="83.0" y="125.0" font-size="15" fill="var(--ink)" text-anchor="end">220 yards</text><rect class="bar" x="178.8" y="104.0" width="19.3" height="32.0" fill="var(--red)"/><text x="205.1" y="126.0" font-size="15" fill="var(--ink)"><tspan class="value" font-size="17">+0.09</tspan></text><text x="83.0" y="177.0" font-size="15" fill="var(--ink)" text-anchor="end">240 yards</text><rect class="bar" x="174.5" y="156.0" width="4.3" height="32.0" fill="var(--h10)"/><text x="167.5" y="178.0" font-size="17" fill="var(--ink)" text-anchor="end" class="value">−0.02</text><text x="83.0" y="229.0" font-size="15" fill="var(--ink)" text-anchor="end">260 yards</text><rect class="bar" x="154.0" y="208.0" width="24.7" height="32.0" fill="var(--h10)"/><text x="147.0" y="230.0" font-size="17" fill="var(--ink)" text-anchor="end" class="value">−0.11</text></svg></div><div><p>A shorter club</p><svg viewBox="0 0 336 197.0" role="img" aria-label="Strokes lost against driver. 3-wood: +0.08, after +0.15 for the longer approach. Hybrid: +0.19, after +0.30 for the longer approach. 4-iron: +0.23, after +0.34 for the longer approach."><text x="56.0" y="30.5" font-size="15" fill="var(--ink)" text-anchor="end">3-wood</text><rect class="bar" x="70.0" y="0.0" width="48.0" height="24.0" fill="#a9b3ac"/><text x="125.0" y="18.0" font-size="15" fill="var(--ink)"><tspan class="value" font-size="17">+0.15</tspan><tspan class="soft" dx="6">approach</tspan></text><rect class="bar" x="70.0" y="27.0" width="24.8" height="24.0" fill="var(--red)"/><text x="101.8" y="45.0" font-size="15" fill="var(--ink)"><tspan class="value" font-size="17">+0.08</tspan><tspan class="soft" dx="6">in all</tspan></text><text x="56.0" y="101.5" font-size="15" fill="var(--ink)" text-anchor="end">Hybrid</text><rect class="bar" x="70.0" y="71.0" width="96.4" height="24.0" fill="#a9b3ac"/><text x="173.4" y="89.0" font-size="15" fill="var(--ink)"><tspan class="value" font-size="17">+0.30</tspan><tspan class="soft" dx="6">approach</tspan></text><rect class="bar" x="70.0" y="98.0" width="62.4" height="24.0" fill="var(--red)"/><text x="139.4" y="116.0" font-size="15" fill="var(--ink)"><tspan class="value" font-size="17">+0.19</tspan><tspan class="soft" dx="6">in all</tspan></text><text x="56.0" y="172.5" font-size="15" fill="var(--ink)" text-anchor="end">4-iron</text><rect class="bar" x="70.0" y="142.0" width="110.1" height="24.0" fill="#a9b3ac"/><text x="187.1" y="160.0" font-size="15" fill="var(--ink)"><tspan class="value" font-size="17">+0.34</tspan><tspan class="soft" dx="6">approach</tspan></text><rect class="bar" x="70.0" y="169.0" width="73.5" height="24.0" fill="var(--red)"/><text x="150.5" y="187.0" font-size="15" fill="var(--ink)"><tspan class="value" font-size="17">+0.23</tspan><tspan class="soft" dx="6">in all</tspan></text></svg></div></div></div><figcaption>Our model, fitted to Shot Scope averages. Every number is an estimate. The drives compare with the average 236-yard drive.</figcaption><p class="figure-links"><a href="#chart-shorter">Link to this chart</a> <a href="../assets/img/002_chart3_decomposition.png" download>Download the image</a></p><!-- /slot:chart-shorter --></figure>
+        <div class="text">
+          <p>Accuracy comes in when you change clubs. A 3-wood gives up 0.15 strokes on the approach and wins back 0.07 in tighter misses. You lose 0.08.</p>
+        </div>
+      </section>
 
-      <div class="cta-card signup">
-        <span class="kicker">The Percentages Card</span>
-        <h3>The break-even numbers, on one card.</h3>
-        <p>Fairway-vs-rough break-evens at 100 to 175 yards, the scramble rule, and the 240-yard crossover. Sources named, modeled figures starred. Get the card now and Analysis Nº 003 when it survives review.</p>
-        <form class="signup-form" action="https://buttondown.com/api/emails/embed-subscribe/doglegdata" method="post" target="_blank">
-          <label class="visually-hidden" for="bd-email">Email address</label>
-          <input type="email" name="email" id="bd-email" required placeholder="you@email.com" autocomplete="email">
-          <button type="submit" class="btn btn-solid">Send me the card</button>
-        </form>
-      </div>
+      <section id="three-wood">
+        <div class="text">
+          <h2>Should you hit 3-wood off the tee?</h2>
+          <p>On an open hole, no. Driver wins on average at every handicap and every hole length from 300 to 480 yards, and it never wins by much.</p>
+        </div>
+        <figure class="figure" id="chart-wood"><!-- slot:chart-wood --><h3 class="figure-title">A 3-wood costs you an eighth of a stroke at most</h3><p class="chart-unit">Strokes lost with 3-wood in place of driver</p><div class="picture chart" data-chart="wood"><svg viewBox="0 0 700 358.0" role="img" aria-label="Strokes lost with 3-wood by handicap and hole length. Every number is between 0.01 and 0.12."><text x="388.6" y="15.0" font-size="15" fill="var(--ink)" text-anchor="middle">Length of the par 4, yards</text><text x="0.0" y="40.0" font-size="14" fill="var(--ink)" class="soft">Handicap</text><text x="108.3" y="40.0" font-size="14" fill="var(--ink)" text-anchor="middle">300</text><text x="170.6" y="40.0" font-size="14" fill="var(--ink)" text-anchor="middle">320</text><text x="232.9" y="40.0" font-size="14" fill="var(--ink)" text-anchor="middle">340</text><text x="295.2" y="40.0" font-size="14" fill="var(--ink)" text-anchor="middle">360</text><text x="357.5" y="40.0" font-size="14" fill="var(--ink)" text-anchor="middle">380</text><text x="419.7" y="40.0" font-size="14" fill="var(--ink)" text-anchor="middle">400</text><text x="482.0" y="40.0" font-size="14" fill="var(--ink)" text-anchor="middle">420</text><text x="544.3" y="40.0" font-size="14" fill="var(--ink)" text-anchor="middle">440</text><text x="606.6" y="40.0" font-size="14" fill="var(--ink)" text-anchor="middle">460</text><text x="668.9" y="40.0" font-size="14" fill="var(--ink)" text-anchor="middle">480</text><text x="0.0" y="77.0" font-size="15" fill="var(--ink)" >0</text><rect class="cell" x="77.2" y="50.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 14%, #fff)"/><text class="value" x="107.3" y="76.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.03</text><rect class="cell" x="139.5" y="50.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 31%, #fff)"/><text class="value" x="169.6" y="76.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.08</text><rect class="cell" x="201.8" y="50.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 31%, #fff)"/><text class="value" x="231.9" y="76.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.07</text><rect class="cell" x="264.0" y="50.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 21%, #fff)"/><text class="value" x="294.2" y="76.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.05</text><rect class="cell" x="326.3" y="50.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 19%, #fff)"/><text class="value" x="356.5" y="76.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.04</text><rect class="cell" x="388.6" y="50.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 22%, #fff)"/><text class="value" x="418.7" y="76.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.05</text><rect class="cell" x="450.9" y="50.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 27%, #fff)"/><text class="value" x="481.0" y="76.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.06</text><rect class="cell" x="513.2" y="50.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 34%, #fff)"/><text class="value" x="543.3" y="76.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.08</text><rect class="cell" x="575.4" y="50.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 43%, #fff)"/><text class="value" x="605.6" y="76.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.11</text><rect class="cell" x="637.7" y="50.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 46%, #fff)"/><text class="value" x="667.9" y="76.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.12</text><text x="0.0" y="121.0" font-size="15" fill="var(--ink)" >5</text><rect class="cell" x="77.2" y="94.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 30%, #fff)"/><text class="value" x="107.3" y="120.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.07</text><rect class="cell" x="139.5" y="94.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 27%, #fff)"/><text class="value" x="169.6" y="120.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.06</text><rect class="cell" x="201.8" y="94.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 17%, #fff)"/><text class="value" x="231.9" y="120.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.04</text><rect class="cell" x="264.0" y="94.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 16%, #fff)"/><text class="value" x="294.2" y="120.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.03</text><rect class="cell" x="326.3" y="94.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 20%, #fff)"/><text class="value" x="356.5" y="120.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.04</text><rect class="cell" x="388.6" y="94.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 25%, #fff)"/><text class="value" x="418.7" y="120.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.06</text><rect class="cell" x="450.9" y="94.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 32%, #fff)"/><text class="value" x="481.0" y="120.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.08</text><rect class="cell" x="513.2" y="94.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 40%, #fff)"/><text class="value" x="543.3" y="120.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.10</text><rect class="cell" x="575.4" y="94.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 43%, #fff)"/><text class="value" x="605.6" y="120.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.11</text><rect class="cell" x="637.7" y="94.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 44%, #fff)"/><text class="value" x="667.9" y="120.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.11</text><text x="0.0" y="165.0" font-size="15" fill="var(--ink)" >10</text><rect class="cell" x="77.2" y="138.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 33%, #fff)"/><text class="value" x="107.3" y="164.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.08</text><rect class="cell" x="139.5" y="138.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 27%, #fff)"/><text class="value" x="169.6" y="164.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.06</text><rect class="cell" x="201.8" y="138.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 18%, #fff)"/><text class="value" x="231.9" y="164.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.04</text><rect class="cell" x="264.0" y="138.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 17%, #fff)"/><text class="value" x="294.2" y="164.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.03</text><rect class="cell" x="326.3" y="138.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 21%, #fff)"/><text class="value" x="356.5" y="164.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.05</text><rect class="cell" x="388.6" y="138.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 26%, #fff)"/><text class="value" x="418.7" y="164.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.06</text><rect class="cell" x="450.9" y="138.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 35%, #fff)"/><text class="value" x="481.0" y="164.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.09</text><rect class="cell" x="513.2" y="138.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 42%, #fff)"/><text class="value" x="543.3" y="164.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.11</text><rect class="cell" x="575.4" y="138.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 45%, #fff)"/><text class="value" x="605.6" y="164.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.12</text><rect class="cell" x="637.7" y="138.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 46%, #fff)"/><text class="value" x="667.9" y="164.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.12</text><text x="0.0" y="209.0" font-size="15" fill="var(--ink)" >15</text><rect class="cell" x="77.2" y="182.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 22%, #fff)"/><text class="value" x="107.3" y="208.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.05</text><rect class="cell" x="139.5" y="182.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 13%, #fff)"/><text class="value" x="169.6" y="208.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.02</text><rect class="cell" x="201.8" y="182.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 14%, #fff)"/><text class="value" x="231.9" y="208.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.03</text><rect class="cell" x="264.0" y="182.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 19%, #fff)"/><text class="value" x="294.2" y="208.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.04</text><rect class="cell" x="326.3" y="182.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 23%, #fff)"/><text class="value" x="356.5" y="208.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.05</text><rect class="cell" x="388.6" y="182.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 31%, #fff)"/><text class="value" x="418.7" y="208.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.08</text><rect class="cell" x="450.9" y="182.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 38%, #fff)"/><text class="value" x="481.0" y="208.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.10</text><rect class="cell" x="513.2" y="182.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 40%, #fff)"/><text class="value" x="543.3" y="208.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.10</text><rect class="cell" x="575.4" y="182.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 41%, #fff)"/><text class="value" x="605.6" y="208.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.10</text><rect class="cell" x="637.7" y="182.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 41%, #fff)"/><text class="value" x="667.9" y="208.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.11</text><text x="0.0" y="253.0" font-size="15" fill="var(--ink)" >20</text><rect class="cell" x="77.2" y="226.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 15%, #fff)"/><text class="value" x="107.3" y="252.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.03</text><rect class="cell" x="139.5" y="226.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 11%, #fff)"/><text class="value" x="169.6" y="252.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.02</text><rect class="cell" x="201.8" y="226.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 15%, #fff)"/><text class="value" x="231.9" y="252.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.03</text><rect class="cell" x="264.0" y="226.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 19%, #fff)"/><text class="value" x="294.2" y="252.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.04</text><rect class="cell" x="326.3" y="226.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 25%, #fff)"/><text class="value" x="356.5" y="252.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.06</text><rect class="cell" x="388.6" y="226.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 34%, #fff)"/><text class="value" x="418.7" y="252.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.09</text><rect class="cell" x="450.9" y="226.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 38%, #fff)"/><text class="value" x="481.0" y="252.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.10</text><rect class="cell" x="513.2" y="226.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 39%, #fff)"/><text class="value" x="543.3" y="252.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.10</text><rect class="cell" x="575.4" y="226.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 39%, #fff)"/><text class="value" x="605.6" y="252.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.10</text><rect class="cell" x="637.7" y="226.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 40%, #fff)"/><text class="value" x="667.9" y="252.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.10</text><text x="0.0" y="297.0" font-size="15" fill="var(--ink)" >25</text><rect class="cell" x="77.2" y="270.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 8%, #fff)"/><text class="value" x="107.3" y="296.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.01</text><rect class="cell" x="139.5" y="270.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 13%, #fff)"/><text class="value" x="169.6" y="296.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.02</text><rect class="cell" x="201.8" y="270.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 17%, #fff)"/><text class="value" x="231.9" y="296.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.03</text><rect class="cell" x="264.0" y="270.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 22%, #fff)"/><text class="value" x="294.2" y="296.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.05</text><rect class="cell" x="326.3" y="270.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 32%, #fff)"/><text class="value" x="356.5" y="296.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.08</text><rect class="cell" x="388.6" y="270.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 35%, #fff)"/><text class="value" x="418.7" y="296.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.09</text><rect class="cell" x="450.9" y="270.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 36%, #fff)"/><text class="value" x="481.0" y="296.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.09</text><rect class="cell" x="513.2" y="270.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 36%, #fff)"/><text class="value" x="543.3" y="296.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.09</text><rect class="cell" x="575.4" y="270.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 37%, #fff)"/><text class="value" x="605.6" y="296.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.09</text><rect class="cell" x="637.7" y="270.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 37%, #fff)"/><text class="value" x="667.9" y="296.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.09</text><text x="0.0" y="341.0" font-size="15" fill="var(--ink)" >30</text><rect class="cell" x="77.2" y="314.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 8%, #fff)"/><text class="value" x="107.3" y="340.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.01</text><rect class="cell" x="139.5" y="314.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 13%, #fff)"/><text class="value" x="169.6" y="340.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.02</text><rect class="cell" x="201.8" y="314.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 16%, #fff)"/><text class="value" x="231.9" y="340.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.03</text><rect class="cell" x="264.0" y="314.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 25%, #fff)"/><text class="value" x="294.2" y="340.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.06</text><rect class="cell" x="326.3" y="314.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 32%, #fff)"/><text class="value" x="356.5" y="340.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.08</text><rect class="cell" x="388.6" y="314.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 33%, #fff)"/><text class="value" x="418.7" y="340.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.08</text><rect class="cell" x="450.9" y="314.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 33%, #fff)"/><text class="value" x="481.0" y="340.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.08</text><rect class="cell" x="513.2" y="314.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 33%, #fff)"/><text class="value" x="543.3" y="340.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.08</text><rect class="cell" x="575.4" y="314.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 34%, #fff)"/><text class="value" x="605.6" y="340.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.08</text><rect class="cell" x="637.7" y="314.0" width="60.3" height="42.0" fill="color-mix(in srgb, var(--g) 34%, #fff)"/><text class="value" x="667.9" y="340.7" font-size="14" text-anchor="middle" fill="var(--ink)">0.09</text></svg></div><figcaption>Our model, fitted to Shot Scope averages. Every number is an estimate.</figcaption><p class="figure-links"><a href="#chart-wood">Link to this chart</a> <a href="../assets/img/002_chart4_club_map.png" download>Download the image</a></p><!-- /slot:chart-wood --></figure>
+        <div class="text">
+          <p>So hit the one you trust. The safe club costs an eighth of a stroke at worst. About one golfer in four is much straighter with a 3-wood, as Stagner said on the show, and for that golfer the switch on a tight hole is real. The calculator lets you set your backup club for that reason.</p>
+          <p>Irons are a different story. For a 15 handicap on a 400-yard hole a 4-iron off the tee costs 0.23 strokes and a 7-iron costs 0.39. Neither wins on any hole I ran.</p>
+        </div>
+      </section>
+
+      <section id="lost-balls">
+        <div class="text">
+          <h2>When does the safe club pay?</h2>
+          <p>It pays when you lose balls with driver that the safe club would keep in play. An out of bounds drive costs about two strokes. A 15 handicap breaks even with a 3-wood at one extra ball lost every 26 driver holes, and a 20 handicap at one every 23.</p>
+          <p>Call it 14 tee shots a round. Lose an extra ball about once every two rounds with driver, and the 3-wood pays on the holes where the trouble is. Lose one a season and you keep hitting driver.</p>
+        </div>
+        <figure class="figure" id="chart-out"><!-- slot:chart-out --><h3 class="figure-title">How many lost balls make the 3-wood pay?</h3><p class="chart-unit">Extra drives out of bounds, on top of the other club's, on a 400-yard par 4</p><div class="picture chart" data-chart="out"><svg viewBox="0 0 700 481.0" role="img" aria-label="The share of driver tee shots lost out of bounds that evens up a safer club. Scratch: 1 in 40 for a 3-wood, 1 in 15 for a hybrid. 5 handicap: 1 in 35 for a 3-wood, 1 in 13 for a hybrid. 10 handicap: 1 in 32 for a 3-wood, 1 in 12 for a hybrid. 15 handicap: 1 in 26 for a 3-wood, 1 in 10 for a hybrid. 20 handicap: 1 in 23 for a 3-wood, 1 in 10 for a hybrid. 25 handicap: 1 in 23 for a 3-wood, 1 in 10 for a hybrid. 30 handicap: 1 in 25 for a 3-wood, 1 in 11 for a hybrid."><text x="101.0" y="30.5" font-size="15" fill="var(--ink)" text-anchor="end">Scratch</text><rect class="bar" x="115.0" y="0.0" width="89.7" height="24.0" fill="var(--red)"/><text x="211.7" y="18.0" font-size="15" fill="var(--ink)"><tspan class="value" font-size="17">2.5%</tspan><tspan class="soft" dx="6">3-wood, 1 in 40</tspan></text><rect class="bar" x="115.0" y="27.0" width="240.7" height="24.0" fill="var(--h20)"/><text x="362.7" y="45.0" font-size="15" fill="var(--ink)"><tspan class="value" font-size="17">6.8%</tspan><tspan class="soft" dx="6">hybrid, 1 in 15</tspan></text><text x="101.0" y="101.5" font-size="15" fill="var(--ink)" text-anchor="end">5 handicap</text><rect class="bar" x="115.0" y="71.0" width="102.1" height="24.0" fill="var(--red)"/><text x="224.1" y="89.0" font-size="15" fill="var(--ink)"><tspan class="value" font-size="17">2.9%</tspan><tspan class="soft" dx="6">3-wood, 1 in 35</tspan></text><rect class="bar" x="115.0" y="98.0" width="283.7" height="24.0" fill="var(--h20)"/><text x="405.7" y="116.0" font-size="15" fill="var(--ink)"><tspan class="value" font-size="17">8.0%</tspan><tspan class="soft" dx="6">hybrid, 1 in 13</tspan></text><text x="101.0" y="172.5" font-size="15" fill="var(--ink)" text-anchor="end">10 handicap</text><rect class="bar" x="115.0" y="142.0" width="109.9" height="24.0" fill="var(--red)"/><text x="231.9" y="160.0" font-size="15" fill="var(--ink)"><tspan class="value" font-size="17">3.1%</tspan><tspan class="soft" dx="6">3-wood, 1 in 32</tspan></text><rect class="bar" x="115.0" y="169.0" width="305.9" height="24.0" fill="var(--h20)"/><text x="427.9" y="187.0" font-size="15" fill="var(--ink)"><tspan class="value" font-size="17">8.6%</tspan><tspan class="soft" dx="6">hybrid, 1 in 12</tspan></text><text x="101.0" y="243.5" font-size="15" fill="var(--ink)" text-anchor="end">15 handicap</text><rect class="bar" x="115.0" y="213.0" width="135.5" height="24.0" fill="var(--red)"/><text x="257.5" y="231.0" font-size="15" fill="var(--ink)"><tspan class="value" font-size="17">3.8%</tspan><tspan class="soft" dx="6">3-wood, 1 in 26</tspan></text><rect class="bar" x="115.0" y="240.0" width="341.2" height="24.0" fill="var(--h20)"/><text x="463.2" y="258.0" font-size="15" fill="var(--ink)"><tspan class="value" font-size="17">9.6%</tspan><tspan class="soft" dx="6">hybrid, 1 in 10</tspan></text><text x="101.0" y="314.5" font-size="15" fill="var(--ink)" text-anchor="end">20 handicap</text><rect class="bar" x="115.0" y="284.0" width="152.2" height="24.0" fill="var(--red)"/><text x="274.2" y="302.0" font-size="15" fill="var(--ink)"><tspan class="value" font-size="17">4.3%</tspan><tspan class="soft" dx="6">3-wood, 1 in 23</tspan></text><rect class="bar" x="115.0" y="311.0" width="355.7" height="24.0" fill="var(--h20)"/><text x="477.7" y="329.0" font-size="15" fill="var(--ink)"><tspan class="value" font-size="17">10.0%</tspan><tspan class="soft" dx="6">hybrid, 1 in 10</tspan></text><text x="101.0" y="385.5" font-size="15" fill="var(--ink)" text-anchor="end">25 handicap</text><rect class="bar" x="115.0" y="355.0" width="155.6" height="24.0" fill="var(--red)"/><text x="277.6" y="373.0" font-size="15" fill="var(--ink)"><tspan class="value" font-size="17">4.4%</tspan><tspan class="soft" dx="6">3-wood, 1 in 23</tspan></text><rect class="bar" x="115.0" y="382.0" width="348.3" height="24.0" fill="var(--h20)"/><text x="470.3" y="400.0" font-size="15" fill="var(--ink)"><tspan class="value" font-size="17">9.8%</tspan><tspan class="soft" dx="6">hybrid, 1 in 10</tspan></text><text x="101.0" y="456.5" font-size="15" fill="var(--ink)" text-anchor="end">30 handicap</text><rect class="bar" x="115.0" y="426.0" width="142.5" height="24.0" fill="var(--red)"/><text x="264.5" y="444.0" font-size="15" fill="var(--ink)"><tspan class="value" font-size="17">4.0%</tspan><tspan class="soft" dx="6">3-wood, 1 in 25</tspan></text><rect class="bar" x="115.0" y="453.0" width="324.4" height="24.0" fill="var(--h20)"/><text x="446.4" y="471.0" font-size="15" fill="var(--ink)"><tspan class="value" font-size="17">9.1%</tspan><tspan class="soft" dx="6">hybrid, 1 in 11</tspan></text></svg></div><figcaption>Our model, fitted to Shot Scope averages. Every number is an estimate. A ball out of bounds costs 2 strokes.</figcaption><p class="figure-links"><a href="#chart-out">Link to this chart</a> <a href="../assets/img/002_chart6_bailout.png" download>Download the image</a></p><!-- /slot:chart-out --></figure>
+        <div class="text">
+          <p>A 5-wood or 7-wood sits between the 3-wood and the hybrid, so at middle handicaps it breaks even somewhere from one extra ball in 23 to one in 10. Count your last ten rounds. If you went out of bounds five or more times on drives the wood would have kept in play, pull the wood on those holes. One all season? Keep driver and stop shopping.</p>
+        </div>
+      </section>
+
+      <section id="tight-fairways">
+        <div class="text">
+          <h2>What changes on a tight hole?</h2>
+          <p>Every number above is for a fairway 36 yards wide, the width Stagner published. Under that, the model turns more of the miss into out of bounds, water or trees. That part is an estimate.</p>
+          <ul class="facts"><li><b>0.37</b>strokes a 25-yard fairway<br>costs a middle handicap</li><li><b>0.05</b>strokes a 45-yard<br>fairway gives back</li></ul>
+          <p>Those are for a 400-yard hole. On a corridor of 25 yards you play over your usual score at any distance. Every handicap starts to club down on some holes once the fairway drops into the low 30s. By the low 20s the wood or an iron takes the tee on short holes. Crossfield measured the gap on his home course at 25 yards.</p>
+        </div>
+      </section>
+
+      <section id="their-answer">
+        <div class="text">
+          <h2>How does this compare with the podcast?</h2>
+          <p>I got the show's own numbers after I built the model. Stagner ran them from Arccos data for a drive that finds the fairway.</p>
+          <table class="data is-stack">
+            <caption>Yards to break even on a 400-yard hole, drive in the fairway</caption>
+            <thead><tr><th scope="col">Golfer</th><th scope="col">Arccos, Stagner</th><th scope="col">Our model</th></tr></thead>
+            <tbody><tr><th scope="row">Scratch</th><td data-label="Arccos, Stagner">230</td><td data-label="Our model">228</td></tr><tr><th scope="row">10 handicap</th><td data-label="Arccos, Stagner">200</td><td data-label="Our model">208</td></tr></tbody>
+          </table>
+          <p>That is two yards apart on one and eight on the other, from different data and a different method. The rest of this article prices the misses too, so its numbers sit higher.</p>
+          <p>Shot Scope's averages also leave out mishits and run about 25 yards longer than Arccos medians. The rule holds both ways. Theirs is about 30 yards under your average drive. Mine is 22 to 29 under for scratch, a 5 and a 10 handicap, and 14 to 18 for a 15 to 25.</p>
+        </div>
+      </section>
+
+      <section id="method">
+        <div class="text">
+          <h2>How I got these numbers, and what they leave out</h2>
+          <p>The model plays the whole hole. Your usual spread sets the odds of fairway, rough and trouble. The yards left and the lie set the strokes to finish. Add them up and you get an average score. No one has published par-4 scores by hole length and handicap, so every number here is an estimate.</p>
+          <ul>
+            <li><b>Distance still separates golfers.</b> Scratch drives it 285 yards and a 25 handicap 204. That is part of why their scores sit four strokes apart on a 400-yard hole. This asks what one hole needs from the golfer you are today.</li>
+            <li><b>Driver pays for its trouble up front.</b> Each swing carries a 14 to 15 percent chance of a punch-out, a drop or a penalty. Arccos has published 17 to 25 percent.</li>
+            <li><b>A ball out of bounds costs 2 strokes here.</b> The break-even counts move with that number.</li>
+            <li><b>The 30 handicap is past the data.</b> Shot Scope stops at 25.</li>
+            <li><b>Your average moves with the day.</b> See <a href="../weather-carry/">how cold air and altitude change your carry</a>.</li>
+          </ul>
+        </div>
+        <div class="folds">
+          <details class="fold" id="checks"><summary>How I checked the model</summary>
+            <p>Its scores, averaged over a mix of par-4 lengths, match Shot Scope's average par-4 score for all six handicaps they cover, to within 0.0001 strokes. I fitted it to those, so that match is by design. A second version that plays random shots agrees with it within 0.003 strokes.</p>
+            <p>The mishit rates, the cost of trouble and the change with hole length are all modeled.</p>
+            <p>The average to match stays at the 36-yard fairway. A tight hole then shows up as strokes lost, which is how it plays. The share of misses that go out of bounds runs from none at 36 yards to all at 16, and the rough thins to match.</p>
+            <p>Scott Fawcett's DECADE system also says driver on most par 4s, and Shot Scope's scores back it: longer drives go with lower scores. A fair objection is that raw scores mix the trouble in with the good drives. That is why this model charges for the trouble first. Driver still wins.</p>
+          </details>
+          <details class="fold" id="sources"><summary id="sources-heading">Sources</summary>
+            <dl>
+              <dt>The question</dt>
+              <dd>Hack It Out Golf, Saturday Morning Golf Stat, <a href="https://www.hackitoutgolf.com/sms-400-yard-hole-drive-length-for-0sg-scratch-and-10/">"SMS: 400 Yard Hole, Drive Length for 0SG, Scratch and 10"</a>, July 3, 2026, with Mark Crossfield, Lou Stagner and Greg Chalmers. Their question is about drives that find the fairway. No transcript is public, so nothing here quotes the show beyond its notes.</dd>
+              <dt>Out of bounds</dt>
+              <dd>2 strokes, the usual rule of thumb for stroke and distance. I tested 1.5 to 2.5.</dd>
+              <dt>Drives, club distances, accuracy and par-4 scores</dt>
+              <dd>Shot Scope data for a 0, 5, 10, 15, 20 and 25 handicap, as MyGolfSpy printed it. Shot Scope's own pages show the tables as images. The 30 handicap is my straight line through all six.</dd>
+              <dt>Fairway width and spread</dt>
+              <dd>Lou Stagner and Arccos, "Tee Shot Targets": a 36-yard fairway and on-course shot patterns. I worked each handicap's spread back from Shot Scope's fairways hit, and checked it against Broadie's published angles.</dd>
+              <dt>Strokes to finish by distance and lie</dt>
+              <dd>Mark Broadie, the 2011 Tour curves and the 2008 Golfmetrics amateur tables. The curves for each handicap between those are modeled.</dd>
+              <dt>The average score to match</dt>
+              <dd>Fitted to Shot Scope's average par-4 score at the six handicaps it covers.</dd>
+            </dl>
+          </details>
+        </div>
+        <div class="text after">
+          <p><a href="https://github.com/rathor21/dogleg-data/blob/main/docs/sources/002_Source_Log.md">Source log</a>. <a href="https://github.com/rathor21/dogleg-data/tree/main/analysis/002-tee-shot-distance">Model and tests</a>. <a href="https://github.com/rathor21/dogleg-data/blob/main/docs/sources/Peer_Review_002_Tee_Shot.md">Peer review</a>. You can use any chart for free with credit: <a href="../cite/">how to cite us</a>.</p>
+          <p>Think your course's toughest par 4 breaks the model? <a href="https://x.com/DoglegData">Send me the hole on X</a>.</p>
+        </div>
+      </section>
 
     </div>
-  </article>
+    <aside class="side">
+      <nav class="toc" aria-labelledby="toc-h">
+        <h2 id="toc-h">In this article</h2>
+        <a href="#the-question">How far do you need to hit it?</a>
+        <a href="#extra-yards">How many yards can you give up?</a>
+        <a href="#the-approach">Where a short drive costs you</a>
+        <a href="#three-wood">Should you hit 3-wood?</a>
+        <a href="#lost-balls">When does the safe club pay?</a>
+        <a href="#tight-fairways">What changes on a tight hole?</a>
+        <a href="#their-answer">How it compares with the podcast</a>
+        <a href="#method">Method and limits</a>
+      </nav>
+      <div class="share">
+        <a class="btn is-green" href="tool.html">Run your own hole</a>
+        <button class="btn is-plain needs-js" type="button" data-copy="link">Copy link</button>
+        <button class="btn is-plain needs-js" type="button" data-copy="cite">Copy citation</button>
+      </div>
+    </aside>
+  </div>
+</section>
+
+</article>
+<section class="band is-rough is-tall" aria-labelledby="signup-h">
+  <div class="wrap duo">
+    <div>
+      <h2 id="signup-h">Get the Percentages Card</h2>
+      <p class="after">One page to keep in your bag: how many yards the fairway is worth from 100 to 175 yards, and when to take the longer ball in a scramble. You also get an email when new research is out.</p>
+    </div>
+    <form class="signup" action="https://buttondown.com/api/emails/embed-subscribe/doglegdata" method="post" target="_blank">
+      <label class="field">Email<input type="email" name="email" id="bd-email" required autocomplete="email"></label>
+      <button class="btn is-green" type="submit">Send me the card</button>
+    </form>
+  </div>
+</section>
 </main>
 
-<footer class="site-footer">
-  <div class="footer-grid">
-    <div class="footer-copy">
-      <p>Dogleg Data tests golf's conventional wisdom against real data for the mid-to-high handicap golfer. Each analysis names its sources and labels anything modeled.</p>
-      <div class="footer-social">
-        <a href="https://x.com/DoglegData" target="_blank" rel="noopener" title="X">X</a>
-        <a href="https://www.linkedin.com/in/sunnyrathor" target="_blank" rel="noopener" title="LinkedIn">LinkedIn</a>
-        <a href="mailto:sunny@doglegdata.com" title="Email">Email</a>
-      </div>
-      <p class="footer-cite">Podcast or video? <a href="../cite/index.html">Every chart is free to use with credit.</a></p>
+<footer class="site-foot">
+  <div class="wrap">
+    <div>
+      <p>Free golf tools and research for handicaps 0 to 30. You can use any chart if you credit us.</p>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="../tools/">Tools</a>
+        <a href="../#research">Research</a>
+        <a href="../about/">About and method</a>
+        <a href="../cite/">Cite us</a>
+        <a href="https://x.com/DoglegData">X</a>
+        <a href="https://www.linkedin.com/in/sunnyrathor">LinkedIn</a>
+        <a href="mailto:sunny@doglegdata.com">Email</a>
+      </nav>
+      <p>&copy; 2026 Dogleg Data. Play the percentages.</p>
     </div>
-    <img class="footer-mascot" src="../assets/brand/mascot-run.png" width="344" height="175" alt="Dogleg Data mascot dachshund, mid-run">
+    <img src="../assets/brand/mascot-run.png" width="344" height="175" alt="Dachshund mascot running">
   </div>
-  <div class="copyright">&copy; 2026 Dogleg Data &middot; Play the percentages.</div>
-  <div class="footer-quip">The dog legs. The data doesn't.</div>
 </footer>
 
-</div>
+<script type="module" src="../assets/js/dd.js"></script>
+<script type="module">
+import { drawCharts } from "../assets/js/article.js";
+import { CHARTS } from "./charts.js";
+drawCharts(CHARTS);
+</script>
 </body>
 </html>

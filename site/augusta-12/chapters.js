@@ -18,8 +18,8 @@
 var DATA_URL = "/augusta-12/data/003_chapters.json";
 var AERIAL_MAP_URL = "/augusta-12/data/aerial_map.json";
 var AERIAL_IMG_URL = "/assets/img/003_aerial.png";
-var TIER_LABELS = {0: "Scratch", 5: "5-handicap", 10: "10-handicap", 15: "15-handicap", 20: "20-handicap"};
-var PIN_LABELS = {left: "Left pin", center: "Center pin", sunday: "Sunday pin"};
+var TIER_LABELS = {0: "Scratch", 5: "5 handicap", 10: "10 handicap", 15: "15 handicap", 20: "20 handicap"};
+var PIN_LABELS = {left: "Left flag", center: "Center flag", sunday: "Sunday flag"};
 
 var qs = new URLSearchParams(location.search);
 // No JS-driven animation here (figures redraw instantly on step change,
@@ -81,8 +81,21 @@ function modelToAerialPx(x_yd, y_yd, map){
   return [s[0] + (g[0] - s[0]) * t, s[1] + (g[1] - s[1]) * t];
 }
 
-function makeProjector(canvas){
-  var w = canvas.width, h = canvas.height;
+// Every figure draws in CSS pixels, so its words keep their size on any screen. fit() sets the canvas to its box
+// times the pixel density and returns the size to draw in. A capture canvas has data-scale and keeps its own size.
+function fit(canvas){
+  var k = Number(canvas.dataset.scale) || window.devicePixelRatio || 1;
+  if (!canvas.dataset.scale){
+    canvas.width = Math.round((canvas.clientWidth || 640) * k);
+    canvas.height = Math.round((canvas.clientHeight || 640) * k);
+  }
+  var ctx = canvas.getContext("2d");
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  return {ctx: ctx, w: canvas.width / k, h: canvas.height / k};
+}
+
+function makeProjector(size){
+  var w = size.w, h = size.h;
   if (!aerialReady){
     // Fallback while the aerial map/image are still loading: same model
     // viewport, no image, so a figure requested before boot still gets
@@ -149,12 +162,7 @@ function makeProjector(canvas){
 function readColors(){
   var cs = getComputedStyle(document.documentElement);
   function v(name){ return cs.getPropertyValue(name).trim(); }
-  return {
-    ink: v("--ink"), inkSoft: v("--ink-soft"), muted: v("--muted"),
-    clay: v("--clay"), clayText: v("--clay-text"),
-    blue: v("--blue"), blueText: v("--blue-text"),
-    maroon: v("--maroon"), card: v("--card"), bg: v("--bg"), line: v("--line")
-  };
+  return { ink: v("--ink"), soft: v("--soft"), line: v("--line"), red: v("--red"), blue: v("--h20"), dark: v("--gd"), tile: v("--tile"), text: v("--text") };
 }
 
 // The hole itself is now carried entirely by the aerial photograph
@@ -162,16 +170,27 @@ function readColors(){
 // parallelogram, creek band, or bunker boxes; see chapters.js's header
 // comment and makeProjector above.
 
-// labelPlate: a small translucent card-colored backing behind a text
-// label so it stays readable over the aerial photo's own busy colors,
-// same trick a printed map uses under a place name.
-function labelPlate(ctx, x, y, w, h, colors){
-  ctx.fillStyle = hexA(colors.card, 0.82);
-  ctx.fillRect(x, y, w, h);
+// tag: words on a white plate, so they read over the photo. at "end" puts the right edge at x.
+function tag(ctx, x, y, text, colors, at){
+  ctx.font = "600 15px " + colors.text;
+  var w = ctx.measureText(text).width + 16;
+  if (at === "end") x -= w;
+  ctx.fillStyle = colors.tile;
+  ctx.fillRect(x, y, w, 26);
+  label(ctx, x + 8, y + 18.5, text, colors.ink, {}, colors);
+  return w;
+}
+// The name sits on the side of the creek the shots leave clear.
+function waterName(ctx, proj, pin, size){
+  var p = pin === "sunday" ? proj.toPx(-4, 129) : proj.toPx(15, 146);
+  ctx.font = "600 15px 'Libre Franklin', Helvetica, Arial, sans-serif";
+  ctx.fillStyle = "#fff";
+  ctx.textAlign = "center";
+  ctx.fillText("Rae's Creek", Math.min(p[0], size.w - 54), p[1]);
 }
 
 function hexA(hex, alpha){
-  // hex like #RRGGBB (site.css tokens); fall back to rgba black if unparsed.
+  // hex like #RRGGBB (dd.css tokens); fall back to rgba black if unparsed.
   var m = /^#([0-9a-f]{6})$/i.exec(hex.trim());
   if (!m) return "rgba(0,0,0," + alpha + ")";
   var n = parseInt(m[1], 16);
@@ -179,24 +198,15 @@ function hexA(hex, alpha){
   return "rgba(" + r + "," + g + "," + b + "," + alpha + ")";
 }
 
-function drawPinMarker(ctx, proj, x, y, color){
+function drawPinMarker(ctx, proj, x, y, colors){
   var p = proj.toPx(x, y);
-  ctx.beginPath();
-  ctx.moveTo(p[0], p[1] - 9);
-  ctx.lineTo(p[0], p[1] + 3);
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(p[0], p[1] - 9);
-  ctx.lineTo(p[0] + 7, p[1] - 6.5);
-  ctx.lineTo(p[0], p[1] - 4);
-  ctx.closePath();
-  ctx.fillStyle = color;
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(p[0], p[1] + 3, 1.6, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.lineCap = "round";
+  [["#fff", 5], [colors.dark, 2.5]].forEach(function(s){
+    ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0], p[1] - 26);
+    ctx.strokeStyle = s[0]; ctx.lineWidth = s[1]; ctx.stroke();
+  });
+  ctx.beginPath(); ctx.moveTo(p[0], p[1] - 27); ctx.lineTo(p[0] + 16, p[1] - 21); ctx.lineTo(p[0], p[1] - 15); ctx.closePath();
+  ctx.fillStyle = colors.dark; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1; ctx.stroke();
 }
 
 function drawOval(ctx, proj, cx, cy, sigmaD, sigmaL, opts){
@@ -212,131 +222,99 @@ function drawOval(ctx, proj, cx, cy, sigmaD, sigmaL, opts){
   ctx.beginPath();
   ctx.ellipse(c[0], c[1], Math.max(rx, 1), Math.max(ry, 1), rotation, 0, Math.PI * 2);
   if (opts.fill){ ctx.fillStyle = opts.fill; ctx.fill(); }
+  ctx.setLineDash(opts.dashed ? [9, 7] : []);
+  ctx.strokeStyle = "rgba(7,58,40,.75)"; // a dark edge, so every line reads on grass, sand and water
+  ctx.lineWidth = (opts.lineWidth || 3) + 2.5;
+  ctx.stroke();
   ctx.strokeStyle = opts.stroke;
-  ctx.lineWidth = opts.lineWidth || 1.5;
-  if (opts.dashed) ctx.setLineDash([5, 4]); else ctx.setLineDash([]);
+  ctx.lineWidth = opts.lineWidth || 3;
   ctx.stroke();
   ctx.setLineDash([]);
 }
 
-function label(ctx, x, y, text, color, opts){
-  opts = opts || {};
-  ctx.font = (opts.weight || "500") + " " + (opts.size || 11) + "px 'IBM Plex Mono', ui-monospace, monospace";
+function label(ctx, x, y, text, color, opts, colors){
+  ctx.font = (opts.weight || "600") + " " + (opts.size || 15) + "px " + colors.text;
   ctx.fillStyle = color;
   ctx.textAlign = opts.align || "left";
-  ctx.textBaseline = opts.baseline || "alphabetic";
+  ctx.textBaseline = "alphabetic";
   ctx.fillText(text, x, y);
 }
 
 // ---------------------------------------------------------------
-// Chapter 1: "the question" -- all five tier ovals (calm), centered
-// on the center-pin reference point, sigma labeled, 15/20 tagged
-// MODELED.
+// Chapter 1: the shot pattern of all five handicaps, calm, around the
+// center flag. White is scratch and red is a 20 handicap.
 // ---------------------------------------------------------------
+var TIER_COLORS = {0: "#ffffff", 5: "#fbd9e3", 10: "#f6a9c0", 15: "#e85f77", 20: "#c8141e"};
 function drawAllTiersFigure(canvas, data){
-  var ctx = canvas.getContext("2d");
-  var colors = readColors();
-  var proj = makeProjector(canvas);
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  var size = fit(canvas), ctx = size.ctx, colors = readColors(), proj = makeProjector(size);
+  ctx.clearRect(0, 0, size.w, size.h);
   proj.drawBase(ctx);
-
-  var ref = data.pins.center; // shared reference aim point for comparison
-  var tierColors = [colors.ink, colors.blueText, colors.clayText, colors.maroon, colors.muted];
-  data.tiers.forEach(function(tier, i){
-    var cell = data.cells[cellKey(tier, "center", false)];
-    drawOval(ctx, proj, ref.x, ref.y, cell.sigma_d_calm_yd, cell.sigma_l_calm_yd, {
-      stroke: tierColors[i % tierColors.length], nSigma: 1, lineWidth: 1.75,
-      dashed: tier === 15 || tier === 20
-    });
-  });
-  drawPinMarker(ctx, proj, ref.x, ref.y, colors.ink);
-
-  // Sigma readout, largest (tier 20) to smallest, stacked top-left, over a
-  // translucent plate so it stays readable against the photo underneath.
-  labelPlate(ctx, 4, 4, 186, data.tiers.length * 15 + 8, colors);
-  var ty = 18;
+  waterName(ctx, proj, "center", size);
+  var ref = data.pins.center;
   data.tiers.slice().reverse().forEach(function(tier){
     var cell = data.cells[cellKey(tier, "center", false)];
-    var modeled = (tier === 15 || tier === 20) ? "  MODELED" : "";
-    label(ctx, 10, ty, TIER_LABELS[tier] + ": σ " + fmt1(cell.sigma_d_calm_yd) + " x " +
-      fmt1(cell.sigma_l_calm_yd) + " yd" + modeled, colors.inkSoft, {size: 10.5});
-    ty += 15;
+    drawOval(ctx, proj, ref.x, ref.y, cell.sigma_d_calm_yd, cell.sigma_l_calm_yd, {
+      stroke: TIER_COLORS[tier], nSigma: 1, dashed: tier === 15 || tier === 20
+    });
+  });
+  drawPinMarker(ctx, proj, ref.x, ref.y, colors);
+
+  // Sizes in yards, long by wide, from the widest to the tightest.
+  var rows = data.tiers.slice().reverse(), x = 10, y = size.h - rows.length * 24 - 22;
+  ctx.fillStyle = colors.tile;
+  ctx.fillRect(x, y, 226, rows.length * 24 + 12);
+  rows.forEach(function(tier, i){
+    var cell = data.cells[cellKey(tier, "center", false)], cy = y + 22 + i * 24;
+    ctx.fillStyle = colors.dark; ctx.fillRect(x + 8, cy - 10, 14, 12);
+    ctx.fillStyle = TIER_COLORS[tier]; ctx.fillRect(x + 10, cy - 8, 10, 8);
+    label(ctx, x + 30, cy, TIER_LABELS[tier], colors.ink, {}, colors);
+    label(ctx, x + 218, cy, fmt1(cell.sigma_d_calm_yd) + " x " + fmt1(cell.sigma_l_calm_yd), colors.ink, {align: "right"}, colors);
   });
 }
 
 // ---------------------------------------------------------------
-// Chapters 2-4 (pin walks): oval at the published aim, ghosted
-// oval at the pin itself, water/green stat chips.
+// Chapters 2 to 4: the pattern at the best aim in red, and at the flag
+// in dashed white.
 // ---------------------------------------------------------------
 function drawPinFigure(canvas, data, pin, tier, wind){
-  var ctx = canvas.getContext("2d");
-  var colors = readColors();
-  var proj = makeProjector(canvas);
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  var size = fit(canvas), ctx = size.ctx, colors = readColors(), proj = makeProjector(size);
+  ctx.clearRect(0, 0, size.w, size.h);
   proj.drawBase(ctx);
-
+  waterName(ctx, proj, pin, size);
   var p = data.pins[pin];
   var cell = data.cells[cellKey(tier, pin, wind)];
+  drawOval(ctx, proj, p.x, p.y, cell.sigma_d_yd, cell.sigma_l_yd, {stroke: "#fff", nSigma: 1, dashed: true, lineWidth: 2.5});
+  drawOval(ctx, proj, cell.aim.x, cell.aim.y, cell.sigma_d_yd, cell.sigma_l_yd, {stroke: colors.red, fill: hexA(colors.red, 0.16), nSigma: 1, lineWidth: 4});
+  drawPinMarker(ctx, proj, p.x, p.y, colors);
+  var a = proj.toPx(cell.aim.x, cell.aim.y);
+  ctx.fillStyle = colors.red; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(a[0], a[1], 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(a[0] - 4, a[1]); ctx.lineTo(a[0] + 4, a[1]); ctx.moveTo(a[0], a[1] - 4); ctx.lineTo(a[0], a[1] + 4); ctx.lineWidth = 2; ctx.stroke();
 
-  // Ghosted at-pin oval (aiming straight at the flag).
-  drawOval(ctx, proj, p.x, p.y, cell.sigma_d_yd, cell.sigma_l_yd, {
-    stroke: colors.muted, nSigma: 1, dashed: true, lineWidth: 1.25
-  });
-  // Published (full-shot) aim oval.
-  drawOval(ctx, proj, cell.aim.x, cell.aim.y, cell.sigma_d_yd, cell.sigma_l_yd, {
-    stroke: colors.clayText, fill: hexA(colors.clay, 0.12), nSigma: 1, lineWidth: 2
-  });
-
-  drawPinMarker(ctx, proj, p.x, p.y, colors.ink);
-  var aimPx = proj.toPx(cell.aim.x, cell.aim.y);
-  ctx.beginPath();
-  ctx.arc(aimPx[0], aimPx[1], 3, 0, Math.PI * 2);
-  ctx.fillStyle = colors.clayText;
-  ctx.fill();
-
-  labelPlate(ctx, 4, 4, 210, 18, colors);
-  label(ctx, 10, 18, PIN_LABELS[pin] + " · " + TIER_LABELS[tier] + (wind ? " · wind" : ""),
-    colors.inkSoft, {size: 10.5});
-  labelPlate(ctx, 4, canvas.height - 22, 260, 18, colors);
-  label(ctx, 10, canvas.height - 12,
-    "aim: " + fmt1(cell.aim.lateral_offset_yd) + " lat / " + fmt1(cell.aim.carry_adjustment_yd) + " carry yd",
-    colors.muted, {size: 9.5});
+  tag(ctx, 10, 10, PIN_LABELS[pin] + ", " + TIER_LABELS[tier] + (wind ? ", wind" : ""), colors);
+  var side = cell.aim.lateral_offset_yd, deep = cell.aim.carry_adjustment_yd;
+  tag(ctx, 10, size.h - 36, "Aim " + fmt1(Math.abs(side)) + " yd " + (side < 0 ? "left" : "right") + ", " + fmt1(Math.abs(deep)) + " yd " + (deep < 0 ? "short" : "long"), colors);
 }
 
 // ---------------------------------------------------------------
-// Chapter 5 (wind): calm vs windy oval overlay, one tier, Sunday
-// pin.
+// Chapter 5: one handicap at the Sunday flag, calm in red and windy in
+// blue.
 // ---------------------------------------------------------------
 function drawWindFigure(canvas, data, tier, showWind){
-  var ctx = canvas.getContext("2d");
-  var colors = readColors();
-  var proj = makeProjector(canvas);
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  var size = fit(canvas), ctx = size.ctx, colors = readColors(), proj = makeProjector(size);
+  ctx.clearRect(0, 0, size.w, size.h);
   proj.drawBase(ctx);
-
+  waterName(ctx, proj, "sunday", size);
   var p = data.pins.sunday;
-  var calmCell = data.cells[cellKey(tier, "sunday", false)];
-  drawOval(ctx, proj, p.x, p.y, calmCell.sigma_d_calm_yd, calmCell.sigma_l_calm_yd, {
-    stroke: colors.clayText, fill: hexA(colors.clay, 0.1), nSigma: 1, lineWidth: 2
-  });
-
+  var calm = data.cells[cellKey(tier, "sunday", false)];
+  drawOval(ctx, proj, p.x, p.y, calm.sigma_d_calm_yd, calm.sigma_l_calm_yd, {stroke: colors.red, fill: hexA(colors.red, 0.14), nSigma: 1, lineWidth: 4});
   if (showWind){
-    var windCell = data.cells[cellKey(tier, "sunday", true)];
-    var windCenterY = p.y - data.wind.carry_penalty_yd;
-    drawOval(ctx, proj, p.x, windCenterY, windCell.sigma_d_yd, windCell.sigma_l_yd, {
-      stroke: colors.blueText, fill: hexA(colors.blue, 0.12), nSigma: 1, lineWidth: 2
-    });
+    var windy = data.cells[cellKey(tier, "sunday", true)];
+    drawOval(ctx, proj, p.x, p.y - data.wind.carry_penalty_yd, windy.sigma_d_yd, windy.sigma_l_yd, {stroke: "#7fc1f5", fill: hexA(colors.blue, 0.16), nSigma: 1, lineWidth: 4});
   }
-
-  drawPinMarker(ctx, proj, p.x, p.y, colors.ink);
-  labelPlate(ctx, 4, 4, 190, 18, colors);
-  label(ctx, 10, 18, "Sunday pin · " + TIER_LABELS[tier], colors.inkSoft, {size: 10.5});
-  var windLine = showWind ? "clay = calm oval, blue = windy oval (shifted " + data.wind.carry_penalty_yd + " yd short, "
-      + data.wind.dispersion_inflation + "x wider)"
-      : "clay = calm oval";
-  ctx.font = "500 9.5px 'IBM Plex Mono', ui-monospace, monospace";
-  labelPlate(ctx, 4, canvas.height - 22, Math.min(canvas.width - 8, ctx.measureText(windLine).width + 14), 18, colors);
-  label(ctx, 10, canvas.height - 12, windLine, colors.muted, {size: 9.5});
+  drawPinMarker(ctx, proj, p.x, p.y, colors);
+  tag(ctx, 10, 10, "Sunday flag, " + TIER_LABELS[tier], colors);
+  tag(ctx, 10, size.h - 36, showWind ? "Wind: " + data.wind.carry_penalty_yd + " yd shorter, " + data.wind.dispersion_inflation + " times wider" : "Calm", colors);
 }
 
 // ---------------------------------------------------------------
@@ -349,55 +327,32 @@ var HOLE12_YEARS = [
   {year: 2019, avg: 3.053}, {year: 2021, avg: 3.11}, {year: 2022, avg: 3.233},
   {year: 2023, avg: 3.058}, {year: 2024, avg: 3.198}, {year: 2025, avg: 3.139}
 ];
-var MODEL_SEASON_MEAN = 3.1188;
+var MODEL_SEASON_MEAN = 3.1142; // tour.tour_season_analytic_mean(), docs/sources/003_Chapter_Numbers.md, chapter 7
 
 function drawYearBarChart(canvas){
-  var ctx = canvas.getContext("2d");
-  var colors = readColors();
-  var w = canvas.width, h = canvas.height;
-  ctx.clearRect(0, 0, w, h);
-
-  var padL = 42, padR = 16, padT = 40, padB = 30;
-  var plotW = w - padL - padR, plotH = h - padT - padB;
-  var vMin = 3.0, vMax = 3.3;
+  // Dots, because the scale starts at 3.0 and a bar would have to start at zero.
+  var size = fit(canvas), ctx = size.ctx, colors = readColors(), w = size.w, h = size.h;
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, w, h);
+  var padL = 40, padR = 22, padT = 34, padB = 34, plotW = w - padL - padR, plotH = h - padT - padB, vMin = 3.0, vMax = 3.3;
   function yFor(v){ return padT + plotH * (1 - (v - vMin) / (vMax - vMin)); }
-
-  // Legend, fixed in the top margin so it never competes with a bar's own
-  // value label for vertical space (the model's own mean sits close enough
-  // to two of the six published years that an in-line label collided with
-  // their value labels).
-  ctx.setLineDash([5, 4]);
-  ctx.strokeStyle = colors.blueText;
-  ctx.lineWidth = 1.75;
-  ctx.beginPath(); ctx.moveTo(padL, 14); ctx.lineTo(padL + 22, 14); ctx.stroke();
-  ctx.setLineDash([]);
-  label(ctx, padL + 28, 17, "model season mean, " + MODEL_SEASON_MEAN.toFixed(4), colors.blueText, {size: 10.5});
-
-  ctx.strokeStyle = colors.line;
-  ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + plotH); ctx.lineTo(padL + plotW, padT + plotH); ctx.stroke();
-
-  var barW = plotW / HOLE12_YEARS.length * 0.6;
+  function across(v, color, dash, width){
+    ctx.setLineDash(dash); ctx.strokeStyle = color; ctx.lineWidth = width;
+    ctx.beginPath(); ctx.moveTo(padL, yFor(v)); ctx.lineTo(w - padR, yFor(v)); ctx.stroke(); ctx.setLineDash([]);
+  }
+  label(ctx, 0, 15, "Average score on 12", colors.ink, {}, colors);
+  [3.0, 3.1, 3.2, 3.3].forEach(function(v){ across(v, colors.line, [], 1); label(ctx, padL - 8, yFor(v) + 5, v.toFixed(1), colors.ink, {align: "right"}, colors); });
+  across(MODEL_SEASON_MEAN, colors.red, [9, 6], 3);
   var step = plotW / HOLE12_YEARS.length;
   HOLE12_YEARS.forEach(function(d, i){
-    var x = padL + step * i + (step - barW) / 2;
-    var y0 = yFor(vMin), y1 = yFor(d.avg);
-    ctx.fillStyle = colors.clayText;
-    ctx.fillRect(x, y1, barW, y0 - y1);
-    label(ctx, x + barW / 2, padT + plotH + 16, String(d.year), colors.inkSoft, {size: 10.5, align: "center"});
-    label(ctx, x + barW / 2, y1 - 5, d.avg.toFixed(3), colors.ink, {size: 9.5, align: "center"});
+    var x = padL + step * (i + 0.5), y = yFor(d.avg);
+    ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fillStyle = colors.ink; ctx.fill();
+    label(ctx, x, h - 12, String(d.year), colors.ink, {align: "center"}, colors);
+    label(ctx, x, d.avg < MODEL_SEASON_MEAN ? y + 24 : y - 14, d.avg.toFixed(w < 420 ? 2 : 3), colors.ink, {align: "center"}, colors);
   });
-
-  var lineY = yFor(MODEL_SEASON_MEAN);
-  ctx.setLineDash([5, 4]);
-  ctx.strokeStyle = colors.blueText;
-  ctx.lineWidth = 1.75;
-  ctx.beginPath(); ctx.moveTo(padL, lineY); ctx.lineTo(padL + plotW, lineY); ctx.stroke();
-  ctx.setLineDash([]);
-
-  [3.0, 3.1, 3.2, 3.3].forEach(function(v){
-    label(ctx, padL - 6, yFor(v) + 3, v.toFixed(1), colors.muted, {size: 9.5, align: "right"});
-  });
+  var words = "Our model: " + MODEL_SEASON_MEAN.toFixed(3);
+  ctx.font = "800 15px " + colors.text;
+  label(ctx, w - padR, 15, words, colors.red, {align: "right", weight: "800"}, colors);
 }
 
 // ---------------------------------------------------------------
@@ -427,12 +382,12 @@ function renderStep(chapterEl, stepEl){
 function updateStatChips(chapterEl, data, pin, tier, wind){
   var cell = data.cells[cellKey(tier, pin, wind)];
   if (!cell) return;
-  var waterEl = chapterEl.querySelector('[data-stat="water"]');
-  var greenEl = chapterEl.querySelector('[data-stat="green"]');
-  var deltaEl = chapterEl.querySelector('[data-stat="delta"]');
-  if (waterEl) waterEl.textContent = fmtPct(cell.p_water_at_aim) + " (pin " + fmtPct(cell.p_water_at_pin) + ")";
-  if (greenEl) greenEl.textContent = fmtPct(cell.p_green_at_aim) + " (pin " + fmtPct(cell.p_green_at_pin) + ")";
-  if (deltaEl) deltaEl.textContent = cell.delta_vs_at_pin_strokes.toFixed(3) + " strokes";
+  function put(name, text){ var el = chapterEl.querySelector('[data-stat="' + name + '"]'); if (el) el.textContent = text; }
+  put("water", fmtPct(cell.p_water_at_aim));
+  put("water-flag", fmtPct(cell.p_water_at_pin));
+  put("green", fmtPct(cell.p_green_at_aim));
+  put("green-flag", fmtPct(cell.p_green_at_pin));
+  put("delta", cell.delta_vs_at_pin_strokes.toFixed(3));
 }
 
 function setActiveStep(chapterEl, stepEl, stepIndex){
@@ -455,6 +410,14 @@ function wireScrolly(){
     // environments).
     setActiveStep(chapterEl, steps[0], 0);
 
+    // A new width needs a new drawing, or the browser stretches the words.
+    var canvas = chapterEl.querySelector("canvas"), wide = canvas.clientWidth;
+    if ("ResizeObserver" in window) new ResizeObserver(function(){
+      if (canvas.clientWidth === wide) return;
+      wide = canvas.clientWidth;
+      renderStep(chapterEl, chapterEl.querySelector(".step.is-active") || steps[0]);
+    }).observe(canvas);
+
     if (!("IntersectionObserver" in window)) return;
     var io = new IntersectionObserver(function(entries){
       entries.forEach(function(entry){
@@ -475,7 +438,6 @@ function buildCaptureCard(chapterEl, stepEl){
   document.body.classList.add("capture-mode");
   chapterEl.classList.add("is-captured");
 
-  var kicker = chapterEl.querySelector(".chapter-kicker");
   var h2 = chapterEl.querySelector("h2");
   var captionSource = stepEl.querySelector(".verdict-line") || stepEl.querySelector("p");
   var caption = captionSource ? captionSource.textContent.trim() : "";
@@ -483,11 +445,10 @@ function buildCaptureCard(chapterEl, stepEl){
   var card = document.createElement("div");
   card.className = "capture-card";
   card.innerHTML =
-    '<div class="capture-kicker">' + (kicker ? kicker.textContent : "Dogleg Data") + '</div>' +
     '<div class="capture-title">' + (h2 ? h2.textContent : "") + '</div>' +
     '<div class="capture-figure"></div>' +
     '<div class="capture-caption"></div>' +
-    '<div class="capture-wordmark">Dogleg Data · doglegdata.com/augusta-12</div>';
+    '<div class="capture-wordmark">Dogleg Data, doglegdata.com/augusta-12</div>';
   document.body.insertBefore(card, document.body.firstChild);
 
   // Native card is 1080 CSS px wide (see chapters.css); a 968px canvas
@@ -499,7 +460,8 @@ function buildCaptureCard(chapterEl, stepEl){
   var CAPTURE_CANVAS_PX = 968;
   var figureHost = card.querySelector(".capture-figure");
   var canvas = document.createElement("canvas");
-  canvas.width = CAPTURE_CANVAS_PX; canvas.height = CAPTURE_CANVAS_PX;
+  canvas.width = CAPTURE_CANVAS_PX; canvas.height = chapterEl.getAttribute("data-figure") === "bar-chart" ? 620 : CAPTURE_CANVAS_PX;
+  canvas.dataset.scale = 1.7; // draws at 570 wide, so the words come out near 26px
   figureHost.appendChild(canvas);
   card.querySelector(".capture-caption").textContent = caption;
 
@@ -559,13 +521,6 @@ function maybeRenderCaptureMode(){
 // ---------------------------------------------------------------
 // Boot
 // ---------------------------------------------------------------
-function sizeCanvases(){
-  document.querySelectorAll(".chapter-figure canvas, .capture-figure canvas").forEach(function(c){
-    if (!c.width) c.width = 640;
-    if (!c.height) c.height = 640;
-  });
-}
-
 function loadAerialImage(){
   return new Promise(function(resolve, reject){
     var img = new Image();
@@ -576,11 +531,11 @@ function loadAerialImage(){
 }
 
 function init(){
-  sizeCanvases();
   Promise.all([
     fetch(DATA_URL).then(function(r){ return r.json(); }),
     fetch(AERIAL_MAP_URL).then(function(r){ return r.json(); }),
-    loadAerialImage()
+    loadAerialImage(),
+    Promise.all(["600", "800"].map(function(w){ return document.fonts.load(w + " 15px 'Libre Franklin'"); })).catch(function(){})
   ]).then(function(results){
     chaptersData = results[0];
     aerialMap = results[1];

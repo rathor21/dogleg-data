@@ -7,7 +7,7 @@ export function drawWindows(fig, model) {
   const W = nineWindows(model);
   const plot = fig.querySelector(".fig-plot");
   fig.querySelector("[data-legend]").replaceChildren(
-    legendItem("dot", T.clay, "Apex"), legendItem("ring", T.ink, "Landing"), legendItem("dash", T.soft, "Target line"));
+    legendItem("dot", T.red, "Highest point"), legendItem("ring", T.ink, "Landing"), legendItem("dash", T.soft, "Target line"));
 
   fillTable(fig.querySelector(".fig-table"),
     ["Window", "Path (deg)", "Face (deg)", "Face-to-path (deg)", "Attack angle (deg)", "Dynamic loft (deg)", "Launch (deg)", "Spin (rpm)", "Carry (yd)", "Peak height (yd)", "Curve (yd)", "Model's name"],
@@ -42,17 +42,17 @@ export function drawWindows(fig, model) {
       // side profile
       s.append(svg("line", { x1: 0, x2: XMAX, y1: SIDE_H, y2: SIDE_H, stroke: T.soft, "stroke-width": 1, "vector-effect": "non-scaling-stroke" }));
       s.append(svg("polyline", { points: side.join(" "), fill: "none", stroke: T.ink, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round", "vector-effect": "non-scaling-stroke" }));
-      s.append(svg("circle", { cx: f.x[apexI], cy: SIDE_H - f.z[apexI] * VS, r: 3.6, fill: T.clay }));
-      s.append(svg("circle", { cx: f.x[last], cy: SIDE_H, r: 3.4, fill: T.card, stroke: T.ink, "stroke-width": 1.6, "vector-effect": "non-scaling-stroke" }));
+      s.append(svg("circle", { cx: f.x[apexI], cy: SIDE_H - f.z[apexI] * VS, r: 3.6, fill: T.red }));
+      s.append(svg("circle", { cx: f.x[last], cy: SIDE_H, r: 3.4, fill: T.paper, stroke: T.ink, "stroke-width": 1.6, "vector-effect": "non-scaling-stroke" }));
       // top-down
       s.append(svg("line", { x1: 0, x2: XMAX, y1: topBase, y2: topBase, stroke: T.soft, "stroke-width": 1, "stroke-dasharray": "4 3", "vector-effect": "non-scaling-stroke" }));
       s.append(svg("polyline", { points: top.join(" "), fill: "none", stroke: T.ink, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round", "vector-effect": "non-scaling-stroke" }));
-      s.append(svg("circle", { cx: f.x[last], cy: topBase + f.y[last] * LS, r: 3.4, fill: T.card, stroke: T.ink, "stroke-width": 1.6, "vector-effect": "non-scaling-stroke" }));
+      s.append(svg("circle", { cx: f.x[last], cy: topBase + f.y[last] * LS, r: 3.4, fill: T.paper, stroke: T.ink, "stroke-width": 1.6, "vector-effect": "non-scaling-stroke" }));
       const d = n.delivery;
       grid.append(html("div", { class: "win" }, s,
         html("div", { class: "win-name" }, n.label),
         html("div", { class: "win-nums" }, `${f.carry.toFixed(0)} yd, ${f.maxHeight.toFixed(0)} high`),
-        html("div", { class: "win-recipe" }, `Path ${sgn(d.path, 1)} · Face ${sgn(d.face, 1)} · AoA ${sgn(d.attack, 1)} · Loft ${d.dynLoft.toFixed(1)}`)));
+        html("div", { class: "win-recipe" }, `Path ${sgn(d.path, 1)}, face ${sgn(d.face, 1)}, attack ${sgn(d.attack, 1)}, loft ${d.dynLoft.toFixed(1)}`)));
     });
     plot.replaceChildren(grid);
   });

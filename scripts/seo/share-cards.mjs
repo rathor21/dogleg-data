@@ -3,6 +3,7 @@
 //   node scripts/seo/share-cards.mjs <slug> [<slug> ...]            writes site/<slug>/share.png
 //   node scripts/seo/share-cards.mjs make-putt/?h=20                the same page in another state
 //   node scripts/seo/share-cards.mjs / --out <file.png>             the home page, or any page to a path you pick
+//   node scripts/seo/share-cards.mjs tee-shot-distance --out site/tee-shot-distance/article-share.png   an article whose tool owns share.png
 //   node scripts/seo/share-cards.mjs docs/design/parts.html --root . --out <file.png>
 //
 // It opens the page, copies the element marked data-card, and puts it under a header with the logo
@@ -45,6 +46,9 @@ function compose() {
   if (!source) return "no element marked data-card";
   const h1 = document.querySelector("h1");
   const card = source.cloneNode(true);
+  // A copied canvas is blank until its picture is copied too.
+  const drawn = source.querySelectorAll("canvas");
+  card.querySelectorAll("canvas").forEach((c, i) => { c.getContext("2d").drawImage(drawn[i], 0, 0); c.removeAttribute("style"); });
   const logo = document.querySelector(".logo").cloneNode(true);
   const make = (tag, cls, ...kids) => {
     const el = Object.assign(document.createElement(tag), { className: cls });
