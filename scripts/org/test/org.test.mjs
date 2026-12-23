@@ -58,6 +58,7 @@ describe("post log", () => {
   it("writes the line the publisher matches entries on", () => {
     assert.equal(postLogLine("005-04", id, "", "t"), `Entry 005-04 · X post ${id} · https://x.com/doglegdata/status/${id} · t`);
     assert.equal(postLogLine("reply", id, "", "t").startsWith("Reply · X post "), true);
+    assert.equal(postLogLine("riff", id, "", "t"), `Riff · X post ${id} · https://x.com/doglegdata/status/${id} · t`);
     assert.equal(postLogLine("005-04", "skipped", "names a person", "t"), "Entry 005-04 · skipped · names a person · t");
   });
 
@@ -65,6 +66,11 @@ describe("post log", () => {
     assert.equal(postLogLine("@/tmp/claude-0/scratchpad/log-005-04.md", undefined, "", "t"), null);
     assert.equal(postLogLine("005-04", "@/tmp/log.md", "", "t"), null);
     assert.equal(postLogLine("005-04", "skipped", "", "t"), null);
+  });
+
+  it("refuses to skip a post that was never queued", () => {
+    assert.equal(postLogLine("reply", "skipped", "why", "t"), null);
+    assert.equal(postLogLine("riff", "skipped", "why", "t"), null);
   });
 
   it("finds a post that is already logged, and only that one", () => {
@@ -102,8 +108,8 @@ describe("waitingEntries", () => {
     const bodies = [postLogLine("005-01", "2135380240192970967", "", "t"), postLogLine("005-02", "skipped", "failed the job test", "t")];
     assert.deepEqual(waitingEntries(ids, bodies), ["005-03"]);
   });
-  it("keeps entries the log only mentions, and ignores replies", () => {
-    const bodies = ["Entry 005-01 failed to send", postLogLine("reply", "2135380240192970967", "", "t")];
+  it("keeps entries the log only mentions, and ignores replies and riffs", () => {
+    const bodies = ["Entry 005-01 failed to send", postLogLine("reply", "2135380240192970967", "", "t"), postLogLine("riff", "2135440595640270900", "", "t")];
     assert.deepEqual(waitingEntries(ids, bodies), ids);
   });
 });
