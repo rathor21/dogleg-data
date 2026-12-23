@@ -43,7 +43,7 @@ function fill(html, file) {
     if (!(name in COUNTS)) throw new Error(`${file}: no count called ${name}`);
     return a + COUNTS[name].toLocaleString("en-US");
   });
-  return html.replace(/(id="hole-link" href=")[^"]*/, `$1${v.holeHref.replace("&", "&amp;")}`);
+  return html.replace(/(id="hole-link" href=")[^"]*/, `$1${v.holeHref.replaceAll("&", "&amp;")}`);
 }
 
 let stale = 0;

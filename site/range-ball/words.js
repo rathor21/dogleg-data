@@ -90,7 +90,7 @@ export function words(st, model) {
   const whyText = `Our model lands every row ${pcts[1]} to ${pcts[2]} percent short, and it misses two rows by more than 5 percent. Both balls move together, so the gap holds up better: ${pair[1]} ${units} in our model and ${pair[2]} measured, for the Golf Monthly ${{ driver: "driver", mid: "7-iron", wedge: "wedge" }[g]}.`;
 
   function coach() {
-    const caution = { driver: `The tests run from ${pct.replace(" to ", " to ")} percent shorter. Golf Digest put most of its gap down to mishits.`, mid: `Both tests had the range ball ${pct} percent shorter.`, wedge: `The tests disagree. The robot hit the range ball ${n(4)} ${units} farther.` }[g];
+    const caution = { driver: `The tests run from ${pct} percent shorter. Golf Digest put most of its gap down to mishits.`, mid: `Both tests had the range ball ${pct} percent shorter.`, wedge: `The tests disagree. The robot hit the range ball ${n(4)} ${units} farther.` }[g];
     const course = { band: `${v.band_text} ${units} with a real ball.`, no_correction: `${v.carry_text} ${units}. The screen already converts.`, limited: "No number for a limited flight ball." }[v.state];
     return [["Club.", `${CLUBS[g]}${v.group_clubs ? `, ${v.group_clubs}` : ""}.`], ["On the range.", `${v.carry_text} ${units} with a range ball.`], ["The caution.", caution], ["On the course.", course], ["Ask.", "Which number will you play on the course?"]]
       .map(([a, t]) => `<li><b>${a}</b> ${t}</li>`).join("\n");

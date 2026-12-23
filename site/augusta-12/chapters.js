@@ -445,10 +445,11 @@ function buildCaptureCard(chapterEl, stepEl){
   var card = document.createElement("div");
   card.className = "capture-card";
   card.innerHTML =
-    '<div class="capture-title">' + (h2 ? h2.textContent : "") + '</div>' +
+    '<div class="capture-title"></div>' +
     '<div class="capture-figure"></div>' +
     '<div class="capture-caption"></div>' +
     '<div class="capture-wordmark">Dogleg Data, doglegdata.com/augusta-12</div>';
+  card.querySelector(".capture-title").textContent = h2 ? h2.textContent : "";
   document.body.insertBefore(card, document.body.firstChild);
 
   // Native card is 1080 CSS px wide (see chapters.css); a 968px canvas

@@ -5,7 +5,7 @@ const root = path.resolve(import.meta.dirname, "../.."), require = createRequire
 const puppeteer = (await import(require.resolve("puppeteer-core"))).default, axe = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 const gate = process.argv.includes("--gate"), [site, out, ...only] = process.argv.slice(2).filter(a => a !== "--gate");
 const T = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml" };
-const srv = http.createServer((q, r) => { let f = path.join(site, decodeURIComponent(q.url.split("?")[0])); if (f.endsWith("/")) f += "index.html"; fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { "content-type": T[path.extname(f)] || "text/plain" }); r.end(b); }); });
+const srv = http.createServer((q, r) => { let f = path.resolve(site, "." + decodeURIComponent(q.url.split("?")[0])); if (q.url.split("?")[0].endsWith("/")) f = path.join(f, "index.html"); if (!f.startsWith(path.resolve(site) + path.sep)) { r.writeHead(404).end(); return; } fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { "content-type": T[path.extname(f)] || "text/plain" }); r.end(b); }); });
 await new Promise(r => srv.listen(0, "127.0.0.1", r));
 const base = `http://127.0.0.1:${srv.address().port}/`;
 const pages = only.length ? only : fs.readdirSync(site, { recursive: true }).filter(f => f.endsWith(".html")).sort();
