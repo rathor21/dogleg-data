@@ -156,6 +156,8 @@
       </fieldset>
       <div class="seg" role="group" aria-label="Units"><button type="button" aria-pressed="true">Yards</button><button type="button" aria-pressed="false">Meters</button></div>
       <div class="step is-wide" id="p-dist"></div>
+      <!-- typedSlider() in dd.js fills it: drag it, or type the number. On a green band, put up to four in a .picks row. -->
+      <div class="fields is-wide"><div class="field typed-slider" id="p-speed"></div></div>
       <p class="btns"><a class="btn" href="#p-controls">Main button</a> <a class="btn is-green" href="#p-controls">Second button</a> <a class="btn is-plain" href="#p-controls">Quiet button</a> <a class="see" href="#p-controls">Next step link</a></p>
       <p class="msg">A plain message, such as a limit in the data.</p>
       <p class="msg is-error" role="alert">The numbers did not load. Reload the page to try again.</p>
@@ -286,7 +288,7 @@
 </footer>
 
 <script type="module">
-import { handicap, numberField, stepper, setNumber } from "../../site/assets/js/dd.js";
+import { handicap, numberField, stepper, setNumber, typedSlider } from "../../site/assets/js/dd.js";
 import { drawHole } from "../../site/assets/js/pictures/hole.js";
 
 // Sample numbers only. A tool gets these from its own model.
@@ -311,6 +313,7 @@ show();
 numberField(document.getElementById("p-gir"), { min: 0, max: 100 });
 numberField(document.getElementById("p-drive"), { min: 150, max: 320 });
 stepper(document.getElementById("p-dist"), { value: 150, min: 50, max: 300, step: 5, label: "Distance in yards" });
+typedSlider(document.getElementById("p-speed"), { value: 94, min: 60, max: 130, decimals: 1, label: "Club speed", unit: "mph" });
 </script>
 </body>
 </html>

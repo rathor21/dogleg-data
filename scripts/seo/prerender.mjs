@@ -9,8 +9,7 @@
 // before any page is written. After a model change, run that tool's export.py first. The script writes between <!-- prerender:start --> and
 // <!-- prerender:end --> in each page. On the first run it inserts the markers: after </main>
 // on the three tools whose <main> starts hidden (a hidden element drops out of many text
-// extractors), and after the "What this answers" section on weather-carry, which already
-// sits outside <main>. It also sets an "abstract" on the page's WebPage JSON-LD node.
+// extractors). It also sets an "abstract" on the page's WebPage JSON-LD node.
 // Rerunning with unchanged models leaves every file byte for byte the same.
 //
 // A page on the new design (dd.css) uses answersSection() for its section and can add slots: see writeSlots().
@@ -22,6 +21,7 @@ import { createModel } from "../../site/ball-flight/flight.js";
 import { createGapping } from "../../site/club-gapping/gapping.js";
 import * as Air from "../../site/weather-carry/air.js";
 import { clubTable } from "../../site/weather-carry/carry.js";
+import { parseQuery as weatherQuery, words as weatherWords } from "../../site/weather-carry/words.js";
 import { createView as createStrokesView } from "../../site/strokes-benchmark/view.js";
 import { createAim } from "../../site/aim-sandbox/aim.js";
 import * as Putt from "../../site/putting-speed/putt.js";
@@ -45,6 +45,13 @@ import * as Drop from "../../site/drop-options/relief.js";
 import { pageView as dropView, CHIPS as DROP_CHIPS, LIE_TEXT as DROP_LIES } from "../../site/drop-options/view.js";
 import * as Speed from "../../site/swing-speed/speed.js";
 import { pageView as speedView } from "../../site/swing-speed/view.js";
+import { words as swingWords } from "../../site/swing-speed/words.js";
+import * as Smash from "../../site/smash-factor/smash.js";
+import { pageView as smashView, parseQuery as smashQuery } from "../../site/smash-factor/view.js";
+import { words as smashWords } from "../../site/smash-factor/words.js";
+import { createTee } from "../../site/tee-height/tee.js";
+import { pageView as heightView, parseQuery as heightQuery } from "../../site/tee-height/view.js";
+import { words as teeWords } from "../../site/tee-height/words.js";
 import * as Shuffle from "../../site/practice-shuffler/shuffler.js";
 import { pageView as shuffleView } from "../../site/practice-shuffler/view.js";
 
@@ -195,7 +202,7 @@ function weatherCarry(model) {
     const by = new Map(t.rows.map((r) => [r.club, r]));
     return { i7: by.get("7i"), dr: by.get("driver") };
   };
-  const temps = [40, 50, 60, 70, 80, 90].map((t) => ({ label: `${t} F`, ...row({ tempF: t, elevFt: 0 }) }));
+  const temps = [40, 50, 60, 70, 80, 90].map((t) => ({ label: `${t}\u00b0F`, ...row({ tempF: t, elevFt: 0 }) }));
   const elevs = [
     [0, "Sea level"],
     [1000, "1,000 ft"],
@@ -217,30 +224,23 @@ function weatherCarry(model) {
   const denver = elevs[3];
   const cold = temps[0];
   const answer =
-    `At 5,000 feet, about Denver's elevation, an amateur's 7-iron carries about ${n0(denver.i7.change_yd)} yards farther than at sea level (${signed(denver.i7.change_pct, 1)}%) and the driver about ${n0(denver.dr.change_yd)} yards farther (modeled). ` +
-    `At 40 F the same 7-iron carries about ${n1(Math.abs(cold.i7.change_yd))} yards shorter than on a 70 F day, and the driver about ${n1(Math.abs(cold.dr.change_yd))} yards shorter.`;
+    `At 5,000 feet, about Denver's elevation, an amateur's 7-iron carries about ${n0(denver.i7.change_yd)} yards farther than at sea level (${signed(denver.i7.change_pct, 1)}%) and the driver about ${n0(denver.dr.change_yd)} yards farther, an estimate. ` +
+    `At 40\u00b0F the same 7-iron carries about ${n1(Math.abs(cold.i7.change_yd))} yards shorter than on a 70\u00b0F day, and the driver about ${n1(Math.abs(cold.dr.change_yd))} yards shorter.`;
 
-  const head = (first) => `<thead><tr><th scope="col">${first}</th><th scope="col" class="num">7-iron carry, yd</th><th scope="col" class="num">7-iron change, yd</th><th scope="col" class="num">7-iron change, %</th><th scope="col" class="num">Driver carry, yd</th><th scope="col" class="num">Driver change, yd</th><th scope="col" class="num">Driver change, %</th></tr></thead>`;
-  const body = (rows) => rows.map((r) => `<tr><th scope="row">${esc(r.label)}</th><td class="num">${n0(r.i7.today_yd)}</td><td class="num">${signed(r.i7.change_yd, 1)}</td><td class="num">${signed(r.i7.change_pct, 1)}</td><td class="num">${n0(r.dr.today_yd)}</td><td class="num">${signed(r.dr.change_yd, 1)}</td><td class="num">${signed(r.dr.change_pct, 1)}</td></tr>`).join("");
-  const table = (id, cap, first, rows) => `<div class="table-wrap answers-wrap" tabindex="0" role="region" aria-labelledby="${id}">
-    <table class="field-table answers-table">
-      <caption id="${id}">${cap}</caption>
-      ${head(first)}
-      <tbody>${body(rows)}</tbody>
-    </table>
-  </div>`;
-
-  const section = `<section class="sources answers" id="answers" aria-labelledby="answers-title">
-  <h2 id="answers-title">How much farther does a golf ball go at altitude, and how much shorter in the cold?</h2>
-  <p class="answers-lead">${answer}</p>
-  <p>Each change is against a standard day: 70&nbsp;F, sea level, 50% humidity. The swing stays the same; only the air changes.</p>
-  <h3 class="field-h">Golf ball distance in cold and hot weather, at sea level</h3>
-  ${table("answers-temp-cap", "Amateur 7-iron and driver carry by air temperature at sea level, 50% humidity, against a 70 F standard day", "Temperature", temps)}
-  <h3 class="field-h">Golf ball distance at altitude, at 70 F</h3>
-  ${table("answers-elev-cap", "Amateur 7-iron and driver carry by course elevation at 70 F, 50% humidity, standard pressure for the elevation, against sea level", "Elevation", elevs)}
-  <p class="src-foot">Every number is modeled: the Dogleg Data ball flight model flies the amateur preset swing through air from the CIPM-2007 density equation (S1 to S5) at standard-atmosphere pressure (S10). Ball temperature, wind and roll are left out. The field figures above (S13 to S20) are measured rules of thumb and run a little higher. Use the tool for PGA Tour and LPGA Tour players, every club and your own conditions.</p>
-</section>`;
-  return { file: "weather-carry/index.html", section, answer, anchor: afterSection('id="how"') };
+  const head = (first) => `<thead><tr><th scope="col">${first}</th><th scope="col">7-iron carry, yd</th><th scope="col">7-iron change, yd</th><th scope="col">7-iron change, %</th><th scope="col">Driver carry, yd</th><th scope="col">Driver change, yd</th><th scope="col">Driver change, %</th></tr></thead>`;
+  const body = (rows) => rows.map((r) => `<tr><th scope="row">${esc(r.label)}</th>${[r.i7, r.dr].map((c) => `<td>${n0(c.today_yd)}</td><td>${signed(c.change_yd, 1)}</td><td>${signed(c.change_pct, 1)}</td>`).join("")}</tr>`).join("\n");
+  const section = answersSection({
+    title: "How much farther does a golf ball go at altitude, and how much shorter in the cold?",
+    lead: answer,
+    tables: [
+      { id: "answers-temp-cap", title: "Golf ball distance in cold and hot weather, at sea level", caption: "Carry for an average amateur's 7-iron and driver by air temperature, at sea level with 50% humidity. Each change is against a 70\u00b0F day. Every number is an estimate.", html: `${head("Temperature")}\n<tbody>${body(temps)}</tbody>` },
+      { id: "answers-elev-cap", title: "Golf ball distance at altitude, at 70\u00b0F", caption: "Carry for the same two clubs by elevation, at 70\u00b0F with 50% humidity. Each change is against sea level. Every number is an estimate.", html: `${head("Elevation")}\n<tbody>${body(elevs)}</tbody>` },
+    ],
+    source: `From our ball flight model, with the same swing in both kinds of air. The temperature of the ball, wind and roll are left out. <a href="#sources">Where the numbers come from</a> has every source and the limits. Set your own day <a href="#main">in the tool above</a>.`,
+  });
+  const w = weatherWords(weatherQuery("", model), model);
+  const slots = { answer: w.answer(), day: `${w.conditions()}.`, card: w.card() };
+  return { file: "weather-carry/index.html", section, slots, answer, anchor: afterMain };
 }
 
 // ---------------------------------------------------------------- 007 strokes benchmark
@@ -803,32 +803,94 @@ function swingSpeed() {
   for (const k of ["headline", "per_mph", "strokes_math"]) mustMatch(`swing-speed default ${k}`, v[k], pub.default.view[k]);
   const a = Speed.answer(st.speed, st.gain, st.smash, st.kind, st.units);
   const answer =
-    `For an average amateur driver at ${a.club_now} mph club speed, our ball flight model gives about ${a.per_mph_total} yd of total and ${a.per_mph_carry} yd of carry per mph (MODELED, S8). ` +
-    `${a.headline}, at 0.098 strokes per yard of driving distance (S16, an average from amateur rounds). ` +
-    "Vendor rules of thumb of up to 3 yd per mph are ceilings (S1, S3), and pooled controlled training trials measured +2.3 mph of club speed with low certainty (S20).";
+    `An average amateur who swings the driver at ${a.club_now} mph and gains ${st.gain} mph hits it about ${a.total_gain} yards farther, an estimate from our ball flight model. ` +
+    `That is ${a.per_mph_total} yards of total and ${a.per_mph_carry} yards of carry for each mph, worth about ${a.strokes_round} ${a.strokes_round === "1.0" ? "stroke" : "strokes"} a round on average in R&A and USGA data. ` +
+    "The figures of up to 3 yards per mph that TrackMan and FlightScope print are ceilings. In controlled trials, training added 2.3 mph of club speed on average, with low certainty.";
   const want = new Map(pub.answers.map((r) => [r.key, r]));
   const rows = [...Speed.LADDER].filter((r) => r[2] >= Speed.SPEED_MPH[0] && r[2] <= Speed.SPEED_MPH[1]).sort((x, y) => y[2] - x[2]);
-  const body = rows.map(([key, label, club, , src]) => {
+  const body = rows.map(([key, label, club]) => {
     const r = Speed.answer(club, 5);
     const w = want.get(key);
     if (!w) throw new Error(`swing-speed: no answers row for ${key}`);
     for (const k of ["total_now", "total_gain", "carry_gain", "per_mph_total", "per_mph_carry", "strokes_round"]) mustMatch(`swing-speed ${key} ${k}`, String(r[k]), String(w[k]));
     const cells = [String(club), String(r.total_now), `+${r.total_gain}`, `+${r.carry_gain}`, r.per_mph_total, r.strokes_round];
-    return `<tr><th scope="row">${esc(label)} <span class="u">${esc(src)}</span></th>${cells.map((c) => `<td class="num">${esc(c)}</td>`).join("")}</tr>`;
-  }).join("");
-  const section = `<section class="card answers" id="answers" aria-labelledby="answers-h">
-  <h2 id="answers-h">How many yards is 1 mph of swing speed worth?</h2>
-  <p class="answers-lead">${esc(answer)}</p>
-  <p class="answers-cap" id="answers-cap">A 5 mph gain in driver club speed at each published average speed (S9, S10): total now, the yards gained in total and carry, total yards per mph, all MODELED with the 004 ball flight model&rsquo;s average amateur swing (S8), and the strokes a round at the amateur value of distance (S16).</p>
-  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
-    <table class="tbl answers-table">
-      <thead><tr><th scope="col">Driver average</th><th scope="col" class="num">Club mph</th><th scope="col" class="num">Total yd now</th><th scope="col" class="num">+5 mph, total yd</th><th scope="col" class="num">+5 mph, carry yd</th><th scope="col" class="num">Total yd per mph</th><th scope="col" class="num">Strokes a round</th></tr></thead>
-      <tbody>${body}</tbody>
-    </table>
-  </div>
-  <p class="source-line">Speeds from the TrackMan Combine <span class="srcs">(<a class="sref" href="#s9">S9</a>)</span> and TrackMan 2023 Tour averages <span class="srcs">(<a class="sref" href="#s10">S10</a>)</span>; distances MODELED <span class="srcs">(<a class="sref" href="#s8">S8</a>)</span>; strokes from the R&amp;A and USGA value of distance, 0.0070 per yard per hole over 14 drives <span class="srcs">(<a class="sref" href="#s16">S16</a>)</span>. From 110 mph the tool also shows the Tour value, 0.0050 per yard per hole. Use the tool above for your own speed and gain.</p>
-</section>`;
-  return { file: "swing-speed/index.html", section, answer, anchor: afterMain };
+    return `<tr><th scope="row">${esc(label)}</th>${cells.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`;
+  }).join("\n");
+  const section = answersSection({
+    title: "How much distance does 5 mph of swing speed add?",
+    lead: esc(answer),
+    tables: [{ id: "answers-cap", title: "Yards from 5 more mph, by average driver speed", caption: "What 5 more mph of driver club speed adds at each published average speed. Every distance is an estimate, in yards.", html: `<thead><tr><th scope="col">Driver average</th><th scope="col">Club speed, mph</th><th scope="col">Total now</th><th scope="col">Total gained</th><th scope="col">Carry gained</th><th scope="col">Total per mph</th><th scope="col">Strokes a round</th></tr></thead>\n<tbody>${body}</tbody>` }],
+    source: `Speeds are TrackMan averages. Distances come from our ball flight model with an average amateur's swing. Strokes come from R&amp;A and USGA amateur rounds. <a href="#sources">Where the numbers come from</a> has every source and the limits. Set your own speed <a href="#main">in the tool above</a>.`,
+  });
+  const w = swingWords(st);
+  const slots = { answer: w.answer(), strip: w.strip(), math: w.math(), tour: w.tour(), ladder: w.ladder(), own: w.own() };
+  return { file: "swing-speed/index.html", section, slots, answer, anchor: afterMain };
+}
+
+// ---------------------------------------------------------------- 011 smash factor check
+
+function smashFactor(model) {
+  // The default screen is checked against results/published.json. The averages are the published ones in smash.js.
+  const sm = Smash.createSmash(model, readJson("smash-factor/data/smash.json"));
+  const st = smashQuery("");
+  const v = smashView(sm, st);
+  const pub = readResults("011-smash-factor/results/published.json").default.view;
+  for (const k of ["smash_text", "headline", "gap_text", "user_carry_text"]) mustMatch(`smash-factor default ${k}`, v[k], pub[k]);
+  const { men, women } = Smash.RUNGS;
+  const range = (rungs) => { const s = rungs.map((r) => r.smash); return `${n2(Math.min(...s))} to ${n2(Math.max(...s))}`; };
+  const of = (key) => n2(men.find((r) => r.key === key).smash);
+  const answer =
+    `A good smash factor with a driver is about ${of("14.5")} for an average golfer and ${of("scratch")} for a scratch golfer, from TrackMan's averages. By handicap the averages run ${range(men)} for men and ${range(women)} for women. ` +
+    `Smash factor is ball speed divided by club speed. At ${v.cs_text} mph, a step from ${v.smash_text} to ${v.chosen_smash_text} adds about ${v.rungs.find((r) => r.chosen).carry_gain_text.slice(1)} yards of carry, an estimate.`;
+  const rows = (group, rungs) => rungs.map((r) => `<tr><th scope="row">${group}, ${r.label.toLowerCase()}</th><td>${n2(r.smash)}</td><td>${r.club_speed_mph}</td><td>${r.ball_speed_mph}</td></tr>`);
+  const clubs = v.tour.map((t) => `<tr><th scope="row">${t.club_name[0].toUpperCase()}${t.club_name.slice(1).replace(/^( [wi])/, "-$1").replace("- ", "-")}</th><td>${t.smash_text}</td></tr>`);
+  const section = answersSection({
+    title: "What is a good smash factor for my handicap?",
+    lead: answer,
+    tables: [
+      { id: "answers-cap", title: "Driver smash factor by handicap", caption: "TrackMan Combine averages. TrackMan prints no sample size, and nothing for handicaps past its bogey golfers.", html: `<thead><tr><th scope="col">Golfers</th><th scope="col">Smash factor</th><th scope="col">Club speed, mph</th><th scope="col">Ball speed, mph</th></tr></thead>\n<tbody>${[...rows("Men", men), ...rows("Women", women)].join("\n")}</tbody>` },
+      { id: "answers-tour-cap", title: "Smash factor by club on the PGA Tour", caption: "PGA Tour averages from TrackMan, 2023. No amateur average is published for irons and wedges.", html: `<thead><tr><th scope="col">Club</th><th scope="col">Smash factor</th></tr></thead>\n<tbody>${clubs.join("\n")}</tbody>` },
+    ],
+    source: `Averages from TrackMan. Carry comes from our ball flight model. <a href="#sources">Where the numbers come from</a> has every source and the limits. Set your own speeds <a href="#main">in the tool above</a>.`,
+  });
+  const w = smashWords(sm, st, 15);
+  const slots = { answer: w.answer(), groupsLine: w.groupsLine(), groups: w.groups(), robot: w.robot(), face: w.face(), lab: w.v.lab_line, clubs: w.clubs(), labSmash: w.lab() };
+  return { file: "smash-factor/index.html", section, slots, answer, anchor: afterMain };
+}
+
+// ---------------------------------------------------------------- 010 tee height lab
+
+function teeHeight(model) {
+  // The default screen and a half-inch move each way are checked against results/published.json.
+  const tee = createTee(model, readJson("tee-height/data/tee.json"));
+  const pub = readResults("010-tee-height/results/published.json");
+  const view = (q) => heightView(tee, heightQuery(q));
+  const base = view("");
+  mustMatch("tee-height default carry", base.carry_usual_text, pub.default.view.carry_usual_text);
+  const [down, up] = [["t=0.8", "phone-range-lower-half"], ["t=1.8", "phone-raise-tee"]].map(([q, id]) => {
+    const v = view(q);
+    for (const k of ["change_text", "strike_change_text", "attack_change_text", "carry_new_text"]) mustMatch(`tee-height ${q} ${k}`, v[k], pub.scenarios[id].view[k]);
+    return v;
+  });
+  const abs = (t) => t.replace(/^[+\u2212]/, "");
+  const answer =
+    `No single tee height wins with a driver. In an R&A and USGA test of 20 skilled players, a golfer's normal tee height did not predict distance. ` +
+    `At the 2021 US Open the tees averaged about 1.3 inches from the ground to the bottom of the ball, and ran from 0.881 to 1.669 inches. ` +
+    `For a ${base.cs_text} mph swing, half an inch lower than 1.3 costs about ${abs(down.change_text)} yards of carry and half an inch higher adds about ${abs(up.change_text)}, by our estimate.`;
+  const rows = [0.6, 0.8, 1, 1.2, 1.3, 1.4, 1.6].map((t) => {
+    const v = view(`t=${t}`);
+    const move = (text) => (v.equal ? "0" : `${v.lower ? "-" : "+"}${text}`);
+    return `<tr><th scope="row">${v.t_text} in</th><td>${v.equal ? v.carry_usual_text : v.carry_new_text}</td><td>${v.equal ? "0" : v.change_text.replace("\u2212", "-")}</td><td>${move(v.strike_change_text)}</td><td>${move(v.attack_change_text)}</td></tr>`;
+  });
+  const section = answersSection({
+    title: "How high should you tee your driver?",
+    lead: esc(answer),
+    tables: [{ id: "answers-cap", title: "What a new tee height changes", caption: `Against a usual tee of 1.3 inches, for a driver at ${base.cs_text} mph with an average amateur's swing. Carry is an estimate. A minus sign means shorter, lower on the face, or more down.`, html: `<thead><tr><th scope="col">New tee</th><th scope="col">Carry, yd</th><th scope="col">Change, yd</th><th scope="col">Strike, mm</th><th scope="col">Attack angle, degrees</th></tr></thead>\n<tbody>${rows.join("\n")}</tbody>` }],
+    source: `The changes in strike and attack angle come from an R&amp;A and USGA test, and the carry from our ball flight model. <a href="#sources">Where the numbers come from</a> has every source and the limits. Set your own tee <a href="#main">in the tool above</a>.`,
+  });
+  const w = teeWords(tee, heightQuery(""));
+  const slots = { answer: w.answer(), leversLine: w.leversLine(), setNote: w.setNote(), check: w.check(), checkLine: w.checkLine(), clubNote: w.clubNote(), usOpen: w.usOpen(), thumb: w.thumbText() };
+  return { file: "tee-height/index.html", section, slots, answer, anchor: afterMain };
 }
 
 // ---------------------------------------------------------------- 022 range session shuffler
@@ -887,15 +949,6 @@ function afterMain(html) {
   if (i < 0) throw new Error("no </main> found");
   return i + "</main>\n".length;
 }
-function afterSection(attr) {
-  return (html) => {
-    const open = html.indexOf(attr);
-    if (open < 0) throw new Error(`no section with ${attr}`);
-    const close = html.indexOf("</section>\n", open);
-    if (close < 0) throw new Error(`no </section> after ${attr}`);
-    return close + "</section>\n".length;
-  };
-}
 
 function writeBlock(html, block, anchor) {
   const s = html.indexOf(START);
@@ -945,6 +998,7 @@ function writeAbstract(html, answer) {
 
 const model = flightModel();
 const pages = [clubGapping(model), weatherCarry(model), strokesBenchmark(), aimSandbox(), puttingSpeed(), teePicker(), rangeBall(model), makePutt(), holeInOne(), puttStartLine(), uphillYardage(model), swingTempo(), dropOptions(), swingSpeed(), practiceShuffler()];
+pages.push(smashFactor(model), teeHeight(model));
 for (const p of pages) {
   if (/\u2014/.test(p.section + Object.values(p.slots ?? {}).join(""))) throw new Error(`${p.file}: em dash in generated text`);
   const path = join(SITE, p.file);
