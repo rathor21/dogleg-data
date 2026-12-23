@@ -467,7 +467,7 @@ h2 + .text { margin-top: 20px; }
 .answers { max-width: 1240px; margin-inline: auto; padding: 12px var(--pad) 60px; }
 .wrap .answers { padding-inline: 0; }
 .answers > * + * { margin-top: 18px; }
-.answers h2 { font-size: clamp(38px, 4vw, 54px); max-width: 56ch; }
+.answers h2 { font-size: clamp(32px, 3vw, 42px); max-width: 56ch; }
 .answers h3 { margin-top: 36px; font-size: 30px; color: var(--g); }
 .answers p { max-width: 72ch; text-wrap: pretty; }
 .answers-lead { font-size: 19px; }

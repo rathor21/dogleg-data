@@ -66,7 +66,7 @@ export function words({ d, h, metric = false, hidden = false, guess = null }) {
         source("The Tour number is an estimate from PGA Tour shot data.");
     }
     return `<div class="tile is-red">${v.hcp_text}</div>${p(line, tens(x.hcp_pct), guessText())}` +
-      source(`Both are estimates, from Arccos averages and PGA Tour shot data.${estimate ? ` Arccos stops at a ${TOP} handicap, and Shot Scope averages set the drop past it.` : ""}`);
+      source(`Both are estimates, from Arccos averages and PGA Tour shot data. Our handicap averages stop at ${stop}.${estimate ? ` Arccos stops at a ${TOP} handicap, and Shot Scope averages set the drop past it.` : ""}`);
   }
 
   function green() {
