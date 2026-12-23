@@ -33,7 +33,7 @@
       "mobile": true
     },
     "url": "",
-    "focus": "The temperature and elevation inputs at their defaults (70 F, 0 ft), and the headline result for the default club."
+    "focus": "The temperature and elevation inputs at their opening values (45 F, 0 ft), and the headline result for the default club: about 2.9 yards shorter than a 70 F day. The page opens on a cold day, because a standard day shows no change."
   },
   {
     "id": "phone-denver-driver",

@@ -69,7 +69,7 @@ await check("tee height tool", async ({ open, problems, count }) => {
   const metric = [[7, 63], [63, 7], [33, 33], [30, 23]].map(([u, t]) => ({ cs: 100, u, t, a: "", sh: "" }));
   await Promise.all([run(1440, [...pairs, ...ends]), ...[320, 390, 768, 844].flatMap((w) => [run(w, [...pairs.filter((_, i) => i % 3 === 0), ...ends]), run(w, metric, true)])]);
 
-  const page = await open("tee-height/");
+  const page = await open("tee-height/?u=1.3");
   for (const group of ["men", "women"]) {
     const got = await page.evaluate((g) => {
       document.querySelector(`#group [data-v="${g}"]`).click();
@@ -85,7 +85,7 @@ await check("tee height tool", async ({ open, problems, count }) => {
   await page.close();
 
   for (const [link, hcp, want] of [
-    ["", undefined, { big: "216", speed: "95" }], ["", 3, { speed: "101" }], ["?t=0.8", undefined, { big: "\u22122.3", speed: "95" }], ["?cs=95&u=1.3&t=1.8", 3, { big: "+1.7", speed: "95" }],
+    ["", undefined, { big: "+1.1", speed: "95", usual: "1.3", next: "1.6" }], ["", 3, { speed: "101", next: "1.6" }], ["?utm_source=x", undefined, { big: "+1.1" }], ["?cs=95", undefined, { big: "216", next: "1.3" }], ["?fh=53", undefined, { big: "216" }], ["?t=0.8", undefined, { big: "\u22122.3", speed: "95" }], ["?cs=95&u=1.3&t=1.8", 3, { big: "+1.7", speed: "95" }],
     ["?cs=100&u=1.2&t=0.9&mm=1&m=1", undefined, { usual: "30", next: "23" }], ["?cs=110&u=1.5&t=1.0&a=3&sh=-3", undefined, { attack: "3", strike: "-3", next: "1.0" }], ["?fh=50.8&set=women_p2", undefined, { face: "50.8", set: "women_p2" }], ["?cs=999&u=x&set=no", undefined, { big: "216" }],
   ]) {
     const p = await open(`tee-height/${link}#thumb`, { hcp });
@@ -93,6 +93,13 @@ await check("tee height tool", async ({ open, problems, count }) => {
     count(1);
     for (const [k, v] of Object.entries(want)) if (got[k] !== v) problems.push(`link ${link || "with nothing set"}, handicap ${hcp}: ${k} is ${got[k]}, not ${v}`);
     if (!got.open) problems.push(`link ${link}#thumb: the fold is closed`);
+    // Set back to the usual tee and reloaded, the page stays there.
+    if (!link && !hcp) {
+      await p.evaluate(() => dd.type("next", 1.3));
+      await p.reload({ waitUntil: "networkidle0" });
+      const again = await p.evaluate(() => dd.text("#answer .tile"));
+      if (again !== "216") problems.push(`equal tees did not survive a reload: ${again}`);
+    }
     await p.close();
   }
 });

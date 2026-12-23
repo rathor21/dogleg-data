@@ -4,7 +4,7 @@
  * view.js holds the address keys and the numbers tests/parity.mjs checks against the Python.
  */
 
-import { HANDICAP_OF, closest } from "../assets/js/trackman-groups.js";
+import { closest } from "../assets/js/trackman-groups.js";
 import { CLUB_NAME, fmt, pageView } from "./view.js";
 
 const capital = (s) => s[0].toUpperCase() + s.slice(1);
@@ -31,12 +31,12 @@ export function words(sm, st, h) {
     const place = you < average ? "below" : you > average ? "above" : "level with";
     const tip = you < average ? " A strike closer to the center of the face raises it." : "";
     if (near.past) return `That is ${place} the average for ${near.who}. ${none} this is the closest.`;
-    const exact = HANDICAP_OF[near.key] === h;
+    const exact = String(h) === near.key || (h === 0 && near.key === "scratch");
     return `That is ${place} the average for ${near.who}${exact ? "" : `, the closest group to ${a} ${h} handicap`}.${tip}`;
   }
 
   function answer() {
-    const facts = [[mark.smash_text, driver ? `average for ${near.who}` : `Tour average, ${club.includes("-") ? `<span style="white-space:nowrap">${club}</span>` : club}`]];
+    const facts = [[mark.smash_text, driver ? "average near your handicap" : `Tour average, ${club.includes("-") ? `<span style="white-space:nowrap">${club}</span>` : club}`]];
     if (!same) facts.push(gain.startsWith("+") ? [gain, `${unit} if you match it, estimate`] : [`+${number}`, `${unit} past that average, estimate`]);
     if (driver && near.key !== "scratch") facts.push([v.scratch_smash_text, `average for ${closest(0, st.g).who}`]);
     return `<div class="tile is-red">${v.smash_text}</div><p class="unit">${v.above_published ? "is above every published average. Check the reading on your monitor." : "is your smash factor: ball speed divided by club speed"}</p>`

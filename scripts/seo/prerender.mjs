@@ -63,7 +63,7 @@ import { pageView as smashView, parseQuery as smashQuery } from "../../site/smas
 import { words as smashWords } from "../../site/smash-factor/words.js";
 import { createTee } from "../../site/tee-height/tee.js";
 import { pageView as heightView, parseQuery as heightQuery } from "../../site/tee-height/view.js";
-import { words as teeWords } from "../../site/tee-height/words.js";
+import { readState as heightState, words as teeWords } from "../../site/tee-height/words.js";
 import * as Shuffle from "../../site/practice-shuffler/shuffler.js";
 import { pageView as shuffleView } from "../../site/practice-shuffler/view.js";
 import { words as shuffleWords } from "../../site/practice-shuffler/words.js";
@@ -847,7 +847,7 @@ function smashFactor(model) {
 // ---------------------------------------------------------------- 010 tee height lab
 
 function teeHeight(model) {
-  // The default screen and a half-inch move each way are checked against results/published.json.
+  // The old default screen and a half-inch move each way are checked against results/published.json.
   const tee = createTee(model, readJson("tee-height/data/tee.json"));
   const pub = readResults("010-tee-height/results/published.json");
   const view = (q) => heightView(tee, heightQuery(q));
@@ -874,8 +874,8 @@ function teeHeight(model) {
     tables: [{ id: "answers-cap", title: "What a new tee height changes", caption: `Against a usual tee of 1.3 inches, for a driver at ${base.cs_text} mph with an average amateur's swing. Carry is an estimate. A minus sign means shorter, lower on the face, or more down.`, html: `<thead><tr><th scope="col">New tee</th><th scope="col">Carry, yd</th><th scope="col">Change, yd</th><th scope="col">Strike, mm</th><th scope="col">Attack angle, degrees</th></tr></thead>\n<tbody>${rows.join("\n")}</tbody>` }],
     source: `The changes in strike and attack angle come from an R&amp;A and USGA test, and the carry from our ball flight model. <a href="#sources">Where the numbers come from</a> has every source and the limits. Set your own tee <a href="#main">in the tool above</a>.`,
   });
-  const w = teeWords(tee, heightQuery(""));
-  const slots = { answer: w.answer(), leversLine: w.leversLine(), setNote: w.setNote(), check: w.check(), checkLine: w.checkLine(), clubNote: w.clubNote(), usOpen: w.usOpen(), thumb: w.thumbText() };
+  const w = teeWords(tee, heightState(""));
+  const slots = { answer: w.answer(), levers: w.levers(), leversLine: w.leversLine(), setNote: w.setNote(), check: w.check(), checkLine: w.checkLine(), clubNote: w.clubNote(), usOpen: w.usOpen(), thumb: w.thumbText() };
   return { file: "tee-height/index.html", section, slots, answer, anchor: afterMain };
 }
 

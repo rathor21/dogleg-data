@@ -24,12 +24,12 @@ scripts/seo/prerender.mjs.
 <meta property="og:image" content="https://doglegdata.com/tee-height/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="How high should I tee my driver? A driver meets a ball on a 0.8-inch tee. At 95 mph it carries 2.3 yards shorter than from 1.3 inches, an estimate. No single tee height wins.">
+<meta property="og:image:alt" content="How high should you tee your driver? A driver meets a ball on a 1.6-inch tee. At 95 mph it carries 1.1 yards farther than from 1.3 inches, an estimate. No single tee height wins.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="How high should I tee my driver? Driver tee height lab · Dogleg Data">
 <meta name="twitter:description" content="Driver tee height in inches or mm. Move the tee higher or lower and see the strike, the attack angle and an estimate of the change in carry.">
 <meta name="twitter:image" content="https://doglegdata.com/tee-height/share.png">
-<meta name="twitter:image:alt" content="How high should I tee my driver? A driver meets a ball on a 0.8-inch tee. At 95 mph it carries 2.3 yards shorter than from 1.3 inches, an estimate. No single tee height wins.">
+<meta name="twitter:image:alt" content="How high should you tee your driver? A driver meets a ball on a 1.6-inch tee. At 95 mph it carries 1.1 yards farther than from 1.3 inches, an estimate. No single tee height wins.">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -106,7 +106,7 @@ scripts/seo/prerender.mjs.
 
 <section class="band is-green is-top">
   <div class="wrap">
-    <h1>How high should I tee my driver?</h1>
+    <h1>How high should you tee your driver?</h1>
     <div class="picks needs-js">
       <div class="control"><span>My handicap <small>sets the speed</small></span><div class="step" id="hcp"></div></div>
       <div class="field typed-slider is-whole" id="speed"></div>
@@ -119,9 +119,9 @@ scripts/seo/prerender.mjs.
 <section class="band is-rough" data-card>
   <div class="wrap duo is-flight">
     <div>
-      <div class="answer" id="answer" aria-live="polite"><!-- slot:answer --><div class="tile is-red">216</div><p class="unit">yards of carry from a 1.3 in tee, an estimate</p><ul class="facts"><li><b>241</b>yards with the roll, estimate</li><li><b>1.3 in</b>average tee, 2021 US Open</li></ul><p><b>No single tee height wins.</b> In the test, a golfer's usual height did not predict distance. Move the new tee to see what it changes for you.</p><p class="source">An estimate from our ball flight model and an R&amp;A and USGA test of tee heights.</p><!-- /slot:answer --></div>
-      <p class="msg is-error after" id="app-error" role="alert" hidden>The controls did not load. These numbers are for 95 mph and a 1.3-inch tee. Reload the page to try again.</p>
-      <noscript><p class="msg after">These numbers are for 95 mph and a 1.3-inch tee. Turn on JavaScript to set your own.</p></noscript>
+      <div class="answer is-tight" id="answer" aria-live="polite"><!-- slot:answer --><div class="tile is-red">+1.1</div><p class="unit">yards of carry with the higher tee, an estimate</p><ul class="facts"><li><b>216</b>yards from 1.3 in</li><li><b>217</b>yards from 1.6 in</li><li><b>1.3 mm</b>higher on the face</li></ul><p>A higher tee moves the strike up the face and makes you swing more up. <b>No single tee height wins.</b></p><p class="source">An estimate from our ball flight model and an R&amp;A and USGA test of tee heights.</p><!-- /slot:answer --></div>
+      <p class="msg is-error after" id="app-error" role="alert" hidden>The controls did not load. These numbers are for 95 mph and a tee raised from 1.3 to 1.6 inches. Reload the page to try again.</p>
+      <noscript><p class="msg after">These numbers are for 95 mph and a tee raised from 1.3 to 1.6 inches. Turn on JavaScript to set your own.</p></noscript>
     </div>
     <div class="picture" id="tee-picture"></div>
   </div>
@@ -143,8 +143,12 @@ scripts/seo/prerender.mjs.
       </details>
 
       <details class="fold" id="levers"><summary>Why the carry changes</summary>
-        <p id="levers-line"><!-- slot:leversLine -->Move the new tee to split the change into its two causes.<!-- /slot:leversLine --></p>
-        <table class="data" id="levers-table" hidden></table>
+        <p id="levers-line"><!-- slot:leversLine -->95 mph, from 1.3 in to 1.6 in. Every number is an estimate. With the roll, the total goes from 241 to 243 yards (+2.1). The strike moves up the face and still costs you carry, because the model takes the same speed off above the center as below it.<!-- /slot:leversLine --></p>
+        <table class="data" id="levers-table"><!-- slot:levers --><thead><tr><th scope="col">Cause</th><th scope="col">Carry, yd</th></tr></thead>
+<tbody><tr><th scope="row">Strike height<small>1.3 mm up the face, to 1.3 mm above center</small></th><td>0.0</td></tr>
+<tr><th scope="row">Attack angle<small>from 1.8° down to 1.3° down</small></th><td>+1.1</td></tr>
+<tr><th scope="row">Where they overlap</th><td>0.0</td></tr>
+<tr class="is-on"><th scope="row">Both together<small>carry 216 to 217 yd</small></th><td>+1.1</td></tr></tbody><!-- /slot:levers --></table>
         <p>Each cause runs our ball flight model with the other one held at your usual value. The changes in strike and attack angle for each inch come from the R&amp;A and USGA test (<a href="#s6">S6</a>). Club speed stays fixed.</p>
         <p>The model takes the same ball speed off a strike above the center as below it. The R&amp;A found that ball speed peaks about 2 mm above center (<a href="#s12">S12</a>), and its robot gained ball speed lower on the face (<a href="#s9">S9</a>).</p>
       </details>
@@ -164,7 +168,7 @@ scripts/seo/prerender.mjs.
         <p><b>Across 20 tested players, normal tee height did not predict distance.</b> That was measured with 13 men and 7 women (<a href="#s1">S1</a>). The report reads it from its plots of tee height against distance and gives no statistic (<a href="#s5">S5</a>).</p>
         <h3>Tee heights at the 2021 US Open</h3>
         <ul class="facts"><li><b>0.881 in</b>lowest</li><li><b>1.30 in</b>average</li><li><b>1.669 in</b>highest</li></ul>
-        <p>These are estimates from 9 observations (<a href="#s4">S4</a>). <span id="us-open"><!-- slot:usOpen -->Your 1.3 in is inside that range.<!-- /slot:usOpen --></span></p>
+        <p>These are estimates from 9 observations (<a href="#s4">S4</a>). <span id="us-open"><!-- slot:usOpen -->Your usual 1.3 in is inside that range, and the new 1.6 in is inside it.<!-- /slot:usOpen --></span></p>
         <h3>The robot test</h3>
         <ul class="facts"><li><b>2 to 14 yd</b>of total distance lost<br>with a strike 15 mm lower, measured</li></ul>
         <p>The robot swung at 120 mph with a level attack angle. The tee went down in steps of 0.2 inches, to 0.6 inches below the start (<a href="#s7">S7</a>, <a href="#s8">S8</a>, <a href="#s10">S10</a>). Some clubs and balls gained a little from a small drop. Players adjust their swing to a tee height and a robot cannot, and the authors could not link the two sets of numbers (<a href="#s11">S11</a>).</p>

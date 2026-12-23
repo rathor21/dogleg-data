@@ -693,12 +693,14 @@ h2 + .text { margin-top: 20px; }
   .picks:has(> .typed-slider + .typed-slider + .typed-slider) > .control { flex: 0 0 100%; display: flex; gap: 16px; }
   .picks:has(> .typed-slider + .typed-slider + .typed-slider) > .typed-slider { flex-basis: 150px; }
 }
+@media (min-width: 861px) and (max-width: 1000px) { .is-flight .facts { gap: 6px; } .is-flight .facts b { font-size: 34px; } }
 @media (min-width: 621px) and (max-width: 860px) {
   .duo.is-flight { --pic: 440px; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 28px; }
   .is-flight .facts { gap: 6px; }
   .is-flight .facts li { padding-inline: 7px 4px; font-size: 14px; }
   .is-flight .facts b { font-size: 32px; }
 }
+@media (min-width: 621px) and (max-width: 720px) { .is-flight .facts b { font-size: 27px; } }
 @media (max-width: 620px) {
   .band.is-top:has(.picks) { padding-block: 14px 16px; }
   .band.is-top:has(.picks) h1 { font-size: 40px; }
@@ -746,12 +748,14 @@ h2 + .text { margin-top: 20px; }
   .band.is-rough:has(.is-flight) { padding-block: 10px; }
   .is-flight .answer { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; align-items: center; }
   .is-flight .answer > * { grid-column: 1 / -1; }
-  .is-flight .answer .tile { grid-area: 1 / 1; --size: 72px; margin: 0; }
+  .is-flight .answer .tile { grid-area: 1 / 1; --size: 64px; margin: 0; }
+  .is-flight .answer .unit { font-size: 15px; line-height: 1.2; }
+  .is-flight .answer .source { font-size: 14px; line-height: 1.25; }
   .is-flight .answer .unit { grid-area: 1 / 2; }
   .is-flight .answer p { font-size: 15px; line-height: 1.3; }
   .is-flight .answer p + p { margin-top: 3px; }
-  .is-flight .facts { gap: 6px; margin-block: 7px; }
-  .is-flight .facts li { padding: 3px 5px 5px 7px; font-size: 14px; }
+  .is-flight .answer .facts { gap: 6px; margin-block: 6px 4px; }
+  .is-flight .facts li { padding: 2px 3px 4px 6px; font-size: 14px; letter-spacing: -.02em; line-height: 1.15; }
   .is-flight .facts b { margin: 0; font-size: 26px; }
 }
 

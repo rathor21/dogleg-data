@@ -70,7 +70,7 @@ await check("weather tool", async ({ open, problems, count }) => {
   await Promise.all([run(1440, all), run(1440, ends), ...[320, 390, 768, 844].flatMap((w) => [run(w, [...all.filter((_, i) => i % 11 === 0), ...ends]), run(w, metric, true)])]);
 
   for (const [link, want] of [
-    ["", { big: "141", temp: "70", elev: "0", club: "7i" }], ["?t=40&e=0&p=amateur&c=7i", { big: "\u22123.5", temp: "40" }], ["?t=75&e=5280&p=amateur&c=driver", { elev: "5,280", club: "driver" }],
+    ["", { big: "\u22122.9", temp: "45", elev: "0", club: "7i" }], ["?utm_source=x&fbclid=1", { big: "\u22122.9", temp: "45" }], ["?t=70", { big: "141", temp: "70" }], ["?c=driver", { temp: "70", club: "driver" }], ["?more=1", { big: "141", settings: true }], ["?t=40&e=0&p=amateur&c=7i", { big: "\u22123.5", temp: "40" }], ["?t=75&e=5280&p=amateur&c=driver", { elev: "5,280", club: "driver" }],
     ["?t=65&e=6000&al=30.10&more=1", { reading: "30.10", settings: true }], ["?t=41&e=3937&u=metric", { temp: "5", elev: "1,200" }], ["?t=45&cs=80&more=1", { speed: "80", settings: true }],
     ["?t=999&e=-9999&h=x&c=putter&p=me&ps=2", { temp: "110", elev: "\u2212100", club: "7i" }], ["?t=&e=", { temp: "70", elev: "0" }],
   ]) {
@@ -79,6 +79,13 @@ await check("weather tool", async ({ open, problems, count }) => {
     count(1);
     for (const [k, v] of Object.entries(want)) if (got[k] !== v) problems.push(`link ${link || "with nothing set"}: ${k} is ${got[k]}, not ${v}`);
     if (!got.open) problems.push(`link ${link}#card: the fold is closed`);
+    // Set back to 70 degrees and reloaded, the page stays there.
+    if (!link) {
+      await p.evaluate(() => dd.type("temp", 70));
+      await p.reload({ waitUntil: "networkidle0" });
+      const again = await p.evaluate(() => dd.text("#answer .tile"));
+      if (again !== "141") problems.push(`70 degrees did not survive a reload: ${again}`);
+    }
     await p.close();
   }
 });

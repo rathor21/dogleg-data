@@ -22,7 +22,11 @@ const fixed = (v, d) => minus(v.toFixed(d));
 const signed = (v, d) => (Number(Math.abs(v).toFixed(d)) === 0 ? (0).toFixed(d) : (v > 0 ? "+" : "\u2212") + Math.abs(v).toFixed(d));
 const SWING = { amateur: "an average amateur's swing", pga: "a PGA Tour player's swing", lpga: "an LPGA Tour player's swing" };
 
-/** The address to a state. Numbers past the limits are cut to them, and anything unreadable is skipped. */
+const KEYS = ["t", "e", "h", "ps", "al", "p", "c", "cs", "u", "more"];
+const FIRST_VISIT_F = 45; // a cold morning, so the first screen shows a change
+
+/** The address to a state. With none of the page's keys it opens on a 45 degree day. Any key keeps the 70 degree
+ * day the old links had. Numbers past the limits are cut to them, and anything unreadable is skipped. */
 export function parseQuery(search, model) {
   const q = new URLSearchParams(search);
   const num = (key) => { const v = q.has(key) && q.get(key).trim() !== "" ? Number(q.get(key)) : NaN; return Number.isFinite(v) ? v : null; };
@@ -34,6 +38,7 @@ export function parseQuery(search, model) {
   if (Object.hasOwn(PLAYERS, q.get("p") ?? "")) st.p = q.get("p");
   if (model.clubs.some((c) => c.id === q.get("c"))) st.c = q.get("c");
   if (q.get("u") === "metric") st.u = "metric";
+  if (!KEYS.some((k) => q.has(k))) st.t = FIRST_VISIT_F;
   return st;
 }
 
@@ -47,7 +52,7 @@ export function toQuery(st) {
   if (st.al) q.set("al", st.al.toFixed(2));
   for (const key of ["p", "c", "u"]) if (st[key] !== DEFAULTS[key]) q.set(key, st[key]);
   if (st.cs !== null) q.set("cs", r1(st.cs));
-  return q.toString();
+  return q.toString() || `t=${DEFAULTS.t}`; // an empty address would open on the first visit's day
 }
 
 export function words(st, model) {
@@ -84,7 +89,7 @@ export function words(st, model) {
     const facts = (...list) => `<ul class="facts">${list.filter(Boolean).map(([n, t]) => `<li><b>${n}</b>${t}</li>`).join("")}</ul>`;
     const keep = (c) => (c.includes("-") ? `<span style="white-space:nowrap">${c}</span>` : c);
     const mine = `your ${keep(club)}`;
-    const source = `<p class="source">An estimate from our ball flight model with ${SWING[st.p]}${st.cs !== null ? ` at ${fixed(st.cs, Number.isInteger(st.cs) ? 0 : 1)} mph` : ""}. It leaves out wind and roll.</p>`;
+    const source = `<p class="source">From our ball flight model with ${SWING[st.p]}${st.cs !== null ? ` at ${fixed(st.cs, Number.isInteger(st.cs) ? 0 : 1)} mph` : ""}. It leaves out wind and roll.</p>`;
     if (same) {
       const [cold, thin] = metric ? [41, 1500 / A.FT_TO_M] : [40, 5000];
       return `<div class="tile is-red">${today}</div><p class="unit">${unit} of carry with ${mine}, an estimate</p>`
@@ -94,7 +99,7 @@ export function words(st, model) {
     // The club whose standard carry is closest to today's.
     const like = rows.reduce((best, r) => (Math.abs(r.standard_yd - row.today_yd) < Math.abs(best.standard_yd - row.today_yd) ? r : best), row);
     const air100 = Math.abs(ratio - 1) * 100;
-    return `<div class="tile is-red">${signed(change, 1)}</div><p class="unit">${unit} with ${mine}, an estimate, against a ${temp(70)} day at sea level</p>`
+    return `<div class="tile is-red">${signed(change, 1)}</div><p class="unit">${unit} with ${mine} against ${temp(70)} at sea level, an estimate</p>`
       + facts([today, `${unit} of carry today`], [usual, `${unit} on a standard day`], air100 >= 0.05 && [`${air100.toFixed(1)}%`, `${ratio > 1 ? "thicker" : "thinner"} air today`])
       + `<p>${why()}${like !== row ? ` It flies like ${an(low(like.club)).replace(low(like.club), keep(low(like.club)))} on a standard day.` : ""}</p>${source}`;
   }

@@ -5,7 +5,7 @@
  */
 
 import { TESTED_RANGE_IN } from "./tee.js";
-import { fmtAbs, pageView, teeText } from "./view.js";
+import { fmtAbs, pageView, parseQuery, teeText } from "./view.js";
 
 const US_OPEN = { lo: 0.881, hi: 1.669, mean: 1.3 };
 /** The four data sets, as the page names them. */
@@ -19,6 +19,18 @@ const SET_NOTES = {
   men_p2: "Men Phase II, 7 players. The test mixed the driver and a 3-wood, so tee height and club change together.",
   women_p2: "Women Phase II, 7 players. The test mixed the driver and a 3-wood, so tee height and club change together.",
 };
+const KEYS = ["cs", "u", "t", "a", "sh", "set", "fh", "mm", "m"];
+const FIRST_VISIT_IN = 1.6; // inside the tested heights, and it shows what a new tee does
+
+/** The address to a state. With none of the page's keys it opens on a new tee of 1.6 inches. Any key keeps the two equal
+ * tees the old links had. */
+export function readState(query) {
+  const st = parseQuery(query);
+  const keys = new URLSearchParams(query);
+  if (!KEYS.some((k) => keys.has(k))) st.t = FIRST_VISIT_IN;
+  return st;
+}
+
 const degrees = (text) => (/[1-9]/.test(text) ? `${text.replace("\u2212", "")}\u00b0 ${text.startsWith("\u2212") ? "down" : "up"}` : "level");
 
 /** tee is createTee(model, data), st the state from view.js. */

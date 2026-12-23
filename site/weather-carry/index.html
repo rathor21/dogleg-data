@@ -24,12 +24,12 @@ comments and the search answers come from scripts/seo/prerender.mjs.
 <meta property="og:image" content="https://doglegdata.com/weather-carry/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="How far will my ball carry today? A 7-iron on a 40 degree morning lands 3.5 yards short of a 70 degree day.">
+<meta property="og:image:alt" content="How far will your ball carry today? A 7-iron on a 45 degree morning lands 2.9 yards short of a 70 degree day.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Golf distance in cold weather and at altitude: carry by club · Dogleg Data">
 <meta name="twitter:description" content="Cold air shortens every club and thin air at altitude lengthens it. Set the temperature and course elevation, then read each club's carry today against a standard day.">
 <meta name="twitter:image" content="https://doglegdata.com/weather-carry/share.png">
-<meta name="twitter:image:alt" content="How far will my ball carry today? A 7-iron on a 40 degree morning lands 3.5 yards short of a 70 degree day.">
+<meta name="twitter:image:alt" content="How far will your ball carry today? A 7-iron on a 45 degree morning lands 2.9 yards short of a 70 degree day.">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -101,7 +101,7 @@ comments and the search answers come from scripts/seo/prerender.mjs.
 
 <section class="band is-green is-top">
   <div class="wrap">
-    <h1>How far will my ball carry today?</h1>
+    <h1>How far will your ball carry today?</h1>
     <div class="picks needs-js">
       <label class="field">Club<select id="club"><option value="driver">Driver</option><option value="3w">3-wood</option><option value="5w">5-wood</option><option value="hybrid">Hybrid</option><option value="3i">3-iron</option><option value="4i">4-iron</option><option value="5i">5-iron</option><option value="6i">6-iron</option><option value="7i" selected>7-iron</option><option value="8i">8-iron</option><option value="9i">9-iron</option><option value="pw">Pitching wedge</option></select></label>
       <div class="field typed-slider" id="temp"></div>
@@ -113,9 +113,9 @@ comments and the search answers come from scripts/seo/prerender.mjs.
 <section class="band is-rough" data-card>
   <div class="wrap duo is-flight">
     <div>
-      <div class="answer" id="answer" aria-live="polite"><!-- slot:answer --><div class="tile is-red">141</div><p class="unit">yards of carry with your <span style="white-space:nowrap">7-iron</span>, an estimate</p><ul class="facts"><li><b>−3.5</b>yards on a 40°F day</li><li><b>+10.3</b>yards at 5,000 ft</li></ul><p>That is the same as on a standard day, 70°F at sea level. Move the temperature or the elevation to see what changes.</p><p class="source">An estimate from our ball flight model with an average amateur's swing. It leaves out wind and roll.</p><!-- /slot:answer --></div>
-      <p class="msg is-error after" id="app-error" role="alert" hidden>The controls did not load. These numbers are for a 7-iron on a 70&deg;F day at sea level. Reload the page to try again.</p>
-      <noscript><p class="msg after">These numbers are for a 7-iron on a 70&deg;F day at sea level. Turn on JavaScript to set your own. The tables below have more days.</p></noscript>
+      <div class="answer is-tight" id="answer" aria-live="polite"><!-- slot:answer --><div class="tile is-red">−2.9</div><p class="unit">yards with your <span style="white-space:nowrap">7-iron</span> against 70°F at sea level, an estimate</p><ul class="facts"><li><b>138</b>yards of carry today</li><li><b>141</b>yards on a standard day</li><li><b>5.2%</b>thicker air today</li></ul><p>Thicker air slows the ball sooner.</p><p class="source">From our ball flight model with an average amateur's swing. It leaves out wind and roll.</p><!-- /slot:answer --></div>
+      <p class="msg is-error after" id="app-error" role="alert" hidden>The controls did not load. These numbers are for a 7-iron on a 45&deg;F day at sea level. Reload the page to try again.</p>
+      <noscript><p class="msg after">These numbers are for a 7-iron on a 45&deg;F day at sea level. Turn on JavaScript to set your own. The tables below have more days.</p></noscript>
     </div>
     <div>
       <div class="picture" id="flight"></div>
@@ -144,20 +144,20 @@ comments and the search answers come from scripts/seo/prerender.mjs.
       </details>
 
       <details class="fold" id="card"><summary>Yardage card: every club today</summary>
-        <p id="card-day"><!-- slot:day -->70°F, sea level, 50% humidity, standard pressure, Amateur.<!-- /slot:day --></p>
+        <p id="card-day"><!-- slot:day -->45°F, sea level, 50% humidity, standard pressure, Amateur.<!-- /slot:day --></p>
         <table class="data is-compact" id="card-table"><!-- slot:card --><thead><tr><th scope="col">Club</th><th scope="col">Standard, yd</th><th scope="col">Today, yd</th><th scope="col">Change, yd</th><th scope="col">Change, %</th></tr></thead>
-<tbody><tr data-club="driver"><th scope="row">Driver</th><td>213</td><td>213</td><td>0.0</td><td>0.0</td></tr>
-<tr data-club="3w"><th scope="row">3-wood</th><td>199</td><td>199</td><td>0.0</td><td>0.0</td></tr>
-<tr data-club="5w"><th scope="row">5-wood</th><td>190</td><td>190</td><td>0.0</td><td>0.0</td></tr>
-<tr data-club="hybrid"><th scope="row">Hybrid</th><td>181</td><td>181</td><td>0.0</td><td>0.0</td></tr>
-<tr data-club="3i"><th scope="row">3-iron</th><td>176</td><td>176</td><td>0.0</td><td>0.0</td></tr>
-<tr data-club="4i"><th scope="row">4-iron</th><td>171</td><td>171</td><td>0.0</td><td>0.0</td></tr>
-<tr data-club="5i"><th scope="row">5-iron</th><td>163</td><td>163</td><td>0.0</td><td>0.0</td></tr>
-<tr data-club="6i"><th scope="row">6-iron</th><td>153</td><td>153</td><td>0.0</td><td>0.0</td></tr>
-<tr data-club="7i" class="is-on"><th scope="row">7-iron</th><td>141</td><td>141</td><td>0.0</td><td>0.0</td></tr>
-<tr data-club="8i"><th scope="row">8-iron</th><td>131</td><td>131</td><td>0.0</td><td>0.0</td></tr>
-<tr data-club="9i"><th scope="row">9-iron</th><td>121</td><td>121</td><td>0.0</td><td>0.0</td></tr>
-<tr data-club="pw"><th scope="row">Pitching wedge</th><td>106</td><td>106</td><td>0.0</td><td>0.0</td></tr></tbody><!-- /slot:card --></table>
+<tbody><tr data-club="driver"><th scope="row">Driver</th><td>213</td><td>211</td><td>−2.3</td><td>−1.1</td></tr>
+<tr data-club="3w"><th scope="row">3-wood</th><td>199</td><td>197</td><td>−1.9</td><td>−1.0</td></tr>
+<tr data-club="5w"><th scope="row">5-wood</th><td>190</td><td>188</td><td>−1.7</td><td>−0.9</td></tr>
+<tr data-club="hybrid"><th scope="row">Hybrid</th><td>181</td><td>178</td><td>−2.2</td><td>−1.2</td></tr>
+<tr data-club="3i"><th scope="row">3-iron</th><td>176</td><td>174</td><td>−2.0</td><td>−1.1</td></tr>
+<tr data-club="4i"><th scope="row">4-iron</th><td>171</td><td>169</td><td>−2.2</td><td>−1.3</td></tr>
+<tr data-club="5i"><th scope="row">5-iron</th><td>163</td><td>161</td><td>−2.5</td><td>−1.5</td></tr>
+<tr data-club="6i"><th scope="row">6-iron</th><td>153</td><td>150</td><td>−2.9</td><td>−1.9</td></tr>
+<tr data-club="7i" class="is-on"><th scope="row">7-iron</th><td>141</td><td>138</td><td>−2.9</td><td>−2.1</td></tr>
+<tr data-club="8i"><th scope="row">8-iron</th><td>131</td><td>128</td><td>−2.7</td><td>−2.0</td></tr>
+<tr data-club="9i"><th scope="row">9-iron</th><td>121</td><td>119</td><td>−2.5</td><td>−2.0</td></tr>
+<tr data-club="pw"><th scope="row">Pitching wedge</th><td>106</td><td>104</td><td>−2.1</td><td>−1.9</td></tr></tbody><!-- /slot:card --></table>
         <p id="card-note"></p>
         <p class="source">Carry is an estimate from our ball flight model. A standard day is 70&deg;F at sea level with 50% humidity and <span data-num="std-pressure-inhg">29.92</span> inHg of pressure. The swing is the same on both days.</p>
         <p class="card-link" id="card-link"></p>
