@@ -135,10 +135,10 @@ export function createView(bench) {
       return `<p>${who} ${lead}</p>
 <p class="source">${source}</p>
 <table class="data is-compact"><caption class="sr-only">Each part of the game, biggest gap first</caption>` +
-        `<thead><tr><th scope="col">Part</th><th scope="col">You, ${h}</th><th scope="col">Plays like</th><th scope="col">${h ? `Goal, ${goal}` : "Scratch"}</th>${h ? '<th scope="col">Strokes</th>' : ""}</tr></thead><tbody>${body}</tbody></table>`;
+        `<thead><tr><th scope="col">Part</th><th scope="col">You</th><th scope="col">Plays like</th><th scope="col">${h ? "Goal" : "Scratch"}</th>${h ? '<th scope="col">Strokes</th>' : ""}</tr></thead><tbody>${body}</tbody></table>`;
     }
 
-    return { h, goal, rows, total, atGoal, answer, hole, parts, tableLead: () => `${who} ${h ? "Both rows are" : "Your row is"} shaded. * is an estimate.`, table: () => table([...Array(31).keys()], { h, goal, metric }) };
+    return { h, goal, rows, total, atGoal, answer, hole, parts, tableLead: () => `${who} ${h ? "Both rows are" : "Your row is"} shaded. Averages from Shot Scope. * is an estimate.`, table: () => table([...Array(31).keys()], { h, goal, metric }) };
   }
 
   // Averages by handicap. A row is an estimate when most of it is, and says so. A lone estimate gets an asterisk.
