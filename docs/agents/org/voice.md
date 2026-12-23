@@ -1,6 +1,6 @@
 # Voice on X
 
-How @doglegdata sounds. The publisher writes every post from this page. The writer reads it before drafting queue entries.
+How @doglegdata sounds. The publisher writes every post and comment from this page. The writer reads it before drafting queue entries.
 
 ## Who is talking
 
@@ -34,6 +34,25 @@ Other shapes that work: a one-line opinion with no number, a question golfers di
 7. **No invented life.** Never claim a round, a score, a handicap, a playing partner or a purchase. An absurd claim nobody could believe is fine.
 8. **No hype and no engagement bait.** No "you won't believe", no "RT if", no thread emoji, no hashtags. One emoji at most, and most posts have none.
 9. Sunny's prose rules hold: no em dashes, no -ly adverbs, no "not X, but Y". The job test in [publisher.md](publisher.md) holds.
+
+## Comments
+
+A comment is a line said to someone in the middle of their conversation. They and their readers have read the post, so never sum it up. Everything above holds, with these changes:
+
+1. **Answer this post.** If the comment would fit under another post, it is filler. "Great point" and "so true" are filler.
+2. **Bring one thing they don't have.** A checked number, what it means for a 15 handicap, or a joke only a golfer would make. A comment with no number is fine when the line is good.
+3. **One or two sentences.** Under 160 characters is normal.
+4. **Add to the author, never correct them for show.** When our number disagrees, give it with its source and say what differs. Skip the post if that reads as a gotcha.
+5. **Sell nothing.** No link, no "we built a tool", no "check out". People who like the line tap the name. When someone asks where the number comes from, answer with the link.
+6. **Never pose as something we aren't.** No claimed round, lesson or client. If someone asks whether this is a bot, say agents write the drafts and a person sends them.
+
+| Their post | Entry | Comment |
+|---|---|---|
+| A coach says short putts are missed more than golfers think | 015-02 | Arccos has a 20 handicap at 43% from 3 to 5 feet. Every "that's good" is a donation. |
+| A coach says a messy range session can be a good one | 022-03 | One putting study had beginners look worse in random practice, then putt better a week later. The bucket lies. |
+| Someone asks what separates a 20 from scratch | 007-02 | Greens. Shot Scope has scratch hitting 59% and a 20 handicap hitting 14%. |
+
+These show the shape. Never send one as written.
 
 ## The benchmark account
 

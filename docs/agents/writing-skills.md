@@ -6,6 +6,7 @@ Every agent that writes prose uses the skill on its row, then the de-AI pass on 
 |---|---|---|---|
 | X posts | publisher | [voice.md](org/voice.md), then the post judge | `post.mjs check` |
 | Post-queue entries | writer | no draft skill; one plain fact per entry | `humanizer` |
+| X comments | publisher | [voice.md](org/voice.md#comments), then the comment judge | `humanizer`, then `engage.mjs check` |
 | X replies | publisher | no draft skill; one or two plain sentences | `humanizer` |
 | LinkedIn drafts and carousel copy | writer | `linkedin-writer` | `humanizer` |
 | Tool page prose, analysis articles, about, cite, tools hub | writer | `sepia` write (technical articles route) | `sepia` review, then refactor |

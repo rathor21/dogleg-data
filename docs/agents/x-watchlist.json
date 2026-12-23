@@ -1,0 +1,30 @@
+{
+  "people": [
+    { "handle": "adamyounggolf", "name": "Adam Young", "why": "Coach who writes about practice and strike. Named by Sunny, 2026-12-23." },
+    { "handle": "LouStagner", "name": "Lou Stagner", "why": "Publishes the Arccos numbers several of our pages use." },
+    { "handle": "4golfonline", "name": "Mark Crossfield", "why": "Hosts Hack It Out Golf, where the tee shot question came from." },
+    { "handle": "GregChalmersPGA", "name": "Greg Chalmers", "why": "Hosts Hack It Out Golf." },
+    { "handle": "HackItOutGolf", "name": "Hack It Out Golf", "why": "The podcast behind release 002." },
+    { "handle": "MyGolfSpy", "name": "MyGolfSpy", "why": "Published tests our pages cite." }
+  ],
+  "never": ["engineeringolf", "doglegdata"],
+  "topics": [
+    { "pages": ["022"], "terms": ["block practice", "blocked practice", "random practice", "range session"] },
+    { "pages": ["015", "017"], "terms": ["3 footer", "make more putts", "missed putts", "short putts"] },
+    { "pages": ["012"], "terms": ["lag putting", "putting speed", "green speed"] },
+    { "pages": ["021"], "terms": ["swing speed", "clubhead speed"] },
+    { "pages": ["011"], "terms": ["smash factor"] },
+    { "pages": ["006"], "terms": ["7 iron distance", "club gapping"] },
+    { "pages": ["007"], "terms": ["strokes gained", "break 90", "break 80"] },
+    { "pages": ["008"], "terms": ["aim at the flag", "course management"] },
+    { "pages": ["013"], "terms": ["play forward tees", "wrong tees"] },
+    { "pages": ["009"], "terms": ["course handicap", "handicap index"] },
+    { "pages": ["014"], "terms": ["range balls"] },
+    { "pages": ["016"], "terms": ["hole in one"] },
+    { "pages": ["010"], "terms": ["tee height"] },
+    { "pages": ["005"], "terms": ["cold weather golf"] },
+    { "pages": ["018"], "terms": ["uphill shot"] },
+    { "pages": ["019"], "terms": ["swing tempo"] },
+    { "pages": ["020"], "terms": ["penalty area", "lateral drop"] }
+  ]
+}
