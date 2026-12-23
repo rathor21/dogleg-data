@@ -12,10 +12,15 @@
  *                                        every change. Returns { value, set(h), setRange(min, max, h) }.
  *                                        Pass max: 54, decimals: 1 for course handicap and tee picker.
  *
+ *   getIndex(), setIndex(i)              a Handicap Index, +10.0 to 54.0 with one decimal, for shots received and
+ *                                        tee picker. It is kept beside the whole handicap, which every other page
+ *                                        reads and which stays a whole number from 0 to 30.
+ *
  * ANY NUMBER WITH MINUS AND PLUS
- *   stepper(el, { value, min, max, step = 1, decimals = 0, label, onChange })
+ *   stepper(el, { value, min, max, step = 1, decimals = 0, plus = false, label, onChange })
  *                                        same return value. onChange runs on changes only. setRange is
  *                                        quiet: it never calls onChange, so one control can move another.
+ *                                        plus: true shows a number under zero as golfers write it, "+2.3".
  *   Both take an empty element, or the markup in docs/design/parts.html with its buttons and
  *   input already there. A typed value counts after a short pause, on Enter, or on leaving the field.
  *
@@ -29,10 +34,12 @@
  *                                        steps shows as given.
  *
  * A TYPED NUMBER THAT MAY STAY EMPTY
- *   numberField(input, { min, max, onChange })
+ *   numberField(input, { min, max, whole = false, patient = false, plus = false, onChange })
  *                                        for an <input> inside a .field label. onChange(v) runs on each
  *                                        keystroke, with null for an empty box or a number out of range. A bad
- *                                        number gets a message with the limits. Returns
+ *                                        number gets a message with the limits. whole: true takes no decimals.
+ *                                        patient: true waits for a pause before it calls a number bad.
+ *                                        plus: true is for a Handicap Index. Returns
  *                                        { value, set(text), setRange(min, max) }, both quiet.
  *
  * FOLDS
@@ -113,9 +120,20 @@ export function handicap(el, { max = HCP_MAX, decimals = 0, label = "Handicap", 
   return control;
 }
 
+const INDEX_KEY = "dd-index";
+const wholeHcp = (i) => Math.round(clamp(i, HCP_MIN, HCP_MAX));
+export function getIndex() {
+  const h = getHcp(), i = parse(read(INDEX_KEY));
+  return i !== null && wholeHcp(i) === h ? i : h; // another page has changed the handicap since
+}
+export function setIndex(i) {
+  write(INDEX_KEY, String(i));
+  setHcp(wholeHcp(i));
+}
+
 // ---------------------------------------------------------------- minus, typed number, plus
 
-export function stepper(el, { value, min, max, step = 1, decimals = 0, label = "Number", onChange = () => {} }) {
+export function stepper(el, { value, min, max, step = 1, decimals = 0, plus = false, label = "Number", onChange = () => {} }) {
   if (!el.querySelector("input")) {
     const low = label.toLowerCase();
     el.innerHTML = `<button type="button" data-step="-1" aria-label="Lower ${low}">\u2212</button>` +
@@ -130,7 +148,7 @@ export function stepper(el, { value, min, max, step = 1, decimals = 0, label = "
   let pause;
 
   const show = (rewrite = true) => {
-    if (rewrite) input.value = now.toFixed(Number.isInteger(now) ? 0 : decimals);
+    if (rewrite) input.value = (plus && now < 0 ? "+" : "") + (plus ? Math.abs(now) : now).toFixed(Number.isInteger(now) ? 0 : decimals);
     // aria-disabled keeps keyboard focus on the button at the end of the range.
     for (const b of buttons) b.setAttribute("aria-disabled", String(Number(b.dataset.step) < 0 ? now <= min : now >= max));
   };
@@ -212,24 +230,30 @@ export function slider(el, { name, value, min, max, step, text, onChange = () =>
 
 // ---------------------------------------------------------------- a typed number that may stay empty
 
-export function numberField(input, { min, max, onChange = () => {} }) {
+export function numberField(input, { min, max, whole = false, patient = false, plus = false, onChange = () => {} }) {
   const error = Object.assign(document.createElement("span"), { className: "field-error", id: `${input.id}-error`, hidden: true });
   input.after(error);
   input.setAttribute("aria-describedby", error.id);
-  let value = null;
+  let value = null, pause;
+  const isBad = (n) => n === null || n < min || n > max || (whole && !Number.isInteger(n));
   const check = () => {
     const empty = input.value.trim() === "";
     const n = empty ? null : parse(input.value);
-    const bad = !empty && (n === null || n < min || n > max);
+    const bad = !empty && isBad(n);
     value = bad ? null : n;
     input.setAttribute("aria-invalid", String(bad));
     error.hidden = !bad;
-    error.textContent = bad ? `Type a number from ${min} to ${max}.` : "";
+    error.textContent = bad ? `Type a ${whole ? "whole " : ""}number from ${plus && min < 0 ? `+${-min}` : min} to ${max}.` : "";
   };
-  input.addEventListener("input", () => { check(); onChange(value); });
+  const report = () => { clearTimeout(pause); check(); onChange(value); };
+  input.addEventListener("input", () => {
+    clearTimeout(pause);
+    if (patient && isBad(parse(input.value))) pause = setTimeout(report, 900); else report();
+  });
+  if (patient) input.addEventListener("change", report);
   return {
     get value() { return value; },
-    set(text) { input.value = text; check(); },
+    set(text) { clearTimeout(pause); input.value = text; check(); },
     setRange(lo, hi) { [min, max] = [lo, hi]; check(); },
   };
 }

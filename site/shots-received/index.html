@@ -1,40 +1,36 @@
 <!DOCTYPE html>
 <!--
-Tool 009: how many shots do I get? A shots-received converter. Contract: analysis/009-shots-received/CONTRACT.md.
-Unlisted until promotion: no nav link, no sitemap entry, no tools hub card, no llms.txt entry.
-
-Every number on this page comes from one of two places:
-- SOURCES.md (S-numbers) and the constants in analysis/009-shots-received/results/published.json, or
-- the model, shots.js (the browser port of analysis/009-shots-received/shots.py), rendered live by app.js.
-The allowances table below is written by export.py from results/published.json; tests/parity.mjs checks its cells.
-results/published.json holds every number the page prints on its default screen and on each browser scenario.
-
-URL keys: i, n, cr, sr, par, f, pct, sf, si, hp, t2, t3, t4, o (see CONTRACT.md, "The page").
+Tool 009, shots received. Contract: analysis/009-shots-received/CONTRACT.md. Look: .impeccable.md.
+words.js writes the words and reads the address, app.js wires the controls, shots.js is the model.
+The scorecard is assets/js/pictures/scorecard.js.
+The parts between "slot" comments and the search answers come from scripts/seo/prerender.mjs.
+The allowances table comes from export.py, and tests/parity.mjs checks its cells.
 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>How many shots do I get? Course Handicap calculator · Dogleg Data</title>
 <!-- seo -->
 <meta name="description" content="How many shots does a 15 handicap get on this course? Type your Handicap Index and the tee's Course Rating, Slope Rating and par. See your Course Handicap, the shots you get in each format, which holes get a stroke, and how slope and rating add to your Index.">
 <link rel="canonical" href="https://doglegdata.com/shots-received/">
-<meta name="theme-color" content="#F4EDE0">
-<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<meta name="theme-color" content="#0c5239">
+<link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="How many shots do I get? Course Handicap calculator · Dogleg Data">
 <meta property="og:description" content="Type your Handicap Index and the tee's Course Rating, Slope Rating and par. See your Course Handicap, the shots you get in each format and which holes get them.">
 <meta property="og:url" content="https://doglegdata.com/shots-received/">
 <meta property="og:site_name" content="Dogleg Data">
-<meta property="og:image" content="https://doglegdata.com/shots-received/art/hero-1376.webp">
-<meta property="og:image:width" content="1376">
-<meta property="og:image:height" content="508">
-<meta property="og:image:alt" content="Retro illustration of an imaginary golf course: a row of tee markers in five colours on the first tee, with holes and flags receding over rolling hills">
+<meta property="og:image" content="https://doglegdata.com/shots-received/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="How many shots do you get? A scorecard with a dot on each hole. A 15 index gets 18 shots in stroke play on the sample tee, one on every hole.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="How many shots do I get? Course Handicap calculator · Dogleg Data">
 <meta name="twitter:description" content="Type your Handicap Index and the tee's Course Rating, Slope Rating and par. See your Course Handicap, the shots you get in each format and which holes get them.">
-<meta name="twitter:image" content="https://doglegdata.com/shots-received/art/hero-1376.webp">
+<meta name="twitter:image" content="https://doglegdata.com/shots-received/share.png">
+<meta name="twitter:image:alt" content="How many shots do you get? A scorecard with a dot on each hole. A 15 index gets 18 shots in stroke play on the sample tee, one on every hole.">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -46,7 +42,7 @@ URL keys: i, n, cr, sr, par, f, pct, sf, si, hp, t2, t3, t4, o (see CONTRACT.md,
       "url": "https://doglegdata.com/shots-received/",
       "applicationCategory": "Sports",
       "operatingSystem": "Any (web browser)",
-      "image": "https://doglegdata.com/shots-received/art/hero-1376.webp",
+      "image": "https://doglegdata.com/shots-received/share.png",
       "description": "Type a Handicap Index and a tee's Course Rating, Slope Rating and par. The tool shows the Course Handicap, the shots you get in each format, which holes get a stroke, how slope and rating add to the Index, the same Index on different tees, and match play strokes against an opponent. Built on the Rules of Handicapping.",
       "publisher": {
         "@id": "https://doglegdata.com/#org"
@@ -58,7 +54,8 @@ URL keys: i, n, cr, sr, par, f, pct, sf, si, hp, t2, t3, t4, o (see CONTRACT.md,
       "url": "https://doglegdata.com/shots-received/",
       "name": "How many shots do I get? Course Handicap calculator · Dogleg Data",
       "description": "How many shots does a 15 handicap get on this course? Type your Handicap Index and the tee's Course Rating, Slope Rating and par. See your Course Handicap, the shots you get in each format, which holes get a stroke, and how slope and rating add to your Index.",
-      "primaryImageOfPage": "https://doglegdata.com/shots-received/art/hero-1376.webp",
+      "abstract": "A 15 index gets 18 shots in individual stroke play on a sample tee with a Course Rating of 73.1, a Slope Rating of 132 and a par of 72. The Course Handicap there is 18.6, and the Rules of Handicapping recommend 95% of it. In a singles match at 100% the same golfer gets 19.",
+      "primaryImageOfPage": "https://doglegdata.com/shots-received/share.png",
       "mainEntity": {
         "@id": "https://doglegdata.com/shots-received/#tool"
       },
@@ -82,205 +79,236 @@ URL keys: i, n, cr, sr, par, f, pct, sf, si, hp, t2, t3, t4, o (see CONTRACT.md,
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/shots-received/shots.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Gothic&amp;family=Libre+Franklin:wght@400;600;800&amp;display=swap">
+<link rel="stylesheet" href="../assets/css/dd.css">
+<style>
+/* The inputs in the green band, and the scorecard from assets/js/pictures/scorecard.js. */
+#controls { gap: 14px 24px; }
+#controls .control { display: grid; gap: 6px; font-size: 17px; }
+#controls .step input { width: 104px; }
+#controls .field { font-size: 17px; }
+#controls .field :where(input, select) { height: 64px; border: 0; }
+#controls .field input { width: 124px; padding: 0; text-align: center; font: 400 44px/1 var(--display); }
+#controls .field input::placeholder { font: 600 17px var(--text); color: var(--soft); opacity: 1; }
+#controls .field:has(select) { flex: 1 1 250px; max-width: 340px; }
+#controls .field-error { max-width: 124px; color: #fff; line-height: 1.25; }
+.duo.is-beside { align-items: start; }
+#card { scroll-margin-top: 14px; }
+.scorecard h2 { margin-bottom: 14px; font-size: clamp(28px, 2.7vw, 38px); }
+.scorecard .board + .note { margin-block: 26px 14px; }
+.scorecard table + table { margin-top: 10px; }
+.scorecard table :is(th, td) { height: 46px; padding: 2px; font-size: 28px; }
+.scorecard .names { width: 17%; }
+.scorecard tbody th { padding-left: 12px; font: 600 16px/1.15 var(--text); }
+.scorecard .is-head > * { height: 38px; background: none; color: #fff; font-size: 24px; }
+.scorecard .is-head th { font-size: 16px; }
+.scorecard .shot { height: 88px; padding-top: 6px; font-size: 46px; vertical-align: top; }
+.scorecard .is-none { background: #1d4e3b; color: #dcefd2; }
+.scorecard .is-more { background: var(--pink); }
+.dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: 48px; margin: 7px auto 0; }
+.dots i { width: 11px; height: 11px; border-radius: 50%; background: var(--red); }
+.is-back .dots i { background: none; border: 3px solid var(--red); }
+.check { display: flex; align-items: center; gap: 12px; min-height: 44px; margin-block: 8px 14px; font-weight: 600; cursor: pointer; }
+.check input { width: 24px; height: 24px; margin: 0; flex: none; }
+.fold .field { max-width: 460px; }
+.fold .field.is-short { max-width: 230px; }
+.fold > .field + .field { margin-top: 16px; }
+.fold > .field { margin-bottom: 14px; }
+.sum-bar { position: relative; height: 46px; margin-block: 6px 18px; background: var(--rough); }
+.sum-bar span { position: absolute; inset-block: 0; display: grid; place-items: center; font: 400 26px/1 var(--display); }
+.p-base { background: var(--g); color: #fff; }
+.p-slope { background: var(--fair); }
+.p-rating { background: var(--pink); }
+.sum-bar .is-off { inset-block: 26px 0; font-size: 18px; border-top: 3px solid #fff; }
+.key { display: inline-block; width: 13px; height: 13px; margin-right: 8px; }
+:is(#sums, #tee-table, #allow-table) :is(th, td):first-child { padding-left: 10px; }
+:is(#sums, #tee-table, #allow-table) :is(th, td):last-child { padding-right: 10px; }
+#sums th { white-space: normal; }
+#sums th small { display: block; max-width: 56ch; }
+#sums td { font-size: 18px; }
+#tee-table th small { white-space: nowrap; }
+.tee-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 10px; align-items: end; max-width: 560px; margin-bottom: 14px; }
+.tee-row p { grid-column: 1 / -1; font-weight: 800; }
+.tee-row .field-error { font-weight: 600; }
+.strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; margin-bottom: 24px; }
+.strip li { display: grid; padding: 7px 4px 8px; background: var(--rough); border-radius: 3px; text-align: center; }
+.strip small { font-size: 14px; }
+.strip b { font: 400 32px/1.05 var(--display); }
+.strip .is-on { background: var(--pink); }
+#allowances .answers { padding: 0; margin-bottom: 18px; }
+#allowances .answers .grp th { padding-top: 18px; color: var(--g); font-weight: 800; }
+#allowances .answers .is-on > * { background: var(--rough); font-weight: 800; }
+@media (max-width: 1100px) {
+  #controls { column-gap: 16px; }
+  #controls .field input { width: 104px; }
+  #controls .field:has(select) { flex-basis: 190px; }
+}
+@media (min-width: 621px) and (max-width: 900px) and (min-height: 481px) {
+  #controls .field:has(select) { flex: 1 1 420px; max-width: none; display: flex; align-items: center; gap: 14px; }
+  #controls .field:has(select) select { flex: 1; }
+  #controls .field:has(select) + :not([hidden]) { display: flex; align-items: center; gap: 14px; }
+}
+@media (max-width: 860px) {
+  .scorecard .names { width: 21%; }
+  .scorecard .shot { height: 78px; font-size: 40px; }
+  .scorecard tbody th { font-size: 14px; padding-left: 8px; }
+  .scorecard .is-head th { font-size: 14px; }
+}
+@media (max-width: 620px) {
+  h1 { font-size: min(48px, 11.8vw); }
+  #card .btns { gap: 6px; }
+  #card .btn { padding-inline: 10px; font-size: 15px; }
+  #controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+  .band.is-top:has(#index) { padding-block: 14px 18px; }
+  .band.is-top:has(#index) + .is-rough { padding-top: 22px; }
+  #controls .control { flex-wrap: nowrap; justify-content: space-between; }
+  #controls .control, #controls .field:has(select) { grid-column: 1 / -1; max-width: none; display: flex; align-items: center; gap: 14px; }
+  #controls .field:has(select) select { flex: 1; }
+  #controls .field { font-size: 16px; align-content: end; }
+  #controls .field :where(input, select) { height: 52px; }
+  #controls .field input { width: 100%; font-size: 38px; }
+  #controls .step :is(button, input) { height: 56px; }
+  #controls .is-own { grid-column: 1 / -1; display: grid; grid-template-columns: auto 110px; align-items: center; justify-content: start; gap: 14px; }
+  .scorecard .board table { border-spacing: 3px; }
+  .scorecard .names { width: 19%; }
+  .scorecard tbody th { padding: 0 0 0 5px; }
+  .scorecard table :is(th, td) { height: 38px; padding-inline: 0; font-size: 22px; }
+  .scorecard .is-head > * { height: 30px; font-size: 20px; }
+  .scorecard :is(tbody th, .is-head th) { font-size: 14px; }
+  .scorecard .shot { height: 66px; padding-top: 6px; font-size: 32px; }
+  .dots { gap: 2px; max-width: 26px; margin-top: 5px; }
+  .dots i { width: 7px; height: 7px; }
+  .is-back .dots i { border-width: 2px; }
+  .tee-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tee-row .btn { grid-column: 1 / -1; justify-self: start; }
+}
+@media (max-width: 359px) {
+  .dots { max-width: 20px; }
+  .dots i { width: 5px; height: 5px; }
+  .scorecard .is-head > *, .scorecard table td { font-size: 18px; }
+  .scorecard .shot { font-size: 28px; }
+}
+@media (max-height: 480px) and (min-width: 621px) {
+  #controls { flex-wrap: nowrap; gap: 0 14px; margin-top: 6px; }
+  #controls .control, #controls .field { font-size: 15px; gap: 3px; white-space: nowrap; }
+  #controls .field :where(input, select), #controls .step :is(button, input) { height: 48px; }
+  #controls .step button { width: 42px; }
+  #controls .step input { width: 74px; --size: 40px; }
+  #controls .field input { width: 84px; font-size: 34px; }
+  #controls .field select { padding: 0 28px 0 8px; background-position: right 9px center; font-size: 15px; }
+  #controls .field:has(select) { flex: 1 1 120px; min-width: 0; }
+  .answer.is-tight .tile:not(.is-words) { --size: 80px; }
+  .band.is-rough { padding-top: 10px; }
+  .answer.is-tight .facts { margin-block: 8px 6px; }
+  .answer.is-tight .facts li { padding-block: 5px 6px; font-size: 14px; }
+  .answer.is-tight .facts b { font-size: 26px; }
+  .answer.is-tight .source { margin-top: 0; max-width: none; font-size: 14px; }
+  .answer.is-tight > p:not(.unit, .source) { order: 1; margin-top: 6px; }
+  .scorecard .shot { height: 62px; font-size: 32px; padding-top: 4px; }
+  .scorecard .dots { margin-top: 4px; }
+  .scorecard tbody th { padding-left: 6px; }
+}
+</style>
 </head>
 <body>
-<a class="skip-link" href="#answer">Skip to the calculator</a>
-<div class="wrap">
-
-<header class="page-head">
-  <div class="brand">
-    <svg class="mark" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dogleg Data mark">
-      <path d="M8 28 V14 Q8 8 14 8 H21" fill="none" stroke="#1C1B18" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="26" cy="8" r="3.5" fill="#C05A36"/>
-    </svg>
-    <span class="wordmark">Dogleg Data</span>
-    <span class="tagline">Play the percentages</span>
-    <a class="home-link" href="/">&larr; <span class="long">Dogleg Data </span>home</a>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="logo" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 28V14Q8 8 14 8H21" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/><circle cx="27" cy="8" r="3.8" fill="#f6b3c6"/></svg>Dogleg Data</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="../tools/">Tools</a>
+      <a href="../#research">Research</a>
+      <a href="../about/#method">Method</a>
+      <a href="../cite/">Cite us</a>
+    </nav>
   </div>
 </header>
 
-<!-- HERO SLOT: hero image (gemini-3-pro-image, prompt in analysis/009-shots-received/NOTES.md).
-     Shown as a banner from 700 px; hidden on phones and landscape phones (lazy, so phones never fetch it),
-     so the inputs and the answer stay on a phone's first screen. -->
-<figure class="hero has-art" id="hero">
-  <img src="/shots-received/art/hero-720.webp" srcset="/shots-received/art/hero-720.webp 720w, /shots-received/art/hero-1376.webp 1376w" sizes="(min-width:1400px) 84rem, 100vw" width="1376" height="508" loading="lazy" decoding="async" alt="Retro illustration of an imaginary golf course: a row of tee markers in five colours on the first tee, with holes and flags receding over rolling hills">
-</figure>
+<main id="main">
 
-<div id="app-loading" class="state-msg" role="status">Loading the calculator&hellip;</div>
-<div id="app-error" class="state-msg state-error" role="alert" hidden>Could not load the calculator. Try refreshing the page.</div>
-<noscript><div class="state-msg state-error">The calculator needs JavaScript. Turn it on and reload.</div></noscript>
+<section class="band is-green is-top">
+  <div class="wrap">
+    <h1>How many shots do you get?</h1>
+    <div class="controls needs-js" id="controls">
+      <div class="control"><span>My index</span><div class="step" id="index"></div></div>
+      <label class="field"><span>Course Rating</span><input id="cr-in" type="text" inputmode="decimal" autocomplete="off" value="73.1"></label>
+      <label class="field"><span>Slope Rating</span><input id="sr-in" type="text" inputmode="numeric" autocomplete="off" value="132"></label>
+      <label class="field"><span>Par</span><input id="par-in" type="text" inputmode="numeric" autocomplete="off" value="72"></label>
+      <label class="field"><span>Format</span><select id="f-in"><option>Individual stroke play, 95%</option></select></label>
+      <label class="field is-own" id="pct-field" hidden><span>Allowance, %</span><input id="pct-in" type="text" inputmode="decimal" autocomplete="off"></label>
+    </div>
+  </div>
+</section>
 
-<main id="app" class="layout" hidden>
+<section class="band is-rough" data-card>
+  <div class="wrap duo is-beside">
+    <div>
+      <div class="answer is-tight" id="answer" aria-live="polite"><!-- slot:answer --><div class="tile is-red">18</div><p class="unit">shots in individual stroke play</p><ul class="facts is-three"><li><b>+3.6</b>added by this tee</li><li><b>18.6</b>your Course Handicap</li><li><b>95%</b>allowance for this format</li></ul><p>This is a sample tee. Type the numbers from your own scorecard.</p><p class="source">From the Rules of Handicapping, which recommend the 95%.</p><!-- /slot:answer --></div>
+      <p class="msg is-error after" id="app-error" role="alert" hidden>The calculator did not load. This is a 15 index on the sample tee. Reload the page to try again.</p>
+      <noscript><p class="msg after">This is a 15 index on the sample tee. Turn on JavaScript to type your own. The table below has more indexes.</p></noscript>
+    </div>
+    <div class="scorecard" id="card">
+      <h2 id="card-title"><!-- slot:cardTitle -->One shot on every hole<!-- /slot:cardTitle --></h2>
+      <div class="board" id="board"><!-- slot:card --><table><caption class="sr-only">Stroke indexes 1 to 9</caption><colgroup><col class="names"><col><col><col><col><col><col><col><col><col></colgroup><tbody><tr class="is-head"><th scope="row">Stroke index</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td></tr>
+<tr><th scope="row">Shots</th><td class="shot is-one">1<span class="dots" aria-hidden="true"><i></i></span></td><td class="shot is-one">1<span class="dots" aria-hidden="true"><i></i></span></td><td class="shot is-one">1<span class="dots" aria-hidden="true"><i></i></span></td><td class="shot is-one">1<span class="dots" aria-hidden="true"><i></i></span></td><td class="shot is-one">1<span class="dots" aria-hidden="true"><i></i></span></td><td class="shot is-one">1<span class="dots" aria-hidden="true"><i></i></span></td><td class="shot is-one">1<span class="dots" aria-hidden="true"><i></i></span></td><td class="shot is-one">1<span class="dots" aria-hidden="true"><i></i></span></td><td class="shot is-one">1<span class="dots" aria-hidden="true"><i></i></span></td></tr></tbody></table>
+<table><caption class="sr-only">Stroke indexes 10 to 18</caption><colgroup><col class="names"><col><col><col><col><col><col><col><col><col></colgroup><tbody><tr class="is-head"><th scope="row">Stroke index</th><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td></tr>
+<tr><th scope="row">Shots</th><td class="shot is-one">1<span class="dots" aria-hidden="true"><i></i></span></td><td class="shot is-one">1<span class="dots" aria-hidden="true"><i></i></span></td><td class="shot is-one">1<span class="dots" aria-hidden="true"><i></i></span></td><td class="shot is-one">1<span class="dots" aria-hidden="true"><i></i></span></td><td class="shot is-one">1<span class="dots" aria-hidden="true"><i></i></span></td><td class="shot is-one">1<span class="dots" aria-hidden="true"><i></i></span></td><td class="shot is-one">1<span class="dots" aria-hidden="true"><i></i></span></td><td class="shot is-one">1<span class="dots" aria-hidden="true"><i></i></span></td><td class="shot is-one">1<span class="dots" aria-hidden="true"><i></i></span></td></tr></tbody></table><!-- /slot:card --></div>
+      <p class="note" id="card-note"><!-- slot:cardNote -->Find these stroke indexes on your scorecard. The first shot goes to 1.<!-- /slot:cardNote --></p>
+      <p class="btns needs-js"><a class="btn is-green" href="#holes">Use my card</a><a class="btn is-green" href="#match">Play a match</a><button class="btn is-green" type="button" id="nine">Play 9 holes</button></p>
+    </div>
+  </div>
+</section>
 
-  <section class="intro" aria-labelledby="page-title">
-    <p class="kicker">Tool N&ordm; 009 &middot; Shots received</p>
-    <h1 id="page-title">How many shots you get on this course</h1>
-    <p class="lede">A Handicap Index travels from course to course. The shots you get do not. This page answers one question: on this tee, in this format, how many shots do I get, and on which holes? Type your Index and the Course Rating, Slope Rating and par off the scorecard, and it applies the Rules of Handicapping.</p>
-    <p class="lede">A coach or a playing partner can use it before the first tee. Set the format, then read the stroke card to see where the shots fall. The breakdown shows how much the slope and the rating add to the Index, and the tee table shows what the same Index gets from a different tee. In a match, add the opponent's Index to see who receives the difference. Every figure comes from the Rules, quoted in the sources below, or from the formula worked live on what you type.</p>
-  </section>
+<section class="band">
+  <div class="wrap duo is-side">
+    <div class="folds">
 
-  <section class="card answer" id="answer" aria-label="Your shots and your inputs">
-    <div class="ans" aria-live="polite">
-      <p class="ans-kicker" id="ans-kicker"></p>
-      <p class="ans-main" id="ans-main"></p>
-      <p class="ans-sub" id="ans-sub"></p>
-      <p class="ans-where" id="ans-where"></p>
-    </div>
+      <details class="fold needs-js" id="holes"><summary>See your shots on your own holes</summary>
+        <p>Copy the stroke index of each hole from your scorecard, in hole order. It may be called handicap or HCP. Put a space or a comma between the numbers.</p>
+        <label class="field"><span>Stroke index, hole by hole</span><input id="si-in" type="text" autocomplete="off" spellcheck="false" placeholder="7 15 1 11 3 ..." aria-describedby="si-error"><span class="field-error" id="si-error" hidden></span></label>
+        <label class="field"><span>Par, hole by hole <small>if you want net par and net double bogey</small></span><input id="hp-in" type="text" autocomplete="off" spellcheck="false" placeholder="4 4 3 5 4 ..." aria-describedby="hp-error"><span class="field-error" id="hp-error" hidden></span></label>
+        <p><a href="#card">Back to the card</a></p>
+      </details>
 
-    <div class="inputs">
-      <div class="fld fld-index">
-        <label class="field-label" for="i-in">Handicap Index</label>
-        <div class="idx-row">
-          <input type="text" id="i-in" class="num-in" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="i-err">
-          <button type="button" class="chip" id="plus-btn" aria-pressed="false" title="Plus Index">+ plus</button>
-        </div>
-        <p class="err" id="i-err"></p>
-      </div>
-      <div class="fld fld-holes">
-        <span class="field-label" id="n-lbl">Holes</span>
-        <div class="seg" role="group" aria-labelledby="n-lbl" id="n-seg">
-          <button type="button" data-n="18" aria-pressed="true">18</button>
-          <button type="button" data-n="9" aria-pressed="false">9</button>
-        </div>
-      </div>
-      <div class="fld">
-        <label class="field-label" for="cr-in"><span class="lbl-long">Course </span>Rating</label>
-        <input type="text" id="cr-in" class="num-in" inputmode="decimal" autocomplete="off" aria-describedby="cr-err">
-        <p class="err" id="cr-err"></p>
-      </div>
-      <div class="fld">
-        <label class="field-label" for="sr-in">Slope<span class="lbl-long"> Rating</span></label>
-        <input type="text" id="sr-in" class="num-in" inputmode="numeric" autocomplete="off" aria-describedby="sr-err">
-        <p class="err" id="sr-err"></p>
-      </div>
-      <div class="fld">
-        <label class="field-label" for="par-in">Par</label>
-        <input type="text" id="par-in" class="num-in" inputmode="numeric" autocomplete="off" aria-describedby="par-err">
-        <p class="err" id="par-err"></p>
-      </div>
-      <div class="fld fld-format">
-        <label class="field-label" for="f-in">Format</label>
-        <select id="f-in" class="select"></select>
-      </div>
-      <div class="fld fld-pct" id="pct-fld" hidden>
-        <label class="field-label" for="pct-in">Allowance %</label>
-        <input type="text" id="pct-in" class="num-in" inputmode="decimal" autocomplete="off" aria-describedby="pct-err">
-        <p class="err" id="pct-err"></p>
-      </div>
-      <label class="check" id="sf-fld" for="sf-in">
-        <input type="checkbox" id="sf-in">
-        <span>Field under <b id="sf-players"></b> players</span>
-      </label>
-    </div>
-    <p class="tee-note" id="tee-note"></p>
-    <div class="ans-actions">
-      <button type="button" class="btn" id="copy-btn">Copy link</button>
-      <span class="copy-msg" id="copy-msg" role="status"></span>
-    </div>
-  </section>
+      <details class="fold needs-js" id="match"><summary>Who gets shots in a match?</summary>
+        <label class="field is-short"><span>My opponent's index</span><input id="o-in" type="text" inputmode="decimal" autocomplete="off"></label>
+        <div id="match-out" aria-live="polite"></div>
+        <label class="check"><input type="checkbox" id="o-plus"> My opponent has a plus index</label>
+      </details>
 
-  <section class="card card-sec" id="card" aria-labelledby="card-h">
-    <div class="card-head">
-      <h2 id="card-h">Your stroke card</h2>
-    </div>
-    <p class="ctx" id="card-ctx"></p>
-    <p class="card-sum" id="card-sum"></p>
-    <div class="sc" id="sc"></div>
-    <p class="legend" id="card-legend"></p>
-    <p class="source-line" id="card-src"></p>
-    <details class="more" id="card-more">
-      <summary>Enter your course's stroke indexes and pars</summary>
-      <div class="more-body">
-        <div class="fld">
-          <label class="field-label" for="si-in">Stroke index per hole, in hole order</label>
-          <input type="text" id="si-in" class="text-in" autocomplete="off" spellcheck="false" aria-describedby="si-err" placeholder="7,15,1,11,3,...">
-          <p class="err" id="si-err"></p>
-        </div>
-        <div class="fld">
-          <label class="field-label" for="hp-in">Par per hole, in hole order</label>
-          <input type="text" id="hp-in" class="text-in" autocomplete="off" spellcheck="false" aria-describedby="hp-err" placeholder="4,4,3,5,4,...">
-          <p class="err" id="hp-err"></p>
-        </div>
-        <p class="hint">Separate the numbers with commas. Pars need the stroke indexes too.</p>
-      </div>
-    </details>
-  </section>
+      <details class="fold" id="tees"><summary>How many would you get from other tees?</summary>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Shots from each tee"><table class="data is-compact" id="tee-table"><!-- slot:tees --><thead><tr><th scope="col">Tee</th><th scope="col">Course Handicap</th><th scope="col">Shots</th></tr></thead>
+<tbody><tr class="is-on"><th scope="row">Sample tee <small>73.1, 132, par 72</small></th><td>18.6</td><td>18</td></tr></tbody><!-- /slot:tees --></table></div>
+        <p id="tees-note"><!-- slot:teesNote -->The same index gets more shots from a tee with a higher Slope Rating, or a Course Rating further over par.<!-- /slot:teesNote --></p>
+        <div class="needs-js" id="tee-edit"></div>
+        <button class="btn is-green needs-js" type="button" id="tee-add">Add a tee</button>
+      </details>
 
-  <section class="card" id="breakdown" aria-labelledby="bd-h">
-    <div class="card-head">
-      <h2 id="bd-h">Where your shots come from</h2>
-    </div>
-    <p class="ctx" id="bd-ctx"></p>
-    <div class="wf" id="wf" role="img"></div>
-    <ol class="bd-list" id="bd-list"></ol>
-    <p class="bd-formula" id="bd-formula"></p>
-  </section>
+      <details class="fold" id="breakdown"><summary>Why is it different from your index?</summary>
+        <p>Your index travels from course to course. The tee you play adds shots or takes them away.</p>
+        <div id="bar"><!-- slot:bar --><div class="sum-bar" role="img" aria-label="Your index 15.0, slope +2.5, rating +1.1, Course Handicap 18.6."><span class="p-base" style="left:0.00%;width:80.55%">15.0</span><span class="p-slope" style="left:80.55%;width:13.54%">+2.5</span><span class="p-rating" style="left:94.09%;width:5.91%"></span></div><!-- /slot:bar --></div>
+        <table class="data" id="sums"><!-- slot:sums --><thead><tr><th scope="col">Part</th><th scope="col">Shots</th></tr></thead>
+<tbody><tr><th scope="row"><i class="key p-base"></i>Your index <small>Rule 6.1a</small></th><td>15.0</td></tr>
+<tr><th scope="row"><i class="key p-slope"></i>Slope 132 <small>Over 113 adds to your index, under it takes away (Rule 6.1a)</small></th><td>+2.5</td></tr>
+<tr><th scope="row"><i class="key p-rating"></i>Rating 73.1, par 72 <small>A rating over par adds shots, one under takes them away (Rule 6.1a)</small></th><td>+1.1</td></tr>
+<tr class="is-on"><th scope="row">Course Handicap <small>The three added up, not rounded yet</small></th><td>18.6</td></tr>
+<tr><th scope="row">Times 95% <small>The allowance for individual stroke play (Rule 6.2a)</small></th><td>17.69</td></tr>
+<tr class="is-on"><th scope="row">Rounded <small>To the nearest whole number, with .5 going up (Rule 6.2a)</small></th><td>18 shots</td></tr></tbody><!-- /slot:sums --></table>
+        <p id="formula"><!-- slot:formula -->15.0 × 132 ÷ 113 + (73.1 − 72) = 18.6<!-- /slot:formula --></p>
+      </details>
 
-  <section class="card" id="tees" aria-labelledby="tees-h">
-    <div class="card-head">
-      <h2 id="tees-h">Same Index, different tees</h2>
-    </div>
-    <p class="ctx" id="tees-ctx"></p>
-    <div class="tbl-wrap" tabindex="0" role="region" aria-label="Tee comparison table">
-      <table class="tee-table" id="tee-table">
-        <caption class="sr-only">Course Handicap and shots for each tee</caption>
-        <thead><tr><th scope="col">Tee</th><th scope="col" class="num">Rating / Slope / Par</th><th scope="col" class="num">Course Handicap</th><th scope="col" class="num" id="tee-ph-h">Shots</th><th scope="col" class="num col-chg">Change</th></tr></thead>
-        <tbody id="tee-body"></tbody>
-      </table>
-    </div>
-    <p class="tee-sum" id="tee-sum"></p>
-    <div class="tee-edit" id="tee-edit"></div>
-    <div class="row-actions">
-      <button type="button" class="btn" id="tee-add">Add a tee</button>
-    </div>
-  </section>
+      <details class="fold needs-js" id="strip"><summary>See every index on this tee</summary>
+        <p id="strip-note"></p>
+        <ol class="strip" id="strip-list"></ol>
+      </details>
 
-  <section class="card" id="match" aria-labelledby="match-h">
-    <div class="card-head">
-      <h2 id="match-h">Match play strokes</h2>
-    </div>
-    <div class="match-top">
-      <div class="fld">
-        <label class="field-label" for="o-in">Opponent's Index</label>
-        <input type="text" id="o-in" class="num-in" inputmode="decimal" autocomplete="off" placeholder="none" aria-describedby="o-err">
-        <p class="err" id="o-err"></p>
-      </div>
-      <p class="match-fmt" id="match-fmt"></p>
-    </div>
-    <p class="match-line" id="match-line" aria-live="polite"></p>
-    <div class="tbl-wrap" id="match-tbl-wrap" tabindex="0" role="region" aria-label="Match play table">
-      <table class="match-table" id="match-table">
-        <caption class="sr-only">Course Handicap and Playing Handicap for each player</caption>
-        <thead><tr><th scope="col">Player</th><th scope="col" class="num">Index</th><th scope="col" class="num">Course Handicap</th><th scope="col" class="num">Playing Handicap</th><th scope="col" class="num">Receives</th></tr></thead>
-        <tbody id="match-body"></tbody>
-      </table>
-    </div>
-    <p class="source-line">The lower Playing Handicap plays off zero; the other player receives the difference (Appendix C, <a class="sref" href="#s3">S3</a>). Strokes fall by stroke index, 1 first (Appendix E, <a class="sref" href="#s6">S6</a>).</p>
-  </section>
-
-  <section class="card" id="strip" aria-labelledby="strip-h">
-    <div class="card-head">
-      <h2 id="strip-h">Shots for every Index on this tee</h2>
-    </div>
-    <p class="ctx" id="strip-ctx"></p>
-    <ol class="strip" id="strip-list"></ol>
-    <p class="legend" id="strip-legend"></p>
-  </section>
-
-  <section class="card" id="allowances" aria-labelledby="allow-h">
-    <div class="card-head">
-      <h2 id="allow-h">Course Handicap or Playing Handicap?</h2>
-    </div>
-    <div class="allow-grid">
-      <div class="allow-copy">
+      <details class="fold" id="allowances"><summary>Course Handicap or Playing Handicap?</summary>
         <p>Your <b>Course Handicap</b> is the number of shots you need on this tee (Rule 6.1). Your <b>Playing Handicap</b> is the number you get in a competition: the Course Handicap times the format's allowance, then rounded (Rule 6.2a). The allowance goes on the unrounded Course Handicap.</p>
-        <p class="allow-now" id="allow-now"></p>
-        <p class="allow-note" id="sf-note"></p>
-      </div>
-      <div>
+        <p><b id="allow-now"><!-- slot:allowNow -->Your Course Handicap on this tee is 18.6. At 95% in individual stroke play you get 18, and at 100% you would get 19.<!-- /slot:allowNow --></b></p>
+        <label class="check needs-js"><input type="checkbox" id="sf-in"> My field has under 30 players</label>
+        <p>In a field that small, the Rules recommend 100% for individual stroke play (Interpretation C/1). It changes no other format.</p>
         <h3>Recommended allowances</h3>
+        <div class="answers">
 <!-- allowances:start (written by analysis/009-shots-received/export.py from results/published.json) -->
 <table class="allow-table" id="allow-table">
 <caption class="sr-only">Recommended handicap allowances, Appendix C</caption>
@@ -299,85 +327,109 @@ URL keys: i, n, cr, sr, par, f, pct, sf, si, hp, t2, t3, t4, o (see CONTRACT.md,
 <tr data-f="fourball_match"><th scope="row">Four-ball match play</th><td class="num">90%</td></tr>
 </tbody></table>
 <!-- allowances:end -->
-        <p class="source-line">Appendix C recommends these for medium-sized net events <span class="srcs">(<a class="sref" href="#s3">S3</a>).</span> Your committee may set others; pick Custom in Format to use theirs.</p>
-      </div>
-    </div>
-  </section>
+        </div>
+        <p>Appendix C recommends these for medium-sized net events (<a href="#s3">S3</a>). Your committee may set others. Pick My own allowance in Format to use theirs.</p>
+      </details>
 
-  <section class="card next" id="next" aria-labelledby="next-h">
-    <h2 id="next-h">Next: where do those strokes go?</h2>
-    <p>Your shots received say how many strokes the course gives you. <a href="/strokes-benchmark/">Where you lose strokes</a> shows which parts of the game cost a golfer at your level the most.</p>
-  </section>
+      <details class="fold needs-js" id="plus"><summary>Do you have a plus index?</summary>
+        <label class="check"><input type="checkbox" id="plus-in"> My index is a plus, better than scratch</label>
+        <p>Type the number first, such as 2.3, then tick the box.</p>
+        <p>A plus index counts as a number under zero in the formula. A plus Playing Handicap gives shots back to the course, from stroke index 18 down (<a href="#s4">S4</a>). You can also type +2.3 in the index box, or press minus past zero.</p>
+      </details>
 
-  <section class="card sources" id="sources" aria-labelledby="sources-h">
-    <div class="card-head">
-      <h2 id="sources-h">Sources and assumptions</h2>
-    </div>
-    <div class="src-grid">
-      <div>
+      <details class="fold" id="sources"><summary>Where the numbers come from</summary>
         <h3>What the page reads</h3>
-        <ul class="plain">
-          <li><b>The document.</b> USGA and R&amp;A Rules of Handicapping, the edition hosted by SCGA, read December 2026 <span class="srcs">(<a class="sref" href="#s1">S1</a>).</span></li>
-          <li><b>Course Handicap.</b> Index &times; Slope Rating &divide; <span id="src-113"></span> + (Course Rating &minus; par), Rule 6.1a. For 9 holes, half the Index with the 9-hole ratings and par, Rule 6.1b <span class="srcs">(<a class="sref" href="#s1">S1</a>).</span></li>
-          <li><b>Standard Slope.</b> A Slope Rating of <span id="src-113b"></span> marks a course of standard relative difficulty, Appendix G <span class="srcs">(<a class="sref" href="#s5">S5</a>).</span></li>
-          <li><b>Playing Handicap.</b> The Course Handicap times the allowance, rounded to the nearest whole number with .5 up, Rule 6.2a. The allowance goes on the unrounded value <span class="srcs">(<a class="sref" href="#s2">S2</a>).</span></li>
-          <li><b>Allowances are recommended.</b> Appendix C lists them for medium-sized net events; a committee may set others <span class="srcs">(<a class="sref" href="#s3">S3</a>).</span></li>
-          <li><b>Plus handicaps.</b> A plus Index counts as a negative number in the formula. A plus Playing Handicap gives shots back to the course from stroke index 18 down <span class="srcs">(<a class="sref" href="#s4">S4</a>).</span></li>
-          <li><b>Stroke card.</b> Strokes go by stroke index, 1 first, and repeat past 18 (Appendix E, <a class="sref" href="#s6">S6</a>). Net par and net double bogey use the Course Handicap at 100%, rounded (Rule 3.1, <a class="sref" href="#s7">S7</a>).</li>
+        <ul>
+          <li><b>The document.</b> USGA and R&amp;A Rules of Handicapping, the edition hosted by SCGA, read December 2026 (<a href="#s1">S1</a>).</li>
+          <li><b>Course Handicap.</b> Index &times; Slope Rating &divide; 113 + (Course Rating &minus; par), Rule 6.1a. For 9 holes, half the index with the 9-hole ratings and par, Rule 6.1b (<a href="#s1">S1</a>).</li>
+          <li><b>Standard slope.</b> A Slope Rating of 113 marks a course of standard relative difficulty, Appendix G (<a href="#s5">S5</a>).</li>
+          <li><b>Playing Handicap.</b> The Course Handicap times the allowance, rounded to the nearest whole number with .5 up, Rule 6.2a. The allowance goes on the unrounded value (<a href="#s2">S2</a>).</li>
+          <li><b>Allowances are recommended.</b> Appendix C lists them for medium-sized net events. A committee may set others (<a href="#s3">S3</a>).</li>
+          <li><b>Plus handicaps.</b> A plus index counts as a negative number in the formula. A plus Playing Handicap gives shots back to the course from stroke index 18 down (<a href="#s4">S4</a>).</li>
+          <li><b>The scorecard.</b> Shots go by stroke index, 1 first, and repeat past 18 (Appendix E, <a href="#s6">S6</a>). Net par and net double bogey use the Course Handicap at 100%, rounded (Rule 3.1, <a href="#s7">S7</a>).</li>
         </ul>
-      </div>
-      <div>
-        <h3>Assumptions</h3>
-        <ul class="plain">
-          <li><b>Rounding a plus half.</b> The Rules round .5 up and do not settle a plus value on the half. The page rounds the size away from zero: a +2.5 becomes +3, a 2.5 becomes 3.</li>
-          <li><b>The sample tee.</b> Course Rating <span id="src-cr"></span> and Slope <span id="src-sr"></span> come from the worked example in Rule 6.1b <span class="srcs">(<a class="sref" href="#s9">S9</a>).</span> The example gives no par; the page assumes par <span id="src-par"></span>. It is no named course.</li>
-          <li><b>9 holes.</b> Strokes go to the nine holes in order of their 18-hole stroke indexes. A committee may re-rank the nine; the page does not <span class="srcs">(<a class="sref" href="#s6b">S6b</a>).</span></li>
-          <li><b>No course database.</b> You type the scorecard's Course Rating, Slope Rating, par and stroke indexes. The page looks up nothing.</li>
-          <li><b>Input bounds.</b> Index from +<span id="src-imin"></span> to <span id="src-imax"></span> (the Rules cap an Index at <span id="src-imax2"></span>, <a class="sref" href="#s5c">S5c</a>). The Slope box takes whole numbers from <span id="src-smin"></span> to <span id="src-smax"></span>.</li>
-          <li><b>Out of scope.</b> Tees with different pars in one competition (Rule 6.2b), foursomes, and the Rule 3.1 score cap for high handicaps.</li>
+        <h3>What we assume</h3>
+        <ul>
+          <li><b>Rounding a plus half.</b> The Rules round .5 up and do not settle a plus value on the half. We round the size away from zero: a +2.5 becomes +3, a 2.5 becomes 3.</li>
+          <li><b>The sample tee.</b> Course Rating 73.1 and Slope 132 come from the worked example in Rule 6.1b (<a href="#s9">S9</a>). The example gives no par, so we assume 72. It is no named course.</li>
+          <li><b>9 holes.</b> Shots go to the nine holes in order of their 18-hole stroke indexes. A committee may re-rank the nine. We do not (<a href="#s6b">S6b</a>).</li>
+          <li><b>No course database.</b> You type the Course Rating, Slope Rating, par and stroke indexes off the scorecard. We look up nothing.</li>
+          <li><b>Input limits.</b> Index from +10.0 to 54.0. The Rules cap an index at 54.0 (<a href="#s5c">S5c</a>). The slope box takes whole numbers from 55 to 155.</li>
+          <li><b>What we leave out.</b> Tees with different pars in one competition (Rule 6.2b), foursomes, and the Rule 3.1 score cap for high handicaps.</li>
         </ul>
-      </div>
-      <div>
-        <h3>Source list</h3>
-        <ol class="src-list">
-          <li id="s1"><b>S1</b> USGA and R&amp;A, Rules of Handicapping, Rule 6.1a and 6.1b, Course Handicap. <a href="https://scga.org/pdfs/Rules%20of%20Handicapping_USGA_Final.pdf">scga.org PDF</a></li>
-          <li id="s2"><b>S2</b> R&amp;A, Rules of Handicapping interpretations, Rule 6.2a/1: allowances on the unrounded Course Handicap. <a href="https://www.randa.org/roh/interpretations/rule-6">randa.org</a></li>
-          <li id="s3"><b>S3</b> Rules of Handicapping, Appendix C: recommended allowances, match play off the lowest, small fields (Interpretation C/1).</li>
-          <li id="s4"><b>S4</b> Rules of Handicapping, Appendix C and Rule 6.2b note: plus handicaps give strokes back from stroke index 18.</li>
-          <li id="s5"><b>S5</b> Rules of Handicapping, Appendix G: standard Slope Rating.</li>
-          <li id="s5c"><b>S5c</b> Rules of Handicapping, Rule 5.2 note: maximum Handicap Index.</li>
-          <li id="s6"><b>S6</b> Rules of Handicapping, Appendix E: stroke allocation.</li>
-          <li id="s6b"><b>S6b</b> Rules of Handicapping, Appendix E: 9-hole allocation.</li>
-          <li id="s7"><b>S7</b> Rules of Handicapping, Definitions and Rule 3.1: net par and net double bogey.</li>
-          <li id="s9"><b>S9</b> Rules of Handicapping, Rule 6.1b/1: worked example ratings.</li>
-        </ol>
-        <p class="source-line">Full source log: <a href="https://github.com/rathor21/dogleg-data/blob/main/analysis/009-shots-received/SOURCES.md">SOURCES.md</a></p>
-      </div>
+        <h3>Sources</h3>
+        <ul>
+          <li id="s1"><b>S1.</b> USGA and R&amp;A, Rules of Handicapping, Rule 6.1a and 6.1b, Course Handicap. <a href="https://scga.org/pdfs/Rules%20of%20Handicapping_USGA_Final.pdf">scga.org PDF</a></li>
+          <li id="s2"><b>S2.</b> R&amp;A, Rules of Handicapping interpretations, Rule 6.2a/1: allowances on the unrounded Course Handicap. <a href="https://www.randa.org/roh/interpretations/rule-6">randa.org</a></li>
+          <li id="s3"><b>S3.</b> Rules of Handicapping, Appendix C: recommended allowances, match play off the lowest, small fields (Interpretation C/1).</li>
+          <li id="s4"><b>S4.</b> Rules of Handicapping, Appendix C and Rule 6.2b note: plus handicaps give strokes back from stroke index 18.</li>
+          <li id="s5"><b>S5.</b> Rules of Handicapping, Appendix G: standard Slope Rating.</li>
+          <li id="s5c"><b>S5c.</b> Rules of Handicapping, Rule 5.2 note: maximum Handicap Index.</li>
+          <li id="s6"><b>S6.</b> Rules of Handicapping, Appendix E: stroke allocation.</li>
+          <li id="s6b"><b>S6b.</b> Rules of Handicapping, Appendix E: 9-hole allocation.</li>
+          <li id="s7"><b>S7.</b> Rules of Handicapping, Definitions and Rule 3.1: net par and net double bogey.</li>
+          <li id="s9"><b>S9.</b> Rules of Handicapping, Rule 6.1b/1: worked example ratings.</li>
+        </ul>
+        <p><a href="https://github.com/rathor21/dogleg-data/blob/main/analysis/009-shots-received/SOURCES.md">Full source log</a>. You can use our charts for free with credit. <a href="../cite/">How to cite us</a></p>
+      </details>
+
     </div>
-  </section>
+    <div class="share needs-js">
+      <button class="btn is-green" type="button" data-copy="link">Copy link</button>
+      <button class="btn is-green" type="button" data-copy="cite">Copy citation</button>
+      <button class="btn is-plain" type="button" data-print>Print the card</button>
+      <a class="see" href="../strokes-benchmark/">Where do you lose those shots?</a>
+    </div>
+  </div>
+</section>
 
 </main>
 
-<footer class="foot">
-  <p class="signoff">Dogleg Data &middot; Play the percentages.</p>
-  <p>Charts are free to use with credit: <a href="/cite/">doglegdata.com/cite</a></p>
+<!-- prerender:start -->
+<!-- Generated by scripts/seo/prerender.mjs from this page's own model. Edit the script and rerun it; hand edits here are overwritten. -->
+<section class="answers" id="answers" aria-labelledby="answers-h">
+  <h2 id="answers-h">How many shots does a 15 handicap get?</h2>
+  <p class="answers-lead">A 15 index gets 18 shots in individual stroke play on a sample tee with a Course Rating of 73.1, a Slope Rating of 132 and a par of 72. The Course Handicap there is 18.6, and the Rules of Handicapping recommend 95% of it. In a singles match at 100% the same golfer gets 19.</p>
+  <h3>Shots by Handicap Index</h3>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
+    <table class="data is-long">
+<caption id="answers-cap">On the sample tee: Course Rating 73.1, Slope Rating 132, par 72. Your own tee changes every number.</caption>
+<thead><tr><th scope="col">Index</th><th scope="col">Course Handicap</th><th scope="col">Stroke play, 95%</th><th scope="col">Four-ball stroke play, 85%</th><th scope="col">Singles match, 100%</th></tr></thead>
+<tbody><tr><th scope="row">0</th><td>1.1</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><th scope="row">5</th><td>6.9</td><td>7</td><td>6</td><td>7</td></tr>
+<tr><th scope="row">10</th><td>12.8</td><td>12</td><td>11</td><td>13</td></tr>
+<tr><th scope="row">15</th><td>18.6</td><td>18</td><td>16</td><td>19</td></tr>
+<tr><th scope="row">20</th><td>24.5</td><td>23</td><td>21</td><td>24</td></tr>
+<tr><th scope="row">25</th><td>30.3</td><td>29</td><td>26</td><td>30</td></tr>
+<tr><th scope="row">30</th><td>36.1</td><td>34</td><td>31</td><td>36</td></tr>
+<tr><th scope="row">36</th><td>43.2</td><td>41</td><td>37</td><td>43</td></tr>
+<tr><th scope="row">45</th><td>53.7</td><td>51</td><td>46</td><td>54</td></tr>
+<tr><th scope="row">54</th><td>64.2</td><td>61</td><td>55</td><td>64</td></tr></tbody>
+    </table>
+  </div>
+  <p class="source-line">From the USGA and R&amp;A Rules of Handicapping, Rules 6.1 and 6.2 and Appendix C. The sample tee is the worked example in Rule 6.1b, and we assume its par. <a href="#sources">Where the numbers come from</a> has every rule. Type your own tee <a href="#main">in the tool above</a>.</p>
+</section>
+<!-- prerender:end -->
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div>
+      <p>Free golf tools and research for handicaps 0 to 30. You can use any chart if you credit us.</p>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="../tools/">Tools</a>
+        <a href="../#research">Research</a>
+        <a href="../about/">About and method</a>
+        <a href="../cite/">Cite us</a>
+        <a href="https://x.com/DoglegData">X</a>
+        <a href="https://www.linkedin.com/in/sunnyrathor">LinkedIn</a>
+        <a href="mailto:sunny@doglegdata.com">Email</a>
+      </nav>
+      <p>&copy; 2026 Dogleg Data. Play the percentages.</p>
+    </div>
+    <img src="../assets/brand/mascot-run.png" width="344" height="175" alt="Dachshund mascot running">
+  </div>
 </footer>
 
-</div>
-
-<script>
-/* If the app does not start (a failed module import, an old browser), swap the loading text for the error. */
-(function(){
-  function fail(){
-    if (window.__shotsReady) return;
-    var l=document.getElementById('app-loading'), e=document.getElementById('app-error');
-    if (l) l.hidden=true;
-    if (e) e.hidden=false;
-  }
-  window.addEventListener('error', function(ev){ if (ev && ev.filename && /shots-received/.test(ev.filename)) fail(); });
-  setTimeout(fail, 20000);
-})();
-</script>
-<script type="module" src="/shots-received/app.js"></script>
+<script type="module" src="app.js" onerror="document.getElementById('app-error').hidden = false"></script>
 </body>
 </html>

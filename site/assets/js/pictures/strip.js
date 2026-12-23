@@ -36,7 +36,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const n = (v) => v.toFixed(1);
 
 // Middles as close to the wanted ones as they fit, in order, at least gap apart and inside the ends.
-function spread(wanted, sizes, gap, [lo, hi]) {
+export function spread(wanted, sizes, gap, [lo, hi]) {
   const at = [];
   wanted.forEach((w, i) => { at[i] = Math.max(w, i ? at[i - 1] + (sizes[i - 1] + sizes[i]) / 2 + gap : lo + sizes[i] / 2); });
   for (let i = at.length - 1; i >= 0; i--) at[i] = Math.min(at[i], i < at.length - 1 ? at[i + 1] - (sizes[i] + sizes[i + 1]) / 2 - gap : hi - sizes[i] / 2);

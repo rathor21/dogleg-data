@@ -64,6 +64,6 @@ function pageFaults() {
   const text = document.getElementById("main").textContent + [...document.querySelectorAll("svg[aria-label]")].map((s) => s.getAttribute("aria-label")).join(" ");
   const junk = /NaN|undefined|null|Infinity|-0\b(?!\.)|\ba (8|11|18) handicap|\ban (?!8 |11 |18 )\d+ handicap/.exec(text);
   if (junk) out.push(`"${junk[0]}" is on the page`);
-  if ([...document.querySelectorAll("#main td, #main .tile:not(input), .facts b")].some((e) => !e.textContent.trim())) out.push("a blank number");
+  if ([...document.querySelectorAll("#main td:not(:has(input)), #main .tile:not(input), .facts b")].some((e) => !e.textContent.trim())) out.push("a blank number");
   return out;
 }
