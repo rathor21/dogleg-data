@@ -16,3 +16,6 @@ launch/003-social/out/
 # Python bytecode
 __pycache__/
 *.pyc
+
+# before screenshots for the redesign, 2.6 MB, kept local
+docs/design/redesign-2026-12/today-*.jpg

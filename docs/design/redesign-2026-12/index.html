@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dogleg Data redesign</title>
+<meta name="claude:search" content="A side-by-side viewer for a golf data site redesign: the combined scoreboard and hole map, the three earlier directions, and the current site. Switch direction, page and screen size; the mockups are live and respond to a handicap setting.">
+<style>
+:root{color-scheme:light}*{box-sizing:border-box;min-width:0}html,body{height:100%}body{margin:0;display:grid;grid-template-rows:auto auto minmax(0,1fr);background:#e9e9e7;color:#161616;font:400 16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.bar{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:12px 16px;background:#fff}h1{font-size:18px;margin:0 auto 0 0}
+.g{display:inline-flex;background:#ececea;border-radius:9px;padding:3px}.g button{border:0;background:none;font:600 15px/1 inherit;font-family:inherit;padding:0 14px;height:44px;border-radius:7px;cursor:pointer;color:#161616}.g button[aria-pressed=true]{background:#161616;color:#fff}
+:focus-visible{outline:3px solid #0a62d0;outline-offset:2px}#note{margin:0;padding:10px 16px;background:#fff;border-top:1px solid #ddd}#note b{margin-right:6px}
+#stage{overflow:auto;display:flex;justify-content:center;align-items:flex-start}#fit{position:relative;overflow:hidden;background:#fff}iframe{border:0;display:block;transform-origin:0 0}#fit img{display:block;width:100%}
+</style></head><body>
+<div class="bar"><h1>Dogleg Data redesign</h1><div class="g" id="dir" role="group" aria-label="Direction"></div><div class="g" id="page" role="group" aria-label="Page"></div><div class="g" id="size" role="group" aria-label="Screen"></div></div>
+<p id="note"></p><div id="stage" tabindex="0" aria-label="Preview"><div id="fit"></div></div>
+<script>{
+const N={combo:["Combined.","Scoreboard home page, hole map for the tool, one set of colors and type. The score tiles sit on the hole. Works for handicaps 0 to 30."],yardage:["Yardage book.","The numbers sit on a map of the hole, the way a caddie's book shows them. The logo becomes the hole."],board:["Scoreboard.","The numbers sit on tournament tiles. Loudest of the three, and any answer crops into a social card."],tracer:["Shot tracer.","The numbers ride on ball flights from your own model. Best for the flight lab, hardest for long reading."],today:["Today.","The live site on December 22, 2026, for comparison."]};
+const O={dir:[["combo","Combined"],["yardage","Yardage book"],["board","Scoreboard"],["tracer","Shot tracer"],["today","Today"]],page:[["home","Home"],["tool","Strokes tool"]],size:[["d","Laptop"],["m","Phone"]]};
+const s={dir:"combo",page:"home",size:innerWidth<600?"m":"d"},$=i=>document.getElementById(i);
+const h=location.hash.slice(1).split("-");if(N[h[0]]){s.dir=h[0];if(h[1]==="tool")s.page="tool";}
+for(const k in O){$(k).innerHTML=O[k].map(([v,l])=>`<button id="${k}-${v}" data-v="${v}">${l}</button>`).join("");$(k).onclick=e=>{const b=e.target.closest("button");if(b){s[k]=b.dataset.v;show();}};}
+function size(){const W=s.size==="d"?1280:390,st=$("stage"),k=Math.min(1,(st.clientWidth-(s.size==="m"?0:0))/W),f=$("fit"),fr=f.querySelector("iframe");f.style.width=W*k+"px";if(fr){const H=st.clientHeight;f.style.height=H+"px";fr.style.width=W+"px";fr.style.height=H/k+"px";fr.style.transform=`scale(${k})`;}else f.style.height="auto";}
+function show(){for(const k in O)$(k).querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===s[k]));
+$("note").innerHTML=`<b>${N[s.dir][0]}</b>${N[s.dir][1]}`;const f=$("fit");
+f.innerHTML=s.dir==="today"?`<img src="today-${s.page}-${s.size}.jpg" alt="Current site, ${s.page} page">`:`<iframe title="${N[s.dir][0]} mockup" src="${s.dir}.html#${s.page}"></iframe>`;$("stage").scrollTop=0;size();}
+new ResizeObserver(size).observe($("stage"));show();
+}</script></body></html>
