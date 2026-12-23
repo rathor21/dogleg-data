@@ -61,6 +61,7 @@
 .cmp .is-b { background: var(--red); color: #fff; }
 /* The table holds the numbers of both shots, so the answer is their two names. */
 [data-mode="c"] .answer > :not(h2) { display: none; }
+[data-mode="c"] .lab { grid-template-columns: 492px minmax(0, 1fr); } /* holds "102.3 yd right" three times */
 [data-mode="c"] .answer h2 { font-size: clamp(44px, 4.4vw, 64px); }
 
 /* ---------------------------------------------------------------- folds */
@@ -78,6 +79,10 @@
 }
 
 /* ---------------------------------------------------------------- smaller screens */
+@media (max-width: 1279px) {
+  [data-mode="c"] .lab { grid-template-columns: 400px minmax(0, 1fr); gap: 14px 28px; }
+  .cmp :is(th, td) { padding: 8px 5px; font-size: 15px; }
+}
 @media (max-width: 1100px) {
   .win { grid-template-columns: minmax(0, 1fr); }
   .win-text { padding: 8px 8px 4px; }
@@ -90,8 +95,6 @@
 }
 @media (min-width: 621px) and (max-width: 860px) {
   .lab { --pic: 400px; gap: 14px 28px; }
-  [data-mode="c"] .lab { grid-template-columns: 352px minmax(0, 1fr); }
-  .cmp :is(th, td) { padding: 8px 5px; font-size: 15px; }
 }
 @media (max-width: 620px) {
   .band.is-top { padding-block: 14px 16px; }
@@ -100,7 +103,7 @@
   .swing .slider { grid-column: 1 / -1; }
   .swing .slider input { margin-block: -3px; }
   .band.is-rough { padding-block: 16px 24px; }
-  .lab { --pic: 330px; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 14px; }
+  .lab, [data-mode="c"] .lab { --pic: 330px; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 14px; }
   .lab :is(.stage, .extra) { grid-row: auto; grid-column: 1; }
   .lab .answer { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 14px; align-items: center; }
   .lab .answer h2 { grid-area: 1 / 2; align-self: end; font-size: 46px; }
@@ -131,6 +134,7 @@
 }
 
 /* A phone held sideways: the swing on one row, then the answer beside the picture. */
+@media (max-width: 440px) { .cmp td { white-space: normal; } } /* a long value takes two lines */
 @media (max-height: 480px) and (min-width: 621px) {
   .band.is-top .wrap { display: block; }
   .band.is-top h1 { font-size: 30px; }

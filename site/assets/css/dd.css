@@ -553,6 +553,10 @@ h2 + .text { margin-top: 20px; }
   .step button { width: 46px; }
   .site-head .wrap { padding-inline: 14px; }
   .site-nav { gap: 12px; }
+  .data:not(.is-compact) :where(th, td) { padding-inline: 8px; }
+  .data.is-compact { font-size: 14px; }
+  .data.is-compact :where(th, td) { padding-left: 4px; }
+  .data:is(.is-compact, table) :where(th:first-child) { min-width: 0; padding-left: 0; }
 }
 
 /* ---------------------------------------------------------------- 15 print */
