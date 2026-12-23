@@ -20,6 +20,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createModel } from "../../site/ball-flight/flight.js";
 import { createGapping } from "../../site/club-gapping/gapping.js";
+import { DEFAULTS as CLUB_START, createView as createClubView } from "../../site/club-gapping/view.js";
 import * as Air from "../../site/weather-carry/air.js";
 import { clubTable } from "../../site/weather-carry/carry.js";
 import { createView as createStrokesView } from "../../site/strokes-benchmark/view.js";
@@ -35,16 +36,19 @@ import * as Tees from "../../site/tee-picker/tees.js";
 import { pageView as teeView, parseQuery as teeQuery } from "../../site/tee-picker/view.js";
 import * as Range from "../../site/range-ball/rangeball.js";
 import { pageView as rangeView, parseQuery as rangeQuery, fmt as rangeFmt } from "../../site/range-ball/view.js";
+import { words as rangeWords } from "../../site/range-ball/words.js";
 import * as Putts from "../../site/make-putt/makeputt.js";
 import { pageView as puttsView, parseQuery as puttsQuery, fmt as puttsFmt, LADDER_FT as PUTTS_LADDER } from "../../site/make-putt/view.js";
 import { threeByHandicap, words as puttWords, worstMiss } from "../../site/make-putt/words.js";
 import * as Ace from "../../site/hole-in-one/ace.js";
 import { pageView as aceView, parseQuery as aceQuery } from "../../site/hole-in-one/view.js";
+import { START_PAR3S as ACE_PAR3S, words as aceWords } from "../../site/hole-in-one/words.js";
 import * as Start from "../../site/putt-start-line/startline.js";
 import { pageView as startView, parseQuery as startQuery, fmt as startFmt } from "../../site/putt-start-line/view.js";
 import { readState as startState, words as startWords } from "../../site/putt-start-line/words.js";
 import * as Up from "../../site/uphill-yardage/elevation.js";
 import { pageView as upView, parseQuery as upQuery, signed as upSigned, PLAYER_INFO as UP_PLAYERS } from "../../site/uphill-yardage/view.js";
+import { words as upWords } from "../../site/uphill-yardage/words.js";
 import * as Tempo from "../../site/swing-tempo/tempo.js";
 import { pageView as tempoView, PRESET_INFO as TEMPO_PRESETS } from "../../site/swing-tempo/view.js";
 import * as Drop from "../../site/drop-options/relief.js";
@@ -119,81 +123,39 @@ function flightModel() {
 
 function clubGapping(model) {
   const G = createGapping(model, readJson("club-gapping/data/gapping.json"));
+  const v = createClubView(G)(CLUB_START);
   const HS = [0, 5, 10, 15, 20, 25, 30];
-  const exactRef = (club, h, golfer) => {
-    const r = G.referenceCarry(club, h, golfer);
-    return r && r.band === h ? r : null;
+  const bag = (h, golfer) => new Map(G.bagTable(G.driverSpeed(h, golfer).mph).map((r) => [r.club, r]));
+  const men = HS.map((h) => bag(h, "men"));
+  const shot = (club, h, golfer) => G.carryByHandicap(club, h, golfer);
+  const yd = (club, h, golfer) => {
+    const r = shot(club, h, golfer);
+    return `${n0(r.yd)}${r.basis === "measured" ? "" : " <small>estimate</small>"}`;
   };
-  const speedTag = (ds, golfer) => {
-    const s = golfer === "men" ? "S1" : "S2";
-    if (ds.basis === "measured") return `<span class="cell-tag t-meas">${s}</span>`;
-    if (ds.basis === "interpolated") return `<span class="cell-tag t-interp">interp. ${s}</span>`;
-    return `<span class="cell-tag t-mod">modeled</span>`;
-  };
-  const carryAt = (h, golfer) => {
-    const ds = G.driverSpeed(h, golfer);
-    return { ds, rows: new Map(G.bagTable(ds.mph).map((r) => [r.club, r])) };
-  };
-  const men = new Map(HS.map((h) => [h, carryAt(h, "men")]));
-  const women = new Map(HS.map((h) => [h, carryAt(h, "women")]));
-
-  const r15 = exactRef("7i", 15, "men");
-  const r0 = exactRef("7i", 0, "men");
-  const r25 = exactRef("7i", 25, "men");
-  const w15 = exactRef("7i", 15, "women");
-  const m15 = men.get(15).rows.get("7i").carryYd;
+  const hybrid = bag(15, "men");
   const answer =
-    `A 15-handicap man carries a 7-iron about ${r15.yd} yards (Shot Scope, measured). ` +
-    `A scratch man carries it ${r0.yd} yards and a 25-handicap ${r25.yd} yards. ` +
-    `A 15-handicap woman carries a 7-iron about ${w15.yd} yards (Shot Scope, measured).`;
-
-  // Men: clubs down the side, handicaps across.
-  const head = `<thead><tr><th scope="col" class="l">Club</th>${HS.map((h) => `<th scope="col">Hcp ${h} <span class="u">yd</span></th>`).join("")}</tr></thead>`;
-  const speedRow = `<tr><th scope="row" class="l">Driver club speed <span class="u">mph</span></th>${HS.map((h) => {
-    const ds = men.get(h).ds;
-    return `<td>${n1(ds.mph)}${speedTag(ds, "men")}</td>`;
-  }).join("")}</tr>`;
-  const clubRows = G.clubIds.map((c) => `<tr><th scope="row" class="l">${esc(G.clubName(c))}</th>${HS.map((h) => `<td>${n0(men.get(h).rows.get(c).carryYd)}</td>`).join("")}</tr>`).join("");
-  const refRow = (club, label) => `<tr><th scope="row" class="l">${label} <span class="tag tag-measured">measured</span></th>${HS.map((h) => {
-    const r = exactRef(club, h, "men");
-    return r ? `<td class="strong">${r.yd}<span class="cell-tag t-meas"><a href="#s${r.sourceId.slice(1)}">${r.sourceId}</a></span></td>` : `<td><span class="muted">none</span></td>`;
-  }).join("")}</tr>`;
-  const menTable = `<div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-men-cap">
-      <table class="bag answers-table">
-        <caption id="answers-men-cap">Carry by club and handicap, men, standard air, in yards. Model rows are modeled; Shot Scope rows are measured.</caption>
-        ${head}
-        <tbody>${speedRow}</tbody>
-        <tbody>${clubRows}</tbody>
-        <tbody>${refRow("7i", "7-iron, Shot Scope")}${refRow("pw", "Pitching wedge, Shot Scope")}</tbody>
-      </table>
-    </div>`;
-
-  // Women: handicaps down the side.
-  const wHead = `<thead><tr><th scope="col" class="l">Handicap</th><th scope="col">Driver club speed <span class="u">mph</span></th><th scope="col">Driver carry <span class="u">yd</span></th><th scope="col">7-iron carry, model <span class="u">yd</span></th><th scope="col">7-iron carry, Shot Scope <span class="u">yd</span></th></tr></thead>`;
-  const wBody = HS.map((h) => {
-    const { ds, rows } = women.get(h);
-    const r = exactRef("7i", h, "women");
-    return `<tr><th scope="row" class="l">${h}</th><td>${n1(ds.mph)}${speedTag(ds, "women")}</td><td>${n0(rows.get("driver").carryYd)}</td><td>${n0(rows.get("7i").carryYd)}</td><td class="strong">${r ? `${r.yd}<span class="cell-tag t-meas"><a href="#s${r.sourceId.slice(1)}">${r.sourceId}</a></span>` : `<span class="muted">none</span>`}</td></tr>`;
-  }).join("");
-  const womenTable = `<div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-women-cap">
-      <table class="bag answers-table answers-narrow">
-        <caption id="answers-women-cap">Driver and 7-iron carry by handicap, women, standard air, in yards.</caption>
-        ${wHead}
-        <tbody>${wBody}</tbody>
-      </table>
-    </div>`;
-
-  const section = `<section class="card about answers" id="answers" aria-labelledby="answers-h">
-  <h2 id="answers-h">How far should I hit my 7 iron for my handicap?</h2>
-  <p class="answers-lead">${answer}</p>
-  <p>The Dogleg Data ball flight model puts the 15-handicap man's 7-iron at ${n0(m15)} yards, short of Shot Scope. <a href="#sources">Why the two differ</a>.</p>
-  <h3>Men, every club</h3>
-  ${menTable}
-  <h3>Women, driver and 7-iron</h3>
-  ${womenTable}
-  <p class="source-line">Measured: Shot Scope 7-iron (<a href="#s4">S4</a> men, <a href="#s5">S5</a> women) and pitching wedge (<a href="#s6">S6</a>, gender not stated) at published handicaps, TrackMan driver speed (<a href="#s1">S1</a>, <a href="#s2">S2</a>). Interp.: a straight line between two published handicaps. Modeled: every other carry, from the <a href="/ball-flight/">Dogleg Data ball flight model</a> at the handicap's driver speed. Use the tool above for metric units, any handicap or your own driver speed.</p>
-</section>`;
-  return { file: "club-gapping/index.html", section, answer, anchor: afterMain };
+    `A 15-handicap man carries a 7-iron about ${n0(shot("7i", 15, "men").yd)} yards, as measured by Shot Scope. ` +
+    `A scratch man carries it ${n0(shot("7i", 0, "men").yd)} yards and a 25-handicap ${n0(shot("7i", 25, "men").yd)} yards. ` +
+    `A 15-handicap woman carries a 7-iron about ${n0(shot("7i", 15, "women").yd)} yards. ` +
+    `Long clubs bunch up: we estimate that the 15-handicap man's hybrid and 3-iron land ${n0(hybrid.get("hybrid").gapYd)} yards apart.`;
+  const head = (first, list) => `<thead><tr><th scope="col">${first}</th>${list.map((x) => `<th scope="col">${x}</th>`).join("")}</tr></thead>\n<tbody>`;
+  const speeds = (golfer) => HS.map((h) => {
+    const ds = G.driverSpeed(h, golfer);
+    return `${n1(ds.mph)}${ds.basis === "measured" ? "" : " <small>estimate</small>"}`;
+  });
+  const row = (name, cells) => `<tr><th scope="row">${name}</th>${cells.map((c) => `<td>${c}</td>`).join("")}</tr>`;
+  const section = answersSection({
+    title: "How far should I hit my 7 iron for my handicap?",
+    lead: answer,
+    tables: [
+      { id: "answers-seven-cap", long: true, title: "7-iron and pitching wedge carry by handicap", caption: "Yards of carry. Shot Scope averages, through Golf Monthly. The source does not say if the wedge numbers are for men or women.", html: head("Handicap", ["7-iron, men", "7-iron, women", "Pitching wedge"]) + HS.map((h) => row(h, [yd("7i", h, "men"), yd("7i", h, "women"), yd("pw", h, "men")])).join("\n") + "</tbody>" },
+      { id: "answers-men-cap", long: true, title: "Every club, men", caption: "Yards of carry by handicap, from our ball flight model with a standard set of lofts. Every carry is an estimate, and most run short of what Shot Scope measured.", html: head("Club", HS.map((h) => (h === 0 ? "Scratch" : h))) + [row("Driver speed, mph", speeds("men")), ...G.clubIds.map((c) => row(G.clubName(c), men.map((m) => n0(m.get(c).carryYd))))].join("\n") + "</tbody>" },
+      { id: "answers-women-cap", long: true, title: "Driver and 7-iron, women", caption: "Yards of carry by handicap from the same model. Every carry is an estimate.", html: head("Handicap", ["Driver speed, mph", "Driver carry", "7-iron carry"]) + HS.map((h, i) => row(h, [speeds("women")[i], n0(bag(h, "women").get("driver").carryYd), n0(bag(h, "women").get("7i").carryYd)])).join("\n") + "</tbody>" },
+    ],
+    source: `Carry from Shot Scope, through Golf Monthly. Driver speed from TrackMan. <a href="#sources">Where the numbers come from</a> has every source and the limits. Set your own bag <a href="#main">in the tool above</a>.`,
+  });
+  const why = v.why();
+  return { file: "club-gapping/index.html", section, slots: { answer: v.answer(), note: v.pictureNote, bagNote: v.bagNote, bag: v.bag(), whyTitle: why.title, whyText: why.text, checkText: v.checkText, check: v.check() }, answer, anchor: afterMain };
 }
 
 // ---------------------------------------------------------------- 005 weather carry
@@ -485,26 +447,26 @@ function rangeBall(model) {
     mustMatch(`range-ball ${r.id}`, `${t.premium_yd} ${t.range_yd} ${rangeFmt(r.gap_pct, 1)}`, `${csv[col("premium_yd")]} ${csv[col("range_yd")]} ${rangeFmt(Number(csv[col("gap_pct")]), 1)}`);
     return { src: t.source, club: CLUB[t.club], prem: t.premium_yd, rng: t.range_yd, gap: `${rangeFmt(r.gap_pct, 1)}% shorter` };
   });
-  const s3 = [["Driver", Range.OFFSETS.driver], ["5-iron", Range.OFFSETS.mid], ["Pitching wedge", Range.OFFSETS.wedge]]
-    .map(([club, off]) => ({ src: "S3", club, prem: "not printed", rng: "not printed", gap: `${Math.abs(off)} yd ${off > 0 ? "shorter" : "longer"} (robot)` }));
+  const TESTER = { S1: "Golf Monthly", S2: "GOLF.com", S4: "Golf Digest" };
+  const robot = [["Driver", Range.OFFSETS.driver], ["5-iron", Range.OFFSETS.mid], ["Pitching wedge", Range.OFFSETS.wedge]]
+    .map(([club, off]) => ({ who: "GOLF.com robot", club, prem: "Not given", rng: "Not given", gap: `${Math.abs(off)} yards ${off > 0 ? "shorter" : "longer"}` }));
   const drv = Range.ratios("driver").map((r) => r.gap_pct);
-  const answer = `Range balls carried ${rangeFmt(Math.min(...drv), 0)} to ${rangeFmt(Math.max(...drv), 0)} percent shorter than a premium ball with a driver in three launch monitor tests (S1, S2, S4). `
-    + `${v.headline} At the wedge the tests split: the S3 robot had the range ball ${Math.abs(Range.OFFSETS.wedge)} yd longer with a pitching wedge.`;
-  const thead = `<thead><tr><th scope="col">Test</th><th scope="col">Club</th><th scope="col" class="num">Premium carry <span class="u">yd</span></th><th scope="col" class="num">Range carry <span class="u">yd</span></th><th scope="col">Range ball</th></tr></thead>`;
-  const tbody = [...rows, ...s3].map((r) => `<tr><th scope="row">${r.src}</th><td>${esc(r.club)}</td><td class="num">${r.prem}</td><td class="num">${r.rng}</td><td>${esc(r.gap)}</td></tr>`).join("");
-  const section = `<section class="card answers" id="answers" aria-labelledby="answers-h">
-  <h2 id="answers-h">How much shorter are range balls than real balls?</h2>
-  <p class="answers-lead">${esc(answer)}</p>
-  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
-    <table class="tbl answers-table">
-      <caption id="answers-cap">Carry with a premium ball and a range ball in four published tests (S1 to S4). S3 printed yard gaps only.</caption>
-      ${thead}
-      <tbody>${tbody}</tbody>
-    </table>
-  </div>
-  <p class="source-line">Tests: Golf Monthly on a QuadMax <span class="srcs">(<a class="sref" href="#s1">S1</a>)</span>, GOLF.com on a GC Quad <span class="srcs">(<a class="sref" href="#s2">S2</a>)</span>, the GOLF.com robot <span class="srcs">(<a class="sref" href="#s3">S3</a>)</span> and Golf Digest at 10 shots per ball <span class="srcs">(<a class="sref" href="#s4">S4</a>)</span>. Each is one tester or robot with one range ball. No test covers limited flight balls, woods or hybrids. Use the tool above for your own carry.</p>
-</section>`;
-  return { file: "range-ball/index.html", section, answer, anchor: afterMain };
+  const w = rangeWords(rangeQuery(""), model);
+  const answer = `Range balls carried ${rangeFmt(Math.min(...drv), 0)} to ${rangeFmt(Math.max(...drv), 0)} percent shorter than a premium ball with a driver in three tests, by Golf Monthly, GOLF.com and Golf Digest. ` +
+    `With a mid iron they came up ${w.pct} percent short, so a ${v.carry_text}-yard range carry works out to about ${v.band_text} yards with a real ball. ` +
+    `Wedge tests disagree: a robot hit the range ball ${Math.abs(Range.OFFSETS.wedge)} yards farther with a pitching wedge.`;
+  const section = answersSection({
+    title: "How much shorter are range balls than real balls?",
+    lead: answer,
+    tables: [{
+      id: "answers-cap", title: "Every test we found",
+      caption: "Carry in yards with a premium ball and a range ball in four published tests. The robot test printed only the yards between them.",
+      html: `<thead><tr><th scope="col">Test</th><th scope="col">Club</th><th scope="col">Real ball</th><th scope="col">Range ball</th><th scope="col">The range ball is</th></tr></thead>\n<tbody>${[...rows.map((r) => ({ ...r, who: TESTER[r.src] })), ...robot].map((r) => `<tr><th scope="row">${r.who}</th><td>${r.club}</td><td>${r.prem}</td><td>${r.rng}</td><td>${r.gap}</td></tr>`).join("\n")}</tbody>`,
+    }],
+    source: `Each test is one tester or a robot with one make of range ball. None covers limited flight balls, woods or hybrids. <a href="#sources">Where the numbers come from</a> has every source and the limits. Set your own carry <a href="#main">in the tool above</a>.`,
+  });
+  const slots = { answer: w.answer(), note: w.pictureNote, testsTitle: w.testsTitle, tests: w.tests(), testsNote: w.testsNote, whyText: w.whyText, why: w.why(), speedText: w.speedText, coach: w.coach() };
+  return { file: "range-ball/index.html", section, slots, answer, anchor: afterMain };
 }
 
 // ---------------------------------------------------------------- 015 make-putt odds
@@ -584,37 +546,34 @@ function holeInOne() {
   mustMatch("hole-in-one default tour", v.tour_text, cell(v.yd, "tour_n"));
   const avg = Ace.CLAIMS.find(([src, who]) => src === "S1" && who === "average")[2];
   const answer =
-    `From ${v.len_text} a ${v.hcp} handicap makes about ${v.hcp_text.replace("1 in", "1 ace in")} tee shots, modeled from Shot Scope par-3 misses by handicap (S10). ` +
-    `A PGA Tour player makes about ${v.tour_text}, modeled from PGA Tour 2026 proximity (S7). ` +
-    `The famous ${avg.toLocaleString("en-US")} to 1 for an average player (National Hole in One Registry, S1) comes with no method.`;
+    `From 150 yards a ${v.hcp} handicap makes about ${v.hcp_text.replace("1 in", "1 ace in")} tee shots, by our estimate from Shot Scope's average misses on par 3s. ` +
+    `A PGA Tour player makes about ${v.tour_text}, an estimate from the PGA Tour's 2026 numbers. ` +
+    `The famous ${avg.toLocaleString("en-US")} to 1 for an average player comes from the National Hole in One Registry, which gives no method.`;
 
-  const HC = [0, 10, 15, 20, 25];
+  const HC = [0, 5, 10, 15, 20, 25, 30];
   const rows = [100, 125, 150, 175, 200, 225, 250].map((yd) => {
-    const r = Ace.make(yd, 0);
-    const tour = Ace.oddsText(r.tour_n);
+    const tour = Ace.oddsText(Ace.make(yd, 0).tour_n);
     mustMatch(`hole-in-one ${yd} yd tour`, tour, cell(yd, "tour_n"));
     const hcps = HC.map((h) => {
       const text = Ace.oddsText(Ace.make(yd, h).hcp_n);
-      mustMatch(`hole-in-one ${yd} yd hcp ${h}`, text, cell(yd, `hcp_${h}_n`));
+      if (col(`hcp_${h}_n`) >= 0) mustMatch(`hole-in-one ${yd} yd hcp ${h}`, text, cell(yd, `hcp_${h}_n`));
       return text;
     });
-    return { yd, note: yd < Ace.S10_MID_YD[0] ? "held flat" : r.extrap ? "extended" : "", tour, hcps };
+    return `<tr><th scope="row">${yd} yards</th>${[...hcps, tour].map((t) => `<td>${t}</td>`).join("")}</tr>`;
   });
-  const thead = `<thead><tr><th scope="col">Length <span class="u">yd</span></th>${HC.map((h) => `<th scope="col" class="num">${h} hcp <span class="u">MODELED, S10</span></th>`).join("")}<th scope="col" class="num">PGA Tour <span class="u">MODELED, S7</span></th></tr></thead>`;
-  const tbody = rows.map((r) => `<tr><th scope="row">${r.yd}${r.note ? ` <span class="u">${r.note}</span>` : ""}</th>${r.hcps.map((t) => `<td class="num">${t}</td>`).join("")}<td class="num">${r.tour}</td></tr>`).join("");
-  const section = `<section class="card answers" id="answers" aria-labelledby="answers-h">
-  <h2 id="answers-h">What are my odds of a hole in one?</h2>
-  <p class="answers-lead">${esc(answer)}</p>
-  <p class="answers-cap" id="answers-cap">Odds of an ace with one tee shot at stimp 10, by par-3 length: 0 to 25 handicap from Shot Scope par-3 misses (S10) and PGA Tour from 2026 proximity (S7), both modeled. Under 125 yd the model holds the odds flat; past 225 yd it runs the last line on, past the data.</p>
-  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
-    <table class="tbl answers-table">
-      ${thead}
-      <tbody>${tbody}</tbody>
-    </table>
-  </div>
-  <p class="source-line">Model: a round pattern of tee shots centred on the pin, its spread set by the mean miss, times the area where a rolling ball still drops <span class="srcs">(<a class="sref" href="#s12">S12</a>)</span>. That area is an upper bound: no bounce, spin or fly-in, so real odds run longer. Misses: Shot Scope <span class="srcs">(<a class="sref" href="#s10">S10</a>)</span>, PGA Tour 2026 <span class="srcs">(<a class="sref" href="#s7">S7</a>)</span>. Use the tool above for your own length, handicap and green speed.</p>
-</section>`;
-  return { file: "hole-in-one/index.html", section, answer, anchor: afterMain };
+  const section = answersSection({
+    title: "What are my odds of a hole in one?",
+    lead: answer,
+    tables: [{
+      id: "answers-cap", long: true, title: "Hole-in-one odds by handicap and length",
+      caption: "Odds of an ace with one tee shot on a green at 10 on the stimp. Every number is an estimate. We have no data under 125 yards or past 225, or for a 30 handicap, so those hold or carry on the last line.",
+      html: `<thead><tr><th scope="col">Hole</th>${HC.map((h) => `<th scope="col">${h === 0 ? "Scratch" : `${h} handicap`}</th>`).join("")}<th scope="col">Tour pros</th></tr></thead>\n<tbody>${rows.join("\n")}</tbody>`,
+    }],
+    source: `Average misses from Shot Scope, through Golf Monthly, and from the PGA Tour, 2026. Real odds are longer, because we leave out bounce and spin. <a href="#sources">Where the numbers come from</a> has every source and the limits. Set your own hole <a href="#main">in the tool above</a>.`,
+  });
+  const w = aceWords({ ...aceQuery(""), n: ACE_PAR3S });
+  const slots = { answer: w.answer(), note: w.pictureNote, claims: w.claims(), counts: w.counts(), ladderNote: w.ladderNote, ladder: w.ladder(), tighter: w.tighter, patternText: w.patternText, catchText: w.catchText, coach: w.coach() };
+  return { file: "hole-in-one/index.html", section, slots, answer, anchor: afterMain };
 }
 
 // ---------------------------------------------------------------- 017 putt start-line lab
@@ -689,39 +648,38 @@ function uphillYardage(model) {
   const cols = ["h_m30", "h_m20", "h_m10", "h_p10", "h_p20", "h_p30"];
   const c7 = Object.fromEntries(Up.PLAYERS.map((p) => [p, Up.distText(-E.changeYd("7i", p, 10), "yd")]));
   for (const p of Up.PLAYERS) mustMatch(`uphill-yardage 7 iron +10 yd ${p}`, c7[p], pub.headline.change_7i_plus10_texts[p]);
-  const body = Up.PLAYERS.map((p) => {
-    const r = rows.get(`${p}|7i`);
-    if (!r) throw new Error(`uphill-yardage: no results row for ${p} 7i`);
-    const flat = String(Math.floor(E.carryTo("7i", p, 0) + 0.5));
-    mustMatch(`uphill-yardage ${p} 7i level carry`, flat, String(Math.floor(Number(r.flat_yd) + 0.5)));
+  const row = (p, id) => {
+    const r = rows.get(`${p}|${id}`);
+    if (!r) throw new Error(`uphill-yardage: no results row for ${p} ${id}`);
+    const flat = String(Math.floor(E.carryTo(id, p, 0) + 0.5));
+    mustMatch(`uphill-yardage ${p} ${id} level carry`, flat, String(Math.floor(Number(r.flat_yd) + 0.5)));
     const cells = Up.TABLE_H_YD.map((h, i) => {
-      const x = E.changeYd("7i", p, h);
+      const x = E.changeYd(id, p, h);
       const t = x === null ? "does not reach" : upSigned(x);
-      mustMatch(`uphill-yardage ${p} 7i ${h} yd`, t, r[cols[i]] === "" ? "does not reach" : upSigned(Number(r[cols[i]])));
-      return t;
+      mustMatch(`uphill-yardage ${p} ${id} ${h} yd`, t, r[cols[i]] === "" ? "does not reach" : upSigned(Number(r[cols[i]])));
+      return t === "does not reach" ? "No reach" : t;
     });
-    const info = UP_PLAYERS[p];
-    const src = info.ref ? `${info.src}, ${info.ref}` : info.src;
-    return `<tr><th scope="row">${esc(info.name)} <span class="u">${esc(src)}</span></th><td class="num">${flat}</td>${cells.map((t) => `<td class="num">${esc(t)}</td>`).join("")}</tr>`;
-  }).join("");
+    return `<tr><th scope="row">${UP_PLAYERS[p].name}, ${id === "7i" ? "7-iron" : id === "pw" ? "wedge" : "driver"}</th><td>${flat}</td>${cells.map((t) => `<td>${t}</td>`).join("")}</tr>`;
+  };
+  const yards = (t) => t.replace(/ yd$/, "");
+  const w = upWords(E, upQuery(""));
   const answer =
-    `A green 30 ft (10 yd) above you plays about ${c7.pga.replace(/ yd$/, "")} to ${c7.amateur} longer with a 7 iron, modeled: Tour men ${c7.pga}, Tour women ${c7.lpga} and an average amateur ${c7.amateur}, from the Dogleg Data ball flight model with TrackMan 2023 Tour presets (S1, S2). ` +
-    `At ${v.d_text} to a green ${v.h_text}, an average amateur's shot ${v.big.replace(/^Plays/, "plays")} with a ${v.club_line.replace(/^(\w+ \w+)/, (m) => m.toLowerCase())}. ` +
-    "Higher, steeper flights lose less to a rise, and downhill gains less than uphill costs. Measuring elevation change is not allowed in a round under Rule 4.3a(1) (S11).";
-  const thead = `<thead><tr><th scope="col">7 iron</th><th scope="col" class="num">Level carry <span class="u">yd</span></th>${Up.TABLE_H_YD.map((h) => `<th scope="col" class="num">${Math.abs(h)} yd ${h > 0 ? "up" : "down"} <span class="u">${Math.abs(h) * 3} ft</span></th>`).join("")}</tr></thead>`;
-  const section = `<section class="card answers" id="answers" aria-labelledby="answers-h">
-  <h2 id="answers-h">How much club for an uphill shot?</h2>
-  <p class="answers-lead">${esc(answer)}</p>
-  <p class="answers-cap" id="answers-cap">Change in 7 iron carry, yd, for a green above (up) or below (down) the ball, against the model's own level carry. Negative is shorter. MODELED: no published test measures carry to a raised green.</p>
-  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
-    <table class="tbl answers-table">
-      ${thead}
-      <tbody>${body}</tbody>
-    </table>
-  </div>
-  <p class="source-line">Model: the 004 ball flight model in still, standard air, with the flight ending where the ball comes down through the green&rsquo;s height <span class="srcs">(<a class="sref" href="#s16">S16</a>)</span>. Tour presets from TrackMan 2023 <span class="srcs">(<a class="sref" href="#s1">S1</a>,</span> <span class="srcs"><a class="sref" href="#s2">S2</a>)</span>; the average amateur preset has no handicap source. Use the tool above for your own distance, height and player.</p>
-</section>`;
-  return { file: "uphill-yardage/index.html", section, answer, anchor: afterMain };
+    `A green 30 feet above you plays about ${yards(c7.pga)} to ${yards(c7.amateur)} yards longer with a 7-iron, by our estimate. ` +
+    `At 150 yards to a green 30 feet up, an average amateur's shot plays like ${w.n(w.s.plays_like_yd)} yards and takes a 4-iron. ` +
+    `A green 30 feet below you plays about ${w.n(E.changeYd("7i", "amateur", -10))} yards shorter. ` +
+    "Higher shots lose less to a rise. In a round, Rule 4.3a does not let you measure slope.";
+  if (w.s.club !== "4i") throw new Error("uphill-yardage: the default club is not the 4-iron");
+  const section = answersSection({
+    title: "How much club for an uphill shot?",
+    lead: answer,
+    tables: [{
+      id: "answers-cap", long: true, title: "How a hill changes your carry",
+      caption: "Yards of carry gained or lost against level ground. Negative is shorter. Every number is an estimate: no published test measures carry to a raised green.",
+      html: `<thead><tr><th scope="col">Golfer and club</th><th scope="col">Level carry</th>${Up.TABLE_H_YD.map((h) => `<th scope="col">${Math.abs(h) * 3} ft ${h > 0 ? "up" : "down"}</th>`).join("")}</tr></thead>\n<tbody>${Up.PLAYERS.flatMap((p) => ["driver", "7i", "pw"].map((id) => row(p, id))).join("\n")}</tbody>`,
+    }],
+    source: `Our ball flight model in still air, with TrackMan's 2023 Tour averages. The average amateur has no handicap source. <a href="#sources">Where the numbers come from</a> has every source and the limits. Set your own shot <a href="#main">in the tool above</a>.`,
+  });
+  return { file: "uphill-yardage/index.html", section, slots: { answer: w.answer(), note: w.pictureNote, tableTitle: w.tableTitle, table: w.table(), thumbsNote: w.thumbsNote, thumbs: w.thumbs(), coach: w.coach(), sight: w.sight }, answer, anchor: afterMain };
 }
 
 // ---------------------------------------------------------------- 019 swing tempo trainer
