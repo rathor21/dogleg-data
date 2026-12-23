@@ -32,8 +32,11 @@ import { assumed as augustaAssumed, parts as augustaParts, words as augustaWords
 import * as Putt from "../../site/putting-speed/putt.js";
 import { pageView as puttView, parseQuery as puttQuery } from "../../site/putting-speed/view.js";
 import { readState as speedState, words as speedWords } from "../../site/putting-speed/words.js";
+import * as Shots from "../../site/shots-received/shots.js";
+import { SAMPLE as SHOTS_TEE, readState as shotsState, words as shotsWords } from "../../site/shots-received/words.js";
 import * as Tees from "../../site/tee-picker/tees.js";
-import { pageView as teeView, parseQuery as teeQuery } from "../../site/tee-picker/view.js";
+import { CLUB_NAME, pageView as teeView, parseQuery as teeQuery } from "../../site/tee-picker/view.js";
+import { words as teeWords } from "../../site/tee-picker/words.js";
 import * as Range from "../../site/range-ball/rangeball.js";
 import { pageView as rangeView, parseQuery as rangeQuery, fmt as rangeFmt } from "../../site/range-ball/view.js";
 import { words as rangeWords } from "../../site/range-ball/words.js";
@@ -381,6 +384,37 @@ function puttingSpeed() {
   return { file: "putting-speed/index.html", section, slots, answer, anchor: afterMain };
 }
 
+// ---------------------------------------------------------------- 009 shots received
+
+function shotsReceived() {
+  // The page's own first screen, checked against results/published.json.
+  const w = shotsWords(shotsState(""));
+  const pub = readResults("009-shots-received/results/published.json").default;
+  const { cr, sr, par } = SHOTS_TEE;
+  const ch = (i) => Shots.courseHandicap(i, cr, sr, par);
+  const get = (i, format) => Shots.playingHandicap(ch(i), Shots.FORMATS[format]);
+  mustMatch("shots-received default card", `${w.cardTitle}.`, pub.card.summary);
+  mustMatch("shots-received default Course Handicap", n1(ch(15)), pub.course_handicap_text);
+  for (const r of pub.strip) mustMatch(`shots-received index ${r.index}`, String(get(r.index, "individual_stroke")), String(r.playing_handicap));
+  const answer =
+    `A 15 index gets ${pub.playing_handicap} shots in individual stroke play on a sample tee with a Course Rating of ${cr}, a Slope Rating of ${sr} and a par of ${par}. ` +
+    `The Course Handicap there is ${pub.course_handicap_text}, and the Rules of Handicapping recommend ${pub.inputs.allowance_pct}% of it. In a singles match at 100% the same golfer gets ${pub.playing_handicap_100}.`;
+  const rows = [0, 5, 10, 15, 20, 25, 30, 36, 45, 54].map((i) =>
+    `<tr><th scope="row">${i}</th><td>${n1(ch(i))}</td>${["individual_stroke", "fourball_stroke", "singles_match"].map((f) => `<td>${get(i, f)}</td>`).join("")}</tr>`);
+  const section = answersSection({
+    title: "How many shots does a 15 handicap get?",
+    lead: answer,
+    tables: [{
+      id: "answers-cap", long: true, title: "Shots by Handicap Index",
+      caption: `On the sample tee: Course Rating ${cr}, Slope Rating ${sr}, par ${par}. Your own tee changes every number.`,
+      html: `<thead><tr><th scope="col">Index</th><th scope="col">Course Handicap</th><th scope="col">Stroke play, 95%</th><th scope="col">Four-ball stroke play, 85%</th><th scope="col">Singles match, 100%</th></tr></thead>\n<tbody>${rows.join("\n")}</tbody>`,
+    }],
+    source: `From the USGA and R&amp;A Rules of Handicapping, Rules 6.1 and 6.2 and Appendix C. The sample tee is the worked example in Rule 6.1b, and we assume its par. <a href="#sources">Where the numbers come from</a> has every rule. Type your own tee <a href="#main">in the tool above</a>.`,
+  });
+  const slots = { answer: w.answer(), cardTitle: w.cardTitle, card: w.card(), cardNote: w.cardNote, tees: w.tees(), teesNote: w.teesNote, bar: w.bar(), sums: w.sums(), formula: w.formula, allowNow: w.allowNow };
+  return { file: "shots-received/index.html", section, slots, answer, anchor: afterMain };
+}
+
 // ---------------------------------------------------------------- 013 tee picker
 
 function teePicker() {
@@ -388,17 +422,19 @@ function teePicker() {
   const v = teeView(teeQuery(""));
   const pub = readResults("013-tee-picker/results/published.json").default.view;
   for (const k of ["drive_text", "band_text", "pick_name", "pick_len_text", "proof", "headline"]) mustMatch(`tee-picker default ${k}`, v[k], pub[k]);
+  const at = Tees.plan(v.drive_yd, Tees.DEFAULT_SETS.map(([name, yards]) => ({ name, yards })));
+  const pick = at.sets[at.pick], left = pick.approach;
   const answer =
-    `${v.headline.replace(" play ", " the PGA of America and USGA Tee It Forward chart (S1) says play ").replace("drive,", "total drive,")
-      .replace(" On this card that is ", " On a card of the USGA's five suggested lengths, 3,600 to 6,800 yd (S4), that is ")} ` +
-    `${v.proof.replace("(default, modeled)", "(modeled from Longleaf, S5)")}`;
+    `With a ${v.drive_text}-yard drive, carry plus roll, play from ${v.band_text} yards, says the Tee It Forward chart from the PGA of America and the USGA. ` +
+    `On a card with the USGA's five suggested lengths, 3,600 to 6,800 yards, that is the ${v.pick_len_text}-yard set. ` +
+    `From there a par 4 of about ${n0(pick.par4_yd)} yards leaves you ${n0(left.left_yd)} yards, a ${CLUB_NAME[left.club]}, by our estimate.`;
 
   // The eight chart rows, with the set the default card points to. Checked against results/bands.csv.
   const card = Tees.DEFAULT_SETS.map(([name, yards]) => ({ name, yards }));
   const rows = Tees.CHART.map(([d]) => {
     const p = Tees.plan(d, card);
     const pick = p.sets[p.pick];
-    return { d, lo: p.band.lo_yd, hi: p.band.hi_yd, pick: pick.name, yards: pick.yards, verdict: pick.status === "in" ? "in band" : `${n0(pick.gap_yd)} yd ${pick.status}` };
+    return { d, lo: p.band.lo_yd, hi: p.band.hi_yd, pick: pick.name, yards: pick.yards, verdict: pick.status === "in" ? "inside" : `${n0(pick.gap_yd)} ${pick.status === "short" ? "shorter" : "longer"}` };
   });
   const lines = readFileSync(join(SITE, "..", "analysis", "013-tee-picker", "results", "bands.csv"), "utf8").trim().split("\n");
   const head = lines[0].split(",");
@@ -409,21 +445,19 @@ function teePicker() {
     if (!g) throw new Error(`tee-picker: no bands.csv row for ${r.d} yd`);
     mustMatch(`tee-picker ${r.d} yd`, [n0(r.lo), n0(r.hi), r.pick].join(" "), [n0(Number(g[col("lo_yd")])), n0(Number(g[col("hi_yd")])), g[col("pick")]].join(" "));
   }
-  const thead = `<thead><tr><th scope="col">Driver distance <span class="u">total, yd</span></th><th scope="col" class="num">18-hole length <span class="u">yd</span></th><th scope="col">Set on a five-set card</th></tr></thead>`;
-  const tbody = rows.map((r) => `<tr><th scope="row">${r.d}</th><td class="num">${n0(r.lo)} to ${n0(r.hi)}</td><td>${esc(r.pick)} (${n0(r.yards)}), ${r.verdict}</td></tr>`).join("");
-  const section = `<section class="card answers" id="answers" aria-labelledby="answers-h">
-  <h2 id="answers-h">What tees should I play for my driving distance?</h2>
-  <p class="answers-lead">${esc(answer)}</p>
-  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
-    <table class="tbl answers-table">
-      <caption id="answers-cap">The Tee It Forward chart rows (S1), and the set each row points to on a card of 3,600, 4,400, 5,200, 6,000 and 6,800 yd (S4).</caption>
-      ${thead}
-      <tbody>${tbody}</tbody>
-    </table>
-  </div>
-  <p class="source-line">Chart: PGA of America and USGA, Tee It Forward <span class="srcs">(<a class="sref" href="#s1">S1</a>)</span>, a guideline, rows every 25 yd. Set lengths: the USGA's suggested setup <span class="srcs">(<a class="sref" href="#s4">S4</a>)</span>; the names are ours. Between rows the tool above draws a straight line, labeled modeled. Use it for your own drive and card.</p>
-</section>`;
-  return { file: "tee-picker/index.html", section, answer, anchor: afterMain };
+  const section = answersSection({
+    title: "What tees should you play for your driving distance?",
+    lead: answer,
+    tables: [{
+      id: "answers-cap", long: true, title: "Tees by driving distance",
+      caption: "The rows of the Tee It Forward chart, and the closest set on a sample card of 3,600, 4,400, 5,200, 6,000 and 6,800 yards.",
+      html: `<thead><tr><th scope="col">Drive</th><th scope="col">18 holes</th><th scope="col">Closest set</th></tr></thead>\n<tbody>${rows.map((r) => `<tr><th scope="row">${r.d} yards</th><td>${n0(r.lo)} to ${n0(r.hi)}</td><td>${n0(r.yards)} <small>${r.verdict}</small></td></tr>`).join("\n")}</tbody>`,
+    }],
+    source: `Chart: PGA of America and USGA, Tee It Forward, 2011, a guideline. Set lengths: the USGA's suggested setup. <a href="#sources">Where the numbers come from</a> has every source and the limits. Type your own drive and card <a href="#main">in the tool above</a>.`,
+  });
+  const w = teeWords(teeQuery(""));
+  const slots = { answer: w.answer(), note: w.pictureNote, ladderNote: w.ladderNote, ladder: w.ladder(), coach: w.coach() };
+  return { file: "tee-picker/index.html", section, slots, answer, anchor: afterMain };
 }
 
 // ---------------------------------------------------------------- 014 range ball converter
@@ -987,7 +1021,7 @@ function writeAbstract(html, answer) {
 }
 
 const model = flightModel();
-const pages = [clubGapping(model), weatherCarry(model), strokesBenchmark(), aimSandbox(), augustaAim(), puttingSpeed(), teePicker(), rangeBall(model), makePutt(), holeInOne(), puttStartLine(), uphillYardage(model), swingTempo(), dropOptions(), swingSpeed(), practiceShuffler(), teeShot(), fairwayWorth()];
+const pages = [clubGapping(model), weatherCarry(model), strokesBenchmark(), aimSandbox(), augustaAim(), puttingSpeed(), shotsReceived(), teePicker(), rangeBall(model), makePutt(), holeInOne(), puttStartLine(), uphillYardage(model), swingTempo(), dropOptions(), swingSpeed(), practiceShuffler(), teeShot(), fairwayWorth()];
 for (const p of pages) {
   if (/\u2014/.test(p.section + Object.values(p.slots ?? {}).join(""))) throw new Error(`${p.file}: em dash in generated text`);
   const path = join(SITE, p.file);
