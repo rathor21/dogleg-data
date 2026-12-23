@@ -36,6 +36,10 @@ Scores from before and after are on different claims, so a difference between th
 | Putting speed | | 0.813 |
 | Putt start line | | 0.813 |
 | Aim sandbox | | 0.875 (first try 0.750) |
+| Club gapping | | 0.909 |
+| Uphill yardage | | 0.938 |
+| Range ball | | 0.854 |
+| Hole-in-one | | 0.875 |
 | Each other tool, one row | | |
 
 Holdout: the private scenarios were written against the old pages. The evaluator checks them against the new claims before the first gate run.

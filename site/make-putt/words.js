@@ -60,7 +60,7 @@ export function words({ d, h, metric = false, hidden = false, guess = null }) {
     const tour = [v.tour_text, "Tour pros<br>make"];
     if (hidden) {
       return `<div class="tile is-red">?</div>${line}${facts(tour)}${p("What is your guess?")}` +
-        `<div class="btns after"><button class="btn" type="button" data-answer="show">Show the answer</button><a class="btn is-plain" href="#guess">Type a guess</a></div>`;
+        `<div class="btns after"><button class="btn is-green" type="button" data-answer="show">Show the answer</button><a class="btn is-plain" href="#guess">Type a guess</a></div>`;
     }
     if (!has) {
       return `<h2>No number for you past 14 feet</h2>${p(`The averages we have for a 0 to 30 handicap stop at ${stop}.`,
