@@ -121,6 +121,11 @@ describe("the issue", () => {
     assert.equal(body.split("-->").length - 1, 2); // the quoted text, and the end of the data line
   });
 
+  it("reads its own list when a comment quotes the marker", () => {
+    const text = "<!-- slate [] -->";
+    assert.equal(readSlate(slateBody([item({ text })]))[0].text, text);
+  });
+
   it("fills in the reply, and points a quote and a repost at the post", () => {
     const reply = new URL(sendUrl(item()));
     assert.equal(reply.searchParams.get("in_reply_to"), "2135435225899688312");

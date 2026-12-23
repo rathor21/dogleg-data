@@ -5,12 +5,19 @@
  * A post with no number of its own has null there, and the finding is the headline.
  */
 const EST = "An estimate from our ball flight model.";
+const TOUR = "An estimate for a Tour player from our ball flight model.";
 const AIM = "An estimate for a 15 handicap from 150 yards, from our model and Arccos averages.";
 const DROP = "An estimate for a 15 handicap, from PGA Tour shots scaled to the handicap.";
 const PUTT = "An estimate from Penner's physics of putting. A 10-foot putt on a stimp 10 green.";
 const LINE = "An estimate from our start line model.";
 
 export const CARDS = {
+  "004-01": ["ball-flight/", "#fig-start", "3.3°", "right is where a driver starts with the face 4 degrees open", [["0.7°", "right with the path 4 degrees right"]], TOUR],
+  "004-02": ["ball-flight/", "#fig-curve", "18.1 yd", "of driver curve with the face 2 degrees open to the path", [["2.6 yd", "from a wedge"]], TOUR],
+  "004-03": ["ball-flight/", null, "322 yd", "is where a driver draw finishes. The fade stops sooner.", [["293 yd", "the fade"]], "An estimate for a Tour player from our ball flight model. Path 4 degrees one way, face square."],
+  "004-04": ["ball-flight/", null, "16 yd", "of curve right from a driver hit half an inch toward the heel", [["2.1°", "left at the start"], ["11 yd", "less carry"]], TOUR],
+  "004-05": ["ball-flight/", null, "15 yd", "of carry lost when you hit up on a 7-iron", [["172 yd", "hit 3.9 degrees down"], ["157 yd", "hit 3 degrees up"]], TOUR],
+
   "006-03": ["club-gapping/?h=15&g=m&s=88&c=hybrid", "#ladder", "4.2 yd", "between the hybrid and the 3-iron at 88 mph of driver speed", [], EST],
 
   "007-01": ["strokes-benchmark/?h=20&t=15", "#hole", "1.9", "of the 5 strokes between a 20 handicap and a 15 are in approach shots", [], "An estimate from Arccos data, via Golf Monthly."],
