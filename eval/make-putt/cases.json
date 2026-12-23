@@ -67,7 +67,24 @@
    "mobile": true
   },
   "url": "d=8&h=25&v=1",
-  "focus": "Either a make percent labeled as an estimate or a plain sentence that no source covers this handicap, in the place of the answer. Tour about 50 with its source one tap away."
+  "focus": "18% as the one large number, labeled as an estimate beside or right under it; words that Arccos stops at 20 handicap and Shot Scope sets the drop past it; Tour about 50 with its source one tap away."
+ },
+ {
+  "id": "phone-high-handicap-long",
+  "page": "make-putt/",
+  "tags": [
+   "phone",
+   "state"
+  ],
+  "scenario": "A 28 handicap on a phone checks a 20 ft putt, past the handicap data on length.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "d=20&h=28&v=1",
+  "focus": "No handicap percent; a plain sentence that the handicap data stop at 14 ft, in the place of the answer. Tour about 15 percent beside it or one tap away. No estimate label where no number shows."
  },
  {
   "id": "phone-long-putt",

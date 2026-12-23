@@ -20,7 +20,7 @@
   ],
   "HCP_MODEL": [
    0.0,
-   20.0
+   30.0
   ],
   "H_YD": 0.6666666666666666,
   "LENGTH_FT": [
@@ -217,6 +217,22 @@
   ],
   "SA_TOUR": 1.46,
   "SD": 0.057,
+  "SS_BAND": [
+   3,
+   6
+  ],
+  "SS_PAST_20": [
+   [
+    25,
+    48,
+    55
+   ],
+   [
+    30,
+    40,
+    48
+   ]
+  ],
   "T_YD": 0.5
  },
  "errors": [
@@ -271,7 +287,7 @@
   },
   {
    "args": [
-    21
+    30.5
    ],
    "fn": "sa_for"
   },
@@ -283,7 +299,7 @@
   },
   {
    "args": [
-    25
+    31
    ],
    "fn": "half_ft"
   },
@@ -363,13 +379,13 @@
     {
      "hi_ft": 5,
      "lo_ft": 3,
-     "modeled_pct": 70.10249154898455,
+     "modeled_pct": 70.10249154898456,
      "s6_pct": 69
     },
     {
      "hi_ft": 9,
      "lo_ft": 6,
-     "modeled_pct": 38.06870855206773,
+     "modeled_pct": 38.06870855206774,
      "s6_pct": 39
     },
     {
@@ -380,21 +396,21 @@
     }
    ],
    "hcp": 0,
-   "rms_pts": 0.9638424091047361,
-   "sa_deg": 2.2628411984459245
+   "rms_pts": 0.9638424091047392,
+   "sa_deg": 2.2628411984459236
   },
   {
    "bands": [
     {
      "hi_ft": 5,
      "lo_ft": 3,
-     "modeled_pct": 63.88640372720167,
+     "modeled_pct": 63.88640372720168,
      "s6_pct": 63
     },
     {
      "hi_ft": 9,
      "lo_ft": 6,
-     "modeled_pct": 33.580736260381435,
+     "modeled_pct": 33.58073626038143,
      "s6_pct": 34
     },
     {
@@ -405,7 +421,7 @@
     }
    ],
    "hcp": 5,
-   "rms_pts": 1.036154821889574,
+   "rms_pts": 1.036154821889579,
    "sa_deg": 2.6041555333514816
   },
   {
@@ -425,12 +441,12 @@
     {
      "hi_ft": 14,
      "lo_ft": 10,
-     "modeled_pct": 16.21233191532467,
+     "modeled_pct": 16.212331915324665,
      "s6_pct": 20
     }
    ],
    "hcp": 10,
-   "rms_pts": 3.053856409417986,
+   "rms_pts": 3.053856409417987,
    "sa_deg": 2.984173633923761
   },
   {
@@ -450,12 +466,12 @@
     {
      "hi_ft": 14,
      "lo_ft": 10,
-     "modeled_pct": 13.599576357379895,
+     "modeled_pct": 13.599576357379892,
      "s6_pct": 18
     }
    ],
    "hcp": 15,
-   "rms_pts": 3.5572278205936367,
+   "rms_pts": 3.557227820593638,
    "sa_deg": 3.5726405683239353
   },
   {
@@ -463,24 +479,24 @@
     {
      "hi_ft": 5,
      "lo_ft": 3,
-     "modeled_pct": 46.19274608249784,
+     "modeled_pct": 46.192746082497834,
      "s6_pct": 43
     },
     {
      "hi_ft": 9,
      "lo_ft": 6,
-     "modeled_pct": 22.812115347780736,
+     "modeled_pct": 22.812115347780733,
      "s6_pct": 26
     },
     {
      "hi_ft": 14,
      "lo_ft": 10,
-     "modeled_pct": 12.36297180025143,
+     "modeled_pct": 12.362971800251431,
      "s6_pct": 17
     }
    ],
    "hcp": 20,
-   "rms_pts": 3.735338745389496,
+   "rms_pts": 3.7353387453894937,
    "sa_deg": 3.936817163129284
   }
  ],
@@ -523,6 +539,14 @@
     "guess": 50,
     "hcp": 25
    },
+   "result": 32.46098247454616
+  },
+  {
+   "args": {
+    "ft": 8,
+    "guess": 50,
+    "hcp": 31
+   },
    "result": null
   },
   {
@@ -531,7 +555,7 @@
     "guess": 33.3,
     "hcp": 12.5
    },
-   "result": 1.71754165310535
+   "result": 1.7175416531053713
   }
  ],
  "half": [
@@ -545,13 +569,13 @@
    "args": {
     "hcp": 0
    },
-   "result": 5.754537085382557
+   "result": 5.754537085382559
   },
   {
    "args": {
     "hcp": 5
    },
-   "result": 5.139404118963768
+   "result": 5.139404118963766
   },
   {
    "args": {
@@ -569,7 +593,7 @@
    "args": {
     "hcp": 20
    },
-   "result": 3.623635815452692
+   "result": 3.623635815452693
   }
  ],
  "make": [
@@ -579,6 +603,7 @@
     "hcp": 0
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 96.87066828351641,
     "s2": [
      {
@@ -590,7 +615,7 @@
      }
     ],
     "s6": [],
-    "sa_deg": 2.2628411984459245,
+    "sa_deg": 2.2628411984459236,
     "state": "model",
     "tour_pct": 99.33736068864624
    }
@@ -601,6 +626,7 @@
     "hcp": 2.5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 95.653493007397,
     "s2": [
      {
@@ -612,7 +638,7 @@
      }
     ],
     "s6": [],
-    "sa_deg": 2.433498365898703,
+    "sa_deg": 2.4334983658987026,
     "state": "model",
     "tour_pct": 99.33736068864624
    }
@@ -623,6 +649,7 @@
     "hcp": 5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 94.22002341865908,
     "s2": [
      {
@@ -645,6 +672,7 @@
     "hcp": 7
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 92.79226854855554,
     "s2": [
      {
@@ -667,7 +695,8 @@
     "hcp": 10
    },
    "result": {
-    "hcp_pct": 90.44804182344231,
+    "basis": "interpolated",
+    "hcp_pct": 90.44804182344234,
     "s2": [
      {
       "attempts": 125376,
@@ -689,6 +718,7 @@
     "hcp": 12
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 87.85644556323061,
     "s2": [
      {
@@ -711,6 +741,7 @@
     "hcp": 15
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 83.81624735351863,
     "s2": [
      {
@@ -733,6 +764,7 @@
     "hcp": 17.5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 81.7196537446029,
     "s2": [
      {
@@ -755,6 +787,7 @@
     "hcp": 20
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 79.64131846993232,
     "s2": [
      {
@@ -777,7 +810,8 @@
     "hcp": 21
    },
    "result": {
-    "hcp_pct": null,
+    "basis": "modeled",
+    "hcp_pct": 77.99385651216627,
     "s2": [
      {
       "attempts": 125376,
@@ -788,8 +822,8 @@
      }
     ],
     "s6": [],
-    "sa_deg": null,
-    "state": "hcp_no_source",
+    "sa_deg": 4.0831970188679465,
+    "state": "model",
     "tour_pct": 99.33736068864624
    }
   },
@@ -799,6 +833,76 @@
     "hcp": 25
    },
    "result": {
+    "basis": "modeled",
+    "hcp_pct": 71.71364568397604,
+    "s2": [
+     {
+      "attempts": 125376,
+      "hi_ft": 3,
+      "id": "341",
+      "lo_ft": 0,
+      "pct": 99.5
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.668716441822598,
+    "state": "model",
+    "tour_pct": 99.33736068864624
+   }
+  },
+  {
+   "args": {
+    "ft": 2,
+    "hcp": 27.5
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 70.69151600158705,
+    "s2": [
+     {
+      "attempts": 125376,
+      "hi_ft": 3,
+      "id": "341",
+      "lo_ft": 0,
+      "pct": 99.5
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.769514000297614,
+    "state": "model",
+    "tour_pct": 99.33736068864624
+   }
+  },
+  {
+   "args": {
+    "ft": 2,
+    "hcp": 30
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 69.68809563241926,
+    "s2": [
+     {
+      "attempts": 125376,
+      "hi_ft": 3,
+      "id": "341",
+      "lo_ft": 0,
+      "pct": 99.5
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.870311558772631,
+    "state": "model",
+    "tour_pct": 99.33736068864624
+   }
+  },
+  {
+   "args": {
+    "ft": 2,
+    "hcp": 31
+   },
+   "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -821,6 +925,7 @@
     "hcp": 36
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -843,6 +948,7 @@
     "hcp": 0
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 91.35153294999238,
     "s2": [
      {
@@ -854,7 +960,7 @@
      }
     ],
     "s6": [],
-    "sa_deg": 2.2628411984459245,
+    "sa_deg": 2.2628411984459236,
     "state": "model",
     "tour_pct": 98.04057485214945
    }
@@ -865,7 +971,8 @@
     "hcp": 2.5
    },
    "result": {
-    "hcp_pct": 89.12831521626532,
+    "basis": "interpolated",
+    "hcp_pct": 89.12831521626534,
     "s2": [
      {
       "attempts": 125376,
@@ -876,7 +983,7 @@
      }
     ],
     "s6": [],
-    "sa_deg": 2.433498365898703,
+    "sa_deg": 2.4334983658987026,
     "state": "model",
     "tour_pct": 98.04057485214945
    }
@@ -887,6 +994,7 @@
     "hcp": 5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 86.77975658193262,
     "s2": [
      {
@@ -909,6 +1017,7 @@
     "hcp": 7
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 84.62997014052577,
     "s2": [
      {
@@ -931,6 +1040,7 @@
     "hcp": 10
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 81.37650208802259,
     "s2": [
      {
@@ -953,6 +1063,7 @@
     "hcp": 12
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 78.05670641597426,
     "s2": [
      {
@@ -975,6 +1086,7 @@
     "hcp": 15
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 73.27216979140955,
     "s2": [
      {
@@ -997,6 +1109,7 @@
     "hcp": 17.5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 70.926826610762,
     "s2": [
      {
@@ -1019,6 +1132,7 @@
     "hcp": 20
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 68.67437961441458,
     "s2": [
      {
@@ -1041,7 +1155,8 @@
     "hcp": 21
    },
    "result": {
-    "hcp_pct": null,
+    "basis": "modeled",
+    "hcp_pct": 66.93301931398223,
     "s2": [
      {
       "attempts": 125376,
@@ -1052,8 +1167,8 @@
      }
     ],
     "s6": [],
-    "sa_deg": null,
-    "state": "hcp_no_source",
+    "sa_deg": 4.0831970188679465,
+    "state": "model",
     "tour_pct": 98.04057485214945
    }
   },
@@ -1063,6 +1178,76 @@
     "hcp": 25
    },
    "result": {
+    "basis": "modeled",
+    "hcp_pct": 60.58182458437786,
+    "s2": [
+     {
+      "attempts": 125376,
+      "hi_ft": 3,
+      "id": "341",
+      "lo_ft": 0,
+      "pct": 99.5
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.668716441822598,
+    "state": "model",
+    "tour_pct": 98.04057485214945
+   }
+  },
+  {
+   "args": {
+    "ft": 2.5,
+    "hcp": 27.5
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 59.58399376291307,
+    "s2": [
+     {
+      "attempts": 125376,
+      "hi_ft": 3,
+      "id": "341",
+      "lo_ft": 0,
+      "pct": 99.5
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.769514000297614,
+    "state": "model",
+    "tour_pct": 98.04057485214945
+   }
+  },
+  {
+   "args": {
+    "ft": 2.5,
+    "hcp": 30
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 58.61275613874973,
+    "s2": [
+     {
+      "attempts": 125376,
+      "hi_ft": 3,
+      "id": "341",
+      "lo_ft": 0,
+      "pct": 99.5
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.870311558772631,
+    "state": "model",
+    "tour_pct": 98.04057485214945
+   }
+  },
+  {
+   "args": {
+    "ft": 2.5,
+    "hcp": 31
+   },
+   "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -1085,6 +1270,7 @@
     "hcp": 36
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -1107,6 +1293,7 @@
     "hcp": 0
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 84.23714264084576,
     "s2": [
      {
@@ -1136,7 +1323,7 @@
       ]
      }
     ],
-    "sa_deg": 2.2628411984459245,
+    "sa_deg": 2.2628411984459236,
     "state": "model",
     "tour_pct": 95.42216002872993
    }
@@ -1147,6 +1334,7 @@
     "hcp": 2.5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 81.35185185956956,
     "s2": [
      {
@@ -1180,7 +1368,7 @@
       ]
      }
     ],
-    "sa_deg": 2.433498365898703,
+    "sa_deg": 2.4334983658987026,
     "state": "model",
     "tour_pct": 95.42216002872993
    }
@@ -1191,6 +1379,7 @@
     "hcp": 5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 78.47968291238493,
     "s2": [
      {
@@ -1231,6 +1420,7 @@
     "hcp": 7
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 75.96918681315167,
     "s2": [
      {
@@ -1275,7 +1465,8 @@
     "hcp": 10
    },
    "result": {
-    "hcp_pct": 72.33449072134889,
+    "basis": "interpolated",
+    "hcp_pct": 72.33449072134887,
     "s2": [
      {
       "attempts": 125376,
@@ -1315,6 +1506,7 @@
     "hcp": 12
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 68.7844506640131,
     "s2": [
      {
@@ -1359,6 +1551,7 @@
     "hcp": 15
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 63.882080852123494,
     "s2": [
      {
@@ -1399,6 +1592,7 @@
     "hcp": 17.5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 61.552893954493115,
     "s2": [
      {
@@ -1443,6 +1637,7 @@
     "hcp": 20
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 59.354246511541106,
     "s2": [
      {
@@ -1483,7 +1678,8 @@
     "hcp": 21
    },
    "result": {
-    "hcp_pct": null,
+    "basis": "modeled",
+    "hcp_pct": 57.67751452650233,
     "s2": [
      {
       "attempts": 125376,
@@ -1501,8 +1697,8 @@
      }
     ],
     "s6": [],
-    "sa_deg": null,
-    "state": "hcp_no_source",
+    "sa_deg": 4.0831970188679465,
+    "state": "model",
     "tour_pct": 95.42216002872993
    }
   },
@@ -1512,6 +1708,97 @@
     "hcp": 25
    },
    "result": {
+    "basis": "modeled",
+    "hcp_pct": 51.70672046645558,
+    "s2": [
+     {
+      "attempts": 125376,
+      "hi_ft": 3,
+      "id": "341",
+      "lo_ft": 0,
+      "pct": 99.5
+     },
+     {
+      "attempts": 21619,
+      "hi_ft": 4,
+      "id": "342",
+      "lo_ft": 3,
+      "pct": 92.46
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.668716441822598,
+    "state": "model",
+    "tour_pct": 95.42216002872993
+   }
+  },
+  {
+   "args": {
+    "ft": 3,
+    "hcp": 27.5
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 50.78665364327295,
+    "s2": [
+     {
+      "attempts": 125376,
+      "hi_ft": 3,
+      "id": "341",
+      "lo_ft": 0,
+      "pct": 99.5
+     },
+     {
+      "attempts": 21619,
+      "hi_ft": 4,
+      "id": "342",
+      "lo_ft": 3,
+      "pct": 92.46
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.769514000297614,
+    "state": "model",
+    "tour_pct": 95.42216002872993
+   }
+  },
+  {
+   "args": {
+    "ft": 3,
+    "hcp": 30
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 49.89526399494397,
+    "s2": [
+     {
+      "attempts": 125376,
+      "hi_ft": 3,
+      "id": "341",
+      "lo_ft": 0,
+      "pct": 99.5
+     },
+     {
+      "attempts": 21619,
+      "hi_ft": 4,
+      "id": "342",
+      "lo_ft": 3,
+      "pct": 92.46
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.870311558772631,
+    "state": "model",
+    "tour_pct": 95.42216002872993
+   }
+  },
+  {
+   "args": {
+    "ft": 3,
+    "hcp": 31
+   },
+   "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -1541,6 +1828,7 @@
     "hcp": 36
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -1570,6 +1858,7 @@
     "hcp": 0
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 76.77287504659293,
     "s2": [
      {
@@ -1592,7 +1881,7 @@
       ]
      }
     ],
-    "sa_deg": 2.2628411984459245,
+    "sa_deg": 2.2628411984459236,
     "state": "model",
     "tour_pct": 91.49212551297519
    }
@@ -1603,6 +1892,7 @@
     "hcp": 2.5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 73.56457921366541,
     "s2": [
      {
@@ -1629,7 +1919,7 @@
       ]
      }
     ],
-    "sa_deg": 2.433498365898703,
+    "sa_deg": 2.4334983658987026,
     "state": "model",
     "tour_pct": 91.49212551297519
    }
@@ -1640,6 +1930,7 @@
     "hcp": 5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 70.4836117243739,
     "s2": [
      {
@@ -1673,6 +1964,7 @@
     "hcp": 7
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 67.86477725359393,
     "s2": [
      {
@@ -1710,7 +2002,8 @@
     "hcp": 10
    },
    "result": {
-    "hcp_pct": 64.17322930498115,
+    "basis": "interpolated",
+    "hcp_pct": 64.17322930498113,
     "s2": [
      {
       "attempts": 21619,
@@ -1743,6 +2036,7 @@
     "hcp": 12
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 60.66179000312609,
     "s2": [
      {
@@ -1780,6 +2074,7 @@
     "hcp": 15
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 55.93615950212957,
     "s2": [
      {
@@ -1813,6 +2108,7 @@
     "hcp": 17.5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 53.733063275777496,
     "s2": [
      {
@@ -1850,6 +2146,7 @@
     "hcp": 20
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 51.67501572205032,
     "s2": [
      {
@@ -1883,7 +2180,8 @@
     "hcp": 21
    },
    "result": {
-    "hcp_pct": null,
+    "basis": "modeled",
+    "hcp_pct": 50.11839723386402,
     "s2": [
      {
       "attempts": 21619,
@@ -1894,8 +2192,8 @@
      }
     ],
     "s6": [],
-    "sa_deg": null,
-    "state": "hcp_no_source",
+    "sa_deg": 4.0831970188679465,
+    "state": "model",
     "tour_pct": 91.49212551297519
    }
   },
@@ -1905,6 +2203,76 @@
     "hcp": 25
    },
    "result": {
+    "basis": "modeled",
+    "hcp_pct": 44.65465702920267,
+    "s2": [
+     {
+      "attempts": 21619,
+      "hi_ft": 4,
+      "id": "342",
+      "lo_ft": 3,
+      "pct": 92.46
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.668716441822598,
+    "state": "model",
+    "tour_pct": 91.49212551297519
+   }
+  },
+  {
+   "args": {
+    "ft": 3.5,
+    "hcp": 27.5
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 43.822559683779666,
+    "s2": [
+     {
+      "attempts": 21619,
+      "hi_ft": 4,
+      "id": "342",
+      "lo_ft": 3,
+      "pct": 92.46
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.769514000297614,
+    "state": "model",
+    "tour_pct": 91.49212551297519
+   }
+  },
+  {
+   "args": {
+    "ft": 3.5,
+    "hcp": 30
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 43.0186595596097,
+    "s2": [
+     {
+      "attempts": 21619,
+      "hi_ft": 4,
+      "id": "342",
+      "lo_ft": 3,
+      "pct": 92.46
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.870311558772631,
+    "state": "model",
+    "tour_pct": 91.49212551297519
+   }
+  },
+  {
+   "args": {
+    "ft": 3.5,
+    "hcp": 31
+   },
+   "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -1927,6 +2295,7 @@
     "hcp": 36
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -1949,7 +2318,8 @@
     "hcp": 0
    },
    "result": {
-    "hcp_pct": 69.65517288199842,
+    "basis": "interpolated",
+    "hcp_pct": 69.65517288199844,
     "s2": [
      {
       "attempts": 21619,
@@ -1978,9 +2348,9 @@
       ]
      }
     ],
-    "sa_deg": 2.2628411984459245,
+    "sa_deg": 2.2628411984459236,
     "state": "model",
-    "tour_pct": 86.66752679747228
+    "tour_pct": 86.66752679747229
    }
   },
   {
@@ -1989,7 +2359,8 @@
     "hcp": 2.5
    },
    "result": {
-    "hcp_pct": 66.35378690182866,
+    "basis": "interpolated",
+    "hcp_pct": 66.3537869018287,
     "s2": [
      {
       "attempts": 21619,
@@ -2022,9 +2393,9 @@
       ]
      }
     ],
-    "sa_deg": 2.433498365898703,
+    "sa_deg": 2.4334983658987026,
     "state": "model",
-    "tour_pct": 86.66752679747228
+    "tour_pct": 86.66752679747229
    }
   },
   {
@@ -2033,7 +2404,8 @@
     "hcp": 5
    },
    "result": {
-    "hcp_pct": 63.25666622165866,
+    "basis": "interpolated",
+    "hcp_pct": 63.2566662216587,
     "s2": [
      {
       "attempts": 21619,
@@ -2064,7 +2436,7 @@
     ],
     "sa_deg": 2.6041555333514816,
     "state": "model",
-    "tour_pct": 86.66752679747228
+    "tour_pct": 86.66752679747229
    }
   },
   {
@@ -2073,7 +2445,8 @@
     "hcp": 7
    },
    "result": {
-    "hcp_pct": 60.67149136262622,
+    "basis": "interpolated",
+    "hcp_pct": 60.6714913626262,
     "s2": [
      {
       "attempts": 21619,
@@ -2108,7 +2481,7 @@
     ],
     "sa_deg": 2.7561627735803933,
     "state": "model",
-    "tour_pct": 86.66752679747228
+    "tour_pct": 86.66752679747229
    }
   },
   {
@@ -2117,6 +2490,7 @@
     "hcp": 10
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 57.09008051961679,
     "s2": [
      {
@@ -2148,7 +2522,7 @@
     ],
     "sa_deg": 2.984173633923761,
     "state": "model",
-    "tour_pct": 86.66752679747228
+    "tour_pct": 86.66752679747229
    }
   },
   {
@@ -2157,6 +2531,7 @@
     "hcp": 12
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 53.74149596792827,
     "s2": [
      {
@@ -2192,7 +2567,7 @@
     ],
     "sa_deg": 3.2195604076838307,
     "state": "model",
-    "tour_pct": 86.66752679747228
+    "tour_pct": 86.66752679747229
    }
   },
   {
@@ -2201,6 +2576,7 @@
     "hcp": 15
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 49.30986202339424,
     "s2": [
      {
@@ -2232,7 +2608,7 @@
     ],
     "sa_deg": 3.5726405683239353,
     "state": "model",
-    "tour_pct": 86.66752679747228
+    "tour_pct": 86.66752679747229
    }
   },
   {
@@ -2241,7 +2617,8 @@
     "hcp": 17.5
    },
    "result": {
-    "hcp_pct": 47.269148654080105,
+    "basis": "interpolated",
+    "hcp_pct": 47.26914865408011,
     "s2": [
      {
       "attempts": 21619,
@@ -2276,7 +2653,7 @@
     ],
     "sa_deg": 3.7547288657266096,
     "state": "model",
-    "tour_pct": 86.66752679747228
+    "tour_pct": 86.66752679747229
    }
   },
   {
@@ -2285,7 +2662,8 @@
     "hcp": 20
    },
    "result": {
-    "hcp_pct": 45.37566896553679,
+    "basis": "interpolated",
+    "hcp_pct": 45.37566896553677,
     "s2": [
      {
       "attempts": 21619,
@@ -2316,7 +2694,7 @@
     ],
     "sa_deg": 3.936817163129284,
     "state": "model",
-    "tour_pct": 86.66752679747228
+    "tour_pct": 86.66752679747229
    }
   },
   {
@@ -2325,7 +2703,8 @@
     "hcp": 21
    },
    "result": {
-    "hcp_pct": null,
+    "basis": "modeled",
+    "hcp_pct": 43.95117772895152,
     "s2": [
      {
       "attempts": 21619,
@@ -2343,9 +2722,9 @@
      }
     ],
     "s6": [],
-    "sa_deg": null,
-    "state": "hcp_no_source",
-    "tour_pct": 86.66752679747228
+    "sa_deg": 4.0831970188679465,
+    "state": "model",
+    "tour_pct": 86.66752679747229
    }
   },
   {
@@ -2354,6 +2733,97 @@
     "hcp": 25
    },
    "result": {
+    "basis": "modeled",
+    "hcp_pct": 38.997724770807864,
+    "s2": [
+     {
+      "attempts": 21619,
+      "hi_ft": 4,
+      "id": "342",
+      "lo_ft": 3,
+      "pct": 92.46
+     },
+     {
+      "attempts": 14789,
+      "hi_ft": 5,
+      "id": "343",
+      "lo_ft": 4,
+      "pct": 81.81
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.668716441822598,
+    "state": "model",
+    "tour_pct": 86.66752679747229
+   }
+  },
+  {
+   "args": {
+    "ft": 4,
+    "hcp": 27.5
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 38.24909347271873,
+    "s2": [
+     {
+      "attempts": 21619,
+      "hi_ft": 4,
+      "id": "342",
+      "lo_ft": 3,
+      "pct": 92.46
+     },
+     {
+      "attempts": 14789,
+      "hi_ft": 5,
+      "id": "343",
+      "lo_ft": 4,
+      "pct": 81.81
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.769514000297614,
+    "state": "model",
+    "tour_pct": 86.66752679747229
+   }
+  },
+  {
+   "args": {
+    "ft": 4,
+    "hcp": 30
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 37.52715011826348,
+    "s2": [
+     {
+      "attempts": 21619,
+      "hi_ft": 4,
+      "id": "342",
+      "lo_ft": 3,
+      "pct": 92.46
+     },
+     {
+      "attempts": 14789,
+      "hi_ft": 5,
+      "id": "343",
+      "lo_ft": 4,
+      "pct": 81.81
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.870311558772631,
+    "state": "model",
+    "tour_pct": 86.66752679747229
+   }
+  },
+  {
+   "args": {
+    "ft": 4,
+    "hcp": 31
+   },
+   "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -2374,7 +2844,7 @@
     "s6": [],
     "sa_deg": null,
     "state": "hcp_no_source",
-    "tour_pct": 86.66752679747228
+    "tour_pct": 86.66752679747229
    }
   },
   {
@@ -2383,6 +2853,7 @@
     "hcp": 36
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -2403,7 +2874,7 @@
     "s6": [],
     "sa_deg": null,
     "state": "hcp_no_source",
-    "tour_pct": 86.66752679747228
+    "tour_pct": 86.66752679747229
    }
   },
   {
@@ -2412,7 +2883,8 @@
     "hcp": 0
    },
    "result": {
-    "hcp_pct": 63.176759532084745,
+    "basis": "interpolated",
+    "hcp_pct": 63.17675953208476,
     "s2": [
      {
       "attempts": 14789,
@@ -2434,9 +2906,9 @@
       ]
      }
     ],
-    "sa_deg": 2.2628411984459245,
+    "sa_deg": 2.2628411984459236,
     "state": "model",
-    "tour_pct": 81.42360533894771
+    "tour_pct": 81.42360533894772
    }
   },
   {
@@ -2445,6 +2917,7 @@
     "hcp": 2.5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 59.91752514171578,
     "s2": [
      {
@@ -2471,9 +2944,9 @@
       ]
      }
     ],
-    "sa_deg": 2.433498365898703,
+    "sa_deg": 2.4334983658987026,
     "state": "model",
-    "tour_pct": 81.42360533894771
+    "tour_pct": 81.42360533894772
    }
   },
   {
@@ -2482,6 +2955,7 @@
     "hcp": 5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 56.90862010824264,
     "s2": [
      {
@@ -2506,7 +2980,7 @@
     ],
     "sa_deg": 2.6041555333514816,
     "state": "model",
-    "tour_pct": 81.42360533894771
+    "tour_pct": 81.42360533894772
    }
   },
   {
@@ -2515,7 +2989,8 @@
     "hcp": 7
    },
    "result": {
-    "hcp_pct": 54.4282089624193,
+    "basis": "interpolated",
+    "hcp_pct": 54.428208962419276,
     "s2": [
      {
       "attempts": 14789,
@@ -2543,7 +3018,7 @@
     ],
     "sa_deg": 2.7561627735803933,
     "state": "model",
-    "tour_pct": 81.42360533894771
+    "tour_pct": 81.42360533894772
    }
   },
   {
@@ -2552,6 +3027,7 @@
     "hcp": 10
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 51.03258104604848,
     "s2": [
      {
@@ -2576,7 +3052,7 @@
     ],
     "sa_deg": 2.984173633923761,
     "state": "model",
-    "tour_pct": 81.42360533894771
+    "tour_pct": 81.42360533894772
    }
   },
   {
@@ -2585,7 +3061,8 @@
     "hcp": 12
    },
    "result": {
-    "hcp_pct": 47.894962169128036,
+    "basis": "interpolated",
+    "hcp_pct": 47.89496216912805,
     "s2": [
      {
       "attempts": 14789,
@@ -2613,7 +3090,7 @@
     ],
     "sa_deg": 3.2195604076838307,
     "state": "model",
-    "tour_pct": 81.42360533894771
+    "tour_pct": 81.42360533894772
    }
   },
   {
@@ -2622,7 +3099,8 @@
     "hcp": 15
    },
    "result": {
-    "hcp_pct": 43.78994125694513,
+    "basis": "interpolated",
+    "hcp_pct": 43.789941256945106,
     "s2": [
      {
       "attempts": 14789,
@@ -2646,7 +3124,7 @@
     ],
     "sa_deg": 3.5726405683239353,
     "state": "model",
-    "tour_pct": 81.42360533894771
+    "tour_pct": 81.42360533894772
    }
   },
   {
@@ -2655,6 +3133,7 @@
     "hcp": 17.5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 41.91557805300115,
     "s2": [
      {
@@ -2683,7 +3162,7 @@
     ],
     "sa_deg": 3.7547288657266096,
     "state": "model",
-    "tour_pct": 81.42360533894771
+    "tour_pct": 81.42360533894772
    }
   },
   {
@@ -2692,6 +3171,7 @@
     "hcp": 20
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 40.18451519866459,
     "s2": [
      {
@@ -2716,7 +3196,7 @@
     ],
     "sa_deg": 3.936817163129284,
     "state": "model",
-    "tour_pct": 81.42360533894771
+    "tour_pct": 81.42360533894772
    }
   },
   {
@@ -2725,7 +3205,8 @@
     "hcp": 21
    },
    "result": {
-    "hcp_pct": null,
+    "basis": "modeled",
+    "hcp_pct": 38.88699342652578,
     "s2": [
      {
       "attempts": 14789,
@@ -2736,9 +3217,9 @@
      }
     ],
     "s6": [],
-    "sa_deg": null,
-    "state": "hcp_no_source",
-    "tour_pct": 81.42360533894771
+    "sa_deg": 4.0831970188679465,
+    "state": "model",
+    "tour_pct": 81.42360533894772
    }
   },
   {
@@ -2747,6 +3228,76 @@
     "hcp": 25
    },
    "result": {
+    "basis": "modeled",
+    "hcp_pct": 34.40386282988702,
+    "s2": [
+     {
+      "attempts": 14789,
+      "hi_ft": 5,
+      "id": "343",
+      "lo_ft": 4,
+      "pct": 81.81
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.668716441822598,
+    "state": "model",
+    "tour_pct": 81.42360533894772
+   }
+  },
+  {
+   "args": {
+    "ft": 4.5,
+    "hcp": 27.5
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 33.72986759731189,
+    "s2": [
+     {
+      "attempts": 14789,
+      "hi_ft": 5,
+      "id": "343",
+      "lo_ft": 4,
+      "pct": 81.81
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.769514000297614,
+    "state": "model",
+    "tour_pct": 81.42360533894772
+   }
+  },
+  {
+   "args": {
+    "ft": 4.5,
+    "hcp": 30
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 33.080713143363184,
+    "s2": [
+     {
+      "attempts": 14789,
+      "hi_ft": 5,
+      "id": "343",
+      "lo_ft": 4,
+      "pct": 81.81
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.870311558772631,
+    "state": "model",
+    "tour_pct": 81.42360533894772
+   }
+  },
+  {
+   "args": {
+    "ft": 4.5,
+    "hcp": 31
+   },
+   "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -2760,7 +3311,7 @@
     "s6": [],
     "sa_deg": null,
     "state": "hcp_no_source",
-    "tour_pct": 81.42360533894771
+    "tour_pct": 81.42360533894772
    }
   },
   {
@@ -2769,6 +3320,7 @@
     "hcp": 36
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -2782,7 +3334,7 @@
     "s6": [],
     "sa_deg": null,
     "state": "hcp_no_source",
-    "tour_pct": 81.42360533894771
+    "tour_pct": 81.42360533894772
    }
   },
   {
@@ -2791,7 +3343,8 @@
     "hcp": 0
    },
    "result": {
-    "hcp_pct": 57.41331714985323,
+    "basis": "interpolated",
+    "hcp_pct": 57.41331714985325,
     "s2": [
      {
       "attempts": 14789,
@@ -2820,7 +3373,7 @@
       ]
      }
     ],
-    "sa_deg": 2.2628411984459245,
+    "sa_deg": 2.2628411984459236,
     "state": "model",
     "tour_pct": 76.12465391934819
    }
@@ -2831,6 +3384,7 @@
     "hcp": 2.5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 54.26877870001253,
     "s2": [
      {
@@ -2864,7 +3418,7 @@
       ]
      }
     ],
-    "sa_deg": 2.433498365898703,
+    "sa_deg": 2.4334983658987026,
     "state": "model",
     "tour_pct": 76.12465391934819
    }
@@ -2875,6 +3429,7 @@
     "hcp": 5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 51.39892212269454,
     "s2": [
      {
@@ -2915,6 +3470,7 @@
     "hcp": 7
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 49.054169629040814,
     "s2": [
      {
@@ -2959,6 +3515,7 @@
     "hcp": 10
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 45.87146419516146,
     "s2": [
      {
@@ -2999,6 +3556,7 @@
     "hcp": 12
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 42.95533855650206,
     "s2": [
      {
@@ -3043,6 +3601,7 @@
     "hcp": 15
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 39.17132178844728,
     "s2": [
      {
@@ -3083,6 +3642,7 @@
     "hcp": 17.5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 37.45398556987164,
     "s2": [
      {
@@ -3127,6 +3687,7 @@
     "hcp": 20
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 35.87321434037093,
     "s2": [
      {
@@ -3167,7 +3728,8 @@
     "hcp": 21
    },
    "result": {
-    "hcp_pct": null,
+    "basis": "modeled",
+    "hcp_pct": 34.69145907129195,
     "s2": [
      {
       "attempts": 14789,
@@ -3185,8 +3747,8 @@
      }
     ],
     "s6": [],
-    "sa_deg": null,
-    "state": "hcp_no_source",
+    "sa_deg": 4.0831970188679465,
+    "state": "model",
     "tour_pct": 76.12465391934819
    }
   },
@@ -3196,6 +3758,97 @@
     "hcp": 25
    },
    "result": {
+    "basis": "modeled",
+    "hcp_pct": 30.62697396359568,
+    "s2": [
+     {
+      "attempts": 14789,
+      "hi_ft": 5,
+      "id": "343",
+      "lo_ft": 4,
+      "pct": 81.81
+     },
+     {
+      "attempts": 11480,
+      "hi_ft": 6,
+      "id": "344",
+      "lo_ft": 5,
+      "pct": 70.41
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.668716441822598,
+    "state": "model",
+    "tour_pct": 76.12465391934819
+   }
+  },
+  {
+   "args": {
+    "ft": 5,
+    "hcp": 27.5
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 30.018216715257985,
+    "s2": [
+     {
+      "attempts": 14789,
+      "hi_ft": 5,
+      "id": "343",
+      "lo_ft": 4,
+      "pct": 81.81
+     },
+     {
+      "attempts": 11480,
+      "hi_ft": 6,
+      "id": "344",
+      "lo_ft": 5,
+      "pct": 70.41
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.769514000297614,
+    "state": "model",
+    "tour_pct": 76.12465391934819
+   }
+  },
+  {
+   "args": {
+    "ft": 5,
+    "hcp": 30
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 29.432421112804796,
+    "s2": [
+     {
+      "attempts": 14789,
+      "hi_ft": 5,
+      "id": "343",
+      "lo_ft": 4,
+      "pct": 81.81
+     },
+     {
+      "attempts": 11480,
+      "hi_ft": 6,
+      "id": "344",
+      "lo_ft": 5,
+      "pct": 70.41
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.870311558772631,
+    "state": "model",
+    "tour_pct": 76.12465391934819
+   }
+  },
+  {
+   "args": {
+    "ft": 5,
+    "hcp": 31
+   },
+   "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -3225,6 +3878,7 @@
     "hcp": 36
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -3254,7 +3908,8 @@
     "hcp": 0
    },
    "result": {
-    "hcp_pct": 54.79372376501672,
+    "basis": "interpolated",
+    "hcp_pct": 54.79372376501674,
     "s2": [
      {
       "attempts": 11480,
@@ -3265,9 +3920,9 @@
      }
     ],
     "s6": [],
-    "sa_deg": 2.2628411984459245,
+    "sa_deg": 2.2628411984459236,
     "state": "model",
-    "tour_pct": 73.53085039081631
+    "tour_pct": 73.5308503908163
    }
   },
   {
@@ -3276,6 +3931,7 @@
     "hcp": 2.5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 51.72121981121239,
     "s2": [
      {
@@ -3287,9 +3943,9 @@
      }
     ],
     "s6": [],
-    "sa_deg": 2.433498365898703,
+    "sa_deg": 2.4334983658987026,
     "state": "model",
-    "tour_pct": 73.53085039081631
+    "tour_pct": 73.5308503908163
    }
   },
   {
@@ -3298,6 +3954,7 @@
     "hcp": 5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 48.92985232928736,
     "s2": [
      {
@@ -3311,7 +3968,7 @@
     "s6": [],
     "sa_deg": 2.6041555333514816,
     "state": "model",
-    "tour_pct": 73.53085039081631
+    "tour_pct": 73.5308503908163
    }
   },
   {
@@ -3320,7 +3977,8 @@
     "hcp": 7
    },
    "result": {
-    "hcp_pct": 46.65729035732027,
+    "basis": "interpolated",
+    "hcp_pct": 46.65729035732028,
     "s2": [
      {
       "attempts": 11480,
@@ -3333,7 +3991,7 @@
     "s6": [],
     "sa_deg": 2.7561627735803933,
     "state": "model",
-    "tour_pct": 73.53085039081631
+    "tour_pct": 73.5308503908163
    }
   },
   {
@@ -3342,7 +4000,8 @@
     "hcp": 10
    },
    "result": {
-    "hcp_pct": 43.582965398406245,
+    "basis": "interpolated",
+    "hcp_pct": 43.58296539840625,
     "s2": [
      {
       "attempts": 11480,
@@ -3355,7 +4014,7 @@
     "s6": [],
     "sa_deg": 2.984173633923761,
     "state": "model",
-    "tour_pct": 73.53085039081631
+    "tour_pct": 73.5308503908163
    }
   },
   {
@@ -3364,7 +4023,8 @@
     "hcp": 12
    },
    "result": {
-    "hcp_pct": 40.77556633634665,
+    "basis": "interpolated",
+    "hcp_pct": 40.77556633634666,
     "s2": [
      {
       "attempts": 11480,
@@ -3377,7 +4037,7 @@
     "s6": [],
     "sa_deg": 3.2195604076838307,
     "state": "model",
-    "tour_pct": 73.53085039081631
+    "tour_pct": 73.5308503908163
    }
   },
   {
@@ -3386,6 +4046,7 @@
     "hcp": 15
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 37.144481023370794,
     "s2": [
      {
@@ -3399,7 +4060,7 @@
     "s6": [],
     "sa_deg": 3.5726405683239353,
     "state": "model",
-    "tour_pct": 73.53085039081631
+    "tour_pct": 73.5308503908163
    }
   },
   {
@@ -3408,7 +4069,8 @@
     "hcp": 17.5
    },
    "result": {
-    "hcp_pct": 35.50051440464475,
+    "basis": "interpolated",
+    "hcp_pct": 35.500514404644754,
     "s2": [
      {
       "attempts": 11480,
@@ -3421,7 +4083,7 @@
     "s6": [],
     "sa_deg": 3.7547288657266096,
     "state": "model",
-    "tour_pct": 73.53085039081631
+    "tour_pct": 73.5308503908163
    }
   },
   {
@@ -3430,7 +4092,8 @@
     "hcp": 20
    },
    "result": {
-    "hcp_pct": 33.98927377652518,
+    "basis": "interpolated",
+    "hcp_pct": 33.98927377652519,
     "s2": [
      {
       "attempts": 11480,
@@ -3443,7 +4106,7 @@
     "s6": [],
     "sa_deg": 3.936817163129284,
     "state": "model",
-    "tour_pct": 73.53085039081631
+    "tour_pct": 73.5308503908163
    }
   },
   {
@@ -3452,7 +4115,8 @@
     "hcp": 21
    },
    "result": {
-    "hcp_pct": null,
+    "basis": "modeled",
+    "hcp_pct": 32.86067693184936,
     "s2": [
      {
       "attempts": 11480,
@@ -3463,9 +4127,9 @@
      }
     ],
     "s6": [],
-    "sa_deg": null,
-    "state": "hcp_no_source",
-    "tour_pct": 73.53085039081631
+    "sa_deg": 4.0831970188679465,
+    "state": "model",
+    "tour_pct": 73.5308503908163
    }
   },
   {
@@ -3474,6 +4138,76 @@
     "hcp": 25
    },
    "result": {
+    "basis": "modeled",
+    "hcp_pct": 28.98605989137118,
+    "s2": [
+     {
+      "attempts": 11480,
+      "hi_ft": 6,
+      "id": "344",
+      "lo_ft": 5,
+      "pct": 70.41
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.668716441822598,
+    "state": "model",
+    "tour_pct": 73.5308503908163
+   }
+  },
+  {
+   "args": {
+    "ft": 5.25,
+    "hcp": 27.5
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 28.406607167773135,
+    "s2": [
+     {
+      "attempts": 11480,
+      "hi_ft": 6,
+      "id": "344",
+      "lo_ft": 5,
+      "pct": 70.41
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.769514000297614,
+    "state": "model",
+    "tour_pct": 73.5308503908163
+   }
+  },
+  {
+   "args": {
+    "ft": 5.25,
+    "hcp": 30
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 27.849208858882392,
+    "s2": [
+     {
+      "attempts": 11480,
+      "hi_ft": 6,
+      "id": "344",
+      "lo_ft": 5,
+      "pct": 70.41
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.870311558772631,
+    "state": "model",
+    "tour_pct": 73.5308503908163
+   }
+  },
+  {
+   "args": {
+    "ft": 5.25,
+    "hcp": 31
+   },
+   "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -3487,7 +4221,7 @@
     "s6": [],
     "sa_deg": null,
     "state": "hcp_no_source",
-    "tour_pct": 73.53085039081631
+    "tour_pct": 73.5308503908163
    }
   },
   {
@@ -3496,6 +4230,7 @@
     "hcp": 36
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -3509,7 +4244,7 @@
     "s6": [],
     "sa_deg": null,
     "state": "hcp_no_source",
-    "tour_pct": 73.53085039081631
+    "tour_pct": 73.5308503908163
    }
   },
   {
@@ -3518,7 +4253,8 @@
     "hcp": 0
    },
    "result": {
-    "hcp_pct": 52.339132074411395,
+    "basis": "interpolated",
+    "hcp_pct": 52.339132074411424,
     "s2": [
      {
       "attempts": 11480,
@@ -3529,7 +4265,7 @@
      }
     ],
     "s6": [],
-    "sa_deg": 2.2628411984459245,
+    "sa_deg": 2.2628411984459236,
     "state": "model",
     "tour_pct": 71.00020736600018
    }
@@ -3540,6 +4276,7 @@
     "hcp": 2.5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 49.3440694889954,
     "s2": [
      {
@@ -3551,7 +4288,7 @@
      }
     ],
     "s6": [],
-    "sa_deg": 2.433498365898703,
+    "sa_deg": 2.4334983658987026,
     "state": "model",
     "tour_pct": 71.00020736600018
    }
@@ -3562,6 +4299,7 @@
     "hcp": 5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 46.63378496875235,
     "s2": [
      {
@@ -3584,7 +4322,8 @@
     "hcp": 7
    },
    "result": {
-    "hcp_pct": 44.43400101138819,
+    "basis": "interpolated",
+    "hcp_pct": 44.434001011388204,
     "s2": [
      {
       "attempts": 11480,
@@ -3606,6 +4345,7 @@
     "hcp": 10
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 41.46682123165946,
     "s2": [
      {
@@ -3628,6 +4368,7 @@
     "hcp": 12
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 38.7651255043191,
     "s2": [
      {
@@ -3650,7 +4391,8 @@
     "hcp": 15
    },
    "result": {
-    "hcp_pct": 35.28060844444759,
+    "basis": "interpolated",
+    "hcp_pct": 35.28060844444761,
     "s2": [
      {
       "attempts": 11480,
@@ -3672,7 +4414,8 @@
     "hcp": 17.5
    },
    "result": {
-    "hcp_pct": 33.706290988258246,
+    "basis": "interpolated",
+    "hcp_pct": 33.706290988258225,
     "s2": [
      {
       "attempts": 11480,
@@ -3694,6 +4437,7 @@
     "hcp": 20
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 32.26073093913185,
     "s2": [
      {
@@ -3716,7 +4460,8 @@
     "hcp": 21
    },
    "result": {
-    "hcp_pct": null,
+    "basis": "modeled",
+    "hcp_pct": 31.182160892099624,
     "s2": [
      {
       "attempts": 11480,
@@ -3727,8 +4472,8 @@
      }
     ],
     "s6": [],
-    "sa_deg": null,
-    "state": "hcp_no_source",
+    "sa_deg": 4.0831970188679465,
+    "state": "model",
     "tour_pct": 71.00020736600018
    }
   },
@@ -3738,6 +4483,76 @@
     "hcp": 25
    },
    "result": {
+    "basis": "modeled",
+    "hcp_pct": 27.48511058777216,
+    "s2": [
+     {
+      "attempts": 11480,
+      "hi_ft": 6,
+      "id": "344",
+      "lo_ft": 5,
+      "pct": 70.41
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.668716441822598,
+    "state": "model",
+    "tour_pct": 71.00020736600018
+   }
+  },
+  {
+   "args": {
+    "ft": 5.5,
+    "hcp": 27.5
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 26.9329296205767,
+    "s2": [
+     {
+      "attempts": 11480,
+      "hi_ft": 6,
+      "id": "344",
+      "lo_ft": 5,
+      "pct": 70.41
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.769514000297614,
+    "state": "model",
+    "tour_pct": 71.00020736600018
+   }
+  },
+  {
+   "args": {
+    "ft": 5.5,
+    "hcp": 30
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 26.40192868059044,
+    "s2": [
+     {
+      "attempts": 11480,
+      "hi_ft": 6,
+      "id": "344",
+      "lo_ft": 5,
+      "pct": 70.41
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.870311558772631,
+    "state": "model",
+    "tour_pct": 71.00020736600018
+   }
+  },
+  {
+   "args": {
+    "ft": 5.5,
+    "hcp": 31
+   },
+   "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -3760,6 +4575,7 @@
     "hcp": 36
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -3782,6 +4598,7 @@
     "hcp": 0
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 50.04034036628827,
     "s2": [
      {
@@ -3793,7 +4610,7 @@
      }
     ],
     "s6": [],
-    "sa_deg": 2.2628411984459245,
+    "sa_deg": 2.2628411984459236,
     "state": "model",
     "tour_pct": 68.54515587206436
    }
@@ -3804,6 +4621,7 @@
     "hcp": 2.5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 47.125846216724185,
     "s2": [
      {
@@ -3815,7 +4633,7 @@
      }
     ],
     "s6": [],
-    "sa_deg": 2.433498365898703,
+    "sa_deg": 2.4334983658987026,
     "state": "model",
     "tour_pct": 68.54515587206436
    }
@@ -3826,6 +4644,7 @@
     "hcp": 5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 44.49754537296267,
     "s2": [
      {
@@ -3848,6 +4667,7 @@
     "hcp": 7
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 42.37001159339149,
     "s2": [
      {
@@ -3870,6 +4690,7 @@
     "hcp": 10
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 39.50759988671609,
     "s2": [
      {
@@ -3892,6 +4713,7 @@
     "hcp": 12
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 36.907897646979286,
     "s2": [
      {
@@ -3914,6 +4736,7 @@
     "hcp": 15
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 33.563175999720045,
     "s2": [
      {
@@ -3936,6 +4759,7 @@
     "hcp": 17.5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 32.054770040727036,
     "s2": [
      {
@@ -3958,6 +4782,7 @@
     "hcp": 20
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 30.671112607997923,
     "s2": [
      {
@@ -3980,7 +4805,8 @@
     "hcp": 21
    },
    "result": {
-    "hcp_pct": null,
+    "basis": "modeled",
+    "hcp_pct": 29.639544557544966,
     "s2": [
      {
       "attempts": 11480,
@@ -3991,8 +4817,8 @@
      }
     ],
     "s6": [],
-    "sa_deg": null,
-    "state": "hcp_no_source",
+    "sa_deg": 4.0831970188679465,
+    "state": "model",
     "tour_pct": 68.54515587206436
    }
   },
@@ -4002,6 +4828,76 @@
     "hcp": 25
    },
    "result": {
+    "basis": "modeled",
+    "hcp_pct": 26.108451706576858,
+    "s2": [
+     {
+      "attempts": 11480,
+      "hi_ft": 6,
+      "id": "344",
+      "lo_ft": 5,
+      "pct": 70.41
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.668716441822598,
+    "state": "model",
+    "tour_pct": 68.54515587206436
+   }
+  },
+  {
+   "args": {
+    "ft": 5.75,
+    "hcp": 27.5
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 25.581654231569324,
+    "s2": [
+     {
+      "attempts": 11480,
+      "hi_ft": 6,
+      "id": "344",
+      "lo_ft": 5,
+      "pct": 70.41
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.769514000297614,
+    "state": "model",
+    "tour_pct": 68.54515587206436
+   }
+  },
+  {
+   "args": {
+    "ft": 5.75,
+    "hcp": 30
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 25.075199290716206,
+    "s2": [
+     {
+      "attempts": 11480,
+      "hi_ft": 6,
+      "id": "344",
+      "lo_ft": 5,
+      "pct": 70.41
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.870311558772631,
+    "state": "model",
+    "tour_pct": 68.54515587206436
+   }
+  },
+  {
+   "args": {
+    "ft": 5.75,
+    "hcp": 31
+   },
+   "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -4024,6 +4920,7 @@
     "hcp": 36
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -4046,7 +4943,8 @@
     "hcp": 0
    },
    "result": {
-    "hcp_pct": 47.887541101592035,
+    "basis": "interpolated",
+    "hcp_pct": 47.887541101592056,
     "s2": [
      {
       "attempts": 11480,
@@ -4075,7 +4973,7 @@
       ]
      }
     ],
-    "sa_deg": 2.2628411984459245,
+    "sa_deg": 2.2628411984459236,
     "state": "model",
     "tour_pct": 66.17378609252049
    }
@@ -4086,7 +4984,8 @@
     "hcp": 2.5
    },
    "result": {
-    "hcp_pct": 45.055049991835105,
+    "basis": "interpolated",
+    "hcp_pct": 45.05504999183512,
     "s2": [
      {
       "attempts": 11480,
@@ -4119,7 +5018,7 @@
       ]
      }
     ],
-    "sa_deg": 2.433498365898703,
+    "sa_deg": 2.4334983658987026,
     "state": "model",
     "tour_pct": 66.17378609252049
    }
@@ -4130,6 +5029,7 @@
     "hcp": 5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 42.50841758832266,
     "s2": [
      {
@@ -4170,6 +5070,7 @@
     "hcp": 7
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 40.451835407179345,
     "s2": [
      {
@@ -4214,6 +5115,7 @@
     "hcp": 10
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 37.691072598090194,
     "s2": [
      {
@@ -4254,6 +5156,7 @@
     "hcp": 12
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 35.18926389300905,
     "s2": [
      {
@@ -4298,6 +5201,7 @@
     "hcp": 15
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 31.97744130966711,
     "s2": [
      {
@@ -4338,7 +5242,8 @@
     "hcp": 17.5
    },
    "result": {
-    "hcp_pct": 30.53128593078325,
+    "basis": "interpolated",
+    "hcp_pct": 30.531285930783227,
     "s2": [
      {
       "attempts": 11480,
@@ -4382,6 +5287,7 @@
     "hcp": 20
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 29.20589250893155,
     "s2": [
      {
@@ -4422,7 +5328,8 @@
     "hcp": 21
    },
    "result": {
-    "hcp_pct": null,
+    "basis": "modeled",
+    "hcp_pct": 28.21844705133386,
     "s2": [
      {
       "attempts": 11480,
@@ -4440,8 +5347,8 @@
      }
     ],
     "s6": [],
-    "sa_deg": null,
-    "state": "hcp_no_source",
+    "sa_deg": 4.0831970188679465,
+    "state": "model",
     "tour_pct": 66.17378609252049
    }
   },
@@ -4451,6 +5358,97 @@
     "hcp": 25
    },
    "result": {
+    "basis": "modeled",
+    "hcp_pct": 24.842453716183517,
+    "s2": [
+     {
+      "attempts": 11480,
+      "hi_ft": 6,
+      "id": "344",
+      "lo_ft": 5,
+      "pct": 70.41
+     },
+     {
+      "attempts": 9911,
+      "hi_ft": 7,
+      "id": "345",
+      "lo_ft": 6,
+      "pct": 61.46
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.668716441822598,
+    "state": "model",
+    "tour_pct": 66.17378609252049
+   }
+  },
+  {
+   "args": {
+    "ft": 6,
+    "hcp": 27.5
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 24.339295482832828,
+    "s2": [
+     {
+      "attempts": 11480,
+      "hi_ft": 6,
+      "id": "344",
+      "lo_ft": 5,
+      "pct": 70.41
+     },
+     {
+      "attempts": 9911,
+      "hi_ft": 7,
+      "id": "345",
+      "lo_ft": 6,
+      "pct": 61.46
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.769514000297614,
+    "state": "model",
+    "tour_pct": 66.17378609252049
+   }
+  },
+  {
+   "args": {
+    "ft": 6,
+    "hcp": 30
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 23.85568104754359,
+    "s2": [
+     {
+      "attempts": 11480,
+      "hi_ft": 6,
+      "id": "344",
+      "lo_ft": 5,
+      "pct": 70.41
+     },
+     {
+      "attempts": 9911,
+      "hi_ft": 7,
+      "id": "345",
+      "lo_ft": 6,
+      "pct": 61.46
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.870311558772631,
+    "state": "model",
+    "tour_pct": 66.17378609252049
+   }
+  },
+  {
+   "args": {
+    "ft": 6,
+    "hcp": 31
+   },
+   "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -4480,6 +5478,7 @@
     "hcp": 36
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -4509,6 +5508,7 @@
     "hcp": 0
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 40.541259208267455,
     "s2": [
      {
@@ -4538,7 +5538,7 @@
       ]
      }
     ],
-    "sa_deg": 2.2628411984459245,
+    "sa_deg": 2.2628411984459236,
     "state": "model",
     "tour_pct": 57.58433365546516
    }
@@ -4549,7 +5549,8 @@
     "hcp": 2.5
    },
    "result": {
-    "hcp_pct": 38.03092129753945,
+    "basis": "interpolated",
+    "hcp_pct": 38.03092129753947,
     "s2": [
      {
       "attempts": 9911,
@@ -4582,7 +5583,7 @@
       ]
      }
     ],
-    "sa_deg": 2.433498365898703,
+    "sa_deg": 2.4334983658987026,
     "state": "model",
     "tour_pct": 57.58433365546516
    }
@@ -4593,7 +5594,8 @@
     "hcp": 5
    },
    "result": {
-    "hcp_pct": 35.79424071797981,
+    "basis": "interpolated",
+    "hcp_pct": 35.7942407179798,
     "s2": [
      {
       "attempts": 9911,
@@ -4633,6 +5635,7 @@
     "hcp": 7
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 34.000614782029274,
     "s2": [
      {
@@ -4677,6 +5680,7 @@
     "hcp": 10
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 31.608894278354793,
     "s2": [
      {
@@ -4717,6 +5721,7 @@
     "hcp": 12
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 29.455873010624718,
     "s2": [
      {
@@ -4761,6 +5766,7 @@
     "hcp": 15
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 26.709612474917837,
     "s2": [
      {
@@ -4801,7 +5807,8 @@
     "hcp": 17.5
    },
    "result": {
-    "hcp_pct": 25.478978560253946,
+    "basis": "interpolated",
+    "hcp_pct": 25.478978560253964,
     "s2": [
      {
       "attempts": 9911,
@@ -4845,6 +5852,7 @@
     "hcp": 20
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 24.354056908293117,
     "s2": [
      {
@@ -4885,7 +5893,8 @@
     "hcp": 21
    },
    "result": {
-    "hcp_pct": null,
+    "basis": "modeled",
+    "hcp_pct": 23.517700252125177,
     "s2": [
      {
       "attempts": 9911,
@@ -4903,8 +5912,8 @@
      }
     ],
     "s6": [],
-    "sa_deg": null,
-    "state": "hcp_no_source",
+    "sa_deg": 4.0831970188679465,
+    "state": "model",
     "tour_pct": 57.58433365546516
    }
   },
@@ -4914,6 +5923,97 @@
     "hcp": 25
    },
    "result": {
+    "basis": "modeled",
+    "hcp_pct": 20.66852494677997,
+    "s2": [
+     {
+      "attempts": 9911,
+      "hi_ft": 7,
+      "id": "345",
+      "lo_ft": 6,
+      "pct": 61.46
+     },
+     {
+      "attempts": 8741,
+      "hi_ft": 8,
+      "id": "346",
+      "lo_ft": 7,
+      "pct": 53.91
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.668716441822598,
+    "state": "model",
+    "tour_pct": 57.58433365546516
+   }
+  },
+  {
+   "args": {
+    "ft": 7,
+    "hcp": 27.5
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 20.245142745259038,
+    "s2": [
+     {
+      "attempts": 9911,
+      "hi_ft": 7,
+      "id": "345",
+      "lo_ft": 6,
+      "pct": 61.46
+     },
+     {
+      "attempts": 8741,
+      "hi_ft": 8,
+      "id": "346",
+      "lo_ft": 7,
+      "pct": 53.91
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.769514000297614,
+    "state": "model",
+    "tour_pct": 57.58433365546516
+   }
+  },
+  {
+   "args": {
+    "ft": 7,
+    "hcp": 30
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 19.83849229194695,
+    "s2": [
+     {
+      "attempts": 9911,
+      "hi_ft": 7,
+      "id": "345",
+      "lo_ft": 6,
+      "pct": 61.46
+     },
+     {
+      "attempts": 8741,
+      "hi_ft": 8,
+      "id": "346",
+      "lo_ft": 7,
+      "pct": 53.91
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.870311558772631,
+    "state": "model",
+    "tour_pct": 57.58433365546516
+   }
+  },
+  {
+   "args": {
+    "ft": 7,
+    "hcp": 31
+   },
+   "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -4943,6 +6043,7 @@
     "hcp": 36
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -4972,6 +6073,7 @@
     "hcp": 0
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 34.80190419644497,
     "s2": [
      {
@@ -5001,7 +6103,7 @@
       ]
      }
     ],
-    "sa_deg": 2.2628411984459245,
+    "sa_deg": 2.2628411984459236,
     "state": "model",
     "tour_pct": 50.37784800255293
    }
@@ -5012,6 +6114,7 @@
     "hcp": 2.5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 32.58246391159304,
     "s2": [
      {
@@ -5045,7 +6148,7 @@
       ]
      }
     ],
-    "sa_deg": 2.433498365898703,
+    "sa_deg": 2.4334983658987026,
     "state": "model",
     "tour_pct": 50.37784800255293
    }
@@ -5056,6 +6159,7 @@
     "hcp": 5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 30.61654384302806,
     "s2": [
      {
@@ -5096,6 +6200,7 @@
     "hcp": 7
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 29.04722249607473,
     "s2": [
      {
@@ -5140,6 +6245,7 @@
     "hcp": 10
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 26.96366646485667,
     "s2": [
      {
@@ -5180,6 +6286,7 @@
     "hcp": 12
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 25.096132923391913,
     "s2": [
      {
@@ -5224,6 +6331,7 @@
     "hcp": 15
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 22.723985597836972,
     "s2": [
      {
@@ -5264,6 +6372,7 @@
     "hcp": 17.5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 21.664292461479896,
     "s2": [
      {
@@ -5308,6 +6417,7 @@
     "hcp": 20
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 20.697271946545186,
     "s2": [
      {
@@ -5348,7 +6458,8 @@
     "hcp": 21
    },
    "result": {
-    "hcp_pct": null,
+    "basis": "modeled",
+    "hcp_pct": 19.979277314888314,
     "s2": [
      {
       "attempts": 8741,
@@ -5366,8 +6477,8 @@
      }
     ],
     "s6": [],
-    "sa_deg": null,
-    "state": "hcp_no_source",
+    "sa_deg": 4.0831970188679465,
+    "state": "model",
     "tour_pct": 50.37784800255293
    }
   },
@@ -5377,6 +6488,97 @@
     "hcp": 25
    },
    "result": {
+    "basis": "modeled",
+    "hcp_pct": 17.539017525453847,
+    "s2": [
+     {
+      "attempts": 8741,
+      "hi_ft": 8,
+      "id": "346",
+      "lo_ft": 7,
+      "pct": 53.91
+     },
+     {
+      "attempts": 7904,
+      "hi_ft": 9,
+      "id": "347",
+      "lo_ft": 8,
+      "pct": 48.2
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.668716441822598,
+    "state": "model",
+    "tour_pct": 50.37784800255293
+   }
+  },
+  {
+   "args": {
+    "ft": 8,
+    "hcp": 27.5
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 17.177098221557003,
+    "s2": [
+     {
+      "attempts": 8741,
+      "hi_ft": 8,
+      "id": "346",
+      "lo_ft": 7,
+      "pct": 53.91
+     },
+     {
+      "attempts": 7904,
+      "hi_ft": 9,
+      "id": "347",
+      "lo_ft": 8,
+      "pct": 48.2
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.769514000297614,
+    "state": "model",
+    "tour_pct": 50.37784800255293
+   }
+  },
+  {
+   "args": {
+    "ft": 8,
+    "hcp": 30
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 16.829640674593968,
+    "s2": [
+     {
+      "attempts": 8741,
+      "hi_ft": 8,
+      "id": "346",
+      "lo_ft": 7,
+      "pct": 53.91
+     },
+     {
+      "attempts": 7904,
+      "hi_ft": 9,
+      "id": "347",
+      "lo_ft": 8,
+      "pct": 48.2
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.870311558772631,
+    "state": "model",
+    "tour_pct": 50.37784800255293
+   }
+  },
+  {
+   "args": {
+    "ft": 8,
+    "hcp": 31
+   },
+   "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -5406,6 +6608,7 @@
     "hcp": 36
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -5435,6 +6638,7 @@
     "hcp": 0
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 30.229716020404794,
     "s2": [
      {
@@ -5464,7 +6668,7 @@
       ]
      }
     ],
-    "sa_deg": 2.2628411984459245,
+    "sa_deg": 2.2628411984459236,
     "state": "model",
     "tour_pct": 44.354487867893596
    }
@@ -5475,6 +6679,7 @@
     "hcp": 2.5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 28.26270661221728,
     "s2": [
      {
@@ -5508,7 +6713,7 @@
       ]
      }
     ],
-    "sa_deg": 2.433498365898703,
+    "sa_deg": 2.4334983658987026,
     "state": "model",
     "tour_pct": 44.354487867893596
    }
@@ -5519,7 +6724,8 @@
     "hcp": 5
    },
    "result": {
-    "hcp_pct": 26.527383399963515,
+    "basis": "interpolated",
+    "hcp_pct": 26.527383399963494,
     "s2": [
      {
       "attempts": 7904,
@@ -5559,6 +6765,7 @@
     "hcp": 7
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 25.146467792297333,
     "s2": [
      {
@@ -5603,6 +6810,7 @@
     "hcp": 10
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 23.318502866892754,
     "s2": [
      {
@@ -5643,6 +6851,7 @@
     "hcp": 12
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 21.68490391530403,
     "s2": [
      {
@@ -5687,6 +6896,7 @@
     "hcp": 15
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 19.615855369649267,
     "s2": [
      {
@@ -5727,6 +6937,7 @@
     "hcp": 17.5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 18.693530346937948,
     "s2": [
      {
@@ -5771,6 +6982,7 @@
     "hcp": 20
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 17.85284476239143,
     "s2": [
      {
@@ -5811,7 +7023,8 @@
     "hcp": 21
    },
    "result": {
-    "hcp_pct": null,
+    "basis": "modeled",
+    "hcp_pct": 17.22922651850664,
     "s2": [
      {
       "attempts": 7904,
@@ -5829,8 +7042,8 @@
      }
     ],
     "s6": [],
-    "sa_deg": null,
-    "state": "hcp_no_source",
+    "sa_deg": 4.0831970188679465,
+    "state": "model",
     "tour_pct": 44.354487867893596
    }
   },
@@ -5840,6 +7053,97 @@
     "hcp": 25
    },
    "result": {
+    "basis": "modeled",
+    "hcp_pct": 15.11311074960163,
+    "s2": [
+     {
+      "attempts": 7904,
+      "hi_ft": 9,
+      "id": "347",
+      "lo_ft": 8,
+      "pct": 48.2
+     },
+     {
+      "attempts": 7517,
+      "hi_ft": 10,
+      "id": "348",
+      "lo_ft": 9,
+      "pct": 43.76
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.668716441822598,
+    "state": "model",
+    "tour_pct": 44.354487867893596
+   }
+  },
+  {
+   "args": {
+    "ft": 9,
+    "hcp": 27.5
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 14.799680858802757,
+    "s2": [
+     {
+      "attempts": 7904,
+      "hi_ft": 9,
+      "id": "347",
+      "lo_ft": 8,
+      "pct": 48.2
+     },
+     {
+      "attempts": 7517,
+      "hi_ft": 10,
+      "id": "348",
+      "lo_ft": 9,
+      "pct": 43.76
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.769514000297614,
+    "state": "model",
+    "tour_pct": 44.354487867893596
+   }
+  },
+  {
+   "args": {
+    "ft": 9,
+    "hcp": 30
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 14.498869530972458,
+    "s2": [
+     {
+      "attempts": 7904,
+      "hi_ft": 9,
+      "id": "347",
+      "lo_ft": 8,
+      "pct": 48.2
+     },
+     {
+      "attempts": 7517,
+      "hi_ft": 10,
+      "id": "348",
+      "lo_ft": 9,
+      "pct": 43.76
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.870311558772631,
+    "state": "model",
+    "tour_pct": 44.354487867893596
+   }
+  },
+  {
+   "args": {
+    "ft": 9,
+    "hcp": 31
+   },
+   "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -5869,6 +7173,7 @@
     "hcp": 36
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -5898,6 +7203,7 @@
     "hcp": 0
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 28.280430031813765,
     "s2": [
      {
@@ -5909,7 +7215,7 @@
      }
     ],
     "s6": [],
-    "sa_deg": 2.2628411984459245,
+    "sa_deg": 2.2628411984459236,
     "state": "model",
     "tour_pct": 41.71604782447839
    }
@@ -5920,6 +7226,7 @@
     "hcp": 2.5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 26.425971030828972,
     "s2": [
      {
@@ -5931,7 +7238,7 @@
      }
     ],
     "s6": [],
-    "sa_deg": 2.433498365898703,
+    "sa_deg": 2.4334983658987026,
     "state": "model",
     "tour_pct": 41.71604782447839
    }
@@ -5942,7 +7249,8 @@
     "hcp": 5
    },
    "result": {
-    "hcp_pct": 24.792481356568015,
+    "basis": "interpolated",
+    "hcp_pct": 24.792481356567997,
     "s2": [
      {
       "attempts": 7517,
@@ -5964,6 +7272,7 @@
     "hcp": 7
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 23.494170861101043,
     "s2": [
      {
@@ -5986,6 +7295,7 @@
     "hcp": 10
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 21.777525737596516,
     "s2": [
      {
@@ -6008,6 +7318,7 @@
     "hcp": 12
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 20.24516167333906,
     "s2": [
      {
@@ -6030,6 +7341,7 @@
     "hcp": 15
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 18.30648397025182,
     "s2": [
      {
@@ -6052,6 +7364,7 @@
     "hcp": 17.5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 17.44298496639378,
     "s2": [
      {
@@ -6074,6 +7387,7 @@
     "hcp": 20
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 16.656272193741856,
     "s2": [
      {
@@ -6096,7 +7410,8 @@
     "hcp": 21
    },
    "result": {
-    "hcp_pct": null,
+    "basis": "modeled",
+    "hcp_pct": 16.07289837463189,
     "s2": [
      {
       "attempts": 7517,
@@ -6107,8 +7422,8 @@
      }
     ],
     "s6": [],
-    "sa_deg": null,
-    "state": "hcp_no_source",
+    "sa_deg": 4.0831970188679465,
+    "state": "model",
     "tour_pct": 41.71604782447839
    }
   },
@@ -6118,6 +7433,76 @@
     "hcp": 25
    },
    "result": {
+    "basis": "modeled",
+    "hcp_pct": 14.094564044935847,
+    "s2": [
+     {
+      "attempts": 7517,
+      "hi_ft": 10,
+      "id": "348",
+      "lo_ft": 9,
+      "pct": 43.76
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.668716441822598,
+    "state": "model",
+    "tour_pct": 41.71604782447839
+   }
+  },
+  {
+   "args": {
+    "ft": 9.5,
+    "hcp": 27.5
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 13.801691372474822,
+    "s2": [
+     {
+      "attempts": 7517,
+      "hi_ft": 10,
+      "id": "348",
+      "lo_ft": 9,
+      "pct": 43.76
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.769514000297614,
+    "state": "model",
+    "tour_pct": 41.71604782447839
+   }
+  },
+  {
+   "args": {
+    "ft": 9.5,
+    "hcp": 30
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 13.520643658738024,
+    "s2": [
+     {
+      "attempts": 7517,
+      "hi_ft": 10,
+      "id": "348",
+      "lo_ft": 9,
+      "pct": 43.76
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.870311558772631,
+    "state": "model",
+    "tour_pct": 41.71604782447839
+   }
+  },
+  {
+   "args": {
+    "ft": 9.5,
+    "hcp": 31
+   },
+   "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -6140,6 +7525,7 @@
     "hcp": 36
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -6162,6 +7548,7 @@
     "hcp": 0
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 26.515212345414803,
     "s2": [
      {
@@ -6191,7 +7578,7 @@
       ]
      }
     ],
-    "sa_deg": 2.2628411984459245,
+    "sa_deg": 2.2628411984459236,
     "state": "model",
     "tour_pct": 39.292516249784285
    }
@@ -6202,6 +7589,7 @@
     "hcp": 2.5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 24.76500513146721,
     "s2": [
      {
@@ -6235,7 +7623,7 @@
       ]
      }
     ],
-    "sa_deg": 2.433498365898703,
+    "sa_deg": 2.4334983658987026,
     "state": "model",
     "tour_pct": 39.292516249784285
    }
@@ -6246,6 +7634,7 @@
     "hcp": 5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 23.225389003524786,
     "s2": [
      {
@@ -6286,7 +7675,8 @@
     "hcp": 7
    },
    "result": {
-    "hcp_pct": 22.002951417782963,
+    "basis": "interpolated",
+    "hcp_pct": 22.00295141778295,
     "s2": [
      {
       "attempts": 7517,
@@ -6330,6 +7720,7 @@
     "hcp": 10
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 20.388210656560403,
     "s2": [
      {
@@ -6370,6 +7761,7 @@
     "hcp": 12
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 18.94821693138998,
     "s2": [
      {
@@ -6414,6 +7806,7 @@
     "hcp": 15
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 17.128126013957285,
     "s2": [
      {
@@ -6454,6 +7847,7 @@
     "hcp": 17.5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 16.318015280875052,
     "s2": [
      {
@@ -6498,6 +7892,7 @@
     "hcp": 20
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 15.580226518207995,
     "s2": [
      {
@@ -6538,7 +7933,8 @@
     "hcp": 21
    },
    "result": {
-    "hcp_pct": null,
+    "basis": "modeled",
+    "hcp_pct": 15.03329762099489,
     "s2": [
      {
       "attempts": 7517,
@@ -6556,8 +7952,8 @@
      }
     ],
     "s6": [],
-    "sa_deg": null,
-    "state": "hcp_no_source",
+    "sa_deg": 4.0831970188679465,
+    "state": "model",
     "tour_pct": 39.292516249784285
    }
   },
@@ -6567,6 +7963,97 @@
     "hcp": 25
    },
    "result": {
+    "basis": "modeled",
+    "hcp_pct": 13.17953150626628,
+    "s2": [
+     {
+      "attempts": 7517,
+      "hi_ft": 10,
+      "id": "348",
+      "lo_ft": 9,
+      "pct": 43.76
+     },
+     {
+      "attempts": 30429,
+      "hi_ft": 15,
+      "id": "405",
+      "lo_ft": 10,
+      "pct": 31.86
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.668716441822598,
+    "state": "model",
+    "tour_pct": 39.292516249784285
+   }
+  },
+  {
+   "args": {
+    "ft": 10,
+    "hcp": 27.5
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 12.905219587077749,
+    "s2": [
+     {
+      "attempts": 7517,
+      "hi_ft": 10,
+      "id": "348",
+      "lo_ft": 9,
+      "pct": 43.76
+     },
+     {
+      "attempts": 30429,
+      "hi_ft": 15,
+      "id": "405",
+      "lo_ft": 10,
+      "pct": 31.86
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.769514000297614,
+    "state": "model",
+    "tour_pct": 39.292516249784285
+   }
+  },
+  {
+   "args": {
+    "ft": 10,
+    "hcp": 30
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 12.642010426201233,
+    "s2": [
+     {
+      "attempts": 7517,
+      "hi_ft": 10,
+      "id": "348",
+      "lo_ft": 9,
+      "pct": 43.76
+     },
+     {
+      "attempts": 30429,
+      "hi_ft": 15,
+      "id": "405",
+      "lo_ft": 10,
+      "pct": 31.86
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.870311558772631,
+    "state": "model",
+    "tour_pct": 39.292516249784285
+   }
+  },
+  {
+   "args": {
+    "ft": 10,
+    "hcp": 31
+   },
+   "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -6596,6 +8083,7 @@
     "hcp": 36
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -6625,6 +8113,7 @@
     "hcp": 0
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 20.87131939094785,
     "s2": [
      {
@@ -6647,7 +8136,7 @@
       ]
      }
     ],
-    "sa_deg": 2.2628411984459245,
+    "sa_deg": 2.2628411984459236,
     "state": "model",
     "tour_pct": 31.341990449725625
    }
@@ -6658,6 +8147,7 @@
     "hcp": 2.5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 19.46779766296755,
     "s2": [
      {
@@ -6684,7 +8174,7 @@
       ]
      }
     ],
-    "sa_deg": 2.433498365898703,
+    "sa_deg": 2.4334983658987026,
     "state": "model",
     "tour_pct": 31.341990449725625
    }
@@ -6695,6 +8185,7 @@
     "hcp": 5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 18.237777550082892,
     "s2": [
      {
@@ -6728,6 +8219,7 @@
     "hcp": 7
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 17.264000996333763,
     "s2": [
      {
@@ -6765,6 +8257,7 @@
     "hcp": 10
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 15.981283648172129,
     "s2": [
      {
@@ -6798,6 +8291,7 @@
     "hcp": 12
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 14.840533929343172,
     "s2": [
      {
@@ -6835,6 +8329,7 @@
     "hcp": 15
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 13.402530713391755,
     "s2": [
      {
@@ -6868,6 +8363,7 @@
     "hcp": 17.5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 12.763754852313333,
     "s2": [
      {
@@ -6905,7 +8401,8 @@
     "hcp": 20
    },
    "result": {
-    "hcp_pct": 12.18263651180298,
+    "basis": "interpolated",
+    "hcp_pct": 12.182636511802993,
     "s2": [
      {
       "attempts": 30429,
@@ -6938,7 +8435,8 @@
     "hcp": 21
    },
    "result": {
-    "hcp_pct": null,
+    "basis": "modeled",
+    "hcp_pct": 11.752218622326115,
     "s2": [
      {
       "attempts": 30429,
@@ -6949,8 +8447,8 @@
      }
     ],
     "s6": [],
-    "sa_deg": null,
-    "state": "hcp_no_source",
+    "sa_deg": 4.0831970188679465,
+    "state": "model",
     "tour_pct": 31.341990449725625
    }
   },
@@ -6960,6 +8458,76 @@
     "hcp": 25
    },
    "result": {
+    "basis": "modeled",
+    "hcp_pct": 10.295526944391035,
+    "s2": [
+     {
+      "attempts": 30429,
+      "hi_ft": 15,
+      "id": "405",
+      "lo_ft": 10,
+      "pct": 31.86
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.668716441822598,
+    "state": "model",
+    "tour_pct": 31.341990449725625
+   }
+  },
+  {
+   "args": {
+    "ft": 12,
+    "hcp": 27.5
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 10.080238133919655,
+    "s2": [
+     {
+      "attempts": 30429,
+      "hi_ft": 15,
+      "id": "405",
+      "lo_ft": 10,
+      "pct": 31.86
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.769514000297614,
+    "state": "model",
+    "tour_pct": 31.341990449725625
+   }
+  },
+  {
+   "args": {
+    "ft": 12,
+    "hcp": 30
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 9.873723505771032,
+    "s2": [
+     {
+      "attempts": 30429,
+      "hi_ft": 15,
+      "id": "405",
+      "lo_ft": 10,
+      "pct": 31.86
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.870311558772631,
+    "state": "model",
+    "tour_pct": 31.341990449725625
+   }
+  },
+  {
+   "args": {
+    "ft": 12,
+    "hcp": 31
+   },
+   "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -6982,6 +8550,7 @@
     "hcp": 36
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -7004,7 +8573,8 @@
     "hcp": 0
    },
    "result": {
-    "hcp_pct": 16.819634992046126,
+    "basis": "interpolated",
+    "hcp_pct": 16.81963499204614,
     "s2": [
      {
       "attempts": 30429,
@@ -7026,7 +8596,7 @@
       ]
      }
     ],
-    "sa_deg": 2.2628411984459245,
+    "sa_deg": 2.2628411984459236,
     "state": "model",
     "tour_pct": 25.465281363118454
    }
@@ -7037,6 +8607,7 @@
     "hcp": 2.5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 15.675866418022819,
     "s2": [
      {
@@ -7063,7 +8634,7 @@
       ]
      }
     ],
-    "sa_deg": 2.433498365898703,
+    "sa_deg": 2.4334983658987026,
     "state": "model",
     "tour_pct": 25.465281363118454
    }
@@ -7074,7 +8645,8 @@
     "hcp": 5
    },
    "result": {
-    "hcp_pct": 14.675755326593729,
+    "basis": "interpolated",
+    "hcp_pct": 14.675755326593713,
     "s2": [
      {
       "attempts": 30429,
@@ -7107,6 +8679,7 @@
     "hcp": 7
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 13.885384085429864,
     "s2": [
      {
@@ -7144,6 +8717,7 @@
     "hcp": 10
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 12.845998923033772,
     "s2": [
      {
@@ -7177,6 +8751,7 @@
     "hcp": 12
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 11.92318700183333,
     "s2": [
      {
@@ -7214,7 +8789,8 @@
     "hcp": 15
    },
    "result": {
-    "hcp_pct": 10.761788141913613,
+    "basis": "interpolated",
+    "hcp_pct": 10.761788141913598,
     "s2": [
      {
       "attempts": 30429,
@@ -7247,6 +8823,7 @@
     "hcp": 17.5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 10.246500528592021,
     "s2": [
      {
@@ -7284,6 +8861,7 @@
     "hcp": 20
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 9.778030926400127,
     "s2": [
      {
@@ -7317,6 +8895,99 @@
     "hcp": 21
    },
    "result": {
+    "basis": "modeled",
+    "hcp_pct": 9.431228484933799,
+    "s2": [
+     {
+      "attempts": 30429,
+      "hi_ft": 15,
+      "id": "405",
+      "lo_ft": 10,
+      "pct": 31.86
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.0831970188679465,
+    "state": "model",
+    "tour_pct": 25.465281363118454
+   }
+  },
+  {
+   "args": {
+    "ft": 14,
+    "hcp": 25
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 8.258575420686645,
+    "s2": [
+     {
+      "attempts": 30429,
+      "hi_ft": 15,
+      "id": "405",
+      "lo_ft": 10,
+      "pct": 31.86
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.668716441822598,
+    "state": "model",
+    "tour_pct": 25.465281363118454
+   }
+  },
+  {
+   "args": {
+    "ft": 14,
+    "hcp": 27.5
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 8.08539447720503,
+    "s2": [
+     {
+      "attempts": 30429,
+      "hi_ft": 15,
+      "id": "405",
+      "lo_ft": 10,
+      "pct": 31.86
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.769514000297614,
+    "state": "model",
+    "tour_pct": 25.465281363118454
+   }
+  },
+  {
+   "args": {
+    "ft": 14,
+    "hcp": 30
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 7.919300875941465,
+    "s2": [
+     {
+      "attempts": 30429,
+      "hi_ft": 15,
+      "id": "405",
+      "lo_ft": 10,
+      "pct": 31.86
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.870311558772631,
+    "state": "model",
+    "tour_pct": 25.465281363118454
+   }
+  },
+  {
+   "args": {
+    "ft": 14,
+    "hcp": 31
+   },
+   "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -7336,31 +9007,10 @@
   {
    "args": {
     "ft": 14,
-    "hcp": 25
-   },
-   "result": {
-    "hcp_pct": null,
-    "s2": [
-     {
-      "attempts": 30429,
-      "hi_ft": 15,
-      "id": "405",
-      "lo_ft": 10,
-      "pct": 31.86
-     }
-    ],
-    "s6": [],
-    "sa_deg": null,
-    "state": "hcp_no_source",
-    "tour_pct": 25.465281363118454
-   }
-  },
-  {
-   "args": {
-    "ft": 14,
     "hcp": 36
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -7383,6 +9033,7 @@
     "hcp": 0
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -7394,7 +9045,7 @@
      }
     ],
     "s6": [],
-    "sa_deg": 2.2628411984459245,
+    "sa_deg": 2.2628411984459236,
     "state": "past_data",
     "tour_pct": 25.43990301843025
    }
@@ -7405,6 +9056,7 @@
     "hcp": 2.5
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -7416,7 +9068,7 @@
      }
     ],
     "s6": [],
-    "sa_deg": 2.433498365898703,
+    "sa_deg": 2.4334983658987026,
     "state": "past_data",
     "tour_pct": 25.43990301843025
    }
@@ -7427,6 +9079,7 @@
     "hcp": 5
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -7449,6 +9102,7 @@
     "hcp": 7
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -7471,6 +9125,7 @@
     "hcp": 10
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -7493,6 +9148,7 @@
     "hcp": 12
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -7515,6 +9171,7 @@
     "hcp": 15
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -7537,6 +9194,7 @@
     "hcp": 17.5
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -7559,6 +9217,7 @@
     "hcp": 20
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -7581,6 +9240,7 @@
     "hcp": 21
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -7592,8 +9252,8 @@
      }
     ],
     "s6": [],
-    "sa_deg": null,
-    "state": "hcp_no_source",
+    "sa_deg": 4.0831970188679465,
+    "state": "past_data",
     "tour_pct": 25.43990301843025
    }
   },
@@ -7603,6 +9263,76 @@
     "hcp": 25
    },
    "result": {
+    "basis": null,
+    "hcp_pct": null,
+    "s2": [
+     {
+      "attempts": 30429,
+      "hi_ft": 15,
+      "id": "405",
+      "lo_ft": 10,
+      "pct": 31.86
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.668716441822598,
+    "state": "past_data",
+    "tour_pct": 25.43990301843025
+   }
+  },
+  {
+   "args": {
+    "ft": 14.01,
+    "hcp": 27.5
+   },
+   "result": {
+    "basis": null,
+    "hcp_pct": null,
+    "s2": [
+     {
+      "attempts": 30429,
+      "hi_ft": 15,
+      "id": "405",
+      "lo_ft": 10,
+      "pct": 31.86
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.769514000297614,
+    "state": "past_data",
+    "tour_pct": 25.43990301843025
+   }
+  },
+  {
+   "args": {
+    "ft": 14.01,
+    "hcp": 30
+   },
+   "result": {
+    "basis": null,
+    "hcp_pct": null,
+    "s2": [
+     {
+      "attempts": 30429,
+      "hi_ft": 15,
+      "id": "405",
+      "lo_ft": 10,
+      "pct": 31.86
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.870311558772631,
+    "state": "past_data",
+    "tour_pct": 25.43990301843025
+   }
+  },
+  {
+   "args": {
+    "ft": 14.01,
+    "hcp": 31
+   },
+   "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -7625,6 +9355,7 @@
     "hcp": 36
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -7647,6 +9378,7 @@
     "hcp": 0
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -7665,7 +9397,7 @@
      }
     ],
     "s6": [],
-    "sa_deg": 2.2628411984459245,
+    "sa_deg": 2.2628411984459236,
     "state": "past_data",
     "tour_pct": 23.092000616015284
    }
@@ -7676,6 +9408,7 @@
     "hcp": 2.5
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -7694,7 +9427,7 @@
      }
     ],
     "s6": [],
-    "sa_deg": 2.433498365898703,
+    "sa_deg": 2.4334983658987026,
     "state": "past_data",
     "tour_pct": 23.092000616015284
    }
@@ -7705,6 +9438,7 @@
     "hcp": 5
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -7734,6 +9468,7 @@
     "hcp": 7
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -7763,6 +9498,7 @@
     "hcp": 10
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -7792,6 +9528,7 @@
     "hcp": 12
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -7821,6 +9558,7 @@
     "hcp": 15
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -7850,6 +9588,7 @@
     "hcp": 17.5
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -7879,6 +9618,7 @@
     "hcp": 20
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -7908,6 +9648,7 @@
     "hcp": 21
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -7926,8 +9667,8 @@
      }
     ],
     "s6": [],
-    "sa_deg": null,
-    "state": "hcp_no_source",
+    "sa_deg": 4.0831970188679465,
+    "state": "past_data",
     "tour_pct": 23.092000616015284
    }
   },
@@ -7937,6 +9678,97 @@
     "hcp": 25
    },
    "result": {
+    "basis": null,
+    "hcp_pct": null,
+    "s2": [
+     {
+      "attempts": 30429,
+      "hi_ft": 15,
+      "id": "405",
+      "lo_ft": 10,
+      "pct": 31.86
+     },
+     {
+      "attempts": 21995,
+      "hi_ft": 20,
+      "id": "406",
+      "lo_ft": 15,
+      "pct": 20.17
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.668716441822598,
+    "state": "past_data",
+    "tour_pct": 23.092000616015284
+   }
+  },
+  {
+   "args": {
+    "ft": 15,
+    "hcp": 27.5
+   },
+   "result": {
+    "basis": null,
+    "hcp_pct": null,
+    "s2": [
+     {
+      "attempts": 30429,
+      "hi_ft": 15,
+      "id": "405",
+      "lo_ft": 10,
+      "pct": 31.86
+     },
+     {
+      "attempts": 21995,
+      "hi_ft": 20,
+      "id": "406",
+      "lo_ft": 15,
+      "pct": 20.17
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.769514000297614,
+    "state": "past_data",
+    "tour_pct": 23.092000616015284
+   }
+  },
+  {
+   "args": {
+    "ft": 15,
+    "hcp": 30
+   },
+   "result": {
+    "basis": null,
+    "hcp_pct": null,
+    "s2": [
+     {
+      "attempts": 30429,
+      "hi_ft": 15,
+      "id": "405",
+      "lo_ft": 10,
+      "pct": 31.86
+     },
+     {
+      "attempts": 21995,
+      "hi_ft": 20,
+      "id": "406",
+      "lo_ft": 15,
+      "pct": 20.17
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.870311558772631,
+    "state": "past_data",
+    "tour_pct": 23.092000616015284
+   }
+  },
+  {
+   "args": {
+    "ft": 15,
+    "hcp": 31
+   },
+   "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -7966,6 +9798,7 @@
     "hcp": 36
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -7995,6 +9828,7 @@
     "hcp": 0
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8013,9 +9847,9 @@
      }
     ],
     "s6": [],
-    "sa_deg": 2.2628411984459245,
+    "sa_deg": 2.2628411984459236,
     "state": "past_data",
-    "tour_pct": 14.889022856176618
+    "tour_pct": 14.8890228561766
    }
   },
   {
@@ -8024,6 +9858,7 @@
     "hcp": 2.5
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8042,9 +9877,9 @@
      }
     ],
     "s6": [],
-    "sa_deg": 2.433498365898703,
+    "sa_deg": 2.4334983658987026,
     "state": "past_data",
-    "tour_pct": 14.889022856176618
+    "tour_pct": 14.8890228561766
    }
   },
   {
@@ -8053,6 +9888,7 @@
     "hcp": 5
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8073,7 +9909,7 @@
     "s6": [],
     "sa_deg": 2.6041555333514816,
     "state": "past_data",
-    "tour_pct": 14.889022856176618
+    "tour_pct": 14.8890228561766
    }
   },
   {
@@ -8082,6 +9918,7 @@
     "hcp": 7
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8102,7 +9939,7 @@
     "s6": [],
     "sa_deg": 2.7561627735803933,
     "state": "past_data",
-    "tour_pct": 14.889022856176618
+    "tour_pct": 14.8890228561766
    }
   },
   {
@@ -8111,6 +9948,7 @@
     "hcp": 10
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8131,7 +9969,7 @@
     "s6": [],
     "sa_deg": 2.984173633923761,
     "state": "past_data",
-    "tour_pct": 14.889022856176618
+    "tour_pct": 14.8890228561766
    }
   },
   {
@@ -8140,6 +9978,7 @@
     "hcp": 12
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8160,7 +9999,7 @@
     "s6": [],
     "sa_deg": 3.2195604076838307,
     "state": "past_data",
-    "tour_pct": 14.889022856176618
+    "tour_pct": 14.8890228561766
    }
   },
   {
@@ -8169,6 +10008,7 @@
     "hcp": 15
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8189,7 +10029,7 @@
     "s6": [],
     "sa_deg": 3.5726405683239353,
     "state": "past_data",
-    "tour_pct": 14.889022856176618
+    "tour_pct": 14.8890228561766
    }
   },
   {
@@ -8198,6 +10038,7 @@
     "hcp": 17.5
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8218,7 +10059,7 @@
     "s6": [],
     "sa_deg": 3.7547288657266096,
     "state": "past_data",
-    "tour_pct": 14.889022856176618
+    "tour_pct": 14.8890228561766
    }
   },
   {
@@ -8227,6 +10068,7 @@
     "hcp": 20
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8247,7 +10089,7 @@
     "s6": [],
     "sa_deg": 3.936817163129284,
     "state": "past_data",
-    "tour_pct": 14.889022856176618
+    "tour_pct": 14.8890228561766
    }
   },
   {
@@ -8256,6 +10098,7 @@
     "hcp": 21
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8274,9 +10117,9 @@
      }
     ],
     "s6": [],
-    "sa_deg": null,
-    "state": "hcp_no_source",
-    "tour_pct": 14.889022856176618
+    "sa_deg": 4.0831970188679465,
+    "state": "past_data",
+    "tour_pct": 14.8890228561766
    }
   },
   {
@@ -8285,6 +10128,97 @@
     "hcp": 25
    },
    "result": {
+    "basis": null,
+    "hcp_pct": null,
+    "s2": [
+     {
+      "attempts": 21995,
+      "hi_ft": 20,
+      "id": "406",
+      "lo_ft": 15,
+      "pct": 20.17
+     },
+     {
+      "attempts": 16684,
+      "hi_ft": 25,
+      "id": "407",
+      "lo_ft": 20,
+      "pct": 12.62
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.668716441822598,
+    "state": "past_data",
+    "tour_pct": 14.8890228561766
+   }
+  },
+  {
+   "args": {
+    "ft": 20,
+    "hcp": 27.5
+   },
+   "result": {
+    "basis": null,
+    "hcp_pct": null,
+    "s2": [
+     {
+      "attempts": 21995,
+      "hi_ft": 20,
+      "id": "406",
+      "lo_ft": 15,
+      "pct": 20.17
+     },
+     {
+      "attempts": 16684,
+      "hi_ft": 25,
+      "id": "407",
+      "lo_ft": 20,
+      "pct": 12.62
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.769514000297614,
+    "state": "past_data",
+    "tour_pct": 14.8890228561766
+   }
+  },
+  {
+   "args": {
+    "ft": 20,
+    "hcp": 30
+   },
+   "result": {
+    "basis": null,
+    "hcp_pct": null,
+    "s2": [
+     {
+      "attempts": 21995,
+      "hi_ft": 20,
+      "id": "406",
+      "lo_ft": 15,
+      "pct": 20.17
+     },
+     {
+      "attempts": 16684,
+      "hi_ft": 25,
+      "id": "407",
+      "lo_ft": 20,
+      "pct": 12.62
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.870311558772631,
+    "state": "past_data",
+    "tour_pct": 14.8890228561766
+   }
+  },
+  {
+   "args": {
+    "ft": 20,
+    "hcp": 31
+   },
+   "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8305,7 +10239,7 @@
     "s6": [],
     "sa_deg": null,
     "state": "hcp_no_source",
-    "tour_pct": 14.889022856176618
+    "tour_pct": 14.8890228561766
    }
   },
   {
@@ -8314,6 +10248,7 @@
     "hcp": 36
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8334,7 +10269,7 @@
     "s6": [],
     "sa_deg": null,
     "state": "hcp_no_source",
-    "tour_pct": 14.889022856176618
+    "tour_pct": 14.8890228561766
    }
   },
   {
@@ -8343,6 +10278,7 @@
     "hcp": 0
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8361,9 +10297,9 @@
      }
     ],
     "s6": [],
-    "sa_deg": 2.2628411984459245,
+    "sa_deg": 2.2628411984459236,
     "state": "past_data",
-    "tour_pct": 10.276954037392336
+    "tour_pct": 10.276954037392327
    }
   },
   {
@@ -8372,6 +10308,7 @@
     "hcp": 2.5
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8390,9 +10327,9 @@
      }
     ],
     "s6": [],
-    "sa_deg": 2.433498365898703,
+    "sa_deg": 2.4334983658987026,
     "state": "past_data",
-    "tour_pct": 10.276954037392336
+    "tour_pct": 10.276954037392327
    }
   },
   {
@@ -8401,6 +10338,7 @@
     "hcp": 5
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8421,7 +10359,7 @@
     "s6": [],
     "sa_deg": 2.6041555333514816,
     "state": "past_data",
-    "tour_pct": 10.276954037392336
+    "tour_pct": 10.276954037392327
    }
   },
   {
@@ -8430,6 +10368,7 @@
     "hcp": 7
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8450,7 +10389,7 @@
     "s6": [],
     "sa_deg": 2.7561627735803933,
     "state": "past_data",
-    "tour_pct": 10.276954037392336
+    "tour_pct": 10.276954037392327
    }
   },
   {
@@ -8459,6 +10398,7 @@
     "hcp": 10
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8479,7 +10419,7 @@
     "s6": [],
     "sa_deg": 2.984173633923761,
     "state": "past_data",
-    "tour_pct": 10.276954037392336
+    "tour_pct": 10.276954037392327
    }
   },
   {
@@ -8488,6 +10428,7 @@
     "hcp": 12
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8508,7 +10449,7 @@
     "s6": [],
     "sa_deg": 3.2195604076838307,
     "state": "past_data",
-    "tour_pct": 10.276954037392336
+    "tour_pct": 10.276954037392327
    }
   },
   {
@@ -8517,6 +10458,7 @@
     "hcp": 15
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8537,7 +10479,7 @@
     "s6": [],
     "sa_deg": 3.5726405683239353,
     "state": "past_data",
-    "tour_pct": 10.276954037392336
+    "tour_pct": 10.276954037392327
    }
   },
   {
@@ -8546,6 +10488,7 @@
     "hcp": 17.5
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8566,7 +10509,7 @@
     "s6": [],
     "sa_deg": 3.7547288657266096,
     "state": "past_data",
-    "tour_pct": 10.276954037392336
+    "tour_pct": 10.276954037392327
    }
   },
   {
@@ -8575,6 +10518,7 @@
     "hcp": 20
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8595,7 +10539,7 @@
     "s6": [],
     "sa_deg": 3.936817163129284,
     "state": "past_data",
-    "tour_pct": 10.276954037392336
+    "tour_pct": 10.276954037392327
    }
   },
   {
@@ -8604,6 +10548,7 @@
     "hcp": 21
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8622,9 +10567,9 @@
      }
     ],
     "s6": [],
-    "sa_deg": null,
-    "state": "hcp_no_source",
-    "tour_pct": 10.276954037392336
+    "sa_deg": 4.0831970188679465,
+    "state": "past_data",
+    "tour_pct": 10.276954037392327
    }
   },
   {
@@ -8633,6 +10578,97 @@
     "hcp": 25
    },
    "result": {
+    "basis": null,
+    "hcp_pct": null,
+    "s2": [
+     {
+      "attempts": 16684,
+      "hi_ft": 25,
+      "id": "407",
+      "lo_ft": 20,
+      "pct": 12.62
+     },
+     {
+      "attempts": 51096,
+      "hi_ft": null,
+      "id": "408",
+      "lo_ft": 25,
+      "pct": 5.4
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.668716441822598,
+    "state": "past_data",
+    "tour_pct": 10.276954037392327
+   }
+  },
+  {
+   "args": {
+    "ft": 25,
+    "hcp": 27.5
+   },
+   "result": {
+    "basis": null,
+    "hcp_pct": null,
+    "s2": [
+     {
+      "attempts": 16684,
+      "hi_ft": 25,
+      "id": "407",
+      "lo_ft": 20,
+      "pct": 12.62
+     },
+     {
+      "attempts": 51096,
+      "hi_ft": null,
+      "id": "408",
+      "lo_ft": 25,
+      "pct": 5.4
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.769514000297614,
+    "state": "past_data",
+    "tour_pct": 10.276954037392327
+   }
+  },
+  {
+   "args": {
+    "ft": 25,
+    "hcp": 30
+   },
+   "result": {
+    "basis": null,
+    "hcp_pct": null,
+    "s2": [
+     {
+      "attempts": 16684,
+      "hi_ft": 25,
+      "id": "407",
+      "lo_ft": 20,
+      "pct": 12.62
+     },
+     {
+      "attempts": 51096,
+      "hi_ft": null,
+      "id": "408",
+      "lo_ft": 25,
+      "pct": 5.4
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.870311558772631,
+    "state": "past_data",
+    "tour_pct": 10.276954037392327
+   }
+  },
+  {
+   "args": {
+    "ft": 25,
+    "hcp": 31
+   },
+   "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8653,7 +10689,7 @@
     "s6": [],
     "sa_deg": null,
     "state": "hcp_no_source",
-    "tour_pct": 10.276954037392336
+    "tour_pct": 10.276954037392327
    }
   },
   {
@@ -8662,6 +10698,7 @@
     "hcp": 36
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8682,7 +10719,7 @@
     "s6": [],
     "sa_deg": null,
     "state": "hcp_no_source",
-    "tour_pct": 10.276954037392336
+    "tour_pct": 10.276954037392327
    }
   },
   {
@@ -8691,6 +10728,7 @@
     "hcp": 0
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8702,9 +10740,9 @@
      }
     ],
     "s6": [],
-    "sa_deg": 2.2628411984459245,
+    "sa_deg": 2.2628411984459236,
     "state": "past_data",
-    "tour_pct": 7.472789707871717
+    "tour_pct": 7.47278970787171
    }
   },
   {
@@ -8713,6 +10751,7 @@
     "hcp": 2.5
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8724,9 +10763,9 @@
      }
     ],
     "s6": [],
-    "sa_deg": 2.433498365898703,
+    "sa_deg": 2.4334983658987026,
     "state": "past_data",
-    "tour_pct": 7.472789707871717
+    "tour_pct": 7.47278970787171
    }
   },
   {
@@ -8735,6 +10774,7 @@
     "hcp": 5
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8748,7 +10788,7 @@
     "s6": [],
     "sa_deg": 2.6041555333514816,
     "state": "past_data",
-    "tour_pct": 7.472789707871717
+    "tour_pct": 7.47278970787171
    }
   },
   {
@@ -8757,6 +10797,7 @@
     "hcp": 7
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8770,7 +10811,7 @@
     "s6": [],
     "sa_deg": 2.7561627735803933,
     "state": "past_data",
-    "tour_pct": 7.472789707871717
+    "tour_pct": 7.47278970787171
    }
   },
   {
@@ -8779,6 +10820,7 @@
     "hcp": 10
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8792,7 +10834,7 @@
     "s6": [],
     "sa_deg": 2.984173633923761,
     "state": "past_data",
-    "tour_pct": 7.472789707871717
+    "tour_pct": 7.47278970787171
    }
   },
   {
@@ -8801,6 +10843,7 @@
     "hcp": 12
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8814,7 +10857,7 @@
     "s6": [],
     "sa_deg": 3.2195604076838307,
     "state": "past_data",
-    "tour_pct": 7.472789707871717
+    "tour_pct": 7.47278970787171
    }
   },
   {
@@ -8823,6 +10866,7 @@
     "hcp": 15
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8836,7 +10880,7 @@
     "s6": [],
     "sa_deg": 3.5726405683239353,
     "state": "past_data",
-    "tour_pct": 7.472789707871717
+    "tour_pct": 7.47278970787171
    }
   },
   {
@@ -8845,6 +10889,7 @@
     "hcp": 17.5
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8858,7 +10903,7 @@
     "s6": [],
     "sa_deg": 3.7547288657266096,
     "state": "past_data",
-    "tour_pct": 7.472789707871717
+    "tour_pct": 7.47278970787171
    }
   },
   {
@@ -8867,6 +10912,7 @@
     "hcp": 20
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8880,7 +10926,7 @@
     "s6": [],
     "sa_deg": 3.936817163129284,
     "state": "past_data",
-    "tour_pct": 7.472789707871717
+    "tour_pct": 7.47278970787171
    }
   },
   {
@@ -8889,6 +10935,7 @@
     "hcp": 21
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8900,9 +10947,9 @@
      }
     ],
     "s6": [],
-    "sa_deg": null,
-    "state": "hcp_no_source",
-    "tour_pct": 7.472789707871717
+    "sa_deg": 4.0831970188679465,
+    "state": "past_data",
+    "tour_pct": 7.47278970787171
    }
   },
   {
@@ -8911,6 +10958,76 @@
     "hcp": 25
    },
    "result": {
+    "basis": null,
+    "hcp_pct": null,
+    "s2": [
+     {
+      "attempts": 51096,
+      "hi_ft": null,
+      "id": "408",
+      "lo_ft": 25,
+      "pct": 5.4
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.668716441822598,
+    "state": "past_data",
+    "tour_pct": 7.47278970787171
+   }
+  },
+  {
+   "args": {
+    "ft": 30,
+    "hcp": 27.5
+   },
+   "result": {
+    "basis": null,
+    "hcp_pct": null,
+    "s2": [
+     {
+      "attempts": 51096,
+      "hi_ft": null,
+      "id": "408",
+      "lo_ft": 25,
+      "pct": 5.4
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.769514000297614,
+    "state": "past_data",
+    "tour_pct": 7.47278970787171
+   }
+  },
+  {
+   "args": {
+    "ft": 30,
+    "hcp": 30
+   },
+   "result": {
+    "basis": null,
+    "hcp_pct": null,
+    "s2": [
+     {
+      "attempts": 51096,
+      "hi_ft": null,
+      "id": "408",
+      "lo_ft": 25,
+      "pct": 5.4
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.870311558772631,
+    "state": "past_data",
+    "tour_pct": 7.47278970787171
+   }
+  },
+  {
+   "args": {
+    "ft": 30,
+    "hcp": 31
+   },
+   "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8924,7 +11041,7 @@
     "s6": [],
     "sa_deg": null,
     "state": "hcp_no_source",
-    "tour_pct": 7.472789707871717
+    "tour_pct": 7.47278970787171
    }
   },
   {
@@ -8933,6 +11050,7 @@
     "hcp": 36
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8946,7 +11064,7 @@
     "s6": [],
     "sa_deg": null,
     "state": "hcp_no_source",
-    "tour_pct": 7.472789707871717
+    "tour_pct": 7.47278970787171
    }
   },
   {
@@ -8955,6 +11073,7 @@
     "hcp": 0
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8966,7 +11085,7 @@
      }
     ],
     "s6": [],
-    "sa_deg": 2.2628411984459245,
+    "sa_deg": 2.2628411984459236,
     "state": "past_data",
     "tour_pct": 4.423250063652611
    }
@@ -8977,6 +11096,7 @@
     "hcp": 2.5
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -8988,7 +11108,7 @@
      }
     ],
     "s6": [],
-    "sa_deg": 2.433498365898703,
+    "sa_deg": 2.4334983658987026,
     "state": "past_data",
     "tour_pct": 4.423250063652611
    }
@@ -8999,6 +11119,7 @@
     "hcp": 5
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -9021,6 +11142,7 @@
     "hcp": 7
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -9043,6 +11165,7 @@
     "hcp": 10
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -9065,6 +11188,7 @@
     "hcp": 12
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -9087,6 +11211,7 @@
     "hcp": 15
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -9109,6 +11234,7 @@
     "hcp": 17.5
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -9131,6 +11257,7 @@
     "hcp": 20
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -9153,6 +11280,7 @@
     "hcp": 21
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -9164,8 +11292,8 @@
      }
     ],
     "s6": [],
-    "sa_deg": null,
-    "state": "hcp_no_source",
+    "sa_deg": 4.0831970188679465,
+    "state": "past_data",
     "tour_pct": 4.423250063652611
    }
   },
@@ -9175,6 +11303,76 @@
     "hcp": 25
    },
    "result": {
+    "basis": null,
+    "hcp_pct": null,
+    "s2": [
+     {
+      "attempts": 51096,
+      "hi_ft": null,
+      "id": "408",
+      "lo_ft": 25,
+      "pct": 5.4
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.668716441822598,
+    "state": "past_data",
+    "tour_pct": 4.423250063652611
+   }
+  },
+  {
+   "args": {
+    "ft": 40,
+    "hcp": 27.5
+   },
+   "result": {
+    "basis": null,
+    "hcp_pct": null,
+    "s2": [
+     {
+      "attempts": 51096,
+      "hi_ft": null,
+      "id": "408",
+      "lo_ft": 25,
+      "pct": 5.4
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.769514000297614,
+    "state": "past_data",
+    "tour_pct": 4.423250063652611
+   }
+  },
+  {
+   "args": {
+    "ft": 40,
+    "hcp": 30
+   },
+   "result": {
+    "basis": null,
+    "hcp_pct": null,
+    "s2": [
+     {
+      "attempts": 51096,
+      "hi_ft": null,
+      "id": "408",
+      "lo_ft": 25,
+      "pct": 5.4
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.870311558772631,
+    "state": "past_data",
+    "tour_pct": 4.423250063652611
+   }
+  },
+  {
+   "args": {
+    "ft": 40,
+    "hcp": 31
+   },
+   "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -9197,6 +11395,7 @@
     "hcp": 36
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -9219,7 +11418,8 @@
     "hcp": 0
    },
    "result": {
-    "hcp_pct": 84.93960812750659,
+    "basis": "interpolated",
+    "hcp_pct": 84.93960812750662,
     "s2": [
      {
       "attempts": 125376,
@@ -9230,7 +11430,7 @@
      }
     ],
     "s6": [],
-    "sa_deg": 2.2628411984459245,
+    "sa_deg": 2.2628411984459236,
     "state": "model",
     "tour_pct": 95.73010148427144
    }
@@ -9241,6 +11441,7 @@
     "hcp": 2.5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 82.10086251566419,
     "s2": [
      {
@@ -9252,7 +11453,7 @@
      }
     ],
     "s6": [],
-    "sa_deg": 2.433498365898703,
+    "sa_deg": 2.4334983658987026,
     "state": "model",
     "tour_pct": 95.73010148427144
    }
@@ -9263,6 +11464,7 @@
     "hcp": 5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 79.26267032375799,
     "s2": [
      {
@@ -9285,6 +11487,7 @@
     "hcp": 7
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 76.77344742603066,
     "s2": [
      {
@@ -9307,6 +11510,7 @@
     "hcp": 10
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 73.15782242413175,
     "s2": [
      {
@@ -9329,6 +11533,7 @@
     "hcp": 12
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 69.61504681680523,
     "s2": [
      {
@@ -9351,7 +11556,8 @@
     "hcp": 15
    },
    "result": {
-    "hcp_pct": 64.70735315004475,
+    "basis": "interpolated",
+    "hcp_pct": 64.70735315004478,
     "s2": [
      {
       "attempts": 125376,
@@ -9373,6 +11579,7 @@
     "hcp": 17.5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 62.37027393188856,
     "s2": [
      {
@@ -9395,6 +11602,7 @@
     "hcp": 20
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 60.16137976404167,
     "s2": [
      {
@@ -9417,7 +11625,8 @@
     "hcp": 21
    },
    "result": {
-    "hcp_pct": null,
+    "basis": "modeled",
+    "hcp_pct": 58.475145305720545,
     "s2": [
      {
       "attempts": 125376,
@@ -9428,8 +11637,8 @@
      }
     ],
     "s6": [],
-    "sa_deg": null,
-    "state": "hcp_no_source",
+    "sa_deg": 4.0831970188679465,
+    "state": "model",
     "tour_pct": 95.73010148427144
    }
   },
@@ -9439,6 +11648,76 @@
     "hcp": 25
    },
    "result": {
+    "basis": "modeled",
+    "hcp_pct": 52.459973376667065,
+    "s2": [
+     {
+      "attempts": 125376,
+      "hi_ft": 3,
+      "id": "341",
+      "lo_ft": 0,
+      "pct": 99.5
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.668716441822598,
+    "state": "model",
+    "tour_pct": 95.73010148427144
+   }
+  },
+  {
+   "args": {
+    "ft": 2.952755905511811,
+    "hcp": 27.5
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 51.531746273849166,
+    "s2": [
+     {
+      "attempts": 125376,
+      "hi_ft": 3,
+      "id": "341",
+      "lo_ft": 0,
+      "pct": 99.5
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.769514000297614,
+    "state": "model",
+    "tour_pct": 95.73010148427144
+   }
+  },
+  {
+   "args": {
+    "ft": 2.952755905511811,
+    "hcp": 30
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 50.63214364656231,
+    "s2": [
+     {
+      "attempts": 125376,
+      "hi_ft": 3,
+      "id": "341",
+      "lo_ft": 0,
+      "pct": 99.5
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.870311558772631,
+    "state": "model",
+    "tour_pct": 95.73010148427144
+   }
+  },
+  {
+   "args": {
+    "ft": 2.952755905511811,
+    "hcp": 31
+   },
+   "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -9461,6 +11740,7 @@
     "hcp": 36
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -9483,7 +11763,8 @@
     "hcp": 0
    },
    "result": {
-    "hcp_pct": 58.273868464873445,
+    "basis": "interpolated",
+    "hcp_pct": 58.273868464873466,
     "s2": [
      {
       "attempts": 14789,
@@ -9505,7 +11786,7 @@
       ]
      }
     ],
-    "sa_deg": 2.2628411984459245,
+    "sa_deg": 2.2628411984459236,
     "state": "model",
     "tour_pct": 76.9519935463066
    }
@@ -9516,7 +11797,8 @@
     "hcp": 2.5
    },
    "result": {
-    "hcp_pct": 55.10822321492142,
+    "basis": "interpolated",
+    "hcp_pct": 55.108223214921445,
     "s2": [
      {
       "attempts": 14789,
@@ -9542,7 +11824,7 @@
       ]
      }
     ],
-    "sa_deg": 2.433498365898703,
+    "sa_deg": 2.4334983658987026,
     "state": "model",
     "tour_pct": 76.9519935463066
    }
@@ -9553,7 +11835,8 @@
     "hcp": 5
    },
    "result": {
-    "hcp_pct": 52.2145339245616,
+    "basis": "interpolated",
+    "hcp_pct": 52.21453392456162,
     "s2": [
      {
       "attempts": 14789,
@@ -9586,7 +11869,8 @@
     "hcp": 7
    },
    "result": {
-    "hcp_pct": 49.84740327073495,
+    "basis": "interpolated",
+    "hcp_pct": 49.84740327073493,
     "s2": [
      {
       "attempts": 14789,
@@ -9623,6 +11907,7 @@
     "hcp": 10
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 46.63055872848525,
     "s2": [
      {
@@ -9656,6 +11941,7 @@
     "hcp": 12
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 43.67972513259187,
     "s2": [
      {
@@ -9693,6 +11979,7 @@
     "hcp": 15
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 39.846341550052635,
     "s2": [
      {
@@ -9726,6 +12013,7 @@
     "hcp": 17.5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 38.1051471985809,
     "s2": [
      {
@@ -9763,6 +12051,7 @@
     "hcp": 20
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 36.50168124328672,
     "s2": [
      {
@@ -9796,7 +12085,8 @@
     "hcp": 21
    },
    "result": {
-    "hcp_pct": null,
+    "basis": "modeled",
+    "hcp_pct": 35.30252569433109,
     "s2": [
      {
       "attempts": 14789,
@@ -9807,8 +12097,8 @@
      }
     ],
     "s6": [],
-    "sa_deg": null,
-    "state": "hcp_no_source",
+    "sa_deg": 4.0831970188679465,
+    "state": "model",
     "tour_pct": 76.9519935463066
    }
   },
@@ -9818,6 +12108,76 @@
     "hcp": 25
    },
    "result": {
+    "basis": "modeled",
+    "hcp_pct": 31.175597186747172,
+    "s2": [
+     {
+      "attempts": 14789,
+      "hi_ft": 5,
+      "id": "343",
+      "lo_ft": 4,
+      "pct": 81.81
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.668716441822598,
+    "state": "model",
+    "tour_pct": 76.9519935463066
+   }
+  },
+  {
+   "args": {
+    "ft": 4.921259842519685,
+    "hcp": 27.5
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 30.55716686728846,
+    "s2": [
+     {
+      "attempts": 14789,
+      "hi_ft": 5,
+      "id": "343",
+      "lo_ft": 4,
+      "pct": 81.81
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.769514000297614,
+    "state": "model",
+    "tour_pct": 76.9519935463066
+   }
+  },
+  {
+   "args": {
+    "ft": 4.921259842519685,
+    "hcp": 30
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 29.96198968665021,
+    "s2": [
+     {
+      "attempts": 14789,
+      "hi_ft": 5,
+      "id": "343",
+      "lo_ft": 4,
+      "pct": 81.81
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.870311558772631,
+    "state": "model",
+    "tour_pct": 76.9519935463066
+   }
+  },
+  {
+   "args": {
+    "ft": 4.921259842519685,
+    "hcp": 31
+   },
+   "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -9840,6 +12200,7 @@
     "hcp": 36
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -9862,6 +12223,7 @@
     "hcp": 0
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 35.45301258878023,
     "s2": [
      {
@@ -9884,7 +12246,7 @@
       ]
      }
     ],
-    "sa_deg": 2.2628411984459245,
+    "sa_deg": 2.2628411984459236,
     "state": "model",
     "tour_pct": 51.21585469163937
    }
@@ -9895,6 +12257,7 @@
     "hcp": 2.5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 33.19904246814494,
     "s2": [
      {
@@ -9921,7 +12284,7 @@
       ]
      }
     ],
-    "sa_deg": 2.433498365898703,
+    "sa_deg": 2.4334983658987026,
     "state": "model",
     "tour_pct": 51.21585469163937
    }
@@ -9932,6 +12295,7 @@
     "hcp": 5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 31.201301282482895,
     "s2": [
      {
@@ -9965,6 +12329,7 @@
     "hcp": 7
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 29.605811160546548,
     "s2": [
      {
@@ -10002,6 +12367,7 @@
     "hcp": 10
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 27.486542214653518,
     "s2": [
      {
@@ -10035,7 +12401,8 @@
     "hcp": 12
    },
    "result": {
-    "hcp_pct": 25.586134152023597,
+    "basis": "interpolated",
+    "hcp_pct": 25.586134152023575,
     "s2": [
      {
       "attempts": 8741,
@@ -10072,6 +12439,7 @@
     "hcp": 15
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 23.171163200615666,
     "s2": [
      {
@@ -10105,6 +12473,7 @@
     "hcp": 17.5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 22.09198658680214,
     "s2": [
      {
@@ -10142,7 +12511,8 @@
     "hcp": 20
    },
    "result": {
-    "hcp_pct": 21.107010141666603,
+    "basis": "interpolated",
+    "hcp_pct": 21.10701014166658,
     "s2": [
      {
       "attempts": 8741,
@@ -10175,7 +12545,8 @@
     "hcp": 21
    },
    "result": {
-    "hcp_pct": null,
+    "basis": "modeled",
+    "hcp_pct": 20.375579972540418,
     "s2": [
      {
       "attempts": 8741,
@@ -10186,8 +12557,8 @@
      }
     ],
     "s6": [],
-    "sa_deg": null,
-    "state": "hcp_no_source",
+    "sa_deg": 4.0831970188679465,
+    "state": "model",
     "tour_pct": 51.21585469163937
    }
   },
@@ -10197,6 +12568,76 @@
     "hcp": 25
    },
    "result": {
+    "basis": "modeled",
+    "hcp_pct": 17.889045730160184,
+    "s2": [
+     {
+      "attempts": 8741,
+      "hi_ft": 8,
+      "id": "346",
+      "lo_ft": 7,
+      "pct": 53.91
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.668716441822598,
+    "state": "model",
+    "tour_pct": 51.21585469163937
+   }
+  },
+  {
+   "args": {
+    "ft": 7.874015748031495,
+    "hcp": 27.5
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 17.520188390970727,
+    "s2": [
+     {
+      "attempts": 8741,
+      "hi_ft": 8,
+      "id": "346",
+      "lo_ft": 7,
+      "pct": 53.91
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.769514000297614,
+    "state": "model",
+    "tour_pct": 51.21585469163937
+   }
+  },
+  {
+   "args": {
+    "ft": 7.874015748031495,
+    "hcp": 30
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 17.166052971798017,
+    "s2": [
+     {
+      "attempts": 8741,
+      "hi_ft": 8,
+      "id": "346",
+      "lo_ft": 7,
+      "pct": 53.91
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.870311558772631,
+    "state": "model",
+    "tour_pct": 51.21585469163937
+   }
+  },
+  {
+   "args": {
+    "ft": 7.874015748031495,
+    "hcp": 31
+   },
+   "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -10219,6 +12660,7 @@
     "hcp": 36
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -10241,7 +12683,8 @@
     "hcp": 0
    },
    "result": {
-    "hcp_pct": 20.546255152062866,
+    "basis": "interpolated",
+    "hcp_pct": 20.546255152062884,
     "s2": [
      {
       "attempts": 30429,
@@ -10263,9 +12706,9 @@
       ]
      }
     ],
-    "sa_deg": 2.2628411984459245,
+    "sa_deg": 2.2628411984459236,
     "state": "model",
-    "tour_pct": 30.875379644226236
+    "tour_pct": 30.87537964422622
    }
   },
   {
@@ -10274,7 +12717,8 @@
     "hcp": 2.5
    },
    "result": {
-    "hcp_pct": 19.163264705066513,
+    "basis": "interpolated",
+    "hcp_pct": 19.16326470506653,
     "s2": [
      {
       "attempts": 30429,
@@ -10300,9 +12744,9 @@
       ]
      }
     ],
-    "sa_deg": 2.433498365898703,
+    "sa_deg": 2.4334983658987026,
     "state": "model",
-    "tour_pct": 30.875379644226236
+    "tour_pct": 30.87537964422622
    }
   },
   {
@@ -10311,6 +12755,7 @@
     "hcp": 5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 17.951473410382786,
     "s2": [
      {
@@ -10335,7 +12780,7 @@
     ],
     "sa_deg": 2.6041555333514816,
     "state": "model",
-    "tour_pct": 30.875379644226236
+    "tour_pct": 30.87537964422622
    }
   },
   {
@@ -10344,7 +12789,8 @@
     "hcp": 7
    },
    "result": {
-    "hcp_pct": 16.99227313646873,
+    "basis": "interpolated",
+    "hcp_pct": 16.992273136468715,
     "s2": [
      {
       "attempts": 30429,
@@ -10372,7 +12818,7 @@
     ],
     "sa_deg": 2.7561627735803933,
     "state": "model",
-    "tour_pct": 30.875379644226236
+    "tour_pct": 30.87537964422622
    }
   },
   {
@@ -10381,6 +12827,7 @@
     "hcp": 10
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 15.728938018122873,
     "s2": [
      {
@@ -10405,7 +12852,7 @@
     ],
     "sa_deg": 2.984173633923761,
     "state": "model",
-    "tour_pct": 30.875379644226236
+    "tour_pct": 30.87537964422622
    }
   },
   {
@@ -10414,6 +12861,7 @@
     "hcp": 12
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 14.605585924378344,
     "s2": [
      {
@@ -10442,7 +12890,7 @@
     ],
     "sa_deg": 3.2195604076838307,
     "state": "model",
-    "tour_pct": 30.875379644226236
+    "tour_pct": 30.87537964422622
    }
   },
   {
@@ -10451,6 +12899,7 @@
     "hcp": 15
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 13.189710145889816,
     "s2": [
      {
@@ -10475,7 +12924,7 @@
     ],
     "sa_deg": 3.5726405683239353,
     "state": "model",
-    "tour_pct": 30.875379644226236
+    "tour_pct": 30.87537964422622
    }
   },
   {
@@ -10484,6 +12933,7 @@
     "hcp": 17.5
    },
    "result": {
+    "basis": "interpolated",
     "hcp_pct": 12.5608282334139,
     "s2": [
      {
@@ -10512,7 +12962,7 @@
     ],
     "sa_deg": 3.7547288657266096,
     "state": "model",
-    "tour_pct": 30.875379644226236
+    "tour_pct": 30.87537964422622
    }
   },
   {
@@ -10521,7 +12971,8 @@
     "hcp": 20
    },
    "result": {
-    "hcp_pct": 11.988742963129393,
+    "basis": "interpolated",
+    "hcp_pct": 11.988742963129411,
     "s2": [
      {
       "attempts": 30429,
@@ -10545,7 +12996,7 @@
     ],
     "sa_deg": 3.936817163129284,
     "state": "model",
-    "tour_pct": 30.875379644226236
+    "tour_pct": 30.87537964422622
    }
   },
   {
@@ -10554,7 +13005,8 @@
     "hcp": 21
    },
    "result": {
-    "hcp_pct": null,
+    "basis": "modeled",
+    "hcp_pct": 11.565034466982608,
     "s2": [
      {
       "attempts": 30429,
@@ -10565,9 +13017,9 @@
      }
     ],
     "s6": [],
-    "sa_deg": null,
-    "state": "hcp_no_source",
-    "tour_pct": 30.875379644226236
+    "sa_deg": 4.0831970188679465,
+    "state": "model",
+    "tour_pct": 30.87537964422622
    }
   },
   {
@@ -10576,6 +13028,76 @@
     "hcp": 25
    },
    "result": {
+    "basis": "modeled",
+    "hcp_pct": 10.13116041637502,
+    "s2": [
+     {
+      "attempts": 30429,
+      "hi_ft": 15,
+      "id": "405",
+      "lo_ft": 10,
+      "pct": 31.86
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.668716441822598,
+    "state": "model",
+    "tour_pct": 30.87537964422622
+   }
+  },
+  {
+   "args": {
+    "ft": 12.139107611548557,
+    "hcp": 27.5
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 9.919257437305935,
+    "s2": [
+     {
+      "attempts": 30429,
+      "hi_ft": 15,
+      "id": "405",
+      "lo_ft": 10,
+      "pct": 31.86
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.769514000297614,
+    "state": "model",
+    "tour_pct": 30.87537964422622
+   }
+  },
+  {
+   "args": {
+    "ft": 12.139107611548557,
+    "hcp": 30
+   },
+   "result": {
+    "basis": "modeled",
+    "hcp_pct": 9.71599372731302,
+    "s2": [
+     {
+      "attempts": 30429,
+      "hi_ft": 15,
+      "id": "405",
+      "lo_ft": 10,
+      "pct": 31.86
+     }
+    ],
+    "s6": [],
+    "sa_deg": 4.870311558772631,
+    "state": "model",
+    "tour_pct": 30.87537964422622
+   }
+  },
+  {
+   "args": {
+    "ft": 12.139107611548557,
+    "hcp": 31
+   },
+   "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -10589,7 +13111,7 @@
     "s6": [],
     "sa_deg": null,
     "state": "hcp_no_source",
-    "tour_pct": 30.875379644226236
+    "tour_pct": 30.87537964422622
    }
   },
   {
@@ -10598,6 +13120,7 @@
     "hcp": 36
    },
    "result": {
+    "basis": null,
     "hcp_pct": null,
     "s2": [
      {
@@ -10611,7 +13134,7 @@
     "s6": [],
     "sa_deg": null,
     "state": "hcp_no_source",
-    "tour_pct": 30.875379644226236
+    "tour_pct": 30.87537964422622
    }
   }
  ],
@@ -10678,7 +13201,7 @@
     "sa_deg": 2.6,
     "sd": 0.057
    },
-   "result": 0.7854907978744866
+   "result": 0.7854907978744864
   },
   {
    "args": {
@@ -10694,7 +13217,7 @@
     "sa_deg": 6.5,
     "sd": 0.04
    },
-   "result": 0.3956494079863047
+   "result": 0.3956494079863045
   },
   {
    "args": {
@@ -10702,7 +13225,7 @@
     "sa_deg": 1.0,
     "sd": 0.057
    },
-   "result": 0.9340055673635692
+   "result": 0.9340055673635693
   },
   {
    "args": {
@@ -10710,7 +13233,7 @@
     "sa_deg": 1.46,
     "sd": 0.057
    },
-   "result": 0.8666752679747228
+   "result": 0.8666752679747229
   },
   {
    "args": {
@@ -10718,7 +13241,7 @@
     "sa_deg": 2.6,
     "sd": 0.057
    },
-   "result": 0.6332962365014736
+   "result": 0.6332962365014737
   },
   {
    "args": {
@@ -10758,7 +13281,7 @@
     "sa_deg": 2.6,
     "sd": 0.057
    },
-   "result": 0.4669664746998446
+   "result": 0.4669664746998444
   },
   {
    "args": {
@@ -10830,7 +13353,7 @@
     "sa_deg": 1.46,
     "sd": 0.057
    },
-   "result": 0.4047886561666455
+   "result": 0.40478865616664567
   },
   {
    "args": {
@@ -10838,7 +13361,7 @@
     "sa_deg": 2.6,
     "sd": 0.057
    },
-   "result": 0.2402581201795735
+   "result": 0.2402581201795733
   },
   {
    "args": {
@@ -10846,7 +13369,7 @@
     "sa_deg": 3.9,
     "sd": 0.08
    },
-   "result": 0.13946903508051356
+   "result": 0.13946903508051342
   },
   {
    "args": {
@@ -10894,7 +13417,7 @@
     "sa_deg": 6.5,
     "sd": 0.04
    },
-   "result": 0.08264708616399492
+   "result": 0.08264708616399494
   },
   {
    "args": {
@@ -10942,7 +13465,7 @@
     "sa_deg": 1.0,
     "sd": 0.057
    },
-   "result": 0.2126068468107228
+   "result": 0.21260684681072264
   },
   {
    "args": {
@@ -10950,7 +13473,7 @@
     "sa_deg": 1.46,
     "sd": 0.057
    },
-   "result": 0.14889022856176617
+   "result": 0.148890228561766
   },
   {
    "args": {
@@ -10958,7 +13481,7 @@
     "sa_deg": 2.6,
     "sd": 0.057
    },
-   "result": 0.0847550863719964
+   "result": 0.08475508637199637
   },
   {
    "args": {
@@ -10966,7 +13489,7 @@
     "sa_deg": 3.9,
     "sd": 0.08
    },
-   "result": 0.04375477699171504
+   "result": 0.04375477699171503
   },
   {
    "args": {
@@ -10974,7 +13497,7 @@
     "sa_deg": 6.5,
     "sd": 0.04
    },
-   "result": 0.042235977500918724
+   "result": 0.04223597750091873
   },
   {
    "args": {
@@ -10982,7 +13505,7 @@
     "sa_deg": 1.0,
     "sd": 0.057
    },
-   "result": 0.10801636311133857
+   "result": 0.10801636311133851
   },
   {
    "args": {
@@ -10990,7 +13513,7 @@
     "sa_deg": 1.46,
     "sd": 0.057
    },
-   "result": 0.07472789707871717
+   "result": 0.0747278970787171
   },
   {
    "args": {
@@ -10998,7 +13521,7 @@
     "sa_deg": 2.6,
     "sd": 0.057
    },
-   "result": 0.04221910590251061
+   "result": 0.04221910590251062
   },
   {
    "args": {
@@ -11006,7 +13529,7 @@
     "sa_deg": 3.9,
     "sd": 0.08
    },
-   "result": 0.02092457438960575
+   "result": 0.020924574389605745
   },
   {
    "args": {
@@ -11022,7 +13545,7 @@
     "sa_deg": 1.0,
     "sd": 0.057
    },
-   "result": 0.06421516814435835
+   "result": 0.06421516814435833
   },
   {
    "args": {
@@ -11030,7 +13553,7 @@
     "sa_deg": 1.46,
     "sd": 0.057
    },
-   "result": 0.04423250063652611
+   "result": 0.044232500636526104
   },
   {
    "args": {
@@ -11038,7 +13561,7 @@
     "sa_deg": 2.6,
     "sd": 0.057
    },
-   "result": 0.02492372151216274
+   "result": 0.024923721512162735
   },
   {
    "args": {
@@ -11046,7 +13569,7 @@
     "sa_deg": 3.9,
     "sd": 0.08
    },
-   "result": 0.012142373564525435
+   "result": 0.012142373564525438
   },
   {
    "args": {
@@ -11078,7 +13601,7 @@
     "sa_deg": 7.9,
     "sd": 0.2
    },
-   "result": 0.0011056719847120867
+   "result": 0.0011056719847120713
   }
  ],
  "views": [
@@ -12031,7 +14554,7 @@
    "view": {
     "ans_label": "36 handicap from 40 ft",
     "axis_unit": "ft",
-    "caution": "No source covers handicaps above 20",
+    "caution": "No source covers handicaps above 30",
     "curve_hcp": false,
     "drill": [
      [
@@ -12101,7 +14624,7 @@
       "who": "Tour, this page's model"
      },
      {
-      "len_text": "no source above 20",
+      "len_text": "no source above 30",
       "modeled": true,
       "src": "S6",
       "who": "36 handicap, this page's model"
@@ -12114,76 +14637,76 @@
     "ladder": [
      {
       "ft": 3,
-      "hcp_text": "no source above 20",
+      "hcp_text": "no source above 30",
       "len_text": "3 ft",
       "mine": false,
       "tour_text": "95%"
      },
      {
       "ft": 4,
-      "hcp_text": "no source above 20",
+      "hcp_text": "no source above 30",
       "len_text": "4 ft",
       "mine": false,
       "tour_text": "87%"
      },
      {
       "ft": 5,
-      "hcp_text": "no source above 20",
+      "hcp_text": "no source above 30",
       "len_text": "5 ft",
       "mine": false,
       "tour_text": "76%"
      },
      {
       "ft": 6,
-      "hcp_text": "no source above 20",
+      "hcp_text": "no source above 30",
       "len_text": "6 ft",
       "mine": false,
       "tour_text": "66%"
      },
      {
       "ft": 8,
-      "hcp_text": "no source above 20",
+      "hcp_text": "no source above 30",
       "len_text": "8 ft",
       "mine": false,
       "tour_text": "50%"
      },
      {
       "ft": 10,
-      "hcp_text": "no source above 20",
+      "hcp_text": "no source above 30",
       "len_text": "10 ft",
       "mine": false,
       "tour_text": "39%"
      },
      {
       "ft": 12,
-      "hcp_text": "no source above 20",
+      "hcp_text": "no source above 30",
       "len_text": "12 ft",
       "mine": false,
       "tour_text": "31%"
      },
      {
       "ft": 14,
-      "hcp_text": "no source above 20",
+      "hcp_text": "no source above 30",
       "len_text": "14 ft",
       "mine": false,
       "tour_text": "25%"
      },
      {
       "ft": 20,
-      "hcp_text": "no source above 20",
+      "hcp_text": "no source above 30",
       "len_text": "20 ft",
       "mine": false,
       "tour_text": "15%"
      },
      {
       "ft": 30,
-      "hcp_text": "no source above 20",
+      "hcp_text": "no source above 30",
       "len_text": "30 ft",
       "mine": false,
       "tour_text": "7%"
      }
     ],
-    "ladder_head": "36 hcp, MODELED",
+    "ladder_head": "36 hcp, ESTIMATE",
     "ladder_note": "",
     "legend": {
      "hcp": "",
@@ -12194,7 +14717,7 @@
     "len_field": "40",
     "len_text": "40 ft",
     "metric": false,
-    "note": "Arccos prints bands for 0 to 20 handicap, so the page prints no number for a 36 handicap. Tour still shows.",
+    "note": "The putting data stop at 30 handicap, so the page prints no number for a 36 handicap. Tour still shows.",
     "prompt": "",
     "readout": "At 40 ft: Tour 4%. No source covers a 36 handicap.",
     "revealed": true,
@@ -13621,6 +16144,934 @@
     "tour_line_note": "8 ft is 2.4 m.",
     "tour_text": "7%",
     "unit": "m"
+   }
+  },
+  {
+   "url": "d=8&h=25&g=30",
+   "view": {
+    "ans_label": "25 handicap from 8 ft",
+    "axis_unit": "ft",
+    "caution": "ESTIMATE, past the Arccos data",
+    "curve_hcp": true,
+    "drill": [
+     [
+      "Set",
+      "8 ft, 25 handicap"
+     ],
+     [
+      "Ask",
+      "Out of 100 putts from here, how many does a 25 handicap hole? Write the guess down."
+     ],
+     [
+      "Reveal",
+      "18 of 100, an estimate past Arccos (S6), from Shot Scope (S15, S16). Tour: 50 of 100 (S1)."
+     ],
+     [
+      "The gap",
+      "Guess 30: 12 points high."
+     ],
+     [
+      "Lag practice",
+      "From 8 ft a 25 handicap misses about 82 of 100. Practice pace: roll each putt to finish no more than 2 ft past the hole, the window in Broadie's model (S1), so the miss leaves a tap-in."
+     ]
+    ],
+    "ft": 8.0,
+    "guess_text": "You guessed 30 percent. The model says 18, so your guess sits 12 points high.",
+    "half": [
+     {
+      "len_text": "8.0 ft",
+      "modeled": false,
+      "src": "S1",
+      "who": "Tour, ShotLink 2003 to 2010"
+     },
+     {
+      "len_text": "5.0 ft",
+      "modeled": false,
+      "src": "S1",
+      "who": "Golfers who shoot 90"
+     },
+     {
+      "len_text": "8.2 ft",
+      "modeled": false,
+      "src": "S5",
+      "who": "Pros, rounds of 64 to 79"
+     },
+     {
+      "len_text": "5.8 ft",
+      "modeled": false,
+      "src": "S5",
+      "who": "Amateurs, rounds of 70 to 83"
+     },
+     {
+      "len_text": "5.1 ft",
+      "modeled": false,
+      "src": "S5",
+      "who": "Amateurs, rounds of 84 to 97"
+     },
+     {
+      "len_text": "3.8 ft",
+      "modeled": false,
+      "src": "S5",
+      "who": "Amateurs, rounds of 97 to 120"
+     },
+     {
+      "len_text": "8.1 ft",
+      "modeled": true,
+      "src": "S1",
+      "who": "Tour, this page's model"
+     },
+     {
+      "len_text": "3.1 ft",
+      "modeled": true,
+      "src": "S6",
+      "who": "25 handicap, this page's model"
+     }
+    ],
+    "hcp": 25,
+    "hcp_field": "25",
+    "hcp_text": "18%",
+    "headline": "From 8 ft a 25 handicap makes about 18 percent of putts. A Tour player makes about 50.",
+    "ladder": [
+     {
+      "ft": 3,
+      "hcp_text": "52%",
+      "len_text": "3 ft",
+      "mine": false,
+      "tour_text": "95%"
+     },
+     {
+      "ft": 4,
+      "hcp_text": "39%",
+      "len_text": "4 ft",
+      "mine": false,
+      "tour_text": "87%"
+     },
+     {
+      "ft": 5,
+      "hcp_text": "31%",
+      "len_text": "5 ft",
+      "mine": false,
+      "tour_text": "76%"
+     },
+     {
+      "ft": 6,
+      "hcp_text": "25%",
+      "len_text": "6 ft",
+      "mine": false,
+      "tour_text": "66%"
+     },
+     {
+      "ft": 8,
+      "hcp_text": "18%",
+      "len_text": "8 ft",
+      "mine": true,
+      "tour_text": "50%"
+     },
+     {
+      "ft": 10,
+      "hcp_text": "13%",
+      "len_text": "10 ft",
+      "mine": false,
+      "tour_text": "39%"
+     },
+     {
+      "ft": 12,
+      "hcp_text": "10%",
+      "len_text": "12 ft",
+      "mine": false,
+      "tour_text": "31%"
+     },
+     {
+      "ft": 14,
+      "hcp_text": "8%",
+      "len_text": "14 ft",
+      "mine": false,
+      "tour_text": "25%"
+     },
+     {
+      "ft": 20,
+      "hcp_text": "no data past 14 ft",
+      "len_text": "20 ft",
+      "mine": false,
+      "tour_text": "15%"
+     },
+     {
+      "ft": 30,
+      "hcp_text": "no data past 14 ft",
+      "len_text": "30 ft",
+      "mine": false,
+      "tour_text": "7%"
+     }
+    ],
+    "ladder_head": "25 hcp, ESTIMATE",
+    "ladder_note": "",
+    "legend": {
+     "hcp": "25 hcp, ESTIMATE, 2 ft to 14 ft",
+     "s2": "PGA Tour 2026 bands (S2)",
+     "s6": "",
+     "tour": "Tour, Broadie model (S1)"
+    },
+    "len_field": "8",
+    "len_text": "8 ft",
+    "metric": false,
+    "note": "No Arccos band covers a 25 handicap. The page widens the 20 handicap curve by how much Shot Scope's 3 to 6 ft make percent falls past 20.",
+    "prompt": "",
+    "readout": "At 8 ft: Tour 50%, 25 hcp 18% (ESTIMATE).",
+    "revealed": true,
+    "s2_pills": [
+     {
+      "attempts": "8,741 putts",
+      "band": "7-8 ft",
+      "src": "PGA Tour 2026",
+      "value": "53.91%"
+     },
+     {
+      "attempts": "7,904 putts",
+      "band": "8-9 ft",
+      "src": "PGA Tour 2026",
+      "value": "48.20%"
+     }
+    ],
+    "s6_hcps": [],
+    "s6_pills": [],
+    "state": "model",
+    "three": [
+     {
+      "band": "under 5 ft",
+      "count": "58 of 44,050",
+      "id": "068",
+      "value": "0.12%"
+     },
+     {
+      "band": "5-10 ft",
+      "count": "119 of 38,759",
+      "id": "069",
+      "value": "0.30%"
+     },
+     {
+      "band": "10-15 ft",
+      "count": "183 of 29,679",
+      "id": "070",
+      "value": "0.63%"
+     },
+     {
+      "band": "15-20 ft",
+      "count": "285 of 21,884",
+      "id": "145",
+      "value": "1.35%"
+     },
+     {
+      "band": "20-25 ft",
+      "count": "281 of 16,647",
+      "id": "146",
+      "value": "1.84%"
+     },
+     {
+      "band": "over 25 ft",
+      "count": "4,323 of 51,031",
+      "id": "147",
+      "value": "8.71%"
+     }
+    ],
+    "tour_line_note": "",
+    "tour_text": "50%",
+    "unit": "ft"
+   }
+  },
+  {
+   "url": "d=6&h=28&v=1&m=1",
+   "view": {
+    "ans_label": "28 handicap from 1.8 m",
+    "axis_unit": "m",
+    "caution": "ESTIMATE, past the Arccos data",
+    "curve_hcp": true,
+    "drill": [
+     [
+      "Set",
+      "1.8 m, 28 handicap"
+     ],
+     [
+      "Ask",
+      "Out of 100 putts from here, how many does a 28 handicap hole? Write the guess down."
+     ],
+     [
+      "Reveal",
+      "24 of 100, an estimate past Arccos (S6), from Shot Scope (S15, S16). Tour: 66 of 100 (S1)."
+     ],
+     [
+      "The gap",
+      "Type the guess at the top to see the gap in points."
+     ],
+     [
+      "Lag practice",
+      "From 1.8 m a 28 handicap misses about 76 of 100. Practice pace: roll each putt to finish no more than 0.6 m past the hole, the window in Broadie's model (S1), so the miss leaves a tap-in."
+     ]
+    ],
+    "ft": 6.0,
+    "guess_text": "",
+    "half": [
+     {
+      "len_text": "2.4 m",
+      "modeled": false,
+      "src": "S1",
+      "who": "Tour, ShotLink 2003 to 2010"
+     },
+     {
+      "len_text": "1.5 m",
+      "modeled": false,
+      "src": "S1",
+      "who": "Golfers who shoot 90"
+     },
+     {
+      "len_text": "2.5 m",
+      "modeled": false,
+      "src": "S5",
+      "who": "Pros, rounds of 64 to 79"
+     },
+     {
+      "len_text": "1.8 m",
+      "modeled": false,
+      "src": "S5",
+      "who": "Amateurs, rounds of 70 to 83"
+     },
+     {
+      "len_text": "1.6 m",
+      "modeled": false,
+      "src": "S5",
+      "who": "Amateurs, rounds of 84 to 97"
+     },
+     {
+      "len_text": "1.2 m",
+      "modeled": false,
+      "src": "S5",
+      "who": "Amateurs, rounds of 97 to 120"
+     },
+     {
+      "len_text": "2.5 m",
+      "modeled": true,
+      "src": "S1",
+      "who": "Tour, this page's model"
+     },
+     {
+      "len_text": "0.9 m",
+      "modeled": true,
+      "src": "S6",
+      "who": "28 handicap, this page's model"
+     }
+    ],
+    "hcp": 28,
+    "hcp_field": "28",
+    "hcp_text": "24%",
+    "headline": "From 1.8 m a 28 handicap makes about 24 percent of putts. A Tour player makes about 66.",
+    "ladder": [
+     {
+      "ft": 3,
+      "hcp_text": "51%",
+      "len_text": "0.9 m",
+      "mine": false,
+      "tour_text": "95%"
+     },
+     {
+      "ft": 4,
+      "hcp_text": "38%",
+      "len_text": "1.2 m",
+      "mine": false,
+      "tour_text": "87%"
+     },
+     {
+      "ft": 5,
+      "hcp_text": "30%",
+      "len_text": "1.5 m",
+      "mine": false,
+      "tour_text": "76%"
+     },
+     {
+      "ft": 6,
+      "hcp_text": "24%",
+      "len_text": "1.8 m",
+      "mine": true,
+      "tour_text": "66%"
+     },
+     {
+      "ft": 8,
+      "hcp_text": "17%",
+      "len_text": "2.4 m",
+      "mine": false,
+      "tour_text": "50%"
+     },
+     {
+      "ft": 10,
+      "hcp_text": "13%",
+      "len_text": "3.0 m",
+      "mine": false,
+      "tour_text": "39%"
+     },
+     {
+      "ft": 12,
+      "hcp_text": "10%",
+      "len_text": "3.7 m",
+      "mine": false,
+      "tour_text": "31%"
+     },
+     {
+      "ft": 14,
+      "hcp_text": "8%",
+      "len_text": "4.3 m",
+      "mine": false,
+      "tour_text": "25%"
+     },
+     {
+      "ft": 20,
+      "hcp_text": "no data past 4.3 m",
+      "len_text": "6.1 m",
+      "mine": false,
+      "tour_text": "15%"
+     },
+     {
+      "ft": 30,
+      "hcp_text": "no data past 4.3 m",
+      "len_text": "9.1 m",
+      "mine": false,
+      "tour_text": "7%"
+     }
+    ],
+    "ladder_head": "28 hcp, ESTIMATE",
+    "ladder_note": "",
+    "legend": {
+     "hcp": "28 hcp, ESTIMATE, 0.6 m to 4.3 m",
+     "s2": "PGA Tour 2026 bands (S2)",
+     "s6": "",
+     "tour": "Tour, Broadie model (S1)"
+    },
+    "len_field": "1.8",
+    "len_text": "1.8 m",
+    "metric": true,
+    "note": "No Arccos band covers a 28 handicap. The page widens the 20 handicap curve by how much Shot Scope's 3 to 6 ft make percent falls past 20.",
+    "prompt": "",
+    "readout": "At 1.8 m: Tour 66%, 28 hcp 24% (ESTIMATE).",
+    "revealed": true,
+    "s2_pills": [
+     {
+      "attempts": "11,480 putts",
+      "band": "1.5-1.8 m",
+      "src": "PGA Tour 2026",
+      "value": "70.41%"
+     },
+     {
+      "attempts": "9,911 putts",
+      "band": "1.8-2.1 m",
+      "src": "PGA Tour 2026",
+      "value": "61.46%"
+     }
+    ],
+    "s6_hcps": [],
+    "s6_pills": [],
+    "state": "model",
+    "three": [
+     {
+      "band": "under 1.5 m",
+      "count": "58 of 44,050",
+      "id": "068",
+      "value": "0.12%"
+     },
+     {
+      "band": "1.5-3.0 m",
+      "count": "119 of 38,759",
+      "id": "069",
+      "value": "0.30%"
+     },
+     {
+      "band": "3.0-4.6 m",
+      "count": "183 of 29,679",
+      "id": "070",
+      "value": "0.63%"
+     },
+     {
+      "band": "4.6-6.1 m",
+      "count": "285 of 21,884",
+      "id": "145",
+      "value": "1.35%"
+     },
+     {
+      "band": "6.1-7.6 m",
+      "count": "281 of 16,647",
+      "id": "146",
+      "value": "1.84%"
+     },
+     {
+      "band": "over 7.6 m",
+      "count": "4,323 of 51,031",
+      "id": "147",
+      "value": "8.71%"
+     }
+    ],
+    "tour_line_note": "8 ft is 2.4 m.",
+    "tour_text": "66%",
+    "unit": "m"
+   }
+  },
+  {
+   "url": "d=20&h=30&v=1",
+   "view": {
+    "ans_label": "30 handicap from 20 ft",
+    "axis_unit": "ft",
+    "caution": "The handicap data stop at 14 ft",
+    "curve_hcp": true,
+    "drill": [
+     [
+      "Set",
+      "20 ft, 30 handicap"
+     ],
+     [
+      "Ask",
+      "Out of 100 putts from here, how many does a 30 handicap hole? Write the guess down."
+     ],
+     [
+      "Reveal",
+      "The handicap data stop at 14 ft. Tour: 15 of 100 (S1)."
+     ],
+     [
+      "The gap",
+      "Type the guess at the top to see the gap in points."
+     ],
+     [
+      "Lag practice",
+      "From 20 ft a Tour player misses about 85 of 100. Practice pace: roll each putt to finish no more than 2 ft past the hole, the window in Broadie's model (S1), so the miss leaves a tap-in."
+     ]
+    ],
+    "ft": 20.0,
+    "guess_text": "",
+    "half": [
+     {
+      "len_text": "8.0 ft",
+      "modeled": false,
+      "src": "S1",
+      "who": "Tour, ShotLink 2003 to 2010"
+     },
+     {
+      "len_text": "5.0 ft",
+      "modeled": false,
+      "src": "S1",
+      "who": "Golfers who shoot 90"
+     },
+     {
+      "len_text": "8.2 ft",
+      "modeled": false,
+      "src": "S5",
+      "who": "Pros, rounds of 64 to 79"
+     },
+     {
+      "len_text": "5.8 ft",
+      "modeled": false,
+      "src": "S5",
+      "who": "Amateurs, rounds of 70 to 83"
+     },
+     {
+      "len_text": "5.1 ft",
+      "modeled": false,
+      "src": "S5",
+      "who": "Amateurs, rounds of 84 to 97"
+     },
+     {
+      "len_text": "3.8 ft",
+      "modeled": false,
+      "src": "S5",
+      "who": "Amateurs, rounds of 97 to 120"
+     },
+     {
+      "len_text": "8.1 ft",
+      "modeled": true,
+      "src": "S1",
+      "who": "Tour, this page's model"
+     },
+     {
+      "len_text": "3.0 ft",
+      "modeled": true,
+      "src": "S6",
+      "who": "30 handicap, this page's model"
+     }
+    ],
+    "hcp": 30,
+    "hcp_field": "30",
+    "hcp_text": "",
+    "headline": "From 20 ft a Tour player makes about 15 percent of putts.",
+    "ladder": [
+     {
+      "ft": 3,
+      "hcp_text": "50%",
+      "len_text": "3 ft",
+      "mine": false,
+      "tour_text": "95%"
+     },
+     {
+      "ft": 4,
+      "hcp_text": "38%",
+      "len_text": "4 ft",
+      "mine": false,
+      "tour_text": "87%"
+     },
+     {
+      "ft": 5,
+      "hcp_text": "29%",
+      "len_text": "5 ft",
+      "mine": false,
+      "tour_text": "76%"
+     },
+     {
+      "ft": 6,
+      "hcp_text": "24%",
+      "len_text": "6 ft",
+      "mine": false,
+      "tour_text": "66%"
+     },
+     {
+      "ft": 8,
+      "hcp_text": "17%",
+      "len_text": "8 ft",
+      "mine": false,
+      "tour_text": "50%"
+     },
+     {
+      "ft": 10,
+      "hcp_text": "13%",
+      "len_text": "10 ft",
+      "mine": false,
+      "tour_text": "39%"
+     },
+     {
+      "ft": 12,
+      "hcp_text": "10%",
+      "len_text": "12 ft",
+      "mine": false,
+      "tour_text": "31%"
+     },
+     {
+      "ft": 14,
+      "hcp_text": "8%",
+      "len_text": "14 ft",
+      "mine": false,
+      "tour_text": "25%"
+     },
+     {
+      "ft": 20,
+      "hcp_text": "no data past 14 ft",
+      "len_text": "20 ft",
+      "mine": true,
+      "tour_text": "15%"
+     },
+     {
+      "ft": 30,
+      "hcp_text": "no data past 14 ft",
+      "len_text": "30 ft",
+      "mine": false,
+      "tour_text": "7%"
+     }
+    ],
+    "ladder_head": "30 hcp, ESTIMATE",
+    "ladder_note": "",
+    "legend": {
+     "hcp": "30 hcp, ESTIMATE, 2 ft to 14 ft",
+     "s2": "PGA Tour 2026 bands (S2)",
+     "s6": "",
+     "tour": "Tour, Broadie model (S1)"
+    },
+    "len_field": "20",
+    "len_text": "20 ft",
+    "metric": false,
+    "note": "Past 14 ft the fitted curve runs at about half of what Arccos and Shot Scope print, so the page shows Tour alone.",
+    "prompt": "",
+    "readout": "At 20 ft: Tour 15%. 30 hcp: no data past 14 ft.",
+    "revealed": true,
+    "s2_pills": [
+     {
+      "attempts": "21,995 putts",
+      "band": "15-20 ft",
+      "src": "PGA Tour 2026",
+      "value": "20.17%"
+     },
+     {
+      "attempts": "16,684 putts",
+      "band": "20-25 ft",
+      "src": "PGA Tour 2026",
+      "value": "12.62%"
+     }
+    ],
+    "s6_hcps": [],
+    "s6_pills": [],
+    "state": "past_data",
+    "three": [
+     {
+      "band": "under 5 ft",
+      "count": "58 of 44,050",
+      "id": "068",
+      "value": "0.12%"
+     },
+     {
+      "band": "5-10 ft",
+      "count": "119 of 38,759",
+      "id": "069",
+      "value": "0.30%"
+     },
+     {
+      "band": "10-15 ft",
+      "count": "183 of 29,679",
+      "id": "070",
+      "value": "0.63%"
+     },
+     {
+      "band": "15-20 ft",
+      "count": "285 of 21,884",
+      "id": "145",
+      "value": "1.35%"
+     },
+     {
+      "band": "20-25 ft",
+      "count": "281 of 16,647",
+      "id": "146",
+      "value": "1.84%"
+     },
+     {
+      "band": "over 25 ft",
+      "count": "4,323 of 51,031",
+      "id": "147",
+      "value": "8.71%"
+     }
+    ],
+    "tour_line_note": "",
+    "tour_text": "15%",
+    "unit": "ft"
+   }
+  },
+  {
+   "url": "d=8&h=31&v=1",
+   "view": {
+    "ans_label": "31 handicap from 8 ft",
+    "axis_unit": "ft",
+    "caution": "No source covers handicaps above 30",
+    "curve_hcp": false,
+    "drill": [
+     [
+      "Set",
+      "8 ft, 31 handicap"
+     ],
+     [
+      "Ask",
+      "Out of 100 putts from here, how many does a 31 handicap hole? Write the guess down."
+     ],
+     [
+      "Reveal",
+      "No source covers a 31 handicap. Tour: 50 of 100 (S1)."
+     ],
+     [
+      "The gap",
+      "Type the guess at the top to see the gap in points."
+     ],
+     [
+      "Lag practice",
+      "From 8 ft a Tour player misses about 50 of 100. Practice pace: roll each putt to finish no more than 2 ft past the hole, the window in Broadie's model (S1), so the miss leaves a tap-in."
+     ]
+    ],
+    "ft": 8.0,
+    "guess_text": "",
+    "half": [
+     {
+      "len_text": "8.0 ft",
+      "modeled": false,
+      "src": "S1",
+      "who": "Tour, ShotLink 2003 to 2010"
+     },
+     {
+      "len_text": "5.0 ft",
+      "modeled": false,
+      "src": "S1",
+      "who": "Golfers who shoot 90"
+     },
+     {
+      "len_text": "8.2 ft",
+      "modeled": false,
+      "src": "S5",
+      "who": "Pros, rounds of 64 to 79"
+     },
+     {
+      "len_text": "5.8 ft",
+      "modeled": false,
+      "src": "S5",
+      "who": "Amateurs, rounds of 70 to 83"
+     },
+     {
+      "len_text": "5.1 ft",
+      "modeled": false,
+      "src": "S5",
+      "who": "Amateurs, rounds of 84 to 97"
+     },
+     {
+      "len_text": "3.8 ft",
+      "modeled": false,
+      "src": "S5",
+      "who": "Amateurs, rounds of 97 to 120"
+     },
+     {
+      "len_text": "8.1 ft",
+      "modeled": true,
+      "src": "S1",
+      "who": "Tour, this page's model"
+     },
+     {
+      "len_text": "no source above 30",
+      "modeled": true,
+      "src": "S6",
+      "who": "31 handicap, this page's model"
+     }
+    ],
+    "hcp": 31,
+    "hcp_field": "31",
+    "hcp_text": "",
+    "headline": "From 8 ft a Tour player makes about 50 percent of putts.",
+    "ladder": [
+     {
+      "ft": 3,
+      "hcp_text": "no source above 30",
+      "len_text": "3 ft",
+      "mine": false,
+      "tour_text": "95%"
+     },
+     {
+      "ft": 4,
+      "hcp_text": "no source above 30",
+      "len_text": "4 ft",
+      "mine": false,
+      "tour_text": "87%"
+     },
+     {
+      "ft": 5,
+      "hcp_text": "no source above 30",
+      "len_text": "5 ft",
+      "mine": false,
+      "tour_text": "76%"
+     },
+     {
+      "ft": 6,
+      "hcp_text": "no source above 30",
+      "len_text": "6 ft",
+      "mine": false,
+      "tour_text": "66%"
+     },
+     {
+      "ft": 8,
+      "hcp_text": "no source above 30",
+      "len_text": "8 ft",
+      "mine": true,
+      "tour_text": "50%"
+     },
+     {
+      "ft": 10,
+      "hcp_text": "no source above 30",
+      "len_text": "10 ft",
+      "mine": false,
+      "tour_text": "39%"
+     },
+     {
+      "ft": 12,
+      "hcp_text": "no source above 30",
+      "len_text": "12 ft",
+      "mine": false,
+      "tour_text": "31%"
+     },
+     {
+      "ft": 14,
+      "hcp_text": "no source above 30",
+      "len_text": "14 ft",
+      "mine": false,
+      "tour_text": "25%"
+     },
+     {
+      "ft": 20,
+      "hcp_text": "no source above 30",
+      "len_text": "20 ft",
+      "mine": false,
+      "tour_text": "15%"
+     },
+     {
+      "ft": 30,
+      "hcp_text": "no source above 30",
+      "len_text": "30 ft",
+      "mine": false,
+      "tour_text": "7%"
+     }
+    ],
+    "ladder_head": "31 hcp, ESTIMATE",
+    "ladder_note": "",
+    "legend": {
+     "hcp": "",
+     "s2": "PGA Tour 2026 bands (S2)",
+     "s6": "",
+     "tour": "Tour, Broadie model (S1)"
+    },
+    "len_field": "8",
+    "len_text": "8 ft",
+    "metric": false,
+    "note": "The putting data stop at 30 handicap, so the page prints no number for a 31 handicap. Tour still shows.",
+    "prompt": "",
+    "readout": "At 8 ft: Tour 50%. No source covers a 31 handicap.",
+    "revealed": true,
+    "s2_pills": [
+     {
+      "attempts": "8,741 putts",
+      "band": "7-8 ft",
+      "src": "PGA Tour 2026",
+      "value": "53.91%"
+     },
+     {
+      "attempts": "7,904 putts",
+      "band": "8-9 ft",
+      "src": "PGA Tour 2026",
+      "value": "48.20%"
+     }
+    ],
+    "s6_hcps": [],
+    "s6_pills": [],
+    "state": "hcp_no_source",
+    "three": [
+     {
+      "band": "under 5 ft",
+      "count": "58 of 44,050",
+      "id": "068",
+      "value": "0.12%"
+     },
+     {
+      "band": "5-10 ft",
+      "count": "119 of 38,759",
+      "id": "069",
+      "value": "0.30%"
+     },
+     {
+      "band": "10-15 ft",
+      "count": "183 of 29,679",
+      "id": "070",
+      "value": "0.63%"
+     },
+     {
+      "band": "15-20 ft",
+      "count": "285 of 21,884",
+      "id": "145",
+      "value": "1.35%"
+     },
+     {
+      "band": "20-25 ft",
+      "count": "281 of 16,647",
+      "id": "146",
+      "value": "1.84%"
+     },
+     {
+      "band": "over 25 ft",
+      "count": "4,323 of 51,031",
+      "id": "147",
+      "value": "8.71%"
+     }
+    ],
+    "tour_line_note": "",
+    "tour_text": "50%",
+    "unit": "ft"
    }
   }
  ]

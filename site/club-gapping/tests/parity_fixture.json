@@ -1423,6 +1423,1394 @@
    "target_gap_yd": 8
   }
  ],
+ "carry_by_handicap": [
+  {
+   "club": "7i",
+   "golfer": "men",
+   "handicap": 0,
+   "result": {
+    "basis": "measured",
+    "source_id": "S4",
+    "yd": 178.0
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "men",
+   "handicap": 1,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S4",
+    "yd": 175.2
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "men",
+   "handicap": 2,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S4",
+    "yd": 172.4
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "men",
+   "handicap": 3,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S4",
+    "yd": 169.6
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "men",
+   "handicap": 4,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S4",
+    "yd": 166.8
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "men",
+   "handicap": 5,
+   "result": {
+    "basis": "measured",
+    "source_id": "S4",
+    "yd": 164.0
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "men",
+   "handicap": 6,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S4",
+    "yd": 163.4
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "men",
+   "handicap": 7,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S4",
+    "yd": 162.8
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "men",
+   "handicap": 8,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S4",
+    "yd": 162.2
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "men",
+   "handicap": 9,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S4",
+    "yd": 161.6
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "men",
+   "handicap": 10,
+   "result": {
+    "basis": "measured",
+    "source_id": "S4",
+    "yd": 161.0
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "men",
+   "handicap": 11,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S4",
+    "yd": 159.6
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "men",
+   "handicap": 12,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S4",
+    "yd": 158.2
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "men",
+   "handicap": 13,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S4",
+    "yd": 156.8
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "men",
+   "handicap": 14,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S4",
+    "yd": 155.4
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "men",
+   "handicap": 15,
+   "result": {
+    "basis": "measured",
+    "source_id": "S4",
+    "yd": 154.0
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "men",
+   "handicap": 16,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S4",
+    "yd": 152.4
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "men",
+   "handicap": 17,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S4",
+    "yd": 150.8
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "men",
+   "handicap": 18,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S4",
+    "yd": 149.2
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "men",
+   "handicap": 19,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S4",
+    "yd": 147.6
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "men",
+   "handicap": 20,
+   "result": {
+    "basis": "measured",
+    "source_id": "S4",
+    "yd": 146.0
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "men",
+   "handicap": 21,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S4",
+    "yd": 143.2
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "men",
+   "handicap": 22,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S4",
+    "yd": 140.4
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "men",
+   "handicap": 23,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S4",
+    "yd": 137.6
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "men",
+   "handicap": 24,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S4",
+    "yd": 134.8
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "men",
+   "handicap": 25,
+   "result": {
+    "basis": "measured",
+    "source_id": "S4",
+    "yd": 132.0
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "men",
+   "handicap": 26,
+   "result": {
+    "basis": "modeled",
+    "source_id": "S4",
+    "yd": 129.2
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "men",
+   "handicap": 27,
+   "result": {
+    "basis": "modeled",
+    "source_id": "S4",
+    "yd": 126.4
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "men",
+   "handicap": 28,
+   "result": {
+    "basis": "modeled",
+    "source_id": "S4",
+    "yd": 123.6
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "men",
+   "handicap": 29,
+   "result": {
+    "basis": "modeled",
+    "source_id": "S4",
+    "yd": 120.8
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "men",
+   "handicap": 30,
+   "result": {
+    "basis": "modeled",
+    "source_id": "S4",
+    "yd": 118.0
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "men",
+   "handicap": 2.5,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S4",
+    "yd": 171.0
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "men",
+   "handicap": 27.5,
+   "result": {
+    "basis": "modeled",
+    "source_id": "S4",
+    "yd": 125.0
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "women",
+   "handicap": 0,
+   "result": {
+    "basis": "measured",
+    "source_id": "S5",
+    "yd": 149.0
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "women",
+   "handicap": 1,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S5",
+    "yd": 146.8
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "women",
+   "handicap": 2,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S5",
+    "yd": 144.6
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "women",
+   "handicap": 3,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S5",
+    "yd": 142.4
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "women",
+   "handicap": 4,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S5",
+    "yd": 140.2
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "women",
+   "handicap": 5,
+   "result": {
+    "basis": "measured",
+    "source_id": "S5",
+    "yd": 138.0
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "women",
+   "handicap": 6,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S5",
+    "yd": 135.6
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "women",
+   "handicap": 7,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S5",
+    "yd": 133.2
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "women",
+   "handicap": 8,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S5",
+    "yd": 130.8
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "women",
+   "handicap": 9,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S5",
+    "yd": 128.4
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "women",
+   "handicap": 10,
+   "result": {
+    "basis": "measured",
+    "source_id": "S5",
+    "yd": 126.0
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "women",
+   "handicap": 11,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S5",
+    "yd": 124.6
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "women",
+   "handicap": 12,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S5",
+    "yd": 123.2
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "women",
+   "handicap": 13,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S5",
+    "yd": 121.8
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "women",
+   "handicap": 14,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S5",
+    "yd": 120.4
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "women",
+   "handicap": 15,
+   "result": {
+    "basis": "measured",
+    "source_id": "S5",
+    "yd": 119.0
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "women",
+   "handicap": 16,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S5",
+    "yd": 116.6
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "women",
+   "handicap": 17,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S5",
+    "yd": 114.2
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "women",
+   "handicap": 18,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S5",
+    "yd": 111.8
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "women",
+   "handicap": 19,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S5",
+    "yd": 109.4
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "women",
+   "handicap": 20,
+   "result": {
+    "basis": "measured",
+    "source_id": "S5",
+    "yd": 107.0
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "women",
+   "handicap": 21,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S5",
+    "yd": 106.2
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "women",
+   "handicap": 22,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S5",
+    "yd": 105.4
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "women",
+   "handicap": 23,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S5",
+    "yd": 104.6
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "women",
+   "handicap": 24,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S5",
+    "yd": 103.8
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "women",
+   "handicap": 25,
+   "result": {
+    "basis": "measured",
+    "source_id": "S5",
+    "yd": 103.0
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "women",
+   "handicap": 26,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S5",
+    "yd": 102.0
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "women",
+   "handicap": 27,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S5",
+    "yd": 101.0
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "women",
+   "handicap": 28,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S5",
+    "yd": 100.0
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "women",
+   "handicap": 29,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S5",
+    "yd": 99.0
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "women",
+   "handicap": 30,
+   "result": {
+    "basis": "measured",
+    "source_id": "S5",
+    "yd": 98.0
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "women",
+   "handicap": 2.5,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S5",
+    "yd": 143.5
+   }
+  },
+  {
+   "club": "7i",
+   "golfer": "women",
+   "handicap": 27.5,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S5",
+    "yd": 100.5
+   }
+  },
+  {
+   "club": "pw",
+   "golfer": "men",
+   "handicap": 0,
+   "result": {
+    "basis": "measured",
+    "source_id": "S6",
+    "yd": 141.0
+   }
+  },
+  {
+   "club": "pw",
+   "golfer": "men",
+   "handicap": 1,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S6",
+    "yd": 138.0
+   }
+  },
+  {
+   "club": "pw",
+   "golfer": "men",
+   "handicap": 2,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S6",
+    "yd": 135.0
+   }
+  },
+  {
+   "club": "pw",
+   "golfer": "men",
+   "handicap": 3,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S6",
+    "yd": 132.0
+   }
+  },
+  {
+   "club": "pw",
+   "golfer": "men",
+   "handicap": 4,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S6",
+    "yd": 129.0
+   }
+  },
+  {
+   "club": "pw",
+   "golfer": "men",
+   "handicap": 5,
+   "result": {
+    "basis": "measured",
+    "source_id": "S6",
+    "yd": 126.0
+   }
+  },
+  {
+   "club": "pw",
+   "golfer": "men",
+   "handicap": 6,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S6",
+    "yd": 126.2
+   }
+  },
+  {
+   "club": "pw",
+   "golfer": "men",
+   "handicap": 7,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S6",
+    "yd": 126.4
+   }
+  },
+  {
+   "club": "pw",
+   "golfer": "men",
+   "handicap": 8,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S6",
+    "yd": 126.6
+   }
+  },
+  {
+   "club": "pw",
+   "golfer": "men",
+   "handicap": 9,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S6",
+    "yd": 126.8
+   }
+  },
+  {
+   "club": "pw",
+   "golfer": "men",
+   "handicap": 10,
+   "result": {
+    "basis": "measured",
+    "source_id": "S6",
+    "yd": 127.0
+   }
+  },
+  {
+   "club": "pw",
+   "golfer": "men",
+   "handicap": 11,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S6",
+    "yd": 125.8
+   }
+  },
+  {
+   "club": "pw",
+   "golfer": "men",
+   "handicap": 12,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S6",
+    "yd": 124.6
+   }
+  },
+  {
+   "club": "pw",
+   "golfer": "men",
+   "handicap": 13,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S6",
+    "yd": 123.4
+   }
+  },
+  {
+   "club": "pw",
+   "golfer": "men",
+   "handicap": 14,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S6",
+    "yd": 122.2
+   }
+  },
+  {
+   "club": "pw",
+   "golfer": "men",
+   "handicap": 15,
+   "result": {
+    "basis": "measured",
+    "source_id": "S6",
+    "yd": 121.0
+   }
+  },
+  {
+   "club": "pw",
+   "golfer": "men",
+   "handicap": 16,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S6",
+    "yd": 118.4
+   }
+  },
+  {
+   "club": "pw",
+   "golfer": "men",
+   "handicap": 17,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S6",
+    "yd": 115.8
+   }
+  },
+  {
+   "club": "pw",
+   "golfer": "men",
+   "handicap": 18,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S6",
+    "yd": 113.2
+   }
+  },
+  {
+   "club": "pw",
+   "golfer": "men",
+   "handicap": 19,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S6",
+    "yd": 110.6
+   }
+  },
+  {
+   "club": "pw",
+   "golfer": "men",
+   "handicap": 20,
+   "result": {
+    "basis": "measured",
+    "source_id": "S6",
+    "yd": 108.0
+   }
+  },
+  {
+   "club": "pw",
+   "golfer": "men",
+   "handicap": 21,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S6",
+    "yd": 104.4
+   }
+  },
+  {
+   "club": "pw",
+   "golfer": "men",
+   "handicap": 22,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S6",
+    "yd": 100.8
+   }
+  },
+  {
+   "club": "pw",
+   "golfer": "men",
+   "handicap": 23,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S6",
+    "yd": 97.2
+   }
+  },
+  {
+   "club": "pw",
+   "golfer": "men",
+   "handicap": 24,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S6",
+    "yd": 93.6
+   }
+  },
+  {
+   "club": "pw",
+   "golfer": "men",
+   "handicap": 25,
+   "result": {
+    "basis": "measured",
+    "source_id": "S6",
+    "yd": 90.0
+   }
+  },
+  {
+   "club": "pw",
+   "golfer": "men",
+   "handicap": 26,
+   "result": {
+    "basis": "modeled",
+    "source_id": "S6",
+    "yd": 86.4
+   }
+  },
+  {
+   "club": "pw",
+   "golfer": "men",
+   "handicap": 27,
+   "result": {
+    "basis": "modeled",
+    "source_id": "S6",
+    "yd": 82.8
+   }
+  },
+  {
+   "club": "pw",
+   "golfer": "men",
+   "handicap": 28,
+   "result": {
+    "basis": "modeled",
+    "source_id": "S6",
+    "yd": 79.2
+   }
+  },
+  {
+   "club": "pw",
+   "golfer": "men",
+   "handicap": 29,
+   "result": {
+    "basis": "modeled",
+    "source_id": "S6",
+    "yd": 75.6
+   }
+  },
+  {
+   "club": "pw",
+   "golfer": "men",
+   "handicap": 30,
+   "result": {
+    "basis": "modeled",
+    "source_id": "S6",
+    "yd": 72.0
+   }
+  },
+  {
+   "club": "pw",
+   "golfer": "men",
+   "handicap": 2.5,
+   "result": {
+    "basis": "interpolated",
+    "source_id": "S6",
+    "yd": 133.5
+   }
+  },
+  {
+   "club": "pw",
+   "golfer": "men",
+   "handicap": 27.5,
+   "result": {
+    "basis": "modeled",
+    "source_id": "S6",
+    "yd": 81.0
+   }
+  },
+  {
+   "club": "pw",
+   "golfer": "women",
+   "handicap": 0,
+   "result": null
+  },
+  {
+   "club": "pw",
+   "golfer": "women",
+   "handicap": 1,
+   "result": null
+  },
+  {
+   "club": "pw",
+   "golfer": "women",
+   "handicap": 2,
+   "result": null
+  },
+  {
+   "club": "pw",
+   "golfer": "women",
+   "handicap": 3,
+   "result": null
+  },
+  {
+   "club": "pw",
+   "golfer": "women",
+   "handicap": 4,
+   "result": null
+  },
+  {
+   "club": "pw",
+   "golfer": "women",
+   "handicap": 5,
+   "result": null
+  },
+  {
+   "club": "pw",
+   "golfer": "women",
+   "handicap": 6,
+   "result": null
+  },
+  {
+   "club": "pw",
+   "golfer": "women",
+   "handicap": 7,
+   "result": null
+  },
+  {
+   "club": "pw",
+   "golfer": "women",
+   "handicap": 8,
+   "result": null
+  },
+  {
+   "club": "pw",
+   "golfer": "women",
+   "handicap": 9,
+   "result": null
+  },
+  {
+   "club": "pw",
+   "golfer": "women",
+   "handicap": 10,
+   "result": null
+  },
+  {
+   "club": "pw",
+   "golfer": "women",
+   "handicap": 11,
+   "result": null
+  },
+  {
+   "club": "pw",
+   "golfer": "women",
+   "handicap": 12,
+   "result": null
+  },
+  {
+   "club": "pw",
+   "golfer": "women",
+   "handicap": 13,
+   "result": null
+  },
+  {
+   "club": "pw",
+   "golfer": "women",
+   "handicap": 14,
+   "result": null
+  },
+  {
+   "club": "pw",
+   "golfer": "women",
+   "handicap": 15,
+   "result": null
+  },
+  {
+   "club": "pw",
+   "golfer": "women",
+   "handicap": 16,
+   "result": null
+  },
+  {
+   "club": "pw",
+   "golfer": "women",
+   "handicap": 17,
+   "result": null
+  },
+  {
+   "club": "pw",
+   "golfer": "women",
+   "handicap": 18,
+   "result": null
+  },
+  {
+   "club": "pw",
+   "golfer": "women",
+   "handicap": 19,
+   "result": null
+  },
+  {
+   "club": "pw",
+   "golfer": "women",
+   "handicap": 20,
+   "result": null
+  },
+  {
+   "club": "pw",
+   "golfer": "women",
+   "handicap": 21,
+   "result": null
+  },
+  {
+   "club": "pw",
+   "golfer": "women",
+   "handicap": 22,
+   "result": null
+  },
+  {
+   "club": "pw",
+   "golfer": "women",
+   "handicap": 23,
+   "result": null
+  },
+  {
+   "club": "pw",
+   "golfer": "women",
+   "handicap": 24,
+   "result": null
+  },
+  {
+   "club": "pw",
+   "golfer": "women",
+   "handicap": 25,
+   "result": null
+  },
+  {
+   "club": "pw",
+   "golfer": "women",
+   "handicap": 26,
+   "result": null
+  },
+  {
+   "club": "pw",
+   "golfer": "women",
+   "handicap": 27,
+   "result": null
+  },
+  {
+   "club": "pw",
+   "golfer": "women",
+   "handicap": 28,
+   "result": null
+  },
+  {
+   "club": "pw",
+   "golfer": "women",
+   "handicap": 29,
+   "result": null
+  },
+  {
+   "club": "pw",
+   "golfer": "women",
+   "handicap": 30,
+   "result": null
+  },
+  {
+   "club": "pw",
+   "golfer": "women",
+   "handicap": 2.5,
+   "result": null
+  },
+  {
+   "club": "pw",
+   "golfer": "women",
+   "handicap": 27.5,
+   "result": null
+  },
+  {
+   "club": "5i",
+   "golfer": "men",
+   "handicap": 0,
+   "result": null
+  },
+  {
+   "club": "5i",
+   "golfer": "men",
+   "handicap": 1,
+   "result": null
+  },
+  {
+   "club": "5i",
+   "golfer": "men",
+   "handicap": 2,
+   "result": null
+  },
+  {
+   "club": "5i",
+   "golfer": "men",
+   "handicap": 3,
+   "result": null
+  },
+  {
+   "club": "5i",
+   "golfer": "men",
+   "handicap": 4,
+   "result": null
+  },
+  {
+   "club": "5i",
+   "golfer": "men",
+   "handicap": 5,
+   "result": null
+  },
+  {
+   "club": "5i",
+   "golfer": "men",
+   "handicap": 6,
+   "result": null
+  },
+  {
+   "club": "5i",
+   "golfer": "men",
+   "handicap": 7,
+   "result": null
+  },
+  {
+   "club": "5i",
+   "golfer": "men",
+   "handicap": 8,
+   "result": null
+  },
+  {
+   "club": "5i",
+   "golfer": "men",
+   "handicap": 9,
+   "result": null
+  },
+  {
+   "club": "5i",
+   "golfer": "men",
+   "handicap": 10,
+   "result": null
+  },
+  {
+   "club": "5i",
+   "golfer": "men",
+   "handicap": 11,
+   "result": null
+  },
+  {
+   "club": "5i",
+   "golfer": "men",
+   "handicap": 12,
+   "result": null
+  },
+  {
+   "club": "5i",
+   "golfer": "men",
+   "handicap": 13,
+   "result": null
+  },
+  {
+   "club": "5i",
+   "golfer": "men",
+   "handicap": 14,
+   "result": null
+  },
+  {
+   "club": "5i",
+   "golfer": "men",
+   "handicap": 15,
+   "result": null
+  },
+  {
+   "club": "5i",
+   "golfer": "men",
+   "handicap": 16,
+   "result": null
+  },
+  {
+   "club": "5i",
+   "golfer": "men",
+   "handicap": 17,
+   "result": null
+  },
+  {
+   "club": "5i",
+   "golfer": "men",
+   "handicap": 18,
+   "result": null
+  },
+  {
+   "club": "5i",
+   "golfer": "men",
+   "handicap": 19,
+   "result": null
+  },
+  {
+   "club": "5i",
+   "golfer": "men",
+   "handicap": 20,
+   "result": null
+  },
+  {
+   "club": "5i",
+   "golfer": "men",
+   "handicap": 21,
+   "result": null
+  },
+  {
+   "club": "5i",
+   "golfer": "men",
+   "handicap": 22,
+   "result": null
+  },
+  {
+   "club": "5i",
+   "golfer": "men",
+   "handicap": 23,
+   "result": null
+  },
+  {
+   "club": "5i",
+   "golfer": "men",
+   "handicap": 24,
+   "result": null
+  },
+  {
+   "club": "5i",
+   "golfer": "men",
+   "handicap": 25,
+   "result": null
+  },
+  {
+   "club": "5i",
+   "golfer": "men",
+   "handicap": 26,
+   "result": null
+  },
+  {
+   "club": "5i",
+   "golfer": "men",
+   "handicap": 27,
+   "result": null
+  },
+  {
+   "club": "5i",
+   "golfer": "men",
+   "handicap": 28,
+   "result": null
+  },
+  {
+   "club": "5i",
+   "golfer": "men",
+   "handicap": 29,
+   "result": null
+  },
+  {
+   "club": "5i",
+   "golfer": "men",
+   "handicap": 30,
+   "result": null
+  },
+  {
+   "club": "5i",
+   "golfer": "men",
+   "handicap": 2.5,
+   "result": null
+  },
+  {
+   "club": "5i",
+   "golfer": "men",
+   "handicap": 27.5,
+   "result": null
+  }
+ ],
  "driver_speed": [
   {
    "basis": "measured",

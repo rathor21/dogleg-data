@@ -133,3 +133,21 @@ A second set of reference values and browser scenarios lives in the evaluator's 
 
 - Penalties are the obvious missing category. Doubles or worse stands in on the table only; do not score it.
 - The page must not call a category handicap a "strokes gained" number. It is a benchmark match.
+
+## Amendment, 2026-12-22: handicap 25 measured, 25 to 30 modeled
+
+The 0 to 30 range is standard on every tool. This replaces the parts of decisions 3 and 5, M6, P3, P7 and the page notes that describe values above 20. Values at 0 to 20 do not change.
+
+- Measured at 25: GIR 9 (S7), putts 34.3 (S21), up-and-down 25 (S22), driver 204 (S23), three-putt 13 (S24), doubles 9.18 (S25). 21 to 24 are interpolated for those six stats.
+- `benchmark(stat, 30)`, modeled: GIR 5.785714, putts 35.2, up-and-down 19, driver 183, three-putt 13, fairways 45, doubles 11.7. From 25 to 30 each ladder is a straight line. GIR no longer reaches 0.
+- Fairways stay modeled past 20 and hold at 45.
+- P3: three-putts and fairways are level past 20; every other step stays strict.
+- New constants: `END_RULE`, `LADDER_END`, `SHARE_TOP` (20, where the Arccos shares stop). `MEASURED_TOP` is 25.
+
+## Amendment 2, 2026-12-22: 5 and 15 measured
+
+This replaces the first amendment's line that values at 0 to 20 do not change. Handicaps 0, 10, 20 and 25 to 30 keep their values.
+
+- Measured at 5 / 15: putts 30.3 / 32.1 (S21), up-and-down 47 / 34 (S22), driver 261 / 236 (S23), three-putt 6 / 11 (S24). Doubles at 15: 4.68 (S25). Doubles at 5 and all fairways between points stay interpolated.
+- M5: putting at 30 putts reads 1.25 (was 0.769231) and the 18 handicap driver 229.4 yd (was 231.8). M7: putting 30 reads 1.25.
+- Lookups: driver falls 2 yd from 5 to 10, so one yard there moves "plays like" by 2.5 handicaps. The lookup stays exact and ordered.

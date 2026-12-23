@@ -147,7 +147,8 @@ Reading note: (full text) means I fetched the page or file with curl and read it
 5. No tour ace total for 2026. No par-3 attempt count from any tour body. No LPGA or DP World attempts.
 6. No capture measurement with the flagstick in, or for a ball landing straight into the cup. Holmes 1991 unread (012).
 7. No lateral or depth SD by handicap for irons; no roll-out data for par-3 tee shots. Both MODELED.
-8. HTTP 403: Golf Digest ace-season article, PGA.com odds explainer (the issue's link), USGA definitions, MyGolfSpy par-3 study. HTTP 404: two R&A definitions addresses, PGA Tour stats ids 02517 to 02524 (par-3 efficiency by yardage).
+8. 30 handicap: no par-3 proximity found (searched 2026-12-22). S10 reopened the same day and its 25 handicap row reads 70 / 118 / 190 ft again. 26 to 30 run the 20 to 25 line on: 76 / 136 / 205 ft at 30, MODELED.
+9. HTTP 403: Golf Digest ace-season article, PGA.com odds explainer (the issue's link), USGA definitions, MyGolfSpy par-3 study. HTTP 404: two R&A definitions addresses, PGA Tour stats ids 02517 to 02524 (par-3 efficiency by yardage).
 
 ## Pages holding instructions
 None. Pages carried subscription, sale and marketing text.

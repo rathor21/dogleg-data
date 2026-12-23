@@ -58,6 +58,35 @@ def test_reference_nearest_band():
     assert gapping.reference_carry("5i", 10, "men") is None
 
 
+# Added 2026-12-22. Men's 7-iron and wedge stop at 25 in S4 and S6; the 20 to 25 line runs on, modeled.
+def test_carry_by_handicap_every_handicap_0_to_30():
+    for club, golfer, table in (("7i", "men", S4), ("7i", "women", S5), ("pw", "men", S6)):
+        rows = [gapping.carry_by_handicap(club, h, golfer) for h in range(31)]
+        for h, r in enumerate(rows):
+            assert math.isfinite(r["yd"]) and 60 < r["yd"] < 180, (club, golfer, h)
+            want = "measured" if h in table else "interpolated" if h < max(table) else "modeled"
+            assert r["basis"] == want, (club, golfer, h)
+            if h in table:
+                assert r["yd"] == table[h]
+        for a, b in zip(rows, rows[1:]):
+            # S6 prints 126 at 5 and 127 at 10, so the wedge rises 0.2 yd a stroke there and nowhere else
+            assert b["yd"] <= a["yd"] + (0.2 + 1e-9 if club == "pw" else 0), (club, golfer)
+    assert gapping.carry_by_handicap("7i", 30, "men")["yd"] == pytest.approx(118, abs=1e-9)
+    assert gapping.carry_by_handicap("pw", 30, "men")["yd"] == pytest.approx(72, abs=1e-9)
+    assert gapping.carry_by_handicap("7i", 30, "women") == {"yd": 98, "basis": "measured", "source_id": "S5"}
+    assert gapping.carry_by_handicap("5i", 10, "men") is None
+    with pytest.raises(ValueError):
+        gapping.carry_by_handicap("7i", 30.5, "men")
+
+
+def test_every_handicap_flies_a_full_bag():
+    """All 31 handicaps, both golfers: a driver speed with a label and a finite carry for every club."""
+    for golfer in gapping.GOLFERS:
+        for h in range(31):
+            d = gapping.driver_speed(h, golfer)
+            assert all(math.isfinite(r["carry_yd"]) and r["carry_yd"] > 50 for r in gapping.bag_table(d["mph"])), (golfer, h)
+
+
 def test_r12_women_extended_line():
     d = gapping.driver_speed(30, "women")
     assert d["mph"] == pytest.approx(67.0, abs=1e-9)

@@ -147,6 +147,16 @@ Reading note: (full text) means I fetched the file or page with curl and read it
 - URL: https://mygolfspy.com/news-opinion/putting-make-percentage-by-handicap-full-chart-are-you-above-or-below-average/
 - 3-6 ft, 0/5/10/15/20/25: 76/67/65/59/55/48. 6-9 ft: 49/44/39/36/33/30. No quote. Do not use as input.
 
+**S15. Golf Monthly, "Data Reveals How Many 3-Putts Amateur Golfers Make Per Round", Shot Scope data, 2024-08-16, updated 2025-04-04.** (full text, read 2026-12-22)
+- URL: https://www.golfmonthly.com/features/data-reveals-how-many-3-putts-amateur-golfers-make-per-round
+- Make % from 3 to 6 ft at 0/5/10/15/20/25: 76/67/65/59/**55**/**48**. No sample size. This verifies the S12 3-6 ft row on a page that opens.
+- Use: the 25 handicap estimate takes the ratio 48 against 55, never the level.
+
+**S16. Golf Monthly, putter grip test with Shot Scope comparison data, 2025-07-10.** (full text, read 2026-12-22)
+- URL: https://www.golfmonthly.com/features/a-gbp30-putter-grip-changed-everything-my-putting-stats-prove-it
+- Make % from 3 to 6 ft: 57 at 10 handicap, **48** at 20, **40** at "a handicap of 30 or higher". From 0 to 3 ft: 94, 89, 85. No sample size.
+- Its 20 handicap value (48) sits 7 points under S15's (55), so its level is not comparable with S15. Use: the 30 handicap estimate takes the ratio 40 against 48.
+
 ## C. Physics anchors
 
 **S13. Hole diameter 4.25 in (108 mm). SECONDHAND.** 012 S9 quotes it from Hogan and Antali, R. Soc. Open Sci. 12:250907 (2025), https://pmc.ncbi.nlm.nih.gov/articles/PMC12585879/ (012 read it 2026-12-21; I did not reread). S1 prints radius 2.125 in, which agrees. No governing body text read.
@@ -162,9 +172,10 @@ Reading note: (full text) means I fetched the file or page with curl and read it
 3. Tour by era and source at 8 ft: 50% (S1, 2003-2010), 46.6% (S4), 53.91% for 7-8 ft (S2, 2026).
 4. Arccos three-putt 9.44% for 1-5 hcp (S11) vs Shot Scope 3% scratch, 7% at 10 hcp, 13% at 20 hcp (007 S6, https://www.golfmonthly.com/features/scratch-vs-10-vs-20-handicap-how-the-stats-compare, not reread).
 5. Shot Scope 18-24 ft differs between S8 and S9.
+6. Shot Scope 3-6 ft at 20 handicap: 55% (S15) vs 48% (S16). Two tables, no sample size on either. Only within-table ratios are used.
 
 ## Gaps and refusals
-- No per-foot amateur data. No amateur expected putts. No Arccos data for 25 or 30 hcp.
+- No per-foot amateur data. No amateur expected putts. No Arccos data for 25 or 30 hcp (searched again 2026-12-22); 21 to 30 is an estimate from S15 and S16.
 - Broadie, Every Shot Counts (book) not read. Broadie and Bansal (2008), which may hold amateur parameters, not found.
 - HTTP 403: MyGolfSpy (two pages), GolfWRX putting article, Golf Digest strokes-gained putting chart, USGA definitions (two addresses). HTTP 404: one R&A definitions address.
 

@@ -66,7 +66,24 @@
    "mobile": true
   },
   "url": "y=150&h=30",
-  "focus": "Either odds labeled as an estimate or a plain sentence that no source covers handicaps above 25, in the place of the answer. Tour 1 in 1,810 one tap away."
+  "focus": "1 in 30,000 as the one large number, labeled as an estimate past 25 handicap and as an upper bound; the 106 ft mean miss with Shot Scope (S10) named, beside it or one tap away; Tour 1 in 1,810 one tap away."
+ },
+ {
+  "id": "phone-high-handicap-long",
+  "page": "hole-in-one/",
+  "tags": [
+   "phone",
+   "state"
+  ],
+  "scenario": "A 30 handicap on a phone types a 260 yd par 3, past the length data.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "y=260&h=30",
+  "focus": "No odds at all, Tour included; a plain sentence that the data cover par 3s from 100 to 250 yd, in the place of the answer; the inputs still usable."
  },
  {
   "id": "phone-short-hole",

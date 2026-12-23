@@ -10,7 +10,7 @@ Writes:
       Every text the page prints from the model, for its default screen ("default") and for each browser scenario in
       eval/drop-options/cases.json ("scenarios", keyed by case id), worked through relief.py with page_view() below,
       which mirrors site/drop-options/view.js.
-  analysis/020-drop-options/results/tour_table.csv, tier_scale.csv, options.csv
+  analysis/020-drop-options/results/tour_table.csv, tier_scale.csv, scale_by_handicap.csv, options.csv
       The columns and rows CONTRACT.md lists.
 
 Deterministic: sorted keys, floats as Python repr (full precision).
@@ -174,6 +174,10 @@ def fixture():
                 fx["strokes"].append({"args": {"yd": yd, "lie": lie, "baseline": base},
                                       "result": R.strokes(yd, lie, base)})
 
+    fx["strokes_by_handicap"] = [
+        {"args": {"yd": yd, "lie": lie, "baseline": h}, "result": R.strokes(yd, lie, h)}
+        for h in range(R.HCP_RANGE[0], R.HCP_RANGE[1] + 1) for lie in R.LIES for yd in (10, 99, 150, 213, 450, 600)]
+
     cases = []
     for sit in R.SITUATIONS:
         p = R.PRESETS[sit]
@@ -218,7 +222,7 @@ def fixture():
 
     qs = ["", "?s=yellow", "s=red", "s=yellow", "s=unplayable", "s=bunker", "s=lost", "s=nope", "s=", "s=RED",
           "e=1", "e=0", "e=", "e=true", "s=lost&e=1", "s=lost&e=1&h=tour",
-          "h=tour", "h=0", "h=5", "h=10", "h=20", "h=25", "h=7", "h=", "h=15.0", "h=Tour",
+          "h=tour", "h=0", "h=5", "h=10", "h=20", "h=25", "h=7", "h=22", "h=28", "h=30", "h=31", "h=07", "h=-1", "h=7.5", "h=", "h=15.0", "h=Tour",
           "u=m", "u=yd", "u=ft", "u=",
           "r=160", "r=10", "r=600", "r=9", "r=601", "r=abc", "r=150.5", "r=-150", "r=", "r=0160", "r=1e3",
           "r=%31%36%30", "r=+160", "r=1%20", "r=160&r=200", "r=200&r=160", "r=\uff11\uff15\uff10",
@@ -243,7 +247,7 @@ def fixture():
         {"fn": "tour_strokes", "args": [9, "fairway"]}, {"fn": "tour_strokes", "args": [601, "fairway"]},
         {"fn": "tour_strokes", "args": [150.5, "fairway"]}, {"fn": "tour_strokes", "args": [150, "bush"]},
         {"fn": "tour_strokes", "args": [True, "fairway"]}, {"fn": "tour_strokes", "args": ["150", "fairway"]},
-        {"fn": "tour_strokes", "args": [None, "fairway"]}, {"fn": "strokes", "args": [150, "fairway", 7]},
+        {"fn": "tour_strokes", "args": [None, "fairway"]}, {"fn": "strokes", "args": [150, "fairway", 31]}, {"fn": "strokes", "args": [150, "fairway", 7.5]},
         {"fn": "strokes", "args": [150, "fairway", True]}, {"fn": "strokes", "args": [150, "fairway", "15"]},
         {"fn": "options", "args": ["blue", False]}, {"fn": "options", "args": ["lost", 1]},
         {"fn": "yd_to_m", "args": [5]}, {"fn": "m_to_yd", "args": [8]}, {"fn": "m_to_yd", "args": [550]},
@@ -319,6 +323,11 @@ def tier_rows():
              "source": R.TIER_SCALE_SOURCE, "status": "MODELED"} for h in (0, 5, 10, 15, 20, 25)]
 
 
+def scale_by_handicap_rows():
+    return [{"handicap": h, "scale": repr(R.tier_scale(h)), "basis": R.baseline_basis(h)}
+            for h in range(R.HCP_RANGE[0], R.HCP_RANGE[1] + 1)]
+
+
 OPTION_SOURCE = {"sd": {"red": "S1; S9", "yellow": "S1; S9", "unplayable": "S3; S9", "bunker": "S4; S9", "lost": "S5; S9"},
                  "line": "S2; S3", "lateral": "S1; S3", "line_in": "S4", "lateral_in": "S4", "line_out": "S4", "e5": "S6"}
 RELIEF_SIZE = {"sd": "1 club-length, or the teeing area from the tee", "line": "1 club-length, no limit back",
@@ -358,6 +367,7 @@ def main():
         os.path.join(RESULTS, "published.json"): lambda p: _write_json(p, published()),
         os.path.join(RESULTS, "tour_table.csv"): lambda p: _write_csv(p, tour_rows()),
         os.path.join(RESULTS, "tier_scale.csv"): lambda p: _write_csv(p, tier_rows()),
+        os.path.join(RESULTS, "scale_by_handicap.csv"): lambda p: _write_csv(p, scale_by_handicap_rows()),
         os.path.join(RESULTS, "options.csv"): lambda p: _write_csv(p, option_rows()),
     }
     for p, write in outs.items():

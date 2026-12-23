@@ -157,3 +157,12 @@ A second set of reference values and browser scenarios lives in the evaluator's 
 - Labels on the diagram get their own clear space; a scale note sits in its own strip under it (playbook, tools 008 and 016).
 - Numbers with units and "1 + 3.74 = 4.74" stay on one line (`white-space: nowrap`) (playbook, tools 013 and 019).
 - State the URL decoding rule in code the same way in Python and JS (lesson from 019).
+
+## Amendment, 2026-12-22: any whole handicap from 0 to 30
+
+The 0 to 30 range is standard on every tool. Values at the six old baselines do not change.
+
+- `strokes` and `rank` take "tour" or any whole handicap in `HCP_RANGE`, (0, 30). `tier_scale(h)` returns `TIER_SCALE` at the fives up to 25, a straight line between, and `SCALE_30` = 4.126 / 3.33 = 1.239039 at 30 (G6 in SOURCES.md).
+- `baseline_basis(b)`: "measured" for tour, "interpolated" for 0 to 25, "modeled" for 26 to 30.
+- `h` in the URL takes "tour" or a whole number 0 to 30 with no leading zero. Anything else falls back to 15. `h=7` used to fall back.
+- `BASELINES` stays the page's menu of seven buttons. `TIER_SCALE` keeps its six keys, so R7 still compares it with 002.

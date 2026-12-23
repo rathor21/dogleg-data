@@ -21,7 +21,7 @@
   ],
   "HCP_MODEL": [
    0.0,
-   20.0
+   30.0
   ],
   "H_YD": 0.6666666666666666,
   "LENGTH_FT": [
@@ -218,6 +218,22 @@
   ],
   "SA_TOUR": 1.46,
   "SD": 0.057,
+  "SS_BAND": [
+   3,
+   6
+  ],
+  "SS_PAST_20": [
+   [
+    25,
+    48,
+    55
+   ],
+   [
+    30,
+    40,
+    48
+   ]
+  ],
   "T_YD": 0.5
  },
  "default": {
@@ -445,13 +461,13 @@
     {
      "hi_ft": 5,
      "lo_ft": 3,
-     "modeled_pct": 70.10249154898455,
+     "modeled_pct": 70.10249154898456,
      "s6_pct": 69
     },
     {
      "hi_ft": 9,
      "lo_ft": 6,
-     "modeled_pct": 38.06870855206773,
+     "modeled_pct": 38.06870855206774,
      "s6_pct": 39
     },
     {
@@ -462,21 +478,21 @@
     }
    ],
    "hcp": 0,
-   "rms_pts": 0.9638424091047361,
-   "sa_deg": 2.2628411984459245
+   "rms_pts": 0.9638424091047392,
+   "sa_deg": 2.2628411984459236
   },
   {
    "bands": [
     {
      "hi_ft": 5,
      "lo_ft": 3,
-     "modeled_pct": 63.88640372720167,
+     "modeled_pct": 63.88640372720168,
      "s6_pct": 63
     },
     {
      "hi_ft": 9,
      "lo_ft": 6,
-     "modeled_pct": 33.580736260381435,
+     "modeled_pct": 33.58073626038143,
      "s6_pct": 34
     },
     {
@@ -487,7 +503,7 @@
     }
    ],
    "hcp": 5,
-   "rms_pts": 1.036154821889574,
+   "rms_pts": 1.036154821889579,
    "sa_deg": 2.6041555333514816
   },
   {
@@ -507,12 +523,12 @@
     {
      "hi_ft": 14,
      "lo_ft": 10,
-     "modeled_pct": 16.21233191532467,
+     "modeled_pct": 16.212331915324665,
      "s6_pct": 20
     }
    ],
    "hcp": 10,
-   "rms_pts": 3.053856409417986,
+   "rms_pts": 3.053856409417987,
    "sa_deg": 2.984173633923761
   },
   {
@@ -532,12 +548,12 @@
     {
      "hi_ft": 14,
      "lo_ft": 10,
-     "modeled_pct": 13.599576357379895,
+     "modeled_pct": 13.599576357379892,
      "s6_pct": 18
     }
    ],
    "hcp": 15,
-   "rms_pts": 3.5572278205936367,
+   "rms_pts": 3.557227820593638,
    "sa_deg": 3.5726405683239353
   },
   {
@@ -545,24 +561,24 @@
     {
      "hi_ft": 5,
      "lo_ft": 3,
-     "modeled_pct": 46.19274608249784,
+     "modeled_pct": 46.192746082497834,
      "s6_pct": 43
     },
     {
      "hi_ft": 9,
      "lo_ft": 6,
-     "modeled_pct": 22.812115347780736,
+     "modeled_pct": 22.812115347780733,
      "s6_pct": 26
     },
     {
      "hi_ft": 14,
      "lo_ft": 10,
-     "modeled_pct": 12.36297180025143,
+     "modeled_pct": 12.362971800251431,
      "s6_pct": 17
     }
    ],
    "hcp": 20,
-   "rms_pts": 3.735338745389496,
+   "rms_pts": 3.7353387453894937,
    "sa_deg": 3.936817163129284
   }
  ],
@@ -1733,8 +1749,8 @@
    "view": {
     "ans_label": "25 handicap from 8 ft",
     "axis_unit": "ft",
-    "caution": "No source covers handicaps above 20",
-    "curve_hcp": false,
+    "caution": "ESTIMATE, past the Arccos data",
+    "curve_hcp": true,
     "drill": [
      [
       "Set",
@@ -1746,7 +1762,7 @@
      ],
      [
       "Reveal",
-      "No source covers a 25 handicap. Tour: 50 of 100 (S1)."
+      "18 of 100, an estimate past Arccos (S6), from Shot Scope (S15, S16). Tour: 50 of 100 (S1)."
      ],
      [
       "The gap",
@@ -1754,7 +1770,7 @@
      ],
      [
       "Lag practice",
-      "From 8 ft a Tour player misses about 50 of 100. Practice pace: roll each putt to finish no more than 2 ft past the hole, the window in Broadie's model (S1), so the miss leaves a tap-in."
+      "From 8 ft a 25 handicap misses about 82 of 100. Practice pace: roll each putt to finish no more than 2 ft past the hole, the window in Broadie's model (S1), so the miss leaves a tap-in."
      ]
     ],
     "ft": 8.0,
@@ -1803,7 +1819,7 @@
       "who": "Tour, this page's model"
      },
      {
-      "len_text": "no source above 20",
+      "len_text": "3.1 ft",
       "modeled": true,
       "src": "S6",
       "who": "25 handicap, this page's model"
@@ -1811,84 +1827,84 @@
     ],
     "hcp": 25,
     "hcp_field": "25",
-    "hcp_text": "",
-    "headline": "From 8 ft a Tour player makes about 50 percent of putts.",
+    "hcp_text": "18%",
+    "headline": "From 8 ft a 25 handicap makes about 18 percent of putts. A Tour player makes about 50.",
     "ladder": [
      {
       "ft": 3,
-      "hcp_text": "no source above 20",
+      "hcp_text": "52%",
       "len_text": "3 ft",
       "mine": false,
       "tour_text": "95%"
      },
      {
       "ft": 4,
-      "hcp_text": "no source above 20",
+      "hcp_text": "39%",
       "len_text": "4 ft",
       "mine": false,
       "tour_text": "87%"
      },
      {
       "ft": 5,
-      "hcp_text": "no source above 20",
+      "hcp_text": "31%",
       "len_text": "5 ft",
       "mine": false,
       "tour_text": "76%"
      },
      {
       "ft": 6,
-      "hcp_text": "no source above 20",
+      "hcp_text": "25%",
       "len_text": "6 ft",
       "mine": false,
       "tour_text": "66%"
      },
      {
       "ft": 8,
-      "hcp_text": "no source above 20",
+      "hcp_text": "18%",
       "len_text": "8 ft",
       "mine": true,
       "tour_text": "50%"
      },
      {
       "ft": 10,
-      "hcp_text": "no source above 20",
+      "hcp_text": "13%",
       "len_text": "10 ft",
       "mine": false,
       "tour_text": "39%"
      },
      {
       "ft": 12,
-      "hcp_text": "no source above 20",
+      "hcp_text": "10%",
       "len_text": "12 ft",
       "mine": false,
       "tour_text": "31%"
      },
      {
       "ft": 14,
-      "hcp_text": "no source above 20",
+      "hcp_text": "8%",
       "len_text": "14 ft",
       "mine": false,
       "tour_text": "25%"
      },
      {
       "ft": 20,
-      "hcp_text": "no source above 20",
+      "hcp_text": "no data past 14 ft",
       "len_text": "20 ft",
       "mine": false,
       "tour_text": "15%"
      },
      {
       "ft": 30,
-      "hcp_text": "no source above 20",
+      "hcp_text": "no data past 14 ft",
       "len_text": "30 ft",
       "mine": false,
       "tour_text": "7%"
      }
     ],
-    "ladder_head": "25 hcp, MODELED",
+    "ladder_head": "25 hcp, ESTIMATE",
     "ladder_note": "",
     "legend": {
-     "hcp": "",
+     "hcp": "25 hcp, ESTIMATE, 2 ft to 14 ft",
      "s2": "PGA Tour 2026 bands (S2)",
      "s6": "",
      "tour": "Tour, Broadie model (S1)"
@@ -1896,9 +1912,9 @@
     "len_field": "8",
     "len_text": "8 ft",
     "metric": false,
-    "note": "Arccos prints bands for 0 to 20 handicap, so the page prints no number for a 25 handicap. Tour still shows.",
+    "note": "No Arccos band covers a 25 handicap. The page widens the 20 handicap curve by how much Shot Scope's 3 to 6 ft make percent falls past 20.",
     "prompt": "",
-    "readout": "At 8 ft: Tour 50%. No source covers a 25 handicap.",
+    "readout": "At 8 ft: Tour 50%, 25 hcp 18% (ESTIMATE).",
     "revealed": true,
     "s2_pills": [
      {
@@ -1916,7 +1932,7 @@
     ],
     "s6_hcps": [],
     "s6_pills": [],
-    "state": "hcp_no_source",
+    "state": "model",
     "three": [
      {
       "band": "under 5 ft",
@@ -1957,6 +1973,238 @@
     ],
     "tour_line_note": "",
     "tour_text": "50%",
+    "unit": "ft"
+   }
+  },
+  "phone-high-handicap-long": {
+   "url": "d=20&h=28&v=1",
+   "view": {
+    "ans_label": "28 handicap from 20 ft",
+    "axis_unit": "ft",
+    "caution": "The handicap data stop at 14 ft",
+    "curve_hcp": true,
+    "drill": [
+     [
+      "Set",
+      "20 ft, 28 handicap"
+     ],
+     [
+      "Ask",
+      "Out of 100 putts from here, how many does a 28 handicap hole? Write the guess down."
+     ],
+     [
+      "Reveal",
+      "The handicap data stop at 14 ft. Tour: 15 of 100 (S1)."
+     ],
+     [
+      "The gap",
+      "Type the guess at the top to see the gap in points."
+     ],
+     [
+      "Lag practice",
+      "From 20 ft a Tour player misses about 85 of 100. Practice pace: roll each putt to finish no more than 2 ft past the hole, the window in Broadie's model (S1), so the miss leaves a tap-in."
+     ]
+    ],
+    "ft": 20.0,
+    "guess_text": "",
+    "half": [
+     {
+      "len_text": "8.0 ft",
+      "modeled": false,
+      "src": "S1",
+      "who": "Tour, ShotLink 2003 to 2010"
+     },
+     {
+      "len_text": "5.0 ft",
+      "modeled": false,
+      "src": "S1",
+      "who": "Golfers who shoot 90"
+     },
+     {
+      "len_text": "8.2 ft",
+      "modeled": false,
+      "src": "S5",
+      "who": "Pros, rounds of 64 to 79"
+     },
+     {
+      "len_text": "5.8 ft",
+      "modeled": false,
+      "src": "S5",
+      "who": "Amateurs, rounds of 70 to 83"
+     },
+     {
+      "len_text": "5.1 ft",
+      "modeled": false,
+      "src": "S5",
+      "who": "Amateurs, rounds of 84 to 97"
+     },
+     {
+      "len_text": "3.8 ft",
+      "modeled": false,
+      "src": "S5",
+      "who": "Amateurs, rounds of 97 to 120"
+     },
+     {
+      "len_text": "8.1 ft",
+      "modeled": true,
+      "src": "S1",
+      "who": "Tour, this page's model"
+     },
+     {
+      "len_text": "3.0 ft",
+      "modeled": true,
+      "src": "S6",
+      "who": "28 handicap, this page's model"
+     }
+    ],
+    "hcp": 28,
+    "hcp_field": "28",
+    "hcp_text": "",
+    "headline": "From 20 ft a Tour player makes about 15 percent of putts.",
+    "ladder": [
+     {
+      "ft": 3,
+      "hcp_text": "51%",
+      "len_text": "3 ft",
+      "mine": false,
+      "tour_text": "95%"
+     },
+     {
+      "ft": 4,
+      "hcp_text": "38%",
+      "len_text": "4 ft",
+      "mine": false,
+      "tour_text": "87%"
+     },
+     {
+      "ft": 5,
+      "hcp_text": "30%",
+      "len_text": "5 ft",
+      "mine": false,
+      "tour_text": "76%"
+     },
+     {
+      "ft": 6,
+      "hcp_text": "24%",
+      "len_text": "6 ft",
+      "mine": false,
+      "tour_text": "66%"
+     },
+     {
+      "ft": 8,
+      "hcp_text": "17%",
+      "len_text": "8 ft",
+      "mine": false,
+      "tour_text": "50%"
+     },
+     {
+      "ft": 10,
+      "hcp_text": "13%",
+      "len_text": "10 ft",
+      "mine": false,
+      "tour_text": "39%"
+     },
+     {
+      "ft": 12,
+      "hcp_text": "10%",
+      "len_text": "12 ft",
+      "mine": false,
+      "tour_text": "31%"
+     },
+     {
+      "ft": 14,
+      "hcp_text": "8%",
+      "len_text": "14 ft",
+      "mine": false,
+      "tour_text": "25%"
+     },
+     {
+      "ft": 20,
+      "hcp_text": "no data past 14 ft",
+      "len_text": "20 ft",
+      "mine": true,
+      "tour_text": "15%"
+     },
+     {
+      "ft": 30,
+      "hcp_text": "no data past 14 ft",
+      "len_text": "30 ft",
+      "mine": false,
+      "tour_text": "7%"
+     }
+    ],
+    "ladder_head": "28 hcp, ESTIMATE",
+    "ladder_note": "",
+    "legend": {
+     "hcp": "28 hcp, ESTIMATE, 2 ft to 14 ft",
+     "s2": "PGA Tour 2026 bands (S2)",
+     "s6": "",
+     "tour": "Tour, Broadie model (S1)"
+    },
+    "len_field": "20",
+    "len_text": "20 ft",
+    "metric": false,
+    "note": "Past 14 ft the fitted curve runs at about half of what Arccos and Shot Scope print, so the page shows Tour alone.",
+    "prompt": "",
+    "readout": "At 20 ft: Tour 15%. 28 hcp: no data past 14 ft.",
+    "revealed": true,
+    "s2_pills": [
+     {
+      "attempts": "21,995 putts",
+      "band": "15-20 ft",
+      "src": "PGA Tour 2026",
+      "value": "20.17%"
+     },
+     {
+      "attempts": "16,684 putts",
+      "band": "20-25 ft",
+      "src": "PGA Tour 2026",
+      "value": "12.62%"
+     }
+    ],
+    "s6_hcps": [],
+    "s6_pills": [],
+    "state": "past_data",
+    "three": [
+     {
+      "band": "under 5 ft",
+      "count": "58 of 44,050",
+      "id": "068",
+      "value": "0.12%"
+     },
+     {
+      "band": "5-10 ft",
+      "count": "119 of 38,759",
+      "id": "069",
+      "value": "0.30%"
+     },
+     {
+      "band": "10-15 ft",
+      "count": "183 of 29,679",
+      "id": "070",
+      "value": "0.63%"
+     },
+     {
+      "band": "15-20 ft",
+      "count": "285 of 21,884",
+      "id": "145",
+      "value": "1.35%"
+     },
+     {
+      "band": "20-25 ft",
+      "count": "281 of 16,647",
+      "id": "146",
+      "value": "1.84%"
+     },
+     {
+      "band": "over 25 ft",
+      "count": "4,323 of 51,031",
+      "id": "147",
+      "value": "8.71%"
+     }
+    ],
+    "tour_line_note": "",
+    "tour_text": "15%",
     "unit": "ft"
    }
   },

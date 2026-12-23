@@ -67,6 +67,7 @@ Reading note: WebFetch returns a small-model summary of each page, not raw text.
 
 1. 7-iron carry by handicap: Golf Monthly/Shot Scope (S4) vs Takomo (S7). Scratch 178 vs 175; 10 hcp 161 vs 158; 15 hcp 154 vs 143; 20 hcp 146 vs 130; 25 hcp 132 vs 118. The gap widens with handicap. S4 is the nearer source; one search summary suggested the 146 may be total distance, not carry. Unresolved.
 2. Women's 7-iron: Shot Scope scratch 149 (S5) vs Takomo "low-HCP" 107 (S7, different bands). Not comparable.
+2a. Carry or total (2026-12-22): Golf Monthly's all-clubs page prints the S4 and S6 numbers for men (7-iron 178/164/161/154/146/132, wedge 141/126/127/121/108/90) under a "Total Distances" heading, updated 2025-03-27, https://www.golfmonthly.com/features/the-game/how-far-do-average-golfers-actually-hit-it-123891. S4's page, reopened the same day, calls the same 7-iron numbers carry. Both cite Shot Scope. If they are totals, the model's shortfall against them (10 to 20 yd) shrinks by the roll. Values unchanged. This is the doubt item 1 raised about the 146.
 3. PW series (S6) is non-monotonic (126 at 5 hcp, 127 at 10 hcp).
 4. 6-iron 80 and PW 72 mph: the issue calls them average male; TrackMan calls them defaults (S3). LPGA 6-iron is also 80.
 5. Tour table year: 2023 vs 2024 (S9).
@@ -81,6 +82,7 @@ Reading note: WebFetch returns a small-model summary of each page, not raw text.
 - Female carry by club other than 7-iron: S5 gives only the 7-iron. S7 uses skill bands. MODELED.
 - USGA R22-01 values: unread (403). Ball speed, launch, and spin by skill band are MODELED from the 004 presets.
 - Loft gap guidance, and any TrackMan, Titleist, or PING gapping advice: none confirmed.
+- 30 handicap, men, 7-iron and wedge carry: no source found (searched 2026-12-22). `carry_by_handicap` runs the 20 to 25 line on: 7-iron 118 yd, wedge 72 yd, MODELED. The wedge figure rests on one 18 yd step and is weak. Women's 7-iron has a printed 30 (98 yd, S5).
 - Shot Scope's own pages: not read. Every Shot Scope value here is second-hand through Golf Monthly.
 - Validation: check modeled 7-iron and PW carry against S4, S5, and S6 per handicap, and driver speed against S1 and S2.
 

@@ -3,7 +3,7 @@
  * claims, the pattern picture, the chart, the ladder, the tighter-pattern line and the coach card.
  */
 
-import { YD_INPUT, HCP_INPUT, STIMP, PAR3S, RH, S10_MID_YD, S7_MID_YD, make, sigmaFt, ringFt, rmaxM } from "./ace.js";
+import { YD_INPUT, HCP_INPUT, HCP_MODEL, STIMP, PAR3S, RH, S10_MID_YD, S7_MID_YD, make, sigmaFt, ringFt, rmaxM } from "./ace.js";
 import { parseQuery, toQuery, pageView, fmt, MINUS, YD_M, FT_M } from "./view.js";
 
 const $ = (id) => document.getElementById(id);
@@ -226,7 +226,7 @@ function renderChart(v) {
     out.push(`<path class="hcp" d="${path("hcp_n", st.h, S10_MID_YD[0], 250)}"/>`);
   }
   if (v.state !== "length_no_source") {
-    const r = make(st.y, Math.min(st.h, 25), st.s);
+    const r = make(st.y, Math.min(st.h, HCP_MODEL[1]), st.s);
     const mx = f1(X(st.y));
     out.push(`<line class="mark" x1="${mx}" x2="${mx}" y1="${pad.t}" y2="${H - pad.b}"/>`);
     out.push(`<circle class="dot-t" cx="${mx}" cy="${f1(Y(r.tour_n))}" r="5"/>`);

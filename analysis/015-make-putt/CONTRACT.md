@@ -146,3 +146,13 @@ A second set of reference values and browser scenarios lives in the evaluator's 
 - The focal number is the reader's handicap percent. Name it before the page is built (playbook, c6).
 - Name the source beside each band value, not in a caption (playbook, tool 011 c7).
 - Percent pills keep the number and its unit on one line (playbook, tool 013 c8).
+
+## Amendment, 2026-12-22: estimates from 21 to 30 handicap
+
+The 0 to 30 range is standard on every tool. This replaces decision 4, the `HCP_MODEL` row, M6's first case, P4 and the page notes that say 20. Values at 0 to 20 do not change.
+
+- `HCP_MODEL` is `(0.0, 30.0)`. From 30 to 36 the state stays `hcp_no_source`.
+- `sa(25) = sa(20) x f(48) / f(55)` (S15) and `sa(30) = sa(20) x f(40) / f(48)` (S16), where f(p) is the `sa` whose 3 to 6 ft band mean equals p percent, sd 0.057. That gives 4.668716 and 4.870312 deg. Straight lines join 20, 25 and 30.
+- Why a ratio: Shot Scope and Arccos disagree on level at every handicap. Run on 0 to 20, where both exist, the 15 to 20 ratio predicts the Arccos sa within 0.02 deg; single five-handicap steps miss by up to about 0.26 deg, or 4 points at 4 ft.
+- `make` returns `basis`: "interpolated" at 0 to 20, "modeled" above 20 to 30, None when there is no number. `s6` is empty above 20.
+- The page says ESTIMATE above 20 and prints no Arccos band there. Past 14 ft it still prints no handicap number.

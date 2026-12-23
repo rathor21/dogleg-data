@@ -68,7 +68,7 @@ function showVal(f, v, withUnit = true) {
 function basisTag(b) {
   if (b.basis === "measured") return `<span class="tag tag-measured" title="Measured, ${esc(b.source)}">${esc(b.source)}</span>`;
   if (b.basis === "interpolated") return `<span class="tag tag-interp" title="Interpolated between ${esc(b.source)}">interp.</span>`;
-  return `<span class="badge-modeled" title="Modeled: the ${esc(b.source)} line continued past 20">modeled</span>`;
+  return `<span class="badge-modeled" title="Modeled: the ${esc(b.source)} line continued past the last measured handicap">modeled</span>`;
 }
 const sLink = (s) => `<a href="#${s.toLowerCase()}">${s}</a>`;
 
@@ -213,14 +213,14 @@ function renderPickers() {
   document.querySelector('[data-step="t:1"]').disabled = h === 0 || t >= h - 1;
   const note = $("pick-note");
   if (h === 0) note.innerHTML = "Scratch has no lower target.";
-  else if (h > B.MEASURED_TOP) note.innerHTML = `Above 20 every benchmark is <span class="badge-modeled">modeled</span>`;
+  else if (h > B.MEASURED_TOP) note.innerHTML = `Above ${B.MEASURED_TOP} every benchmark is <span class="badge-modeled">modeled</span>`;
   else note.innerHTML = "";
   note.hidden = !note.innerHTML;
 }
 
 function shareSource(h, t) {
   const [lo, hi] = B.BLEND;
-  const top = B.MEASURED_TOP;
+  const top = B.SHARE_TOP;
   const parts = [];
   if (t < lo) parts.push(`${sLink("S2")} (scratch vs 12), ${t} to ${Math.min(h, lo)}`);
   if (t < hi && h > lo) parts.push(`${sLink("S2")} and ${sLink("S1")} blended, ${Math.max(t, lo)} to ${Math.min(h, hi)}`);
@@ -327,7 +327,7 @@ function renderBars() {
     <p class="cb-key"><span class="k-you"></span>Your handicap ${h}${t !== null ? ` <span class="k-tgt"></span>Target ${t}` : ""}</p>
     ${rows}
     <div class="cb-row cb-axis"><div class="cb-label"><span class="cb-axis-label">Handicap</span></div><div class="cb-ticks">${ticks}</div></div>`;
-  $("bars-note").innerHTML = `The handicap whose Shot Scope benchmark (${sLink("S6")}, ${sLink("S7")}) matches your number, read on one 0 to 30 axis. Past 20 the ladder is modeled.`;
+  $("bars-note").innerHTML = `The handicap whose Shot Scope benchmark (${sLink("S6")}, ${sLink("S7")}) matches your number, read on one 0 to 30 axis. The 5, 15 and 25 handicap points come from ${sLink("S7")}, ${sLink("S21")}, ${sLink("S22")} and ${sLink("S23")}. Past 25 the ladder is modeled.`;
 }
 
 // ---------------------------------------------------------------- benchmark table
@@ -358,7 +358,7 @@ function renderTable() {
   }).join("");
   $("bench-table").innerHTML = head + `<tbody>${body}</tbody>`;
   $("table-ctx").innerHTML = `Your handicap ${h}${t !== null ? `, target ${t}` : ""}: your row is shaded. <a href="#pickers">Change</a>`;
-  $("table-note").innerHTML = `Shot Scope via Golf Monthly: ${sLink("S6")} at 0, 10 and 20; ${sLink("S7")} GIR at 5 and 15. interp.: a straight line between two measured handicaps. modeled: the 10 to 20 line (GIR: 15 to 20) continued past 20. Three-putts are Shot Scope's per cent of holes times 18, converted to per round. Fairways and doubles are shown, not scored.`;
+  $("table-note").innerHTML = `Shot Scope via Golf Monthly: ${sLink("S6")} at 0, 10 and 20; ${sLink("S7")} GIR at 5, 15 and 25; ${sLink("S21")} to ${sLink("S24")} putts, up-and-down, driver and three-putts at 5, 15 and 25; ${sLink("S25")} doubles at 15 and 25. interp.: a straight line between two measured handicaps. modeled: the 20 to 25 change carried on to 30, with fairways held at the 20 handicap value. Three-putts are Shot Scope's per cent of holes times 18, converted to per round. Fairways and doubles are shown, not scored.`;
 }
 
 // ---------------------------------------------------------------- two data sets
@@ -373,7 +373,7 @@ function renderDatasets() {
   const n2 = (v) => v.toFixed(2);
   $("datasets-ctx").innerHTML = h <= 20
     ? `Your handicap ${h} is marked on the chart. <a href="#pickers">Change</a>`
-    : `Your handicap ${h} sits past the last measured point (20). <a href="#pickers">Change</a>`;
+    : `Your handicap ${h} sits past this chart, which stops at 20 where Arccos stops. <a href="#pickers">Change</a>`;
   $("ds-copy").innerHTML = `
     <p>Shot Scope and Arccos both count greens in regulation by handicap, and they disagree.</p>
     <p class="ds-gap"><b>At 15</b> Arccos golfers hit ${n2(a15.arc)} greens per round (${sLink(a15.src)}). Shot Scope's 15 handicaps hit ${a15.ssb.value}%, ${n2(a15.ss)} per round (${sLink(a15.ssb.source)}). <span class="gapnum">${n2(a15.gap)} apart</span></p>

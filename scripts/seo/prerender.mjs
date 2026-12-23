@@ -278,12 +278,12 @@ function strokesBenchmark() {
   <h3>Average stats by handicap</h3>
   <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-stats-cap">
     <table class="bench answers-table">
-      <caption id="answers-stats-cap">The benchmark stat line at handicaps 0 to 30. Shot Scope via Golf Monthly, measured at published handicaps.</caption>
+      <caption id="answers-stats-cap">The benchmark stat line at handicaps 0 to 30, Shot Scope via Golf Monthly. Measured at 0, 5, 10, 15, 20 and 25, except fairways (0, 10 and 20) and doubles (no 5). The 30 row is modeled.</caption>
       ${head}
       <tbody>${body}</tbody>
     </table>
   </div>
-  <p class="source-line">Measured: Shot Scope values at published handicaps, tagged <a href="#s6">S6</a> (0, 10 and 20) or <a href="#s7">S7</a> (GIR at 5 and 15). Interp.: a straight line between two measured handicaps. Modeled: the line continued past 20, and every strokes split (Arccos shares, <a href="#s1">S1</a>, <a href="#s2">S2</a>). Three-putts are Shot Scope's per cent of holes times 18. A benchmark, not strokes gained. Use the tool above with your own numbers.</p>
+  <p class="source-line">Measured: Shot Scope values at published handicaps, tagged <a href="#s6">S6</a> (every stat at 0, 10 and 20), <a href="#s7">S7</a> (greens at 5, 15 and 25), <a href="#s21">S21</a> putts, <a href="#s22">S22</a> up-and-down, <a href="#s23">S23</a> driver, <a href="#s24">S24</a> three-putts (each at 5, 15 and 25) and <a href="#s25">S25</a> doubles (15 and 25). Interp.: a straight line between two measured handicaps. Modeled: anything past 25, fairways past 20, and every strokes split (Arccos shares, <a href="#s1">S1</a>, <a href="#s2">S2</a>). Three-putts are Shot Scope's per cent of holes times 18. A benchmark, not strokes gained. Use the tool above with your own numbers.</p>
 </section>`;
   return { file: "strokes-benchmark/index.html", section, answer, anchor: afterMain };
 }

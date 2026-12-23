@@ -41,7 +41,10 @@ export const S11 = Object.freeze({ "1-5": 9.44, "6-10": 11.71, "11-15": 14.51, "
 export const BAND_STEPS = 21;
 export const LENGTH_FT = Object.freeze([2, 40]);
 export const HCP_INPUT = Object.freeze([0, 36]);
-export const HCP_MODEL = Object.freeze([0, 20]);
+export const HCP_MODEL = Object.freeze([0, 30]);
+export const SS_BAND = Object.freeze([3, 6]); // ft, the Shot Scope band behind the estimates past 20 (S15, S16)
+// [handicap, its 3 to 6 ft make percent, the 20 handicap's in the same table]: S15; S16 ("30 or higher")
+export const SS_PAST_20 = freezeAll([[25, 48, 55], [30, 40, 48]]);
 export const AMATEUR_FT = Object.freeze([2, 14]);
 export const SA_BOUNDS = Object.freeze([1, 8]);
 export const DEFAULT_FT = 8;
@@ -131,9 +134,9 @@ export function bandMean(loFt, hiFt, saDeg, sd = SD) {
   return s / BAND_STEPS;
 }
 
-function slope(sa, values) {
+function slope(sa, values, bands) {
   let g = 0;
-  S6_BANDS.forEach(([lo, hi], k) => {
+  bands.forEach(([lo, hi], k) => {
     const xs = steps(lo, hi);
     let m = 0, dm = 0;
     for (const x of xs) m += p1(x, sa);
@@ -144,12 +147,12 @@ function slope(sa, values) {
   });
   return g;
 }
-function fitSa(values) {
+function fitSa(values, bands = S6_BANDS) {
   let [lo, hi] = SA_BOUNDS;
-  let gLo = slope(lo, values);
+  let gLo = slope(lo, values, bands);
   for (let i = 0; i < FIT_ITER; i++) {
     const mid = (lo + hi) / 2;
-    const g = slope(mid, values);
+    const g = slope(mid, values, bands);
     if ((g < 0) === (gLo < 0)) {
       lo = mid;
       gLo = g;
@@ -159,6 +162,17 @@ function fitSa(values) {
 }
 let FIT_SA = null;
 const fitted = () => (FIT_SA ||= Object.freeze(HCPS.map((h) => fitSa(S6[h]))));
+
+/** [handicap, sa] from 0 to 30: the five Arccos fits, then sa(20) times each Shot Scope ratio. */
+let KNOTS = null;
+function knots() {
+  if (KNOTS === null) {
+    const sa = fitted();
+    const past = SS_PAST_20.map(([h, v, v20]) => [h, (sa[sa.length - 1] * fitSa([v], [SS_BAND])) / fitSa([v20], [SS_BAND])]);
+    KNOTS = Object.freeze([...HCPS.map((h, i) => [h, sa[i]]), ...past]);
+  }
+  return KNOTS;
+}
 
 /** One object per handicap in HCPS: fitted sa, RMS miss, and each band printed and modeled. */
 export function fit() {
@@ -175,15 +189,23 @@ function bracket(h) {
   throw new ValueError(`hcp ${h} outside 0 to 20`);
 }
 
-/** Angle SD for a handicap 0 to 20, deg: a straight line between the fitted handicaps. */
+/** Angle SD for a handicap 0 to 30, deg: a straight line between the knots. */
 export function saFor(hcp) {
   within(hcp, HCP_MODEL, "hcp");
-  const sa = fitted();
-  const i = bracket(hcp);
-  const h0 = HCPS[i], h1 = HCPS[i + 1];
-  if (hcp === h0) return sa[i];
-  if (hcp === h1) return sa[i + 1];
-  return sa[i] + ((hcp - h0) / (h1 - h0)) * (sa[i + 1] - sa[i]);
+  const k = knots();
+  for (let i = 0; i < k.length - 1; i++) {
+    const [h0, s0] = k[i], [h1, s1] = k[i + 1];
+    if (hcp === h0) return s0;
+    if (hcp < h1) return s0 + ((hcp - h0) / (h1 - h0)) * (s1 - s0);
+  }
+  return k[k.length - 1][1];
+}
+
+/** "interpolated" from 0 to 20 (Arccos), "modeled" past 20 to 30, null past 30. */
+export function basisFor(hcp) {
+  within(hcp, HCP_INPUT, "hcp");
+  if (hcp > HCP_MODEL[1]) return null;
+  return hcp <= HCPS[HCPS.length - 1] ? "interpolated" : "modeled";
 }
 
 const s6Hcps = (h) => {
@@ -192,7 +214,7 @@ const s6Hcps = (h) => {
   return [HCPS[i], HCPS[i + 1]];
 };
 
-/** Tour and handicap make percent at a length, the state, and the S2 and S6 bands that hold it. */
+/** Tour and handicap make percent at a length, the state, the basis, and the S2 and S6 bands that hold it. */
 export function make(ft, hcp) {
   within(ft, LENGTH_FT, "ft");
   within(hcp, HCP_INPUT, "hcp");
@@ -210,12 +232,12 @@ export function make(ft, hcp) {
   const s2 = S2.filter(([, lo, hi]) => lo <= ft && (hi === null || ft <= hi))
     .map(([id, lo, hi, p, n]) => ({ id, lo_ft: lo, hi_ft: hi, pct: p, attempts: n }));
   const s6 = [];
-  if (hcp <= HCP_MODEL[1]) {
+  if (hcp <= HCPS[HCPS.length - 1]) {
     S6_BANDS.forEach(([lo, hi], k) => {
       if (lo <= ft && ft <= hi) s6.push({ lo_ft: lo, hi_ft: hi, values: s6Hcps(hcp).map((x) => [x, S6[x][k]]) });
     });
   }
-  return { tour_pct: tour, hcp_pct: pct, state, sa_deg: sa, s2, s6 };
+  return { tour_pct: tour, hcp_pct: pct, state, basis: pct === null ? null : basisFor(hcp), sa_deg: sa, s2, s6 };
 }
 
 /** The guess minus the handicap make percent, points; null when the page prints no handicap number. */

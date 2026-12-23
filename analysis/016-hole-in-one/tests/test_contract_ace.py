@@ -58,7 +58,7 @@ def test_r1_constants():
     assert tuple(map(tuple, ace.S10_BANDS)) == ((100, 150), (150, 200), (200, None))
     assert tuple(ace.S10_MID_YD) == (125, 175, 225) and tuple(ace.S7_MID_YD) == (112.5, 137.5, 162.5, 187.5, 225)
     assert tuple(ace.YD_INPUT) == (50.0, 300.0) and tuple(ace.YD_MODEL) == (100.0, 250.0)
-    assert tuple(ace.HCP_INPUT) == (0.0, 36.0) and tuple(ace.HCP_MODEL) == (0.0, 25.0)
+    assert tuple(ace.HCP_INPUT) == (0.0, 36.0) and tuple(ace.HCP_MODEL) == (0.0, 30.0)  # top was 25 until 2026-12-22
     assert tuple(ace.STIMP) == (8.0, 13.0) and tuple(ace.PAR3S) == (1, 500)
     assert (ace.DEFAULT_YD, ace.DEFAULT_HCP, ace.DEFAULT_STIMP) == (150, 15, 10)
     assert tuple(ace.LADDER_YD) == (100, 125, 150, 175, 200, 225)
@@ -129,7 +129,7 @@ def test_m3_m4_coach():
 
 
 def test_m5_states():
-    r = ace.make(150, 30)
+    r = ace.make(150, 31)  # was 30 until 2026-12-22; 30 now runs S10's 20 to 25 line on
     assert r["state"] == "hcp_no_source"
     assert r["hcp_ft"] is None and r["hcp_p"] is None and r["hcp_n"] is None and r["s10"] == []
     assert r["tour_n"] == pytest.approx(1809.3267, rel=REL) and len(r["s7"]) == 2
@@ -137,7 +137,7 @@ def test_m5_states():
     assert r["state"] == "length_no_source" and r["extrap"] is False
     assert all(r[k] is None for k in ("tour_ft", "tour_p", "tour_n", "hcp_ft", "hcp_p", "hcp_n"))
     assert r["s7"] == [] and r["s10"] == []
-    assert ace.make(260, 30)["state"] == "length_no_source"
+    assert ace.make(260, 31)["state"] == "length_no_source"
 
 
 def test_m6_ladder():
@@ -181,13 +181,13 @@ def test_p1_density():
 
 def test_p2_handicap_order_and_tour_on_top():
     for y in LENGTHS:
-        ns = [ace.make(y, h)["hcp_n"] for h in range(26)]
+        ns = [ace.make(y, h)["hcp_n"] for h in range(31)]
         assert all(a < b for a, b in zip(ns, ns[1:])), y
         assert ace.make(y, 0)["tour_n"] < ns[0], y
 
 
 def test_p3_length_order():
-    for h in (0, 7.5, 15, 25):
+    for h in (0, 7.5, 15, 25, 30):
         ns = [ace.make(y, h)["hcp_n"] for y in LENGTHS]
         assert ns[0] == pytest.approx(ace.make(125, h)["hcp_n"], rel=1e-12)
         after = [n for y, n in zip(LENGTHS, ns) if y >= 125]
@@ -215,10 +215,27 @@ def test_p4_interpolation_matches_sources():
 def test_p5_no_source_states():
     for y in (50, 95, 99.9, 250.1, 300):
         assert ace.make(y, 10)["state"] == "length_no_source"
-    for h in (25.5, 26, 36):
+    for h in (30.5, 31, 36):  # was (25.5, 26, 36) until 2026-12-22
         r = ace.make(150, h)
         assert r["state"] == "hcp_no_source" and r["hcp_n"] is None and r["tour_n"] is not None
     assert ace.make(100, 25)["state"] == "model" and ace.make(250, 0)["state"] == "model"
+
+
+def test_past_25_runs_the_s10_line_on():
+    """S10 stops at 25 (70 / 118 / 190 ft). 30 sits on the 20 to 25 line: 76 / 136 / 205 ft, modeled."""
+    assert [ace.prox_hcp(y, 30) for y in (125, 175, 225)] == pytest.approx([76, 136, 205], abs=1e-9)
+    assert ace.prox_hcp(175, 28) == pytest.approx(128.8, abs=1e-9)
+    assert ace.make(175, 28)["s10"][0]["values"] == [[20, 100], [25, 118]]
+
+
+def test_every_handicap_0_to_30():
+    """All 31 handicaps at every length the data cover: finite odds worse than Tour's, with a label."""
+    for h in range(31):
+        for y in LENGTHS:
+            r = ace.make(y, h)
+            assert r["state"] == "model" and math.isfinite(r["hcp_n"]) and r["tour_n"] < r["hcp_n"] < 200000
+            assert r["basis"] == ("interpolated" if h <= 25 and y <= 225 else "modeled")
+    assert ace.make(150, 31)["basis"] is None and ace.make(80, 10)["basis"] is None
 
 
 def test_p6_bands():
@@ -241,7 +258,7 @@ def test_p7_extrap():
     lambda: ace.make(49, 10), lambda: ace.make(301, 10), lambda: ace.make(150, -1), lambda: ace.make(150, 37),
     lambda: ace.make(150, 10, 7), lambda: ace.make(150, 10, 14), lambda: ace.make(float("nan"), 10),
     lambda: ace.make(150, float("inf")), lambda: ace.make(True, 10), lambda: ace.make("150", 10),
-    lambda: ace.make(150, None), lambda: ace.prox_hcp(80, 10), lambda: ace.prox_hcp(150, 26),
+    lambda: ace.make(150, None), lambda: ace.prox_hcp(80, 10), lambda: ace.prox_hcp(150, 31),
     lambda: ace.prox_tour(251), lambda: ace.p_ace(0), lambda: ace.p_ace(-5), lambda: ace.sigma_ft(0),
     lambda: ace.ring_ft(50, 0), lambda: ace.ring_ft(50, 1), lambda: ace.years(1000, 0), lambda: ace.years(1000, 501),
     lambda: ace.years(0.5, 10), lambda: ace.round3(0), lambda: ace.round3(-3), lambda: ace.rmax_m(7.9),

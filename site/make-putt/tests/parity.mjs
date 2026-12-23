@@ -80,7 +80,7 @@ const plain = (x) => JSON.parse(JSON.stringify(x));
 const mine = {
   R_IN: M.R_IN, T_YD: M.T_YD, H_YD: M.H_YD, SD: M.SD, SA_TOUR: M.SA_TOUR, HCPS: [...M.HCPS], S6_BANDS: plain(M.S6_BANDS),
   S6: plain(M.S6), S2: plain(M.S2), S3: plain(M.S3), S11: plain(M.S11), BAND_STEPS: M.BAND_STEPS,
-  LENGTH_FT: [...M.LENGTH_FT], HCP_INPUT: [...M.HCP_INPUT], HCP_MODEL: [...M.HCP_MODEL], AMATEUR_FT: [...M.AMATEUR_FT],
+  LENGTH_FT: [...M.LENGTH_FT], HCP_INPUT: [...M.HCP_INPUT], HCP_MODEL: [...M.HCP_MODEL], SS_BAND: [...M.SS_BAND], SS_PAST_20: plain(M.SS_PAST_20), AMATEUR_FT: [...M.AMATEUR_FT],
   SA_BOUNDS: [...M.SA_BOUNDS], DEFAULT_FT: M.DEFAULT_FT, DEFAULT_HCP: M.DEFAULT_HCP,
 };
 deepNear("constants", "constants", mine, fx.constants, () => 0);

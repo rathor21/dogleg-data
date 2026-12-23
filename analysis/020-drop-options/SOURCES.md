@@ -103,6 +103,7 @@ Rules were read on randa.org. usga.org refused the fetch (403), so no USGA page 
 ## Gaps (treat as MODELED)
 - **G1** Amateur strokes to hole out by distance and lie, including sand, recovery and putting. No published table found (Every Shot Counts, Arccos, Shot Scope, Stagner/DECADE searched; the book was not read).
 - **G2** Stroke cost of one relief option against another, for any skill level. None found.
+- **G6** (2026-12-22) Handicap 30: no source prints par-4 GIR or putts per GIR (searched). 002's inputs stop at 25: GIR 9%, 2.18 putts per GIR. `SCALE_30` repeats the 20 to 25 GIR ratio (0.15 to 0.09, so 5.4%) and holds putts per GIR, MODELED. Check, not an input: TheGrint 2013 counts GIR 6% for 30 and up, https://thegrint.com/range/2013/03/golf-tips-gir (007 S28, read 2026-12-22).
 - **G3** How often amateurs choose each option. None found.
 - **G4** What lie and distance a golfer gets at each drop spot. The user sets these.
 - **G5** How to score a tree or bush lie. Broadie's recovery column is the nearest match (S12), from tour data.

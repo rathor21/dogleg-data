@@ -21,6 +21,7 @@ export function createBenchmark(data) {
   const CATEGORIES = data.categories.slice();
   const CATEGORY_STAT = { ...data.category_stat };
   const LADDERS = data.ladders;
+  const LADDER_END = data.ladder_end; // each ladder's modeled point at 30
   const STAT_RANGE = data.stat_range;
   const S2 = data.share_s2;
   const S1 = data.share_s1;
@@ -61,28 +62,25 @@ export function createBenchmark(data) {
       const p1 = pts[i + 1];
       if (p0[0] < handicap && handicap < p1[0]) return { value: line(p0, p1, handicap), basis: "interpolated", source: src(p0[2], p1[2]) };
     }
-    const p0 = pts[pts.length - 2];
-    const p1 = pts[pts.length - 1];
-    return { value: line(p0, p1, handicap), basis: "modeled", source: src(p0[2], p1[2]) };
+    const end = LADDER_END[stat];
+    const value = handicap === end[0] ? end[1] : line(pts[pts.length - 1], end, handicap);
+    return { value, basis: "modeled", source: end[2] };
   }
 
   function categoryHandicap(category, value) {
     checkCategory(category);
     const stat = CATEGORY_STAT[category];
     checkValue(stat, value);
-    const pts = LADDERS[stat];
+    const pts = [...LADDERS[stat], LADDER_END[stat]];
     const falling = pts[pts.length - 1][1] < pts[0][1];
     const better = falling ? (a, b) => a >= b : (a, b) => a <= b;
     if (better(value, pts[0][1])) return HLO;
     for (let i = 0; i + 1 < pts.length; i++) {
       const [h0, v0] = pts[i];
       const [h1, v1] = pts[i + 1];
-      if (better(value, v1)) return h0 + ((value - v0) * (h1 - h0)) / (v1 - v0);
+      if (better(value, v1)) return Math.min(HHI, h0 + ((value - v0) * (h1 - h0)) / (v1 - v0));
     }
-    const [h0, v0] = pts[pts.length - 2];
-    const [h1, v1] = pts[pts.length - 1];
-    const h = h0 + ((value - v0) * (h1 - h0)) / (v1 - v0);
-    return Math.min(HHI, h);
+    return HHI;
   }
 
   function share(handicap) {
@@ -169,7 +167,9 @@ export function createBenchmark(data) {
     SHOWN_RANGE: data.shown_range,
     ARCCOS: data.arccos_gir_per_round,
     LADDERS, BLEND: [BLO, BHI], HANDICAP_RANGE: [HLO, HHI],
+    LADDER_END,
     MEASURED_TOP: data.measured_top,
+    SHARE_TOP: data.share_top,
     TABLE_HANDICAPS: data.table_handicaps,
     YD_TO_M: data.yd_to_m,
     benchmark, categoryHandicap, share, gapSplit, strokesToTarget, biggest, perRound,

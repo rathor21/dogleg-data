@@ -46,3 +46,10 @@ Conductor notes, newest last. 150 lines at most; older attempts trimmed to one l
 - Check: `check.mjs make-putt --queue` exit 0 on 2fcffc9: 49 tests, parity max dev 5.68e-14, 15 page states, queue 52 entries. Prerender second run: every page unchanged.
 - Not run: the judge, the holdout (evaluator's gate).
 - Next: evaluator gate on the build PR. On a fail, raise the lowest-scoring rubric claims first; open risk is c1/c3 on the first-visit phone case (answer hidden until guess).
+
+## 2026-12-22, handicaps 21 to 30
+
+- 21 to 30 now return an estimate, labeled so. From 8 ft: 17.5% at 25 and 16.8% at 30 (20.7% at 20, unchanged). Method and backtest in CONTRACT.md, amendment. Sources S15 and S16.
+- The 25 to 30 step is small because S15 and S16 are two tables that disagree at 20. Treat 30 as low confidence.
+- `eval/make-putt/cases.json`: the `d=8&h=25&v=1` case now expects a labeled estimate (18%), and `d=20&h=28&v=1` covers the state with no data.
+- `results/curves.csv` and `fit.csv` keep the committed digits at 0 to 20. A re-export on a Mac moves them in the last bits, and tool 017 checks its copy of curves.csv for exact equality.

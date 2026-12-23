@@ -13,7 +13,8 @@ from urllib.parse import unquote
 SITUATIONS = ("red", "yellow", "unplayable", "bunker", "lost")
 DEFAULT_SITUATION = "red"
 LIES = ("tee", "fairway", "rough", "sand", "recovery")
-BASELINES = ("tour", 0, 5, 10, 15, 20, 25)
+BASELINES = ("tour", 0, 5, 10, 15, 20, 25)  # the page's menu; strokes() and the URL take any whole handicap
+HCP_RANGE = (0, 30)
 DEFAULT_BASELINE = 15
 DIST_YD = (10, 600)
 UNITS = ("yd", "m")
@@ -45,6 +46,31 @@ def _tier_scale():
 
 
 TIER_SCALE = _tier_scale()
+
+# 30 handicap, MODELED: no source prints it. GIR repeats the 20 to 25 ratio (0.15 to 0.09, so 0.054, never zero) and
+# putts per GIR hold at 2.18, level from 20 to 25. Same arithmetic as _tier_scale().
+_GIR_30 = _GIR_PCT_PUB[25] * _GIR_PCT_PUB[25] / _GIR_PCT_PUB[20]
+SCALE_30 = (1.0 + _PUTTS_PER_GIR_PUB[25] + (1.0 - _GIR_30)) / (1.0 + _PUTTS_PER_GIR_PUB[0] + (1.0 - _GIR_PCT_PUB[0]))
+
+
+def tier_scale(hcp):
+    """The scale for a whole handicap 0 to 30: TIER_SCALE at the fives, a straight line between, SCALE_30 at 30."""
+    h = _hcp(hcp)
+    if h in TIER_SCALE:
+        return TIER_SCALE[h]
+    if h == HCP_RANGE[1]:
+        return SCALE_30
+    h0 = h - h % 5
+    y0, y1 = TIER_SCALE[h0], TIER_SCALE.get(h0 + 5, SCALE_30)
+    return y0 + (y1 - y0) * (h - h0) / 5
+
+
+def baseline_basis(baseline):
+    """Label for a baseline: tour "measured" (S11), 0 to 25 "interpolated", 26 to 30 "modeled" (past the last row)."""
+    b = _baseline(baseline)
+    if b == "tour":
+        return "measured"
+    return "interpolated" if b <= 25 else "modeled"
 
 NAMES = {
     "sd": "Stroke and distance", "line": "Back-on-the-line", "lateral": "Lateral drop",
@@ -113,7 +139,11 @@ def _situation(s):
 def _baseline(b):
     if b == "tour" and isinstance(b, str):
         return b
-    if isinstance(b, bool) or not isinstance(b, int) or b not in TIER_SCALE:
+    return _hcp(b)
+
+
+def _hcp(b):
+    if isinstance(b, bool) or not isinstance(b, int) or not HCP_RANGE[0] <= b <= HCP_RANGE[1]:
         raise ValueError(f"unknown baseline {b!r}")
     return b
 
@@ -174,12 +204,12 @@ def tour_strokes(yd, lie):
 
 
 def strokes(yd, lie, baseline):
-    """Tour: S11. Handicap h: (tour + 0.20) * TIER_SCALE[h], one scale for every lie (MODELED)."""
+    """Tour: S11. Handicap h: (tour + 0.20) * tier_scale(h), one scale for every lie (MODELED)."""
     b = _baseline(baseline)
     t = tour_strokes(yd, lie)
     if b == "tour":
         return t
-    return (t + TOUR_TO_SCRATCH) * TIER_SCALE[b]
+    return (t + TOUR_TO_SCRATCH) * tier_scale(b)
 
 
 # ---------------------------------------------------------------- options and ranking
@@ -278,7 +308,7 @@ def m_to_yd(m):
 # ---------------------------------------------------------------- URL state
 
 _DIGITS = re.compile(r"[0-9]+", re.ASCII)
-_HCP = {"tour": "tour", "0": 0, "5": 5, "10": 10, "15": 15, "20": 20, "25": 25}
+_HCP = {"tour": "tour", **{str(h): h for h in range(HCP_RANGE[0], HCP_RANGE[1] + 1)}}
 SPOT_KEYS = ("sd", "line", "lateral", "line_in", "lateral_in", "line_out", "e5")
 
 
