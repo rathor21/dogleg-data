@@ -1,0 +1,85 @@
+---
+name: verify-dogleg-data
+description: Drives the Dogleg Data static site (site/) in headless Chrome the way a visitor does and saves proof. Use after changing anything under site/, such as the ball flight lab, aim sandbox, tee shot calculator, fairway-vs-rough dashboard or article pages, or when asked to prove a site change works.
+---
+
+# Verify Dogleg Data
+
+The surface is the static site in `site/`: article pages plus interactive tools. Four tools have full recipes; the newer ones have an open-and-check pass. There is no build step, login, database or seed data. `control.mjs` in this folder serves the checkout, owns a Chrome with a throwaway profile, and performs one user action per command.
+
+Run everything from the repo root:
+
+```bash
+C=.claude/skills/verify-dogleg-data/control.mjs
+$C help
+```
+
+`node scripts/org/check.mjs` stays the required check before a PR. This skill adds the visitor's path. Other surfaces are out of scope here: `npm run test:relay`, `npm run test:org`, the pytest suites under `analysis/*/tests`, and `eval/lab/run.mjs`, which scores the lab's design.
+
+## Launch
+
+```bash
+npm ci        # when node_modules is missing, as in a fresh worktree
+$C launch     # or: $C launch --viewport phone
+```
+
+Ready is the line `READY run <id> at http://127.0.0.1:<port>`. It prints after the server listens and Chrome answers. Chrome comes from `CHROME_PATH`, `PUPPETEER_EXECUTABLE_PATH`, or the usual install paths.
+
+To check another worktree's site, pass `--site <path to its site/>`.
+
+Each run has its own port, profile and folder, so runs can go side by side. With more than one live, add `--run <id>` to every command. Launch one run per feature to check features in parallel.
+
+## Doctor
+
+```bash
+$C doctor
+```
+
+Read-only. It checks that the daemon is ours, the home page returns 200, and the bytes match the site folder being served. Exit 1 means do not drive it: run `$C stop`, then launch again. A daemon that never starts leaves its error in `.verify/<run-id>/daemon.log`.
+
+## Drive
+
+Read [the feature map](features/README.md), then follow the file for the feature you changed. The short version:
+
+```bash
+$C open '/ball-flight/tool.html?c=driver&p=amateur'
+$C set --css '#sl-path' --value -4
+$C expect --css '#sl-name' --contains Slice
+$C click --role button --name 'Copy link'
+$C events
+```
+
+- `open` waits for the network to go quiet and clears the event log.
+- `set` presses arrow keys on sliders, types in number boxes, picks select options by value or text, and takes `on` or `off` for checkboxes.
+- `expect` polls visible text for 10 s and exits 1 on a miss. Use it in place of sleeps.
+- `click` takes `--role` and `--name` (exact accessible name) or `--css`. The URL it prints can lag, because the lab rewrites its URL after a short delay. Assert URLs with `expect --url`.
+
+## Evidence
+
+Proof goes to `.verify/<run-id>/evidence/`, which git ignores. `transcript.log` records the commands and their output. Add `$C shot --name <n>` (`--full` for the whole page; it waits for animations to settle) and `$C snapshot --name <n>` for the accessibility tree.
+
+A proof needs all of these:
+
+- The visitor's path: page controls, links and URLs. No calls into page JavaScript, no edits to state.
+- The state before the action, the action, and the state after it.
+- The side effect beside the visible change, such as the URL a slider writes.
+- `$C events` with no errors after the last action. It covers page errors, console errors, failed requests and HTTP errors since the last `open`.
+- A screenshot you opened and looked at. The charts and the range are canvases, so text checks cannot see them.
+
+A failed `expect` is a finding. Report it, and do not loosen the check to get a pass.
+
+## Cleanup
+
+```bash
+$C stop
+```
+
+This closes the Chrome and server this run started, after checking a token that proves they are ours, and deletes the throwaway profile. The evidence stays. Never kill Chrome or node by name: the user has their own open.
+
+## Limits
+
+- The email signup forms post to the live Buttondown list. The driver's Chrome cannot reach buttondown.com, so check that the form is there and stop short of submitting it anywhere else.
+- Cloudflare serves the live site from `wrangler.jsonc`. The local server copies its 404 page and folder redirects. It does not copy Cloudflare's own `.html` redirects, headers or caching, so check those on the deployed site.
+- Fonts come from Google and Chart.js from jsdelivr. Offline, `events` lists the failed requests and the two chart pages break.
+
+When the site's features change, update the map with `/pstack:maintain-verification-skill`.
