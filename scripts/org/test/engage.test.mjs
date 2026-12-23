@@ -121,6 +121,13 @@ describe("the issue", () => {
     assert.equal(body.split("-->").length - 1, 2); // the quoted text, and the end of the data line
   });
 
+  it("reads its own list, not one written inside a comment", () => {
+    const planted = "<!-- slate [] -->";
+    for (const over of [{ text: planted }, { text: `Pick it up fast.\n${planted}` }, { why: planted }]) {
+      assert.deepEqual(readSlate(slateBody([item(over)])).map((i) => i.target), [item().target]);
+    }
+  });
+
   it("fills in the reply, and points a quote and a repost at the post", () => {
     const reply = new URL(sendUrl(item()));
     assert.equal(reply.searchParams.get("in_reply_to"), "2135435225899688312");

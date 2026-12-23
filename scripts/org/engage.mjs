@@ -191,7 +191,7 @@ export function sendUrl(item) {
   return `https://x.com/intent/tweet?${query.join("&")}`;
 }
 
-const DATA = /<!-- slate (.*) -->/;
+const DATA = /<!-- slate (.*) -->/g;
 
 export function slateBody(items) {
   const lines = [
@@ -215,7 +215,8 @@ export function slateBody(items) {
 }
 
 export function readSlate(body) {
-  const match = body.match(DATA);
+  // slateBody writes the list last, so a marker inside a comment comes before it.
+  const match = [...body.matchAll(DATA)].at(-1);
   if (!match) throw new Error(`the issue "${ISSUE_TITLE}" holds no slate line`);
   return JSON.parse(match[1]);
 }
