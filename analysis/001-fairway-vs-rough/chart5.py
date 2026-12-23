@@ -6,13 +6,12 @@ from matplotlib.patches import Circle
 import os
 OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'outputs')
 os.makedirs(OUT_DIR, exist_ok=True)
-from montecarlo import GREEN_RADIUS_YD as GREEN_R, gir_pct, landing_spots
+from montecarlo import GREEN_RADIUS_YD as GREEN_R, landing_spots
+from published import CHART5_DISTANCE as DIST, CHART5_TIER as TIER, chart5
 from style import BG, INK, SUBINK, FAINT, C_20, FONT, TITLE_FONT, stamp
 
 plt.rcParams['font.family'] = FONT
 
-TIER = 20
-DIST = 150
 SEV = "moderate"
 SHOWN = 260  # dots drawn. The percentages come from the full simulation, so they match chart 3.
 
@@ -53,8 +52,8 @@ def draw_hole(ax, xs, ys, on, color, title, pct):
     ax.axis('off')
     ax.set_title(f'{title}\n{pct:.0f}% on the green  ({SHOWN} shots shown)', color=color, fontsize=13.5, fontweight='bold', pad=10, fontfamily=TITLE_FONT)
 
-draw_hole(axes[0], fw_x, fw_y, fw_on, '#5B7FA6', f'From the FAIRWAY, {DIST} yd', gir_pct(DIST, TIER))
-draw_hole(axes[1], rg_x, rg_y, rg_on, C_20, f'From the ROUGH (moderate), {DIST} yd', gir_pct(DIST, TIER, 'rough', SEV))
+draw_hole(axes[0], fw_x, fw_y, fw_on, '#5B7FA6', f'From the FAIRWAY, {DIST} yd', chart5()['fairway'])
+draw_hole(axes[1], rg_x, rg_y, rg_on, C_20, f'From the ROUGH (moderate), {DIST} yd', chart5()['rough_moderate'])
 
 fig.suptitle('What the simulation looks like: 20-handicap, 150 yards out',
              color=INK, fontsize=19.5, fontweight='bold', x=0.06, y=0.985, ha='left', fontfamily=TITLE_FONT)

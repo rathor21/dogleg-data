@@ -1,4 +1,5 @@
-import json
+import os
+import re
 
 import numpy as np
 import pytest
@@ -50,6 +51,25 @@ def test_better_players_and_better_lies_hit_more_greens(distance):
         assert lies == sorted(lies, reverse=True), (tier, lies)
 
 
-def test_page_shows_the_model_numbers():
-    gir = json.loads(export.read_page()[1][2])["gir"]
-    assert gir["gir"] == export.gir_grid(gir["distances"])
+def test_results_file_and_page_match_the_model():
+    assert export.problems() == []
+
+
+def test_proximity_inputs_match_the_source_log():
+    with open(os.path.join(export.HERE, "SOURCES.md"), encoding="utf-8") as f:
+        rows = re.findall(r"^\| (\d+)-(\d+) \| ([\d.]+) \| ([\d.]+) \| ([\d.]+) \| ([\d.]+) \| ([\d.]+) \|$", f.read(), re.M)
+    assert len(rows) == len(PROX_DIST_MID)
+    for i, (low, high, h0, _h5, h10, _h15, h20) in enumerate(rows):
+        assert PROX_DIST_MID[i] == pytest.approx((int(low) + int(high)) / 2, abs=0.01)
+        assert (PROX_PCT[0][i], PROX_PCT[10][i], PROX_PCT[20][i]) == (float(h0), float(h10), float(h20)), (low, high)
+
+
+def test_article_text_matches_the_results_file():
+    with open(os.path.join(export.SITE, "fairway-vs-rough", "index.html"), encoding="utf-8") as f:
+        article = f.read()
+    c3 = export.read_results()["chart3"]
+    names = ["tour pro", "scratch", "10-handicap", "20-handicap", "30-handicap"]
+    pairs = ", ".join(f"{n} {f:.0f} and {r:.0f}" for n, f, r in zip(names, c3["fairway"], c3["rough_moderate"]))
+    assert pairs in article
+    assert f"a tour pro gives up {c3['gap'][0]:.0f} points of green-hitting chance and a 20-handicap gives up {c3['gap'][3]:.0f}" in article
+    assert f"The corrected figure is {c3['fairway'][3]:.0f}%" in article

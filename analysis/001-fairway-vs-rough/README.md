@@ -12,6 +12,8 @@ this repo.
 2. Aim at a pin that can sit anywhere on a round green, and scatter 100,000 shots.
 3. Count the ones that finish on the green.
 
+Every input is logged in [SOURCES.md](SOURCES.md). Every published number is in `results/gir.json`.
+
 `GREEN_RADIUS_YD` is the one fitted number. `montecarlo.py` prints the model beside every
 published figure. One tour figure, 100 to 125 yards, stays out of the fit as a check.
 
@@ -26,7 +28,11 @@ published figure. One tour figure, 100 to 125 yards, stays out of the fit as a c
 
 ## Limits
 
-- The amateur rough penalty is an assumption carried over from July. No published figure exists.
+- The amateur rough penalty is an assumption carried over from July. Broadie (2008), Table 2,
+  publishes amateur figures from 100 to 150 yards ([SOURCES.md](SOURCES.md), S3). The model does
+  not use them because his groups are 18-hole score bands, not handicaps, and cover one distance
+  band. They say the assumption runs high: his amateurs' median miss grows 6 to 20 percent from
+  the rough, and the model's grows 26 to 30 percent in moderate rough at 125 yards.
 - 25 and 30 handicap follow a straight line through the 0, 10 and 20 handicap data.
 - Amateur proximity stops at 223 yards and tour proximity at 200.
 - The fitted green is larger than a typical real one. It also absorbs what a round green and a
@@ -37,7 +43,8 @@ published figure. One tour figure, 100 to 125 yards, stays out of the fit as a c
 ```bash
 pip install -r requirements.txt
 python montecarlo.py        # model beside published figures
-python export.py            # rewrite the page's GIR data and the three charts
-python export.py --check    # confirm the page matches the model
+python export.py            # rewrite results/gir.json, the page's GIR data and the three charts
+python export.py --data     # the same without the charts
+python export.py --check    # confirm model, results/gir.json and page agree
 python -m pytest
 ```

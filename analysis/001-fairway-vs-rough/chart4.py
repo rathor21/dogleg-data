@@ -5,27 +5,20 @@ import matplotlib.pyplot as plt
 import os
 OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'outputs')
 os.makedirs(OUT_DIR, exist_ok=True)
-from montecarlo import gir_pct
+from published import CHART4_FAIRWAY as DIST_FAIR, CHART4_ROUGH as DIST_ROUGH, chart4
 from style import BG, INK, SUBINK, FAINT, GRID, AXIS_LINE, C_TOUR, C_10, C_20, C_30, FONT, TITLE_FONT, MONO_FONT, stamp
 
 plt.rcParams['font.family'] = FONT
 
-tiers = ["tour", 10, 20, 30]
 labels = ["Tour pro", "10-hcp", "20-hcp", "30-hcp"]
-DIST_FAIR = 125
-DIST_ROUGH = 115  # a realistic 10-yard scramble gap
 
 C_FAIR = '#5B7FA6'   # canonical lie palette: fairway=denim, matches dashboard
 C_LIGHT = '#D0906B'
 C_MOD = C_20
 C_DEEP = C_30
 
-fair, light, mod, deep = [], [], [], []
-for t in tiers:
-    fair.append(gir_pct(DIST_FAIR, t))
-    light.append(gir_pct(DIST_ROUGH, t, 'rough', 'light'))
-    mod.append(gir_pct(DIST_ROUGH, t, 'rough', 'moderate'))
-    deep.append(gir_pct(DIST_ROUGH, t, 'rough', 'deep'))
+numbers = chart4()
+fair, light, mod, deep = (numbers[k] for k in ("fairway", "rough_light", "rough_moderate", "rough_deep"))
 
 fig, ax = plt.subplots(figsize=(13, 7.4), dpi=200)
 fig.patch.set_facecolor(BG)
@@ -36,7 +29,7 @@ for spine in ['left','bottom']:
     ax.spines[spine].set_color(AXIS_LINE)
 ax.grid(axis='y', color=GRID, linewidth=0.8, zorder=0)
 
-x = np.arange(len(tiers))
+x = np.arange(len(labels))
 w = 0.19
 bars = [
     (x - 1.5*w, fair, C_FAIR, f'Fairway, {DIST_FAIR} yd'),

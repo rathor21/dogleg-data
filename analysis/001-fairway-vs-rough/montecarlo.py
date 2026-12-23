@@ -52,8 +52,8 @@ def depth_to_width(tier):
 # Size: the typical miss in yards.
 # ---------------------------------------------------------------------------
 def median_miss_yd(tier, distance_yd):
-    """Amateur median distance from the pin, from the fairway. 0, 10 and 20 are published.
-    5 and 15 are interpolated. 25 and 30 follow the straight line through the published
+    """Amateur median distance from the pin, from the fairway. 0, 10 and 20 are the published
+    columns. 5 and 15 are interpolated and land within 0.7 points of the published ones. 25 and 30 follow the straight line through the published
     three. Past 223 yards the last published percentage holds."""
     published = [float(np.interp(distance_yd, PROX_DIST_MID, PROX_PCT[h])) for h in (0, 10, 20)]
     if tier <= 20:
@@ -90,8 +90,9 @@ def miss_pattern(distance_yd, tier, lie="fairway", severity="moderate"):
             grow = 1 + (TOUR_ROUGH_FACTOR - 1) * sev
             width, depth = width * grow, depth * grow
         else:
-            # No published amateur figure exists. This assumption is carried over from July:
-            # rough widens the pattern and leaves the ball short.
+            # An assumption carried over from July: rough widens the pattern and leaves the
+            # ball short. Broadie (2008) has amateur figures by score band, and they grow
+            # less than this does. README.md, Limits, compares the two.
             width, depth = width * (1 + 0.15 * sev), depth * (1 + 0.35 * sev) - 2.0 * sev
     return width, depth
 

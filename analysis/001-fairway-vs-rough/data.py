@@ -77,20 +77,20 @@ PROX_PCT = {
     10: [16.2,15.6,14.9,14.1,13.4,12.7,12.5,12.1,12.0,11.8,11.6,11.4,11.6,11.3,11.1,11.2,11.1,11.2,11.3,11.3,
          11.4,11.9,12.0,12.3,12.5,12.5,13.0,13.9,14.8,14.9,15.8,16.7,18.4,19.9,21.6],
     20: [19.8,18.9,17.8,17.5,17.0,16.1,16.1,15.2,14.8,14.5,14.2,14.6,14.5,13.9,13.7,14.0,13.8,14.8,14.8,15.1,
-         14.6,15.5,15.7,16.9,16.6,18.7,18.7,19.6,21.3,22.6,24.2,25.9,28.5,30.1,30.5],
+         14.6,15.5,15.7,16.9,16.6,17.1,18.7,19.6,21.3,22.6,24.2,25.9,28.5,30.1,30.5],
 }
 
 # ---------------------------------------------------------------------------
-# GIR anchors (Dec 2026 correction). Sources and retrieval dates are in
-# docs/sources/003_Source_Log.md, Anchors 1 and 7.
+# GIR anchors (Dec 2026 correction). Every value here and in PROX_PCT is logged in SOURCES.md.
 # ---------------------------------------------------------------------------
 # Arccos: the distance at which each handicap hits 50% of greens.
 GIR50_DISTANCE_YD = {0: 165, 5: 147, 10: 129, 15: 110, 20: 92}
 # Arccos and Shot Scope: a 10-handicap from 125-149 yards.
 GIR_10_AT_137 = 43.0
 # PGA Tour by 25-yard band, keyed by band midpoint: mean proximity in feet from the
-# fairway, and GIR %. 112.5 is the 2016 season. No GIR figure is logged for 187.5.
-TOUR_PROX_FT = {112.5: 20.0, 137.5: 23.4, 162.5: 28.0, 187.5: 35.75}
+# fairway, and GIR %. 112.5 is the 2016 season. The other three proximities are one table,
+# 23'8", 28'9" and 35'9" (SOURCES.md, S2). No GIR figure is logged for 187.5.
+TOUR_PROX_FT = {112.5: 20.0, 137.5: 23 + 8 / 12, 162.5: 28.75, 187.5: 35.75}
 # GOLFTEC's 2016 season figures: fairway and rough proximity in feet for the same two bands.
 TOUR_FAIRWAY_ROUGH_FT = {112.5: (20.0, 30.25), 162.5: (27.5, 41.42)}
 TOUR_GIR = {112.5: 74.6, 137.5: 69.2, 162.5: 63.5}
