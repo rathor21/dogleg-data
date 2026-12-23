@@ -35,7 +35,7 @@ Scores from before and after are on different claims, so a difference between th
 | Make-putt odds | 0.906 | 0.952 with the white tiles (0.894, then 0.952 before them) |
 | Putting speed | | 0.813 |
 | Putt start line | | 0.813 |
-| Aim sandbox | | 0.750 (first try) |
+| Aim sandbox | | 0.875 (first try 0.750) |
 | Each other tool, one row | | |
 
 Holdout: the private scenarios were written against the old pages. The evaluator checks them against the new claims before the first gate run.

@@ -60,7 +60,8 @@
 .hazard { padding-block: 14px 18px; border-top: 1px solid var(--line); }
 .hazard-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 /* A highlighted row reaches past the column on both sides. */
-.data.is-compact tr.is-on > :last-child { box-shadow: 8px 0 0 var(--rough); }
+.data.is-compact :is(th, td):first-child { padding-left: 8px; box-shadow: none; }
+.data.is-compact :is(th, td):last-child { padding-right: 8px; }
 .data.is-compact :where(th, td):not(:first-child) { padding-left: 12px; }
 .data.is-compact thead small { white-space: nowrap; }
 #pattern p { max-width: 66ch; margin-bottom: 14px; }
