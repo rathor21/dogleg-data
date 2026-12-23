@@ -6,7 +6,7 @@ The tool answers "where should I aim on this green, given my misses?" A golfer p
 
 ## The first screen
 
-- **Answer:** how far from the flag to aim, in yards or meters, or the words for a toss-up.
+- **Answer:** how far from the flag to aim, in yards or meters, or the words for a toss-up. It can be two red tiles side by side, one for left or right and one for long or short. Together they are one answer.
 - **Inputs that matter:** handicap, distance, and the green or preset.
 - **Source line:** where the spread of shots comes from.
 - **One tap away:** the lateral and depth spread, the user's own spread, the ratio, custom hazards, the cards for another aim, the second reading from tee shots, the method and what the model leaves out.
