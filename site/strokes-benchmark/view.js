@@ -55,7 +55,7 @@ export function createView(bench) {
     const what = { off_the_tee: "average drive", approach: "greens a round", around_green: "up and down", putting: "putts a round" }[row.id];
     const greens = (v) => B.perRound(v).toFixed(1);
     const [mine, theirs] = row.id === "approach" ? [greens(row.value), greens(row.goalValue)] : [row.now, row.goal];
-    const who = (g) => (g === 0 ? "scratch golfer" : `${g} handicap`);
+    const who = (g) => (g === 0 ? "scratch golfer" : `${g} handicap${g > B.MEASURED_TOP ? ",<br>an estimate" : ""}`);
     const level = mine === theirs ? `<p>${row.typed ? "You" : capital(golfer(h))} and ${golfer(goal)} are almost level here.</p>` : "";
     return `<ul class="facts"><li><b>${mine}</b>${what},<br>${row.typed ? "you" : who(h)}</li><li><b>${theirs}</b>${what},<br>${who(goal)}</li></ul>${level}`;
   }
