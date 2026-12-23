@@ -86,7 +86,6 @@ export async function checkHome() {
     }
   }
   await browser.close();
-  server.closeAllConnections(); // a kept-alive connection would hold the process open
   server.close();
   server.closeAllConnections();
   return problems;

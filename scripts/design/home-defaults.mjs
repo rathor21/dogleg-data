@@ -61,5 +61,5 @@ if (process.argv.includes("--check")) {
   const problems = await checkHome();
   for (const p of problems) console.log(p);
   if (!problems.length) console.log("home: handicaps 0 to 30 match the models and fit, stepped and typed, at 320, 360, 390, 820 and 1440 wide");
-  if (stale || problems.length) process.exit(1);
+  process.exit(stale || problems.length ? 1 : 0); // under load, node sometimes stayed open for minutes after the last check; cause not found
 }
