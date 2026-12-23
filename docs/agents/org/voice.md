@@ -15,7 +15,7 @@ A post has two parts: **one fact, then the turn**. The turn is the line a golfer
 | Turn | Queue fact | Post |
 |---|---|---|
 | Course rule | 015-02 | Arccos has a 20 handicap making 43% from 3 to 5 feet.<br><br>If someone says "that's good," say thank you and pick it up fast. |
-| Tease the habit | 006-02 | Scratch golfer's 7-iron: 178 yards. 25 handicap's: 132. (Shot Scope)<br><br>Asking your buddy what he hit is not research. |
+| Tease the habit | 021-04 | TrackMan's average man, a 14.5 handicap, swings his driver 94 mph. The LPGA Tour average is 96.<br><br>Fellas, stop giving women swing tips on the range. |
 | Take it too far | 016-05 | My model, being generous, has a 15 handicap making an ace once every 247 years. That's 60 par 3s a year, all from 150.<br><br>Start saving for the bar tab.<br><br>https://doglegdata.com/hole-in-one/ |
 | Name the villain | 008-02 | 150 yards, water right of the pin, 15 handicap. Aim at the flag and my model has you wet 17% of the time.<br><br>The flag is bait. |
 
