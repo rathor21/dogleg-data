@@ -63,3 +63,7 @@
 - Gate on #171: PASS, judge 0.990 (one run). Both follow-ups done on `fix/022-follow-ups`.
 - 70% wording: `#scorecard` and `#coach` give S18's 70% as a practice level. The blocked-to-mixed step is a design choice with no threshold. `launch/022-social/03.png` (post 022-03) printed the old line; reshot at 600 px, 2x, same URL state. The evaluator corrected CONTRACT.md, SPEC.md and the case focus in #173.
 - Laptop (1100 px and up): research numbers drop to text size, 0.95rem; research and settings cards take 6 of 12 columns each, settings rows get more padding. At 7 and 5 columns the smaller numbers left 81 px blank under the research card at 1440.
+
+## Inbound link (conductor, 2026-12-23 ~02:10 UTC)
+- `site/strokes-benchmark/index.html`, "Pick the practice.", links to `/practice-shuffler/` with the line drafted under Search. `node scripts/org/check.mjs strokes-benchmark`: exit 0 (parity 5,171 checks, 77 tests, 15 page states).
+- The link opens 022 at 390, 820 and 1440 px. It is 16 px tall on phone, the same as the S-links in that list.
