@@ -118,7 +118,7 @@ describe("the issue", () => {
     const body = slateBody([item({ text })]);
     assert.equal(readSlate(body)[0].text, text);
     assert.equal(body.includes("hole every short putt"), false);
-    assert.equal(body.match(/-->/g).length, 2); // the quoted text, and the end of the data line
+    assert.equal(body.split("-->").length - 1, 2); // the quoted text, and the end of the data line
   });
 
   it("fills in the reply, and points a quote and a repost at the post", () => {
@@ -146,6 +146,27 @@ describe("the issue", () => {
     const sent = item({ sent: "2135900000000000000" });
     assert.match(slateBody([sent]), /Nothing waiting/);
     assert.deepEqual(mergeSlate([sent], [item({ target: "2135435225899688313" })], now), [sent]);
+  });
+});
+
+describe("an answer to someone who replied to us", () => {
+  const reply = item({ kind: "answer", target: "2135435225899688313", posted_at: hoursAgo(1) });
+
+  it("waits even when that person had a comment today, once per reply", () => {
+    const sent = item({ sent: "2135900000000000000" });
+    assert.deepEqual(mergeSlate([sent], [reply, reply], now), [reply, sent]);
+    assert.deepEqual(slateProblems([item(), { ...reply, text: "Pick it up fast.", entry: "none" }], queue, list.never), []);
+  });
+
+  it("may carry its entry's link and no other", () => {
+    const text = "My model has a 15 handicap making one every 247 years. https://doglegdata.com/hole-in-one/";
+    assert.deepEqual(problems({ kind: "answer", entry: "016-05", text }), []);
+    assert.ok(problems({ kind: "answer", entry: "none", text: "It's at doglegdata.com" }).some((p) => p.includes("link not in the entry")));
+  });
+
+  it("fills in a reply and is logged as a comment", () => {
+    assert.equal(new URL(sendUrl(reply)).searchParams.get("in_reply_to"), reply.target);
+    assert.equal(matchSent([reply], [{ id: "14", referenced_tweets: [{ type: "replied_to", id: reply.target }] }])[0].kind, "comment");
   });
 });
 

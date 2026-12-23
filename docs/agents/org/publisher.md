@@ -87,9 +87,9 @@ Never look for a way around either one. A suspended account loses every post it 
 
 The job test covers comments. The issue is public, so `why` never says anything about a person you would not say to them.
 
-**Quote posts and reposts.** Use `quote` when our number changes how to read their post and stands up without it. Use `repost` when someone shares or cites our work, or posts a finding our readers would save. A repost shows a post to our own followers, so it brings few visits while we have few: one a day at most, and never in place of a comment.
+**Quote posts and reposts.** Use `quote` when our number changes how to read their post and stands up without it. Use `repost` when someone shares or cites our work, or posts a finding our readers would save. A repost shows a post to our own followers, so it brings few visits while we have few: one a day at most, and never in place of a comment. X's search may leave reposts out, so `sync` can miss one Sunny made: a repost with no Post log line is unknown, and it drops off with its day.
 
-**When they answer.** An author who replies to our comment has engaged, so step 1 of the run answers them through the relay. If the relay's cap is spent, put the answer on the slate as a `comment` with their reply as the target.
+**When they answer.** An author who replies to our comment has engaged, so step 1 of the run answers them through the relay. If the relay's cap is spent, put it on the slate as an `answer` with their reply as the target. The one-a-day limit does not hold it back, and it may carry its entry's link.
 
 **The watchlist.** Sunny names people. Propose others by PR, with two posts from different weeks that fit our pages, and remove a person whose posts gave us nothing to say for four weeks. Never add the benchmark account, Justin Kraft or Luke Benoit.
 

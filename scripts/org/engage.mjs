@@ -25,7 +25,7 @@
 //
 // A slate is a JSON array. `post` is the post's own text: the check lets a
 // comment repeat its numbers, and nothing else reads it.
-//   { "kind": "comment" | "quote" | "repost", "target": "<post id>",
+//   { "kind": "comment" | "answer" | "quote" | "repost", "target": "<post id>",
 //     "author": "<handle>", "posted_at": "<ISO time>", "post": "...",
 //     "why": "<one line for Sunny>", "entry": "015-02" | "none", "text": "..." }
 
@@ -45,7 +45,8 @@ export const MAX_WAITING = 5;
 export const FRESH_HOURS = 24;
 export const MAX_QUERY = 512; // X's limit for recent search on our plan
 const MIN_TOPIC_VIEWS = 1000; // a stranger's post below this brings no readers
-const KINDS = { comment: "Comment", quote: "Quote post", repost: "Repost" };
+// An answer goes to someone who replied to us, so it is exempt from one a day per person and may carry its entry's link.
+const KINDS = { comment: "Comment", answer: "Answer", quote: "Quote post", repost: "Repost" };
 const HOUR = 3_600_000;
 
 const readWatchlist = () => JSON.parse(readFileSync(WATCHLIST, "utf8"));
@@ -143,7 +144,7 @@ export function itemProblems(item, queue, never) {
   const text = item.text?.trim();
   if (!text) return [...problems, "text is missing"];
   if (!item.post?.trim()) problems.push("post is missing");
-  if (findLinks(text).length) problems.push("a comment carries no link");
+  if (item.kind !== "answer" && findLinks(text).length) problems.push("a comment carries no link");
   if (findMentions(text).length) problems.push("a comment tags nobody; X already tells the author");
   if (item.entry === "none") {
     return [...problems, ...draftProblems(text, { text: "", facts: item.post }, text.replace(GOLF_TERM, " "))];
@@ -154,10 +155,12 @@ export function itemProblems(item, queue, never) {
   return [...problems, ...draftProblems(text, { ...entry, facts, link: false })];
 }
 
+const slot = (item) => (item.kind === "answer" ? `answer to ${item.target}` : item.author?.toLowerCase());
+
 export function slateProblems(items, queue, never) {
   const problems = items.flatMap((item, i) => itemProblems(item, queue, never).map((p) => `item ${i + 1}: ${p}`));
   const repeated = (values) => [...new Set(values.filter((v, i) => v && values.indexOf(v) !== i))];
-  problems.push(...repeated(items.map((i) => i.author?.toLowerCase())).map((a) => `two items for ${a}; one a day`));
+  problems.push(...repeated(items.map(slot)).map((a) => `two items for ${a}; one a day`));
   problems.push(...repeated(items.map((i) => i.text?.trim())).map((t) => `the same text twice: ${t}`));
   return problems;
 }
@@ -169,11 +172,10 @@ const isWaiting = (item) => !item.sent;
 // Earlier items win, so nobody gets a second comment in a day. A sent item stays
 // in the list, unseen, until its day is up. The newest MAX_WAITING are shown.
 export function mergeSlate(earlier, added, now = Date.now()) {
-  const authors = new Set();
+  const slots = new Set();
   const kept = [...earlier, ...added].filter((i) => {
-    const author = i.author.toLowerCase();
-    if (now - Date.parse(i.posted_at) >= FRESH_HOURS * HOUR || authors.has(author)) return false;
-    return authors.add(author);
+    if (now - Date.parse(i.posted_at) >= FRESH_HOURS * HOUR || slots.has(slot(i))) return false;
+    return slots.add(slot(i));
   });
   const newest = kept.filter(isWaiting).sort((a, b) => Date.parse(b.posted_at) - Date.parse(a.posted_at));
   return [...newest.slice(0, MAX_WAITING), ...kept.filter((i) => i.sent)];

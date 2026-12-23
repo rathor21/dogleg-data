@@ -5,6 +5,10 @@
     { "handle": "4golfonline", "name": "Mark Crossfield", "why": "Hosts Hack It Out Golf, where the tee shot question came from." },
     { "handle": "GregChalmersPGA", "name": "Greg Chalmers", "why": "Hosts Hack It Out Golf." },
     { "handle": "HackItOutGolf", "name": "Hack It Out Golf", "why": "The podcast behind release 002." },
+    { "handle": "cordie_golfwell", "name": "Cordie Walker", "why": "Hosts the GolfWell podcast. Posted on aim and coaching when checked on 2026-12-23." },
+    { "handle": "Jacobs3D", "name": "Michael Jacobs", "why": "Studies how the club moves. Fits the ball flight lab." },
+    { "handle": "AndrewRiceGolf", "name": "Andrew Rice", "why": "Coach who writes about face, path and wedges. No posts seen in December 2026." },
+    { "handle": "SashoMacKenzie", "name": "Sasho MacKenzie", "why": "Biomechanist who tests swing speed claims. No posts seen in December 2026." },
     { "handle": "MyGolfSpy", "name": "MyGolfSpy", "why": "Published tests our pages cite." }
   ],
   "never": ["engineeringolf", "doglegdata"],
