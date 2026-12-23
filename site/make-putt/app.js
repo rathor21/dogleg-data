@@ -14,6 +14,7 @@ import { parseQuery, toQuery } from "./view.js";
 import { FT_M, LENGTH_FT, words } from "./words.js";
 
 const $ = (id) => document.getElementById(id);
+const HIDE = ["guess-hide", "drill-hide"]; // the same button in two folds
 const query = new URLSearchParams(location.search);
 const asked = parseQuery(location.search);
 
@@ -41,7 +42,7 @@ function render() {
   put("drill-steps", w.drill());
   $("guess-result").textContent = w.guessText();
   $("guess-ask").textContent = `Out of 100 putts from ${w.long(d)}, how many go in for ${h === 0 ? "a scratch golfer" : "your handicap"}?`;
-  $("guess-hide").textContent = hidden ? "Show the answer" : "Hide the answer";
+  for (const id of HIDE) $(id).textContent = hidden ? "Show the answer" : "Hide the answer";
   $("length-unit").textContent = metric ? "in meters" : "in feet";
   $("curve-title").textContent = w.chartTitle;
   $("curve-note").textContent = w.chartNote;
@@ -76,7 +77,7 @@ if (guess !== null) box.set(String(guess));
 $("guess").open = hidden || guess !== null;
 $("guess-check").addEventListener("click", check);
 $("guess-in").addEventListener("keydown", (e) => { if (e.key === "Enter") check(); });
-$("guess-hide").addEventListener("click", () => setHidden(!hidden));
+for (const id of HIDE) $(id).addEventListener("click", () => setHidden(!hidden));
 $("answer").addEventListener("click", (e) => {
   if (!e.target.closest("[data-answer]")) return;
   setHidden(false);

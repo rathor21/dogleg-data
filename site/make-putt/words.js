@@ -55,7 +55,7 @@ export function words({ d, h, metric = false, hidden = false, guess = null }) {
   function answer() {
     const p = (...lines) => lines.filter(Boolean).map((l) => `<p>${l}</p>`).join("");
     const source = (text) => `<p class="source">${text}</p>`;
-    const line = `of ${putts}, for ${who}. Tour pros make ${v.tour_text}.`;
+    const line = `of ${putts} for ${who}${hidden ? "" : ", an estimate"}. Tour pros make ${v.tour_text}.`;
     if (hidden) {
       return `<div class="tile is-red">?</div>${p(line, "What is your guess?")}` +
         `<div class="btns after"><button class="btn" type="button" data-answer="show">Show the answer</button><a class="btn is-plain" href="#guess">Type a guess</a></div>`;
@@ -78,7 +78,7 @@ export function words({ d, h, metric = false, hidden = false, guess = null }) {
         const m = make(at, h);
         return { at, label: `${r} ${metric ? "m" : "ft"}`, ...(!hidden && m.hcp_pct !== null && { value: pct(m.hcp_pct) }) };
       });
-    const mine = hidden ? { value: "?", label: short(d) } : has ? { value: v.hcp_text, label: short(d) } : { value: num(d), label: `${unit} away` };
+    const mine = hidden ? { value: "?", label: short(d) } : has ? { value: v.hcp_text, label: short(d) } : { value: num(d), label: metric ? "m away" : "feet away" };
     const list = rings.filter((r) => r.value).map((r) => `${r.value} from ${r.label}`).join(", ");
     return {
       alt: `A putting green from above with a ball ${long(d)} from the hole.` +
@@ -101,7 +101,7 @@ export function words({ d, h, metric = false, hidden = false, guess = null }) {
   // What Arccos and the PGA Tour counted in the bands that hold this length.
   function counted() {
     const arccos = hidden ? [] : x.s6.flatMap((b) => b.values.map(([hcp, val]) => [`Arccos, ${hcp} handicap`, bandText(b.lo_ft, b.hi_ft), `${val}%`, "Not given"]));
-    const tour = x.s2.map((b) => ["PGA Tour, 2026", bandText(b.lo_ft, b.hi_ft), `${fmt(b.pct, 2)}%`, fmt(b.attempts, 0)]);
+    const tour = x.s2.map((b) => ["PGA Tour, 2026", bandText(b.lo_ft, b.hi_ft), b.pct > 99 ? "Over 99%" : pct(b.pct), fmt(b.attempts, 0)]);
     return `<thead><tr><th scope="col">Who</th><th scope="col">Putts from</th><th scope="col">Made</th><th scope="col">Putts counted</th></tr></thead>\n<tbody>` +
       [...arccos, ...tour].map(([a, b, c, e]) => `<tr><th scope="row">${a}</th><td data-label="Putts from">${b}</td><td data-label="Made">${c}</td><td data-label="Putts counted">${e}</td></tr>`).join("\n") + "</tbody>";
   }
@@ -127,9 +127,9 @@ export function words({ d, h, metric = false, hidden = false, guess = null }) {
     const made = has ? Number(fmt(x.hcp_pct, 0)) : null;
     const tour = Number(fmt(x.tour_pct, 0));
     const steps = [
-      ["Set the putt.", `This one is ${long(d)} for ${who}. Tap "Hide the answer" in "Test your guess".`],
+      ["Set the putt.", `This one is ${long(d)} for ${who}. Hide the answer before the student looks.`],
       ["Ask.", `Out of 100 putts from here, how many does ${who} make? Write the guess down.`],
-      ["Show.", hidden ? `Tap "Show the answer", or type the guess.` : has ? `It is about ${made} of 100, an estimate. Tour pros make about ${tour}.` : `We have no number for ${who} past ${stop}. Tour pros make about ${tour} of 100.`],
+      ["Show.", hidden ? `Tap "Show the answer", or type the guess in <a href="#guess">Test your guess</a>.` : has ? `It is about ${made} of 100, an estimate from Arccos${estimate ? " and Shot Scope" : ""} averages. Tour pros make about ${tour}, an estimate from PGA Tour shot data.` : `We have no number for ${who} past ${stop}. Tour pros make about ${tour} of 100, an estimate from PGA Tour shot data.`],
       ["Talk about the gap.", `${hidden ? "" : guess === null ? "" : `${guessText()} `}A student who guesses high counts normal misses as bad putts.`],
       ["Practice the pace.", `${hidden || !has ? `Even a Tour pro misses about ${100 - tour} of 100 from here.` : `${capital(who)} misses about ${100 - made} of 100 from here.`} Roll each putt to stop no more than ${long(2)} past the hole, so a miss leaves a tap-in.`],
     ];
@@ -139,8 +139,8 @@ export function words({ d, h, metric = false, hidden = false, guess = null }) {
   const chartTitle = hidden ? `From ${long(d)}, Tour pros make ${v.tour_text}. Your line shows after you guess.`
     : has ? `From ${long(d)}, Tour pros make ${v.tour_text} and ${who} makes ${v.hcp_text}`
       : `From ${long(d)}, Tour pros make ${v.tour_text}. Your line stops at ${stop}.`;
-  const chartNote = `The black line is Tour pros and gray steps are putts the PGA Tour counted in 2026.` +
-    (hidden ? "" : ` The red line is you${estimate ? ", an estimate past the Arccos data" : ""}.`) +
+  const chartNote = `The black line is Tour pros, an estimate. Gray steps are putts the PGA Tour counted in 2026.` +
+    (hidden ? "" : ` The red line is you, ${estimate ? "an estimate past the Arccos data" : "an estimate too"}.`) +
     (v.s6_hcps.length ? ` Red steps are Arccos averages for a ${v.s6_hcps.join(" and a ")} handicap.`.replace(/\ba (8|11|18)\b/g, "an $1") : "") +
     " Short putts get more room on the bottom scale.";
 

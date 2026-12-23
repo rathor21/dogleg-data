@@ -21,7 +21,7 @@
  *
  * Wide (640px and up): the hole is on the left, the tiles stand in a row above. Tall: the hole is at the
  * top, the tiles stand in a column on the left. Tiles that would touch slide apart, and a line ties each
- * one to its ring. The answer has the other side of the green to itself.
+ * one to its ring. The answer stands on the other side. No tile covers the green.
  */
 
 const MIN_PX = 14;
@@ -29,14 +29,14 @@ const WIDE_FROM = 640;
 
 // "along" runs from the hole to the ball. "across" is the other way, and the tiles stand on its low side.
 const WIDE = {
-  box: [820, 470], hole: [92, 246], reach: 672, digits: 52, words: 17, tile: [92, 78], answer: [138, 104], answerDigits: 74,
-  line: 9, dot: 80, answerAt: 400, ends: [6, 814], flagpole: 74, pennant: "-40 14 40 15", pennantX: -2,
-  green: "M24 262C14 160 66 122 190 126S420 112 560 118 806 128 800 250 716 384 560 376 330 396 206 384 34 372 24 262Z",
+  box: [820, 470], hole: [92, 224], reach: 672, digits: 52, words: 17, tile: [92, 78], answer: [138, 104], answerDigits: 74,
+  line: 9, dot: 66, answerAt: 412, ends: [6, 814], flagpole: 74, pennant: "-40 14 40 15", pennantX: -2,
+  green: "M24 233C14 152 66 121 190 124S420 113 560 118 806 126 800 224 716 331 560 324 330 340 206 331 34 321 24 233Z",
 };
 const TALL = {
-  box: [390, 500], hole: [206, 76], reach: 384, digits: 38, words: 16, tile: [74, 62], answer: [112, 84], answerDigits: 56,
-  line: 4, dot: 66, answerAt: 326, ends: [4, 494], flagpole: 56, pennant: "32 11-32 12", pennantX: 2,
-  green: "M210 22C292 14 322 60 318 150S330 300 322 380 300 484 212 482 104 460 108 370 96 230 106 140 128 30 210 22Z",
+  box: [390, 500], hole: [175, 76], reach: 384, digits: 38, words: 16, tile: [74, 62], answer: [104, 80], answerDigits: 52,
+  line: 4, dot: 52, answerAt: 334, ends: [4, 494], flagpole: 56, pennant: "32 11-32 12", pennantX: 2,
+  green: "M178 22C239 14 262 60 259 150S268 300 262 380 245 484 179 482 98 460 101 370 92 230 100 140 116 30 178 22Z",
 };
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -112,7 +112,7 @@ export function greenSvg(data, { width = 820, tall = width < WIDE_FROM } = {}) {
   return `<svg viewBox="0 0 ${bw} ${bh}" role="img" aria-label="${esc(data.alt)}" style="max-width:${maxWidth}px">` +
     `<clipPath id="${id}"><path d="${D.green}"/></clipPath>` +
     `<path d="${D.green}" fill="var(--grn)" stroke="var(--semi)" stroke-width="${tall ? 30 : 40}" stroke-linejoin="round"/>` +
-    `<path d="${D.green}" fill="var(--grn)" stroke="var(--fair)" stroke-width="${tall ? 14 : 18}" stroke-linejoin="round"/>` +
+    `<path class="surface" d="${D.green}" fill="var(--grn)" stroke="var(--fair)" stroke-width="${tall ? 14 : 18}" stroke-linejoin="round"/>` +
     `<g class="rings" clip-path="url(#${id})">${rings.map((r) => circle(r.at, 'stroke="var(--rough)" stroke-width="2"')).join("")}` +
     (answer ? circle(answer.at, 'stroke="var(--tile)" stroke-width="10"') + circle(answer.at, 'stroke="var(--red)" stroke-width="5"') : "") + "</g>" +
     dots.map((d, i) => { const [x, y] = xy(...d); return `<path d="M${n(x)} ${n(y)}L${tiles[i].map(n).join(" ")}" stroke="var(--gd)" stroke-width="2.5"/><circle cx="${n(x)}" cy="${n(y)}" r="5" fill="#fff" stroke="var(--gd)" stroke-width="3"/>`; }).join("") +

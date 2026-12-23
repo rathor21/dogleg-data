@@ -111,7 +111,7 @@ The parts between "slot" comments and the search answers come from scripts/seo/p
   <div class="wrap duo is-beside">
     <div>
       <p class="msg" id="too-high" role="status" hidden></p>
-      <div class="answer" id="answer" aria-live="polite" tabindex="-1"><!-- slot:answer --><div class="tile is-red">23%</div><p>of <span style="white-space:nowrap">8-foot</span> putts, for a 15 handicap. Tour pros make 50%.</p><p>About 2 of every 10 go in, so missing from here is normal.</p><p class="source">Both are estimates, from Arccos averages and PGA Tour shot data.</p><!-- /slot:answer --></div>
+      <div class="answer" id="answer" aria-live="polite" tabindex="-1"><!-- slot:answer --><div class="tile is-red">23%</div><p>of <span style="white-space:nowrap">8-foot</span> putts for a 15 handicap, an estimate. Tour pros make 50%.</p><p>About 2 of every 10 go in, so missing from here is normal.</p><p class="source">Both are estimates, from Arccos averages and PGA Tour shot data.</p><!-- /slot:answer --></div>
       <p class="msg is-error after" id="app-error" role="alert" hidden>The numbers for other putts did not load. These are for a 15 handicap from 8 feet. Reload the page to try again.</p>
       <noscript><p class="msg after">These numbers are for a 15 handicap from 8 feet. Turn on JavaScript to set your own. The tables below have more lengths and handicaps.</p></noscript>
     </div>
@@ -158,9 +158,9 @@ The parts between "slot" comments and the search answers come from scripts/seo/p
         <h3>What was counted from this length</h3>
         <table class="data is-stack" id="counted"><!-- slot:counted --><thead><tr><th scope="col">Who</th><th scope="col">Putts from</th><th scope="col">Made</th><th scope="col">Putts counted</th></tr></thead>
 <tbody><tr><th scope="row">Arccos, 15 handicap</th><td data-label="Putts from">6 to 9 ft</td><td data-label="Made">28%</td><td data-label="Putts counted">Not given</td></tr>
-<tr><th scope="row">PGA Tour, 2026</th><td data-label="Putts from">7 to 8 ft</td><td data-label="Made">53.91%</td><td data-label="Putts counted">8,741</td></tr>
-<tr><th scope="row">PGA Tour, 2026</th><td data-label="Putts from">8 to 9 ft</td><td data-label="Made">48.20%</td><td data-label="Putts counted">7,904</td></tr></tbody><!-- /slot:counted --></table>
-        <p class="source">These are counted putts, grouped by length. A group holds short and long putts, so our number for one length can sit above or below it. Our line has to fit three Arccos groups at once and misses the furthest one by <!-- slot:miss -->5<!-- /slot:miss --> points.</p>
+<tr><th scope="row">PGA Tour, 2026</th><td data-label="Putts from">7 to 8 ft</td><td data-label="Made">54%</td><td data-label="Putts counted">8,741</td></tr>
+<tr><th scope="row">PGA Tour, 2026</th><td data-label="Putts from">8 to 9 ft</td><td data-label="Made">48%</td><td data-label="Putts counted">7,904</td></tr></tbody><!-- /slot:counted --></table>
+        <p class="source">These are counted putts, grouped by length. A group holds short and long putts, so our number for one length can sit above or below it. Our line has to fit three Arccos groups at once and misses the furthest one by <!-- slot:miss -->5<!-- /slot:miss --> points. The <a href="#answers">PGA Tour table</a> has the exact figures.</p>
         <h3>Where half of putts go in</h3>
         <table class="data" id="half-table"><!-- slot:half --><thead><tr><th scope="col">Golfers</th><th scope="col">Half go in from</th><th scope="col">Source</th></tr></thead>
 <tbody><tr class="is-on"><th scope="row">You, 15</th><td data-label="Half go in from">3.9 ft</td><td data-label="Source">Our estimate</td></tr>
@@ -203,9 +203,10 @@ The parts between "slot" comments and the search answers come from scripts/seo/p
       </details>
 
       <details class="fold" id="drill"><summary>A guessing drill for coaches</summary>
-        <ul id="drill-steps"><!-- slot:drill --><li><b>Set the putt.</b> This one is 8 feet for a 15 handicap. Tap "Hide the answer" in "Test your guess".</li>
+        <button class="btn is-plain needs-js" type="button" id="drill-hide">Hide the answer</button>
+        <ul id="drill-steps"><!-- slot:drill --><li><b>Set the putt.</b> This one is 8 feet for a 15 handicap. Hide the answer before the student looks.</li>
 <li><b>Ask.</b> Out of 100 putts from here, how many does a 15 handicap make? Write the guess down.</li>
-<li><b>Show.</b> It is about 23 of 100, an estimate. Tour pros make about 50.</li>
+<li><b>Show.</b> It is about 23 of 100, an estimate from Arccos averages. Tour pros make about 50, an estimate from PGA Tour shot data.</li>
 <li><b>Talk about the gap.</b> A student who guesses high counts normal misses as bad putts.</li>
 <li><b>Practice the pace.</b> A 15 handicap misses about 77 of 100 from here. Roll each putt to stop no more than 2 feet past the hole, so a miss leaves a tap-in.</li><!-- /slot:drill --></ul>
         <p class="source">The 2 feet past the hole comes from Mark Broadie's Tour study. In his model a putt that drops has the pace to stop inside that distance.</p>
@@ -273,8 +274,8 @@ The parts between "slot" comments and the search answers come from scripts/seo/p
   <h3>Make percent by putt length and handicap</h3>
   <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
     <table>
-<caption id="answers-cap">The share of putts that go in. Every number is an estimate. The handicap averages stop at 14 feet.</caption>
-<thead><tr><th scope="col">Length</th><th scope="col">Tour pros</th><th scope="col">0 handicap</th><th scope="col">5 handicap</th><th scope="col">10 handicap</th><th scope="col">15 handicap</th><th scope="col">20 handicap</th><th scope="col">25 handicap</th><th scope="col">30 handicap</th></tr></thead>
+<caption id="answers-cap">The share of putts that go in for Tour pros, then for each handicap from 0 to 30. Every number is an estimate. The handicap averages stop at 14 feet.</caption>
+<thead><tr><th scope="col">Length</th><th scope="col">Tour pros</th><th scope="col" aria-label="0 handicap">0</th><th scope="col" aria-label="5 handicap">5</th><th scope="col" aria-label="10 handicap">10</th><th scope="col" aria-label="15 handicap">15</th><th scope="col" aria-label="20 handicap">20</th><th scope="col" aria-label="25 handicap">25</th><th scope="col" aria-label="30 handicap">30</th></tr></thead>
 <tbody><tr><th scope="row">3 ft</th><td>95%</td><td>84%</td><td>78%</td><td>72%</td><td>64%</td><td>59%</td><td>52%</td><td>50%</td></tr>
 <tr><th scope="row">4 ft</th><td>87%</td><td>70%</td><td>63%</td><td>57%</td><td>49%</td><td>45%</td><td>39%</td><td>38%</td></tr>
 <tr><th scope="row">5 ft</th><td>76%</td><td>57%</td><td>51%</td><td>46%</td><td>39%</td><td>36%</td><td>31%</td><td>29%</td></tr>
@@ -283,8 +284,8 @@ The parts between "slot" comments and the search answers come from scripts/seo/p
 <tr><th scope="row">10 ft</th><td>39%</td><td>27%</td><td>23%</td><td>20%</td><td>17%</td><td>16%</td><td>13%</td><td>13%</td></tr>
 <tr><th scope="row">12 ft</th><td>31%</td><td>21%</td><td>18%</td><td>16%</td><td>13%</td><td>12%</td><td>10%</td><td>10%</td></tr>
 <tr><th scope="row">14 ft</th><td>25%</td><td>17%</td><td>15%</td><td>13%</td><td>11%</td><td>10%</td><td>8%</td><td>8%</td></tr>
-<tr><th scope="row">20 ft</th><td>15%</td><td>no data</td><td>no data</td><td>no data</td><td>no data</td><td>no data</td><td>no data</td><td>no data</td></tr>
-<tr><th scope="row">30 ft</th><td>7%</td><td>no data</td><td>no data</td><td>no data</td><td>no data</td><td>no data</td><td>no data</td><td>no data</td></tr></tbody>
+<tr><th scope="row">20 ft</th><td>15%</td><td class="l" colspan="7">No data past 14 feet</td></tr>
+<tr><th scope="row">30 ft</th><td>7%</td><td class="l" colspan="7">No data past 14 feet</td></tr></tbody>
     </table>
   </div>
   <h3>What PGA Tour players made in 2026</h3>

@@ -70,6 +70,21 @@ function sweep({ handicaps, lengths, model, rings, unit }) {
         if (i < tiles.length - 1 && value !== rings[`${h}|${label}`]) say(`the ${label} ring shows ${value}, the model says ${rings[`${h}|${label}`]}`);
         if (i === tiles.length - 1 && want.mine && value !== want.mine) say(`the red tile shows ${value}`);
       });
+      const surface = box(svg.querySelector(".surface"));
+      if (boxes.some((b) => hits(b, surface))) say("a tile covers the green");
+      const chart = document.querySelector("#chart svg");
+      if (chart) {
+        const names = [...chart.querySelectorAll(".names text")].map((t) => t.getBBox());
+        const inside = (b, x, y, m = 0) => x > b.x - m && x < b.x + b.width + m && y > b.y + 3 - m && y < b.y + b.height - 3 + m;
+        const points = [...chart.querySelectorAll(".line")].flatMap((l) => [...l.getAttribute("d").matchAll(/([\d.]+) ([\d.]+)/g)].map((p) => [Number(p[1]), Number(p[2])]));
+        const mark = Number(/M([\d.]+)/.exec(chart.querySelector(".mark").getAttribute("d"))[1]);
+        for (const b of names) {
+          if (points.some(([x, y]) => inside(b, x, y))) say("a chart name covers a line");
+          if (mark > b.x && mark < b.x + b.width) say("a chart name covers the marker");
+          if ([...chart.querySelectorAll(".step-line")].some((s) => { const r = s.getBBox(); return r.x < b.x + b.width && r.x + r.width > b.x && r.y + 4 > b.y + 3 && r.y - 4 < b.y + b.height - 3; })) say("a chart name covers a step");
+          if (b.x + b.width > chart.viewBox.baseVal.width) say("a chart name leaves the chart");
+        }
+      }
       if (box(svg.querySelector(".ball")).right > frame.right + 1) say("the ball leaves the picture");
       if (document.documentElement.scrollWidth > innerWidth) say("scrolls sideways");
       const text = document.getElementById("main").textContent + svg.getAttribute("aria-label");
@@ -100,8 +115,12 @@ async function open(width, query) {
   return page;
 }
 
-async function run(width, unit, handicaps) {
+async function run(width, unit, handicaps, curve = false) {
   const page = await open(width, unit === "m" ? "?m=1" : "");
+  if (curve) {
+    await page.evaluate(() => { document.getElementById("curve").open = true; });
+    await page.waitForSelector("#chart svg");
+  }
   const seen = await page.evaluate(sweep, { handicaps, lengths: LENGTHS[unit], model: MODEL, rings: RINGS, unit });
   states += seen.states;
   problems.push(...seen.faults.map((f) => `${width} wide, ${f}`));
@@ -136,7 +155,7 @@ async function links() {
 }
 
 const third = [0, 1, 2].map((k) => Array.from({ length: 31 }, (_, h) => h).filter((h) => h % 3 === k));
-await Promise.all([links(), ...[390, 1440].flatMap((w) => ["ft", "m"].flatMap((u) => third.map((hs) => run(w, u, hs)))), ...[320, 640, 820].flatMap((w) => ["ft", "m"].map((u) => run(w, u, [0, 30])))]);
+await Promise.all([links(), ...[390, 1440].flatMap((w) => ["ft", "m"].flatMap((u) => third.map((hs) => run(w, u, hs)))), ...[320, 640, 820].flatMap((w) => ["ft", "m"].map((u) => run(w, u, [0, 30], true))), ...[390, 1440].map((w) => run(w, "ft", [0, 8, 15, 20, 30], true))]);
 await browser.close();
 server.close();
 server.closeAllConnections();

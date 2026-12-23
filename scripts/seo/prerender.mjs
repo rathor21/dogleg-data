@@ -507,14 +507,15 @@ function makePutt() {
       mustMatch(`make-putt ${ft} ft hcp ${h}`, text, cell(ft, `hcp_${h}`));
       return `<td>${text}</td>`;
     });
-    return `<tr><th scope="row">${ft} ft</th><td>${tour}</td>${cells.join("")}</tr>`;
+    const past = ft > Putts.AMATEUR_FT[1]; // no handicap has a number, so one cell says it
+    return `<tr><th scope="row">${ft} ft</th><td>${tour}</td>${past ? `<td class="l" colspan="${HC.length}">No data past ${Putts.AMATEUR_FT[1]} feet</td>` : cells.join("")}</tr>`;
   });
   const bands = Putts.S2.map(([, from, to, p, n]) => `<tr><th scope="row">${from === 0 ? `Under ${to} ft` : to === null ? `Over ${from} ft` : `${from} to ${to} ft`}</th><td>${puttsFmt(p, 2)}%</td><td>${puttsFmt(n, 0)}</td></tr>`);
   const section = answersSection({
     title: "What percentage of putts should I make from this distance?",
     lead: answer,
     tables: [
-      { id: "answers-cap", title: "Make percent by putt length and handicap", caption: "The share of putts that go in. Every number is an estimate. The handicap averages stop at 14 feet.", html: `<thead><tr><th scope="col">Length</th><th scope="col">Tour pros</th>${HC.map((h) => `<th scope="col">${h} handicap</th>`).join("")}</tr></thead>\n<tbody>${rows.join("\n")}</tbody>` },
+      { id: "answers-cap", title: "Make percent by putt length and handicap", caption: "The share of putts that go in for Tour pros, then for each handicap from 0 to 30. Every number is an estimate. The handicap averages stop at 14 feet.", html: `<thead><tr><th scope="col">Length</th><th scope="col">Tour pros</th>${HC.map((h) => `<th scope="col" aria-label="${h} handicap">${h}</th>`).join("")}</tr></thead>\n<tbody>${rows.join("\n")}</tbody>` },
       { id: "answers-tour-cap", title: "What PGA Tour players made in 2026", caption: "Counted by the PGA Tour through December 21, 2026.", html: `<thead><tr><th scope="col">Putts from</th><th scope="col">Made</th><th scope="col">Putts counted</th></tr></thead>\n<tbody>${bands.join("\n")}</tbody>` },
     ],
     source: `Tour pros from Mark Broadie's model of 2003 to 2010 ShotLink data. Handicaps from Arccos averages up to 20, and from Shot Scope averages above that. <a href="#sources">Where the numbers come from</a> has every source and the limits. Set your own putt <a href="#main">in the tool above</a>.`,
