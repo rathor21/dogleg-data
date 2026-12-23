@@ -53,3 +53,10 @@ Conductor notes, newest last. 150 lines at most; older attempts trimmed to one l
 - The 25 to 30 step is small because S15 and S16 are two tables that disagree at 20. Treat 30 as low confidence.
 - `eval/make-putt/cases.json`: the `d=8&h=25&v=1` case now expects a labeled estimate (18%), and `d=20&h=28&v=1` covers the state with no data.
 - `results/curves.csv` and `fit.csv` keep the committed digits at 0 to 20. A re-export on a Mac moves them in the last bits, and tool 017 checks its copy of curves.csv for exact equality.
+
+## 2026-12-23, guess line (#186)
+
+- First wrong step: `guessText()` in `words.js` returned two shapes, a sentence with no number and an HTML pair for the facts list with one. `app.js` set the pair as text, so readers saw `50%,your guess,<br>27 points high`. The coach drill's step 4 used the same pair and printed stray commas.
+- Fix: `guessText()` is always a plain sentence; `guessFact()` is the HTML pair for the answer card. The card reads as before.
+- `check.mjs` now fails a page that prints an HTML tag as text (`prose.mjs`). Main at 9da0fbb fails it on make-putt in 2 of 16 states.
+- `node scripts/org/check.mjs make-putt --queue`: exit 0 (51 tests, parity 7.11e-14, 16 page states, queue 87 entries). `measure.mjs make-putt/ --gate`: exit 0.

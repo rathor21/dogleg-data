@@ -19,6 +19,8 @@ export function lintProse(text) {
     const near = (m) => line.slice(Math.max(0, m.index - 30), m.index + m[0].length + 30);
     for (const m of line.matchAll(/\u2014/g)) add("em dash", near(m));
     for (const m of line.matchAll(/\b(NaN|undefined|Infinity|\[object Object\])/g)) add("code value on the page", near(m));
+    // "your guess,<br>27 points high": HTML set as text. "3<x and y>2" is not a tag: attributes need an equals sign.
+    for (const m of line.matchAll(/<\/?[a-z][a-z0-9-]*(\s[^<>]*=[^<>]*)?\s*\/?>/gi)) add("HTML tag on the page", near(m));
     // "than the your tee": a template put an article in front of a name that has its own.
     for (const m of line.matchAll(new RegExp(`\\b(the|a|an|your|my|our|their|its) (${DETERMINERS})\\b(?!-)`, "gi"))) add("two determiners", near(m));
     for (const m of line.matchAll(/\b([a-z]{2,}) \1\b/gi)) if (!/^(that|had)$/i.test(m[1])) add("doubled word", near(m));

@@ -20,6 +20,13 @@ describe("prose rules", () => {
     assert.deepEqual(rules("Carry NaN yd"), ["code value on the page"]);
   });
 
+  it("catches the tag tool 015 printed as text, and leaves less-than signs alone", () => {
+    assert.deepEqual(rules("50%,your guess,<br>27 points high"), ["HTML tag on the page"]);
+    assert.deepEqual(rules('See <a href="/x/">the table</a>'), ["HTML tag on the page", "HTML tag on the page"]);
+    assert.deepEqual(rules("You guessed 50%. Our estimate is 23%, so your guess is 27 points high."), []);
+    assert.deepEqual(rules("Putts < 5 ft and >20 ft, or 3<x and y>2"), []);
+  });
+
   it("leaves web addresses, plain -ly words and neighboring cells alone", () => {
     assert.deepEqual(rules("Shot Scope data. golfmonthly.com"), []);
     assert.deepEqual(rules("Only a fly ball, early in July"), []);
