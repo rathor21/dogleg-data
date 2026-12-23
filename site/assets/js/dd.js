@@ -19,6 +19,15 @@
  *   Both take an empty element, or the markup in docs/design/parts.html with its buttons and
  *   input already there. A typed value counts after a short pause, on Enter, or on leaving the field.
  *
+ * ANY NUMBER ON A SLIDER
+ *   slider(el, { name, value, min, max, step, text, onChange })
+ *                                        fills a <div class="dial" id="..."> in a .dials row, or in .controls
+ *                                        beside a stepper. text(v) returns
+ *                                        { value, note, say }: the number shown, an optional word after the
+ *                                        name, and what a screen reader says. onChange(v) runs on each move.
+ *                                        Returns { value, set(v), setRange(min, max, step, v) }, both quiet. A value between two
+ *                                        steps shows as given.
+ *
  * A TYPED NUMBER THAT MAY STAY EMPTY
  *   numberField(input, { min, max, onChange })
  *                                        for an <input> inside a .field label. onChange(v) runs on each
@@ -166,6 +175,25 @@ export function stepper(el, { value, min, max, step = 1, decimals = 0, label = "
       show();
     },
   };
+}
+
+// ---------------------------------------------------------------- a slider with its number
+
+export function slider(el, { name, value, min, max, step, text, onChange = () => {} }) {
+  const id = `${el.id}-range`;
+  el.innerHTML = `<label for="${id}">${name} <small></small></label><b aria-hidden="true"></b><input type="range" id="${id}">`;
+  const [note, number, input] = ["small", "b", "input"].map((s) => el.querySelector(s));
+  const show = (v) => {
+    const t = text(v);
+    note.textContent = t.note ?? "";
+    number.textContent = t.value;
+    input.setAttribute("aria-valuetext", t.say ?? t.value);
+  };
+  const set = (v) => { input.value = v; show(v); };
+  const setRange = (lo, hi, by, v) => { Object.assign(input, { min: lo, max: hi, step: by }); set(v); };
+  input.addEventListener("input", () => { const v = Number(input.value); show(v); onChange(v); });
+  setRange(min, max, step, value);
+  return { get value() { return Number(input.value); }, set, setRange };
 }
 
 // ---------------------------------------------------------------- a typed number that may stay empty

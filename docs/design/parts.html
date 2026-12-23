@@ -156,6 +156,10 @@
       </fieldset>
       <div class="seg" role="group" aria-label="Units"><button type="button" aria-pressed="true">Yards</button><button type="button" aria-pressed="false">Meters</button></div>
       <div class="step is-wide" id="p-dist"></div>
+      <!-- Three or four sliders for the top band. slider() in dd.js fills each .dial. For three, set style="--n:3". -->
+      <div class="dials"><div class="dial" id="p-dial-a"></div><div class="dial" id="p-dial-b"></div><div class="dial" id="p-dial-c"></div><div class="dial" id="p-dial-d"></div></div>
+      <!-- A .dial in .controls takes the room beside a stepper. On a phone they go two per row under it. -->
+      <div class="controls"><div class="control">My handicap <div class="step" id="p-dial-step"></div></div><div class="dial" id="p-dial-e"></div><div class="dial" id="p-dial-f"></div></div>
       <p class="btns"><a class="btn" href="#p-controls">Main button</a> <a class="btn is-green" href="#p-controls">Second button</a> <a class="btn is-plain" href="#p-controls">Quiet button</a> <a class="see" href="#p-controls">Next step link</a></p>
       <p class="msg">A plain message, such as a limit in the data.</p>
       <p class="msg is-error" role="alert">The numbers did not load. Reload the page to try again.</p>
@@ -286,7 +290,7 @@
 </footer>
 
 <script type="module">
-import { handicap, numberField, stepper, setNumber } from "../../site/assets/js/dd.js";
+import { handicap, numberField, slider, stepper, setNumber } from "../../site/assets/js/dd.js";
 import { drawHole } from "../../site/assets/js/pictures/hole.js";
 
 // Sample numbers only. A tool gets these from its own model.
@@ -310,6 +314,10 @@ goal = stepper(document.getElementById("p-goal"), { value: Math.max(0, hcp.value
 show();
 numberField(document.getElementById("p-gir"), { min: 0, max: 100 });
 numberField(document.getElementById("p-drive"), { min: 150, max: 320 });
+for (const [k, name, unit] of [["a", "Green speed", ""], ["b", "Putt length", " ft"], ["c", "Slope", "%"], ["d", "Past the hole", " in"], ["e", "Distance", " yd"], ["f", "Wind", " mph"]]) {
+  slider(document.getElementById(`p-dial-${k}`), { name, value: 10, min: 0, max: 20, step: 1, text: (v) => ({ value: `${v}${unit}` }) });
+}
+stepper(document.getElementById("p-dial-step"), { value: 15, min: 0, max: 30, label: "Sample handicap" });
 stepper(document.getElementById("p-dist"), { value: 150, min: 50, max: 300, step: 5, label: "Distance in yards" });
 </script>
 </body>

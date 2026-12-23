@@ -1,47 +1,36 @@
 <!DOCTYPE html>
 <!--
-Tool 017: why do I miss putts left or right? Putt start-line lab.
-Contract: analysis/017-putt-start-line/CONTRACT.md. Unlisted until promotion: no nav link, no sitemap entry, no tools hub card.
-
-Every number on this page comes from one of two places:
-- SOURCES.md (S-numbers), written into the markup below with its S-number beside it, or
-- the model: startline.js (browser port of analysis/017-putt-start-line/startline.py), rendered live by app.js through
-  view.js. analysis/017-putt-start-line/results/published.json holds every number the page prints on its default
-  screen and on each browser scenario, plus the source values ("constants", "sources") and the headline figures
-  ("headline"); tests/parity.mjs checks view.js against it. The answers section after </main> is written by
-  scripts/seo/prerender.mjs from startline.js and checked against results/answers_ft.csv and results/ladder.csv.
-  data/checks.json carries 015's real make rates (results/checks.csv) for the chart's dotted lines.
-
-URL keys: d, f, p, c, sd, v, m (see CONTRACT.md, "The page").
-Focal element: the start direction (#start), with the result at the hole (#result) beside it, no larger.
-Artist: the hero slot is #hero in the intro. Add class "has-art" and the <img> (art/hero-720.webp,
-art/hero-1376.webp), then the og:image and twitter:image tags, as site/hole-in-one does. Keep its height under the
-focal line's type.
+Tool 017, putt start line. Contract: analysis/017-putt-start-line/CONTRACT.md. Look: .impeccable.md.
+words.js writes the words, app.js wires the controls, startline.js is the model, chart.js draws the chart,
+../assets/js/pictures/line.js draws the putt. view.js holds the address keys and the number texts tests/parity.mjs
+checks. data/checks.json has the make-putt tool's make rates for the chart.
+The parts between "slot" comments and the search answers come from scripts/seo/prerender.mjs.
 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Putt start line: why do I miss putts left or right? · Dogleg Data</title>
 <!-- seo -->
-<meta name="description" content="Why do you miss putts left or right? The face sets about 83% of where a putt starts. Modeled: a face 1 deg open misses a dying 4 m putt, a 1 deg path error drops.">
+<meta name="description" content="Why do you miss putts left or right? The face sets about 83% of where a putt starts. By our estimate a face 1 degree open misses a 4-meter putt, and the same error in the path drops.">
 <link rel="canonical" href="https://doglegdata.com/putt-start-line/">
-<meta name="theme-color" content="#F4EDE0">
-<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<meta name="theme-color" content="#0c5239">
+<link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Putt start line: why do I miss putts left or right? · Dogleg Data">
-<meta property="og:description" content="Why do you miss putts left or right? The face sets about 83% of where a putt starts. Modeled: a face 1 deg open misses a dying 4 m putt, a 1 deg path error drops.">
+<meta property="og:description" content="Why do you miss putts left or right? The face sets about 83% of where a putt starts. By our estimate a face 1 degree open misses a 4-meter putt, and the same error in the path drops.">
 <meta property="og:url" content="https://doglegdata.com/putt-start-line/">
 <meta property="og:site_name" content="Dogleg Data">
-<meta property="og:image" content="https://doglegdata.com/putt-start-line/art/hero-1376.webp">
-<meta property="og:image:width" content="1376">
-<meta property="og:image:height" content="584">
-<meta property="og:image:alt" content="Retro illustration of a quiet putting surface seen low: a cream ball sits on a thin straight cream start line that runs to the hole, where a slim flagstick carries a clay pennant, with trees, blue hills and a low sun beyond">
+<meta property="og:image" content="https://doglegdata.com/putt-start-line/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Why do you miss putts left or right? A 10-foot putt from above with the face 1 degree open. It starts 0.83 degrees right and misses.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Putt start line: why do I miss putts left or right? · Dogleg Data">
-<meta name="twitter:description" content="Why do you miss putts left or right? The face sets about 83% of where a putt starts. Modeled: a face 1 deg open misses a dying 4 m putt, a 1 deg path error drops.">
-<meta name="twitter:image" content="https://doglegdata.com/putt-start-line/art/hero-1376.webp">
+<meta name="twitter:description" content="Why do you miss putts left or right? The face sets about 83% of where a putt starts. By our estimate a face 1 degree open misses a 4-meter putt, and the same error in the path drops.">
+<meta name="twitter:image" content="https://doglegdata.com/putt-start-line/share.png">
+<meta name="twitter:image:alt" content="Why do you miss putts left or right? A 10-foot putt from above with the face 1 degree open. It starts 0.83 degrees right and misses.">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -53,8 +42,8 @@ focal line's type.
       "url": "https://doglegdata.com/putt-start-line/",
       "applicationCategory": "Sports",
       "operatingSystem": "Any (web browser)",
-      "image": "https://doglegdata.com/putt-start-line/art/hero-1376.webp",
-      "description": "Why do I miss putts left or right? Set a putt length, the putter face and path at impact, a start-line spread and a hole speed, and see where the putt starts, whether it drops, and the modeled make chance from start line alone, with a top-down picture, a chart by length, a tolerance ladder and a coach card.",
+      "image": "https://doglegdata.com/putt-start-line/share.png",
+      "description": "Why do I miss putts left or right? Set a putt length, the putter face and path at impact, a start-line spread and a hole speed, and see where the putt starts, whether it drops, and an estimated make chance from start line alone, with a top-down picture, a chart by length, a tolerance ladder and a coach card.",
       "publisher": {
         "@id": "https://doglegdata.com/#org"
       }
@@ -64,9 +53,9 @@ focal line's type.
       "@id": "https://doglegdata.com/putt-start-line/#page",
       "url": "https://doglegdata.com/putt-start-line/",
       "name": "Putt start line: why do I miss putts left or right? \u00b7 Dogleg Data",
-      "description": "Why do you miss putts left or right? The face sets about 83% of where a putt starts. Modeled: a face 1 deg open misses a dying 4 m putt, a 1 deg path error drops.",
-      "abstract": "A putt starts where the face points. The face sets about 83% of the start direction and the path 17%, in Karlsen's study and the SAM PuttLab software (S1, S5); other sources give 80 to 92% (S2 to S6). A face 1 deg open starts a putt 0.83 deg right and on a dying 4 m putt misses the edge of the hole by 0.4 cm; a 1 deg out-to-in path alone starts it 0.17 deg left and drops. From 10 ft at firm speed, an amateur's 0.87 deg start spread (S10) holes about 62 in 100 from start line alone, modeled; read, speed and the green add misses on top.",
-      "primaryImageOfPage": "https://doglegdata.com/putt-start-line/art/hero-1376.webp",
+      "description": "Why do you miss putts left or right? The face sets about 83% of where a putt starts. By our estimate a face 1 degree open misses a 4-meter putt, and the same error in the path drops.",
+      "abstract": "You miss left or right because of where the putter face points. The face sets about 83% of where a putt starts and the path 17%, in Karlsen's study and the SAM PuttLab software. Other sources give the face 80 to 92%. Turn the face 1 degree open and the putt starts 0.83 degrees right. On a dying 4-meter putt that misses the hole by 0.4 cm. A path 1 degree out-to-in starts it 0.17 degrees left, and it drops. From 10 feet at firm speed, an average amateur's starts drop about 62 in 100 on start line alone, an estimate. Read, speed and the green add misses on top.",
+      "primaryImageOfPage": "https://doglegdata.com/putt-start-line/share.png",
       "mainEntity": {
         "@id": "https://doglegdata.com/putt-start-line/#tool"
       },
@@ -90,259 +79,233 @@ focal line's type.
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/putt-start-line/startline.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Gothic&amp;family=Libre+Franklin:wght@400;600;800&amp;display=swap">
+<link rel="stylesheet" href="../assets/css/dd.css">
+<style>
+.nw { white-space: nowrap; }
+.row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+.row .btns { gap: 10px; }
+.row .btn { padding-inline: 16px; }
+.row .seg button { min-height: 44px; }
+#spreads button { min-width: min(8.6em, 100%); }
+#picture { scroll-margin-top: 18px; }
+#chance .facts, #chance .data { margin-block: 14px; }
+#line:empty { aspect-ratio: 700 / 480; }
+#plot:empty { aspect-ratio: 2; }
+@media (max-width: 620px) { #line:empty { aspect-ratio: 350 / 570; } #spreads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
 </head>
 <body>
-<a class="skip-link" href="#answer">Skip to where your putt starts</a>
-<div class="wrap">
-
-<header class="page-head">
-  <div class="brand">
-    <svg class="mark" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dogleg Data mark">
-      <path d="M8 28 V14 Q8 8 14 8 H21" fill="none" stroke="#1C1B18" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="26" cy="8" r="3.5" fill="#C05A36"/>
-    </svg>
-    <span class="wordmark">Dogleg Data</span>
-    <span class="tagline">Play the percentages</span>
-    <a class="home-link" href="/">&larr; <span class="long">Dogleg Data </span>home</a>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="logo" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 28V14Q8 8 14 8H21" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/><circle cx="27" cy="8" r="3.8" fill="#f6b3c6"/></svg>Dogleg Data</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="../tools/">Tools</a>
+      <a href="../#research">Research</a>
+      <a href="../about/#method">Method</a>
+      <a href="../cite/">Cite us</a>
+    </nav>
   </div>
 </header>
 
-<div id="app-loading" class="state-msg" role="status">Loading the putt start-line lab&hellip;</div>
-<div id="app-error" class="state-msg state-error" role="alert" hidden>Could not load the putt start-line lab. Try refreshing the page.</div>
-<noscript><div class="state-msg state-error">The putt start-line lab needs JavaScript. Turn it on and reload.</div></noscript>
+<main id="main">
 
-<main id="app" class="layout" hidden>
-
-  <section class="intro" aria-labelledby="page-title">
-    <p class="kicker">Tool N&ordm; 017 &middot; Putt start-line lab</p>
-    <h1 id="page-title">Why do you miss putts left or right?</h1>
-    <p class="always" id="always">The face sets about 83% of where a putt starts. <span class="always-src">The path sets 17%&nbsp;<span class="srcs">(<a class="sref" href="#s1">S1</a>, <a class="sref" href="#s5">S5</a>)</span>.</span></p>
-    <!-- Hero art: inside the intro, beside the title at 700 px and up, hidden on a phone. Its height stays under the focal line's type. -->
-    <figure class="hero has-art" id="hero"><img src="art/hero-720.webp" srcset="art/hero-720.webp 720w, art/hero-1376.webp 1376w" sizes="(min-width:700px) 95px, 100vw" width="1376" height="584" decoding="async" alt="Retro illustration of a quiet putting surface seen low: a cream ball sits on a thin straight cream start line that runs to the hole, where a slim flagstick carries a clay pennant, with trees, blue hills and a low sun beyond"></figure>
-    <p class="lede">Set the putt length, then the face and path at impact. You see where the ball starts and whether it drops, then how often your spread of starts finds the hole on start line alone.</p>
-  </section>
-
-  <section class="card answer" id="answer" aria-label="Where your putt starts, your inputs and the split between face and path">
-    <div class="ans" aria-live="polite">
-      <p class="ans-top"><span class="tag tag-model">MODELED</span> <span class="ans-kicker" id="ans-label"></span></p>
-      <p class="ans-main"><span class="big" id="start"></span><span class="result" id="result"></span></p>
-      <p class="ans-sub">The result at the hole covers one putt on that start line: straight, flat, aimed at the centre.</p>
+<section class="band is-green is-top">
+  <div class="wrap">
+    <h1>Why do you miss putts left or right?</h1>
+    <div class="dials needs-js" style="--n:3">
+      <div class="dial" id="dial-d"></div>
+      <div class="dial" id="dial-f"></div>
+      <div class="dial" id="dial-p"></div>
     </div>
+  </div>
+</section>
 
-    <div class="inputs">
-      <div class="fld">
-        <div class="fl-text"><label class="field-label" for="d-in">Length, <span id="d-unit">ft</span></label></div>
-        <div class="step">
-          <button type="button" class="step-b" id="d-dn" aria-label="Shorter putt">&minus;</button>
-          <input type="text" id="d-in" class="num-in" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="d-err">
-          <button type="button" class="step-b" id="d-up" aria-label="Longer putt">+</button>
+<section class="band is-rough" data-card>
+  <div class="wrap duo is-beside">
+    <div>
+      <div class="answer is-tight" id="answer" aria-live="polite"><!-- slot:answer --><h2>Misses right</h2><div class="tile is-red">0.83°</div><p class="unit">right of your aim at the start, an estimate</p><ul class="facts"><li><b>0.1 in</b>past<br>the edge</li><li><b>0.77°</b>is the most<br>that drops</li><li><b>83%</b>the face's<br>share</li></ul><p>Your face sends it right.</p><p class="source">Estimates, from Karlsen's putting study and SAM PuttLab. A straight, flat putt by a right-handed golfer.</p><!-- /slot:answer --></div>
+      <p class="msg is-error after" id="app-error" role="alert" hidden>The numbers for other putts did not load. These are for a face 1 degree open and a straight path from 10 feet. Reload the page to try again.</p>
+      <noscript><p class="msg after">These numbers are for a face 1 degree open and a straight path from 10 feet. Turn on JavaScript to set your own. The table below shows how much error each length allows.</p></noscript>
+    </div>
+    <div id="picture">
+      <div class="picture" id="line"></div>
+      <p class="note" id="caption"><!-- slot:caption -->Light fan: where about 2 in 3 putts start for an average amateur, a 0.87° spread. Faint fan: about 19 in 20.<!-- /slot:caption --></p>
+      <div class="row needs-js">
+        <div class="seg" id="speed" role="group" aria-label="Speed at the hole"><button type="button" data-speed="firm">Firm</button><button type="button" data-speed="dying">Dying</button></div>
+        <div class="btns">
+          <a class="btn is-green" href="#chance">How often it drops</a>
+          <a class="btn is-green" href="#chart">By length</a>
         </div>
-        <p class="err" id="d-err"></p>
       </div>
-      <div class="fld">
-        <div class="fl-text"><label class="field-label" for="f-in">Face at impact, deg</label><span class="side" id="f-side"></span></div>
-        <div class="step">
-          <button type="button" class="step-b" id="f-dn" aria-label="Face 0.1 deg more to the left">&minus;</button>
-          <input type="text" id="f-in" class="num-in" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="f-err sign-hint">
-          <button type="button" class="step-b" id="f-up" aria-label="Face 0.1 deg more to the right">+</button>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap duo is-side">
+    <div class="folds">
+
+      <details class="fold needs-js" id="settings"><summary>More settings and exact numbers</summary>
+        <h3>How much your starts vary</h3>
+        <div class="seg" id="spreads" role="group" aria-label="Whose starts the fan shows"></div>
+        <p class="after" id="spread-note"></p>
+        <div class="fields">
+          <label class="field"><span>My own spread, degrees</span><input id="sd-in" inputmode="decimal" autocomplete="off"><small>0.2 to 2.0, one standard deviation</small></label>
         </div>
-        <p class="err" id="f-err"></p>
-      </div>
-      <div class="fld">
-        <div class="fl-text"><label class="field-label" for="p-in">Path, deg</label><span class="side" id="p-side"></span></div>
-        <div class="step">
-          <button type="button" class="step-b" id="p-dn" aria-label="Path 0.1 deg more to the left">&minus;</button>
-          <input type="text" id="p-in" class="num-in" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="p-err sign-hint">
-          <button type="button" class="step-b" id="p-up" aria-label="Path 0.1 deg more to the right">+</button>
+        <h3>Exact numbers</h3>
+        <div class="fields">
+          <label class="field"><span>Putt length, <span id="d-unit">ft</span></span><input id="d-in" inputmode="decimal" autocomplete="off"></label>
+          <label class="field"><span>Face, degrees</span><input id="f-in" autocomplete="off"><small>Right is +, left is -</small></label>
+          <label class="field"><span>Path, degrees</span><input id="p-in" autocomplete="off"><small>Right is +, left is -</small></label>
         </div>
-        <p class="err" id="p-err"></p>
-      </div>
-      <p class="hint" id="sign-hint">Relative to your aim, right is +. Right-handed: a face right of the aim is open, a path right of it is in-to-out.</p>
+        <div class="field"><span id="units-label">Distance in</span><div><div class="seg" id="units" role="group" aria-labelledby="units-label"><button type="button" data-unit="ft">Feet</button><button type="button" data-unit="m">Meters</button></div></div></div>
+        <p class="after">Face and path are measured from your aim, at the moment you hit the ball. For a right-handed golfer a face to the right is open and a path to the right is in-to-out. A left-handed golfer swaps the words and keeps the sides.</p>
+        <p id="speed-note"></p>
+      </details>
 
-      <div class="share">
-        <div class="seg" role="group" aria-label="Hole speed">
-          <button type="button" id="v-dying" aria-pressed="false">Dying</button>
-          <button type="button" id="v-firm" aria-pressed="true">Firm</button>
+      <details class="fold" id="split"><summary>Where the start comes from</summary>
+        <div id="sum"><!-- slot:sum --><table class="data is-compact"><thead><tr><th scope="col">Part</th><th scope="col">Your number</th><th scope="col">Share</th><th scope="col">Turns the ball</th></tr></thead>
+<tbody><tr><th scope="row">Face</th><td>1.0°</td><td>0.83</td><td>0.83°</td></tr>
+<tr><th scope="row">Path</th><td>0.0°</td><td>0.17</td><td>0.00°</td></tr>
+<tr class="is-on"><th scope="row">Start</th><td></td><td></td><td>0.83°</td></tr></tbody></table><!-- /slot:sum --></div>
+        <p class="after">Add the two and you have the start. Other sources put the face's share at 0.80 to 0.92 (<a href="#s2">S2</a> to <a href="#s6">S6</a>). We use 0.83 (<a href="#s1">S1</a>, <a href="#s5">S5</a>). Right is + and left is &minus;.</p>
+        <p><span id="readout"><!-- slot:readout -->Starts <span class="nw">0.83 degrees right</span>, so it misses <span class="nw">0.1 in</span> right of the edge. At the hole the start line sits <span class="nw">1.7 in</span> right of center.<!-- /slot:readout --></span> <span id="width-note"><!-- slot:width -->The hole is <span class="nw">4.25 in</span> across; at firm speed the ball needs the middle <span class="nw">3.2 in</span>.<!-- /slot:width --></span></p>
+        <p><b>Where you strike it.</b> <span id="impact"><!-- slot:impact -->A strike <span class="nw">5 mm</span> off center turns the start about <span class="nw">0.17 degrees</span> (<a href="#s1">S1</a>). The sources do not say which way toe and heel turn it.<!-- /slot:impact --></span></p>
+      </details>
+
+      <details class="fold" id="chance"><summary>How often it drops</summary>
+        <p><b>This counts the start line alone.</b> Your read, your speed and the green add misses on top. <span id="chance-lead"><!-- slot:chanceLead -->10 ft, firm speed, face 1.0° and path 0.0°.<!-- /slot:chanceLead --></span></p>
+        <div id="chance-body"><!-- slot:chance --><ul class="facts"><li><b>44 in 100</b>drop from 10 ft,<br>an estimate</li></ul><table class="data is-compact"><thead><tr><th scope="col">Whose starts</th><th scope="col">Spread</th><th scope="col">Drop, of 100</th></tr></thead>
+<tbody><tr class="is-on"><th scope="row">Average amateur</th><td>0.87°</td><td>44</td></tr>
+<tr><th scope="row">Same spread, straight start</th><td>0.87°</td><td>62</td></tr>
+<tr><th scope="row">Top Tour pros, your start</th><td>0.39°</td><td>44</td></tr>
+<tr><th scope="row">Elite golfers, your start</th><td>0.59°</td><td>46</td></tr></tbody></table><p class="source">The 0.87° spread is counted from the target, so aim errors are in it (<a href="#s10">S10</a>). The Tour and elite spreads are counted from each golfer's own aim (<a href="#s1">S1</a>).</p><!-- /slot:chance --></div>
+      </details>
+
+      <details class="fold needs-js" id="chart"><summary>See the chart by length</summary>
+        <div class="figure">
+          <h3 class="figure-title" id="chart-title"></h3>
+          <p>Putts out of 100 that drop, all estimates. This counts the start line alone. Your read, your speed and the green add misses on top.</p>
+          <ul class="facts" id="chart-facts"></ul>
+          <div class="picture" id="plot"></div>
+          <p class="source"><span id="chart-note"></span> <a href="../make-putt/">Make-putt odds</a> (<a href="#s18">S18</a>).</p>
         </div>
-        <div class="seg" role="group" aria-label="Units">
-          <button type="button" id="m-off" aria-pressed="true">ft</button>
-          <button type="button" id="m-on" aria-pressed="false">m</button>
-        </div>
-        <button type="button" class="btn" id="copy-btn">Copy link</button>
-        <span class="copy-msg" id="copy-msg" role="status"></span>
-      </div>
-      <div class="grp" role="group" aria-labelledby="spread-h">
-        <p class="field-label" id="spread-h">Start-line spread, 1 SD</p>
-        <div class="chips" id="chips"></div>
-        <div class="sd-row">
-          <label class="sd-label" for="sd-in">Your number, deg</label>
-          <input type="text" id="sd-in" class="num-in sd-in" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0.2 to 2.0" aria-describedby="sd-err spread-note">
-        </div>
-        <p class="err" id="sd-err"></p>
-        <p class="note" id="spread-note"></p>
-      </div>
+      </details>
 
-      <p class="note" id="speed-note"></p>
-    </div>
+      <details class="fold" id="ladder"><summary>How much error each length allows</summary>
+        <p>The largest start error that still drops, aimed at the middle of the hole. Dying and firm are estimates.</p>
+        <table class="data is-compact" id="ladder-table"><!-- slot:ladder --><thead><tr><th scope="col">Length</th><th scope="col">Dying</th><th scope="col">Firm</th><th scope="col">Robot test</th></tr></thead>
+<tbody><tr><th scope="row">3 ft</th><td>3.38°</td><td>2.57°</td><td>2.80°</td></tr>
+<tr><th scope="row">6 ft</th><td>1.69°</td><td>1.28°</td><td>1.60°</td></tr>
+<tr class="is-on"><th scope="row">10 ft<small>your putt</small></th><td>1.01°</td><td>0.77°</td><td>0.90°</td></tr>
+<tr><th scope="row">15 ft</th><td>0.68°</td><td>0.51°</td><td>Stops at 12 ft</td></tr>
+<tr><th scope="row">20 ft</th><td>0.51°</td><td>0.39°</td><td>Stops at 12 ft</td></tr></tbody><!-- /slot:ladder --></table>
+        <p class="after" id="ladder-you"><!-- slot:ladderYou -->Your putt starts <span class="nw">0.83 degrees right</span>, against <span class="nw">0.77 degrees</span> at <span class="nw">10 ft</span>, firm: it misses <span class="nw">0.1 in</span> right of the edge.<!-- /slot:ladderYou --></p>
+        <p id="ladder-robot" hidden></p>
+        <p class="source">A dying putt can use the full hole (<a href="#s16">S16</a>). A firm one needs the middle of it (<a href="#s17">S17</a>). The robot test is a putting robot that gives its own values to 12 feet, with no ball speed stated (<a href="#s3">S3</a>).</p>
+      </details>
 
-    <div class="split" id="split" aria-label="The split between face and path">
-      <p class="split-h">Where the start comes from</p>
-      <div class="sum" id="sum"></div>
-      <p class="split-src">0.83&nbsp;<span class="srcs">(<a class="sref" href="#s1">S1</a>, <a class="sref" href="#s5">S5</a>)</span>: sources give <span class="nw" id="split-range"></span>&nbsp;<span class="srcs">(<a class="sref" href="#s2">S2</a> to <a class="sref" href="#s6">S6</a>)</span></p>
-      <p class="split-parts" id="split-parts"></p>
-      <p class="impact" id="impact"></p>
-    </div>
-  </section>
+      <details class="fold" id="coach"><summary>A lesson card for coaches</summary>
+        <p>Teach one idea here: the face sets the start line. Set the student's numbers at the top, then read the card together.</p>
+        <ul id="coach-steps"><!-- slot:coach --><li><b>Fix the face first.</b> <span class="nw">1 degree</span> of face moves the start <span class="nw">0.83 degrees</span>; <span class="nw">1 degree</span> of path moves it <span class="nw">0.17 degrees</span>. An estimate: on this <span class="nw">10 ft</span> putt at firm speed, a face <span class="nw">1.0 degrees</span> open alone starts <span class="nw">0.83 degrees right</span> and misses <span class="nw">0.1 in</span> right of the edge. A path <span class="nw">1.0 degrees</span> out-to-in alone starts <span class="nw">0.17 degrees left</span> and drops.</li>
+<li><b>Measure the face.</b> Read the face angle at impact, relative to the aim, from SAM PuttLab, Quintic or Trackman. Set it at the top with the path, and the page shows where the putt starts.</li>
+<li><b>Why the face.</b> Tour players in one study (<a href="#s2">S2</a>) vary the face <span class="nw">0.70 degrees</span> and the path <span class="nw">0.83 degrees</span> from putt to putt. Multiply each by its share: the face spreads the start <span class="nw">0.58 degrees</span> and the path <span class="nw">0.14 degrees</span>, so a steady face matters more.</li>
+<li><b>The spreads.</b> Top Tour pros at 0.39 and 10 handicap <span class="nw">0.81 degrees</span> come from <a href="#s1">S1</a>'s fit, elite <span class="nw">0.59 degrees</span> from <a href="#s1">S1</a>'s Table I. All three count the start relative to the player's own aim. The average amateur at <span class="nw">0.87 degrees</span> comes from <a href="#s10">S10</a>'s 31 golfers and counts it relative to the target, so aim error sits inside it.</li>
+<li><b>Try.</b> Type the student's face and path, then switch the spread from Average amateur to Top Tour pros and watch the fan narrow.</li><!-- /slot:coach --></ul>
+      </details>
 
-  <section class="card picture" id="picture" aria-labelledby="picture-h">
-    <div class="card-head">
-      <h2 id="picture-h">Where it starts</h2>
-      <span class="tag tag-model">MODELED</span>
-    </div>
-    <p class="readout" id="picture-readout"></p>
-    <figure class="pic-fig">
-      <div class="pic" id="pic"></div>
-      <ul class="legend" id="picture-legend"></ul>
-    </figure>
-    <p class="pic-note" id="picture-width"></p>
-    <p class="source-line" id="picture-fan"></p>
-    <p class="source-line">Top-down, ball at the bottom, hole at the top. We stretched the sideways scale so you can see the angles: the hole, its catch width, the lines and the fans share that scale bar. Catch width from 012&rsquo;s capture speed&nbsp;<span class="srcs">(<a class="sref" href="#s17">S17</a>)</span>.</p>
-  </section>
-
-  <section class="card chance" id="chance" aria-labelledby="chance-h">
-    <div class="card-head">
-      <h2 id="chance-h">How often it drops</h2>
-      <span class="tag tag-model">MODELED</span>
-    </div>
-    <p class="ctx" id="chance-ctx"></p>
-    <p class="caution" id="caution"></p>
-    <p class="chance-main"><span class="chance-big" id="chance-big"></span></p>
-    <div class="crows" id="chance-rows"></div>
-  </section>
-
-  <section class="card chart-card" id="chart" aria-labelledby="chart-h">
-    <div class="card-head">
-      <h2 id="chart-h">Make chance by length</h2>
-      <span class="tag tag-model">MODELED</span>
-    </div>
-    <p class="caution caution-s" id="chart-caution"></p>
-    <p class="ctx" id="chart-ctx"></p>
-    <div class="plot" id="plot"></div>
-    <p class="chart-at" id="chart-at"></p>
-    <ul class="legend legend-v" id="chart-legend"></ul>
-    <p class="source-line"><span id="chart-checks"></span> Make-putt odds, tool 015&nbsp;<span class="srcs">(<a class="sref" href="#s18">S18</a>)</span>. They count read, aim, speed and the green, so they sit lower.</p>
-  </section>
-
-  <section class="card ladder" id="ladder" aria-labelledby="ladder-h">
-    <div class="card-head">
-      <h2 id="ladder-h">How much start error still drops</h2>
-      <span class="tag tag-model">MODELED</span>
-    </div>
-    <p class="ctx">The largest start error that still drops, aimed at the centre of the hole, deg.</p>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Start tolerance by putt length, dying and firm, with S3's robot values">
-      <table class="tbl ladder-tbl">
-        <thead><tr><th scope="col">Length</th><th scope="col" class="num">Dying <span class="u">deg</span></th><th scope="col" class="num">Firm <span class="u">deg</span></th><th scope="col" class="num s3-h" id="s3-head">S3 robot <span class="u">no speed stated</span></th></tr></thead>
-        <tbody id="ladder-body"></tbody>
-      </table>
-    </div>
-    <p class="ladder-you" id="ladder-you"></p>
-    <p class="source-line" id="ladder-s3"></p>
-    <p class="source-line">Tolerance: atan of the catch half width over the length&nbsp;<span class="srcs">(<a class="sref" href="#s17">S17</a>)</span>. Dying uses the full 108 mm hole&nbsp;<span class="srcs">(<a class="sref" href="#s16">S16</a>)</span>. S3&rsquo;s putting robot gives its own check values to 12 ft, with no ball speed&nbsp;<span class="srcs">(<a class="sref" href="#s3">S3</a>)</span>.</p>
-  </section>
-
-  <section class="card coach" id="coach" aria-labelledby="coach-h">
-    <div class="card-head">
-      <h2 id="coach-h">With a student</h2>
-      <span class="tag tag-ctx">built from your numbers</span>
-    </div>
-    <p class="ctx">Teach one idea here: the face sets the start line. Enter the student&rsquo;s numbers at the top, then read the card together.</p>
-    <dl class="coach-card" id="coach-card"></dl>
-  </section>
-
-  <section class="card sources" id="sources" aria-labelledby="sources-h">
-    <div class="card-head">
-      <h2 id="sources-h">Sources and assumptions</h2>
-    </div>
-    <p class="ctx">No source measures make odds from start line by handicap, so every start, miss and make chance on this page is MODELED.</p>
-    <div class="src-grid">
-      <div>
-        <h3>What the page assumes</h3>
-        <ul class="plain">
-          <li><b>The face sets 0.83 of the start, the path 0.17.</b> Karlsen&rsquo;s study and the SAM PuttLab software use 83/17&nbsp;<span class="srcs">(<a class="sref" href="#s1">S1</a>, <a class="sref" href="#s5">S5</a>)</span>. Other sources give 0.80 to 0.92&nbsp;<span class="srcs">(<a class="sref" href="#s2">S2</a> to <a class="sref" href="#s6">S6</a>)</span>, and a physics check gives 0.825&nbsp;<span class="srcs">(<a class="sref" href="#s7">S7</a>)</span>. The page holds 0.83 fixed.</li>
-          <li><b>Two kinds of spread.</b> Tour top 0.39, elite 0.59 and 10 hcp 0.81 deg count the start relative to the player&rsquo;s own aim&nbsp;<span class="srcs">(<a class="sref" href="#s1">S1</a>)</span>. Amateur average 0.87 deg counts it relative to the target, so aim error sits inside it&nbsp;<span class="srcs">(<a class="sref" href="#s10">S10</a>)</span>. No source gives a spread by handicap past 10.</li>
-          <li><b>One spread at every length.</b> The page holds the spread fixed from 2 to 20 ft. S10 measured the face spread larger at 4 m (0.99 deg) than at 1.22 m (0.75 deg), with 5 putts a cell, and we will not draw a line through data that thin.</li>
-          <li><b>The hole narrows with speed.</b> A ball that reaches the hole faster needs to catch more of the cup to drop. The catch half width is 54 mm &times; &radic;(1 &minus; speed / 1.63 m/s), from 012&rsquo;s capture speed&nbsp;<span class="srcs">(<a class="sref" href="#s17">S17</a>)</span>: 54 mm dying, 41 mm firm.</li>
-          <li><b>A straight, flat putt aimed at the centre.</b> No read, no break, no speed error and no aim error at address. Real putts add all of those, so real make rates sit lower, as 015&rsquo;s do&nbsp;<span class="srcs">(<a class="sref" href="#s18">S18</a>)</span>.</li>
-          <li><b>Strike point, one line.</b> <span id="impact-src"></span> The coefficient is 0.034 deg per mm, from unpublished raw data&nbsp;<span class="srcs">(<a class="sref" href="#s14">S14</a>)</span>. One newsletter prints it per cm, ten times too small&nbsp;<span class="srcs">(<a class="sref" href="#s15">S15</a>)</span>.</li>
+      <details class="fold" id="sources"><summary>Where the numbers come from</summary>
+        <p>Every start, miss and make chance here is modeled. No source we found measures make odds from the start line by handicap, so this page asks for no handicap.</p>
+        <h3>The model</h3>
+        <ul>
+          <li><b>The face sets 0.83 of the start and the path 0.17.</b> Karlsen's study and the SAM PuttLab software use that split (<a href="#s1">S1</a>, <a href="#s5">S5</a>). Other sources give the face 0.80 to 0.92 (<a href="#s2">S2</a> to <a href="#s6">S6</a>), and our physics check gives 0.825 (<a href="#s7">S7</a>). The page holds 0.83.</li>
+          <li><b>Two kinds of spread.</b> Top Tour pros at 0.39&deg;, elite golfers at 0.59&deg; and a 10 handicap at 0.81&deg; are counted from the player's own aim (<a href="#s1">S1</a>). The average amateur at 0.87&deg; is counted from the target, so aim errors are in it (<a href="#s10">S10</a>, derived). No source gives a spread for a handicap past 10.</li>
+          <li><b>One spread at every length.</b> S10 measured the face spread larger at 4 m (0.99&deg;) than at 1.22 m (0.75&deg;), with 5 putts in each group. That is too few to draw a line through, so the page holds the spread fixed from 2 to 20 feet.</li>
+          <li><b>The hole narrows with speed.</b> Half the width that catches the ball is 54 mm &times; &radic;(1 &minus; speed &divide; 1.63 m/s), from our putting speed tool (<a href="#s17">S17</a>). That is 54 mm for a dying putt and 41 mm for a firm one.</li>
+          <li><b>Strike point.</b> A strike off the middle turns the start 0.034&deg; for each mm, from unpublished raw data (<a href="#s14">S14</a>). One newsletter prints it for each cm, ten times too small (<a href="#s15">S15</a>). The sources do not say which way it turns, so the picture leaves it out.</li>
+          <li><b>The picture</b> draws left and right wider than life so the angles show, and prints how much. The hole, the lines and the fan share that scale.</li>
         </ul>
-      </div>
-      <div>
-        <h3>Source list</h3>
-        <ol class="src-list">
-          <li id="s1"><b>S1</b> Karlsen, Smith, Nilsson, <span data-verbatim>The stroke has only a minor influence on direction consistency in golf putting among elite players</span>, J Sports Sci, 2008. <a href="https://people.stfx.ca/smackenz/Publications/Karlsen2008The%20stroke%20has%20only%20a%20minor%20influence.pdf">stfx.ca</a></li>
-          <li id="s2"><b>S2</b> Marquardt, The SAM PuttLab: concept and PGA Tour data, 2007. <a href="https://www.scienceandmotion.com/download/science/ARGC07_SAM_PuttLab_Concept_and_Tour_Data_2007.pdf">scienceandmotion.com</a></li>
-          <li id="s3"><b>S3</b> Hurrion and MacKay, Quintic putting article, Golf International 111. Putting robot. <a href="https://www.paulhurrion.com/wp-content/uploads/2019/09/GFI111_Inst.Putt_.pdf">paulhurrion.com</a></li>
-          <li id="s4"><b>S4</b> Trackman blog, Performance Putting evaluator. Vendor, no method. <a href="https://www.trackman.com/blog/performance-putting-the-evaluator">trackman.com</a></li>
-          <li id="s5"><b>S5</b> Science and Motion, SAM PuttLab Reports Manual, 2018. <a href="https://www.scienceandmotion.com/download/docs/PuttLabReportsManual2018.pdf">scienceandmotion.com</a></li>
-          <li id="s6"><b>S6</b> MacKenzie and Henrikson, toe-hang against face-balanced putters, Proceedings, 2018. <a href="http://waddengolfacademy.com/putting/Influence_of_Toe-Hang_vs_Face-Balanced_Putter_Desi.pdf">waddengolfacademy.com</a></li>
-          <li id="s7"><b>S7</b> Our physics check of the face share, inputs not from a source.</li>
-          <li id="s8"><b>S8</b> Science and Motion, SAM Tour reference data, 2018. <a href="https://www.scienceandmotion.com/download/docs/NewTourdatasamplePL6.pdf">scienceandmotion.com</a></li>
-          <li id="s9"><b>S9</b> Science and Motion, sample compare report, one amateur and one Tour player. <a href="https://www.scienceandmotion.com/download/docs/reports/CompareReport_with_Comments.pdf">scienceandmotion.com</a></li>
-          <li id="s10"><b>S10</b> MacKenzie, Foley, Adamczyk, <span data-verbatim>Visually focusing on the far versus the near target during the putting stroke</span>, J Sports Sci, 2011. <a href="http://www.sashomackenzie.com/publications/MacKenzie%202011%20Visually%20focusing%20on%20the%20far%20versus%20the%20near%20target%20during%20the%20putting%20stroke.pdf">sashomackenzie.com</a></li>
-          <li id="s11"><b>S11</b> Putting kinematics of three female skill levels, Open Sports Sciences Journal, 2020. Not used. <a href="https://opensportssciencesjournal.com/VOLUME/13/PAGE/20/">opensportssciencesjournal.com</a></li>
-          <li id="s12"><b>S12</b> Review of putting kinematics studies, PAAH. Secondhand, not used. <a href="https://paahjournal.com/articles/10.5334/paah.159">paahjournal.com</a></li>
-          <li id="s13"><b>S13</b> Sim and Kim, Hum Mov Sci, 2010. Abstract alone, not used.</li>
-          <li id="s14"><b>S14</b> Impact point coefficient, as printed in S1; pendulum rig in Nilsson and Karlsen, 2006. Direction not stated.</li>
-          <li id="s15"><b>S15</b> Lou Stagner newsletter 81. Wrong unit, not used. <a href="https://newsletter.loustagnergolf.com/p/off-center-hits-with-your-putter-does-it-really-matter">loustagnergolf.com</a></li>
-          <li id="s16"><b>S16</b> R&amp;A, Rules of Golf definitions, the hole 108 mm across. <a href="https://www.randa.org/en/rog/definitions">randa.org</a></li>
-          <li id="s17"><b>S17</b> Capture speed and effective width, tool 012. <a href="https://github.com/rathor21/dogleg-data/blob/main/analysis/012-putting-speed/SOURCES.md">012 sources</a></li>
-          <li id="s18"><b>S18</b> Real make rates, all causes, tool 015: Tour model and Arccos bands. <a href="/make-putt/">make-putt odds</a></li>
-        </ol>
-        <p class="source-line">Full source log: <a href="https://github.com/rathor21/dogleg-data/blob/main/analysis/017-putt-start-line/SOURCES.md">SOURCES.md</a></p>
-      </div>
+        <h3>What it leaves out</h3>
+        <ul>
+          <li><b>Read, break, speed errors and aim errors.</b> The putt is straight and flat and you aim at the middle of the hole. Real putts add all four, so real make rates sit lower (<a href="#s18">S18</a>).</li>
+        </ul>
+        <h3>Sources</h3>
+        <ul>
+          <li id="s1"><b>S1.</b> Karlsen, Smith, Nilsson, <span data-verbatim>The stroke has only a minor influence on direction consistency in golf putting among elite players</span>, J Sports Sci, 2008. <a href="https://people.stfx.ca/smackenz/Publications/Karlsen2008The%20stroke%20has%20only%20a%20minor%20influence.pdf">stfx.ca</a></li>
+          <li id="s2"><b>S2.</b> Marquardt, The SAM PuttLab: concept and PGA Tour data, 2007. <a href="https://www.scienceandmotion.com/download/science/ARGC07_SAM_PuttLab_Concept_and_Tour_Data_2007.pdf">scienceandmotion.com</a></li>
+          <li id="s3"><b>S3.</b> Hurrion and MacKay, Quintic putting article, Golf International 111. Putting robot. <a href="https://www.paulhurrion.com/wp-content/uploads/2019/09/GFI111_Inst.Putt_.pdf">paulhurrion.com</a></li>
+          <li id="s4"><b>S4.</b> Trackman blog, Performance Putting evaluator. Vendor, no method. <a href="https://www.trackman.com/blog/performance-putting-the-evaluator">trackman.com</a></li>
+          <li id="s5"><b>S5.</b> Science and Motion, SAM PuttLab Reports Manual, 2018. <a href="https://www.scienceandmotion.com/download/docs/PuttLabReportsManual2018.pdf">scienceandmotion.com</a></li>
+          <li id="s6"><b>S6.</b> MacKenzie and Henrikson, toe-hang against face-balanced putters, Proceedings, 2018. <a href="http://waddengolfacademy.com/putting/Influence_of_Toe-Hang_vs_Face-Balanced_Putter_Desi.pdf">waddengolfacademy.com</a></li>
+          <li id="s7"><b>S7.</b> Our physics check of the face share, inputs not from a source.</li>
+          <li id="s8"><b>S8.</b> Science and Motion, SAM Tour reference data, 2018. <a href="https://www.scienceandmotion.com/download/docs/NewTourdatasamplePL6.pdf">scienceandmotion.com</a></li>
+          <li id="s9"><b>S9.</b> Science and Motion, sample compare report, one amateur and one Tour player. <a href="https://www.scienceandmotion.com/download/docs/reports/CompareReport_with_Comments.pdf">scienceandmotion.com</a></li>
+          <li id="s10"><b>S10.</b> MacKenzie, Foley, Adamczyk, <span data-verbatim>Visually focusing on the far versus the near target during the putting stroke</span>, J Sports Sci, 2011. <a href="http://www.sashomackenzie.com/publications/MacKenzie%202011%20Visually%20focusing%20on%20the%20far%20versus%20the%20near%20target%20during%20the%20putting%20stroke.pdf">sashomackenzie.com</a></li>
+          <li id="s11"><b>S11.</b> Putting kinematics of three female skill levels, Open Sports Sciences Journal, 2020. Not used. <a href="https://opensportssciencesjournal.com/VOLUME/13/PAGE/20/">opensportssciencesjournal.com</a></li>
+          <li id="s12"><b>S12.</b> Review of putting kinematics studies, PAAH. Secondhand, not used. <a href="https://paahjournal.com/articles/10.5334/paah.159">paahjournal.com</a></li>
+          <li id="s13"><b>S13.</b> Sim and Kim, Hum Mov Sci, 2010. Abstract alone, not used.</li>
+          <li id="s14"><b>S14.</b> Impact point coefficient, as printed in S1; pendulum rig in Nilsson and Karlsen, 2006. Direction not stated.</li>
+          <li id="s15"><b>S15.</b> Lou Stagner newsletter 81. Wrong unit, not used. <a href="https://newsletter.loustagnergolf.com/p/off-center-hits-with-your-putter-does-it-really-matter">loustagnergolf.com</a></li>
+          <li id="s16"><b>S16.</b> R&amp;A, Rules of Golf definitions, the hole 108 mm across. <a href="https://www.randa.org/en/rog/definitions">randa.org</a></li>
+          <li id="s17"><b>S17.</b> Capture speed and effective width, tool 012. <a href="https://github.com/rathor21/dogleg-data/blob/main/analysis/012-putting-speed/SOURCES.md">012 sources</a></li>
+          <li id="s18"><b>S18.</b> Real make rates, all causes, tool 015: Tour model and Arccos bands. <a href="../make-putt/">make-putt odds</a></li>
+        </ul>
+        <p><a href="https://github.com/rathor21/dogleg-data/tree/main/analysis/017-putt-start-line">Source log, model and tests</a></p>
+      </details>
+
     </div>
-  </section>
+    <div class="share needs-js">
+      <button class="btn is-green" type="button" data-copy="link">Copy link</button>
+      <button class="btn is-green" type="button" data-copy="cite">Copy citation</button>
+      <button class="btn is-plain" type="button" data-print>Print</button>
+    </div>
+  </div>
+</section>
 
 </main>
 
 <!-- prerender:start -->
 <!-- Generated by scripts/seo/prerender.mjs from this page's own model. Edit the script and rerun it; hand edits here are overwritten. -->
-<section class="card answers" id="answers" aria-labelledby="answers-h">
+<section class="answers" id="answers" aria-labelledby="answers-h">
   <h2 id="answers-h">Why do I miss putts left or right?</h2>
-  <p class="answers-lead">A putt starts where the face points. The face sets about 83% of the start direction and the path 17%, in Karlsen's study and the SAM PuttLab software (S1, S5); other sources give 80 to 92% (S2 to S6). A face 1 deg open starts a putt 0.83 deg right and on a dying 4 m putt misses the edge of the hole by 0.4 cm; a 1 deg out-to-in path alone starts it 0.17 deg left and drops. From 10 ft at firm speed, an amateur's 0.87 deg start spread (S10) holes about 62 in 100 from start line alone, modeled; read, speed and the green add misses on top.</p>
-  <p class="answers-cap" id="answers-cap">Start tolerance (the largest start error that still drops, aimed at the centre) and the make chance from start line alone at firm speed for each start spread, putts that start on average straight at the hole. Spreads: Tour top, elite and 10 hcp relative to the player's aim (S1), amateur average relative to the target (S10).</p>
+  <p class="answers-lead">You miss left or right because of where the putter face points. The face sets about 83% of where a putt starts and the path 17%, in Karlsen's study and the SAM PuttLab software. Other sources give the face 80 to 92%. Turn the face 1 degree open and the putt starts 0.83 degrees right. On a dying 4-meter putt that misses the hole by 0.4 cm. A path 1 degree out-to-in starts it 0.17 degrees left, and it drops. From 10 feet at firm speed, an average amateur's starts drop about 62 in 100 on start line alone, an estimate. Read, speed and the green add misses on top.</p>
+  <h3>How much start error each putt length allows</h3>
   <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
-    <table class="tbl answers-table">
-      <thead><tr><th scope="col">Length <span class="u">ft</span></th><th scope="col" class="num">Tolerance, dying <span class="u">deg</span></th><th scope="col" class="num">Tolerance, firm <span class="u">deg</span></th><th scope="col" class="num">Tour top 0.39 <span class="u">MODELED, S1 fit</span></th><th scope="col" class="num">Elite 0.59 <span class="u">MODELED, S1</span></th><th scope="col" class="num">10 hcp 0.81 <span class="u">MODELED, S1 fit</span></th><th scope="col" class="num">Amateur avg 0.87 <span class="u">MODELED, S10</span></th></tr></thead>
-      <tbody><tr><th scope="row">3</th><td class="num">3.38</td><td class="num">2.57</td><td class="num">more than 99 in 100</td><td class="num">more than 99 in 100</td><td class="num">more than 99 in 100</td><td class="num">more than 99 in 100</td></tr><tr><th scope="row">6</th><td class="num">1.69</td><td class="num">1.28</td><td class="num">more than 99 in 100</td><td class="num">97 in 100</td><td class="num">89 in 100</td><td class="num">86 in 100</td></tr><tr><th scope="row">10</th><td class="num">1.01</td><td class="num">0.77</td><td class="num">95 in 100</td><td class="num">81 in 100</td><td class="num">66 in 100</td><td class="num">62 in 100</td></tr><tr><th scope="row">15</th><td class="num">0.68</td><td class="num">0.51</td><td class="num">81 in 100</td><td class="num">62 in 100</td><td class="num">47 in 100</td><td class="num">45 in 100</td></tr><tr><th scope="row">20</th><td class="num">0.51</td><td class="num">0.39</td><td class="num">68 in 100</td><td class="num">49 in 100</td><td class="num">37 in 100</td><td class="num">34 in 100</td></tr></tbody>
+    <table>
+<caption id="answers-cap">The largest start error that still drops, then the putts out of 100 that drop at firm speed on start line alone, by how much a golfer's starts vary. Every number is an estimate. The first three groups are counted from the golfer's own aim, the average amateur from the target.</caption>
+<thead><tr><th scope="col">Length</th><th scope="col">Dying putt allows</th><th scope="col">Firm putt allows</th><th scope="col">Top Tour pros, 0.39°</th><th scope="col">Elite golfers, 0.59°</th><th scope="col">10 handicap, 0.81°</th><th scope="col">Average amateur, 0.87°</th></tr></thead>
+<tbody><tr><th scope="row">3 ft</th><td>3.38°</td><td>2.57°</td><td>99+</td><td>99+</td><td>99+</td><td>99+</td></tr>
+<tr><th scope="row">6 ft</th><td>1.69°</td><td>1.28°</td><td>99+</td><td>97</td><td>89</td><td>86</td></tr>
+<tr><th scope="row">10 ft</th><td>1.01°</td><td>0.77°</td><td>95</td><td>81</td><td>66</td><td>62</td></tr>
+<tr><th scope="row">15 ft</th><td>0.68°</td><td>0.51°</td><td>81</td><td>62</td><td>47</td><td>45</td></tr>
+<tr><th scope="row">20 ft</th><td>0.51°</td><td>0.39°</td><td>68</td><td>49</td><td>37</td><td>34</td></tr></tbody>
     </table>
   </div>
-  <p class="source-line">Model: start direction 0.83 face plus 0.17 path <span class="srcs">(<a class="sref" href="#s1">S1</a>,</span> <span class="srcs"><a class="sref" href="#s5">S5</a>)</span>, a normal spread of starts, and the catch width of the hole at the hole speed from 012&rsquo;s capture speed <span class="srcs">(<a class="sref" href="#s17">S17</a>)</span>. Straight, flat putts with no read, speed or aim error, so real make rates sit lower <span class="srcs">(<a class="sref" href="#s18">S18</a>)</span>. Use the tool above for your own face, path and length.</p>
+  <p class="source-line">Estimates for a straight, flat putt with no error in read, speed or aim, so real make rates sit lower. <a href="#sources">Where the numbers come from</a> has every source and the limits. Set your own face, path and length <a href="#main">in the tool above</a>.</p>
 </section>
 <!-- prerender:end -->
 
-<footer class="foot">
-  <p class="signoff">Dogleg Data &middot; Play the percentages.</p>
-  <p>Charts are free to use with credit: <a href="/cite/">doglegdata.com/cite</a></p>
+<footer class="site-foot">
+  <div class="wrap">
+    <div>
+      <p>Free golf tools and research for handicaps 0 to 30. You can use any chart if you credit us.</p>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="../tools/">Tools</a>
+        <a href="../#research">Research</a>
+        <a href="../about/">About and method</a>
+        <a href="../cite/">Cite us</a>
+        <a href="https://x.com/DoglegData">X</a>
+        <a href="https://www.linkedin.com/in/sunnyrathor">LinkedIn</a>
+        <a href="mailto:sunny@doglegdata.com">Email</a>
+      </nav>
+      <p>&copy; 2026 Dogleg Data. Play the percentages.</p>
+    </div>
+    <img src="../assets/brand/mascot-run.png" width="344" height="175" alt="Dachshund mascot running">
+  </div>
 </footer>
 
-</div>
-
-<script>
-/* If the app does not start (a failed module import, an old browser), swap the loading text for the error. */
-(function(){
-  function fail(){
-    if (window.__startReady) return;
-    var l=document.getElementById('app-loading'), e=document.getElementById('app-error');
-    if (l) l.hidden=true;
-    if (e) e.hidden=false;
-  }
-  window.addEventListener('error', function(ev){ if (ev && ev.filename && /putt-start-line/.test(ev.filename)) fail(); });
-  setTimeout(fail, 20000);
-})();
-</script>
-<script type="module" src="/putt-start-line/app.js"></script>
+<script type="module" src="app.js" onerror="document.getElementById('app-error').hidden = false"></script>
 </body>
 </html>
