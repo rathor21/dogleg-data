@@ -243,11 +243,33 @@ body {
 .facts { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 14px; }
 .facts li { flex: 0 1 auto; min-width: 104px; padding: 8px 12px 9px; background: var(--tile); color: var(--ink); border-radius: 3px; box-shadow: inset 0 -3px 0 #d9d9cf, 0 2px 0 #0004; font-size: 16px; font-weight: 600; line-height: 1.2; }
 .facts b { display: block; margin-bottom: 3px; font: 400 44px/1 var(--display); white-space: nowrap; }
+/* Three tiles share the width evenly, on a phone too. Their labels wrap by themselves. */
+.facts.is-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 460px; }
+.facts.is-three li { min-width: 0; padding-inline: 10px 6px; }
+@media (max-width: 860px) { .facts.is-three li { padding-inline: 8px 4px; font-size: 15px; } }
+@media (min-width: 621px) and (max-width: 740px) { .facts.is-three { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .answer .facts + p { margin-top: 0; }
 .band .lead + .facts { margin-block: 24px 32px; }
 .is-deep .parts h3 { color: var(--pink); }
 .answer h2 + p { margin-top: 16px; }
 .answer .source { font-size: 16px; }
+
+/* On a phone the bold line stands beside the red tile, so the white tiles reach the first screen. */
+@media (max-width: 620px), (max-height: 480px) and (max-width: 940px) {
+  .answer.is-tight { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-items: center; }
+  .answer.is-tight > :not(.tile, .unit), .answer.is-tight > .is-words, .answer.is-tight > .is-words + .unit { grid-column: 1 / -1; }
+  .answer.is-tight .tile { --size: 100px; margin-block: 0; }
+  .answer.is-tight .is-words { --size: 72px; margin-bottom: 10px; }
+  .answer.is-tight .unit { font-size: 17px; line-height: 1.3; }
+  .answer.is-tight .facts { margin-block: 12px; }
+  .answer.is-tight h2 { margin-bottom: 10px; }
+  .answer.is-tight p:not(.unit, .source) { font-size: 17px; line-height: 1.35; }
+  .answer.is-tight .source { font-size: 15px; line-height: 1.35; }
+  .answer.is-tight p + p { margin-top: 6px; }
+}
+@media (max-height: 480px) and (min-width: 621px) and (max-width: 940px) {
+  .duo.is-beside:has(.is-tight) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
 
 /* dd.js adds .is-flipped for one turn when a number changes. */
 .is-flipped { animation: dd-flip .38s ease-out; }
@@ -303,6 +325,45 @@ body {
 .field-error { color: var(--red); font-size: 15px; font-weight: 600; }
 .band.is-green .field > small { color: #fff; }
 .band.is-green .field input[type="range"] { accent-color: var(--pink); }
+
+/* A row of sliders under the question: name, number, track. slider() in dd.js fills each .dial.
+   In .dials, four fit a wide screen. For three, put style="--n:3" on .dials. A phone shows two per row, and
+   with three the first takes a row alone. In .controls a .dial takes the room beside a stepper. */
+.dials { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 2px 32px; margin: 18px 0 -8px; }
+.dial { display: grid; grid-template-columns: 1fr auto; grid-template-rows: 1fr auto; gap: 0 10px; align-items: baseline; min-height: 74px; }
+.dial label { font-size: 17px; font-weight: 600; line-height: 1.2; }
+.dial label small { font-size: 15px; font-weight: 400; }
+.dial b { font: 400 30px/1 var(--display); white-space: nowrap; }
+.dial input { grid-column: 1 / -1; width: 100%; height: 44px; margin: 0; }
+.band.is-green .dial input { accent-color: var(--pink); }
+.controls .dial { flex: 1 1 200px; }
+.picture + .btns, .picture + .note { margin-top: 14px; }
+@media (max-width: 1000px) and (min-height: 481px) {
+  .dials:not([style]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .controls .dial { flex-basis: 290px; }
+}
+@media (max-width: 620px) {
+  .band.is-top:has(.dials) { padding-block: 14px 18px; }
+  .band.is-top:has(.dials) + .is-rough { padding-top: 22px; }
+  .dials, .dials:not([style]) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; margin-top: 12px; }
+  .dials[style] > :first-child { grid-column: 1 / -1; }
+  .dial { min-height: 0; gap: 0 6px; }
+  .controls .dial { flex-basis: 140px; }
+  .dial label { font-size: 16px; }
+  .dial label small { display: block; }
+  .dial label small:empty { display: none; }
+  .dial b { font-size: 24px; }
+  .dial input { height: 36px; margin-block: -2px; }
+}
+@media (max-width: 359px) { .dial label { font-size: 15px; } .dial b { font-size: 22px; } }
+@media (max-height: 480px) and (min-width: 621px) {
+  .dials { gap: 0 20px; margin-top: 6px; }
+  .dial { min-height: 62px; }
+  .controls .dial { flex-basis: 150px; min-height: 52px; }
+  .dial b { font-size: 24px; }
+  .dial input { height: 40px; }
+  .dial label { font-size: 16px; }
+}
 
 /* Pick one of two to four. Radio inputs or buttons with aria-pressed. */
 .seg { display: inline-flex; flex-wrap: wrap; padding: 4px; gap: 4px; background: var(--gd); border-radius: 5px; }
@@ -498,7 +559,7 @@ h2 + .text { margin-top: 20px; }
 .is-card .card-body > * { padding-block: 0; }
 .is-card .wrap { max-width: none; padding-inline: 48px; }
 .is-card .card-h1 { font-family: var(--display); line-height: .95; font-size: 68px; padding: 6px 48px 22px; background: var(--g); color: #fff; }
-.is-card :is(.controls, .step button, .see, .needs-js, .board-foot) { display: none; }
+.is-card :is(.controls, .dials, .step button, .see, .needs-js, .board-foot) { display: none; }
 
 /* ---------------------------------------------------------------- narrower screens */
 
