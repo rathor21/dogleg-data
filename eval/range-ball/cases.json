@@ -15,7 +15,7 @@
    "mobile": true
   },
   "url": "",
-  "focus": "The range carry 165 yd with a 7-iron (mid iron); the course band 173 to 177 yd; two tests named beside their numbers (S1 and S2); the ball type set to not sure."
+  "focus": "The range carry 165 yd with a 7-iron (mid iron), the course carry 173 to 177 yd as the focal number, and the tests named in one line. Each test's own number (S1 and S2) and the ball type one tap away."
  },
  {
   "id": "phone-bay-driver",
@@ -32,7 +32,7 @@
    "mobile": true
   },
   "url": "g=driver&c=254&b=standard",
-  "focus": "Range carry 254 yd, driver; band 259 to 284 yd; three tests (S1 284, S2 270, S4 259) each with its source; the S3 robot marker at 266 shown apart from the band."
+  "focus": "Range carry 254 yd with a driver, the course carry 259 to 284 yd as the focal number, and the tests named in one line. Each test's number (S1 284, S2 270, S4 259) and the S3 robot marker at 266 one tap away."
  },
  {
   "id": "phone-wedge-warning",
@@ -50,7 +50,7 @@
    "mobile": true
   },
   "url": "g=wedge&c=128",
-  "focus": "The warning that tests disagree on direction (S3 range ball 4 yd longer; S1 and S4 shorter) above the band; band 131 to 132 yd; S3 marker at 124 yd."
+  "focus": "The warning that tests disagree on direction above the course carry, and the course carry 131 to 132 yd. Each test's number, S3's 4 yd and its marker at 124 yd one tap away."
  },
  {
   "id": "phone-limited-flight",
@@ -67,7 +67,7 @@
    "mobile": true
   },
   "url": "g=mid&c=150&b=limited&s=no",
-  "focus": "No corrected number; the S5 threshold (ball speed 2 percent or more lower) and the S10 seller claim of about 30 percent, named as a seller claim; range carry 150 yd shown."
+  "focus": "A plain sentence that limited flight balls get no corrected number, with the range carry 150 yd shown. The S5 threshold (ball speed 2 percent or more lower) and the S10 seller claim of about 30 percent one tap away."
  },
  {
   "id": "phone-screen-converts",
@@ -84,7 +84,7 @@
    "mobile": true
   },
   "url": "g=driver&c=240&s=yes",
-  "focus": "No correction needed: the course carry is the typed 240 yd, citing S5 to S7; the test strip greyed or under an 'if your screen did not convert' label."
+  "focus": "No correction needed: the course carry is the typed 240 yd, with the source named (S5 to S7). The test numbers one tap away."
  },
  {
   "id": "phone-landscape-metres",
@@ -101,7 +101,7 @@
    "mobile": true
   },
   "url": "g=mid&c=165&m=1",
-  "focus": "Range carry about 151 m; band about 159 to 162 m; every length in metres; the two sources named."
+  "focus": "Range carry about 151 m and the course carry about 159 to 162 m; every length in metres; the tests named in one line."
  },
  {
   "id": "tablet-coach-7i",
@@ -158,7 +158,7 @@
    "mobile": true
   },
   "url": "g=driver&c=254",
-  "focus": "Launch table for S1 and S2 driver rows: ball speed, launch and spin for both balls, printed carry (284 / 254, 298 / 280) and modeled carry labeled MODELED; the S2 driver rows flagged as over 5 percent off.",
+  "focus": "Launch table for S1 and S2 driver rows: ball speed, launch and spin for both balls, printed carry (284 / 254, 298 / 280) and the model's carry labeled estimate or modeled; the S2 driver rows flagged as over 5 percent off.",
   "actions": [
    "scrollTo:#why"
   ]
@@ -178,7 +178,7 @@
    "mobile": false
   },
   "url": "g=driver&c=270",
-  "focus": "Range carry 270 yd; band 276 to 302 yd; three tests with sources beside each; the S3 robot marker at 282 apart from the band."
+  "focus": "Range carry 270 yd, the course carry 276 to 302 yd as the focal number, and the tests named in one line. Each test's number and the S3 robot marker at 282 one tap away."
  },
  {
   "id": "laptop-coach-card",

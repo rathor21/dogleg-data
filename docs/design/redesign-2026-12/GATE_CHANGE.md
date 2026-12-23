@@ -1,0 +1,34 @@
+# Gate change for the redesign, for Sunny to approve
+
+The evaluator's charter says a gate edit needs before-and-after judge scores and a comment on the Gate changelog issue. Nobody has posted this comment. Sunny approves it with the launch merge, and the evaluator posts it then.
+
+The judge has not run on the new claims. Fill the two empty columns before the merge: score the live tools with the old rubrics, then the redesigned tools with the new ones, one run each on the same judge model.
+
+## Comment to post
+
+**Gate edit: judge claims, one hard check and the evaluator's charter now match the new design (ADR 0005)**
+
+Why: the old rubrics failed a screen when a number, input or source tag was missing from it. Agents answered by putting everything on one screen. Tools reached 61 controls, and 45% to 91% of their laptop text was under 14 px.
+
+What changed:
+
+1. The wording all 19 rubrics shared moved to `eval/shared/design-claims.md`. Each `rubric.md` keeps what is specific to its tool. Claim ids c1 to c8 and the output format did not change, so `eval/lab/merge.mjs` reads both.
+2. A screen passes when it shows the answer with its unit, one plain source line and the inputs that matter. A number, input or note marked "one tap away" in a case's focus cannot fail a claim by being off the screen.
+3. "Modeled" became "estimate or modeled". S-numbers count in the sources fold only.
+4. c6 now fails a screen that controls, notes or source tags crowd. c8 now fails a cream page, clay orange, monospaced text, wide-spaced all-caps labels and a second red item that competes with the answer.
+5. Focus text changed in 147 of the cases. No scenario, URL state, viewport, id or action changed.
+6. `scrollTo` in `eval/lab/run.mjs` opens the fold that holds its target, so a case about the sources still shows them. It changes nothing on a page without folds.
+7. New hard checks: `node scripts/design/measure.mjs site <out> <page> --gate` exits 0, handicaps 0, 15 and 30 each print a number or a plain sentence, and the evaluator opens each fold to confirm the numbers marked "one tap away" are there.
+
+What got easier: c2, c3, c4 and c7, for anything kept in a fold. What got harder: c1, c6, c8 and the new hard checks. The threshold stays above 0.70.
+
+Scores from before and after are on different claims, so a difference between them is not a gain or a loss. One judge run each:
+
+| Tool | Old page, old rubric | New page, new rubric |
+|---|---|---|
+| Strokes benchmark | | |
+| Ball flight lab | | |
+| Make-putt odds | | |
+| Each other tool, one row | | |
+
+Holdout: the private scenarios were written against the old pages. The evaluator checks them against the new claims before the first gate run.

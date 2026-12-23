@@ -15,7 +15,7 @@
    "mobile": true
   },
   "url": "",
-  "focus": "The line that Tour players make half their 8-footers with S1 named; length 8 ft and handicap 15 set; a guess field and a Show me control; the handicap answer not yet shown."
+  "focus": "Length 8 ft and handicap 15 set, and either the make percent for a 15 handicap or, when the page asks for a guess first, the line that Tour players make half their 8-footers with a guess field and a Show me control. The PGA Tour data named one tap away."
  },
  {
   "id": "phone-guess-reveal",
@@ -33,7 +33,7 @@
    "mobile": true
   },
   "url": "d=8&h=15&g=60",
-  "focus": "Make percent about 23 for a 15 handicap, the focal number, labeled MODELED; Tour about 50 beside it; the guess gap of about 37 points in one sentence; Arccos 6-9 ft band 28 named beside the number."
+  "focus": "Make percent about 23 for a 15 handicap as the focal number, labeled estimate or modeled, with Arccos named; the guess gap of about 37 points in one sentence. Tour about 50 beside it, smaller, or one tap away. The Arccos 6-9 ft band value 28 one tap away."
  },
  {
   "id": "phone-short-putt",
@@ -50,7 +50,7 @@
    "mobile": true
   },
   "url": "d=4&h=15&v=1",
-  "focus": "15 handicap about 49 percent; Tour about 87; PGA Tour 2026 bands 92.46 (3-4 ft) and 81.81 (4-5 ft) with attempts; Arccos 3-5 ft value 47."
+  "focus": "15 handicap about 49 percent, with Arccos named. Tour about 87, the PGA Tour 2026 bands 92.46 (3-4 ft) and 81.81 (4-5 ft) with attempts, and the Arccos 3-5 ft value 47 one tap away."
  },
  {
   "id": "phone-high-handicap",
@@ -67,7 +67,7 @@
    "mobile": true
   },
   "url": "d=8&h=25&v=1",
-  "focus": "No handicap number: the page says no source covers handicaps above 20; Tour about 50 still shown with its source."
+  "focus": "Either a make percent labeled as an estimate or a plain sentence that no source covers this handicap, in the place of the answer. Tour about 50 with its source one tap away."
  },
  {
   "id": "phone-long-putt",
@@ -84,7 +84,7 @@
    "mobile": true
   },
   "url": "d=20&h=15&v=1",
-  "focus": "Tour about 15 percent; PGA Tour 2026 bands 20.17 (15-20 ft) and 12.62 (20-25 ft); no handicap number, with the note that the handicap data stop at 14 ft."
+  "focus": "A plain sentence that the handicap data stop at 14 ft, in the place of the answer, or a percent labeled as an estimate. Tour about 15 percent beside it or one tap away. The PGA Tour 2026 bands 20.17 (15-20 ft) and 12.62 (20-25 ft) one tap away."
  },
  {
   "id": "phone-landscape-metres",
@@ -101,7 +101,7 @@
    "mobile": true
   },
   "url": "d=8&h=15&m=1&v=1",
-  "focus": "Length shown as 2.4 m; 15 handicap about 23 percent; Tour about 50; every length on screen in metres."
+  "focus": "Length shown as 2.4 m and the 15 handicap at about 23 percent; every length on screen in metres. Tour about 50 one tap away."
  },
  {
   "id": "tablet-coach-reveal",
@@ -119,7 +119,7 @@
    "mobile": true
   },
   "url": "d=8&h=20&g=60",
-  "focus": "20 handicap about 21 percent as the focal number; guess gap about 39 points; Tour about 50; Arccos 6-9 ft value 26 named beside the number; all on the first screen."
+  "focus": "20 handicap about 21 percent as the focal number, labeled estimate or modeled, with Arccos named; guess gap about 39 points; on the first screen. Tour about 50 and the Arccos 6-9 ft value 26 one tap away."
  },
  {
   "id": "tablet-curve",
@@ -177,7 +177,7 @@
    "mobile": false
   },
   "url": "d=5&h=0&v=1",
-  "focus": "Scratch about 57 percent; Tour about 76; Arccos 3-5 ft value 69 and PGA Tour 2026 bands 81.81 (4-5 ft) and 70.41 (5-6 ft) beside the numbers; the curve with 5 ft marked."
+  "focus": "Scratch about 57 percent as the focal number, with Arccos named. Tour about 76, the Arccos 3-5 ft value 69, the PGA Tour 2026 bands 81.81 (4-5 ft) and 70.41 (5-6 ft) and the curve one tap away."
  },
  {
   "id": "laptop-ladder-three-putts",

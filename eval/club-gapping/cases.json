@@ -15,7 +15,7 @@
       "mobile": true
     },
     "url": "",
-    "focus": "The one-line answer, the handicap control at its default (15) with the golfer toggle, and the 7-iron headline: Shot Scope's measured carry for 15 handicaps with its source, and the model carry beside it labeled modeled."
+    "focus": "The handicap at its default (15), the golfer group, and the 7-iron carry with its unit: Shot Scope's measured carry for a 15 handicap with Shot Scope named. The model's carry one tap away."
   },
   {
     "id": "phone-scratch-7i",
@@ -32,7 +32,7 @@
       "mobile": true
     },
     "url": "h=0&g=m&c=7i",
-    "focus": "The 7-iron headline at handicap 0: the measured carry with its source and band, the model carry labeled modeled, and the handicap value 0."
+    "focus": "The handicap value 0 and the 7-iron's measured carry with Shot Scope named. The handicap band it comes from and the model's carry one tap away."
   },
   {
     "id": "phone-women-20",
@@ -50,7 +50,7 @@
       "mobile": true
     },
     "url": "h=20&g=w&c=7i",
-    "focus": "Golfer set to women, handicap 20, the 7-iron headline with the measured carry for women at 20 and its source, and the model carry labeled modeled."
+    "focus": "Golfer set to women, handicap 20, and the 7-iron's measured carry for women with Shot Scope named. The model's carry one tap away."
   },
   {
     "id": "phone-coach-88mph",
@@ -68,7 +68,7 @@
       "mobile": true
     },
     "url": "h=15&g=m&s=88&coach=1",
-    "focus": "The driver speed input showing 88 mph, the gapping chart or bag table with each club's carry and gap, and the overlap flags on the long clubs."
+    "focus": "The headline carry for the chosen club at a driver speed of 88 mph, labeled estimate or modeled. The speed field, the table with each club's gap and the overlap flags one tap away."
   },
   {
     "id": "phone-landscape-table",
@@ -85,7 +85,7 @@
       "mobile": true
     },
     "url": "h=10&g=m&c=6i",
-    "focus": "The bag table: club, club speed, carry, gap to the next club, and the measured or modeled label on each value, every row readable."
+    "focus": "The headline carry with its unit and the handicap. The bag table (club, club speed, carry, gap and a measured, estimate or modeled mark on each value) one tap away."
   },
   {
     "id": "phone-clubs-off-hole",
@@ -103,7 +103,7 @@
       "mobile": true
     },
     "url": "h=15&g=m&s=88&off=3i,4i&tg=9&coach=1",
-    "focus": "The bag without 3-iron and 4-iron, the hybrid to 5-iron gap in yards flagged as a hole, the 9 yd target gap, and the note that flags come from a standard set's lofts."
+    "focus": "The headline carry with its unit and the handicap. The bag without 3-iron and 4-iron, the hybrid to 5-iron gap flagged as a hole, the 9 yd target gap and the note on standard lofts one tap away."
   },
   {
     "id": "tablet-bag-chart",
@@ -121,7 +121,7 @@
       "mobile": true
     },
     "url": "h=5&g=m&c=7i",
-    "focus": "The gapping chart with one bar per club and the gaps drawn between bars, the 7-iron selected, and the handicap 5."
+    "focus": "The 7-iron selected with its carry, and the handicap 5. The chart with one bar per club and the gaps between them one tap away."
   },
   {
     "id": "tablet-why-gaps-shrink",
@@ -159,7 +159,7 @@
       "mobile": false
     },
     "url": "h=10&h2=20&g=m&c=7i",
-    "focus": "Both handicaps (10 and 20) named, each club's carry for both, and the 7-iron for each with its measured or modeled label."
+    "focus": "The first handicap (10) and its 7-iron carry. The second handicap (20) and each club's carry for both one tap away."
   },
   {
     "id": "laptop-metric-women",
@@ -177,7 +177,7 @@
       "mobile": false
     },
     "url": "h=8&g=w&u=metric&c=7i",
-    "focus": "Carries in meters with the unit shown, driver speed in km/h, golfer women, handicap 8, and the 7-iron headline with the measured band it comes from."
+    "focus": "The 7-iron carry in meters with the unit shown, golfer women, handicap 8, and Shot Scope named. Driver speed in km/h and the measured band one tap away."
   },
   {
     "id": "laptop-sources",
@@ -194,7 +194,7 @@
       "mobile": false
     },
     "url": "h=15&g=m&c=7i",
-    "focus": "The sources section: measured versus modeled, the model's shortfall against Shot Scope's 7-iron in yards with the likely causes, the missing wedges, and S-number links.",
+    "focus": "The sources section: measured carries told apart from the model's, the model's shortfall against Shot Scope's 7-iron in yards with the likely causes, the missing wedges, and S-number links.",
     "actions": [
       "scrollTo:#sources"
     ]

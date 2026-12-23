@@ -12,11 +12,11 @@ Routes we turned down:
 
 - **One big swarm now.** The tools have 22 separate stylesheets and no shared layout. Each agent would write its own version of the new look.
 - **One chat per page.** Sunny would manage 31 chats, and each would start without the decisions made here.
-- **The hourly agent org.** Its rules still require the old cream design. It gets the new rules in stage 1.
+- **The hourly agent org.** Its rules required the old cream design. The new rules are on this branch and the org reads `main`, so it switches at launch.
 
 ## What needs work
 
-`measure.mjs` measured all 31 pages on 2026-12-22, from `origin/main` at `d827625`. Results are in `baseline.json`.
+`scripts/design/measure.mjs` measured all 31 pages on 2026-12-22, from `origin/main` at `d827625`. Results are in `baseline.json`.
 
 | Group | Pages | State today |
 | --- | --- | --- |
@@ -35,6 +35,19 @@ The same script on the mockup's strokes tool: no text under 14px, 8 controls and
 - Three pictures to share: the hole map, the ball flight, and the green.
 - Home, tools list, about, cite and 404 pages.
 - `.impeccable.md`, the builder and artist briefs, and the judge rubrics get the new rules. The rubrics stop asking for every input, number and source label on one screen.
+
+**Done on 2026-12-22: the go-forward inputs.** These files teach the new design, so a person or agent who reads them builds the new look.
+
+| Input | What it says now |
+| --- | --- |
+| `.impeccable.md`, `CLAUDE.md`, `CONTEXT.md`, [ADR 0005](../../adr/0005-scoreboard-design.md) | The rules, where they live, the words for the parts, why the look changed |
+| `Dogleg_Data_Brand_Spec.md`, `Gemini_Image_Prompts.md` | Logo colors, social images, charts, voice, sponsors, when to generate art |
+| `docs/agents/org/`, `docs/agents/playbook.md`, `docs/agents/writing-skills.md` | Charters, crew briefs and lessons for the new page layout |
+| `eval/shared/design-claims.md`, every `eval/*/rubric.md`, `judge_prompt.md` and `cases.json` | A screen passes on the answer, one source line and the inputs that matter |
+| `analysis/002-tee-shot-distance/style.py`, `brand/percentages_card_gen.py` | Chart and PDF colors and fonts, in code. Nobody has rerun them yet |
+| `brand/`, `launch/`, `Dogleg_Data_Launch_Strategy.md` | Handicaps 0 to 30, and the new look |
+
+The change to the judge needs Sunny's yes: [GATE_CHANGE.md](GATE_CHANGE.md).
 
 ### 2. Data for 0 to 30, one agent
 
@@ -92,7 +105,19 @@ After each wave, the main session opens all finished pages side by side and fixe
 
 - Merge `main` into the branch, run every check on every page, and send Sunny a private preview.
 - **Sunny approves, then the whole site changes in one merge.** Visitors never see half of each design.
+- Score the tools for [GATE_CHANGE.md](GATE_CHANGE.md) before the merge, then post its text on the Gate changelog issue.
 - Reshoot the images on the X posts still waiting. All 87 entries in the queue file carry an image, made before the redesign.
+- Rerun `brand/percentages_card_gen.py` for the Percentages Card PDF. It needs the League Gothic and Libre Franklin font files. Look at the page before it ships.
+
+#### Inputs outside this repo
+
+| Input | Who changes it | What to do |
+| --- | --- | --- |
+| X profile @DoglegData: avatar, banner, bio | Sunny | Paste the bio from `brand/bios_and_handles.md`, upload the new avatar and banner |
+| LinkedIn profile: banner, headline, about text | Sunny | Same file |
+| The three cloud agents | No one | They read their charters and rubrics from `main`, so they switch when the launch merges |
+| The evaluator's private scenarios | The evaluator | Check them against the new claims before the first gate run |
+| Fonts on the machine that draws charts | Sunny | Install League Gothic and Libre Franklin from Google Fonts. Without them the charts use a fallback font |
 
 ## Images
 

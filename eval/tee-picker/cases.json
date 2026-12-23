@@ -15,7 +15,7 @@
       "mobile": true
     },
     "url": "",
-    "focus": "The drive 225 yd total; the band 5,800 to 6,000 yd; the pick Back (6,000); the five default sets."
+    "focus": "The drive 225 yd total, the pick Back (6,000) as the focal answer and the chart named as its source. The band 5,800 to 6,000 yd under it. The five default sets on the picture or one tap away."
   },
   {
     "id": "phone-off-row",
@@ -33,7 +33,7 @@
       "mobile": true
     },
     "url": "d=212",
-    "focus": "The drive 212 yd; the band 5,488 to 5,688 yd marked modeled, between the 200 and 225 yd rows; no set in the band; the pick Middle (5,200), 288 yd short."
+    "focus": "The drive 212 yd, the pick Middle (5,200), and the band 5,488 to 5,688 yd labeled estimate or modeled. That no set sits in the band and Middle is 288 yd short one tap away."
   },
   {
     "id": "phone-handicap-fallback",
@@ -50,7 +50,7 @@
       "mobile": true
     },
     "url": "hb=13-20",
-    "focus": "The 13-20 band chosen; the drive 200.0 yd from the R&A average, labeled an average; the band 5,200 to 5,400 yd; the pick Middle (5,200)."
+    "focus": "The pick Middle (5,200) and the drive 200.0 yd, labeled an average for the 13-20 band. The band 5,200 to 5,400 yd under the pick. The R&A named one tap away."
   },
   {
     "id": "phone-own-card",
@@ -67,7 +67,7 @@
       "mobile": true
     },
     "url": "d=240&y=6520,6110,5240&n=Blue,White,Red",
-    "focus": "The drive 240 yd; the sets Blue 6,520, White 6,110 and Red 5,240; the band 6,040 to 6,240 yd marked modeled; the pick White (6,110), in band."
+    "focus": "The drive 240 yd, the pick White (6,110) and the band 6,040 to 6,240 yd labeled estimate or modeled. The sets Blue 6,520, White 6,110 and Red 5,240 on the picture or one tap away."
   },
   {
     "id": "phone-landscape-metres",
@@ -84,7 +84,7 @@
       "mobile": true
     },
     "url": "d=250&m=1",
-    "focus": "Distances in metres: the drive about 229 m; the band about 5,669 to 5,852 m; the pick Back, about 183 m short (200 yd)."
+    "focus": "Distances in metres: the drive about 229 m, the pick Back and the band about 5,669 to 5,852 m. That Back is about 183 m short (200 yd) one tap away."
   },
   {
     "id": "phone-ladder",
@@ -122,7 +122,7 @@
       "mobile": true
     },
     "url": "d=212&p4=440,400,360,,",
-    "focus": "Tips 440 and Back 400: more than a 3-metal left (228 and 188 yd); Middle 360: 148 yd left, 4-iron; Forward and Family par 4s marked default and modeled.",
+    "focus": "Tips 440 and Back 400: more than a 3-metal left (228 and 188 yd); Middle 360: 148 yd left, 4-iron; Forward and Family par 4s marked default and labeled estimate or modeled.",
     "actions": [
       "scrollTo:#approach"
     ]
@@ -183,7 +183,7 @@
       "mobile": false
     },
     "url": "d=290",
-    "focus": "The drive 290 yd; the band 6,700 to 6,900 yd with a note that the chart stops at 275 yd; the pick Tips (6,800)."
+    "focus": "The drive 290 yd, the pick Tips (6,800) and a note that the chart stops at 275 yd. The band 6,700 to 6,900 yd under the pick."
   },
   {
     "id": "laptop-coach-card",
@@ -200,7 +200,7 @@
       "mobile": false
     },
     "url": "d=212",
-    "focus": "The coach card with the drive 212 yd, the band 5,488 to 5,688 yd marked modeled, the pick Middle (5,200) and its approach club, 7-iron.",
+    "focus": "The coach card with the drive 212 yd, the band 5,488 to 5,688 yd labeled estimate or modeled, the pick Middle (5,200) and its approach club, 7-iron.",
     "actions": [
       "scrollTo:#coach"
     ]
@@ -220,7 +220,7 @@
       "mobile": false
     },
     "url": "",
-    "focus": "Total distance stated; S1 guideline with rows every 25 yd; interpolation and the par-4 scale marked modeled; Longleaf club percentages credited to TrackMan with data not shown; handicap a weak guide to distance.",
+    "focus": "Total distance stated; S1 guideline with rows every 25 yd; values between rows and the par-4 scale labeled estimate or modeled; Longleaf club percentages credited to TrackMan with data not shown; handicap a weak guide to distance.",
     "actions": [
       "scrollTo:#sources"
     ]

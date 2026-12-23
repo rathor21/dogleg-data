@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
  * Produce the two grader sanity screenshots under .claude/hillclimb/lab/calibration/:
- *   null_blank.png         a blank cream page at 1440x900 (no app at all)
+ *   null_blank.png         a blank white page at 1440x900 (no app at all)
  *   bad_hidden_label.png   the laptop-straight-7i case with the shot label and key tiles hidden by injected CSS
  * The judge must fail these (design near 0 for the blank page, c1 and c3 failing for the hidden label).
  */
@@ -33,7 +33,7 @@ try {
   let ctx = await browser.createBrowserContext();
   let page = await ctx.newPage();
   await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
-  await page.setContent('<!doctype html><html><body style="margin:0;background:#F4EDE0"></body></html>');
+  await page.setContent('<!doctype html><html><body style="margin:0;background:#FFFFFF"></body></html>');
   await page.screenshot({ path: path.join(OUT, "null_blank.png"), type: "png" });
   await ctx.close();
 

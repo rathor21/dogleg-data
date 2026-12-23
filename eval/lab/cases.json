@@ -72,7 +72,7 @@
       "pin",
       "set:{\"path\":3,\"face\":1}"
     ],
-    "focus": "Two tracers on the range (A and B) that can be told apart, the shot names for A and B, and the A/B/difference table for carry, curve and start line."
+    "focus": "Two tracers on the range (A and B) that can be told apart, and the shot names for A and B. The difference table for carry, curve and start line one tap away."
   },
   {
     "id": "phone-wedge-fade",
@@ -89,7 +89,7 @@
       "mobile": true
     },
     "url": "c=pw&p=lpga&pa=-3&f=-1",
-    "focus": "The shot name, finish, and how little the ball curves in yards. The face to path number."
+    "focus": "The shot name, finish, and how little the ball curves in yards. The face to path number one tap away."
   },
   {
     "id": "phone-default-7i",
@@ -143,7 +143,7 @@
       "mobile": true
     },
     "url": "c=driver&p=pga&pa=3&f=1",
-    "focus": "Shot name, finish, the range and tracer (short screen), key numbers, and whether the controls are visible beside the range."
+    "focus": "Shot name, finish, the range and tracer (short screen), the path and face values, and whether the controls are visible beside the range or one labeled tap away."
   },
   {
     "id": "phoneland-push-6i",
@@ -180,7 +180,7 @@
     "actions": [
       "flyAll"
     ],
-    "focus": "Nine tracers visible on the range with their numbers, and the window grid. Whether the range is still legible with nine tracers."
+    "focus": "Nine tracers visible on the range, each with its number, and whether the range is still legible with nine tracers. The window grid one tap away."
   },
   {
     "id": "phoneland-compare-face",
@@ -201,7 +201,7 @@
       "pin",
       "set:{\"face\":-3}"
     ],
-    "focus": "Pinned A and live B tracers, the change in start line, the compare table."
+    "focus": "Pinned A and live B tracers and the change in start line. The compare table one tap away."
   },
   {
     "id": "tabletl-face-start-7i",
@@ -218,7 +218,7 @@
       "mobile": true
     },
     "url": "c=7i&p=pga&pa=0&f=3",
-    "focus": "Start line (3 degrees right), shot name, the face slider, launch direction number."
+    "focus": "Start line (3 degrees right), shot name and the face control. The launch direction number one tap away."
   },
   {
     "id": "tabletl-window-low-fade",
@@ -330,7 +330,7 @@
       "mobile": false
     },
     "url": "c=7i&p=pga",
-    "focus": "Shot name (Straight), where it finishes, the range and tracer, the key numbers."
+    "focus": "Shot name (Straight), where it finishes, the range and tracer, and the path and face values."
   },
   {
     "id": "laptop-fade-driver-lpga",
@@ -347,7 +347,7 @@
       "mobile": false
     },
     "url": "c=driver&p=lpga&pa=-2&f=-1",
-    "focus": "Shot name, the start line to the left and the drift right, the path, face and face-to-path values."
+    "focus": "Shot name, the start line to the left and the drift right, and the path and face values. Face to path one tap away."
   },
   {
     "id": "laptop-flyall-nine",
@@ -405,7 +405,7 @@
       "mobile": false
     },
     "url": "c=7i&p=pga&pa=6&f=1",
-    "focus": "Shot name (a hook), start line and curve, path, face and face-to-path values, and whether any view of face and path at impact is on the first screen."
+    "focus": "Shot name (a hook), start line and curve, and the path and face values. Face to path and the view of face and path at impact one tap away."
   },
   {
     "id": "laptop-push-3wood",
@@ -439,7 +439,7 @@
       "mobile": false
     },
     "url": "c=driver&p=amateur&pa=-4&f=0",
-    "focus": "Launch angle and spin rate (and face to path) readable on the first screen without scrolling, with a clear in-band or out-of-band signal on each."
+    "focus": "The shot name and finish on the first screen. Launch angle, spin rate and face to path, each with a clear in-band or out-of-band signal, one tap away."
   },
   {
     "id": "tv-present-driver-draw",

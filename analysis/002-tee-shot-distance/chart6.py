@@ -29,7 +29,7 @@ from model import bailout_threshold
 
 HOLE_YARDS = 400
 ALT_CLUBS = ("wood", "hybrid")
-ALT_COLORS = {"wood": "#5B7FA6", "hybrid": "#C05A36"}  # denim / baked clay
+ALT_COLORS = dict(zip(ALT_CLUBS, style.PAIR))
 
 # p* per tier per alt club. bailout_threshold returns None when the alt club
 # already beats the driver outright; none of the published tiers hit that at

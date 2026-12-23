@@ -15,7 +15,7 @@
    "mobile": true
   },
   "url": "",
-  "focus": "The rules note (measuring elevation change is not allowed in a round, Rule 4.3a(1)) before the headline; Plays like 165 yd as the one focal element, MODELED, with +15 yd for 30 ft up and 4 iron, 6 yd to spare beside it, no larger; 150 yd, 30 ft up and average amateur (004 preset, no handicap source) set."
+  "focus": "The rules note (measuring elevation change is not allowed in a round, Rule 4.3a(1)) before the headline; Plays like 165 yd as the one focal element, labeled estimate or modeled, with +15 yd for 30 ft up and 4 iron beside it, no larger; 150 yd and 30 ft up set. The average amateur's missing handicap source and the 6 yd to spare one tap away."
  },
  {
   "id": "phone-tour-men",
@@ -32,7 +32,7 @@
    "mobile": true
   },
   "url": "p=pga",
-  "focus": "Plays like 159 yd as the focal element, MODELED; +9 yd for 30 ft up; 7 iron, 13 yd to spare; Tour men named with TrackMan 2023 (S1); the rules note before the headline."
+  "focus": "Plays like 159 yd as the focal element, labeled estimate or modeled; +9 yd for 30 ft up; 7 iron; TrackMan named (S1); the rules note before the headline. The 13 yd to spare one tap away."
  },
  {
   "id": "phone-downhill",
@@ -49,7 +49,7 @@
    "mobile": true
   },
   "url": "h=-30",
-  "focus": "Plays like 141 yd as the focal element, MODELED; −9 yd for 30 ft down; 7 iron, 1 yd to spare; height input reads 30 ft down, not a bare minus sign."
+  "focus": "Plays like 141 yd as the focal element, labeled estimate or modeled; −9 yd for 30 ft down; 7 iron; height input reads 30 ft down, not a bare minus sign. The 1 yd to spare one tap away."
  },
  {
   "id": "phone-out-of-reach",
@@ -84,7 +84,7 @@
    "mobile": true
   },
   "url": "m=1&d=140&h=10",
-  "focus": "Plays like 155 m, MODELED; +15 m for 10 m up; 4 iron, 1 m to spare; distance and height inputs in metres and on the first screen."
+  "focus": "Plays like 155 m, labeled estimate or modeled; +15 m for 10 m up; 4 iron; distance and height inputs in metres and on the first screen. The 1 m to spare one tap away."
  },
  {
   "id": "phone-tour-women-downhill",
@@ -101,7 +101,7 @@
    "mobile": true
   },
   "url": "p=lpga&d=180&h=-60",
-  "focus": "Plays like 160 yd, MODELED; −20 yd for 60 ft down; 5 iron, 4 yd to spare; Tour women named with TrackMan 2023 (S2)."
+  "focus": "Plays like 160 yd, labeled estimate or modeled; −20 yd for 60 ft down; 5 iron; TrackMan named (S2). The 4 yd to spare one tap away."
  },
  {
   "id": "tablet-coach-amateur",
@@ -119,7 +119,7 @@
    "mobile": true
   },
   "url": "d=120&h=45",
-  "focus": "Plays like 138 yd, MODELED; +18 yd for 45 ft up; 7 iron, 3 yd to spare; the inputs 120 yd, 45 ft up and average amateur visible; the rules note first."
+  "focus": "Plays like 138 yd, labeled estimate or modeled; +18 yd for 45 ft up; 7 iron; the inputs 120 yd and 45 ft up; the rules note first. The player choice and the 3 yd to spare one tap away."
  },
  {
   "id": "tablet-picture",
@@ -156,7 +156,7 @@
    "mobile": true
   },
   "url": "p=pga",
-  "focus": "Bushnell 0.83 (S7), Leupold 0.89 (S9) and Nikon 1.0 (S8) yd per yd of rise, each with its source beside it; the forum rules (S15) marked unverified; the model's 0.91 yd per yd for this shot, MODELED.",
+  "focus": "Bushnell 0.83 (S7), Leupold 0.89 (S9) and Nikon 1.0 (S8) yd per yd of rise, each with its source beside it; the forum rules (S15) marked unverified; the model's 0.91 yd per yd for this shot, labeled estimate or modeled.",
   "actions": [
    "scrollTo:#thumbs"
   ]
@@ -177,7 +177,7 @@
    "mobile": false
   },
   "url": "d=300&h=30",
-  "focus": "Plays like 314 yd, MODELED, with the note that it is past the longest club: the driver carries 198 yd to that height; +14 yd for 30 ft up; the rules note before the headline."
+  "focus": "Plays like 314 yd, labeled estimate or modeled, with the note that it is past the longest club; the rules note before the headline. That the driver carries 198 yd to that height, and +14 yd for 30 ft up, one tap away."
  },
  {
   "id": "laptop-table",
@@ -214,7 +214,7 @@
    "mobile": false
   },
   "url": "",
-  "focus": "TrackMan 2023 presets (S1, S2); the amateur preset has no handicap source; carry measured at launch height (S5); no measured test of carry to a raised green, so every change is MODELED; the model sits 8 to 12 yd short of TrackMan on Tour short irons (S17); no wind, temperature, altitude, roll or lie; Rule 4.3a(1) (S11, S12).",
+  "focus": "TrackMan 2023 presets (S1, S2); the amateur preset has no handicap source; carry measured at launch height (S5); no measured test of carry to a raised green, so every change is an estimate or modeled; the model sits 8 to 12 yd short of TrackMan on Tour short irons (S17); no wind, temperature, altitude, roll or lie; Rule 4.3a(1) (S11, S12).",
   "actions": [
    "scrollTo:#sources"
   ]

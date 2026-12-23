@@ -15,7 +15,7 @@
       "mobile": true
     },
     "url": "",
-    "focus": "The one-line answer naming where to aim on the green, the handicap at 15 and distance at 150 yd, and the headline giving an aim left of the flag in yards with expected strokes and the strokes saved over aiming at the flag."
+    "focus": "Handicap 15 and 150 yd, and the headline giving an aim left of the flag in yards with the strokes it saves over aiming at the flag. Expected strokes one tap away."
   },
   {
     "id": "phone-coach-18-water-right",
@@ -33,7 +33,7 @@
       "mobile": true
     },
     "url": "g=water-right-pin-right&h=18&d=150",
-    "focus": "Handicap 18 and 150 yd, the preset named, the headline aim offset from the flag in yards with the strokes saved, and the map showing the water to the right and the best aim marked."
+    "focus": "Handicap 18 and 150 yd, the headline aim offset from the flag in yards with the strokes saved, and the map showing the water to the right and the best aim marked. The preset's name one tap away."
   },
   {
     "id": "phone-aim-at-flag",
@@ -50,7 +50,7 @@
       "mobile": true
     },
     "url": "h=18&d=150&ax=9&ay=0",
-    "focus": "The KPI cards at the flag aim: expected strokes, green %, water % and strokes worse than the best aim, each a readable number labeled modeled.",
+    "focus": "The cards at the flag aim: expected strokes, green %, water % and strokes worse than the best aim, each a readable number labeled estimate or modeled.",
     "actions": [
       "scrollTo:#cards"
     ]
@@ -70,7 +70,7 @@
       "mobile": true
     },
     "url": "h=0&d=100",
-    "focus": "Handicap 0 and 100 yd, the headline aim close to the flag with its small saving or a tossup wording, and expected strokes."
+    "focus": "Handicap 0 and 100 yd, and the headline aim close to the flag with its small saving or a tossup wording. Expected strokes one tap away."
   },
   {
     "id": "phone-landscape-dispersion",
@@ -87,7 +87,7 @@
       "mobile": true
     },
     "url": "h=10&d=150",
-    "focus": "Lateral and depth SD in yards with their basis (derived or modeled), the mishit share, and the Broadie tee-shot reading with its band named as a second reading.",
+    "focus": "Lateral and depth SD in yards with their basis (derived, or estimate or modeled), the mishit share, and the Broadie tee-shot reading with its band named as a second reading.",
     "actions": [
       "scrollTo:#dispersion"
     ]
@@ -108,7 +108,7 @@
       "mobile": true
     },
     "url": "h=28&d=120",
-    "focus": "Handicap 28 and 120 yd, the headline aim and strokes, and a modeled label on the numbers because 28 is above the measured range."
+    "focus": "Handicap 28 and 120 yd, the headline aim and strokes saved, and an estimate or modeled label on them because 28 is above the measured range."
   },
   {
     "id": "tablet-coach-draw",
@@ -126,7 +126,7 @@
       "mobile": true
     },
     "url": "g=bunker-short-pin-front&h=12&d=130&hz=bunker:short:0:6:20,water:left:4:40",
-    "focus": "The map with the green, the short bunker, the water left, the front pin, the dispersion rings and the best aim; the headline aim offset and strokes; the bunker and water percentages."
+    "focus": "The map with the green, the short bunker, the water left, the front pin, the spread of shots and the best aim; the headline aim offset and strokes saved. The bunker and water percentages one tap away."
   },
   {
     "id": "tablet-override",
@@ -144,7 +144,7 @@
       "mobile": true
     },
     "url": "h=15&d=150&ol=6&od=12",
-    "focus": "The override values 6 and 12 yd shown and marked user input, the modeled values they replace, and the updated best aim or expected strokes in view.",
+    "focus": "The override values 6 and 12 yd shown and marked as the user's own, the estimate they replace, and the updated best aim in view.",
     "actions": [
       "scrollTo:#dispersion"
     ]
@@ -165,7 +165,7 @@
       "mobile": true
     },
     "url": "g=open-green&h=15&d=150",
-    "focus": "The tossup wording in the headline (aim at the flag or the middle, under 0.05 strokes apart), expected strokes, and green %."
+    "focus": "The tossup wording in the headline (aim at the flag or the middle, under 0.05 strokes apart). Expected strokes and green % one tap away."
   },
   {
     "id": "laptop-long-narrow-metric",
@@ -183,7 +183,7 @@
       "mobile": false
     },
     "url": "g=long-narrow-water-short&h=20&d=90&u=metric",
-    "focus": "Distance shown in metres, the headline aim offset in metres with strokes saved, the water short on the map, the water %, and a line on why the aim sits long if it does."
+    "focus": "Distance shown in metres, the headline aim offset in metres with strokes saved, and the water short on the map. The water % and the line on why the aim sits long one tap away."
   },
   {
     "id": "laptop-sources",
@@ -221,6 +221,6 @@
       "mobile": false
     },
     "url": "g=water-left-pin-left&h=5&d=180&r=3.5",
-    "focus": "Handicap 5, 180 yd and ratio 3.5 shown, the headline aim right of the flag in yards with strokes saved, the water left on the map, and the water %."
+    "focus": "Handicap 5 and 180 yd, the headline aim right of the flag in yards with strokes saved, and the water left on the map. The ratio 3.5 and the water % one tap away."
   }
 ]

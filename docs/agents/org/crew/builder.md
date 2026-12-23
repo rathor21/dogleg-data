@@ -2,17 +2,24 @@
 
 ## Input
 
-`SPEC.md`, `SOURCES.md`, the merged contract (public tests in `analysis/<NNN>-<slug>/tests/`, browser scenarios in `eval/<slug>/cases.json`, rubric in `eval/<slug>/rubric.md`), and `NOTES.md` from earlier attempts.
+`SPEC.md`, `SOURCES.md`, the merged contract (public tests in `analysis/<NNN>-<slug>/tests/`, browser scenarios in `eval/<slug>/cases.json`, rubric in `eval/<slug>/rubric.md` with the shared claims in `eval/shared/design-claims.md`), `.impeccable.md`, `docs/design/parts.html`, and `NOTES.md` from earlier attempts.
 
 ## Output
 
 - The model in Python under `analysis/<NNN>-<slug>/`, with every public test passing. Do not edit the tests.
 - An export of the model's outputs to `site/<slug>/data/` and a parity test, in the pattern of `analysis/004-ball-flight-laws/export.py` and `site/ball-flight/tests/parity.mjs`.
-- The browser tool at `site/<slug>/tool.html` and the short explainer page at `site/<slug>/index.html`, following `.impeccable.md` and the ball flight lab's patterns.
+- The browser tool on one page at `site/<slug>/index.html`, built from `site/assets/css/dd.css`, `site/assets/js/dd.js` and the markup in `docs/design/parts.html`. The explanation sits in folds and search answers on the same page. Page order is in `.impeccable.md`, "The page of a tool".
 - A results file for every published number.
 
 ## Rules
 
+- A spec or contract merged before 2026-12-22 describes the old page: hero art, S-numbers and MODELED tags beside every number. Its reference values and tests still bind. Its page notes give way to `.impeccable.md`.
+- One question, one answer, one picture on the first screen. The answer is one short sentence with one big number, and one plain line near it names the source.
+- At most 12 controls on the first screen. Show the two or three inputs that change the answer most. Put the rest in a fold with a label that says what it holds.
+- No text under 14px at any width, inside pictures too.
+- Handicaps run 0 to 30 and the default is 15. `dd.js` holds the handicap control and remembers the reader's number. Each handicap gets a number or a plain sentence saying we have no data. A modeled number says "estimate" beside it.
+- The page's own CSS covers its picture. Colors, type, bands, tiles, controls, folds and tables come from `dd.css`. Never load `site.css`.
+- `node scripts/design/measure.mjs site /tmp/measure.json <page> --gate` exits 0 before you report.
 - Phone, tablet, and laptop widths with no console errors and no serious axe failures.
 - `node scripts/org/check.mjs <slug>` exits 0 before you report. It checks the text as the page prints it, so sentences built from names and numbers count.
 - Every number in static HTML has a row in `results/`, written by `export.py`.

@@ -264,7 +264,7 @@ async function runAction(page, action, ctx) {
     await page.evaluate((v) => { const t = document.getElementById("tab-" + v); if (t) t.click(); }, arg);
   } else if (name === "scrollTo") {
     if (ctx.beforeScroll) { await ctx.beforeScroll(); ctx.beforeScroll = null; }
-    const ok = await page.evaluate((sel) => { const e = document.querySelector(sel); if (!e) return false; e.scrollIntoView({ block: "start", behavior: "instant" }); return true; }, arg);
+    const ok = await page.evaluate((sel) => { const e = document.querySelector(sel); if (!e) return false; for (let d = e.closest("details"); d; d = d.parentElement?.closest("details")) d.open = true; e.querySelectorAll(":scope > details").forEach((d) => { d.open = true; }); e.scrollIntoView({ block: "start", behavior: "instant" }); return true; }, arg);
     if (!ok) throw new CaseError("action_failed", "scrollTo: no element " + arg);
     await sleep(300);
   } else {

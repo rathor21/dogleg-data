@@ -37,7 +37,7 @@ Scope: who else answers "what do the numbers say" for golfers, and where the ope
 
 ### Positioning statement
 
-For the 8-to-30 handicap who hears tour-derived advice, Dogleg Data is the independent analysis brand that reruns the numbers at your handicap, names every source, labels every modeled figure, and publishes what peer review caught. Unlike stat accounts, it ships decision models you can run yourself; unlike DECADE, it is free and shows the work; unlike Shot Scope and Arccos content, it sells nothing.
+For the golfer with a handicap from 0 to 30 who hears tour-derived advice, Dogleg Data is the independent analysis brand that reruns the numbers at your handicap, names every source, labels every modeled figure, and publishes what peer review caught. Unlike stat accounts, it ships decision models you can run yourself; unlike DECADE, it is free and shows the work; unlike Shot Scope and Arccos content, it sells nothing.
 
 ### Threats
 
@@ -60,7 +60,7 @@ Ranked. Move 1 is new work; Moves 2 and 3 sharpen what the growth plan already s
 **The strategy.** Add email capture plus a lead magnet to doglegdata.com before the July 7 post. Launch spikes are one-time events; the list is the only asset that compounds and can't be throttled (marketing-ideas #30, algorithm-proof distribution). Right now the site's only conversion action is "follow on X."
 
 **The playbook.**
-1. Build the lead magnet: "The Percentages Card," a one-page PDF: fairway-vs-rough break-even yards by handicap at 100/125/150/175 yards, the scramble decision rule, the 240-yard crossover (credited to Stagner/Arccos published data), every modeled figure starred. It is the five charts compressed to a card someone screenshots at the range. Cream paper, chart badge, source lines: the card itself is brand distribution (#35, logo where users screenshot).
+1. Build the lead magnet: "The Percentages Card," a one-page PDF: fairway-vs-rough break-even yards by handicap at 100/125/150/175 yards, the scramble decision rule, the 240-yard crossover (credited to Stagner/Arccos published data), every estimate starred. It is the five charts compressed to a card someone screenshots at the range. Scoreboard green, white tiles, our mark and source lines: the card itself is brand distribution (#35, logo where users screenshot).
 2. Add a one-field email form to the homepage and the analysis page footer: "Get the Percentages Card and the next analysis when it survives review." Use Buttondown, Kit, or similar free tier; deliver the PDF on confirm.
 3. Wire the lead-magnet posts (section 6) to this page, not to a DM-only mechanic, so LinkedIn and site visitors convert too.
 4. Log subscriber count as a sixth metric in the monthly review sheet.

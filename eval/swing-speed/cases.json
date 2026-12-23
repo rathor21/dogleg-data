@@ -15,7 +15,7 @@
    "mobile": true
   },
   "url": "",
-  "focus": "The headline '+5 mph: about 10 yd longer, worth about 1.0 stroke a round' as the one focal element, with MODELED beside the yards and S16 beside the strokes; speed now 94 mph club speed and the 5 mph gain selected; all on the first screen."
+  "focus": "The headline '+5 mph: about 10 yd longer, worth about 1.0 stroke a round' with the yards as the one focal number, labeled estimate or modeled, and the strokes' source named (S16); 94 mph club speed and the 5 mph gain selected; all on the first screen."
  },
  {
   "id": "phone-two-mph",
@@ -33,7 +33,7 @@
    "mobile": true
   },
   "url": "g=2",
-  "focus": "'+2 mph: about 4 yd longer, worth about 0.4 strokes a round'; the 2 mph preset selected and labeled with trials and S20 beside it; 94 mph club speed."
+  "focus": "'+2 mph: about 4 yd longer, worth about 0.4 strokes a round'; the 2 mph gain selected; 94 mph club speed. The note that 2 mph is what trials measured (S20) one tap away."
  },
  {
   "id": "phone-ball-speed",
@@ -51,7 +51,7 @@
    "mobile": true
   },
   "url": "k=ball&v=133",
-  "focus": "Ball speed selected with 133 mph typed; the converted club speed 92 mph at smash 1.44 shown; headline '+5 mph: about 10 yd longer, worth about 1.0 stroke a round'."
+  "focus": "Headline '+5 mph: about 10 yd longer, worth about 1.0 stroke a round' with ball speed selected and 133 mph typed. The converted club speed 92 mph at smash 1.44 one tap away."
  },
  {
   "id": "phone-land-default",
@@ -86,7 +86,7 @@
    "mobile": true
   },
   "url": "u=m",
-  "focus": "Now and after rows: club 94 and 99 mph, ball 135 and 143 mph, carry 194 and 208 m (+14), total 218 and 227 m (+9); carry and total marked MODELED; one precision per column.",
+  "focus": "Now and after rows: club 94 and 99 mph, ball 135 and 143 mph, carry 194 and 208 m (+14), total 218 and 227 m (+9); carry and total labeled estimate or modeled; one precision per column.",
   "actions": [
    "scrollTo:#strip"
   ]
@@ -107,7 +107,7 @@
    "mobile": true
   },
   "url": "v=112",
-  "focus": "'+5 mph: about 8 yd longer, worth about 0.8 strokes a round' with a second, quieter Tour line of 0.6 strokes a round with S16 beside it; 112 mph shown as the speed now."
+  "focus": "'+5 mph: about 8 yd longer, worth about 0.8 strokes a round' with 112 mph as the speed now. The Tour line of 0.6 strokes a round (S16) quieter than the headline or one tap away."
  },
  {
   "id": "tablet-ladder",
@@ -144,7 +144,7 @@
    "mobile": true
   },
   "url": "",
-  "focus": "The caution that vendor figures are ceilings sits before any figure; the page's 2.0 yd total and 3.0 yd carry per mph marked MODELED; TrackMan up to 3 (S1), FlightScope up to 2.5 carry (S3), about 2 per mph of ball speed (S2, S4), 3.2 from the 2010 chart (S5).",
+  "focus": "The caution that vendor figures are ceilings sits before any figure; the page's 2.0 yd total and 3.0 yd carry per mph labeled estimate or modeled; TrackMan up to 3 (S1), FlightScope up to 2.5 carry (S3), about 2 per mph of ball speed (S2, S4), 3.2 from the 2010 chart (S5).",
   "actions": [
    "scrollTo:#thumb"
   ]
@@ -184,7 +184,7 @@
    "mobile": false
   },
   "url": "",
-  "focus": "The headline '+5 mph: about 10 yd longer, worth about 1.0 stroke a round' as the one focal element with MODELED and S16; the speed, kind and gain inputs beside or above it, quieter."
+  "focus": "The headline '+5 mph: about 10 yd longer, worth about 1.0 stroke a round' with the yards as the one focal number, labeled estimate or modeled, and the strokes' source named (S16); the speed and gain inputs quieter. Club or ball speed and smash one tap away."
  },
  {
   "id": "laptop-training",
@@ -221,7 +221,7 @@
    "mobile": false
   },
   "url": "",
-  "focus": "The 004 model and its amateur driver preset marked MODELED; the range starts at 75 mph; smash changes only the ball speed column; the strokes figure is an average association with fairway hit held (S16); S6 not read.",
+  "focus": "The 004 model and its amateur driver preset labeled estimate or modeled; the range starts at 75 mph; smash changes only the ball speed column; the strokes figure is an average association with fairway hit held (S16); S6 not read.",
   "actions": [
    "scrollTo:#sources"
   ]

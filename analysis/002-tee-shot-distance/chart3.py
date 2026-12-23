@@ -77,7 +77,7 @@ for club in CLUBS:
     club_rows.append((club, total, approach, lie))
 
 COLOR = style.TIER_COLORS[TIER]
-MUTED = "#8A7F6E"  # saddle, the secondary segment
+MUTED = style.SUBINK  # the secondary segment
 
 
 def build_figure(figsize, dpi, outpath):

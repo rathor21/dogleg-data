@@ -16,7 +16,7 @@ Honest framing from the strategy doc stands: PH's crowd is makers, not golfers. 
 **Links:** https://doglegdata.com (primary), dashboard as the product URL
 
 **Description:**
-> Free interactive golf decision models for the 8-to-30 handicap. Most golf advice was computed from tour data; Dogleg Data reruns the math at your handicap. A break-even explorer (how much is the fairway worth at your distance), a Monte Carlo GIR simulator, and a scramble decision calculator. Every source named on the chart, every modeled number labeled, peer-review notes published. No signup, no ads.
+> Free interactive golf decision models for handicaps 0 to 30. Most golf advice was computed from tour data; Dogleg Data reruns the math at your handicap. A break-even explorer (how much is the fairway worth at your distance), a Monte Carlo GIR simulator, and a scramble decision calculator. Every source named on the chart, every modeled number labeled, peer-review notes published. No signup, no ads.
 
 **Gallery (in order):** quote card (launch/quote_card_150yd.png), chart 1, chart 2, dashboard screenshot (take on production), chart 5. First image is the social preview; the quote card is built for that.
 

@@ -15,7 +15,7 @@
    "mobile": true
   },
   "url": "",
-  "focus": "The one-line answer that no single tee height wins, the club speed 95 mph, the usual tee height 1.3 in labeled as the US Open mean, the new tee height control, and the modeled carry 216 yd."
+  "focus": "The answer that no single tee height wins, the club speed 95 mph, the usual tee height 1.3 in and the new tee height control. The carry 216 yd, labeled estimate or modeled, and the note that 1.3 in is the US Open mean one tap away."
  },
  {
   "id": "phone-range-lower-half",
@@ -33,7 +33,7 @@
    "mobile": true
   },
   "url": "cs=95&u=1.3&t=0.8",
-  "focus": "The inputs 95 mph, 1.3 in and 0.8 in, and the headline: strike about 2.1 mm lower on the face, attack angle about 0.9 deg lower, modeled carry 216 to 214 yd (a change of about -2.3 yd)."
+  "focus": "The inputs 95 mph, 1.3 in and 0.8 in, and the change in carry of about -2.3 yd (216 to 214 yd), labeled estimate or modeled. The strike about 2.1 mm lower and the attack angle about 0.9 deg lower one tap away."
  },
  {
   "id": "phone-raise-tee",
@@ -50,7 +50,7 @@
    "mobile": true
   },
   "url": "cs=95&u=1.3&t=1.8",
-  "focus": "The inputs 1.3 in and 1.8 in, the strike about 2.1 mm higher and attack about 0.9 deg higher, modeled carry 216 to 218 yd (about +1.7 yd), and a note that 1.8 in is outside the heights the sources cover."
+  "focus": "The inputs 1.3 in and 1.8 in, the change in carry of about +1.7 yd (216 to 218 yd), labeled estimate or modeled, and a note that 1.8 in is outside the heights the sources cover. The strike about 2.1 mm higher and the attack about 0.9 deg higher one tap away."
  },
  {
   "id": "phone-two-levers",
@@ -88,7 +88,7 @@
    "mobile": true
   },
   "url": "cs=100&u=1.2&t=0.9&mm=1&m=1",
-  "focus": "Tee heights shown in mm (about 30 and 23), the club speed 100 mph, and modeled carry in metres, about 212 to 210 m."
+  "focus": "Tee heights shown in mm (about 30 and 23), the club speed 100 mph, and the carry in metres, about 212 to 210 m, labeled estimate or modeled."
  },
  {
   "id": "phone-landscape-faster",
@@ -105,7 +105,7 @@
    "mobile": true
   },
   "url": "cs=105&u=1.5&t=1.0",
-  "focus": "The inputs 105 mph, 1.5 in and 1.0 in, the headline with modeled carry 247 to 244 yd, and the side view of ball, tee and ground."
+  "focus": "The inputs 105 mph, 1.5 in and 1.0 in, the change in carry (247 to 244 yd), labeled estimate or modeled, and the side view of ball, tee and ground."
  },
  {
   "id": "tablet-women-set",
@@ -122,7 +122,7 @@
    "mobile": true
   },
   "url": "cs=85&u=1.2&t=0.7&set=women_p2",
-  "focus": "The set named women Phase II with its sample (7 players) and the warning that it mixed driver and 3-wood, the modeled carry per inch (about 3.3 yd) beside the measured 27.2 yd per inch, and which is larger.",
+  "focus": "The set named women Phase II with its sample (7 players) and the warning that it mixed driver and 3-wood, the carry per inch (about 3.3 yd, labeled estimate or modeled) beside the measured 27.2 yd per inch, and which is larger.",
   "actions": [
    "scrollTo:#check"
   ]
@@ -183,7 +183,7 @@
    "mobile": false
   },
   "url": "cs=110&u=1.5&t=1.0&a=3&sh=-3",
-  "focus": "The inputs 110 mph, +3 deg, -3 mm, 1.5 in and 1.0 in, modeled carry 270 to 266 yd, and the two levers: strike about -2.7 yd, attack about -1.3 yd."
+  "focus": "The inputs 110 mph, 1.5 in and 1.0 in, and the change in carry (270 to 266 yd), labeled estimate or modeled. The +3 deg attack, the -3 mm strike and the two causes (strike about -2.7 yd, attack about -1.3 yd) one tap away."
  },
  {
   "id": "laptop-driver-only-check",
@@ -200,7 +200,7 @@
    "mobile": false
   },
   "url": "set=men_p1_driver",
-  "focus": "The set named driver only with n = 3, the modeled carry per inch about 3.7 yd beside the measured 5.94 yd, and the note that the model holds club speed.",
+  "focus": "The set named driver only with n = 3, the carry per inch about 3.7 yd, labeled estimate or modeled, beside the measured 5.94 yd, and the note that the model holds club speed.",
   "actions": [
    "scrollTo:#check"
   ]

@@ -15,7 +15,7 @@
    "mobile": true
   },
   "url": "",
-  "focus": "The count 0.80 s back, 0.27 s down: 3.0 to 1 as the one focal element with the play button beside it, no larger; the 24/8 preset selected and named with 30 fps (S5); the other preset chips and the visual count's marks at 0, 0.80 s and 1.07 s on the first screen."
+  "focus": "The count 0.80 s back, 0.27 s down: 3.0 to 1 as the one focal element with the play button beside it, no larger; the 24/8 count selected and its source named (S5); the picture's marks at 0, 0.80 s and 1.07 s. The other counts one tap away."
  },
  {
   "id": "phone-preset-21-7",
@@ -67,7 +67,7 @@
    "mobile": true
   },
   "url": "s=beat",
-  "focus": "The count 0.80 s back, 0.27 s down: 3.0 to 1 still the focal element; the beat shown as 0.27 s a beat and 225 bpm, with the backswing as three beats; the beat choice shown as selected."
+  "focus": "The count 0.80 s back, 0.27 s down: 3.0 to 1 still the focal element, with play beside it. The beat of 0.27 s and 225 bpm, the backswing as three beats and the selected beat choice one tap away."
  },
  {
   "id": "phone-landscape-27-9",
@@ -84,7 +84,7 @@
    "mobile": true
   },
   "url": "t=27-9",
-  "focus": "The count 0.90 s back, 0.30 s down: 3.0 to 1, the play button and the preset chips on the first screen; 27/9 selected."
+  "focus": "The count 0.90 s back, 0.30 s down: 3.0 to 1 and the play button on the first screen, with 27/9 named as the count. The other counts one tap away."
  },
  {
   "id": "phone-custom-student",
@@ -140,7 +140,7 @@
    "mobile": true
   },
   "url": "l=0&b=900&d=250&p=6",
-  "focus": "The count 0.90 s back, 0.25 s down: 3.6 to 1 as the focal element; the ratio lock shown off; the pause reads 6 s; backswing 0.90 s and downswing 0.25 s in their inputs."
+  "focus": "The count 0.90 s back, 0.25 s down: 3.6 to 1 as the focal element, with the backswing and downswing times it uses. The ratio lock shown off and the 6 s pause one tap away."
  },
  {
   "id": "tablet-three-to-one",
@@ -177,7 +177,7 @@
    "mobile": false
   },
   "url": "",
-  "focus": "The count 0.80 s back, 0.27 s down: 3.0 to 1 as the one focal element with play beside it; the presets with 24/8 selected; the backswing and downswing inputs, the ratio lock, the pause of 4 s and the sound choice visible; the visual count's marks at 0, 0.80 s and 1.07 s."
+  "focus": "The count 0.80 s back, 0.27 s down: 3.0 to 1 as the one focal element with play beside it; 24/8 selected; the picture's marks at 0, 0.80 s and 1.07 s. The typed times, the ratio lock, the pause of 4 s and the sound choice one tap away."
  },
  {
   "id": "laptop-coach-card",

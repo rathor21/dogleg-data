@@ -1,5 +1,7 @@
 # Dogleg Data Website — Implementation Plan
 
+> History: this plan describes the first design. The current rules are in [.impeccable.md](../../.impeccable.md), and [ADR 0005](../adr/0005-scoreboard-design.md) says why they changed.
+
 Goal: launch-ready static website for Dogleg Data with the Fairway vs. Rough analysis as post #1, the interactive dashboard integrated, brand images placed, and SEO in place.
 
 ## Constraints and context

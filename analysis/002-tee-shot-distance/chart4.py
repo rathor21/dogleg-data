@@ -42,7 +42,7 @@ wood_price = np.array([
 ])
 MAX_PRICE = float(wood_price.max())
 
-CMAP = LinearSegmentedColormap.from_list("dogleg", ["#EDF1F6", "#5B7FA6", "#C05A36"])
+CMAP = LinearSegmentedColormap.from_list("dogleg", style.AMOUNT)
 
 
 def build_figure(figsize, dpi, outpath):
