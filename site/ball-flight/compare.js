@@ -1,90 +1,51 @@
 /*
- * Compare mode. "Pin this shot" freezes the current shot as A (drawn in a second
- * color on the range and the views). The live shot is B. The table shows A, B and
- * the change from A to B for the numbers an instructor talks about.
+ * Compare two shots. "Keep this as shot A" freezes the shot on screen, drawn in blue. The live shot is B, in
+ * red. The table gives both, and the change from A to B, in the order the ball flies.
  *
- * Values are the display frame (positive is right for both hands). A pinned shot
- * is tied to the hand it was pinned with, so flipping the hand clears it.
+ * A kept shot belongs to the hand it was hit with, so a change of hand clears it.
  */
-import { METRICS, fmt } from "./tiles.js";
+import { METRICS, fmt, show } from "./tiles.js";
 
-const ROWS = ["carry_yd", "max_height_yd", "curve_yd", "side_yd", "launch_deg", "spin_rpm"];
-// On a short screen the table keeps carry, curve, side and the shot name, so it fits above the fold.
-const MORE = new Set(["max_height_yd", "launch_deg", "spin_rpm"]);
+const ROWS = [["Starts", "launch_dir_deg"], ["Curves", "curve_yd"], ["Finishes", "side_yd"], ["Carries", "carry_yd"], ["Height", "max_height_yd"]];
 
-export function createCompare({ model, store, range, hooks }) {
-  const $ = (s) => document.querySelector(s);
-  const pinBtn = $("#pin-btn");
-  const clearBtn = $("#clear-pin-btn");
-  const status = $("#pin-status");
-  const table = $("#cmp-body");
-  let pinned = null;
+export function createCompare({ words, onChange }) {
+  const pinBtn = document.querySelector("#pin-btn");
+  const clearBtn = document.querySelector("#clear-pin-btn");
+  const body = document.querySelector("#cmp-body");
+  const note = document.querySelector("#cmp-note");
+  let now = null;
+  let kept = null;
 
-  const clubName = (id) => model.clubs.find((c) => c.id === id).name;
-  const playerName = (id) => model.players.find((p) => p.id === id).name;
+  const nameOf = (c) => c.s.classification?.name ?? "No carry";
 
-  function pin(current) {
-    const setup = store.snapshot();
-    pinned = {
-      hand: setup.hand,
-      title: `${clubName(setup.club)}, ${playerName(setup.player)}`,
-      name: current.s.classification ? current.s.classification.name : "No carry",
-      values: Object.fromEntries(ROWS.map((m) => [m, current.values[m].disp])),
-      rangeShot: current.rangeShot,
-    };
-    range.setPinned(pinned.rangeShot, "A");
-    range.setLiveTag("B");
-    hooks.changed();
+  /** B minus A, from the numbers as they show, so the table always adds up. */
+  function change(metric, a, b) {
+    const { dec, ends, unit } = METRICS[metric];
+    const d = Number((Number(b.toFixed(dec)) - Number(a.toFixed(dec))).toFixed(dec));
+    if (d === 0) return "same";
+    if (ends) return `${show(metric, d)}`;
+    return `${fmt(d, dec, true)} ${unit}`;
   }
 
-  function clear() {
-    if (!pinned) return;
-    pinned = null;
-    range.setPinned(null);
-    range.setLiveTag("");
-    hooks.changed();
-  }
+  pinBtn.addEventListener("click", () => {
+    kept = { name: nameOf(now), values: now.values, shot: now.rangeShot, off: now.values.side_yd.disp, tiles: words.rangeTiles(now, "A") };
+    onChange();
+  });
+  clearBtn.addEventListener("click", () => { kept = null; onChange(); });
 
-  /** Leaving Compare mode drops the pin and the "B" tag. */
-  function reset() {
-    pinned = null;
-    range.setPinned(null);
-    range.setLiveTag("");
-  }
-
-  function render(current) {
-    clearBtn.disabled = !pinned;
-    pinBtn.textContent = pinned ? "Re-pin this shot as A" : "Pin this shot";
-    // The table is always there, so pinning a shot fills the A column and the layout does not jump.
-    // Before a pin it shows the shot as B, with A and the change left empty.
-    table.closest("table").hidden = false;
-    const bName = current.s.classification ? current.s.classification.name : "No carry";
-    status.textContent = pinned
-      ? `A is pinned: ${pinned.title}. Keep adjusting for B.`
-      : "No shot pinned yet. Set up a shot, then pin it as A.";
-    const rows = ROWS.map((m) => {
-      const M = METRICS[m];
-      const dec = M.dec;
-      const unit = M.unit === "°" ? "°" : M.unit ? " " + M.unit : "";
-      const b = Number(current.values[m].disp.toFixed(dec));
-      const cls = MORE.has(m) ? ' class="cmp-more"' : "";
-      if (!pinned) {
-        return `<tr${cls}><th scope="row">${M.label}</th><td></td><td>${fmt(b, dec, M.signed, M.grouped)}${unit}</td><td></td></tr>`;
-      }
-      // The difference comes from the numbers as shown, so the table always adds up.
-      const a = Number(pinned.values[m].toFixed(dec));
-      const d = Number((b - a).toFixed(dec));
-      const same = d === 0;
-      return `<tr${cls}><th scope="row">${M.label}</th><td>${fmt(a, dec, M.signed, M.grouped)}${unit}</td><td>${fmt(b, dec, M.signed, M.grouped)}${unit}</td>`
-        + `<td class="cmp-d${same ? " zero" : ""}">${same ? "same" : fmt(d, dec, true, M.grouped) + unit}</td></tr>`;
-    });
-    rows.push(pinned
-      ? `<tr><th scope="row">Shot</th><td>${pinned.name}</td><td>${bName}</td><td class="cmp-d${pinned.name === bName ? " zero" : ""}">${pinned.name === bName ? "same" : "changed"}</td></tr>`
-      : `<tr><th scope="row">Shot</th><td></td><td>${bName}</td><td></td></tr>`);
-    table.innerHTML = rows.join("");
-  }
-
-  pinBtn.addEventListener("click", () => hooks.pinRequest());
-  clearBtn.addEventListener("click", clear);
-  return { pin, clear, reset, render, get pinned() { return pinned; } };
+  return {
+    get kept() { return kept; },
+    clear() { kept = null; },
+    render(c) {
+      now = c;
+      clearBtn.hidden = !kept;
+      pinBtn.textContent = kept ? "Replace shot A" : "Keep this as shot A";
+      note.textContent = kept ? "Move the path or the face to change shot B." : "Set up the first shot, keep it as shot A, then change the swing.";
+      const cell = (label, text) => `<td data-label="${label}">${text}</td>`;
+      const row = (name, a, b, d) => `<tr><th scope="row">${name}</th>${cell("Shot A", a)}${cell("Shot B", b)}${cell("Change", d)}</tr>`;
+      const none = "&ndash;";
+      body.innerHTML = row("Shot", kept?.name ?? none, nameOf(c), kept ? (kept.name === nameOf(c) ? "same" : "new shape") : none)
+        + ROWS.map(([name, k]) => row(name, kept ? show(k, kept.values[k].disp) : none, show(k, c.values[k].disp), kept ? change(k, kept.values[k].disp, c.values[k].disp) : none)).join("");
+    },
+  };
 }

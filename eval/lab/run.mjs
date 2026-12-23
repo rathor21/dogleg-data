@@ -346,20 +346,19 @@ const ABOVE_FOLD = () => {
     const h = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
     return (w * h) / (r.width * r.height);
   };
-  const label = frac(document.getElementById("shot-label"));
-  const canvas = frac(document.getElementById("range-canvas"));
+  // Compare on a short screen has the shot names in its table.
+  const label = Math.max(frac(document.getElementById("shot-label")), frac(document.getElementById("cmp-body")));
+  // The picture: the map, the range or the nine windows, whichever shows.
+  const canvas = Math.max(...["map", "range-canvas", "win-grid"].map((id) => frac(document.getElementById(id))));
   return { label, canvas, ok: label > 0 && canvas > 0 };
 };
 
 const RENDERED_STATE = () => {
   const t = (s, r = document) => { const e = r.querySelector(s); return e ? e.textContent.replace(/\s+/g, " ").trim() : ""; };
-  const label = [t("#sl-name"), t("#sl-finish"), t("#sl-line")].filter(Boolean).join(" | ");
-  const tiles = [...document.querySelectorAll("#key-tiles .tile")].map((e) => {
-    const parts = [t(".tile-label", e), (t(".v", e) + " " + t(".u", e)).trim(), t(".tile-word", e)].filter(Boolean);
-    return parts.join(" ");
-  }).filter(Boolean).join("; ");
-  const mode = document.querySelector('#mode-seg [aria-checked="true"]');
-  return { label, tiles, mode: mode ? mode.textContent.trim() : "", url: location.search };
+  const label = [t("#sl-name"), t("#big") + " " + t("#big-unit"), t("#sl-finish"), t("#sl-line")].filter(Boolean).join(" | ");
+  const tiles = [...document.querySelectorAll("#swing .slider, #recipe:not([hidden]) > div")].map((e) => e.innerText.replace(/\s+/g, " ").trim()).join("; ");
+  const mode = { e: "One shot", w: "Nine windows", c: "Compare two shots" }[document.body.dataset.mode] || "";
+  return { label, tiles, mode, url: location.search };
 };
 
 // ---------------------------------------------------------------- pass 1: screenshots and DOM metrics

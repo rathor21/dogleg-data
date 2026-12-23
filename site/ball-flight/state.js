@@ -13,11 +13,13 @@ export const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 export const round3 = (v) => Math.round(v * 1000) / 1000 + 0;
 export const snap = (v, step) => round3(Math.round(v / step) * step);
 
-const GROUP_DEFAULT_CLUB = { driver: "driver", wood: "3w", long_iron: "5i", short_iron: "7i", wedge: "pw" };
 // URL key to state key. Short keys keep shared links readable.
 const NUM_KEYS = { s: "clubSpeed", a: "attack", pa: "path", f: "face", l: "dynLoft", li: "lie", sx: "strikeToe", sy: "strikeUp" };
 const EXTRA_KEYS = ["lie", "strikeToe", "strikeUp"]; // 0 for a preset, a window or a plain link
-const MODES = ["e", "w", "c"]; // explore, 9 windows, compare
+const MODES = ["e", "w", "c"]; // one shot, nine windows, compare
+const KEYS = [...Object.keys(NUM_KEYS), "c", "p", "h", "m", "w", "lf", "pf", "v"];
+/** What an address with no lab key opens on: a common slice, with the path left of the target and the face at the target. */
+export const FIRST_SHOT = "c=driver&p=amateur&pa=-4&f=0";
 export const WINDOW_HEIGHTS = ["high", "mid", "low"];
 export const WINDOW_SHAPES = ["draw", "straight", "fade"];
 /** Window keys as windows.json spells them, in chart order: rows high to low, columns draw, straight, fade. */
@@ -32,8 +34,7 @@ export function createStore(model) {
   // the right-handed model frame) stays where it is and the path moves with the attack angle
   // along the club's swing plane. lie is the lie change at impact (degrees, positive toe up),
   // strikeToe and strikeUp the strike's offset from the face center in mm.
-  const state = { club: "7i", player: "pga", hand: "r", clubSpeed: 0, attack: 0, path: 0, face: 0, dynLoft: 0, spinTrim: 1, lie: 0, strikeToe: 0, strikeUp: 0, mode: "e", window: null, loftFollows: true, loftOffset: 0, loftOffsetIsMine: false, pathFollows: true, swingDir: 0 };
-  const lastClubInGroup = { ...GROUP_DEFAULT_CLUB };
+  const state = { club: "7i", player: "pga", hand: "r", clubSpeed: 0, attack: 0, path: 0, face: 0, dynLoft: 0, spinTrim: 1, lie: 0, strikeToe: 0, strikeUp: 0, mode: "e", view: "map", window: null, loftFollows: true, loftOffset: 0, loftOffsetIsMine: false, pathFollows: true, swingDir: 0 };
 
   const groupOf = (club = state.club) => clubById[club].group;
 
@@ -84,11 +85,6 @@ export function createStore(model) {
   function setPathFollows(on) {
     state.pathFollows = !!on;
     if (on) syncSwingDir();
-  }
-
-  /** The path the held swing direction would give at another attack angle (display frame), for notes. */
-  function pathAtAttack(attack) {
-    return round3(signOf() * clamp(model.swingPath(state.swingDir, attack, swingPlane()), PATH_LO, PATH_HI));
   }
 
   /** Call after a slider moves. The loft slider sets the offset, the path slider the swing direction. Attack pulls both along. */
@@ -176,21 +172,15 @@ export function createStore(model) {
     return p;
   }
 
-  /** The one way to change club: sets the club, remembers it for its group, and loads its preset (path and face stay). */
+  /** The one way to change club: sets the club and loads its preset (path and face stay). */
   function switchClub(id) {
     state.club = id;
-    lastClubInGroup[groupOf(id)] = id;
     applyBase(true);
   }
 
   /** The one writer of state.window (a window key, or null for none). */
   function selectWindow(key) {
     state.window = key;
-  }
-
-  /** What a pinned shot needs to remember about the setup, read through the store. */
-  function snapshot() {
-    return { club: state.club, player: state.player, hand: state.hand };
   }
 
   /**
@@ -215,6 +205,7 @@ export function createStore(model) {
     if (MODES.includes(mode)) out.mode = mode;
     const win = (get("w") || "").toLowerCase().replace(/-/g, "_");
     if (WINDOW_KEYS.includes(win)) out.window = win;
+    if (get("v") === "range") out.view = "range";
     const lf = (get("lf") || "").toLowerCase();
     if (lf === "1" || lf === "0") out.loftFollows = lf === "1";
     const pf = (get("pf") || "").toLowerCase();
@@ -229,17 +220,19 @@ export function createStore(model) {
   }
 
   /**
-   * Load state from a query string. Anything missing falls back to the preset
-   * for the club and player. In 9 Windows mode the club is the 7-iron and a
+   * Load state from a query string. With no lab key at all it is FIRST_SHOT. With any
+   * key, anything missing falls back to the preset for the club and player. In 9 Windows mode the club is the 7-iron and a
    * selected window is applied (afterPreset) before the numbers in the URL, so
    * a recipe you had adjusted comes back adjusted.
    */
   function loadFromSearch(search, afterPreset) {
-    const p = parseQuery(search);
+    const asked = new URLSearchParams(search);
+    const p = parseQuery(KEYS.some((k) => asked.has(k)) ? search : FIRST_SHOT);
     if (p.club) state.club = p.club;
     if (p.player) state.player = p.player;
     if (p.hand) state.hand = p.hand;
     state.mode = p.mode || "e";
+    state.view = p.view || "map";
     if (state.mode === "w") state.club = "7i";
     applyBase(false);
     if (p.loftFollows !== undefined) state.loftFollows = p.loftFollows;
@@ -251,7 +244,6 @@ export function createStore(model) {
     if (p.nums.dynLoft === undefined && state.loftFollows && !state.window) state.dynLoft = round3(clamp(chartLoft().dynLoft, LOFT_LO, LOFT_HI));
     syncLoftOffset();
     syncSwingDir(); // the link's path and attack are the held direction, whatever it was when the link was copied
-    lastClubInGroup[groupOf()] = state.club;
   }
 
   /** The share URL for a state, built synchronously (path and query, no origin). */
@@ -266,6 +258,7 @@ export function createStore(model) {
     // The lie and strike keys only appear when they are set, so an ordinary link stays short.
     for (const [k, key] of Object.entries(NUM_KEYS)) if (EXTRA_KEYS.includes(key) && Math.abs(st[key]) >= 0.005) q.set(k, r2(st[key]));
     if (st.mode === "w" && st.window) q.set("w", st.window.replace(/_/g, "-"));
+    if (st.view === "range") q.set("v", "range");
     return location.pathname + "?" + q.toString();
   }
 
@@ -305,10 +298,10 @@ export function createStore(model) {
     values.max_height_yd = { rh: ft(values.max_height_yd.rh), disp: ft(values.max_height_yd.disp) };
     const hb = bands.max_height_yd;
     if (hb) bands = { ...bands, max_height_yd: { ...hb, lo: ft(hb.lo), hi: ft(hb.hi), target: ft(hb.target) } };
-    // The Dynamic loft tile shows the effective loft. These let it say how the face moved it off the slider's loft.
+    // Every number shows the effective loft. These let it say how the face moved it off the slider's loft.
     values.dyn_loft_deg.input = s.launch.dynLoftInputDeg;
     values.dyn_loft_deg.faceToPathRh = s.launch.faceToPathDeg;
-    // The Face angle tile shows the effective face at the impact point. These let it say how the lie and the strike moved it.
+    // Every number shows the effective face at the impact point. These let it say how the lie and the strike moved it.
     values.face_deg.input = sign * s.launch.faceInputDeg + 0;
     values.face_deg.lie = d.lie;
     values.face_deg.strikeToe = d.strikeToe;
@@ -323,5 +316,5 @@ export function createStore(model) {
     return { norm, s, bands, values, rangeShot, group: groupOf(st.club) };
   }
 
-  return { state, lastClubInGroup, clubById, groupOf, applyPreset, applyBase, syncLoftOffset, loadIdeal, loadAverage, averageDiffers, afterSliderChange, setLoftFollows, followLoft, chartLoft, setPathFollows, syncSwingDir, followPath, pathAtAttack, swingPlane, switchClub, selectWindow, snapshot, parseQuery, loadFromSearch, buildUrl, compute };
+  return { state, groupOf, syncLoftOffset, syncSwingDir, loadIdeal, loadAverage, averageDiffers, applyBase, afterSliderChange, setLoftFollows, chartLoft, setPathFollows, swingPlane, switchClub, selectWindow, loadFromSearch, buildUrl, compute };
 }
