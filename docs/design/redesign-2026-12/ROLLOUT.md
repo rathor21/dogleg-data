@@ -53,14 +53,16 @@ The change to the judge needs Sunny's yes: [GATE_CHANGE.md](GATE_CHANGE.md).
 
 This runs beside stage 1 because it touches models and source logs, not page design.
 
-| Tool | Limit today | Fix |
-| --- | --- | --- |
-| Strokes | Greens hit falls to 0% at 30 | Add the 25 handicap figure. Three sites quote Shot Scope at 9% or 10%. |
-| Make-putt | No answer above 20 | Shot Scope figures for a 25 handicap exist on MyGolfSpy. Check them against the Arccos data. |
-| Hole-in-one, drop options | Data stops at 25 | Label 26 to 30 as an estimate, or find a source. |
-| Club gapping | 25 is the last group | Same. |
+Done on 2026-12-22.
 
-Each new number needs its original page opened and logged. The mockup's 9% is secondhand. No source we found covers a 30 handicap well, so 26 to 30 stays labeled as an estimate.
+| Tool | Before | Now |
+| --- | --- | --- |
+| Strokes | Greens hit fell to 0% at 30. Values at 5 and 15 were straight-line estimates. | Shot Scope's own figures at 0, 5, 10, 15, 20 and 25. Greens hit at 30 is 5.8%, an estimate. |
+| Make-putt | No answer above 20 | An estimate to 30, out to 14 feet. Past that there is no data. |
+| Hole-in-one, drop options | Stopped at 25 | An estimate from 26 to 30. |
+| Club gapping | 25 was the last group | An estimate from 26 to 30. |
+
+No source prints a full stat line for a 30 handicap, so 26 to 30 stays labeled as an estimate. Each `SOURCES.md` lists the pages opened. The weakest numbers are hole-in-one odds, the 7-iron and putts at a 30 handicap.
 
 Two tools keep a wider range. Course handicap and tee picker accept up to 54.0, because the handicap system does.
 
