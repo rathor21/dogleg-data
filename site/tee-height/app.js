@@ -12,14 +12,14 @@ import { closest } from "../assets/js/trackman-groups.js";
 import { drawTee } from "../assets/js/pictures/tee.js";
 import { loadModel } from "../ball-flight/flight.js";
 import { ATTACK_DEG, CLUB_SPEED_MPH, FACE_HEIGHT_MM, MM_PER_IN, STRIKE_UP_MM, TEE_INPUT_IN, createTee } from "./tee.js";
-import { DEFAULTS, parseQuery, toQuery } from "./view.js";
-import { SET_NAMES, words } from "./words.js";
+import { DEFAULTS, toQuery } from "./view.js";
+import { SET_NAMES, readState, words } from "./words.js";
 
 const $ = (id) => document.getElementById(id);
 const clamp = (v, [lo, hi]) => Math.min(hi, Math.max(lo, v));
 const query = location.search.slice(1);
-const st = parseQuery(query);
-let linked = !new URLSearchParams(query).has("t") || st.t === st.u; // the new tee follows the usual one until it moves
+const st = readState(query);
+let linked = st.t === st.u; // the new tee follows the usual one until it moves
 let group = "men";
 let tee, picture, thumb;
 
@@ -47,8 +47,8 @@ function render() {
     picture = drawTee($("tee-picture"), w.picture());
     thumb = drawTee($("thumb-picture"), w.thumbPicture());
   }
-  const q = toQuery(st);
-  history.replaceState(history.state, "", `${location.pathname}${q ? `?${q}` : ""}${location.hash}`);
+  const q = toQuery(st) || `t=${st.t}`; // an empty address would open on the first visit's tee
+  history.replaceState(history.state, "", `?${q}${location.hash}`);
 }
 
 // ---------------------------------------------------------------- the speed and the two tees, kept in inches

@@ -30,7 +30,7 @@ function render() {
   if (picture) picture(w.picture()); else picture = drawLanding($("flight"), w.picture());
   if ($("why").open) renderCharts(w);
   const q = toQuery(st);
-  history.replaceState(history.state, "", `${location.pathname}${q ? `?${q}` : ""}${location.hash}`);
+  history.replaceState(history.state, "", `?${q}${location.hash}`);
   $("card-link").textContent = location.href.replace(location.hash, "");
 }
 

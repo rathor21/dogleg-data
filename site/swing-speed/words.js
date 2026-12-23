@@ -20,7 +20,7 @@ export function words(st) {
     + `<p class="unit">${a.total_gain === 1 ? one : unit} longer off the tee with ${st.gain} more mph, an estimate</p>`
     + `<ul class="facts"><li><b>${a.strokes_round}</b>${strokesWord(a.strokes_round)}<br>a round</li><li><b>${signed(a.carry_gain)}</b>${a.carry_gain === 1 ? one : unit}<br>of carry</li><li><b>${a.per_mph_total}</b>${a.per_mph_total === "1.0" ? one : unit}<br>per mph</li></ul>`
     + `<p>${a.carry_gain > a.total_gain ? "Faster drives fly higher and land steeper, so you gain more in the air than you do after the roll." : "You gain about as much in the air as you do after the roll."}</p>`
-    + `<p class="source">The yards come from our ball flight model. The strokes are an average from amateur rounds in an R&amp;A and USGA study.</p>`;
+    + `<p class="source">Yards from our ball flight model. Strokes from amateur rounds in an R&amp;A and USGA study.</p>`;
 
   const strip = () => {
     const rows = [["Now", v.strip.now], [`${st.gain} mph more`, v.strip.after], ["Gain", v.strip.gain]];
