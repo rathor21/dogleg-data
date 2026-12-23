@@ -46,7 +46,7 @@ const n = (v) => v.toFixed(1);
 
 // ---------------------------------------------------------------- shots
 
-const EDGE = 7; // px. A dot closer to the frame than this would be cut in half, so it is left out.
+const RIM = 7; // px. A dot closer to the frame than this would be cut in half, so it is left out.
 
 // The normal curve read backwards: the share of shots to the left of a spot, to the spot (Acklam).
 function normal(p) {
@@ -236,7 +236,7 @@ export function aimSvg(data, { width = 690, height = 440, last = {} } = {}) {
   let [pole, left] = [cloth, false];
   search: for (let tall = cloth; tall < cloth + 90; tall += 3) for (const dir of [1, -1]) if (free(tall, dir)) { [pole, left] = [tall, dir < 0]; break search; }
 
-  const seen = data.shots.map(at).filter(([x, y]) => x > EDGE && x < width - EDGE && y > EDGE && y < height - EDGE);
+  const seen = data.shots.map(at).filter(([x, y]) => x > RIM && x < width - RIM && y > RIM && y < height - RIM);
   const labels = data.shapes.filter((z) => z.label).map((z) => ({ z, spot: labelSpot(z, f, words, seen) })).filter((l) => l.spot);
   const marks = marked.map(([x, y, r]) => ({ x: x - r, y: y - r, w: 2 * r, h: 2 * r }));
   const flag = { x: px - (left ? pennant + 3 : 5), y: py - pole - 2, w: pennant + 8, h: pole + 8 };
@@ -276,7 +276,7 @@ export function aimSvg(data, { width = 690, height = 440, last = {} } = {}) {
   });
 
   const flagSvg = ([x, y], tall, cls, dir = 1, size = tall) => `<g${cls}><ellipse cx="${n(x)}" cy="${n(y)}" rx="4.5" ry="3" fill="var(--gd)"/><path d="M${n(x)} ${n(y)}v-${tall}" stroke="var(--gd)" stroke-width="3"/><path class="pennant" d="M${n(x + dir)} ${n(y - tall)}l${n(size * 0.48 * dir)} ${n(size * 0.17)} ${n(-size * 0.48 * dir)} ${n(size * 0.18)}z" fill="var(--gd)"/></g>`;
-  const dots = data.shots.map(([x, y, bad]) => [...at([x, y]), bad]).filter(([x, y]) => x > EDGE && x < width - EDGE && y > EDGE && y < height - EDGE)
+  const dots = data.shots.map(([x, y, bad]) => [...at([x, y]), bad]).filter(([x, y]) => x > RIM && x < width - RIM && y > RIM && y < height - RIM)
     .map(([x, y, bad]) => `<circle cx="${n(x)}" cy="${n(y)}" r="${big ? 3.6 : 3}" ${bad ? 'fill="var(--ink)" stroke="#fff" stroke-width="1"' : 'fill="#fff" stroke="var(--gd)" stroke-width="1.2"'}/>`).join("");
 
   return `<svg viewBox="0 0 ${n(width)} ${n(height)}" width="${n(width)}" height="${n(height)}" role="img" aria-label="${esc(data.alt)}"><clipPath id="dd-aim-frame"><rect width="${n(width)}" height="${n(height)}" rx="6"/></clipPath><g clip-path="url(#dd-aim-frame)">` +
