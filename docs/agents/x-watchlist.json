@@ -13,6 +13,7 @@
   ],
   "never": ["engineeringolf", "doglegdata"],
   "topics": [
+    { "pages": ["004"], "terms": ["face to path", "club path", "ball flight laws"] },
     { "pages": ["022"], "terms": ["block practice", "blocked practice", "random practice", "range session"] },
     { "pages": ["015", "017"], "terms": ["3 footer", "make more putts", "missed putts", "short putts"] },
     { "pages": ["012"], "terms": ["lag putting", "putting speed", "green speed"] },
