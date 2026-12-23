@@ -251,6 +251,7 @@ body {
 .controls { display: flex; flex-wrap: wrap; align-items: end; gap: 14px 28px; margin-top: 20px; }
 .control { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-weight: 600; font-size: 19px; }
 .control-hint { flex-basis: 100%; font-size: 15px; font-weight: 400; }
+.control small { display: block; font-size: 15px; font-weight: 400; line-height: 1.2; } /* the unit, under the name of the control */
 
 /* Minus, typed number, plus. dd.js fills or wires it. */
 .step { display: inline-flex; align-items: center; gap: 6px; }

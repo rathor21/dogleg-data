@@ -32,6 +32,7 @@ import * as Range from "../../site/range-ball/rangeball.js";
 import { pageView as rangeView, parseQuery as rangeQuery, fmt as rangeFmt } from "../../site/range-ball/view.js";
 import * as Putts from "../../site/make-putt/makeputt.js";
 import { pageView as puttsView, parseQuery as puttsQuery, fmt as puttsFmt, LADDER_FT as PUTTS_LADDER } from "../../site/make-putt/view.js";
+import { threeByHandicap, words as puttWords, worstMiss } from "../../site/make-putt/words.js";
 import * as Ace from "../../site/hole-in-one/ace.js";
 import { pageView as aceView, parseQuery as aceQuery } from "../../site/hole-in-one/view.js";
 import * as Start from "../../site/putt-start-line/startline.js";
@@ -490,43 +491,43 @@ function makePutt() {
   };
   mustMatch("make-putt default tour", v.tour_text, cell(v.ft, "tour_pct"));
   mustMatch("make-putt default hcp", v.hcp_text, cell(v.ft, `hcp_${v.hcp}`));
-  const band = (ft) => Putts.S2.find(([, lo, hi]) => lo < ft && (hi === null || ft <= hi));
-  const [, b8lo, b8hi, b8pct, b8n] = band(8);
+  const [, lo, hi, made, tries] = Putts.S2.find(([, from, to]) => from < v.ft && v.ft <= to);
   const s6 = Putts.make(v.ft, v.hcp).s6[0];
   const answer =
-    `PGA Tour players make half their putts from 8 ft, in Broadie's ShotLink model (S1). In 2026 they made ${puttsFmt(b8pct, 2)} percent from ${b8lo} to ${b8hi} ft over ${puttsFmt(b8n, 0)} attempts (PGA Tour, S2). ` +
-    `${v.headline.replace(" of putts.", " of putts (modeled from Arccos bands, S6).")} ` +
-    `Arccos prints ${s6.values[0][1]} percent for a ${v.hcp} handicap from ${s6.lo_ft} to ${s6.hi_ft} ft (S6).`;
+    `From ${v.ft} feet a ${v.hcp} handicap makes about ${v.hcp_text} of putts, an estimate from Arccos averages. PGA Tour players make about half, by Mark Broadie's model of ShotLink data. ` +
+    `In 2026 the PGA Tour counted ${puttsFmt(made, 2)}% made from ${lo} to ${hi} feet, over ${puttsFmt(tries, 0)} putts. Arccos has a ${v.hcp} handicap making ${s6.values[0][1]}% from ${s6.lo_ft} to ${s6.hi_ft} feet.`;
 
-  const HC = [0, 10, 20];
+  const HC = [0, 5, 10, 15, 20, 25, 30];
   const rows = PUTTS_LADDER.map((ft) => {
-    const r = Putts.make(ft, 0);
-    mustMatch(`make-putt ${ft} ft tour`, pct(r.tour_pct), cell(ft, "tour_pct"));
-    const [, lo, hi, p, n] = band(ft);
-    const bandText = lo === 0 ? `under ${hi} ft` : hi === null ? `over ${lo} ft` : `${lo}-${hi} ft`;
-    const hcps = HC.map((h) => {
-      const m = Putts.make(ft, h);
-      const text = m.hcp_pct === null ? "no data" : pct(m.hcp_pct);
+    const tour = pct(Putts.make(ft, 0).tour_pct);
+    mustMatch(`make-putt ${ft} ft tour`, tour, cell(ft, "tour_pct"));
+    const cells = HC.map((h) => {
+      const p = Putts.make(ft, h).hcp_pct;
+      const text = p === null ? "no data" : pct(p);
       mustMatch(`make-putt ${ft} ft hcp ${h}`, text, cell(ft, `hcp_${h}`));
-      return text;
+      return `<td>${text}</td>`;
     });
-    return { ft, tour: pct(r.tour_pct), s2: `${puttsFmt(p, 2)}%`, band: bandText, n: puttsFmt(n, 0), hcps };
+    return `<tr><th scope="row">${ft} ft</th><td>${tour}</td>${cells.join("")}</tr>`;
   });
-  const thead = `<thead><tr><th scope="col">Length <span class="u">ft</span></th><th scope="col" class="num">Tour <span class="u">S1 model</span></th><th scope="col" class="num">PGA Tour 2026 <span class="u">S2, measured</span></th><th scope="col">Band <span class="u">attempts</span></th>${HC.map((h) => `<th scope="col" class="num">${h} hcp <span class="u">MODELED</span></th>`).join("")}</tr></thead>`;
-  const tbody = rows.map((r) => `<tr><th scope="row">${r.ft}</th><td class="num">${r.tour}</td><td class="num">${r.s2}</td><td>${r.band}, ${r.n}</td>${r.hcps.map((t) => `<td class="num">${t}</td>`).join("")}</tr>`).join("");
-  const section = `<section class="card answers" id="answers" aria-labelledby="answers-h">
-  <h2 id="answers-h">What percentage of putts should I make from this distance?</h2>
-  <p class="answers-lead">${esc(answer)}</p>
-  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
-    <table class="tbl answers-table">
-      <caption id="answers-cap">Share of putts made by length: Tour from Broadie's model (S1), the PGA Tour 2026 band that ends at or holds the length (S2), and 0, 10 and 20 handicap fitted to Arccos bands (S6). Handicap data stop at 14 ft.</caption>
-      ${thead}
-      <tbody>${tbody}</tbody>
-    </table>
-  </div>
-  <p class="source-line">Tour model: ShotLink 2003 to 2010 <span class="srcs">(<a class="sref" href="#s1">S1</a>)</span>. Bands: PGA Tour stats, 2026 season <span class="srcs">(<a class="sref" href="#s2">S2</a>)</span>. Handicap: fitted to the Arccos 3 to 5, 6 to 9 and 10 to 14 ft bands, which print no sample size <span class="srcs">(<a class="sref" href="#s6">S6</a>)</span>. Use the tool above for your own length and handicap.</p>
-</section>`;
-  return { file: "make-putt/index.html", section, answer, anchor: afterMain };
+  const bands = Putts.S2.map(([, from, to, p, n]) => `<tr><th scope="row">${from === 0 ? `Under ${to} ft` : to === null ? `Over ${from} ft` : `${from} to ${to} ft`}</th><td>${puttsFmt(p, 2)}%</td><td>${puttsFmt(n, 0)}</td></tr>`);
+  const section = answersSection({
+    title: "What percentage of putts should I make from this distance?",
+    lead: answer,
+    tables: [
+      { id: "answers-cap", title: "Make percent by putt length and handicap", caption: "The share of putts that go in. Every number is an estimate. The handicap averages stop at 14 feet.", html: `<thead><tr><th scope="col">Length</th><th scope="col">Tour pros</th>${HC.map((h) => `<th scope="col">${h} handicap</th>`).join("")}</tr></thead>\n<tbody>${rows.join("\n")}</tbody>` },
+      { id: "answers-tour-cap", title: "What PGA Tour players made in 2026", caption: "Counted by the PGA Tour through December 21, 2026.", html: `<thead><tr><th scope="col">Putts from</th><th scope="col">Made</th><th scope="col">Putts counted</th></tr></thead>\n<tbody>${bands.join("\n")}</tbody>` },
+    ],
+    source: `Tour pros from Mark Broadie's model of 2003 to 2010 ShotLink data. Handicaps from Arccos averages up to 20, and from Shot Scope averages above that. <a href="#sources">Where the numbers come from</a> has every source and the limits. Set your own putt <a href="#main">in the tool above</a>.`,
+  });
+  const w = puttWords({ d: v.ft, h: v.hcp });
+  const f = Putts.fit();
+  const list = (xs) => `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;
+  const miss = f.map((x) => x.rms_pts);
+  const slots = {
+    answer: w.answer(), ladder: w.ladder(), counted: w.counted(), half: w.half(), three: w.three(), threeHcp: threeByHandicap(), drill: w.drill(), miss: String(worstMiss()),
+    fit: `The aim spread comes out at ${list(f.map((x) => puttsFmt(x.sa_deg, 2)))} degrees for a ${list(f.map((x) => x.hcp))} handicap. It misses the three bands by ${puttsFmt(Math.min(...miss), 1)} to ${puttsFmt(Math.max(...miss), 1)} points (root mean square).`,
+  };
+  return { file: "make-putt/index.html", section, slots, answer, anchor: afterMain };
 }
 
 // ---------------------------------------------------------------- 016 hole-in-one odds

@@ -156,3 +156,15 @@ The 0 to 30 range is standard on every tool. This replaces decision 4, the `HCP_
 - Why a ratio: Shot Scope and Arccos disagree on level at every handicap. Run on 0 to 20, where both exist, the 15 to 20 ratio predicts the Arccos sa within 0.02 deg; single five-handicap steps miss by up to about 0.26 deg, or 4 points at 4 ft.
 - `make` returns `basis`: "interpolated" at 0 to 20, "modeled" above 20 to 30, None when there is no number. `s6` is empty above 20.
 - The page says ESTIMATE above 20 and prints no Arccos band there. Past 14 ft it still prints no handicap number.
+
+## Amendment, 2026-12-22: the page on the scoreboard design
+
+The model, its values, `data` and the tests do not change. This replaces decision 6 and "The page" where they differ.
+
+- The answer shows first. The guess is optional and sits in the fold "Test your guess".
+- `v` and `g` keep their meaning: `v=1` or a guess shows the answer. A bare address, or one with only `h` or `m`, shows it too. An address that sets `d` (or `v=0`) with no `v=1` and no `g` hides the answer, as every link from the old page without `v` did. The page writes `v=1` while the answer shows, so its own links hide the answer only when the sender hid it. `g` is still never written.
+- The handicap control runs 0 to 30. A link with `h` from 31 to 36 opens at 30 and says so.
+- The picture is a green from above with the make percent at six lengths, or four on a putt over 21 ft. A ring past 14 ft has no number.
+- `site/make-putt/words.js` holds the words on the page and `curve.js` the chart. `view.js` keeps the address keys, the number formats and the `page_view` strings that `tests/parity.mjs` checks. The page takes its answer and three-putt rows from those strings, and its tables from `make`, and no longer prints its sentences.
+- Copy on the screen says estimate. The words modeled and interpolated and the S-numbers sit in "Where the numbers come from".
+- Section ids `curve`, `ladder`, `three`, `drill` and `sources` are folds. `scripts/design/make-putt-check.mjs` compares every handicap and length on the page with the model.

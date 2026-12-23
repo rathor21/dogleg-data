@@ -15,7 +15,7 @@
    "mobile": true
   },
   "url": "",
-  "focus": "Length 8 ft and handicap 15 set, and either the make percent for a 15 handicap or, when the page asks for a guess first, the line that Tour players make half their 8-footers with a guess field and a Show me control. The PGA Tour data named one tap away."
+  "focus": "Length 8 ft and handicap 15 set, and about 23 percent for a 15 handicap as the one large number, labeled estimate or modeled, with Arccos named. Tour about 50 in the sentence beside it. The guess one tap away."
  },
  {
   "id": "phone-guess-reveal",
@@ -42,7 +42,7 @@
    "phone",
    "headline"
   ],
-  "scenario": "A golfer on a phone checks a 4 ft putt at 15 handicap and taps Show me.",
+  "scenario": "A golfer on a phone checks a 4 ft putt at 15 handicap from a link that shows the answer.",
   "viewport": {
    "w": 390,
    "h": 844,
@@ -59,7 +59,7 @@
    "phone",
    "state"
   ],
-  "scenario": "A 25 handicap types their handicap on a phone at 8 ft and taps Show me.",
+  "scenario": "A 25 handicap sets their handicap on a phone at 8 ft.",
   "viewport": {
    "w": 390,
    "h": 844,
@@ -118,7 +118,7 @@
    "mobile": true
   },
   "url": "d=8&h=15&m=1&v=1",
-  "focus": "Length shown as 2.4 m and the 15 handicap at about 23 percent; every length on screen in metres. Tour about 50 one tap away."
+  "focus": "Length shown as 2.4 m and the 15 handicap at about 23 percent; every length on screen in meters. Tour about 50 one tap away."
  },
  {
   "id": "tablet-coach-reveal",
@@ -153,7 +153,7 @@
    "mobile": true
   },
   "url": "d=6&h=10&v=1",
-  "focus": "Tour curve from 2 to 40 ft and the 10 handicap curve from 2 to 14 ft; the 6 ft mark with Tour about 66 and 10 handicap about 38; S2 and S6 bands drawn behind as steps, each labeled with its source.",
+  "focus": "Tour curve from 2 to 40 ft and the 10 handicap curve from 2 to 14 ft; the 6 ft mark with Tour about 66 and 10 handicap about 38; the PGA Tour 2026 and Arccos bands drawn behind as steps, each named on the chart or in the line under it.",
   "actions": [
    "scrollTo:#curve"
   ]
@@ -203,7 +203,7 @@
    "laptop",
    "table"
   ],
-  "scenario": "A golfer reads the distance ladder and the three-putt odds for a 15 handicap.",
+  "scenario": "A golfer reads the table by length for a 15 handicap.",
   "viewport": {
    "w": 1440,
    "h": 900,
@@ -211,7 +211,7 @@
    "mobile": false
   },
   "url": "d=8&h=15&v=1",
-  "focus": "Ladder 3 to 30 ft with Tour and 15 handicap percent (3 ft 95 and 64, 8 ft 50 and 23, 14 ft 25 and 11); handicap cells at 20 and 30 ft say no data in words; three-putt rates with their years if on screen.",
+  "focus": "Ladder 3 to 30 ft with Tour and 15 handicap percent (3 ft 95 and 64, 8 ft 50 and 23, 14 ft 25 and 11); handicap cells at 20 and 30 ft say no data in words; three-putt rates one tap away.",
   "actions": [
    "scrollTo:#ladder"
   ]
