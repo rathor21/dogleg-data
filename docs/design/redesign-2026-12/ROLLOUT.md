@@ -93,6 +93,8 @@ The guide is `.claude/skills/redesign-page/SKILL.md`. Two checks came out of the
 | 5. Practice and rules | Session shuffler, tempo trainer, drop options |
 | 6. Articles | Fairway vs. rough, tee shot distance, Augusta 12, ball flight laws |
 
+**Built on 2026-12-22.** Every tool and article has the new design except course handicap and tee picker, which are being built. Four builders worked side by side, each on one family of pictures. Judge scores are in [GATE_CHANGE.md](GATE_CHANGE.md).
+
 Every page goes through the same loop in its own worktree:
 
 1. **Look.** Screenshot the live page. Write down its one question, its one answer and its picture.
@@ -130,14 +132,14 @@ After each wave, the main session opens all finished pages side by side and fixe
 | LinkedIn profile: banner, headline, about text | Sunny | Same file |
 | The three cloud agents | No one | They read their charters and rubrics from `main`, so they switch when the launch merges |
 | The evaluator's private scenarios | The evaluator | Check them against the new claims before the first gate run |
-| Fonts on the machine that draws charts | Sunny | Install League Gothic and Libre Franklin from Google Fonts. Without them the charts use a fallback font |
+| Fonts on the machine that makes the Percentages Card | Sunny | Install League Gothic and Libre Franklin from Google Fonts. The article charts no longer need them |
 
 ## Images
 
 | Images | Plan |
 | --- | --- |
 | 18 poster scenes on tools, 2 sizes each | Remove. The tool's own diagram becomes the picture. |
-| 11 article charts, plus their 11 share versions | Rerun the Python chart scripts with new colors. Two scripts for the fairway article are missing and need writing. |
+| 11 article charts, plus their 11 share versions | Done. The page draws them from the results files, and `scripts/seo/chart-images.mjs` makes the images. The Python chart scripts are no longer used for the site. |
 | Augusta 12 and driving range scenes | Keep. They show the real hole and the range. |
 | Logo, share banner, mascot | Recolor the logo and banner. Keep the mascot. |
 
