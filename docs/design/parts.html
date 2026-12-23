@@ -52,34 +52,52 @@
 
 <!-- ANSWER BAND: data-card marks what the share image shows. Answer left, picture right. -->
 <section class="band is-rough" data-card>
-  <div class="wrap duo">
+  <!-- is-beside keeps the picture next to the answer on a tablet. Use it when the picture has a tall drawing. -->
+  <div class="wrap duo is-beside">
     <div class="answer">
       <h2 id="p-name">Approach</h2>
       <div class="tile is-red" id="p-num">2.0</div>
-      <p id="p-line">of the 5.0 strokes a round between you and a 10 handicap. Estimate.</p>
-      <p class="source">Averages from Shot Scope.</p>
+      <p id="p-line">of the 5.0 strokes a round between you and a 10 handicap.</p>
+      <p>A 15 handicap hits 3.8 greens a round. A 10 handicap hits 5.8.</p>
+      <p class="source">The strokes are an estimate, based on Shot Scope and Arccos averages.</p>
     </div>
     <div class="picture" id="p-hole"></div>
   </div>
 </section>
 
-<!-- FOLDS and share buttons, under the answer band. -->
+<!-- FOLDS and share buttons, under the answer band. Give each fold an id: a link to #id opens it.
+     numberField() in dd.js wires a box that may stay empty and prints its limits. -->
 <section class="band">
   <div class="wrap duo is-side">
     <div class="folds">
-      <details class="fold"><summary>Use my own numbers</summary>
+      <details class="fold needs-js" id="p-own"><summary>Use my own numbers</summary>
+        <p>Type what you know. An empty box uses the average for your handicap.</p>
         <div class="fields">
-          <label class="field">Greens hit, %<input inputmode="decimal" placeholder="Average"></label>
-          <label class="field">Average drive, yd<input inputmode="decimal" placeholder="Average"></label>
+          <label class="field">Greens hit, %<input id="p-gir" inputmode="decimal" autocomplete="off"><small>Average at 15: 21%</small></label>
+          <label class="field">Average drive, yd<input id="p-drive" inputmode="decimal" autocomplete="off"><small>Average at 15: 236 yd</small></label>
         </div>
-        <p>Leave a box empty to use the average for your handicap.</p>
       </details>
-      <details class="fold"><summary>See the full table</summary><p>A table goes here.</p></details>
-      <details class="fold"><summary>Where the numbers come from</summary><ul><li>S1. Shot Scope averages, via Golf Monthly.</li><li>S2. Arccos split of strokes, via Golf Monthly.</li></ul></details>
+      <details class="fold" id="p-table"><summary>See the full table</summary>
+        <p>One line that says which rows are estimates.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Average stats by handicap">
+          <!-- is-long: a row for every handicap, with "estimate" beside the number. .star hangs an asterisk. -->
+          <table class="data is-long">
+            <thead><tr><th scope="col">Handicap</th><th scope="col">Greens hit</th><th scope="col">Putts</th><th scope="col">Fairways</th></tr></thead>
+            <tbody><tr><th scope="row">14 <small>estimate</small></th><td>23%</td><td>31.9</td><td>47%</td></tr><tr class="is-on"><th scope="row">15 <small>you</small></th><td>21%</td><td>32.1</td><td><span>47%<i class="star">*</i></span></td></tr></tbody>
+          </table>
+        </div>
+      </details>
+      <details class="fold" id="p-sources"><summary>Where the numbers come from</summary>
+        <h3>The averages</h3>
+        <ul><li><b>Measured.</b> Shot Scope averages, as Golf Monthly printed them (<a href="#p-s6">S6</a>).</li></ul>
+        <h3>Sources</h3>
+        <ul><li id="p-s6"><b>S6.</b> Golf Monthly, "Scratch vs 10 vs 20 handicap", Shot Scope data, 2025.</li></ul>
+      </details>
     </div>
     <div class="share needs-js">
       <button class="btn is-green" type="button" data-copy="link">Copy link</button>
       <button class="btn is-green" type="button" data-copy="cite">Copy citation</button>
+      <button class="btn is-plain" type="button" data-print>Print</button>
     </div>
   </div>
 </section>
@@ -112,7 +130,7 @@
         <li><div class="tile">154</div><p>yards with a 7-iron</p></li>
         <li><div class="tile">3.8</div><p>greens hit in 18 holes</p></li>
         <li><div class="tile is-words">No data</div><p>on 8-foot putts for a 28 handicap</p></li>
-        <li><div class="tile is-red">242</div><p>the red one is the answer</p></li>
+        <li><div class="tile is-red">236</div><p>the red one is the answer</p></li>
       </ul>
     </div>
   </div>
@@ -215,29 +233,34 @@
   </div>
 </article>
 
-<!-- SEARCH ANSWERS. scripts/seo/prerender.mjs writes this. Leave it as its own section after main. -->
-<section class="card about answers" id="answers" aria-labelledby="answers-h">
-  <div class="card-head">
-    <h2 id="answers-h">Where do I lose strokes? Average stats by handicap</h2>
-  </div>
-  <p class="answers-lead">A 20 handicap aiming for 15 loses the most strokes on approach: about 1.9 of the 5 strokes (Arccos shares via Golf Monthly, modeled). From 15 to 10, approach leads again with about 2.0 of 5. A 15 handicap hits 21% of greens in regulation (Shot Scope, measured) and takes about 32.1 putts per round.</p>
-  <h3>Where the strokes go between handicap levels</h3>
+<!-- SEARCH ANSWERS. answersSection() in scripts/seo/prerender.mjs writes this. Leave it as its own section after main. -->
+<section class="answers" id="answers" aria-labelledby="answers-h">
+  <h2 id="answers-h">Where do I lose strokes? Average stats by handicap</h2>
+  <p class="answers-lead">A 20 handicap aiming for 15 loses the most strokes on approach: about 1.9 of the 5. From 15 to 10, approach leads again with about 2.0 of 5. Both are estimates from Arccos data. A 15 handicap hits 21% of greens in regulation and takes about 32.1 putts a round, from Shot Scope averages.</p>
+  <h3>Where the strokes go between handicaps</h3>
   <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-split-cap">
-    <table class="bench answers-table">
-      <caption id="answers-split-cap">Strokes per round between two handicaps, split by part of the game. Modeled from Arccos shares via Golf Monthly.</caption>
-      <thead><tr><th scope="col" class="l">Handicap gap</th><th scope="col">Off the tee<span class="u">strokes</span></th><th scope="col">Approach<span class="u">strokes</span></th><th scope="col">Around the green<span class="u">strokes</span></th><th scope="col">Putting<span class="u">strokes</span></th><th scope="col">Biggest share<span class="u">category</span></th></tr></thead>
-      <tbody><tr><th scope="row" class="l">20 to 15</th><td><span class="v">1.3</span></td><td><span class="v">1.9</span></td><td><span class="v">0.8</span></td><td><span class="v">1.0</span></td><td><span class="v">Approach</span></td></tr><tr><th scope="row" class="l">15 to 10</th><td><span class="v">1.4</span></td><td><span class="v">2.0</span></td><td><span class="v">0.8</span></td><td><span class="v">0.9</span></td><td><span class="v">Approach</span></td></tr></tbody>
+    <table>
+<caption id="answers-split-cap">Strokes a round between two handicaps, by part of the game. An estimate from Arccos data, through Golf Monthly.</caption>
+<thead><tr><th scope="col">Handicap</th><th scope="col">Off the tee</th><th scope="col">Approach</th><th scope="col">Around the green</th><th scope="col">Putting</th><th scope="col">Biggest gap</th></tr></thead>
+<tbody><tr><th scope="row">20 to 15</th><td>1.3</td><td>1.9</td><td>0.8</td><td>1.0</td><td>Approach</td></tr>
+<tr><th scope="row">15 to 10</th><td>1.4</td><td>2.0</td><td>0.8</td><td>0.9</td><td>Approach</td></tr></tbody>
     </table>
   </div>
   <h3>Average stats by handicap</h3>
   <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-stats-cap">
-    <table class="bench answers-table">
-      <caption id="answers-stats-cap">The benchmark stat line at handicaps 0 to 30, Shot Scope via Golf Monthly. Measured at 0, 5, 10, 15, 20 and 25, except fairways (0, 10 and 20) and doubles (no 5). The 30 row is modeled.</caption>
-      <thead><tr><th scope="col" class="l">Hcp</th><th scope="col">Greens in regulation<span class="u">%</span></th><th scope="col">Putts<span class="u">per round</span></th><th scope="col">Up-and-down<span class="u">%</span></th><th scope="col">Driver distance<span class="u">yd</span></th><th scope="col">Three-putts<span class="u">per round</span></th><th scope="col">Fairways hit<span class="u">%</span></th><th scope="col">Doubles or worse<span class="u">per round</span></th></tr></thead>
-      <tbody><tr class=""><th scope="row" class="l">0</th><td><span class="v">59.0</span><span class="m m-meas">S6</span></td><td><span class="v">29.9</span><span class="m m-meas">S6</span></td><td><span class="v">54.0</span><span class="m m-meas">S6</span></td><td><span class="v">285</span><span class="m m-meas">S6</span></td><td><span class="v">0.54</span><span class="m m-meas">S6</span></td><td><span class="v">50.0</span><span class="m m-meas">S6</span></td><td><span class="v">0.27</span><span class="m m-meas">S6</span></td></tr><tr class=""><th scope="row" class="l">5</th><td><span class="v">41.0</span><span class="m m-meas">S7</span></td><td><span class="v">30.3</span><span class="m m-meas">S21</span></td><td><span class="v">47.0</span><span class="m m-meas">S22</span></td><td><span class="v">261</span><span class="m m-meas">S23</span></td><td><span class="v">1.08</span><span class="m m-meas">S24</span></td><td><span class="v">49.0</span><span class="m m-interp">interp.</span></td><td><span class="v">1.57</span><span class="m m-interp">interp.</span></td></tr><tr class=""><th scope="row" class="l">10</th><td><span class="v">32.0</span><span class="m m-meas">S6</span></td><td><span class="v">31.2</span><span class="m m-meas">S6</span></td><td><span class="v">39.0</span><span class="m m-meas">S6</span></td><td><span class="v">259</span><span class="m m-meas">S6</span></td><td><span class="v">1.26</span><span class="m m-meas">S6</span></td><td><span class="v">48.0</span><span class="m m-meas">S6</span></td><td><span class="v">2.88</span><span class="m m-meas">S6</span></td></tr><tr class=""><th scope="row" class="l">15</th><td><span class="v">21.0</span><span class="m m-meas">S7</span></td><td><span class="v">32.1</span><span class="m m-meas">S21</span></td><td><span class="v">34.0</span><span class="m m-meas">S22</span></td><td><span class="v">236</span><span class="m m-meas">S23</span></td><td><span class="v">1.98</span><span class="m m-meas">S24</span></td><td><span class="v">46.5</span><span class="m m-interp">interp.</span></td><td><span class="v">4.68</span><span class="m m-meas">S25</span></td></tr><tr class=""><th scope="row" class="l">20</th><td><span class="v">14.0</span><span class="m m-meas">S6</span></td><td><span class="v">33.4</span><span class="m m-meas">S6</span></td><td><span class="v">31.0</span><span class="m m-meas">S6</span></td><td><span class="v">225</span><span class="m m-meas">S6</span></td><td><span class="v">2.34</span><span class="m m-meas">S6</span></td><td><span class="v">45.0</span><span class="m m-meas">S6</span></td><td><span class="v">6.66</span><span class="m m-meas">S6</span></td></tr><tr class=""><th scope="row" class="l">25</th><td><span class="v">9.0</span><span class="m m-meas">S7</span></td><td><span class="v">34.3</span><span class="m m-meas">S21</span></td><td><span class="v">25.0</span><span class="m m-meas">S22</span></td><td><span class="v">204</span><span class="m m-meas">S23</span></td><td><span class="v">2.34</span><span class="m m-meas">S24</span></td><td><span class="v">45.0</span><span class="m m-mod">modeled</span></td><td><span class="v">9.18</span><span class="m m-meas">S25</span></td></tr><tr class="mod"><th scope="row" class="l">30</th><td><span class="v">5.8</span><span class="m m-mod">modeled</span></td><td><span class="v">35.2</span><span class="m m-mod">modeled</span></td><td><span class="v">19.0</span><span class="m m-mod">modeled</span></td><td><span class="v">183</span><span class="m m-mod">modeled</span></td><td><span class="v">2.34</span><span class="m m-mod">modeled</span></td><td><span class="v">45.0</span><span class="m m-mod">modeled</span></td><td><span class="v">11.70</span><span class="m m-mod">modeled</span></td></tr></tbody>
+    <table class="data is-long">
+<caption id="answers-stats-cap">Shot Scope averages, through Golf Monthly. The 30 row is an estimate, and so is any number with an asterisk. Putts, three-putts and doubles are per round.</caption>
+<thead><tr><th scope="col">Handicap</th><th scope="col">Greens hit</th><th scope="col">Putts</th><th scope="col">Up and down</th><th scope="col">Drive</th><th scope="col">Three-putts</th><th scope="col">Fairways</th><th scope="col">Doubles or worse</th></tr></thead>
+<tbody><tr><th scope="row">0</th><td>59%</td><td>29.9</td><td>54%</td><td>285 yd</td><td>0.5</td><td>50%</td><td>0.3</td></tr>
+<tr><th scope="row">5</th><td>41%</td><td>30.3</td><td>47%</td><td>261 yd</td><td>1.1</td><td><span>49%<i class="star">*</i></span></td><td><span>1.6<i class="star">*</i></span></td></tr>
+<tr><th scope="row">10</th><td>32%</td><td>31.2</td><td>39%</td><td>259 yd</td><td>1.3</td><td>48%</td><td>2.9</td></tr>
+<tr><th scope="row">15</th><td>21%</td><td>32.1</td><td>34%</td><td>236 yd</td><td>2.0</td><td><span>47%<i class="star">*</i></span></td><td>4.7</td></tr>
+<tr><th scope="row">20</th><td>14%</td><td>33.4</td><td>31%</td><td>225 yd</td><td>2.3</td><td>45%</td><td>6.7</td></tr>
+<tr><th scope="row">25</th><td>9%</td><td>34.3</td><td>25%</td><td>204 yd</td><td>2.3</td><td><span>45%<i class="star">*</i></span></td><td>9.2</td></tr>
+<tr><th scope="row">30 <small>estimate</small></th><td>6%</td><td>35.2</td><td>19%</td><td>183 yd</td><td>2.3</td><td>45%</td><td>11.7</td></tr></tbody>
     </table>
   </div>
-  <p class="source-line">Measured: Shot Scope values at published handicaps, tagged <a href="#s6">S6</a> (every stat at 0, 10 and 20), <a href="#s7">S7</a> (greens at 5, 15 and 25), <a href="#s21">S21</a> putts, <a href="#s22">S22</a> up-and-down, <a href="#s23">S23</a> driver, <a href="#s24">S24</a> three-putts (each at 5, 15 and 25) and <a href="#s25">S25</a> doubles (15 and 25). Interp.: a straight line between two measured handicaps. Modeled: anything past 25, fairways past 20, and every strokes split (Arccos shares, <a href="#s1">S1</a>, <a href="#s2">S2</a>). Three-putts are Shot Scope's per cent of holes times 18. A benchmark, not strokes gained. Use the tool above with your own numbers.</p>
+  <p class="source-line">Averages from Shot Scope, strokes from Arccos data. We count one handicap stroke as one stroke a round. <a href="#p-sources">Where the numbers come from</a> has every source and the limits. Type your own numbers <a href="#p-own">in the tool above</a>.</p>
 </section>
 
 </main>
@@ -262,7 +285,7 @@
 </footer>
 
 <script type="module">
-import { handicap, stepper, setNumber } from "../../site/assets/js/dd.js";
+import { handicap, numberField, stepper, setNumber } from "../../site/assets/js/dd.js";
 import { drawHole } from "../../site/assets/js/pictures/hole.js";
 
 // Sample numbers only. A tool gets these from its own model.
@@ -278,12 +301,14 @@ let goal;
 const show = () => {
   const h = hcp.value, t = goal.value;
   setNumber(document.getElementById("p-num"), (0.4 * (h - t)).toFixed(1));
-  document.getElementById("p-line").textContent = `of the ${(h - t).toFixed(1)} strokes a round between you and a ${t} handicap. Estimate.`;
+  document.getElementById("p-line").textContent = `of the ${(h - t).toFixed(1)} strokes a round between you and a ${t} handicap.`;
   update(picture(h, t));
 };
-const hcp = handicap(document.getElementById("p-hcp"), { onChange: (h) => { if (goal) { goal.setRange(0, Math.max(0, h - 1)); show(); } } });
+const hcp = handicap(document.getElementById("p-hcp"), { onChange: (h) => { if (goal) { goal.setRange(0, Math.max(0, h - 1), Math.max(0, h - 5)); show(); } } });
 goal = stepper(document.getElementById("p-goal"), { value: Math.max(0, hcp.value - 5), min: 0, max: Math.max(0, hcp.value - 1), label: "Goal handicap", onChange: show });
 show();
+numberField(document.getElementById("p-gir"), { min: 0, max: 100 });
+numberField(document.getElementById("p-drive"), { min: 150, max: 320 });
 stepper(document.getElementById("p-dist"), { value: 150, min: 50, max: 300, step: 5, label: "Distance in yards" });
 </script>
 </body>

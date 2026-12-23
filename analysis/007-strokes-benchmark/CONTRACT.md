@@ -151,3 +151,13 @@ This replaces the first amendment's line that values at 0 to 20 do not change. H
 - Measured at 5 / 15: putts 30.3 / 32.1 (S21), up-and-down 47 / 34 (S22), driver 261 / 236 (S23), three-putt 6 / 11 (S24). Doubles at 15: 4.68 (S25). Doubles at 5 and all fairways between points stay interpolated.
 - M5: putting at 30 putts reads 1.25 (was 0.769231) and the 18 handicap driver 229.4 yd (was 231.8). M7: putting 30 reads 1.25.
 - Lookups: driver falls 2 yd from 5 to 10, so one yard there moves "plays like" by 2.5 handicaps. The lookup stays exact and ordered.
+
+## Amendment, 2026-12-22: the page moved to the scoreboard design
+
+The reference values and tests above still bind. These page notes replace the old ones. See ADR 0005.
+
+- With no `h` in the address the page opens at the reader's remembered handicap, or 15. It was 18.
+- The headline and the practice order use one ranking. Typed stats move both.
+- The "plays like" bars and the chart of the two data sets are tables with the same numbers.
+- S-numbers sit in the fold "Where the numbers come from". Table cells mark estimates in words or with an asterisk.
+- The page has no poster art.

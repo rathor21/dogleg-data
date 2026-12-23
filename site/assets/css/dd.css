@@ -158,7 +158,7 @@ body {
 
 /* Answer on the left, picture on the right. One column on a phone, answer first. */
 .duo { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 44px; align-items: center; }
-/* Folds on the left, copy buttons on the right. */
+/* Folds on the left, copy buttons on the right. .duo.is-beside is in "narrower screens". */
 .duo.is-side { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); align-items: start; gap: 40px; }
 
 .lead { font-size: 19px; max-width: 60ch; margin-top: 16px; text-wrap: balance; }
@@ -230,6 +230,7 @@ body {
 .answer .tile { --size: clamp(120px, 13vw, 180px); height: auto; padding-block: .02em .04em; width: fit-content; min-width: 1.1em; margin-block: 16px; padding-inline: .14em; }
 .answer p { font-size: 19px; max-width: 34ch; text-wrap: pretty; }
 .answer p + p { margin-top: 10px; }
+.answer h2 + p { margin-top: 16px; }
 .answer .source { font-size: 16px; }
 
 /* dd.js adds .is-flipped for one turn when a number changes. */
@@ -262,11 +263,12 @@ body {
 .step button[aria-disabled="true"] { opacity: .45; cursor: default; }
 .step input { width: 76px; height: 64px; padding: 0; border: 0; text-align: center; }
 .step.is-wide input { width: 124px; }
+.step:empty { min-width: 192px; min-height: 64px; } /* holds the place until dd.js fills it */
 
 /* Label above a box. */
-.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; align-items: start; }
+.fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; align-items: start; }
 .field { display: grid; gap: 6px; font-weight: 600; font-size: 16px; }
-.field > small { font-size: 14px; font-weight: 400; color: var(--soft); }
+.field > small { font-size: 15px; font-weight: 400; color: var(--soft); }
 .field :where(input:not([type="range"]), select, textarea) {
   width: 100%;
   min-width: 0;
@@ -338,9 +340,14 @@ body {
 .fold summary { padding: 18px 0; font-size: 18px; font-weight: 800; cursor: pointer; }
 .fold summary::marker { color: var(--g); }
 .fold summary:hover { color: var(--g); }
-.fold > :last-child { margin-bottom: 24px; }
 .fold > p { max-width: 66ch; margin-bottom: 14px; }
 .fold > ul { display: grid; gap: 10px; max-width: 72ch; }
+.fold h3 { margin-block: 30px 12px; font-size: 28px; color: var(--g); }
+.fold > summary + h3 { margin-top: 6px; }
+.fold > ul + p { margin-top: 18px; }
+.fold p + .data { margin-top: 14px; }
+.fold > .fields, .fold > .data, .fold > .table-wrap, .fold > .seg, .fold > .btn { margin-bottom: 18px; }
+.fold > :last-child { margin-bottom: 24px; }
 
 /* ---------------------------------------------------------------- 9 tables */
 
@@ -356,6 +363,11 @@ body {
 :where(.data, .answers table) :where(.l) { text-align: left; }
 :where(.data) td { white-space: nowrap; }
 :where(.data) td.l { white-space: normal; }
+.data small { display: block; font: 400 14px/1.35 var(--text); color: var(--soft); }
+.star { margin-right: -.5em; font-style: normal; } /* an asterisk that hangs outside its column */
+.data.is-long :where(th, td) { padding-block: 8px; } /* a row for every handicap */
+.data.is-long tbody th { white-space: nowrap; }
+.data.is-long small { display: inline; }
 :where(.data) tr.is-on > * { background: var(--rough); font-weight: 800; }
 :where(.data) tr.is-on > :first-child { box-shadow: -8px 0 0 var(--rough); }
 
@@ -434,6 +446,8 @@ h2 + .text { margin-top: 20px; }
 
 /* A picture sits in this box. The modules in js/pictures/ draw into it. */
 .picture svg { display: block; width: 100%; height: auto; margin-inline: auto; overflow: visible; }
+.picture:empty { aspect-ratio: 820 / 470; } /* holds the place until the script draws */
+@media (scripting: none) { .picture:empty { display: none; } }
 .picture svg text { font-family: var(--text); font-weight: 600; }
 .picture svg .digits { font-family: var(--display); font-weight: 400; }
 
@@ -480,7 +494,29 @@ h2 + .text { margin-top: 20px; }
   .board thead th { font-size: 14px; }
 }
 
+/* Add .is-beside when the picture has a tall drawing (hole.js has). The answer and the picture then
+   stay side by side on a tablet and on a phone held sideways. */
+@media (min-width: 621px) and (max-width: 860px) {
+  .duo.is-beside { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 28px; }
+}
+
+/* A phone held sideways: the question, the controls and the answer share one short screen. */
+@media (max-height: 480px) and (min-width: 621px) {
+  .site-head .wrap { padding-block: 4px; }
+  .band.is-top { padding-block: 4px 14px; }
+  .band.is-top h1 { font-size: 40px; }
+  .band.is-top .controls { margin-top: 12px; }
+  .band.is-top .step :is(button, input) { height: 52px; }
+  .band.is-rough { padding-block: 16px; }
+  .duo.is-beside { align-items: start; }
+  .answer h2 { font-size: 44px; }
+  .answer .tile { --size: 96px; margin-block: 10px; }
+}
+
 @media (max-width: 620px) {
+  .picture:empty { aspect-ratio: 390 / 500; }
+  /* Two or more controls: labels line up on the left, steppers on the right. */
+  .controls .control:not(:only-child) { width: 100%; justify-content: space-between; }
   /* Method and Cite us move to the footer, which lists every page. */
   .site-nav a:nth-child(n + 3) { display: none; }
   .site-nav { gap: 16px; }

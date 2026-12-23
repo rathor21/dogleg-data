@@ -38,13 +38,13 @@ const WIDE = {
   parts: { tee: [150, 380, 150, 250], fairway: [388, 240, 318, 118], around: [560, 250, 560, 396], green: [690, 208, 690, 62] },
 };
 const TALL = {
-  box: [390, 500], stroke: 92, digits: 46, words: 16, tile: [148, 74], dot: [6, 4], flagpole: 56, pennant: "32 11-32 12", sandScale: 0.62, teeBox: [64, 450, 40, 30],
+  box: [390, 500], stroke: 92, digits: 46, words: 16, tile: [148, 74], dot: [6, 2.6], flagpole: 56, pennant: "32 11-32 12", sandScale: 0.62, teeBox: [64, 450, 40, 30],
   line: "M84 468V340Q84 262 170 236T256 120V84",
   fairway: "M84 420V340Q84 262 170 236T256 150V140",
   rough: "M84 470V340Q84 262 170 236T256 120V100",
   green: [256, 88, 74, 62], flag: [278, 86], sand: [146, 124],
   water: "M22 128C46 98 110 104 122 140S96 204 58 200 0 162 22 128Z",
-  parts: { tee: [84, 392, 218, 410], fairway: [170, 236, 306, 306], around: [256, 164, 314, 216], green: [244, 88, 76, 46] },
+  parts: { tee: [84, 392, 218, 410], fairway: [170, 236, 306, 318], around: [256, 164, 314, 224], green: [244, 88, 76, 46] },
 };
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);

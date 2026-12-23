@@ -9,14 +9,26 @@
  *   setHcp(h)                            remembers it. If the address has an h=, that changes too.
  *   handicap(el, { max, decimals, label, onChange })
  *                                        the handicap control. onChange(h) runs once at the start and on
- *                                        every change. Returns { value, set(h), setRange(min, max) }.
+ *                                        every change. Returns { value, set(h), setRange(min, max, h) }.
  *                                        Pass max: 54, decimals: 1 for course handicap and tee picker.
  *
  * ANY NUMBER WITH MINUS AND PLUS
  *   stepper(el, { value, min, max, step = 1, decimals = 0, label, onChange })
- *                                        same return value. onChange runs on changes only.
+ *                                        same return value. onChange runs on changes only. setRange is
+ *                                        quiet: it never calls onChange, so one control can move another.
  *   Both take an empty element, or the markup in docs/design/parts.html with its buttons and
  *   input already there. A typed value counts after a short pause, on Enter, or on leaving the field.
+ *
+ * A TYPED NUMBER THAT MAY STAY EMPTY
+ *   numberField(input, { min, max, onChange })
+ *                                        for an <input> inside a .field label. onChange(v) runs on each
+ *                                        keystroke, with null for an empty box or a number out of range. A bad
+ *                                        number gets a message with the limits. Returns
+ *                                        { value, set(text), setRange(min, max) }, both quiet.
+ *
+ * FOLDS
+ *   A link to #id opens the fold that has or holds that id, on load and on click.
+ *   <button data-print>                  prints the page. dd.css prints the folds open.
  *
  * NUMBERS THAT CHANGE
  *   setNumber(el, text)                  writes text and flips the tile if the text changed.
@@ -148,9 +160,52 @@ export function stepper(el, { value, min, max, step = 1, decimals = 0, label = "
   return {
     get value() { return now; },
     set: (v) => set(v),
-    setRange(lo, hi) { [min, max] = [lo, hi]; set(now); },
+    setRange(lo, hi, v = now) {
+      [min, max] = [lo, hi];
+      now = round(clamp(v, min, max), decimals);
+      show();
+    },
   };
 }
+
+// ---------------------------------------------------------------- a typed number that may stay empty
+
+export function numberField(input, { min, max, onChange = () => {} }) {
+  const error = Object.assign(document.createElement("span"), { className: "field-error", id: `${input.id}-error`, hidden: true });
+  input.after(error);
+  input.setAttribute("aria-describedby", error.id);
+  let value = null;
+  const check = () => {
+    const empty = input.value.trim() === "";
+    const n = empty ? null : parse(input.value);
+    const bad = !empty && (n === null || n < min || n > max);
+    value = bad ? null : n;
+    input.setAttribute("aria-invalid", String(bad));
+    error.hidden = !bad;
+    error.textContent = bad ? `Type a number from ${min} to ${max}.` : "";
+  };
+  input.addEventListener("input", () => { check(); onChange(value); });
+  return {
+    get value() { return value; },
+    set(text) { input.value = text; check(); },
+    setRange(lo, hi) { [min, max] = [lo, hi]; check(); },
+  };
+}
+
+// ---------------------------------------------------------------- folds and print
+
+function openTarget(hash) {
+  const target = hash.length > 1 && document.getElementById(decodeURIComponent(hash.slice(1)));
+  if (!target) return;
+  for (let fold = target.closest("details"); fold; fold = fold.parentElement.closest("details")) fold.open = true;
+  target.scrollIntoView();
+}
+openTarget(location.hash);
+document.addEventListener("click", (e) => {
+  const link = e.target.closest?.('a[href^="#"]');
+  if (link) openTarget(link.hash);
+  if (e.target.closest?.("[data-print]")) print();
+});
 
 // ---------------------------------------------------------------- numbers that change
 

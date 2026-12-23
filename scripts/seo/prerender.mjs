@@ -12,6 +12,8 @@
 // extractors), and after the "What this answers" section on weather-carry, which already
 // sits outside <main>. It also sets an "abstract" on the page's WebPage JSON-LD node.
 // Rerunning with unchanged models leaves every file byte for byte the same.
+//
+// A page on the new design (dd.css) uses answersSection() for its section and can add slots: see writeSlots().
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -20,7 +22,7 @@ import { createModel } from "../../site/ball-flight/flight.js";
 import { createGapping } from "../../site/club-gapping/gapping.js";
 import * as Air from "../../site/weather-carry/air.js";
 import { clubTable } from "../../site/weather-carry/carry.js";
-import { createBenchmark } from "../../site/strokes-benchmark/benchmark.js";
+import { createView as createStrokesView } from "../../site/strokes-benchmark/view.js";
 import { createAim } from "../../site/aim-sandbox/aim.js";
 import * as Putt from "../../site/putting-speed/putt.js";
 import { pageView as puttView, parseQuery as puttQuery } from "../../site/putting-speed/view.js";
@@ -75,6 +77,25 @@ function signed(v, d) {
   const s = Math.abs(v).toFixed(d);
   if (Number(s) === 0) return s;
   return (v < 0 ? "-" : "+") + s;
+}
+
+// The search answers of a page on dd.css. Plain elements: dd.css styles them inside .answers.
+// tables: [{ id, title, caption, html, long }], where html is a thead and a tbody.
+function answersSection({ title, lead, tables, source }) {
+  // t.long holds a row per handicap, with "estimate" beside the number.
+  const table = (t) => `  <h3>${t.title}</h3>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="${t.id}">
+    <table${t.long ? ' class="data is-long"' : ""}>
+<caption id="${t.id}">${t.caption}</caption>
+${t.html}
+    </table>
+  </div>`;
+  return `<section class="answers" id="answers" aria-labelledby="answers-h">
+  <h2 id="answers-h">${title}</h2>
+  <p class="answers-lead">${lead}</p>
+${tables.map(table).join("\n")}
+  <p class="source-line">${source}</p>
+</section>`;
 }
 
 function flightModel() {
@@ -224,68 +245,33 @@ function weatherCarry(model) {
 // ---------------------------------------------------------------- 007 strokes benchmark
 
 function strokesBenchmark() {
-  const B = createBenchmark(readJson("strokes-benchmark/data/benchmark.json"));
-  const HS = [0, 5, 10, 15, 20, 25, 30];
+  const view = createStrokesView(readJson("strokes-benchmark/data/benchmark.json"));
+  const B = view.model;
   const CAT = { off_the_tee: "Off the tee", approach: "Approach", around_green: "Around the green", putting: "Putting" };
-  const COLS = [
-    { stat: "gir_pct", label: "Greens in regulation", unit: "%", dec: 1 },
-    { stat: "putts", label: "Putts", unit: "per round", dec: 1 },
-    { stat: "up_down_pct", label: "Up-and-down", unit: "%", dec: 1 },
-    { stat: "driver_yd", label: "Driver distance", unit: "yd", dec: 0 },
-    { stat: "three_putt_pct", label: "Three-putts", unit: "per round", dec: 2, perRound: true },
-    { stat: "fairway_pct", label: "Fairways hit", unit: "%", dec: 1 },
-    { stat: "doubles", label: "Doubles or worse", unit: "per round", dec: 2 },
-  ].filter((c) => B.STATS.includes(c.stat));
-  const bench = (c, h) => {
-    const b = B.benchmark(c.stat, h);
-    return { ...b, value: c.perRound ? B.perRound(b.value) : b.value };
-  };
-  const mark = (b) => (b.basis === "measured" ? `<span class="m m-meas">${esc(b.source)}</span>` : b.basis === "interpolated" ? `<span class="m m-interp">interp.</span>` : `<span class="m m-mod">modeled</span>`);
-
   const splits = [[20, 15], [15, 10]].map(([h, t]) => {
     const split = B.gapSplit(h, t);
     return { h, t, split, big: B.biggest(split) };
   });
   const [s2015, s1510] = splits;
-  const gir15 = B.benchmark("gir_pct", 15);
-  const putts15 = B.benchmark("putts", 15);
   const answer =
-    `A 20 handicap aiming for 15 loses the most strokes on ${CAT[s2015.big].toLowerCase()}: about ${n1(s2015.split[s2015.big])} of the 5 strokes (Arccos shares via Golf Monthly, modeled). ` +
-    `From 15 to 10, ${CAT[s1510.big].toLowerCase()} leads again with about ${n1(s1510.split[s1510.big])} of 5. ` +
-    `A 15 handicap hits ${n0(gir15.value)}% of greens in regulation (Shot Scope, measured) and takes about ${n1(putts15.value)} putts per round.`;
+    `A 20 handicap aiming for 15 loses the most strokes on ${CAT[s2015.big].toLowerCase()}: about ${n1(s2015.split[s2015.big])} of the 5. ` +
+    `From 15 to 10, ${CAT[s1510.big].toLowerCase()} leads again with about ${n1(s1510.split[s1510.big])} of 5. Both are estimates from Arccos data. ` +
+    `A 15 handicap hits ${n0(B.benchmark("gir_pct", 15).value)}% of greens in regulation and takes about ${n1(B.benchmark("putts", 15).value)} putts a round, from Shot Scope averages.`;
 
-  const head = `<thead><tr><th scope="col" class="l">Hcp</th>${COLS.map((c) => `<th scope="col">${c.label}<span class="u">${c.unit}</span></th>`).join("")}</tr></thead>`;
-  const body = HS.map((h) => `<tr class="${h > B.MEASURED_TOP ? "mod" : ""}"><th scope="row" class="l">${h}</th>${COLS.map((c) => {
-    const b = bench(c, h);
-    return `<td><span class="v">${b.value.toFixed(c.dec)}</span>${mark(b)}</td>`;
-  }).join("")}</tr>`).join("");
-  const splitHead = `<thead><tr><th scope="col" class="l">Handicap gap</th>${B.CATEGORIES.map((c) => `<th scope="col">${CAT[c]}<span class="u">strokes</span></th>`).join("")}<th scope="col">Biggest share<span class="u">category</span></th></tr></thead>`;
-  const splitBody = splits.map((s) => `<tr><th scope="row" class="l">${s.h} to ${s.t}</th>${B.CATEGORIES.map((c) => `<td><span class="v">${n1(s.split[c])}</span></td>`).join("")}<td><span class="v">${CAT[s.big]}</span></td></tr>`).join("");
-
-  const section = `<section class="card about answers" id="answers" aria-labelledby="answers-h">
-  <div class="card-head">
-    <h2 id="answers-h">Where do I lose strokes? Average stats by handicap</h2>
-  </div>
-  <p class="answers-lead">${answer}</p>
-  <h3>Where the strokes go between handicap levels</h3>
-  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-split-cap">
-    <table class="bench answers-table">
-      <caption id="answers-split-cap">Strokes per round between two handicaps, split by part of the game. Modeled from Arccos shares via Golf Monthly.</caption>
-      ${splitHead}
-      <tbody>${splitBody}</tbody>
-    </table>
-  </div>
-  <h3>Average stats by handicap</h3>
-  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-stats-cap">
-    <table class="bench answers-table">
-      <caption id="answers-stats-cap">The benchmark stat line at handicaps 0 to 30, Shot Scope via Golf Monthly. Measured at 0, 5, 10, 15, 20 and 25, except fairways (0, 10 and 20) and doubles (no 5). The 30 row is modeled.</caption>
-      ${head}
-      <tbody>${body}</tbody>
-    </table>
-  </div>
-  <p class="source-line">Measured: Shot Scope values at published handicaps, tagged <a href="#s6">S6</a> (every stat at 0, 10 and 20), <a href="#s7">S7</a> (greens at 5, 15 and 25), <a href="#s21">S21</a> putts, <a href="#s22">S22</a> up-and-down, <a href="#s23">S23</a> driver, <a href="#s24">S24</a> three-putts (each at 5, 15 and 25) and <a href="#s25">S25</a> doubles (15 and 25). Interp.: a straight line between two measured handicaps. Modeled: anything past 25, fairways past 20, and every strokes split (Arccos shares, <a href="#s1">S1</a>, <a href="#s2">S2</a>). Three-putts are Shot Scope's per cent of holes times 18. A benchmark, not strokes gained. Use the tool above with your own numbers.</p>
-</section>`;
-  return { file: "strokes-benchmark/index.html", section, answer, anchor: afterMain };
+  const splitTable = `<thead><tr><th scope="col">Handicap</th>${B.CATEGORIES.map((c) => `<th scope="col">${CAT[c]}</th>`).join("")}<th scope="col">Biggest gap</th></tr></thead>
+<tbody>${splits.map((s) => `<tr><th scope="row">${s.h} to ${s.t}</th>${B.CATEGORIES.map((c) => `<td>${n1(s.split[c])}</td>`).join("")}<td>${CAT[s.big]}</td></tr>`).join("\n")}</tbody>`;
+  const section = answersSection({
+    title: "Where do I lose strokes? Average stats by handicap",
+    lead: answer,
+    tables: [
+      { id: "answers-split-cap", title: "Where the strokes go between handicaps", caption: "Strokes a round between two handicaps, by part of the game. An estimate from Arccos data, through Golf Monthly.", html: splitTable },
+      { id: "answers-stats-cap", long: true, title: "Average stats by handicap", caption: "Shot Scope averages, through Golf Monthly. The 30 row is an estimate, and so is any number with an asterisk. Putts, three-putts and doubles are per round.", html: view.table([0, 5, 10, 15, 20, 25, 30]) },
+    ],
+    source: `Averages from Shot Scope, strokes from Arccos data. We count one handicap stroke as one stroke a round. <a href="#sources">Where the numbers come from</a> has every source and the limits. Type your own numbers <a href="#own">in the tool above</a>.`,
+  });
+  const v = view({ h: 15 }); // HCP_DEFAULT in site/assets/js/dd.js
+  const slots = { answer: v.answer(), parts: v.parts(), table: v.table(), datasets: view.dataSets() };
+  return { file: "strokes-benchmark/index.html", section, slots, answer, anchor: afterMain };
 }
 
 // ---------------------------------------------------------------- 008 aim sandbox
@@ -918,6 +904,19 @@ function writeBlock(html, block, anchor) {
   return html.slice(0, at) + "\n" + block + "\n" + html.slice(at);
 }
 
+// Fills <!-- slot:name --> ... <!-- /slot:name --> with what the page's own view.js prints at the
+// default handicap, so the first screen and the tables are there before the script runs.
+function writeSlots(html, slots = {}) {
+  for (const [name, text] of Object.entries(slots)) {
+    const open = `<!-- slot:${name} -->`;
+    const s = html.indexOf(open);
+    const e = html.indexOf(`<!-- /slot:${name} -->`);
+    if (s < 0 || e < s) throw new Error(`no slot called ${name}`);
+    html = html.slice(0, s + open.length) + text + html.slice(e);
+  }
+  return html;
+}
+
 // Sets "abstract" on the WebPage node: one line right after its "description" line, in the
 // same indent, so the rest of the JSON-LD keeps its exact text. The result must still parse.
 function writeAbstract(html, answer) {
@@ -945,11 +944,11 @@ function writeAbstract(html, answer) {
 const model = flightModel();
 const pages = [clubGapping(model), weatherCarry(model), strokesBenchmark(), aimSandbox(), puttingSpeed(), teePicker(), rangeBall(model), makePutt(), holeInOne(), puttStartLine(), uphillYardage(model), swingTempo(), dropOptions(), swingSpeed(), practiceShuffler()];
 for (const p of pages) {
-  if (/\u2014/.test(p.section)) throw new Error(`${p.file}: em dash in generated text`);
+  if (/\u2014/.test(p.section + Object.values(p.slots ?? {}).join(""))) throw new Error(`${p.file}: em dash in generated text`);
   const path = join(SITE, p.file);
   const before = readFileSync(path, "utf8");
   const block = `${START}\n${NOTE}\n${p.section}\n${END}`;
-  let html = writeBlock(before, block, p.anchor);
+  let html = writeSlots(writeBlock(before, block, p.anchor), p.slots);
   const ab = writeAbstract(html, strip(p.answer));
   html = ab.html;
   if (html !== before) writeFileSync(path, html);
