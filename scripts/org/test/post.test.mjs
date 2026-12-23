@@ -70,6 +70,13 @@ describe("claims a digit check would miss", () => {
     assert.deepEqual(draftProblems("Arccos has a 20 handicap making ninety percent from 3 to 5 feet.", putts), ["number word the entry lacks: ninety", "number word the entry lacks: percent"]);
   });
 
+  it("catches a number credited to a source the entry does not name", () => {
+    assert.deepEqual(draftProblems("TrackMan has a 20 handicap making 43% from 3 to 5 feet.", putts), ["source the entry does not name: trackman"]);
+    assert.deepEqual(draftProblems("Arccos and Shot Scope have a 20 handicap making 43% from 3 to 5 feet.", putts), ["source the entry does not name: shot scope"]);
+    assert.deepEqual(draftProblems("ARCCOS has a 20 handicap making 43% from 3 to 5 feet.", putts), []);
+    assert.deepEqual(riffProblems("The PGA Tour should play one event with rental clubs."), []);
+  });
+
   it("lets \"my model\" stand for the source it was fitted to", () => {
     assert.deepEqual(draftProblems("My model has a 15 handicap holing 23 in 100.", { text: "My model, fitted to Arccos make data, has a 15 handicap holing 23 in 100." }), []);
   });

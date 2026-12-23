@@ -3,7 +3,8 @@
 //
 //   node scripts/org/post.mjs check <entry id> <file>
 //       Compares the draft in the file with its queue entry: no number, link or
-//       mention the entry lacks, the source or model label kept, X's length, the prose rules.
+//       mention the entry lacks, the source or model label kept, no source
+//       the entry does not name, X's length, the prose rules.
 //
 //   node scripts/org/post.mjs check riff <file>
 //       A riff has no source, so its only numbers are golf terms such as "3-putt".
@@ -35,6 +36,8 @@ const GOLF_TERM = /(?<![\d.,])\d{1,2}[- ](?:irons?|woods?|putt(?:s|ed)?|holes?|h
 const NUMBER_WORD = /\b(?:ten|eleven|twelve|(?:thir|four|fif|six|seven|eigh|nine)teen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundreds?|thousands?|millions?|half|twice|double|triple|percent)\b/gi;
 const SOURCE = /\b(?:Arccos|Shot Scope|TrackMan|Titleist|R&A|USGA|PGA|LPGA|Tour|PuttLab|Bushnell|Leupold|Nikon|Longleaf|Golf Monthly|Tee It Forward)\b/i;
 
+const sourcesIn = (text) => [...text.matchAll(new RegExp(SOURCE, "gi"))].map((m) => m[0].toLowerCase());
+
 const linksIn = (text) => findLinks(text).map((link) => link.raw.replace(/[.,;:!?)]+$/, ""));
 
 // Signs are ignored: "3-5 ft" and "-5" look the same to a pattern.
@@ -56,6 +59,8 @@ export function draftProblems(text, entry, claims = text) {
   ];
   if (/\bmodel/i.test(entry.text) && !/\bmodel/i.test(text)) problems.push("the entry says the number is modeled; the draft does not");
   if (SOURCE.test(entry.text) && !SOURCE.test(text) && !/\bmodel/i.test(text)) problems.push("the entry names a source; the draft names none");
+  // A riff has no entry text and makes no sourced claim, so it may name a tour or a brand.
+  if (entry.text) problems.push(...extra(sourcesIn(text), sourcesIn(source)).map((name) => `source the entry does not name: ${name}`));
   if (entry.link && !linksIn(text).length) problems.push("the entry's link is missing");
   const weight = weightedLength(text);
   if (weight > MAX_WEIGHTED_LENGTH) problems.push(`weighs ${weight}; X stops at ${MAX_WEIGHTED_LENGTH}`);
