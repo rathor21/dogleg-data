@@ -47,12 +47,15 @@ import * as Up from "../../site/uphill-yardage/elevation.js";
 import { pageView as upView, parseQuery as upQuery, signed as upSigned, PLAYER_INFO as UP_PLAYERS } from "../../site/uphill-yardage/view.js";
 import * as Tempo from "../../site/swing-tempo/tempo.js";
 import { pageView as tempoView, PRESET_INFO as TEMPO_PRESETS } from "../../site/swing-tempo/view.js";
+import { words as tempoWords } from "../../site/swing-tempo/words.js";
 import * as Drop from "../../site/drop-options/relief.js";
 import { pageView as dropView, CHIPS as DROP_CHIPS, LIE_TEXT as DROP_LIES } from "../../site/drop-options/view.js";
+import { words as dropWords } from "../../site/drop-options/words.js";
 import * as Speed from "../../site/swing-speed/speed.js";
 import { pageView as speedView } from "../../site/swing-speed/view.js";
 import * as Shuffle from "../../site/practice-shuffler/shuffler.js";
 import { pageView as shuffleView } from "../../site/practice-shuffler/view.js";
+import { words as shuffleWords } from "../../site/practice-shuffler/words.js";
 import { createTeeShot, dataIn as teeShotData } from "../../site/tee-shot-distance/teeshot.js";
 import { DEFAULTS as TEE_SHOT_START, createView as createTeeShotView } from "../../site/tee-shot-distance/view.js";
 import { createWorth, dataIn as worthData } from "../../site/fairway-vs-rough/worth.js";
@@ -746,30 +749,26 @@ function swingTempo() {
       `${Tempo.fixed(Number(r.ratio), 1)} to 1`, `${Tempo.fixed(Number(r.bpm), 0)} bpm`];
     cells.forEach((c, i) => mustMatch(`swing-tempo ${k} column ${i}`, c, want[i]));
     const info = TEMPO_PRESETS[k];
-    const sub = k === "sam" ? `SAM PuttLab tour mean, n=99, ${info.src}` : `frames at 30 fps, ${info.src}`;
-    return `<tr><th scope="row">${esc(k === "sam" ? "Putting" : info.chip)} <span class="u">${esc(sub)}</span></th>${cells.map((c) => `<td class="num">${esc(c)}</td>`).join("")}</tr>`;
-  }).join("");
+    const sub = k === "sam" ? "tour average, 99 players" : "frames at 30 fps";
+    return `<tr><th scope="row">${esc(k === "sam" ? "Putting" : info.chip)} <small>${esc(sub)}</small></th>${cells.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`;
+  }).join("\n");
   const h = pub.headline;
   const [pb, pd] = Tempo.presetTimes("sam");
   mustMatch("swing-tempo putting ratio", Tempo.ratioText(pb, pd), h.putt_ratio);
   mustMatch("swing-tempo 24/8 bpm", Tempo.beat(Tempo.presetTimes("24-8")[1]).bpm_text, h.bpm_24_8);
   const answer =
-    `A good full swing tempo is a count near 3 to 1: tour players take about ${v.back_text} from takeaway to the top and ${v.down_text} from the top to impact, 24/8 frames at 30 fps (S5). ` +
-    `Measured tour ratios run from ${h.s1_ratio} (S1) to ${h.s7_ratio} (S7), and the putting stroke runs near ${h.putt_ratio} (S15). ` +
-    "No source shows that changing your ratio improves results (G2); in the one study of skilled and less skilled golfers, the backswing time and its spread differed, and the study tested no ratio (S10).";
-  const section = `<section class="card answers" id="answers" aria-labelledby="answers-h">
-  <h2 id="answers-h">What is a good golf swing tempo?</h2>
-  <p class="answers-lead">${esc(answer)}</p>
-  <p class="answers-cap" id="answers-cap">Tour Tempo counts in frames at 30 fps (S5, S6) and the tour putting mean (S15): backswing (takeaway to top), downswing (top to impact), the time to impact, the ratio, and a steady beat one downswing apart.</p>
-  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
-    <table class="tbl answers-table">
-      <thead><tr><th scope="col">Count</th><th scope="col" class="num">Backswing</th><th scope="col" class="num">Downswing</th><th scope="col" class="num">To impact</th><th scope="col" class="num">Ratio</th><th scope="col" class="num">Steady beat</th></tr></thead>
-      <tbody>${body}</tbody>
-    </table>
-  </div>
-  <p class="source-line">Frame counts from Tour Tempo as S1 reports them <span class="srcs">(<a class="sref" href="#s5">S5</a>)</span>; 18/6 from the vendor&rsquo;s app <span class="srcs">(<a class="sref" href="#s6">S6</a>)</span>; putting from SAM PuttLab tour data, n=99 <span class="srcs">(<a class="sref" href="#s15">S15</a>)</span>. Use the tool above to hear a count or type your own times.</p>
-</section>`;
-  return { file: "swing-tempo/index.html", section, answer, anchor: afterMain };
+    `A good full swing tempo is a count near 3 to 1: tour players take about ${v.back_text} from takeaway to the top and ${v.down_text} from the top to impact, the 24/8 count from the book Tour Tempo. ` +
+    `Measured tour ratios run from ${h.s1_ratio} to ${h.s7_ratio}, and the putting stroke runs near ${h.putt_ratio}. ` +
+    "No source shows that changing your ratio improves results. In the one study of skilled and less skilled golfers, the backswing time and its spread differed, and the study tested no ratio.";
+  const section = answersSection({
+    title: "What is a good golf swing tempo?",
+    lead: esc(answer),
+    tables: [{ id: "answers-cap", title: "Swing tempo counts in seconds", caption: "Tour Tempo counts and the tour putting average. The backswing runs from takeaway to the top, and the downswing from the top to impact. The steady beat ticks one downswing apart.", html: `<thead><tr><th scope="col">Count</th><th scope="col">Backswing</th><th scope="col">Downswing</th><th scope="col">To impact</th><th scope="col">Ratio</th><th scope="col">Steady beat</th></tr></thead>\n<tbody>${body}</tbody>` }],
+    source: `Frame counts from the book Tour Tempo, as a 2006 study reports them. 18/6 comes from the Tour Tempo app. Putting comes from SAM PuttLab data on 99 tour players. <a href="#sources">Where the numbers come from</a> has every source and the limits. Hear a count or set your own times <a href="#main">in the tool above</a>.`,
+  });
+  const w = tempoWords(Tempo.stateFromUrl(""), ref);
+  const slots = { answer: w.answer(), facts: w.facts(), source: w.source, pause: w.pause, where: w.where, rows: w.rows(), ratios: w.ratios(), coach: w.coach };
+  return { file: "swing-tempo/index.html", section, slots, answer, anchor: afterMain };
 }
 
 // ---------------------------------------------------------------- 020 drop options helper
@@ -786,8 +785,8 @@ function dropOptions() {
   const best = v.rows[0], next = v.rows[1];
   const answer =
     `At red stakes with the ball crossing the edge ${st.ref} yd out, ${lower(best.name)} at ${spot(best.id)} scores best: ` +
-    `${v.head_math} strokes to hole out for a ${v.baseline_label} (MODELED from S11), ${v.gap} at ${spot(next.id)}. ` +
-    "Each relief option costs 1 penalty stroke, apart from the drop outside a bunker and the E-5 fairway drop at 2 (S4, S6), so compare where each option lets you drop, then check the Rules for where you may drop.";
+    `${v.head_math} strokes to hole out for a ${v.baseline_label} (an estimate from PGA Tour shots), ${v.gap} at ${spot(next.id)}. ` +
+    "Each relief option costs 1 penalty stroke, apart from the drop outside a bunker and the E-5 fairway drop at 2, so compare where each option lets you drop, then check the Rules for where you may drop.";
   const body = Object.keys(DROP_CHIPS).map((sit) => {
     const want = pub.answers[sit];
     const cells = {};
@@ -803,22 +802,18 @@ function dropOptions() {
     if (cells.tour.row.id !== cells["15"].row.id) throw new Error(`drop-options ${sit}: Tour and 15 pick different options`);
     const r = cells["15"].row;
     const where = `${DROP_CHIPS[sit]}${sit === "lost" ? ", E-5 in play" : ""}, ${cells["15"].ref} yd`;
-    return `<tr><th scope="row">${esc(where)}</th><td>${esc(r.name)} <span class="u">${esc(`${r.yd} yd, ${r.lie}`)}</span></td><td class="nw">${esc(r.rule)}</td>` +
-      `<td class="num">${esc(cells.tour.row.total_text)}</td><td class="num">${esc(r.total_text)}</td><td>${esc(cells["15"].gap)}</td></tr>`;
-  }).join("");
-  const section = `<section class="card answers" id="answers" aria-labelledby="answers-h">
-  <h2 id="answers-h">Where do I drop, and which relief option is best?</h2>
-  <p class="answers-lead">${esc(answer)}</p>
-  <p class="answers-cap" id="answers-cap">The best option for each situation's worked example: penalty strokes plus expected strokes to hole out from the drop spot. Tour totals from PGA Tour shots (S11); 15 handicap totals MODELED from that table (G1).</p>
-  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
-    <table class="tbl answers-table">
-      <thead><tr><th scope="col">Situation, distance to the hole</th><th scope="col">Best option and spot</th><th scope="col">Rule</th><th scope="col" class="num">Tour total</th><th scope="col" class="num">15 hcp total</th><th scope="col">15 hcp, next option</th></tr></thead>
-      <tbody>${body}</tbody>
-    </table>
-  </div>
-  <p class="source-line">Expected strokes from Broadie, PGA Tour 2003 to 2010 <span class="srcs">(<a class="sref" href="#s11">S11</a>)</span>; relief options from the Rules of Golf <span class="srcs">(<a class="sref" href="#s1">S1</a>, <a class="sref" href="#s3">S3</a>, <a class="sref" href="#s4">S4</a>, <a class="sref" href="#s5">S5</a>, <a class="sref" href="#s6">S6</a>)</span>. The table compares expected scores; the Rules decide where you may drop. Use the tool above to set your own spots.</p>
-</section>`;
-  return { file: "drop-options/index.html", section, answer, anchor: afterMain };
+    return `<tr><th scope="row">${esc(where)}</th><td class="l">${esc(r.name)}<small>${esc(`${r.yd} yd, ${r.lie}`)}</small></td><td>${esc(r.rule)}</td>` +
+      `<td>${esc(cells.tour.row.total_text)}</td><td>${esc(r.total_text)}</td><td class="l">${esc(cells["15"].gap)}</td></tr>`;
+  }).join("\n");
+  const section = answersSection({
+    title: "Where do I drop, and which relief option is best?",
+    lead: esc(answer),
+    tables: [{ id: "answers-cap", title: "The best option in five situations", caption: "Penalty strokes plus the expected strokes to hole out from the drop. Tour totals come from PGA Tour shots. Every 15 handicap total is an estimate from them.", html: `<thead><tr><th scope="col">Situation</th><th scope="col" class="l">Best option</th><th scope="col">Rule</th><th scope="col">Tour total</th><th scope="col">15 handicap total</th><th scope="col" class="l">For a 15 handicap</th></tr></thead>\n<tbody>${body}</tbody>` }],
+    source: `Expected strokes from Mark Broadie's study of PGA Tour shots, 2003 to 2010. Relief options from the Rules of Golf. The table compares expected scores. The Rules decide where you may drop. <a href="#sources">Where the numbers come from</a> has every source and the limits. Set your own spots <a href="#main">in the tool above</a>.`,
+  });
+  const w = dropWords(st);
+  const slots = { answer: w.answer(), options: w.options, table: w.table(), optionsNote: w.optionsNote, place: w.place, rules: w.rules(), areas: w.areas };
+  return { file: "drop-options/index.html", section, slots, answer, anchor: afterMain };
 }
 
 // ---------------------------------------------------------------- 021 swing speed gain calculator
@@ -876,36 +871,31 @@ function practiceShuffler() {
   const R = Shuffle.RESEARCH;
   const range = (r) => `${n2(r.low)} to ${n2(r.high)}`;
   const answer =
-    `Mix your clubs and targets instead of hitting one club over and over, and expect a worse range score for it. Across ${R.all.studies} studies, people kept more from mixed practice: a medium effect, SMD ${n2(R.all.smd)} (${range(R.all)}, S1). ` +
-    `In applied sport settings the effect was small and not significant, ${n2(R.applied.smd)} (${range(R.applied)}, S2). ` +
-    `A review counts ${R.golf_trials.trials} golf trials on practice order, all ${R.golf_trials.task} (S6), and we found none that measured score or handicap (G2).`;
+    `Mix your clubs and targets instead of hitting one club over and over, and expect a worse range score for it. Across ${R.all.studies} studies, people kept more from mixed practice: a medium effect, SMD ${n2(R.all.smd)} (95% range ${range(R.all)}). ` +
+    `In applied sport settings the effect was small and not significant, ${n2(R.applied.smd)} (${range(R.applied)}). ` +
+    `A review counts ${R.golf_trials.trials} golf trials on practice order, all ${R.golf_trials.task}, and we found none that measured score or handicap.`;
   const names = { all: ["Kept later, all studies", "medium"], lab: ["Kept later, laboratory", "larger than in applied settings"], applied: ["Kept later, applied settings", "small, not significant"], transfer_applied: ["New task, applied settings", "small, not significant"] };
   const want = new Map(csv("research.csv").map((r) => [r.key, r]));
   const body = Object.entries(names).map(([k, [name, reading]]) => {
     const r = R[k];
     const w = want.get(k);
     mustMatch(`practice-shuffler ${k}`, `${n2(r.smd)} ${range(r)} ${r.source}`, `${w.smd} ${w.low} to ${w.high} ${w.source}`);
-    return `<tr><th scope="row">${esc(name)} <span class="u">${esc(r.source)}</span></th><td class="num">${n2(r.smd)}</td><td class="num">${range(r)}</td><td>${esc(reading)}</td></tr>`;
-  }).join("");
+    return `<tr><th scope="row">${esc(name)}</th><td>${n2(r.smd)}</td><td>${range(r)}</td><td class="l">${esc(reading)}</td></tr>`;
+  }).join("\n");
   const rules = csv("rules.csv").map((w) => {
     const row = [w.level, String(Shuffle.maxRun(w.level)), Shuffle.defaultOrder(w.level)];
     mustMatch(`practice-shuffler rule ${w.level}`, row.join(), [w.level, w.max_run, w.default_order].join());
     return `${row[1]} for a ${row[0]} handicap`;
   });
-  const section = `<section class="card answers" id="answers" aria-labelledby="answers-h">
-  <h2 id="answers-h">How should I practice golf at the range?</h2>
-  <p class="answers-lead">${esc(answer)}</p>
-  <p class="answers-lead">The tool starts with ${esc(v.summary)}: a blocked start of 10 balls, then no club twice in a row (S11). Coach advice from a researcher caps balls in a row at ${rules.slice(0, 2).join(", ")} and ${rules[2]} (S18).</p>
-  <p class="answers-cap" id="answers-cap">Mixed (random) against blocked practice: the standardized mean difference (SMD) with its 95% range. Above 0 favors mixed practice.</p>
-  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
-    <table class="tbl answers-table">
-      <thead><tr><th scope="col">What was tested</th><th scope="col" class="num">SMD</th><th scope="col" class="num">95% range</th><th scope="col">Reading</th></tr></thead>
-      <tbody>${body}</tbody>
-    </table>
-  </div>
-  <p class="source-line">Retention from Czy&#380; and others, Scientific Reports 2024 <span class="srcs">(<a class="sref" href="#s1">S1</a>, <a class="sref" href="#s2">S2</a>)</span>; transfer from Czy&#380; and others, Frontiers in Psychology 2024 <span class="srcs">(<a class="sref" href="#s5">S5</a>)</span>; golf trials from Barzyk and Gruber 2024 <span class="srcs">(<a class="sref" href="#s6">S6</a>)</span>. The starting clubs, targets and order are design choices.</p>
-</section>`;
-  return { file: "practice-shuffler/index.html", section, answer, anchor: afterMain };
+  const section = answersSection({
+    title: "How should I practice golf at the range?",
+    lead: `${esc(answer)}</p>\n  <p class="answers-lead">The tool starts with ${esc(v.summary)}: a blocked start of 10 balls, then no club twice in a row. Coach advice from a researcher caps balls in a row at ${rules.slice(0, 2).join(", ")} and ${rules[2]}.`,
+    tables: [{ id: "answers-cap", title: "Mixed practice against blocked practice", caption: "The standardized mean difference (SMD) between mixed (random) and blocked practice, with its 95% range. Above 0 favors mixed practice.", html: `<thead><tr><th scope="col">What was tested</th><th scope="col">SMD</th><th scope="col">95% range</th><th scope="col" class="l">Reading</th></tr></thead>\n<tbody>${body}</tbody>` }],
+    source: `What people kept comes from Czy&#380; and others, Scientific Reports 2024. The new task comes from Czy&#380; and others, Frontiers in Psychology 2024. The golf trials come from Barzyk and Gruber 2024. The starting clubs, flags and order are design choices. <a href="#sources">Where the numbers come from</a> has every source and the limits. Build your own session <a href="#main">in the tool above</a>.`,
+  });
+  const w = shuffleWords(Shuffle.stateFromUrl(pub.url));
+  const slots = { answer: w.answer(), caution: w.caution(), upcoming: w.upcoming(), summary: w.summary, score: w.score(), stripLine: w.stripLine, orderNote: w.orderNote, strip: w.strip() };
+  return { file: "practice-shuffler/index.html", section, slots, answer, anchor: afterMain };
 }
 
 // ---------------------------------------------------------------- 002 tee shot distance

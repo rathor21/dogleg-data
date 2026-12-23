@@ -1,45 +1,34 @@
 <!DOCTYPE html>
 <!--
-Tool 020: where do I drop, and which relief option is best? Drop options helper.
-Contract: analysis/020-drop-options/CONTRACT.md. Unlisted until promotion: no nav link, no sitemap entry, no tools hub card.
-
-Every number on this page comes from one of two places:
-- SOURCES.md (S-numbers), written into the markup below with its S-number beside it, or
-- the model: relief.js (browser port of analysis/020-drop-options/relief.py), rendered live by app.js through view.js.
-  analysis/020-drop-options/results/published.json holds every text the page prints from the model on its default
-  screen and on each browser scenario; tests/parity.mjs checks view.js against it. The answers section below the main
-  element is written by scripts/seo/prerender.mjs from relief.js and checked against results/.
-
-URL keys: s, e, h, u, r, sd, line, lateral, line_in, lateral_in, line_out, e5 (see CONTRACT.md, "URL rules").
-Focal element: the headline (#headline), "Back-on-the-line: 1 + 3.74 = 4.74 strokes to hole out", with the gap
-(#gap) under it. The situation chips and the baseline sit above it, quieter.
-Artist: the hero slot is #hero in the intro, beside the title at 700 px and up, hidden on a phone. Add class "has-art"
-and the <img> (art/hero-720.webp, art/hero-1376.webp), then the og:image and twitter:image tags, as
-site/swing-tempo does. Keep its height under the headline's type.
+Tool 020, where to drop. Contract: analysis/020-drop-options/CONTRACT.md. Look: .impeccable.md.
+words.js writes the words, app.js wires the controls, relief.js is the model, ../assets/js/pictures/drop.js draws both pictures.
+view.js holds the rule sentences and number texts tests/parity.mjs checks.
+The parts between "slot" comments and the search answers come from scripts/seo/prerender.mjs.
 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Where do I drop? Golf penalty area and unplayable ball options · Dogleg Data</title>
 <meta name="description" content="Where do I drop? Red penalty area relief options, unplayable ball options, lost ball and out of bounds, ranked by expected strokes to hole out.">
 <link rel="canonical" href="https://doglegdata.com/drop-options/">
-<meta name="theme-color" content="#F4EDE0">
-<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<meta name="theme-color" content="#0c5239">
+<link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Where do I drop? Golf penalty area and unplayable ball options · Dogleg Data">
 <meta property="og:description" content="Where do I drop? Red penalty area relief options, unplayable ball options, lost ball and out of bounds, ranked by expected strokes to hole out.">
 <meta property="og:url" content="https://doglegdata.com/drop-options/">
 <meta property="og:site_name" content="Dogleg Data">
-<meta property="og:image" content="https://doglegdata.com/drop-options/art/hero-1376.webp">
-<meta property="og:image:width" content="1376">
-<meta property="og:image:height" content="584">
-<meta property="og:image:alt" content="Retro illustration of a golf ball resting on tan turf just outside a line of red stakes at the edge of a blue pond, with a flagstick, trees, blue hills and a low sun beyond">
+<meta property="og:image" content="https://doglegdata.com/drop-options/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Where do I drop? A hole seen from above with a red penalty area. A 15 handicap does best going back on the line, 4.74 strokes with the penalty, against 4.90 for a lateral drop and 5.82 for stroke and distance.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Where do I drop? Golf penalty area and unplayable ball options · Dogleg Data">
 <meta name="twitter:description" content="Where do I drop? Red penalty area relief options, unplayable ball options, lost ball and out of bounds, ranked by expected strokes to hole out.">
-<meta name="twitter:image" content="https://doglegdata.com/drop-options/art/hero-1376.webp">
+<meta name="twitter:image" content="https://doglegdata.com/drop-options/share.png">
+<meta name="twitter:image:alt" content="Where do I drop? A hole seen from above with a red penalty area. A 15 handicap does best going back on the line, 4.74 strokes with the penalty, against 4.90 for a lateral drop and 5.82 for stroke and distance.">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -51,7 +40,7 @@ site/swing-tempo does. Keep its height under the headline's type.
       "url": "https://doglegdata.com/drop-options/",
       "applicationCategory": "Sports",
       "operatingSystem": "Any (web browser)",
-      "image": "https://doglegdata.com/drop-options/art/hero-1376.webp",
+      "image": "https://doglegdata.com/drop-options/share.png",
       "description": "Where do I drop, and which relief option is best? Pick the situation, set the distance and lie of each relief spot, and see the relief options under the Rules of Golf ranked by penalty plus expected strokes to hole out, with a diagram of each relief area.",
       "publisher": {
         "@id": "https://doglegdata.com/#org"
@@ -63,8 +52,8 @@ site/swing-tempo does. Keep its height under the headline's type.
       "url": "https://doglegdata.com/drop-options/",
       "name": "Where do I drop? Golf penalty area and unplayable ball options \u00b7 Dogleg Data",
       "description": "Where do I drop? Red penalty area relief options, unplayable ball options, lost ball and out of bounds, ranked by expected strokes to hole out.",
-      "abstract": "At red stakes with the ball crossing the edge 150 yd out, back-on-the-line at 175 yd in the fairway scores best: 1 + 3.74 = 4.74 strokes to hole out for a 15 handicap (MODELED from S11), 0.16 better than lateral drop at 150 yd in the rough. Each relief option costs 1 penalty stroke, apart from the drop outside a bunker and the E-5 fairway drop at 2 (S4, S6), so compare where each option lets you drop, then check the Rules for where you may drop.",
-      "primaryImageOfPage": "https://doglegdata.com/drop-options/art/hero-1376.webp",
+      "abstract": "At red stakes with the ball crossing the edge 150 yd out, back-on-the-line at 175 yd in the fairway scores best: 1 + 3.74 = 4.74 strokes to hole out for a 15 handicap (an estimate from PGA Tour shots), 0.16 better than lateral drop at 150 yd in the rough. Each relief option costs 1 penalty stroke, apart from the drop outside a bunker and the E-5 fairway drop at 2, so compare where each option lets you drop, then check the Rules for where you may drop.",
+      "primaryImageOfPage": "https://doglegdata.com/drop-options/share.png",
       "mainEntity": {
         "@id": "https://doglegdata.com/drop-options/#tool"
       },
@@ -88,214 +77,256 @@ site/swing-tempo does. Keep its height under the headline's type.
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/drop-options/drop.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Gothic&amp;family=Libre+Franklin:wght@400;600;800&amp;display=swap">
+<link rel="stylesheet" href="../assets/css/dd.css">
+<style>
+#pick { flex: 0 1 270px; }
+#pick select { height: 64px; }
+.controls .dial { max-width: 380px; }
+.controls .field small { color: inherit; }
+#e5-label { flex: 1 1 0; min-width: 165px; }
+#answer .facts.is-three { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.2fr); }
+@media (min-width: 621px) and (max-width: 740px) { #answer .facts.is-three { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.answers small { display: block; font-size: 14px; color: var(--soft); }
+.nw { white-space: nowrap; }
+#options-table :is(th, td):first-child { padding-left: 8px; }
+#options-table :is(th, td):last-child { padding-right: 8px; }
+#options-table tr.is-on > * { box-shadow: none; }
+.is-card #answer .source ~ p, .is-card .note { display: none; }
+/* A drop's distance and lie, one row per option. */
+.spot { font: 400 30px/1 var(--display); }
+#answer .spot { margin-top: 6px; font-size: 30px; }
+[data-card] > .duo { align-items: start; }
+.drops { display: grid; gap: 0; margin-bottom: 18px; }
+.drops > li { display: grid; grid-template-columns: minmax(0, 1fr) auto 190px; gap: 8px 18px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); }
+.drops b { display: block; }
+.drops small { font-size: 15px; color: var(--soft); }
+.drops select { height: 64px; }
+.fold > .drops { max-width: none; }
+.fold .set { display: flex; flex-wrap: wrap; gap: 18px 28px; margin-bottom: 18px; }
+.set > div { display: grid; gap: 6px; font-weight: 600; font-size: 16px; }
+.fold > .rules { gap: 0; }
+.fold .rules h3 { margin: 0 0 4px; }
+.rules li { padding: 14px 0; border-top: 1px solid var(--line); }
+.rule-no { font-weight: 800; }
+#areas { max-width: 480px; margin-bottom: 14px; }
+#hole:empty { aspect-ratio: 700 / 470; }
+@media (max-width: 620px), (min-width: 861px) and (max-width: 1100px) {
+  .drops > li { grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; }
+  .drops li > div:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 1000px) and (min-height: 481px) { .controls .dial { max-width: none; } }
+@media (max-width: 620px) {
+  #pick { flex: 1 0 100%; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; font-size: 19px; }
+  #pick select { height: 52px; }
+  .controls { gap: 8px 16px; margin-top: 12px; }
+  .controls .dial { flex-basis: 100%; }
+  #answer .spot { margin: -4px 0 10px; font-size: 28px; }
+  .drops .step input { width: 84px; }
+  #hole:empty { aspect-ratio: 350 / 500; }
+}
+@media (max-width: 359px) { #pick { grid-template-columns: minmax(0, 1fr); gap: 6px; } .drops > li { grid-template-columns: minmax(0, 1fr); } }
+
+/* A phone held sideways: the total and the gap to the next option share the first screen with the controls. */
+@media (max-height: 480px) and (min-width: 621px) and (max-width: 940px) {
+  .band.is-top .controls { flex-wrap: nowrap; gap: 14px 18px; margin-top: 2px; }
+  .controls:has(#e5:not([hidden])) { flex-wrap: wrap !important; }
+  #pick { flex: 0 1 222px; gap: 2px; }
+  #pick select { height: 52px; padding: 0 30px 0 10px; font-size: 16px; }
+  .controls .dial { flex: 1 1 130px; }
+  .controls .dial label { font-size: 15px; }
+  .controls .control { flex-wrap: nowrap; font-size: 17px; }
+  .band.is-rough { padding-top: 8px; }
+  #answer h2 { font-size: 34px; margin: 0 0 6px; }
+  #answer .tile { --size: 64px; }
+  #answer .spot { order: 1; margin: 0; font-size: 24px; }
+  #answer .facts { margin-block: 8px; }
+  #answer .facts b { font-size: 30px; }
+  #answer .facts li { padding-block: 4px 5px; }
+  #answer .source, #answer .facts ~ p { order: 2; }
+}
+</style>
 </head>
 <body>
-<a class="skip-link" href="#answer">Skip to the best option</a>
-<div class="wrap">
-
-<header class="page-head">
-  <div class="brand">
-    <svg class="mark" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dogleg Data mark">
-      <path d="M8 28 V14 Q8 8 14 8 H21" fill="none" stroke="#1C1B18" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="26" cy="8" r="3.5" fill="#C05A36"/>
-    </svg>
-    <span class="wordmark">Dogleg Data</span>
-    <span class="tagline">Play the percentages</span>
-    <a class="home-link" href="/">&larr; <span class="long">Dogleg Data </span>home</a>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="logo" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 28V14Q8 8 14 8H21" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/><circle cx="27" cy="8" r="3.8" fill="#f6b3c6"/></svg>Dogleg Data</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="../tools/">Tools</a>
+      <a href="../#research">Research</a>
+      <a href="../about/#method">Method</a>
+      <a href="../cite/">Cite us</a>
+    </nav>
   </div>
 </header>
 
-<div id="app-loading" class="state-msg" role="status">Loading the drop options helper&hellip;</div>
-<div id="app-error" class="state-msg state-error" role="alert" hidden>Could not load the drop options helper. Try refreshing the page.</div>
-<noscript><div class="state-msg state-error">The drop options helper needs JavaScript. Turn it on and reload.</div></noscript>
+<main id="main">
 
-<main id="app" class="layout" hidden>
+<section class="band is-green is-top">
+  <div class="wrap">
+    <h1>Where should you drop?</h1>
+    <div class="controls needs-js">
+      <label class="field" id="pick"><span>My ball</span><select id="situation"><option>Red penalty area</option></select></label>
+      <div class="control" id="mine"><span>My handicap</span><div class="step" id="hcp"></div></div>
+      <div class="control" id="pro" hidden><span>Tour pro</span><button type="button" class="btn is-pink" id="use-mine">Use my handicap</button></div>
+      <div class="dial" id="ref"></div>
+      <div class="control" id="e5" hidden><span id="e5-label">Local Rule E-5<small>only if the Committee adopted it</small></span><div class="seg" role="group" aria-labelledby="e5-label"><button type="button" data-e5="0">Off</button><button type="button" data-e5="1">On</button></div></div>
+    </div>
+  </div>
+</section>
 
-  <section class="intro" aria-labelledby="page-title">
-    <p class="kicker">Tool N&ordm; 020 &middot; Drop options helper</p>
-    <h1 id="page-title">Where do I drop, and which option is best?</h1>
-    <!-- Hero art: inside the intro, beside the title at 700 px and up, hidden on a phone. Its height stays under the headline's type. -->
-    <figure class="hero has-art" id="hero" aria-hidden="true"><img src="art/hero-720.webp" srcset="art/hero-720.webp 720w, art/hero-1376.webp 1376w" sizes="(min-width:700px) 190px, 100vw" width="1376" height="584" decoding="async" alt=""></figure>
-    <p class="lede">Most relief options cost 1 stroke, so the spot decides your score. Set where the ball went and where each option lets you drop.</p>
-  </section>
-
-  <section class="card answer" id="answer" aria-label="The situation, the skill baseline and the best option">
-    <div class="pick">
-      <div class="chips" id="chips" role="group" aria-label="Situation"></div>
-      <div class="pick-row">
-        <div class="fld fld-base">
-          <p class="field-label" id="base-h">Skill baseline</p>
-          <div class="seg seg-base" id="base" role="group" aria-labelledby="base-h"></div>
-        </div>
-        <div class="fld fld-e5" id="e5-fld" hidden>
-          <p class="field-label" id="e5-h">E-5 in play <span class="fl-note">(only if the Committee adopted it)</span></p>
-          <div class="seg seg-e5" role="group" aria-labelledby="e5-h">
-            <button type="button" id="e5-off" aria-pressed="true">Off</button>
-            <button type="button" id="e5-on" aria-pressed="false">On</button>
-          </div>
-        </div>
+<section class="band is-rough" data-card>
+  <div class="wrap duo is-beside">
+    <div>
+      <div class="answer is-tight" id="answer" aria-live="polite"><!-- slot:answer --><h2>Back-on-the-line</h2><p class="spot">Drop 175 yd out, in the fairway</p><div class="tile is-red">4.74</div><p class="unit">strokes to hole out, penalty included. An estimate for a 15 handicap.</p><ul class="facts is-three"><li><b>0.16</b>better than lateral drop</li><li><b>1</b>penalty stroke</li><li><b>3.74</b>strokes from the drop</li></ul><p class="source">From PGA Tour shots, scaled to your handicap. The Rules decide where you may drop.</p><p>A longer shot from the fairway beats a shorter one from the rough.</p><p><b>Rule 17.1d(2).</b> Drop on the line from the hole back through where the ball last crossed the edge, with no limit back.</p><!-- /slot:answer --></div>
+      <p class="msg is-error after" id="app-error" role="alert" hidden>The other situations did not load. This answer is for a red penalty area, 150 yards out, and a 15 handicap. Reload the page to try again.</p>
+      <noscript><p class="msg after">This answer is for a red penalty area, 150 yards out, and a 15 handicap. Turn on JavaScript to set your own. The table below has the other situations.</p></noscript>
+    </div>
+    <div>
+      <div class="picture" id="hole"></div>
+      <p class="note">A sketch, not to scale. The tags show what each drop costs you.</p>
+      <div class="btns needs-js">
+        <a class="btn is-green" href="#spots">Change my drop spots</a>
+        <a class="btn is-green" href="#rules">What the Rules say</a>
       </div>
     </div>
-    <div class="ans">
-      <p class="ans-tag" id="ans-tag"></p>
-      <p class="headline" id="headline" aria-live="polite"></p>
-      <p class="gap" id="gap"></p>
-    </div>
-  </section>
+  </div>
+</section>
 
-  <section class="card options" id="options" aria-labelledby="options-h">
-    <div class="card-head">
-      <h2 id="options-h">Relief options, best first</h2>
-    </div>
-    <p class="ctx" id="ctx"></p>
-    <div class="ref-fld">
-      <label class="field-label" for="ref-in" id="ref-label"></label>
-      <div class="in-row">
-        <div class="step">
-          <button type="button" class="step-b" id="ref-dn">&minus;</button>
-          <input type="text" id="ref-in" class="num-in" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="ref-err">
-          <button type="button" class="step-b" id="ref-up">+</button>
+<section class="band">
+  <div class="wrap duo is-side">
+    <div class="folds">
+
+      <details class="fold" id="options"><summary>Compare every option</summary>
+        <p id="options-lead"><!-- slot:options -->Red penalty area, 150 yd to the hole. Every number is an estimate for a 15 handicap.<!-- /slot:options --></p>
+        <table class="data is-compact" id="options-table"><!-- slot:table --><thead><tr><th scope="col">Option</th><th scope="col">Penalty</th><th scope="col">Strokes</th><th scope="col">Total</th></tr></thead>
+<tbody><tr class="is-on"><th scope="row">Back-on-the-line<small>Rule 17.1d(2)</small><small>175 yd, fairway</small></th><td>1</td><td>3.74</td><td>4.74</td></tr>
+<tr><th scope="row">Lateral drop<small>Rule 17.1d(3)</small><small>150 yd, rough</small></th><td>1</td><td>3.90</td><td>4.90</td></tr>
+<tr><th scope="row">Stroke and distance<small>Rule 17.1d(1)</small><small>400 yd, tee</small></th><td>1</td><td>4.82</td><td>5.82</td></tr></tbody><!-- /slot:table --></table>
+        <p class="after" id="options-note"><!-- slot:optionsNote -->The total is the penalty plus the strokes it takes to hole out from the drop.<!-- /slot:optionsNote --></p>
+        <p class="source">Expected strokes to hole out come from PGA Tour shots, 2003 to 2010 (<a href="#s11">S11</a>). A handicap is an estimate from that table (<a href="#g1">G1</a>). This page compares expected scores. The Rules decide where you may drop.</p>
+      </details>
+
+      <details class="fold needs-js" id="spots"><summary>Change my drop spots, units or player</summary>
+        <p>Set how far each drop is from the hole and what the ball would sit on. Distances are in <span id="spots-unit">yards</span>. When you move the ball with the slider, each drop keeps its distance behind it.</p>
+        <ul class="drops" id="drops"></ul>
+        <div class="set">
+          <div><span id="ref-label">Ball to the hole</span><div class="step is-wide" id="ref-exact"></div></div>
+          <div><span id="units-label">Distances in</span><div class="seg" id="units" role="group" aria-labelledby="units-label"><button type="button" data-unit="yd">Yards</button><button type="button" data-unit="m">Meters</button></div></div>
+          <div><span id="who-label">Strokes for</span><div class="seg" id="who" role="group" aria-labelledby="who-label"><button type="button" data-who="me">My handicap</button><button type="button" data-who="tour">A tour pro</button></div></div>
         </div>
-        <div class="seg seg-units" role="group" aria-label="Units">
-          <button type="button" id="u-yd" aria-pressed="true">Yards</button>
-          <button type="button" id="u-m" aria-pressed="false">Metres</button>
-        </div>
-      </div>
-      <p class="err" id="ref-err"></p>
-    </div>
-    <div class="o-head">
-      <span class="o-h-name">Option, rule and penalty</span>
-      <span class="o-h-num" id="o-h-str"></span>
-      <span class="o-h-num">Total</span>
-    </div>
-    <ol class="o-list" id="o-list"></ol>
-    <p class="source-line">Total = penalty strokes + expected strokes to hole out from the drop spot. <span id="str-src"></span> This page compares expected scores. The Rules decide where you may drop.</p>
-    <div class="share">
-      <button type="button" class="btn" id="copy-btn">Copy link with these settings</button>
-      <span class="copy-msg" id="copy-msg" role="status"></span>
-    </div>
-  </section>
+      </details>
 
-  <section class="card diagram" id="diagram" aria-labelledby="diagram-h">
-    <div class="card-head">
-      <h2 id="diagram-h">Where each option lets you drop</h2>
-    </div>
-    <div class="dg-wrap">
-      <svg class="dg" id="dg" viewBox="0 0 360 372" role="img" aria-labelledby="dg-title"><title id="dg-title">Relief areas</title></svg>
-    </div>
-    <div class="dg-scale">
-      <span class="dg-bar" aria-hidden="true"></span>
-      <span>1 club-length. Drawn in club-lengths; the hole is not to scale. A club-length is your longest club other than the putter&nbsp;<span class="srcs">(<a class="sref" href="#s7">S7</a>)</span>.</span>
-    </div>
-  </section>
+      <details class="fold" id="rules"><summary>What do the Rules say?</summary>
+        <p id="rules-lead"><!-- slot:place -->Red penalty area<!-- /slot:place -->. Each option in one line, with its Rule number.</p>
+        <ul class="rules" id="rules-list"><!-- slot:rules --><li><h3>Stroke and distance</h3><p class="rule-no">Rule 17.1d(1), 1 penalty stroke (<a href="#s1">S1</a>)</p><p>Play again from where you hit the last stroke.</p></li>
+<li><h3>Back-on-the-line</h3><p class="rule-no">Rule 17.1d(2), 1 penalty stroke (<a href="#s2">S2</a>)</p><p>Drop on the line from the hole back through where the ball last crossed the edge, with no limit back.</p></li>
+<li><h3>Lateral drop</h3><p class="rule-no">Rule 17.1d(3), 1 penalty stroke (<a href="#s1">S1</a>)</p><p>Drop within 2 club-lengths of where the ball last crossed the edge, not nearer the hole and outside the penalty area.</p></li><!-- /slot:rules --></ul>
+        <h3>How to drop</h3>
+        <p>Drop the ball straight down from knee height. It must come to rest in the relief area. If it rolls out, drop again. If it rolls out a second time, place it where the second drop first touched the ground (<a href="#s10">S10</a>).</p>
+      </details>
 
-  <section class="card rules" id="rules" aria-labelledby="rules-h">
-    <div class="card-head">
-      <h2 id="rules-h">The Rules, in one line each</h2>
-    </div>
-    <ol class="r-list" id="r-list"></ol>
-    <div class="drop-how">
-      <h3>How to drop</h3>
-      <p>Drop the ball straight down from knee height. It must come to rest in the relief area. If it rolls out, drop again; if it rolls out a second time, place it where the second drop first touched the ground&nbsp;<span class="srcs">(<a class="sref" href="#s10">S10</a>)</span>.</p>
-    </div>
-  </section>
+      <details class="fold" id="diagram"><summary>How big is each drop area?</summary>
+        <p id="areas-lead"><!-- slot:areas -->Red penalty area. Drawn in club-lengths. The hole is not to scale.<!-- /slot:areas --></p>
+        <div class="picture" id="areas"></div>
+        <p>A club-length is your longest club other than the putter (<a href="#s7">S7</a>).</p>
+      </details>
 
-  <section class="card coach" id="coach" aria-labelledby="coach-h">
-    <div class="card-head">
-      <h2 id="coach-h">With a student</h2>
-    </div>
-    <dl class="coach-card">
-      <div class="co-row"><dt>Compare the spots</dt><dd>Most options cost 1 stroke, so look at distance and lie. A longer shot from the fairway can beat a shorter one from the trees: from 150 to 300 yd, tour players take about 0.6 more strokes from a recovery lie than from the fairway&nbsp;<span class="srcs">(<a class="sref" href="#s12">S12</a>)</span>.</dd></div>
-      <div class="co-row"><dt>The bunker exit costs two</dt><dd>Dropping back on the line outside a bunker costs a second penalty stroke, 2 in total&nbsp;<span class="srcs">(<a class="sref" href="#s4">S4</a>)</span>. It scores better only when staying in the sand costs you more than 1 extra stroke.</dd></div>
-      <div class="co-row"><dt>E-5 where adopted</dt><dd>You may take the 2-stroke fairway drop for a lost or out of bounds ball only where the Committee adopted Local Rule E-5. It suits casual and club play, and competitions for elite players should leave it out&nbsp;<span class="srcs">(<a class="sref" href="#s6">S6</a>)</span>.</dd></div>
-      <div class="co-row"><dt>Play it as it lies</dt><dd>In a penalty area you may play the ball as it lies for no penalty&nbsp;<span class="srcs">(<a class="sref" href="#s2">S2</a>)</span>. Relief scores better only when the shot from there costs you more than 1 extra stroke.</dd></div>
-    </dl>
-  </section>
-
-  <section class="card sources" id="sources" aria-labelledby="sources-h">
-    <div class="card-head">
-      <h2 id="sources-h">Sources and assumptions</h2>
-    </div>
-    <div class="src-grid">
-      <div>
-        <h3>What the page assumes</h3>
-        <ul class="plain">
-          <li><b>Tour values.</b> Expected strokes to hole out by distance and lie from PGA Tour shots, 2003 to 2010, over 8 million shots&nbsp;<span class="srcs">(<a class="sref" href="#s11">S11</a>)</span>.</li>
-          <li><b>Handicap values are MODELED.</b> Tour value + 0.20 strokes, times the handicap scale from our tee shot study (tool 002). The same scale applies to every lie, sand and recovery included; we found no amateur table by distance and lie&nbsp;<span class="srcs">(<a class="sref" href="#g1">G1</a>)</span>. Our scale has values at 0, 5, 10, 15, 20 and 25; a line joins them, and 26 to 30 is an estimate past the last one.</li>
-          <li><b>Recovery stands in for trees and bushes.</b> The tour data labels a shot played to get back into position as recovery&nbsp;<span class="srcs">(<a class="sref" href="#s12">S12</a>, <a class="sref" href="#g5">G5</a>)</span>.</li>
-          <li><b>Between table rows.</b> Between two printed rows the page draws a straight line, MODELED. From the tee under 100 yd the page reads the fairway column.</li>
-          <li><b>You set the spots.</b> The page cannot know the lie and distance each drop gives you&nbsp;<span class="srcs">(<a class="sref" href="#g4">G4</a>)</span>.</li>
-          <li><b>Rules edition.</b> The 2023 Rules of Golf; the next edition takes effect on 1 January 2028&nbsp;<span class="srcs">(<a class="sref" href="#s0">S0</a>)</span>.</li>
-          <li><b>No choice data.</b> We found no data on which options golfers choose&nbsp;<span class="srcs">(<a class="sref" href="#g3">G3</a>)</span>, and no study of what one option costs against another&nbsp;<span class="srcs">(<a class="sref" href="#g2">G2</a>)</span>.</li>
+      <details class="fold" id="coach"><summary>For coaches</summary>
+        <ul>
+          <li><b>Compare the spots.</b> Most options cost 1 stroke, so look at distance and lie. A longer shot from the fairway can beat a shorter one from the trees: from 150 to 300 yards, tour players take about 0.6 more strokes from a recovery lie than from the fairway (<a href="#s12">S12</a>).</li>
+          <li><b>The bunker exit costs two.</b> Dropping back on the line outside a bunker costs a second penalty stroke, 2 in total (<a href="#s4">S4</a>). It scores better only when staying in the sand costs you more than 1 extra stroke.</li>
+          <li><b>E-5 where adopted.</b> You may take the 2-stroke fairway drop for a lost or out of bounds ball only where the Committee adopted Local Rule E-5. It suits casual and club play, and competitions for elite players should leave it out (<a href="#s6">S6</a>).</li>
+          <li><b>Play it as it lies.</b> In a penalty area you may play the ball as it lies for no penalty (<a href="#s2">S2</a>). Relief scores better only when the shot from there costs you more than 1 extra stroke.</li>
         </ul>
-      </div>
-      <div>
-        <h3>Source list</h3>
-        <ol class="src-list">
-          <li id="s0"><b>S0</b> The R&amp;A, new and updated Model Local Rules for 2026: the next Rules edition starts 1 January 2028. <a href="https://www.randa.org/articles/new-and-updated-model-local-rules-for-2026">randa.org</a></li>
-          <li id="s1"><b>S1</b> Rules of Golf, Rule 17.1d: relief from a penalty area, 1 stroke for each option. <a href="https://www.randa.org/en/rog/the-rules-of-golf/rule-17">randa.org</a></li>
-          <li id="s2"><b>S2</b> Rule 17.1d(2) relief area and Rule 17.1b, play it as it lies. <a href="https://www.randa.org/en/rog/the-rules-of-golf/rule-17">randa.org</a></li>
-          <li id="s3"><b>S3</b> Rule 19.2: unplayable ball in the general area. <a href="https://www.randa.org/en/rog/the-rules-of-golf/rule-19">randa.org</a></li>
-          <li id="s4"><b>S4</b> Rule 19.3: unplayable ball in a bunker. <a href="https://www.randa.org/en/rog/the-rules-of-golf/rule-19">randa.org</a></li>
-          <li id="s5"><b>S5</b> Rules 18.1 and 18.2: stroke and distance, lost and out of bounds. <a href="https://www.randa.org/en/rog/the-rules-of-golf/rule-18">randa.org</a></li>
-          <li id="s6"><b>S6</b> Committee Procedures 8E, Model Local Rule E-5. <a href="https://www.randa.org/en/rog/committee-procedures/8">randa.org</a></li>
-          <li id="s7"><b>S7</b> Definitions: club-length. <a href="https://www.randa.org/en/rog/definitions">randa.org</a></li>
-          <li id="s8"><b>S8</b> Definitions: areas of the course and relief area. <a href="https://www.randa.org/en/rog/definitions">randa.org</a></li>
-          <li id="s9"><b>S9</b> Rule 14.6: making the next stroke from where the last one was made. <a href="https://www.randa.org/en/rog/the-rules-of-golf/rule-14">randa.org</a></li>
-          <li id="s10"><b>S10</b> Rules 14.3b and 14.3c: how to drop. <a href="https://www.randa.org/en/rog/the-rules-of-golf/rule-14">randa.org</a></li>
-          <li id="s11"><b>S11</b> Broadie, Assessing Golfer Performance on the PGA TOUR, Interfaces, 2012, Table B.1. <a href="https://business.columbia.edu/sites/default/files-efs/pubfiles/4996/assessing_golfer_performance.full.pdf">columbia.edu</a></li>
-          <li id="s12"><b>S12</b> The same paper on recovery shots from 150 to 300 yd. <a href="https://business.columbia.edu/sites/default/files-efs/pubfiles/4996/assessing_golfer_performance.full.pdf">columbia.edu</a></li>
-          <li id="g1"><b>G1</b> Amateur strokes to hole out by distance and lie: none found.</li>
-          <li id="g2"><b>G2</b> The cost of one relief option against another: none found.</li>
-          <li id="g3"><b>G3</b> How often golfers choose each option: none found.</li>
-          <li id="g4"><b>G4</b> The lie and distance each drop gives: you set these.</li>
-          <li id="g5"><b>G5</b> A score for a tree or bush lie: the tour recovery column is the nearest match.</li>
-        </ol>
-        <p class="source-line">Full source log: <a href="https://github.com/rathor21/dogleg-data/blob/main/analysis/020-drop-options/SOURCES.md">SOURCES.md</a></p>
-      </div>
+      </details>
+
+      <details class="fold" id="sources"><summary>Where the numbers come from</summary>
+        <h3>What we assume</h3>
+        <ul>
+          <li><b>Tour values.</b> Expected strokes to hole out by distance and lie from PGA Tour shots, 2003 to 2010, over 8 million shots (<a href="#s11">S11</a>).</li>
+          <li><b>Every handicap value is an estimate.</b> We take the tour value, add 0.20 strokes, and multiply by the handicap scale from our tee shot study (tool 002). The same scale applies to every lie, sand and recovery included. We found no amateur table by distance and lie (<a href="#g1">G1</a>). Our scale has values at 0, 5, 10, 15, 20 and 25. A line joins them, and 26 to 30 is an estimate past the last one.</li>
+          <li><b>Recovery stands in for trees and bushes.</b> The tour data labels a shot played to get back into position as recovery (<a href="#s12">S12</a>, <a href="#g5">G5</a>).</li>
+          <li><b>Between table rows.</b> Between two printed rows we draw a straight line, so those values are modeled. From the tee under 100 yards we read the fairway column.</li>
+          <li><b>You set the spots.</b> We cannot know the lie and distance each drop gives you (<a href="#g4">G4</a>).</li>
+          <li><b>Rules edition.</b> The 2023 Rules of Golf. The next edition takes effect on 1 January 2028 (<a href="#s0">S0</a>).</li>
+          <li><b>No choice data.</b> We found no data on which options golfers choose (<a href="#g3">G3</a>), and no study of what one option costs against another (<a href="#g2">G2</a>).</li>
+        </ul>
+        <h3>Sources</h3>
+        <ul>
+          <li id="s0"><b>S0.</b> The R&amp;A, new and updated Model Local Rules for 2026: the next Rules edition starts 1 January 2028. <a href="https://www.randa.org/articles/new-and-updated-model-local-rules-for-2026">randa.org</a></li>
+          <li id="s1"><b>S1.</b> Rules of Golf, Rule 17.1d: relief from a penalty area, 1 stroke for each option. <a href="https://www.randa.org/en/rog/the-rules-of-golf/rule-17">randa.org</a></li>
+          <li id="s2"><b>S2.</b> Rule 17.1d(2) relief area and Rule 17.1b, play it as it lies. <a href="https://www.randa.org/en/rog/the-rules-of-golf/rule-17">randa.org</a></li>
+          <li id="s3"><b>S3.</b> Rule 19.2: unplayable ball in the general area. <a href="https://www.randa.org/en/rog/the-rules-of-golf/rule-19">randa.org</a></li>
+          <li id="s4"><b>S4.</b> Rule 19.3: unplayable ball in a bunker. <a href="https://www.randa.org/en/rog/the-rules-of-golf/rule-19">randa.org</a></li>
+          <li id="s5"><b>S5.</b> Rules 18.1 and 18.2: stroke and distance, lost and out of bounds. <a href="https://www.randa.org/en/rog/the-rules-of-golf/rule-18">randa.org</a></li>
+          <li id="s6"><b>S6.</b> Committee Procedures 8E, Model Local Rule E-5. <a href="https://www.randa.org/en/rog/committee-procedures/8">randa.org</a></li>
+          <li id="s7"><b>S7.</b> Definitions: club-length. <a href="https://www.randa.org/en/rog/definitions">randa.org</a></li>
+          <li id="s8"><b>S8.</b> Definitions: areas of the course and relief area. <a href="https://www.randa.org/en/rog/definitions">randa.org</a></li>
+          <li id="s9"><b>S9.</b> Rule 14.6: making the next stroke from where the last one was made. <a href="https://www.randa.org/en/rog/the-rules-of-golf/rule-14">randa.org</a></li>
+          <li id="s10"><b>S10.</b> Rules 14.3b and 14.3c: how to drop. <a href="https://www.randa.org/en/rog/the-rules-of-golf/rule-14">randa.org</a></li>
+          <li id="s11"><b>S11.</b> Broadie, Assessing Golfer Performance on the PGA TOUR, Interfaces, 2012, Table B.1. <a href="https://business.columbia.edu/sites/default/files-efs/pubfiles/4996/assessing_golfer_performance.full.pdf">columbia.edu</a></li>
+          <li id="s12"><b>S12.</b> The same paper on recovery shots from 150 to 300 yd. <a href="https://business.columbia.edu/sites/default/files-efs/pubfiles/4996/assessing_golfer_performance.full.pdf">columbia.edu</a></li>
+          <li id="g1"><b>G1.</b> Amateur strokes to hole out by distance and lie: none found.</li>
+          <li id="g2"><b>G2.</b> The cost of one relief option against another: none found.</li>
+          <li id="g3"><b>G3.</b> How often golfers choose each option: none found.</li>
+          <li id="g4"><b>G4.</b> The lie and distance each drop gives: you set these.</li>
+          <li id="g5"><b>G5.</b> A score for a tree or bush lie: the tour recovery column is the nearest match.</li>
+        </ul>
+        <p>Read the <a href="https://github.com/rathor21/dogleg-data/blob/main/analysis/020-drop-options/SOURCES.md">full source log</a>. You can use our charts for free with credit. <a href="../cite/">How to cite us</a></p>
+      </details>
     </div>
-  </section>
+    <div class="share needs-js">
+      <button class="btn is-green" type="button" data-copy="link">Copy link</button>
+      <button class="btn is-green" type="button" data-copy="cite">Copy citation</button>
+      <button class="btn is-plain" type="button" data-print>Print</button>
+    </div>
+  </div>
+</section>
 
 </main>
 
 <!-- prerender:start -->
 <!-- Generated by scripts/seo/prerender.mjs from this page's own model. Edit the script and rerun it; hand edits here are overwritten. -->
-<section class="card answers" id="answers" aria-labelledby="answers-h">
+<section class="answers" id="answers" aria-labelledby="answers-h">
   <h2 id="answers-h">Where do I drop, and which relief option is best?</h2>
-  <p class="answers-lead">At red stakes with the ball crossing the edge 150 yd out, back-on-the-line at 175 yd in the fairway scores best: 1 + 3.74 = 4.74 strokes to hole out for a 15 handicap (MODELED from S11), 0.16 better than lateral drop at 150 yd in the rough. Each relief option costs 1 penalty stroke, apart from the drop outside a bunker and the E-5 fairway drop at 2 (S4, S6), so compare where each option lets you drop, then check the Rules for where you may drop.</p>
-  <p class="answers-cap" id="answers-cap">The best option for each situation's worked example: penalty strokes plus expected strokes to hole out from the drop spot. Tour totals from PGA Tour shots (S11); 15 handicap totals MODELED from that table (G1).</p>
+  <p class="answers-lead">At red stakes with the ball crossing the edge 150 yd out, back-on-the-line at 175 yd in the fairway scores best: 1 + 3.74 = 4.74 strokes to hole out for a 15 handicap (an estimate from PGA Tour shots), 0.16 better than lateral drop at 150 yd in the rough. Each relief option costs 1 penalty stroke, apart from the drop outside a bunker and the E-5 fairway drop at 2, so compare where each option lets you drop, then check the Rules for where you may drop.</p>
+  <h3>The best option in five situations</h3>
   <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
-    <table class="tbl answers-table">
-      <thead><tr><th scope="col">Situation, distance to the hole</th><th scope="col">Best option and spot</th><th scope="col">Rule</th><th scope="col" class="num">Tour total</th><th scope="col" class="num">15 hcp total</th><th scope="col">15 hcp, next option</th></tr></thead>
-      <tbody><tr><th scope="row">Red penalty area, 150 yd</th><td>Back-on-the-line <span class="u">175 yd, fairway</span></td><td class="nw">17.1d(2)</td><td class="num">4.06</td><td class="num">4.74</td><td>0.16 better than lateral drop</td></tr><tr><th scope="row">Yellow penalty area, 150 yd</th><td>Back-on-the-line <span class="u">175 yd, fairway</span></td><td class="nw">17.1d(2)</td><td class="num">4.06</td><td class="num">4.74</td><td>1.08 better than stroke and distance</td></tr><tr><th scope="row">Unplayable, 140 yd</th><td>Lateral drop <span class="u">140 yd, rough</span></td><td class="nw">19.2c</td><td class="num">4.15</td><td class="num">4.85</td><td>0.12 better than back-on-the-line</td></tr><tr><th scope="row">Unplayable in a bunker, 30 yd</th><td>Lateral drop in the bunker <span class="u">30 yd, sand</span></td><td class="nw">19.3a</td><td class="num">3.66</td><td class="num">4.29</td><td>0.07 better than back-on-the-line in the bunker</td></tr><tr><th scope="row">Lost or out of bounds, E-5 in play, 230 yd</th><td>Stroke and distance <span class="u">420 yd, tee</span></td><td class="nw">18.2b</td><td class="num">5.07</td><td class="num">5.92</td><td>0.20 better than E-5 fairway drop</td></tr></tbody>
+    <table>
+<caption id="answers-cap">Penalty strokes plus the expected strokes to hole out from the drop. Tour totals come from PGA Tour shots. Every 15 handicap total is an estimate from them.</caption>
+<thead><tr><th scope="col">Situation</th><th scope="col" class="l">Best option</th><th scope="col">Rule</th><th scope="col">Tour total</th><th scope="col">15 handicap total</th><th scope="col" class="l">For a 15 handicap</th></tr></thead>
+<tbody><tr><th scope="row">Red penalty area, 150 yd</th><td class="l">Back-on-the-line<small>175 yd, fairway</small></td><td>17.1d(2)</td><td>4.06</td><td>4.74</td><td class="l">0.16 better than lateral drop</td></tr>
+<tr><th scope="row">Yellow penalty area, 150 yd</th><td class="l">Back-on-the-line<small>175 yd, fairway</small></td><td>17.1d(2)</td><td>4.06</td><td>4.74</td><td class="l">1.08 better than stroke and distance</td></tr>
+<tr><th scope="row">Unplayable, 140 yd</th><td class="l">Lateral drop<small>140 yd, rough</small></td><td>19.2c</td><td>4.15</td><td>4.85</td><td class="l">0.12 better than back-on-the-line</td></tr>
+<tr><th scope="row">Unplayable in a bunker, 30 yd</th><td class="l">Lateral drop in the bunker<small>30 yd, sand</small></td><td>19.3a</td><td>3.66</td><td>4.29</td><td class="l">0.07 better than back-on-the-line in the bunker</td></tr>
+<tr><th scope="row">Lost or out of bounds, E-5 in play, 230 yd</th><td class="l">Stroke and distance<small>420 yd, tee</small></td><td>18.2b</td><td>5.07</td><td>5.92</td><td class="l">0.20 better than E-5 fairway drop</td></tr></tbody>
     </table>
   </div>
-  <p class="source-line">Expected strokes from Broadie, PGA Tour 2003 to 2010 <span class="srcs">(<a class="sref" href="#s11">S11</a>)</span>; relief options from the Rules of Golf <span class="srcs">(<a class="sref" href="#s1">S1</a>, <a class="sref" href="#s3">S3</a>, <a class="sref" href="#s4">S4</a>, <a class="sref" href="#s5">S5</a>, <a class="sref" href="#s6">S6</a>)</span>. The table compares expected scores; the Rules decide where you may drop. Use the tool above to set your own spots.</p>
+  <p class="source-line">Expected strokes from Mark Broadie's study of PGA Tour shots, 2003 to 2010. Relief options from the Rules of Golf. The table compares expected scores. The Rules decide where you may drop. <a href="#sources">Where the numbers come from</a> has every source and the limits. Set your own spots <a href="#main">in the tool above</a>.</p>
 </section>
 <!-- prerender:end -->
 
-<footer class="foot">
-  <p class="signoff">Dogleg Data &middot; Play the percentages.</p>
-  <p>Charts are free to use with credit: <a href="/cite/">doglegdata.com/cite</a></p>
+<footer class="site-foot">
+  <div class="wrap">
+    <div>
+      <p>Free golf tools and research for handicaps 0 to 30. You can use any chart if you credit us.</p>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="../tools/">Tools</a>
+        <a href="../#research">Research</a>
+        <a href="../about/">About and method</a>
+        <a href="../cite/">Cite us</a>
+        <a href="https://x.com/DoglegData">X</a>
+        <a href="https://www.linkedin.com/in/sunnyrathor">LinkedIn</a>
+        <a href="mailto:sunny@doglegdata.com">Email</a>
+      </nav>
+      <p>&copy; 2026 Dogleg Data. Play the percentages.</p>
+    </div>
+    <img src="../assets/brand/mascot-run.png" width="344" height="175" alt="Dachshund mascot running">
+  </div>
 </footer>
 
-</div>
-
-<script>
-/* If the app does not start (a failed module import, an old browser), swap the loading text for the error. */
-(function(){
-  function fail(){
-    if (window.__dropReady) return;
-    var l=document.getElementById('app-loading'), e=document.getElementById('app-error');
-    if (l) l.hidden=true;
-    if (e) e.hidden=false;
-  }
-  window.addEventListener('error', function(ev){ if (ev && ev.filename && /drop-options/.test(ev.filename)) fail(); });
-  setTimeout(fail, 20000);
-})();
-</script>
-<script type="module" src="/drop-options/app.js"></script>
+<script type="module" src="app.js" onerror="document.getElementById('app-error').hidden = false"></script>
 </body>
 </html>
