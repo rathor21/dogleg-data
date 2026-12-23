@@ -19,17 +19,21 @@
  *   Both take an empty element, or the markup in docs/design/parts.html with its buttons and
  *   input already there. A typed value counts after a short pause, on Enter, or on leaving the field.
  *
+ * ANY NUMBER ON A SLIDER
+ *   slider(el, { name, value, min, max, step, text, onChange })
+ *                                        fills a <div class="dial" id="..."> in a .dials row, or in .controls
+ *                                        beside a stepper. text(v) returns
+ *                                        { value, note, say }: the number shown, an optional word after the
+ *                                        name, and what a screen reader says. onChange(v) runs on each move.
+ *                                        Returns { value, set(v), setRange(min, max, step, v) }, both quiet. A value between two
+ *                                        steps shows as given.
+ *
  * A TYPED NUMBER THAT MAY STAY EMPTY
  *   numberField(input, { min, max, onChange })
  *                                        for an <input> inside a .field label. onChange(v) runs on each
  *                                        keystroke, with null for an empty box or a number out of range. A bad
  *                                        number gets a message with the limits. Returns
  *                                        { value, set(text), setRange(min, max) }, both quiet.
- *
- * A NUMBER ON A SLIDER
- *   slider(el, { value, min, max, step = 1, label, unit = "yards", short = "yd", onChange })
- *                                        fills an empty element with a named slider and its number. onChange(v)
- *                                        runs while it moves. Returns { value, set(v) }, and set is quiet.
  *
  * FOLDS
  *   A link to #id opens the fold that has or holds that id, on load and on click.
@@ -173,6 +177,31 @@ export function stepper(el, { value, min, max, step = 1, decimals = 0, label = "
   };
 }
 
+// ---------------------------------------------------------------- a slider with its number
+
+/** Colors the track of a range input up to its knob. slider() calls it. Call it after setting a value by hand. */
+export function fillTrack(input) {
+  input.style.setProperty("--at", (input.value - input.min) / (input.max - input.min));
+}
+
+export function slider(el, { name, value, min, max, step, text, onChange = () => {} }) {
+  const id = `${el.id}-range`;
+  el.innerHTML = `<label for="${id}">${name} <small></small></label><b aria-hidden="true"></b><input type="range" id="${id}">`;
+  const [note, number, input] = ["small", "b", "input"].map((s) => el.querySelector(s));
+  const show = (v) => {
+    const t = text(v);
+    note.textContent = t.note ?? "";
+    number.textContent = t.value;
+    input.setAttribute("aria-valuetext", t.say ?? t.value);
+    fillTrack(input);
+  };
+  const set = (v) => { input.value = v; show(v); };
+  const setRange = (lo, hi, by, v) => { Object.assign(input, { min: lo, max: hi, step: by }); set(v); };
+  input.addEventListener("input", () => { const v = Number(input.value); show(v); onChange(v); });
+  setRange(min, max, step, value);
+  return { get value() { return Number(input.value); }, set, setRange };
+}
+
 // ---------------------------------------------------------------- a typed number that may stay empty
 
 export function numberField(input, { min, max, onChange = () => {} }) {
@@ -195,23 +224,6 @@ export function numberField(input, { min, max, onChange = () => {} }) {
     set(text) { input.value = text; check(); },
     setRange(lo, hi) { [min, max] = [lo, hi]; check(); },
   };
-}
-
-// ---------------------------------------------------------------- a number on a slider
-
-export function slider(el, { value, min, max, step = 1, label, unit = "yards", short = "yd", onChange = () => {} }) {
-  el.classList.add("field", "slider");
-  el.innerHTML = `<label for="${el.id}-in"></label><b aria-hidden="true"></b><input type="range" id="${el.id}-in" min="${min}" max="${max}" step="${step}">`;
-  const [name, number, input] = el.children;
-  name.textContent = label;
-  const show = () => {
-    number.textContent = `${input.value} ${short}`;
-    input.setAttribute("aria-valuetext", `${input.value} ${unit}`);
-  };
-  const set = (v) => { input.value = v; show(); }; // the browser keeps it on a step and inside the range
-  input.addEventListener("input", () => { show(); onChange(Number(input.value)); });
-  set(value);
-  return { get value() { return Number(input.value); }, set };
 }
 
 // ---------------------------------------------------------------- folds and print

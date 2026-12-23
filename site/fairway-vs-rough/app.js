@@ -47,7 +47,7 @@ function render() {
 }
 
 // The fairway ball has a slider at the top and one beside the rough ball. Both set the same number.
-const control = (id, key, label) => slider($(id), { value: state[key], min: YARDS[0], max: YARDS[1], label, onChange(v) { state[key] = v; render(); } });
+const control = (id, key, label) => slider($(id), { value: state[key], min: YARDS[0], max: YARDS[1], step: 1, name: label, text: (v) => ({ value: `${v} yd`, say: `${v} yards` }), onChange(v) { state[key] = v; render(); } });
 const yards = control("yards", "yards", "Distance to the pin");
 const fairwayBall = control("ball-fairway", "yards", "Fairway ball to the pin");
 control("ball-rough", "ball", "Rough ball to the pin");

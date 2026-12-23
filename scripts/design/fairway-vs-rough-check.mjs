@@ -21,7 +21,7 @@ function expected(who, yards, rough, ball) {
 function sweep(jobs) {
   const faults = [];
   const $ = (id) => document.getElementById(id);
-  const slide = (id, v) => { const i = $(`${id}-in`); i.value = v; i.dispatchEvent(new Event("input")); };
+  const slide = (id, v) => { const i = $(`${id}-range`); i.value = v; i.dispatchEvent(new Event("input")); };
   const type = (v) => { const i = document.querySelector("#hcp input"); i.value = v; i.dispatchEvent(new Event("change")); };
   for (const { who, yards, rough, ball, want } of jobs) {
     const tour = who === "tour";
@@ -40,7 +40,7 @@ function sweep(jobs) {
     if (!tour && who > 20 && !(text.includes("an estimate") && text.includes("stop at a 20 handicap"))) say("no word about the estimate past 20");
     if (rough !== "moderate" && !text.includes("our estimate")) say("no word about the rough being an estimate");
     same("the call", document.querySelector("#verdict h3").textContent, `Play the ${want.playRough ? "rough" : "fairway"} ball`);
-    same("the second fairway slider", $("ball-fairway-in").value, String(yards));
+    same("the second fairway slider", $("ball-fairway-range").value, String(yards));
     const map = [...document.querySelectorAll("#map .digits")].map((t) => t.textContent);
     if (want.tie >= 1 && map[1] !== `${want.tie} yd`) say(`the map ties at ${map[1]}, the model says ${want.tie}`);
     if (!want.hit && !text.includes("no greens-hit numbers")) say("the answer does not say greens hit are missing");

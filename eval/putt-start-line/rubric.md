@@ -6,7 +6,7 @@ The tool answers "why do I miss putts left or right?" A golfer sets a putt lengt
 
 ## The first screen
 
-- **Answer:** where the putt starts, in degrees with its side, and what happens at the hole.
+- **Answer:** what happens at the hole as the heading ("Misses right" or "Drops"), with where the putt starts in degrees and its side as the big number. The two are one answer.
 - **Inputs that matter:** putt length with its unit, face and path with their sides.
 - **Source line:** the studies behind the face share.
 - **One tap away:** the spread, the hole speed, the split between face and path, the chance of a make from start line alone, the chart, the tolerance table, the coach card and the model's limits.
@@ -29,7 +29,7 @@ The tool answers "why do I miss putts left or right?" A golfer sets a putt lengt
 - Fail when text sits on a line, the fan or the hole. A blank table cell passes when the column says why.
 
 ### c6 hierarchy
-- The start direction leads. The result at the hole sits beside it, no larger.
+- The result at the hole and the start direction lead together, as heading and red tile. No third number is as large.
 
 ### c7 honest_framing
 - The start, the result and the make chance say estimate or modeled.

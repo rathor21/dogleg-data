@@ -5,6 +5,7 @@
  */
 import { METRICS, SLIDER_METRICS, DEG, fmt, show } from "./tiles.js";
 import { clamp, snap } from "./state.js";
+import { fillTrack } from "../assets/js/dd.js";
 
 /** onInput() runs on every change of a slider or a switch. */
 export function createSliders({ model, store, first, more, onInput }) {
@@ -60,6 +61,7 @@ export function createSliders({ model, store, first, more, onInput }) {
     render(c) {
       for (const { metric, key, input, value, dec } of sliders) {
         if (parseFloat(input.value) !== state[key]) input.value = state[key];
+        fillTrack(input);
         const text = show(metric, state[key], dec);
         value.textContent = text;
         input.setAttribute("aria-valuetext", text.replace(DEG, " degrees"));

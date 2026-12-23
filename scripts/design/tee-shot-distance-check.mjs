@@ -27,7 +27,7 @@ function expected(h, s) {
 function sweep(jobs) {
   const faults = [];
   const $ = (id) => document.getElementById(id);
-  const slide = (id, v) => { const i = $(`${id}-in`); i.value = v; i.dispatchEvent(new Event("input")); };
+  const slide = (id, v) => { const i = $(`${id}-range`); i.value = v; i.dispatchEvent(new Event("input")); };
   const type = (v) => { const i = document.querySelector("#hcp input"); i.value = v; i.dispatchEvent(new Event("change")); };
   for (const { h, s, want } of jobs) {
     type(h);
@@ -48,7 +48,7 @@ function sweep(jobs) {
     same("the driver row", rows[0][1], want.mine);
     same("the driver's fairways", rows[0][2], want.fairway);
     same("the backup row", rows[1][1], want.theirs);
-    same("the backup distance", $("backup-yards-in").value, want.backup);
+    same("the backup distance", $("backup-yards-range").value, want.backup);
     if (!document.querySelector("#verdict h3").textContent.startsWith(want.verdict)) say(`the verdict is "${document.querySelector("#verdict h3").textContent}", not "${want.verdict}"`);
     if (!$("answer").textContent.includes("estimate")) say("no word that it is an estimate");
     for (const f of window.pageFaults()) say(f);
@@ -70,7 +70,7 @@ const LINKS = [["", "218", "195"], ["?h=5&y=440&d=250", null, "225"], ["?h=15&y=
 async function links() {
   for (const [q, big, backup] of LINKS) {
     const page = await site.open(P + q, 390);
-    const got = await page.evaluate(() => ({ big: document.querySelector("#answer .tile").textContent, backup: document.getElementById("backup-yards-in").value, open: [...document.querySelectorAll("details[open]")].map((d) => d.id).join() }));
+    const got = await page.evaluate(() => ({ big: document.querySelector("#answer .tile").textContent, backup: document.getElementById("backup-yards-range").value, open: [...document.querySelectorAll("details[open]")].map((d) => d.id).join() }));
     if ((big && got.big !== big) || got.backup !== backup || got.open !== (q.startsWith("#") ? "sources" : "")) site.problems.push(`link "${q}": ${JSON.stringify(got)}`);
     count++;
     await page.close();

@@ -63,7 +63,16 @@ body {
 :where(img, svg) { max-width: 100%; }
 :where(img) { display: block; height: auto; }
 :where(button, input, select, textarea) { font: inherit; color: inherit; }
-:where(input[type="range"], input[type="checkbox"], input[type="radio"]) { accent-color: var(--g); }
+:where(input[type="checkbox"], input[type="radio"]) { accent-color: var(--g); }
+/* A slider with a knob a thumb can hold. fillTrack() in dd.js sets --at, the share of the track to color. */
+input[type="range"] { --knob: 28px; --fill: var(--g); --track: #b9c9bf; appearance: none; background: none; cursor: pointer; }
+.band.is-green input[type="range"] { --fill: var(--pink); --track: #06301f; }
+.band.is-second input[type="range"], .band.is-pink input[type="range"] { --track: #fff; }
+input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(to right, var(--fill) calc(var(--knob) / 2 + var(--at, 0) * (100% - var(--knob))), var(--track) 0); }
+input[type="range"]::-moz-range-track { height: 8px; border-radius: 4px; background: var(--track); }
+input[type="range"]::-moz-range-progress { height: 8px; border-radius: 4px; background: var(--fill); }
+input[type="range"]::-webkit-slider-thumb { appearance: none; width: var(--knob); height: var(--knob); margin-top: calc((8px - var(--knob)) / 2); border: 0; border-radius: 50%; background: var(--fill); box-shadow: inset 0 0 0 4px #fff, 0 1px 3px #0006; }
+input[type="range"]::-moz-range-thumb { width: var(--knob); height: var(--knob); border: 0; border-radius: 50%; background: var(--fill); box-shadow: inset 0 0 0 4px #fff, 0 1px 3px #0006; }
 
 :where(h1, h2, h3) {
   font-family: var(--display);
@@ -262,6 +271,10 @@ body {
   .answer.is-tight .is-words { --size: 72px; margin-bottom: 10px; }
   .answer.is-tight .unit { font-size: 17px; line-height: 1.3; }
   .answer.is-tight .facts { margin-block: 12px; }
+  .answer.is-tight h2 { margin-bottom: 10px; }
+  .answer.is-tight p:not(.unit, .source) { font-size: 17px; line-height: 1.35; }
+  .answer.is-tight .source { font-size: 15px; line-height: 1.35; }
+  .answer.is-tight p + p { margin-top: 6px; }
 }
 @media (max-height: 480px) and (min-width: 621px) and (max-width: 940px) {
   .duo.is-beside:has(.is-tight) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
@@ -320,20 +333,44 @@ body {
 .field input[type="range"] { width: 100%; height: 44px; margin: 0; }
 .field-error { color: var(--red); font-size: 15px; font-weight: 600; }
 .band.is-green .field > small { color: #fff; }
-.band.is-green .field input[type="range"] { accent-color: var(--pink); }
 
-/* A name, a number and a slider. slider() in dd.js fills it. Beside a stepper in .controls it takes the room that is left. */
-.slider { grid-template-columns: 1fr auto; gap: 0 12px; align-items: baseline; }
-.slider b { font: 400 30px/1 var(--display); white-space: nowrap; }
-.slider input { grid-column: 1 / -1; }
-.controls .slider { flex: 1 1 170px; min-height: 64px; }
-/* On a tablet three sliders and a stepper make two rows of two, so none is left alone on a row. */
-@media (max-width: 1100px) { .controls .slider { flex-basis: 330px; } }
-@media (max-width: 984px) { .controls .slider { flex-basis: 290px; } }
-@media (max-width: 700px) { .controls .slider { flex-basis: 230px; } }
-@media (max-height: 480px) { .controls .slider { min-height: 52px; } .controls .slider input { height: 26px; } }
-@media (max-width: 620px) { .controls .slider { flex-basis: 140px; min-height: 0; } .controls .slider input { height: 30px; } }
-@media (max-width: 359px) { .controls .slider { flex-basis: 100%; } }
+/* A row of sliders under the question: name, number, track. slider() in dd.js fills each .dial.
+   In .dials, four fit a wide screen. For three, put style="--n:3" on .dials. A phone shows two per row, and
+   with three the first takes a row alone. In .controls a .dial takes the room beside a stepper. */
+.dials { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 2px 32px; margin: 18px 0 -8px; }
+.dial { display: grid; grid-template-columns: 1fr auto; grid-template-rows: 1fr auto; gap: 0 10px; align-items: baseline; min-height: 74px; }
+.dial label { font-size: 17px; font-weight: 600; line-height: 1.2; }
+.dial label small { font-size: 15px; font-weight: 400; }
+.dial b { font: 400 30px/1 var(--display); white-space: nowrap; }
+.dial input { grid-column: 1 / -1; width: 100%; height: 44px; margin: 0; }
+.controls .dial { flex: 1 1 200px; }
+.picture + .btns, .picture + .note { margin-top: 14px; }
+@media (max-width: 1000px) and (min-height: 481px) {
+  .dials:not([style]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .controls .dial { flex-basis: 290px; }
+}
+@media (max-width: 620px) {
+  .band.is-top:has(.dials) { padding-block: 14px 18px; }
+  .band.is-top:has(.dials) + .is-rough { padding-top: 22px; }
+  .dials, .dials:not([style]) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; margin-top: 12px; }
+  .dials[style] > :first-child { grid-column: 1 / -1; }
+  .dial { min-height: 0; gap: 0 6px; }
+  .controls .dial { flex-basis: 140px; }
+  .dial label { font-size: 16px; }
+  .dial label small { display: block; }
+  .dial label small:empty { display: none; }
+  .dial b { font-size: 24px; }
+  .dial input { height: 36px; margin-block: -2px; }
+}
+@media (max-width: 359px) { .dial label { font-size: 15px; } .dial b { font-size: 22px; } }
+@media (max-height: 480px) and (min-width: 621px) {
+  .dials { gap: 0 20px; margin-top: 6px; }
+  .dial { min-height: 62px; }
+  .controls .dial { flex-basis: 150px; min-height: 52px; }
+  .dial b { font-size: 24px; }
+  .dial input { height: 40px; }
+  .dial label { font-size: 16px; }
+}
 
 /* Pick one of two to four. Radio inputs or buttons with aria-pressed. */
 .seg { display: inline-flex; flex-wrap: wrap; padding: 4px; gap: 4px; background: var(--gd); border-radius: 5px; }
@@ -529,7 +566,7 @@ h2 + .text { margin-top: 20px; }
 .is-card .card-body > * { padding-block: 0; }
 .is-card .wrap { max-width: none; padding-inline: 48px; }
 .is-card .card-h1 { font-family: var(--display); line-height: .95; font-size: 68px; padding: 6px 48px 22px; background: var(--g); color: #fff; }
-.is-card :is(.controls, .step button, .see, .needs-js, .board-foot) { display: none; }
+.is-card :is(.controls, .dials, .step button, .see, .needs-js, .board-foot) { display: none; }
 
 /* ---------------------------------------------------------------- narrower screens */
 

@@ -22,6 +22,8 @@ What changed:
 
 8. After reviewing the pilots, Sunny asked for the supporting numbers to stand out and for carry to be red beside the curve in the ball flight lab. So up to three white tiles may sit under the answer (c6), and a rubric may name two red answer tiles (c6 and c8). The three pilots are scored again on this wording.
 
+9. Two tools lead with a different number. Putting speed leads with the length of a flat putt to hit it like, and putt start line opens on a miss. Their rubrics and the first-screen focus lines changed to match. The scenario and address of each case did not.
+
 What got easier: c2, c3, c4 and c7, for anything kept in a fold. c6 and c8, for a second red tile a rubric names. What got harder: c1, c6, c8 and the new hard checks. The threshold stays above 0.70.
 
 Scores from before and after are on different claims, so a difference between them is not a gain or a loss. One judge run each:
@@ -31,6 +33,9 @@ Scores from before and after are on different claims, so a difference between th
 | Strokes benchmark | 0.823 | 0.969 with the white tiles (0.906, then 0.948 before them) |
 | Ball flight lab | 0.571 | 0.896 with carry in red and four sliders (0.633, a fail, then 0.888 before them) |
 | Make-putt odds | 0.906 | 0.952 with the white tiles (0.894, then 0.952 before them) |
+| Putting speed | | 0.813 |
+| Putt start line | | 0.813 |
+| Aim sandbox | | 0.750 (first try) |
 | Each other tool, one row | | |
 
 Holdout: the private scenarios were written against the old pages. The evaluator checks them against the new claims before the first gate run.

@@ -21,16 +21,16 @@ One page that says how many yards the fairway is worth, which of two balls to pl
 
 Preconditions: baseline.
 
-- **Break-even.** `$C open '/fairway-vs-rough/dashboard.html?h=20&d=150&r=moderate&b=125'`. `#answer .tile` reads `17`. `$C set --css '#yards-in' --value 200` turns it to `6`.
-- **Scramble.** `$C open '/fairway-vs-rough/dashboard.html?h=20&d=160&r=light&b=125'`. `#verdict h3` reads `Play the rough ball`. `$C set --css '#ball-rough-in' --value 155` flips it to `Play the fairway ball`.
-- **Greens hit.** `$C open '/fairway-vs-rough/dashboard.html?h=20&d=150&r=moderate#gir'`. The fold is open and `#greens` reads `30%` from the fairway. Set `#yards-in` to 200 and it reads `10%`. Under 60 it says there are no numbers.
+- **Break-even.** `$C open '/fairway-vs-rough/dashboard.html?h=20&d=150&r=moderate&b=125'`. `#answer .tile` reads `17`. `$C set --css '#yards-range' --value 200` turns it to `6`.
+- **Scramble.** `$C open '/fairway-vs-rough/dashboard.html?h=20&d=160&r=light&b=125'`. `#verdict h3` reads `Play the rough ball`. `$C set --css '#ball-rough-range' --value 155` flips it to `Play the fairway ball`.
+- **Greens hit.** `$C open '/fairway-vs-rough/dashboard.html?h=20&d=150&r=moderate#gir'`. The fold is open and `#greens` reads `30%` from the fairway. Set `#yards-range` to 200 and it reads `10%`. Under 60 it says there are no numbers.
 - **Proof.** `$C shot --name dash --full`, then `$C events`.
 
 `node scripts/design/fairway-vs-rough-check.mjs` compares the page with its model at every handicap and for a Tour pro.
 
 ## Gotchas
 
-- `#yards-in` and `#ball-fairway-in` set the same number.
+- `#yards-range` and `#ball-fairway-range` set the same number.
 - `#scramble` with no other keys opens at 160 and 125 yards in light rough, as the old tab did. The other links open at 150 yards in normal rough.
 - The handicap is the remembered one, 15 on a first visit.
 - Past about 220 yards the rough ball can win. The big tile then counts yards farther back.

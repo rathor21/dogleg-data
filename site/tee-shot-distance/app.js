@@ -44,7 +44,7 @@ function render() {
 
 function control(id, key, label, value = state[key]) {
   const [min, max, step] = LIMITS[key];
-  return slider($(id), { value, min, max, step, label, onChange(v) { state[key] = v; render(); } });
+  return slider($(id), { name: label, value, min, max, step, text: (v) => ({ value: `${v} yd`, say: `${v} yards` }), onChange(v) { state[key] = v; render(); } });
 }
 control("hole", "hole", "Hole length");
 control("drive", "drive", "My drive");

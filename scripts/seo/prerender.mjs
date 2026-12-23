@@ -26,6 +26,7 @@ import { createView as createStrokesView } from "../../site/strokes-benchmark/vi
 import { createAim } from "../../site/aim-sandbox/aim.js";
 import * as Putt from "../../site/putting-speed/putt.js";
 import { pageView as puttView, parseQuery as puttQuery } from "../../site/putting-speed/view.js";
+import { readState as speedState, words as speedWords } from "../../site/putting-speed/words.js";
 import * as Tees from "../../site/tee-picker/tees.js";
 import { pageView as teeView, parseQuery as teeQuery } from "../../site/tee-picker/view.js";
 import * as Range from "../../site/range-ball/rangeball.js";
@@ -37,6 +38,7 @@ import * as Ace from "../../site/hole-in-one/ace.js";
 import { pageView as aceView, parseQuery as aceQuery } from "../../site/hole-in-one/view.js";
 import * as Start from "../../site/putt-start-line/startline.js";
 import { pageView as startView, parseQuery as startQuery, fmt as startFmt } from "../../site/putt-start-line/view.js";
+import { readState as startState, words as startWords } from "../../site/putt-start-line/words.js";
 import * as Up from "../../site/uphill-yardage/elevation.js";
 import { pageView as upView, parseQuery as upQuery, signed as upSigned, PLAYER_INFO as UP_PLAYERS } from "../../site/uphill-yardage/view.js";
 import * as Tempo from "../../site/swing-tempo/tempo.js";
@@ -347,12 +349,14 @@ function puttingSpeed() {
   for (const k of ["hole_speed_text", "launch_text", "width_text", "hole_d_text", "limit_center_text", "len_text", "roll_text", "s_text"]) {
     mustMatch(`putting-speed default ${k}`, v[k], pub[k]);
   }
-  const ladder = v.ladder.find((x) => x.roll_in === 72);
+  const mph = (x) => n1(x * Putt.MPS_TO_MPH);
+  // A flat putt on the same green with the same launch speed, in feet.
+  const flat = (slope) => (Putt.rollPast(10, 3.048, Putt.launchSpeed(10, 3.048, 0.4318, slope), 0) + 3.048) / Putt.FT;
   const limit = Putt.maxRollPast(10, 0, 0) / Putt.FT;
   const answer =
-    `On a stimp ${v.s_text} green, a straight, level ${v.len_text} putt hit to finish ${v.roll_text} past leaves the putter at ${v.launch_text} m/s and reaches the hole at ${v.hole_speed_text} m/s (modeled from Penner, S1). ` +
-    `A centered ball drops at up to ${v.limit_center_text} m/s (S6), so at that speed the hole catches it across ${v.width_text} of its ${v.hole_d_text} width. ` +
-    `Hit it to finish 6 ft past and the catch width falls to ${ladder.width_cm_text} cm; past ${n1(limit)} ft a centered ball lips out.`;
+    `Hit a level 10-foot putt like an ${n1(10 + 17 / 12)}-foot one and it stops 17 inches past the hole. On a stimp ${v.s_text} green it leaves the putter at ${mph(Putt.launchSpeed(10, 3.048, 0.4318, 0))} mph and reaches the hole at ${mph(Putt.holeSpeed(10, 0.4318, 0))} mph, estimates from Penner's physics of putting. ` +
+    `A centered ball drops at up to ${mph(Putt.VC0)} mph. At your speed ${v.width_text} of the hole's ${v.hole_d_text} width catch the ball. ` +
+    `Down a 4% slope the same putt needs the hit of a ${n1(flat(-4))}-foot flat one, and up it a ${n1(flat(4))}-foot one. Past ${n1(limit)} feet beyond the hole, even a centered ball lips out.`;
 
   // Stimp 7 to 13, the S4 table's range: a level 10 ft putt to finish 17 in past. Checked against results/grid.csv.
   const D = 10 * Putt.FT, R = 17 * Putt.IN;
@@ -372,22 +376,17 @@ function puttingSpeed() {
     mustMatch(`putting-speed stimp ${r.s}`, cells(r.v0, r.vh, r.w, r.lim, r.ns),
       cells(...["launch_speed", "hole_speed", "effective_width_m", "max_roll_past_m", "no_stop_grade_pct"].map((k) => Number(g[col(k)]))));
   }
-  const thead = `<thead><tr><th scope="col">Stimp <span class="u">ft</span></th><th scope="col" class="num">Off the putter <span class="u">m/s</span></th><th scope="col" class="num">At the hole <span class="u">m/s</span></th><th scope="col" class="num">Catch width <span class="u">cm</span></th><th scope="col" class="num">Centered ball lips out past <span class="u">ft</span></th><th scope="col" class="num">Ball does not stop from <span class="u">% downhill</span></th></tr></thead>`;
-  const tbody = rows.map((r) => `<tr><th scope="row">${r.s}</th><td class="num">${n2(r.v0)}</td><td class="num">${n2(r.vh)}</td><td class="num">${n1(r.w * 100)}</td><td class="num">${n1(r.lim / Putt.FT)}</td><td class="num">${n1(r.ns)}</td></tr>`).join("");
-
-  const section = `<section class="card answers" id="answers" aria-labelledby="answers-h">
-  <h2 id="answers-h">How fast should a putt reach the hole?</h2>
-  <p class="answers-lead">${answer}</p>
-  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
-    <table class="tbl answers-table">
-      <caption id="answers-cap">A straight, level 10 ft putt hit to finish 17 in past, by green speed. Every value is modeled.</caption>
-      ${thead}
-      <tbody>${tbody}</tbody>
-    </table>
-  </div>
-  <p class="source-line">Modeled: deceleration from the Stimpmeter's calculated 1.83 m/s exit speed (<a href="#s1">S1</a>, <a href="#s2">S2</a>, <a href="#s4">S4</a>), capture at up to 1.63 m/s for a centered ball, flagstick out (<a href="#s6">S6</a>). 17 in past is the figure Pelz names, a vendor claim (<a href="#s10">S10</a>); no source measured a best roll-past. Use the lab above for your own green, putt, slope and roll-past.</p>
-</section>`;
-  return { file: "putting-speed/index.html", section, answer, anchor: afterMain };
+  const table = `<thead><tr><th scope="col">Stimp</th><th scope="col">Off the putter, mph</th><th scope="col">At the hole, mph</th><th scope="col">Hole that catches it, cm</th><th scope="col">Lips out past, ft</th><th scope="col">Never stops from, % downhill</th></tr></thead>
+<tbody>${rows.map((r) => `<tr><th scope="row">${r.s}</th><td>${mph(r.v0)}</td><td>${mph(r.vh)}</td><td>${n1(r.w * 100)}</td><td>${n1(r.lim / Putt.FT)}</td><td>${n1(r.ns)}</td></tr>`).join("\n")}</tbody>`;
+  const section = answersSection({
+    title: "How fast should a putt reach the hole?",
+    lead: answer,
+    tables: [{ id: "answers-cap", title: "Putting speed by green speed", caption: "A straight, level 10-foot putt hit to finish 17 inches past. Every number is an estimate. Lips out past is for a ball in the middle of the hole.", html: table }],
+    source: `Estimates from Penner's physics of putting, with a drop limit of 3.6 mph (1.63 m/s) for a centered ball and the flagstick out. 17 inches past is Dave Pelz's claim, and no source measured a best distance. <a href="#sources">Where the numbers come from</a> has every source and the limits. Set your own putt <a href="#main">in the tool above</a>.`,
+  });
+  const w = speedWords(speedState(""));
+  const slots = { answer: w.answer(), ladderLead: w.ladderLead, ladder: w.ladder(), ladderLimit: w.ladderLimit, greensLead: w.greensLead, greens: w.greens(), slopeLead: w.slopeLead, slope: w.slope(), noStop: w.noStop, claims: w.claims(), drill: w.drill() };
+  return { file: "putting-speed/index.html", section, slots, answer, anchor: afterMain };
 }
 
 // ---------------------------------------------------------------- 013 tee picker
@@ -611,11 +610,11 @@ function puttStartLine() {
   const ladder = new Map(read("ladder.csv").filter((r) => r.unit === "ft").map((r) => [Number(r.len), r]));
   const deg = (x) => startFmt(x, 2);
   const share = (x) => startFmt(100 * x, 0);
-  const amateur = Start.PRESETS.find(([k]) => k === "amateur")[1];
+  const words = (t) => t.replace(/\bdeg\b/, "degrees");
   const answer =
-    `A putt starts where the face points. The face sets about ${share(Start.WF)}% of the start direction and the path ${share(1 - Start.WF)}%, in Karlsen's study and the SAM PuttLab software (S1, S5); other sources give ${share(Start.WF_RANGE[0])} to ${share(Start.WF_RANGE[1])}% (S2 to S6). ` +
-    `A face 1 deg open starts a putt ${Start.degText(face.start)} and on a dying 4 m putt misses the edge of the hole by ${Start.missText(face.miss_m, "m")}; a 1 deg out-to-in path alone starts it ${Start.degText(path.start)} and drops. ` +
-    `From ${v.len_text} at firm speed, an amateur's ${deg(amateur)} deg start spread (S10) holes ${v.chance_text.replace(/ from .*$/, "").replace(/^About/, "about")} from start line alone, modeled; read, speed and the green add misses on top.`;
+    `You miss left or right because of where the putter face points. The face sets about ${share(Start.WF)}% of where a putt starts and the path ${share(1 - Start.WF)}%, in Karlsen's study and the SAM PuttLab software. Other sources give the face ${share(Start.WF_RANGE[0])} to ${share(Start.WF_RANGE[1])}%. ` +
+    `Turn the face 1 degree open and the putt starts ${words(Start.degText(face.start))}. On a dying 4-meter putt that misses the hole by ${Start.missText(face.miss_m, "m")}. A path 1 degree out-to-in starts it ${words(Start.degText(path.start))}, and it drops. ` +
+    `From 10 feet at firm speed, an average amateur's starts drop ${v.chance_text.replace(/ from .*$/, "").replace(/^About/, "about")} on start line alone, an estimate. Read, speed and the green add misses on top.`;
   const rows = Start.LADDER_FT.map((ft) => {
     const d = ft * Start.FT;
     const a = answers.get(ft), l = ladder.get(ft);
@@ -630,23 +629,19 @@ function puttStartLine() {
     });
     return { ft, dy, fi, ps };
   });
-  const names = { tour: "Tour top", elite: "Elite", hcp10: "10 hcp", amateur: "Amateur avg" };
-  const srcs = { tour: "S1 fit", elite: "S1", hcp10: "S1 fit", amateur: "S10" };
-  const thead = `<thead><tr><th scope="col">Length <span class="u">ft</span></th><th scope="col" class="num">Tolerance, dying <span class="u">deg</span></th><th scope="col" class="num">Tolerance, firm <span class="u">deg</span></th>${Start.PRESETS.map(([k, sd]) => `<th scope="col" class="num">${names[k]} ${deg(sd)} <span class="u">MODELED, ${srcs[k]}</span></th>`).join("")}</tr></thead>`;
-  const tbody = rows.map((r) => `<tr><th scope="row">${r.ft}</th><td class="num">${r.dy}</td><td class="num">${r.fi}</td>${r.ps.map((t) => `<td class="num">${t}</td>`).join("")}</tr>`).join("");
-  const section = `<section class="card answers" id="answers" aria-labelledby="answers-h">
-  <h2 id="answers-h">Why do I miss putts left or right?</h2>
-  <p class="answers-lead">${esc(answer)}</p>
-  <p class="answers-cap" id="answers-cap">Start tolerance (the largest start error that still drops, aimed at the centre) and the make chance from start line alone at firm speed for each start spread, putts that start on average straight at the hole. Spreads: Tour top, elite and 10 hcp relative to the player's aim (S1), amateur average relative to the target (S10).</p>
-  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
-    <table class="tbl answers-table">
-      ${thead}
-      <tbody>${tbody}</tbody>
-    </table>
-  </div>
-  <p class="source-line">Model: start direction 0.83 face plus 0.17 path <span class="srcs">(<a class="sref" href="#s1">S1</a>,</span> <span class="srcs"><a class="sref" href="#s5">S5</a>)</span>, a normal spread of starts, and the catch width of the hole at the hole speed from 012&rsquo;s capture speed <span class="srcs">(<a class="sref" href="#s17">S17</a>)</span>. Straight, flat putts with no read, speed or aim error, so real make rates sit lower <span class="srcs">(<a class="sref" href="#s18">S18</a>)</span>. Use the tool above for your own face, path and length.</p>
-</section>`;
-  return { file: "putt-start-line/index.html", section, answer, anchor: afterMain };
+  const names = { tour: "Top Tour pros", elite: "Elite golfers", hcp10: "10 handicap", amateur: "Average amateur" };
+  const short = (t) => t.replace("more than 99 in 100", "99+").replace(/ in 100$/, "");
+  const table = `<thead><tr><th scope="col">Length</th><th scope="col">Dying putt allows</th><th scope="col">Firm putt allows</th>${Start.PRESETS.map(([k, sd]) => `<th scope="col">${names[k]}, ${deg(sd)}\u00b0</th>`).join("")}</tr></thead>
+<tbody>${rows.map((r) => `<tr><th scope="row">${r.ft} ft</th><td>${r.dy}\u00b0</td><td>${r.fi}\u00b0</td>${r.ps.map((t) => `<td>${short(t)}</td>`).join("")}</tr>`).join("\n")}</tbody>`;
+  const section = answersSection({
+    title: "Why do I miss putts left or right?",
+    lead: answer,
+    tables: [{ id: "answers-cap", title: "How much start error each putt length allows", caption: "The largest start error that still drops, then the putts out of 100 that drop at firm speed on start line alone, by how much a golfer's starts vary. Every number is an estimate. The first three groups are counted from the golfer's own aim, the average amateur from the target.", html: table }],
+    source: `Estimates for a straight, flat putt with no error in read, speed or aim, so real make rates sit lower. <a href="#sources">Where the numbers come from</a> has every source and the limits. Set your own face, path and length <a href="#main">in the tool above</a>.`,
+  });
+  const w = startWords(startState(""));
+  const slots = { answer: w.answer(), caption: w.caption, sum: w.sum(), readout: w.readout, width: w.widthNote, impact: w.impact, chanceLead: w.chanceLead, chance: w.chance(), ladder: w.ladder(), ladderYou: w.ladderYou, coach: w.coach };
+  return { file: "putt-start-line/index.html", section, slots, answer, anchor: afterMain };
 }
 
 // ---------------------------------------------------------------- 018 uphill and downhill yardage
