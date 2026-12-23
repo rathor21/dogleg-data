@@ -268,7 +268,9 @@ function map(data, W, H) {
     + marks(seen).map((d) => {
       const y = y0 - d * ky;
       if (y < 24) return "";
-      return `<path d="M${fair[0]} ${n1(y)}H${fair[1]}" stroke="#fff" stroke-width="2" opacity=".55"/>` + (covered(10, y + 5, 56) ? "" : text(10, y + 5, `${d} yd`, 'font-size="14"'));
+      const label = !covered(10, y + 5, 48);
+      const from = label ? Math.max(fair[0], 62) : fair[0]; // the line starts past its own label
+      return `<path d="M${from} ${n1(y)}H${fair[1]}" stroke="#fff" stroke-width="2" opacity=".55"/>` + (label ? text(10, y + 5, `${d} yd`, 'font-size="14"') : "");
     }).join("")
     + `<path data-line d="M${cx} ${y0}V22" stroke="var(--gd)" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>`
     + `<path d="M${cx} 24V6l16 6-16 6" fill="var(--gd)" stroke="var(--gd)" stroke-width="2.5" stroke-linejoin="round"/>`

@@ -70,7 +70,17 @@ Two tools keep a wider range. Course handicap and tee picker accept up to 54.0, 
 
 Strokes, ball flight lab, make-putt. Each uses a different picture, and the ball flight lab is the most crowded page. What we learn becomes one `redesign-page` skill that every later agent reads and cannot edit.
 
-**Sunny reviews here.** The waves start after a yes.
+**Built on 2026-12-22 on the branch, waiting for Sunny's review.** The waves start after a yes.
+
+| Tool | Judge, old page | Judge, new page | Controls on the first laptop screen |
+| --- | --- | --- | --- |
+| Strokes | 0.82 | 0.95 | 7 |
+| Make-putt | 0.91 | 0.95 | 7 |
+| Ball flight lab | 0.57 | 0.89 | 9 |
+
+The bar is above 0.70. The lab failed its first round at 0.63 because red marked three things at once and the nine small pictures looked like loops. The old and new pages were judged on different rubrics, so the gain is rough. Small layout fixes followed the last judge run on each tool.
+
+The guide is `.claude/skills/redesign-page/SKILL.md`. Two checks came out of the pilots: `hover-check.mjs` finds a button that is unreadable under the mouse, and `width-check.mjs` finds anything cut off between 320 and 1920 wide.
 
 ### 4. Waves, four agents at a time
 
@@ -97,6 +107,7 @@ A page passes when all of these hold:
 - Python tests and browser comparison tests pass, and the model files are unchanged.
 - `measure.mjs --gate` passes: no text under 14px, no sideways scroll, no serious accessibility failure, no page errors.
 - The first screen has one answer and at most 12 controls.
+- `hover-check.mjs` and `width-check.mjs` report 0 problems.
 - Handicaps 0 to 30 all print a number or a plain sentence saying no data exists.
 - The search tables and page address are still there.
 - Copy passes `check.mjs` and the unslop rules.

@@ -48,7 +48,7 @@ export function createWindows({ store, model, onSelect }) {
     cells = WINDOW_HEIGHTS.flatMap((h) => shapes.map((s) => `${h}_${s}`)).map((key) => {
       const c = shots[key];
       const feet = `${Math.round(c.rangeShot.maxHeight * FT_PER_YD)} ft`;
-      const curve = Math.abs(c.values.curve_yd.disp) < 0.5 ? "no curve" : `curves ${show("curve_yd", c.values.curve_yd.disp, 0)}`;
+      const curve = Math.abs(c.values.curve_yd.disp) < 0.5 ? "no curve" : `curves ${show("curve_yd", c.values.curve_yd.disp, 0).replaceAll(" ", "\u00a0")}`;
       const el = Object.assign(document.createElement("button"), { type: "button", className: "win", innerHTML: `<span class="win-text"><b>${windowName(key)}</b><span class="digits">${feet}</span><small>${curve}</small></span><span class="picture"></span>` });
       el.addEventListener("click", () => { stop(); onSelect(key); });
       grid.append(el);

@@ -2,7 +2,7 @@
 
 The evaluator's charter says a gate edit needs before-and-after judge scores and a comment on the Gate changelog issue. Nobody has posted this comment. Sunny approves it with the launch merge, and the evaluator posts it then.
 
-The judge has not run on the new claims. Fill the two empty columns before the merge: score the live tools with the old rubrics, then the redesigned tools with the new ones, one run each on the same judge model.
+The judge has scored the three pilots. Each other tool gets its row when its redesign is done: score the live page with the old rubric, then the new page with the new one, one run each on the same judge model.
 
 ## Comment to post
 
@@ -26,9 +26,9 @@ Scores from before and after are on different claims, so a difference between th
 
 | Tool | Old page, old rubric | New page, new rubric |
 |---|---|---|
-| Strokes benchmark | | |
-| Ball flight lab | | |
-| Make-putt odds | | |
+| Strokes benchmark | 0.823 | 0.948 (first try 0.906) |
+| Ball flight lab | 0.571 | 0.888 (first try 0.633, a fail) |
+| Make-putt odds | 0.906 | 0.952 (first try 0.894) |
 | Each other tool, one row | | |
 
 Holdout: the private scenarios were written against the old pages. The evaluator checks them against the new claims before the first gate run.

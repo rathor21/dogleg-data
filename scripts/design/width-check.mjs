@@ -1,5 +1,5 @@
 // Opens each redesigned page at every width from 320 to 1920, 40 px apart, with the folds open,
-// and fails if the page scrolls sideways or if anything sticks out of its column.
+// and fails if the page scrolls sideways, if anything sticks out of its column, or if words run past their own box.
 // The fixed sizes in measure.mjs miss what breaks between them.
 // Run it with: node scripts/design/width-check.mjs [page under site/ ...]
 import { readFileSync } from "node:fs";
@@ -33,6 +33,18 @@ function look() {
       const r = el.getBoundingClientRect();
       if (r.width && r.height && r.right > box.right + 2) { out.push(`<${el.tagName.toLowerCase()} class="${el.className}"> sticks out ${Math.round(r.right - box.right)} px`); break; }
     }
+  }
+  // Words wider than their box are cut off wherever a parent hides the overflow.
+  const range = document.createRange();
+  for (const el of document.querySelectorAll("main *, header *, body > .band *")) {
+    if (el.closest("svg, .sr-only, .star, .table-wrap, canvas, select, script, style")) continue;
+    const words = [...el.childNodes].find((n) => n.nodeType === 3 && n.data.trim());
+    if (!words) continue;
+    let box = el;
+    while (/^(inline|contents)$/.test(getComputedStyle(box).display)) box = box.parentElement;
+    range.selectNodeContents(words);
+    const over = range.getBoundingClientRect().right - box.getBoundingClientRect().right;
+    if (range.getBoundingClientRect().width && over > 2) out.push(`the words in <${el.tagName.toLowerCase()} class="${el.className}"> run past their box ${Math.round(over)} px`);
   }
   return out;
 }
