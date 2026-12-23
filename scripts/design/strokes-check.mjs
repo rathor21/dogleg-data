@@ -40,7 +40,7 @@ function look() {
   if (junk) faults.push(`"${junk[0]}" is on the page`);
   return {
     faults, h: document.querySelector("#hcp input").value, goal: document.querySelector("#goal input").value,
-    big: document.querySelector("#answer .tile")?.textContent, title: document.querySelector("#answer h2").textContent,
+    big: document.querySelector("#answer .tile.is-red")?.textContent, title: document.querySelector("#answer h2").textContent,
     total: document.querySelector("#answer p").textContent, address: location.search,
     tiles: Object.fromEntries(tiles.map((g) => [g.lastChild.textContent, g.querySelector(".digits").textContent])),
   };

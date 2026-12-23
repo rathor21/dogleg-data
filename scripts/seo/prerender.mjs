@@ -270,7 +270,7 @@ function strokesBenchmark() {
     source: `Averages from Shot Scope, strokes from Arccos data. We count one handicap stroke as one stroke a round. <a href="#sources">Where the numbers come from</a> has every source and the limits. Type your own numbers <a href="#own">in the tool above</a>.`,
   });
   const v = view({ h: 15 }); // HCP_DEFAULT in site/assets/js/dd.js
-  const slots = { answer: v.answer(), parts: v.parts(), table: v.table(), datasets: view.dataSets() };
+  const slots = { answer: v.answer(), parts: v.parts(), "table-lead": v.tableLead(), table: v.table(), datasets: view.dataSets() };
   return { file: "strokes-benchmark/index.html", section, slots, answer, anchor: afterMain };
 }
 

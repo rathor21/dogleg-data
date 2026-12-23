@@ -75,9 +75,9 @@ function start(bench) {
   let drawn; // redraws the hole
   function put(id, html) {
     const el = $(id);
-    const before = el.querySelector(".tile")?.textContent;
+    const before = el.querySelector(".tile.is-red")?.textContent;
     el.innerHTML = html;
-    const tile = el.querySelector(".tile");
+    const tile = el.querySelector(".tile.is-red");
     if (drawn && tile && tile.textContent !== before) flip(tile);
   }
 
@@ -93,6 +93,7 @@ function start(bench) {
     const v = view({ h, goal, typed, metric });
     put("answer", v.answer());
     put("parts", v.parts());
+    put("table-lead", v.tableLead());
     put("averages", v.table());
     if (drawn) drawn(v.hole());
     else drawn = drawHole($("hole"), v.hole());

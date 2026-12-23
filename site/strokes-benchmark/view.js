@@ -28,6 +28,7 @@ const PARTS = {
 };
 
 const golfer = (h) => (h === 0 ? "a scratch golfer" : `${[8, 11, 18].includes(h) ? "an" : "a"} ${h} handicap`);
+const list = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
 const capital = (s) => s[0].toUpperCase() + s.slice(1);
 const star = (text, on) => (on ? `<span>${text}<i class="star">*</i></span>` : text);
 const strokes = (v) => (v.toFixed(1) === "1.0" ? "one stroke" : `${v.toFixed(1)} strokes`);
@@ -86,13 +87,14 @@ export function createView(bench) {
         id: r.category, ...PARTS[r.category], what: s.name, strokes: r.strokes, value: r.value, goalValue, typed: mine,
         now: show(s, r.value, { metric, typed: mine }),
         goal: show(s, goalValue, { metric }),
-        level: mine && level >= 30 ? "30 or more" : mine && level <= 0 ? "0 or better" : level.toFixed(1),
+        level: mine && level >= 30 ? "30+" : level.toFixed(1),
       };
     });
     const [top, second] = rows;
     const total = rows.reduce((sum, r) => sum + r.strokes, 0);
     const atGoal = h > 0 && top.strokes < 0.05;
     const them = golfer(goal);
+    const who = `<b>You: ${h} handicap.${h ? ` Goal: ${goal}.` : ""}</b>`;
 
     const source = h === 0
       ? `Averages from Shot Scope${own ? ", with the numbers you typed" : ""}.`
@@ -103,8 +105,9 @@ export function createView(bench) {
         (tile === null ? "" : `<div class="tile is-red">${tile}</div>`) +
         lines.filter(Boolean).map((l) => `<p>${l}</p>`).join("") + `<p class="source">${source}</p>`;
       if (h === 0) {
+        const small = `<ul class="stats is-small">${rows.map((r) => `<li><div class="tile">${r.now}</div><p>${r.what}</p></li>`).join("")}</ul>`;
         return page("You play at scratch", null, "The averages stop at a 0 handicap, so there is no lower goal to compare.",
-          own ? `The hole shows the numbers you typed${count < 4 ? ", and scratch averages for the rest" : ""}.` : "The hole shows what a scratch golfer averages in each part of the game.");
+          own ? `The hole shows the numbers you typed${count < 4 ? ", and scratch averages for the rest" : ""}.` : "The hole shows what a scratch golfer averages in each part of the game.").replace("</h2>", `</h2>${small}`);
       }
       if (atGoal) {
         return page("You are at your goal", "0.0", `strokes a round between your numbers and ${them}.`,
@@ -123,19 +126,19 @@ export function createView(bench) {
     }
 
     function parts() {
-      const lead = h === 0 ? "You have no lower goal, so this table compares you with the scratch averages."
+      const done = rows.filter((r) => r.strokes === 0).map((r) => r.name.toLowerCase());
+      const lead = h === 0 ? "There is no lower goal, so this compares you with the scratch averages."
         : atGoal ? `Your numbers are level with ${them} or better in all four parts.`
-          : `Practice this first: ${top.name.toLowerCase()}. It holds ${top.strokes.toFixed(1)} of the ${strokes(total)} between you and ${them}.`;
-      const body = rows.map((r) => `<tr${h && !atGoal && r === top ? ' class="is-on"' : ""}><th scope="row">${r.name}<small>${r.what.toLowerCase()}</small></th>` +
-        `<td data-label="You">${r.now}${r.typed ? "" : " average"}</td><td data-label="Plays like a">${r.level}</td>` +
-        `<td data-label="${h ? `Goal, ${goal}` : "Scratch"}">${r.goal}</td>` +
-        (h ? `<td data-label="Strokes">${r.strokes.toFixed(1)}${r.strokes === 0 ? " at your goal" : ""}</td>` : "") + "</tr>").join("");
-      return `<p>${lead}</p>
-<table class="data is-stack"><caption class="sr-only">Each part of the game, biggest gap first</caption>` +
-        `<thead><tr><th scope="col">Part</th><th scope="col">You, ${h}</th><th scope="col">Plays like a</th><th scope="col">${h ? `Goal, ${goal}` : "Scratch"}</th>${h ? '<th scope="col">Strokes</th>' : ""}</tr></thead><tbody>${body}</tbody></table>`;
+          : `Practice this first: ${top.name.toLowerCase()}. It holds ${top.strokes.toFixed(1)} of the ${strokes(total)} between you and ${them}.${done.length ? ` ${capital(list(done))} ${done.length > 1 ? "are" : "is"} at your goal or better.` : ""}`;
+      const body = rows.map((r) => `<tr${h && !atGoal && r === top ? ' class="is-on"' : ""}><th scope="row">${r.name}<small>${r.typed ? "your " : /^average/i.test(r.what) ? "" : "average "}${r.what.toLowerCase()}</small></th>` +
+        `<td>${r.now}</td><td>${r.level}</td><td>${r.goal}</td>${h ? `<td>${r.strokes.toFixed(1)}</td>` : ""}</tr>`).join("");
+      return `<p>${who} ${lead}</p>
+<p class="source">${source}</p>
+<table class="data is-compact"><caption class="sr-only">Each part of the game, biggest gap first</caption>` +
+        `<thead><tr><th scope="col">Part</th><th scope="col">You, ${h}</th><th scope="col">Plays like</th><th scope="col">${h ? `Goal, ${goal}` : "Scratch"}</th>${h ? '<th scope="col">Strokes</th>' : ""}</tr></thead><tbody>${body}</tbody></table>`;
     }
 
-    return { h, goal, rows, total, atGoal, answer, hole, parts, table: () => table([...Array(31).keys()], { h, goal, metric }) };
+    return { h, goal, rows, total, atGoal, answer, hole, parts, tableLead: () => `${who} ${h ? "Both rows are" : "Your row is"} shaded. * is an estimate.`, table: () => table([...Array(31).keys()], { h, goal, metric }) };
   }
 
   // Averages by handicap. A row is an estimate when most of it is, and says so. A lone estimate gets an asterisk.
@@ -145,7 +148,7 @@ export function createView(bench) {
       const cells = STATS.map((s) => ({ s, ...average(s, h) }));
       const estimate = cells.filter((c) => c.estimate).length > 3;
       const notes = [h === you && "you", h === goal && h !== you && "goal", estimate && "estimate"].filter(Boolean).join(", ");
-      return `<tr${h === you ? ' class="is-on"' : ""}><th scope="row">${h}${notes ? ` <small>${notes}</small>` : ""}</th>` +
+      return `<tr${h === you || h === goal ? ' class="is-on"' : ""}><th scope="row">${h}${notes ? ` <small>${notes}</small>` : ""}</th>` +
         cells.map((c) => `<td>${star(show(c.s, c.value, { metric }), c.estimate && !estimate)}</td>`).join("") + "</tr>";
     }).join("\n");
     return `<thead><tr><th scope="col">Handicap</th>${STATS.map((s) => `<th scope="col">${names[s.key]}</th>`).join("")}</tr></thead>\n<tbody>${body}</tbody>`;
