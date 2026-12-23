@@ -42,11 +42,13 @@ Sunny posts under his own name; the brand travels with the mark on each chart an
 
 ### Headline
 
-> Founder, Dogleg Data · Data analytics professional · Golf numbers for handicaps 0 to 30
+> Head of Data at Arch · Founder, Dogleg Data · I build data products with AI agents
 
 ### About section (first person)
 
-> I run Dogleg Data, where golf's conventional wisdom gets tested against real data. Most amateur advice descends from tour numbers, so I check what holds for handicaps 0 to 30. Every number has a source, and every estimate says so. I work in data analytics by day, and the same habit carries over: name the source. Bring me a scramble read and I'll run it through the model.
+> I run Dogleg Data, where golf's conventional wisdom gets tested against real data. Most amateur advice descends from tour numbers, so I check what holds for handicaps 0 to 30. Every number has a source, and every estimate says so. A team of AI agents builds and tests the tools, on rules I wrote.
+>
+> By day I'm the Head of Data at Arch, a fintech startup. Before that I was a Staff Data Analyst at Trust & Will. Bring me a scramble read and I'll run it through the model.
 
 ### Experience entry (Founder, Dogleg Data)
 
@@ -56,4 +58,4 @@ Sunny posts under his own name; the brand travels with the mark on each chart an
 
 ## Boilerplate (show notes / collab one-sheets)
 
-> Dogleg Data tests golf's conventional wisdom against real data for handicaps 0 to 30. Every number has a source, and every estimate says so. Built by Sunny, a data analytics professional, it publishes the charts and the models behind them under one tagline: play the percentages.
+> Dogleg Data tests golf's conventional wisdom against real data for handicaps 0 to 30. Every number has a source, and every estimate says so. Built by Sunny Rathor, Head of Data at the fintech startup Arch, with a team of AI agents, it publishes the charts and the models behind them under one tagline: play the percentages.

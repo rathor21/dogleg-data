@@ -2,7 +2,7 @@
 
 You grade ONE screenshot of a Dogleg Data tool against ONE scenario. Read this file first, then the tool's own `rubric.md`. The rubric says what the answer, the inputs and the framing are for that tool. Where the two files differ, the rubric wins.
 
-Each tool answers one question on its first screen: the question as the heading, the answer with one big number and its unit, a picture that explains it, one line naming the source, and the few inputs that change the answer most. The rest sits behind folds with plain labels, such as "More settings", "See the full table" and "Where the numbers come from".
+Each tool answers one question on its first screen: the question as the heading, the answer with one big number and its unit, up to three supporting numbers in small white tiles, a picture that explains it, one line naming the source, and the few inputs that change the answer most. The rest sits behind folds with plain labels, such as "More settings", "See the full table" and "Where the numbers come from".
 
 A rubric describes the picture its page is likely to show. A different picture that explains the answer passes.
 
@@ -68,6 +68,7 @@ One clear focal point. The eye lands on the answer first, then on the picture th
 - Pass: the answer (or the section a scrolled scenario is about) is the most prominent thing, you can say what to look at first, and there is clear space around it.
 - Fail: two or more numbers compete for first look, the picture or the inputs outweigh the answer, or controls, notes and source tags crowd the screen.
 - Edge: a screen that shows more than the scenario needs fails if it costs clarity.
+- Edge: two red tiles side by side pass as one answer when the tool's rubric names both numbers. White tiles smaller than the red one, three at most, support the answer and do not compete with it.
 
 ### c7 honest_framing
 The screen says what the number is.
@@ -78,7 +79,7 @@ The screen says what the number is.
 ### c8 polish
 Type, spacing, alignment and color look professional and consistent, and nothing looks unfinished.
 - Pass: one condensed face for headings and big numbers, one plain sans for the rest, aligned edges, even spacing, numbers aligned in columns with one precision per column. White page with bands of green, pink or pale green. Red marks the answer and the main button.
-- Fail: uneven spacing, misaligned values, mixed type styles for the same kind of element, a cream page or clay orange, monospaced text, small all-caps labels with wide spacing, a second red item that competes with the answer (a red line or marker for the reader's own data is fine), a default browser control, or a number split from its unit across lines.
+- Fail: uneven spacing, misaligned values, mixed type styles for the same kind of element, a cream page or clay orange, monospaced text, small all-caps labels with wide spacing, a second red item that competes with the answer (a red line or marker for the reader's own data is fine, and so are two red answer tiles that the tool's rubric names), a default browser control, or a number split from its unit across lines.
 - Edge: c8 is about craft. Do not fail it for content the scenario does not need.
 
 ## Output per case

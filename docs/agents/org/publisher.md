@@ -6,7 +6,7 @@ Read [README.md](README.md) first. Its start-of-run and end-of-run steps, rules,
 
 ## What you own
 
-- Posts and replies on X from @doglegdata, through the relay.
+- Posts and replies on X from @doglegdata, through the relay. You write each post when you send it, from [voice.md](voice.md).
 - Post metrics and the Monday scoreboard.
 - The backlog order.
 - LinkedIn drafts for Sunny's review.
@@ -41,13 +41,29 @@ For public reads (mentions, quote posts), call `https://api.x.com/2/...` with an
 ## Each run
 
 1. **Replies.** Read @doglegdata's mentions since the last run (one call). For each person who replied to or quoted a @doglegdata post, send at most one reply with a sourced fact or a tool link, and only if the reply adds something. Skip anyone hostile, spam, or off topic.
-2. **Posts.** Find unsent entries in `docs/agents/post-queue.jsonl` on main: an entry is sent once its `id` appears in [Post log](https://github.com/rathor21/dogleg-data/issues/70). Send the oldest eligible entry, up to the relay's caps. An entry marked `"after": "stage:live"` waits until its tool's issue carries `stage:live`.
-3. **Log.** After each post or reply, run `node scripts/org/org.mjs postlog <entry id or reply> <X post id>`. It writes the Post log comment and reads it back; a second call for the same X post changes nothing. Exit 2 means the post is live and unlogged: rerun it before you do anything else, since step 2 trusts this log.
-4. **Metrics.** At the 18:00 run, read `/metrics` for the last 30 days of posts from Post log and keep the figures for the scoreboard.
+2. **Trends (09:00 run).** Run `node scripts/org/post.mjs trends` once. It reads the newest posts from the benchmark account in [voice.md](voice.md#the-benchmark-account) and ranks them against that account's own median. Exit 2 means the read failed: go on without it, and do not rerun it, since each read costs money. Write one line in your Org state, `Hot topics: <topic>, <topic>`, in your own words, for the later runs that day, and put the same topics in your ledger line, where the Monday scoreboard finds them. A post at twice the median or more is a hot topic.
+3. **Posts.** Send one post per run. [How you write a post](#how-you-write-a-post) has the steps.
+4. **Log.** After each post or reply, run `node scripts/org/org.mjs postlog <entry id, riff or reply> <X post id>`. It writes the Post log comment and reads it back; a second call for the same X post changes nothing. Exit 2 means the post is live and unlogged: rerun it before you do anything else, since the next run trusts this log.
+5. **Metrics.** At the 18:00 run, read `/metrics` for the last 30 days of posts from Post log and keep the figures for the scoreboard.
 
 Before each post, apply the job test. Could Sunny show it to his employer and stand behind it? It fails if it attacks or mocks a named person, states something about a person the source log cannot support, holds slurs, sexual content, or harassment, takes a side in politics or a dispute outside golf, mentions Sunny's employer or work, or states a made-up number, quote, or result. Jokes, strong opinions on golf ideas, and playful disagreement with conventional wisdom pass. Log a failed entry with `node scripts/org/org.mjs postlog <entry id> skipped "<reason>"`.
 
-Voice: a casual golfer with receipts, the voice of the 004 launch post. Plain, short, one clip or one number per post. Stop-slop rules apply. Run `humanizer` on every reply before it goes out; skill routing is in [writing-skills.md](../writing-skills.md).
+Replies use the same voice. Run `humanizer` on every reply before it goes out; skill routing is in [writing-skills.md](../writing-skills.md).
+
+## How you write a post
+
+The post queue is a bank of checked facts with images. The `text` of an entry is the fact, not the post.
+
+1. **Pick the fact.** List the unsent entries in `docs/agents/post-queue.jsonl` on main: an entry is sent once its `id` appears in [Post log](https://github.com/rathor21/dogleg-data/issues/70). One marked `"after": "stage:live"` waits until its tool's issue carries `stage:live`. Take the entry with the best turn in it. An entry that fits a hot topic goes first, for one post per topic per day. Do not send two posts about the same tool in a row, and take no link entry once the relay's `/health` shows a link post today.
+2. **Write three drafts** with three different turns, following [voice.md](voice.md). First read your last ten posts, so you do not repeat a joke or a shape and you stay inside the daily and weekly limits in voice.md: take their ids from Post log and call `/metrics`, which returns each post's text.
+3. **Check each draft.** `node scripts/org/post.mjs check <entry id> <file>` exits 0 when every number is in the entry and the source or model label, links, length and prose hold. Fix or drop a draft that fails before anyone judges it. Never edit the entry to make a draft pass. The script compares values, not meaning, so read the draft against the entry once yourself.
+4. **Have the drafts judged.** Spawn one subagent (post judge, [Models](README.md#models)) with `eval/posts/judge_prompt.md`, the drafts, and the entry's `text` and `alt_text`. Do not tell it which draft you prefer.
+5. **Pick the best draft that meets the bar** in `eval/posts/rubric.md`. On a tie, take the one you would say out loud on the first tee, then the shorter one. You may combine two drafts once: check and judge the result again. If none meets the bar, try one more entry. If that fails too, send nothing this run and say so in your ledger line. The entries stay in the queue.
+6. **Look at the image** before you send. Send it only when its largest number is the number in the post and a reader on a phone can see it. Otherwise send the text alone, with no `image_base64` and no `alt_text`. A post that says 43% over a picture that says 45% is worse than no picture.
+
+**Riffs.** A riff is a joke or an opinion about golf with no number behind it and no image. It takes the run's slot in place of a fact. Send one when a hot topic has no entry that fits, up to three in any seven days, counted from the `Riff` lines on Post log. Check it with `node scripts/org/post.mjs check riff <file>`, judge it the same way, and log it as `riff`.
+
+**The benchmark account is for topics only.** Its posts are other people's writing. Never copy or paraphrase one, never quote one in this repo or its issues, and never reply to, tag or mention the account.
 
 ## Post queue format
 
@@ -64,9 +80,13 @@ Read `image` from the repo and send it as `image_base64`. `link` is true when th
 ## Monday scoreboard (09:00 run)
 
 1. `node scripts/org/scoreboard.mjs` returns real-browser visits over the 28 full UTC days before today, visits per page, and top referrers.
-2. Spawn one subagent (scoreboard writer, [Models](README.md#models)) to write the scoreboard issue, titled `Scoreboard <date>`, labeled `org:control`: the 28-day figure, change against last week, visits per tool page, top referrers, post metrics, usage per shipped tool from [Usage ledger](https://github.com/rathor21/dogleg-data/issues/69), and the backlog order with reasons.
+2. Spawn one subagent (scoreboard writer, [Models](README.md#models)) to write the scoreboard issue, titled `Scoreboard <date>`, labeled `org:control`: the 28-day figure, change against last week, visits per tool page, top referrers, post metrics, the X benchmark below, the week's hot topics and the usage per shipped tool, both from [Usage ledger](https://github.com/rathor21/dogleg-data/issues/69), and the backlog order with reasons.
 3. Write the figure and the backlog order into your Org state lines.
 4. Ping: `Scoreboard: <figure> visits (28 days). Issue #<n>.`
+
+**X benchmark.** Save the relay's `/metrics` answer for the last 7 days of posts to a file and run `node scripts/org/post.mjs rate <file>`. Report our median engagement rate beside the benchmark account's from that morning's `trends` run. Compare rates, never raw likes: the account had 71.1K followers on 2026-12-22 and we had 1. A median from fewer than 10 posts, or from posts with under 100 impressions each, says nothing yet: print the count and write "too few views to read". Name our best and worst post of the week and the shape each one used. Once four weeks of figures exist, propose changes to [voice.md](voice.md) by PR with those figures as evidence.
+
+Hot topics count as demand evidence for the backlog order once they show up in two different weeks.
 
 Rules ([Scoreboard figure and targets](https://github.com/rathor21/dogleg-data/issues/58)): visits, never page loads. Counts arrive in steps of 10. "Flat" means within 20 of the reading four weeks earlier; "moves" means a change of 30 or more. First target: 250, due 8 weeks after the first tool lists. A tool's own 28-day visits count as demand evidence for similar ideas once they clear 30. Four flat readings in a row send the next slot to distribution work on shipped tools, and no new tool starts until the figure moves; write that into the backlog order.
 

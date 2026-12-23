@@ -14,8 +14,8 @@
 ## Rules
 
 - A spec or contract merged before 2026-12-22 describes the old page: hero art, S-numbers and MODELED tags beside every number. Its reference values and tests still bind. Its page notes give way to `.impeccable.md`.
-- One question, one answer, one picture on the first screen. The answer is one short sentence with one big number, and one plain line near it names the source.
-- At most 12 controls on the first screen. Show the two or three inputs that change the answer most. Put the rest in a fold with a label that says what it holds.
+- One question, one answer, one picture on the first screen. The answer is one short sentence with one big number. Two or three supporting numbers go in white tiles under it (`.facts`), never inside a sentence. One plain line near them names the source.
+- At most 12 controls on the first screen. Show the inputs that change the answer most, four at most, as sliders or steppers at the top. Keep a button for each feature people come back for. Put the rest in a fold with a label that says what it holds.
 - No text under 14px at any width, inside pictures too.
 - Handicaps run 0 to 30 and the default is 15. `dd.js` holds the handicap control and remembers the reader's number. Each handicap gets a number or a plain sentence saying we have no data. A modeled number says "estimate" beside it.
 - The page's own CSS covers its picture. Colors, type, bands, tiles, controls, folds and tables come from `dd.css`. Never load `site.css`.

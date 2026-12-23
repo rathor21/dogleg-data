@@ -47,7 +47,8 @@ function sweep({ handicaps, lengths, model, rings, unit }) {
       const answer = document.getElementById("answer");
       const big = answer.querySelector(".tile")?.textContent ?? null;
       if (big !== want.mine) say(`the big tile shows ${big}, the model says ${want.mine}`);
-      if (!answer.textContent.includes(`Tour pros make ${want.mine ? "" : "about "}${want.tour}`)) say(`the Tour number is not ${want.tour}`);
+      const tour = want.mine ? answer.querySelector(".facts b")?.textContent === want.tour : answer.textContent.includes(`Tour pros make about ${want.tour}`);
+      if (!tour) say(`the Tour number is not ${want.tour}`);
       if (Boolean(want.mine) === answer.textContent.includes("No number for you")) say("the no-number sentence is wrong");
       if (want.mine && h > 20 && !answer.textContent.includes("Arccos stops at a 20 handicap")) say("no word about the estimate past 20");
       const row = document.querySelector("#ladder-table tr.is-on");

@@ -50,20 +50,14 @@ export function createView(bench) {
     return s.key === "tp" ? B.SHOWN_RANGE.three_putts_per_round : B.STAT_RANGE[s.stat] ?? B.SHOWN_RANGE[s.stat];
   }
 
-  // The gap in golf terms: what each golfer does in this part of the game.
+  // The gap in golf terms: what each golfer does in this part of the game, as two highlighted numbers.
   function compare(row, h, goal) {
-    const them = golfer(goal);
-    const you = row.typed ? "You" : capital(golfer(h));
-    const s = (verb) => (row.typed ? verb : `${verb}s`);
+    const what = { off_the_tee: "average drive", approach: "greens a round", around_green: "up and down", putting: "putts a round" }[row.id];
     const greens = (v) => B.perRound(v).toFixed(1);
     const [mine, theirs] = row.id === "approach" ? [greens(row.value), greens(row.goalValue)] : [row.now, row.goal];
-    if (mine === theirs) return `${you} and ${them} are almost level here: ${mine} ${{ off_the_tee: "off the tee", approach: "greens a round", around_green: "up and down", putting: "putts a round" }[row.id]}.`;
-    return {
-      off_the_tee: `${you} ${row.typed ? "average" : "averages"} ${mine} off the tee. ${capital(them)} averages ${theirs}.`,
-      approach: `${you} ${s("hit")} ${mine} greens a round. ${capital(them)} hits ${theirs}.`,
-      around_green: `${you} ${s("get")} up and down ${mine} of the time. ${capital(them)} does it ${theirs}.`,
-      putting: `${you} ${s("take")} ${mine} putts a round. ${capital(them)} takes ${theirs}.`,
-    }[row.id];
+    const who = (g) => (g === 0 ? "scratch golfer" : `${g} handicap`);
+    const level = mine === theirs ? `<p>${row.typed ? "You" : capital(golfer(h))} and ${golfer(goal)} are almost level here.</p>` : "";
+    return `<ul class="facts"><li><b>${mine}</b>${what},<br>${row.typed ? "you" : who(h)}</li><li><b>${theirs}</b>${what},<br>${who(goal)}</li></ul>${level}`;
   }
 
   // typed holds the reader's numbers by address key, drives in yards.
@@ -103,7 +97,7 @@ export function createView(bench) {
     function answer() {
       const page = (title, tile, ...lines) => `<h2>${title}</h2>` +
         (tile === null ? "" : `<div class="tile is-red">${tile}</div>`) +
-        lines.filter(Boolean).map((l) => `<p>${l}</p>`).join("") + `<p class="source">${source}</p>`;
+        lines.filter(Boolean).map((l, i) => (l.startsWith("<") ? l : `<p${tile !== null && i === 0 ? ' class="unit"' : ""}>${l}</p>`)).join("") + `<p class="source">${source}</p>`;
       if (h === 0) {
         const small = `<ul class="stats is-small">${rows.map((r) => `<li><div class="tile">${r.now}</div><p>${r.what}</p></li>`).join("")}</ul>`;
         return page("You play at scratch", null, "The averages stop at a 0 handicap, so there is no lower goal to compare.",

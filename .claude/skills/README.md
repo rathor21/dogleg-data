@@ -9,3 +9,5 @@ Copies of third-party skills so the cloud agents can load them. All are MIT lice
 | x-writer, linkedin-writer, brand-copywriter | Ognjen Gatalo (founder-skills) | MIT, LICENSE in each folder |
 
 Update by copying a newer version over the folder in a PR. Do not edit them in place. Put house rules in docs/agents/writing-skills.md.
+
+`verify-dogleg-data` was written for this repo. Edit it here when the site changes.

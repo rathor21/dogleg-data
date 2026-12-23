@@ -21,10 +21,10 @@ const GREEN_FT = 20;
 function tens(p) {
   const k = Math.round(p / 10);
   if (p >= 95) return "Almost every one goes in.";
-  if (p >= 55) return `About ${k} of every 10 go in, and ${10 - k} miss.`;
+  if (p >= 55) return `About ${k} in 10 go in, so expect to make it.`;
   if (p >= 45) return "About half go in. A miss from here is as normal as a make.";
-  if (p >= 35) return `About ${k} of every 10 go in, so you miss more than you make.`;
-  return `About ${k} of every 10 ${k === 1 ? "goes" : "go"} in, so missing from here is normal.`;
+  if (p >= 35) return `About ${k} in 10 go in, so you miss more than you make.`;
+  return `About ${k} in 10 ${k === 1 ? "goes" : "go"} in, so missing from here is normal.`;
 }
 
 /** Everything the page says for one putt. d in feet, hidden while the reader guesses, guess in percent or null. */
@@ -42,22 +42,24 @@ export function words({ d, h, metric = false, hidden = false, guess = null }) {
   const stop = metric ? "14 feet, or 4.27 meters" : "14 feet";
   const bandText = (lo, hi) => (lo === 0 ? `Under ${short(hi)}` : hi === null ? `Over ${short(lo)}` : `${num(lo)} to ${short(hi)}`);
 
+  // The guess as a highlighted number, or a sentence when we have nothing to check it against.
   function guessText() {
-    if (guess === null) return "";
+    if (guess === null) return null;
     const G = trim(guess, 1);
     if (!has) return `You guessed ${G}%. We have no number for ${who} from here to check it against.`;
     const gap = guess - x.hcp_pct;
     const k = fmt(Math.abs(gap), 0);
-    if (k === "0") return `You guessed ${G}%, within a point of our ${v.hcp_text}.`;
-    return `You guessed ${G}%. Our estimate is ${v.hcp_text}, so you were ${k} ${k === "1" ? "point" : "points"} ${gap > 0 ? "high" : "low"}.`;
+    return [`${G}%`, `your guess,<br>${k === "0" ? "within a point" : `${k} ${k === "1" ? "point" : "points"} ${gap > 0 ? "high" : "low"}`}`];
   }
 
   function answer() {
     const p = (...lines) => lines.filter(Boolean).map((l) => `<p>${l}</p>`).join("");
     const source = (text) => `<p class="source">${text}</p>`;
-    const line = `of ${putts} for ${who}${hidden ? "" : ", an estimate"}. Tour pros make ${v.tour_text}.`;
+    const line = `<p class="unit">of ${putts} for ${who}${hidden ? "" : ", an estimate"}</p>`;
+    const facts = (...pairs) => `<ul class="facts">${pairs.filter(Boolean).map(([n, label]) => `<li><b>${n}</b>${label}</li>`).join("")}</ul>`;
+    const tour = [v.tour_text, "Tour pros<br>make"];
     if (hidden) {
-      return `<div class="tile is-red">?</div>${p(line, "What is your guess?")}` +
+      return `<div class="tile is-red">?</div>${line}${facts(tour)}${p("What is your guess?")}` +
         `<div class="btns after"><button class="btn" type="button" data-answer="show">Show the answer</button><a class="btn is-plain" href="#guess">Type a guess</a></div>`;
     }
     if (!has) {
@@ -65,7 +67,7 @@ export function words({ d, h, metric = false, hidden = false, guess = null }) {
         `Tour pros make about ${v.tour_text} of ${putts}. Most of these miss, so roll it close and take two.`, guessText())}` +
         source("The Tour number is an estimate from PGA Tour shot data.");
     }
-    return `<div class="tile is-red">${v.hcp_text}</div>${p(line, tens(x.hcp_pct), guessText())}` +
+    return `<div class="tile is-red">${v.hcp_text}</div>${line}${facts(tour, guessText())}${p(tens(x.hcp_pct))}` +
       source(`Both are estimates, from Arccos averages and PGA Tour shot data. Our handicap averages stop at ${stop}.${estimate ? ` Arccos stops at a ${TOP} handicap, and Shot Scope averages set the drop past it.` : ""}`);
   }
 

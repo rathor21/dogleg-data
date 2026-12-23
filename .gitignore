@@ -19,3 +19,6 @@ __pycache__/
 
 # before screenshots for the redesign, 2.6 MB, kept local
 docs/design/redesign-2026-12/today-*.jpg
+
+# verify-dogleg-data runs (state and proof artifacts)
+.verify/

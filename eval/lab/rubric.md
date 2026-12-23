@@ -6,11 +6,11 @@ The lab answers "why does my ball do that?" The reader moves the club and watche
 
 ## The first screen
 
-- **Answer:** the shot's name, with where it finishes.
+- **Answer:** the shot's name with two red tiles side by side: how far it carries and how far it curves. Where it finishes is on the map or in the line under the tiles.
 - **Picture:** the ball flight over the range.
-- **Inputs that matter:** club, path and face.
+- **Inputs that matter:** club, path, face, club speed and attack angle.
 - **Source line:** where the player's numbers come from.
-- **One tap away:** attack angle, loft, club speed, lie and strike, hand, player, the full set of numbers, the side and top views, the nine windows, compare and the model's limits.
+- **One tap away:** loft, lie and strike, hand, player, the full set of numbers, the side and top views, the nine windows, compare and the model's limits.
 
 The range picture is an illustration. Do not grade the artwork, only whether the flight is legible over it.
 
@@ -38,7 +38,7 @@ The ball flight is visible and its curve can be told from the screen.
 - Fail when a label hides the landing or the flight. A flight passing under a translucent label is not a defect.
 
 ### c6 hierarchy
-- The shot name and the flight are read first, together. Tables, sliders and other numbers are quieter.
+- The shot name, the two red tiles and the flight are read first, together. Carry and curve are one answer. Tables, sliders and other numbers are quieter.
 
 ### c7 teaching_fit
 A coach could use this screen for the scenario's teaching moment without explaining the interface.

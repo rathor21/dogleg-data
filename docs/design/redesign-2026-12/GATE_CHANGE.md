@@ -20,7 +20,9 @@ What changed:
 6. `scrollTo` in `eval/lab/run.mjs` opens the fold that holds its target, so a case about the sources still shows them. It changes nothing on a page without folds.
 7. New hard checks: `node scripts/design/measure.mjs site <out> <page> --gate` exits 0, handicaps 0, 15 and 30 each print a number or a plain sentence, and the evaluator opens each fold to confirm the numbers marked "one tap away" are there.
 
-What got easier: c2, c3, c4 and c7, for anything kept in a fold. What got harder: c1, c6, c8 and the new hard checks. The threshold stays above 0.70.
+8. After reviewing the pilots, Sunny asked for the supporting numbers to stand out and for carry to be red beside the curve in the ball flight lab. So up to three white tiles may sit under the answer (c6), and a rubric may name two red answer tiles (c6 and c8). The three pilots are scored again on this wording.
+
+What got easier: c2, c3, c4 and c7, for anything kept in a fold. c6 and c8, for a second red tile a rubric names. What got harder: c1, c6, c8 and the new hard checks. The threshold stays above 0.70.
 
 Scores from before and after are on different claims, so a difference between them is not a gain or a loss. One judge run each:
 

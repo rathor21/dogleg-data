@@ -21,7 +21,6 @@
 .lab .extra { grid-column: 1; }
 .lab .answer .tile { --size: clamp(100px, 11vw, 150px); margin-block: 12px 8px; }
 .lab .answer .tile.is-words { --size: clamp(56px, 6vw, 84px); }
-.answer .unit { font-weight: 800; }
 .lab .source { margin-top: 0; }
 #map, .range { height: var(--pic); }
 #map svg { width: 100%; height: 100%; }

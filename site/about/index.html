@@ -33,8 +33,8 @@
     {
       "@type": "Person",
       "name": "Sunny Rathor",
-      "jobTitle": "Founder, Dogleg Data",
-      "knowsAbout": "Golf analytics",
+      "jobTitle": ["Founder, Dogleg Data", "Head of Data, Arch"],
+      "knowsAbout": ["Golf analytics", "Data analytics", "AI engineering", "AI agents"],
       "email": "sunny@doglegdata.com",
       "sameAs": ["https://x.com/DoglegData", "https://www.linkedin.com/in/sunnyrathor"]
     }
@@ -74,7 +74,8 @@
     <h2>Who runs it</h2>
     <div class="text">
     <p>I'm Sunny Rathor, and I run Dogleg Data. I test which golf advice holds up at your handicap and name the source behind every claim.</p>
-    <p>By day I'm a Staff Data Analyst. I have spent ten years on the same kind of work this site runs on: A/B tests, causal inference studies and semantic data models, at companies including Trust &amp; Will, Charles Schwab, TD Ameritrade and CVS Health. I hold this site to the same standard.</p>
+    <p>By day I'm the Head of Data at Arch, a fintech startup. Before that I was a Staff Data Analyst at Trust &amp; Will, and I worked at Charles Schwab, TD Ameritrade and CVS Health. I have spent ten years on the kind of work this site runs on: A/B tests, causal inference studies and semantic data models.</p>
+    <p>I also build with AI agents. A team of them builds and checks the tools here, and <a href="#agents">you can read how it works</a>.</p>
     <p>If you want a piece of golf advice checked, email me at <a href="mailto:sunny@doglegdata.com">sunny@doglegdata.com</a>.</p>
     </div>
   </div>
@@ -90,13 +91,32 @@
   </div>
 </section>
 
+<section class="band is-deep" id="agents">
+  <div class="wrap">
+    <h2>A team of AI agents builds the tools</h2>
+    <p class="lead">I designed a small development organization out of Claude agents. Three of them run in the cloud on a schedule. On December 22, 2026 they took three new tools from spec to live.</p>
+    <ul class="facts">
+      <li><b>3</b>agents on<br>a schedule</li>
+      <li><b>5</b>specialists<br>they direct</li>
+      <li><b>6 hours</b>on average, from<br>spec to live</li>
+    </ul>
+    <ol class="parts">
+      <li><h3>The conductor builds</h3><p>It picks the next tool from what golfers search for, writes the spec and directs a researcher, a builder, a writer, an artist and a search specialist. It cannot merge its own work.</p><p><a href="https://github.com/rathor21/dogleg-data/blob/main/docs/agents/org/conductor.md">Read its charter</a></p></li>
+      <li><h3>The evaluator judges</h3><p>It writes the tests before the build starts and keeps a private set the builder never sees. It decides what merges, checks the live page four hours later and reverts what fails.</p><p><a href="https://github.com/rathor21/dogleg-data/blob/main/docs/agents/org/evaluator.md">Read its charter</a></p></li>
+      <li><h3>The publisher reports</h3><p>It writes the posts on X, logs how each one did and ranks the next ideas by demand. It cannot edit the site's code.</p><p><a href="https://github.com/rathor21/dogleg-data/blob/main/docs/agents/org/publisher.md">Read its charter</a></p></li>
+      <li><h3>I set the rules</h3><p>I choose the goals, the budget and the design. One label on a GitHub issue stops all three agents. They also stop themselves after two reverts in a week.</p><p><a href="https://github.com/rathor21/dogleg-data/blob/main/docs/agents/org/README.md">Read the rules</a></p></li>
+    </ol>
+    <a class="btn" href="https://github.com/rathor21/dogleg-data/issues/156">Follow one tool from idea to live</a>
+  </div>
+</section>
+
 <section class="band" id="pipeline">
   <div class="wrap">
-    <h2>For technical readers</h2>
+    <h2>How a tool gets tested</h2>
     <p class="lead">Every tool goes through the same four steps. The links open the files for the strokes tool.</p>
     <ol class="parts">
-      <li><h3>Source log</h3><p>Each input gets an ID, a link and the figure as printed. The repo has <span data-count="logs">21</span> logs.</p><p><a href="https://github.com/rathor21/dogleg-data/blob/main/analysis/007-strokes-benchmark/SOURCES.md">Read a source log</a></p></li>
-      <li><h3>Python model</h3><p>The first version of each tool is Python with pytest. The repo has <span data-count="tests">976</span> test functions.</p><p><a href="https://github.com/rathor21/dogleg-data/blob/main/analysis/007-strokes-benchmark/benchmark.py">Read a model</a> and <a href="https://github.com/rathor21/dogleg-data/tree/main/analysis/007-strokes-benchmark/tests">its tests</a></p></li>
+      <li><h3>Source log</h3><p>Each input gets an ID, a link and the figure as printed. The repo has <span data-count="logs">22</span> logs.</p><p><a href="https://github.com/rathor21/dogleg-data/blob/main/analysis/007-strokes-benchmark/SOURCES.md">Read a source log</a></p></li>
+      <li><h3>Python model</h3><p>The first version of each tool is Python with pytest. The repo has <span data-count="tests">985</span> test functions.</p><p><a href="https://github.com/rathor21/dogleg-data/blob/main/analysis/007-strokes-benchmark/benchmark.py">Read a model</a> and <a href="https://github.com/rathor21/dogleg-data/tree/main/analysis/007-strokes-benchmark/tests">its tests</a></p></li>
       <li><h3>JavaScript version</h3><p>We port the model to a JavaScript module with no dependencies. Your browser runs it, so no server sees your inputs.</p><p><a href="https://github.com/rathor21/dogleg-data/blob/main/site/strokes-benchmark/benchmark.js">Read the port</a></p></li>
       <li><h3>Parity check</h3><p>Python writes its answers to a file. A Node script runs the same inputs through the JavaScript and fails if they differ. There are <span data-count="parity">19</span> of these suites.</p><p><a href="https://github.com/rathor21/dogleg-data/blob/main/site/strokes-benchmark/tests/parity.mjs">Read a parity check</a></p></li>
     </ol>
