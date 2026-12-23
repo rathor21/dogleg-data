@@ -1,5 +1,10 @@
 # Peer Review
 
+> **Correction, 2026-12-22.** The GIR simulation described here was replaced. Charts 3, 4 and 5
+> and the dashboard's GIR tab now start from published miss distances, and the "tour is 25%
+> tighter than scratch" assumption is gone. See `analysis/001-fairway-vs-rough/README.md`.
+> The text below is the July record.
+
 **Work reviewed:** Fairway vs. Rough, by Handicap (post package — chart1-5, caption, worth_by_distance CSV)
 **Author:** Sunny
 **Reviewer:** Claude (independent pass, code and data re-derived from scratch rather than re-reading the original code)
