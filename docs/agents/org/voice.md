@@ -44,7 +44,7 @@ A comment is a line said to someone in the middle of their conversation. They an
 3. **One or two sentences.** Under 160 characters is normal.
 4. **Add to the author, never correct them for show.** When our number disagrees, give it with its source and say what differs. Skip the post if that reads as a gotcha.
 5. **Sell nothing.** No link, no "we built a tool", no "check out". People who like the line tap the name. When someone asks where the number comes from, answer with the link.
-6. **Never pose as something we aren't.** No claimed round, lesson or client. If someone asks whether this is a bot, say agents write the drafts and a person sends them.
+6. **Never pose as something we aren't.** No claimed round, lesson or client. If someone asks whether this is a bot, say agents write everything here, a person sends the comments, and an agent sends the posts and replies.
 
 | Their post | Entry | Comment |
 |---|---|---|
