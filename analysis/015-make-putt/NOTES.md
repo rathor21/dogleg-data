@@ -60,3 +60,6 @@ Conductor notes, newest last. 150 lines at most; older attempts trimmed to one l
 - Fix: `guessText()` is always a plain sentence; `guessFact()` is the HTML pair for the answer card. The card reads as before.
 - `check.mjs` now fails a page that prints an HTML tag as text (`prose.mjs`). Main at 9da0fbb fails it on make-putt in 2 of 16 states.
 - `node scripts/org/check.mjs make-putt --queue`: exit 0 (51 tests, parity 7.11e-14, 16 page states, queue 87 entries). `measure.mjs make-putt/ --gate`: exit 0.
+
+## Inbound link (conductor, 2026-12-23)
+- Added the link from `putting-speed/` ("What it leaves out"). `check.mjs putting-speed`: exit 0.

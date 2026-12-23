@@ -62,3 +62,6 @@
 - Also: phone speed input 70 to 102 px wide for "133 mph" (the speed stepper now starts at x167, the units toggle below at x199); S16 "0.4 strokes" line wraps inside the card. c6 card competition left alone: no small weight change helped.
 - `check.mjs swing-speed --queue`: exit 0 (queue 82, parity 0, 84 tests, 23 states).
 - Open: the 018 toggle/stepper lesson repeated here. engineering-skills says turn it into a check in `scripts/org/`; that is a gate change and needs its own PR with before-and-after evidence.
+
+## Inbound links (conductor, 2026-12-23)
+- Added the links from `ball-flight/` (after the student steps) and `smash-factor/` (coach fold). `check.mjs` on both pages: exit 0.
