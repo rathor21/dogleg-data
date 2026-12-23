@@ -19,7 +19,7 @@ const jobs = [0, 1, 2].flatMap((i) => [["width-check.mjs", ...third(i)], ["hover
 jobs.push(["width-check.mjs"], ["measure.mjs", "site", join(tmpdir(), "dogleg-measure.json"), ...pages, "--gate"]);
 if (!process.argv.includes("--pages")) {
   const own = readdirSync(HERE).filter((f) => f.endsWith("-check.mjs") && !["width-check.mjs", "hover-check.mjs", "home-check.mjs", "page-check.mjs"].includes(f));
-  jobs.push(...own.map((f) => [f]), ["home-defaults.mjs", "--check"]);
+  jobs.push(...own.map((f) => [f]), ["home-defaults.mjs", "--check"], ["../seo/post-images.mjs", "--check"]);
 }
 
 let failed = 0;

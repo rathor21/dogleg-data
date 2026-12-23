@@ -49,7 +49,7 @@ function numbersIn(text) {
 // `claims` is the part of the draft whose numbers need a source.
 export function draftProblems(text, entry, claims = text) {
   const extra = (found, allowed) => [...new Set(found)].filter((item) => !allowed.includes(item));
-  const source = `${entry.text} ${entry.alt_text ?? ""}`;
+  const source = `${entry.text} ${entry.alt_text ?? ""} ${entry.facts ?? ""}`;
   const words = (string) => [...string.matchAll(NUMBER_WORD)].map((m) => m[0].toLowerCase());
   const problems = [
     ...extra(numbersIn(claims), numbersIn(source)).map((n) => `number with no source: ${n}`),

@@ -57,7 +57,7 @@ The post queue is a bank of checked facts with images. The `text` of an entry is
 1. **Pick the fact.** List the unsent entries in `docs/agents/post-queue.jsonl` on main: an entry is sent once its `id` appears in [Post log](https://github.com/rathor21/dogleg-data/issues/70). One marked `"after": "stage:live"` waits until its tool's issue carries `stage:live`. Take the entry with the best turn in it. An entry that fits a hot topic goes first, for one post per topic per day. Do not send two posts about the same tool in a row, and take no link entry once the relay's `/health` shows a link post today.
 2. **Write three drafts** with three different turns, following [voice.md](voice.md). First read your last ten posts, so you do not repeat a joke or a shape and you stay inside the daily and weekly limits in voice.md: take their ids from Post log and call `/metrics`, which returns each post's text.
 3. **Check each draft.** `node scripts/org/post.mjs check <entry id> <file>` exits 0 when every number is in the entry and the source or model label, links, length and prose hold. Fix or drop a draft that fails before anyone judges it. Never edit the entry to make a draft pass. The script compares values, not meaning, so read the draft against the entry once yourself.
-4. **Have the drafts judged.** Spawn one subagent (post judge, [Models](README.md#models)) with `eval/posts/judge_prompt.md`, the drafts, and the entry's `text` and `alt_text`. Do not tell it which draft you prefer.
+4. **Have the drafts judged.** Spawn one subagent (post judge, [Models](README.md#models)) with `eval/posts/judge_prompt.md`, the drafts, and the entry's `text`, `alt_text` and `facts`. Do not tell it which draft you prefer.
 5. **Pick the best draft that meets the bar** in `eval/posts/rubric.md`. On a tie, take the one you would say out loud on the first tee, then the shorter one. You may combine two drafts once: check and judge the result again. If none meets the bar, try one more entry. If that fails too, send nothing this run and say so in your ledger line. The entries stay in the queue.
 6. **Look at the image** before you send. Send it only when its largest number is the number in the post and a reader on a phone can see it. Otherwise send the text alone, with no `image_base64` and no `alt_text`. A post that says 43% over a picture that says 45% is worse than no picture.
 
@@ -70,10 +70,12 @@ The post queue is a bank of checked facts with images. The `text` of an entry is
 One JSON object per line in `docs/agents/post-queue.jsonl`. The writer appends through the tool's PR.
 
 ```json
-{"id": "005-01", "text": "...", "image": "launch/005-social/01.png", "alt_text": "...", "source": "analysis/005-slug/SOURCES.md", "link": false, "after": "stage:live"}
+{"id": "005-01", "text": "...", "image": "launch/005-social/01.png", "alt_text": "...", "facts": "...", "source": "analysis/005-slug/SOURCES.md", "link": false, "after": "stage:live"}
 ```
 
-The image shows one number tile, one finding and one source line, in the style of `Dogleg_Data_Brand_Spec.md` section 6.
+`alt_text` describes the image and goes out with it. `facts` holds more checked numbers from the same page. A draft may use them, and `post.mjs check` accepts them. Never send `facts` to X.
+
+The image shows one number tile, one finding and one source line, in the style of `Dogleg_Data_Brand_Spec.md` section 6. `node scripts/seo/post-images.mjs <entry id>` draws it from a line in `launch/post-images.mjs` and writes the `alt_text`. It fails when a number on the card is not on the live tool page.
 
 Read `image` from the repo and send it as `image_base64`. `link` is true when the text holds a doglegdata.com link.
 

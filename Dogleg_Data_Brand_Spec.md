@@ -60,6 +60,7 @@ One image holds one number tile, one finding and one source line.
 - The number sits in a white tile in League Gothic, red when it is the answer.
 - The finding is one sentence a golfer would repeat. The source line is 14 px or larger at the size people see it.
 - The mark goes in one corner, small. It is the only logo.
+- `scripts/seo/post-images.mjs` makes the image for each queued X post from `launch/post-images.mjs`.
 - `scripts/seo/share-cards.mjs` makes the share image for each page. Match it when you make one by hand.
 
 ## 7. Charts
