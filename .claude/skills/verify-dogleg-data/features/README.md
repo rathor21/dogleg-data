@@ -26,7 +26,7 @@ This directory is the maintained source for verifying what a visitor can do on t
 
 - [Ball flight lab](./ball-flight-lab.md) covers the sliders, club and player, 9 Windows, Compare, Present, share links and the phone drawer.
 - [Aim sandbox](./aim-sandbox.md) covers aiming at Augusta's 12th by handicap, pin and wind.
-- [Tee shot calculator](./tee-shot-calculator.md) covers the cost line and the driver-or-backup verdict.
-- [Fairway vs rough dashboard](./fairway-vs-rough-dashboard.md) covers the scramble, break-even and GIR tabs.
+- [Tee shot calculator](./tee-shot-calculator.md) covers the drive you need and the driver-or-backup verdict.
+- [Fairway vs rough page](./fairway-vs-rough-dashboard.md) covers what the fairway is worth, the scramble call and greens hit.
 - [Newer tools](./newer-tools.md) covers opening the other calculators.
 - [Reading and getting around](./reading-and-navigation.md) covers articles, links between pages and the 404 page.

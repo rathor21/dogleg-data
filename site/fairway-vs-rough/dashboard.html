@@ -1,422 +1,309 @@
 <!DOCTYPE html>
+<!--
+Tool 001, what the fairway is worth. Model: analysis/001-fairway-vs-rough. Look: .impeccable.md.
+worth.js is the model, view.js writes the words and tables, app.js wires the controls.
+analysis/001-fairway-vs-rough/export.py writes the "gir" part of the "dashboard-data" JSON below, and a test there checks it.
+The parts between "slot" comments and the search answers come from scripts/seo/prerender.mjs.
+-->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tools · Dogleg Data</title>
+<title>What is the fairway worth to you? · Dogleg Data</title>
 <!-- seo -->
-<meta name="description" content="The scramble decision tool, the break-even explorer, and a Monte Carlo GIR simulator, built from the Fairway vs. Rough analysis. Enter your lies, get the call.">
+<meta name="description" content="What is a fairway lie worth? From 100 yards it is worth 26 to 32 yards at every handicap from 0 to 30. Set your distance and rough, and see which ball to play.">
 <link rel="canonical" href="https://doglegdata.com/fairway-vs-rough/dashboard.html">
-<meta name="theme-color" content="#F4EDE0">
+<meta name="theme-color" content="#0c5239">
 <link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Tools · Dogleg Data">
-<meta property="og:description" content="The scramble decision tool, the break-even explorer, and a Monte Carlo GIR simulator, built from the Fairway vs. Rough analysis. Enter your lies, get the call.">
+<meta property="og:title" content="What is the fairway worth to you? · Dogleg Data">
+<meta property="og:description" content="What is a fairway lie worth? From 100 yards it is worth 26 to 32 yards at every handicap from 0 to 30. Set your distance and rough, and see which ball to play.">
 <meta property="og:url" content="https://doglegdata.com/fairway-vs-rough/dashboard.html">
 <meta property="og:site_name" content="Dogleg Data">
-<meta property="og:image" content="https://doglegdata.com/assets/brand/og-banner.jpg">
-<meta property="og:image:width" content="1024">
-<meta property="og:image:height" content="537">
-<meta property="og:image:alt" content="Dogleg Data wordmark and dogleg mark on cream, golf analytics for the 8-to-30 handicap">
+<meta property="og:image" content="https://doglegdata.com/fairway-vs-rough/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="What is the fairway worth to you? A hole seen from above. From 150 yards, a 15 handicap scores the same from the fairway as from 129 yards in the rough.">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="What is the fairway worth to you? · Dogleg Data">
+<meta name="twitter:description" content="What is a fairway lie worth? From 100 yards it is worth 26 to 32 yards at every handicap from 0 to 30. Set your distance and rough, and see which ball to play.">
+<meta name="twitter:image" content="https://doglegdata.com/fairway-vs-rough/share.png">
+<meta name="twitter:image:alt" content="What is the fairway worth to you? A hole seen from above. From 150 yards, a 15 handicap scores the same from the fairway as from 129 yards in the rough.">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "Dogleg Data Tools",
-  "url": "https://doglegdata.com/fairway-vs-rough/dashboard.html",
-  "applicationCategory": "Sports",
-  "description": "Tools built on the Fairway vs. Rough dataset: a scramble decision calculator that takes both lies and returns the call, a break-even explorer for how many yards the fairway is worth, and a Monte Carlo GIR simulator for simulated odds of hitting the green from a chosen lie."
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://doglegdata.com/fairway-vs-rough/dashboard.html#tool",
+      "name": "Dogleg Data Fairway vs. Rough Calculators",
+      "url": "https://doglegdata.com/fairway-vs-rough/dashboard.html",
+      "applicationCategory": "Sports",
+      "operatingSystem": "Any (web browser)",
+      "image": "https://doglegdata.com/fairway-vs-rough/share.png",
+      "description": "Set a handicap from 0 to 30, a distance from 20 to 250 yards and the rough. The tool shows how many yards the fairway is worth, which of two balls to play in a scramble, and how often each lie finds the green. Yards come from Arccos and PGA Tour scoring averages. Greens hit are an estimate from a simulation.",
+      "publisher": {
+        "@id": "https://doglegdata.com/#org"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://doglegdata.com/fairway-vs-rough/dashboard.html#page",
+      "url": "https://doglegdata.com/fairway-vs-rough/dashboard.html",
+      "name": "What is the fairway worth to you? \u00b7 Dogleg Data",
+      "description": "What is a fairway lie worth? From 100 yards it is worth 26 to 32 yards at every handicap from 0 to 30. Set your distance and rough, and see which ball to play.",
+      "abstract": "From 100 yards the fairway is worth 26 to 32 yards at every handicap from 0 to 30, so 100 yards in the fairway scores about the same as 70 yards in the rough. From 150 yards it is worth 29 yards to a scratch golfer, 21 to a 15 handicap and 12 to a 30 handicap, against 75 for a Tour pro. Handicaps up to 20 come from Arccos averages. The numbers past 20 are estimates.",
+      "primaryImageOfPage": "https://doglegdata.com/fairway-vs-rough/share.png",
+      "mainEntity": {
+        "@id": "https://doglegdata.com/fairway-vs-rough/dashboard.html#tool"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Dogleg Data",
+        "url": "https://doglegdata.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://doglegdata.com/#org",
+        "name": "Dogleg Data",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://doglegdata.com/assets/brand/avatar-512.png"
+        }
+      }
+    }
+  ]
 }
 </script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Gothic&amp;family=Libre+Franklin:wght@400;600;800&amp;display=swap">
+<link rel="stylesheet" href="../assets/css/dd.css">
 <style>
-:root{
-  --bg:#F4EDE0; --card:#FBF7EE; --line:#E2D8C6;
-  --ink:#1C1B18; --ink-soft:#4A4437; --muted:#665A4B;
-  --clay:#C05A36; --clay-text:#A34A2C; --maroon:#7D362E; --blue:#5B7FA6; --blue-text:#46628A;
-  --gap:18px; --radius:4px;
-  --serif:'Fraunces',Georgia,'Times New Roman',serif;
-  --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
-  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
-}
-*{margin:0;padding:0;box-sizing:border-box;}
-body{font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.5;}
-.wrap{max-width:1180px;margin:0 auto;padding:28px 24px 44px;}
-:focus-visible{outline:2px solid var(--clay);outline-offset:2px;}
-header{padding:4px 2px 24px;border-bottom:4px double var(--line);margin-bottom:22px;}
-.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px;}
-.brand .mark{width:34px;height:34px;flex:none;}
-.brand .wordmark{font-family:var(--serif);font-weight:900;font-size:34px;line-height:1;letter-spacing:-0.02em;color:var(--ink);}
-.brand .tagline{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--clay-text);margin-left:4px;position:relative;top:4px;}
-.home-link{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);text-decoration:none;margin-left:auto;padding:6px 2px;border-bottom:1px solid transparent;}
-.home-link:hover{color:var(--clay-text);border-bottom-color:var(--clay);}
-header h1{font-family:var(--serif);font-weight:600;font-size:21px;line-height:1.3;margin-bottom:7px;max-width:60ch;}
-header p{font-size:14px;color:var(--ink-soft);max-width:70ch;}
-nav.tabs{display:flex;gap:8px;margin-bottom:var(--gap);flex-wrap:wrap;}
-nav.tabs .tab-btn{background:transparent;border:1px solid var(--line);color:var(--ink-soft);
-  padding:9px 18px;border-radius:999px;font-family:var(--sans);font-size:13.5px;font-weight:500;cursor:pointer;text-decoration:none;display:inline-block;}
-nav.tabs .tab-btn:hover{border-color:var(--clay);color:var(--clay-text);}
-nav.tabs .tab-btn.active{background:var(--clay-text);color:#FBF7EE;border-color:var(--clay-text);font-weight:600;}
-.tabpanel{display:none;}
-.tabpanel.active{display:block;}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px 26px;margin-bottom:var(--gap);}
-.card h2{font-family:var(--serif);font-weight:600;font-size:19px;line-height:1.3;padding-bottom:10px;border-bottom:3px double var(--line);margin-bottom:10px;}
-.card .sub{font-size:13px;color:var(--ink-soft);margin-bottom:20px;max-width:80ch;}
-.controls{display:flex;flex-wrap:wrap;gap:22px;margin-bottom:22px;padding-bottom:20px;border-bottom:1px solid var(--line);}
-.control{display:flex;flex-direction:column;gap:7px;min-width:170px;flex:1;}
-.control label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;}
-.control select, .control input[type=range]{width:100%;}
-.control select{padding:8px 10px;border:1px solid var(--line);border-radius:var(--radius);font-family:var(--sans);font-size:14px;background:#FFFFFF;color:var(--ink);}
-.control select:hover{border-color:var(--clay);}
-.control input[type=range]{accent-color:var(--clay);height:22px;cursor:pointer;}
-.control .val{font-family:var(--mono);font-size:12.5px;font-weight:500;color:var(--clay-text);text-transform:none;letter-spacing:0;}
-.badge-modeled{display:inline-block;background:transparent;border:1px dashed var(--maroon);color:var(--maroon);
-  font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.06em;
-  padding:1px 8px;border-radius:999px;margin-left:8px;vertical-align:middle;}
-.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:22px;}
-.kpi{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;}
-.kpi .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;}
-.kpi .v{font-family:var(--mono);font-size:23px;font-weight:500;color:var(--ink);}
-.chart-box{position:relative;height:340px;margin-bottom:6px;}
-.chart-box.small{height:280px;}
-.note{font-size:12px;color:var(--ink-soft);line-height:1.6;margin-top:10px;max-width:90ch;}
-.verdict{border-radius:var(--radius);padding:22px 24px;margin-bottom:20px;border:1px solid;}
-.verdict.rough{background:#F6E7DC;border-color:#E0C3AE;}
-.verdict.fairway{background:#E9EEF4;border-color:#C8D3E0;}
-.verdict .headline{font-family:var(--serif);font-size:21px;font-weight:600;margin-bottom:6px;}
-.verdict.rough .headline{color:var(--clay-text);}
-.verdict.fairway .headline{color:var(--blue-text);}
-.verdict .detail{font-family:var(--mono);font-size:13px;color:var(--ink-soft);}
-.gapviz{margin-top:16px;}
-.gapviz .track{position:relative;height:34px;background:#EFE6D4;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;}
-.gapviz .bar{position:absolute;top:0;bottom:0;}
-.gapviz .bar.have{background:var(--clay);}
-.gapviz .bar.need{background:var(--muted);}
-.gapviz .labels{display:flex;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:11px;color:var(--ink-soft);margin-top:7px;}
-footer{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 26px;}
-footer .signoff{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--clay-text);
-  padding-bottom:12px;border-bottom:3px double var(--line);margin-bottom:14px;}
-footer h3{font-family:var(--serif);font-weight:600;font-size:15px;margin-bottom:10px;}
-footer p{font-size:12.5px;color:var(--ink-soft);margin-bottom:8px;line-height:1.65;}
-@media (max-width:640px){
-  .wrap{padding:20px 14px 32px;}
-  .home-link{margin-left:0;}
-  .controls{flex-direction:column;gap:16px;}
-  .control{min-width:0;}
-  .brand .wordmark{font-size:28px;}
-  nav.tabs .tab-btn{flex:1;min-width:max-content;}
-  .card{padding:18px 16px;}
-}
+#verdict h3 { font-size: clamp(38px, 4vw, 54px); }
+/* The distance shares one row with the handicap and the rough, or takes the row under them on a tablet. */
+@media (min-width: 621px) { #yards { flex-basis: 170px; } }
+@media (min-width: 621px) and (max-width: 960px) { #yards { order: 1; flex-basis: 100%; } }
+@media (min-width: 621px) and (max-width: 740px) { #controls { column-gap: 14px; } #rough button { padding-inline: 8px; } }
+@media (max-height: 480px) and (min-width: 621px) { #rough button { min-height: 44px; } }
 </style>
 </head>
 <body>
-<div class="wrap">
-
-<header>
-  <div class="brand">
-    <svg class="mark" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dogleg Data mark">
-      <path d="M8 28 V14 Q8 8 14 8 H21" fill="none" stroke="#1C1B18" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="26" cy="8" r="3.5" fill="#C05A36"/>
-    </svg>
-    <span class="wordmark">Dogleg Data</span>
-    <span class="tagline">Play the percentages</span>
-    <a class="home-link" href="../index.html">&larr; Dogleg Data home</a>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="logo" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 28V14Q8 8 14 8H21" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/><circle cx="27" cy="8" r="3.8" fill="#f6b3c6"/></svg>Dogleg Data</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="../tools/">Tools</a>
+      <a href="../#research">Research</a>
+      <a href="../about/#method">Method</a>
+      <a href="../cite/">Cite us</a>
+    </nav>
   </div>
-  <h1>Tools</h1>
-  <p>Built from the analyses, starting with "Fairway vs. Rough, by Handicap," and now including the newest, <a href="../augusta-12/tool.html">the aim sandbox</a> from Analysis N&ordm; 003. More tools land as new analyses publish.</p>
 </header>
 
-<nav class="tabs">
-  <a class="tab-btn" href="../ball-flight/tool.html">Ball flight lab</a>
-  <a class="tab-btn" href="../augusta-12/tool.html">Aim sandbox</a>
-  <a class="tab-btn" href="../tee-shot-distance/tool.html">Tee shot calculator</a>
-  <button class="tab-btn active" data-tab="scramble">Scramble decision tool</button>
-  <button class="tab-btn" data-tab="breakeven">Break-even explorer</button>
-  <button class="tab-btn" data-tab="gir">Monte Carlo GIR%</button>
-</nav>
+<main id="main">
 
-<!-- TAB 1: SCRAMBLE -->
-<div class="tabpanel active" id="tab-scramble">
-  <div class="card">
-    <h2>Which ball do you play?</h2>
-    <div class="sub">Enter your two lies. The call comes straight from the break-even model, same as chart 2 in the post.</div>
-
-    <div class="controls">
-      <div class="control" style="flex:2;min-width:220px;">
-        <label for="sc-fair">Fairway ball distance: <span class="val" id="sc-fair-val">160 yd</span></label>
-        <input type="range" id="sc-fair" min="20" max="250" step="1" value="160">
-      </div>
-      <div class="control" style="flex:2;min-width:220px;">
-        <label for="sc-rough">Rough ball distance: <span class="val" id="sc-rough-val">125 yd</span></label>
-        <input type="range" id="sc-rough" min="20" max="250" step="1" value="125">
-      </div>
-      <div class="control">
-        <label for="sc-tier">Skill level</label>
-        <select id="sc-tier"></select>
-      </div>
-      <div class="control">
-        <label for="sc-sev">Rough severity</label>
-        <select id="sc-sev">
-          <option value="light" selected>Light (first cut)</option>
-          <option value="moderate">Moderate (typical)</option>
-          <option value="deep">Deep (thick primary cut)</option>
-        </select>
-      </div>
+<section class="band is-green is-top" id="breakeven">
+  <div class="wrap">
+    <h1>What is the fairway worth to you?</h1>
+    <div class="controls needs-js" id="controls">
+      <div class="control">My handicap <div class="step" id="hcp"></div></div>
+      <div id="yards"></div>
+      <div class="control"><span id="rough-label">Rough</span> <div class="seg" id="rough" role="group" aria-labelledby="rough-label"></div></div>
     </div>
+  </div>
+</section>
 
-    <div id="sc-verdict" class="verdict rough">
-      <div class="headline" id="sc-headline">Play the rough ball</div>
-      <div class="detail" id="sc-detail">—</div>
-      <div class="gapviz">
-        <div class="track">
-          <div class="bar need" id="sc-bar-need"></div>
-          <div class="bar have" id="sc-bar-have"></div>
+<section class="band is-rough" data-card>
+  <div class="wrap duo is-beside">
+    <div>
+      <div class="answer is-tight" id="answer" aria-live="polite"><!-- slot:answer --><div class="tile is-red">21</div><p class="unit">yards closer is what a rough ball needs to match a fairway ball from 150, for a 15 handicap</p><ul class="facts is-three"><li><b>35%</b>greens hit from the fairway, estimate</li><li><b>26%</b>greens hit from normal rough, estimate</li><li><b>75</b>yards for a Tour pro</li></ul><p>A match means the same average score from there to the hole.</p><p class="source">From Arccos scoring averages. The rough greens number may read low.</p><!-- /slot:answer --></div>
+      <p class="msg is-error after" id="app-error" role="alert" hidden>The numbers for other golfers did not load. These are for a 15 handicap from 150 yards. Reload the page to try again.</p>
+      <noscript><p class="msg after">These numbers are for a 15 handicap from 150 yards. Turn on JavaScript to set your own. The tables below have more distances and handicaps.</p></noscript>
+    </div>
+    <div>
+      <div class="picture" id="map"></div>
+      <p class="btns after needs-js"><a class="btn is-green" href="#scramble">Which ball should you play?</a> <a class="btn is-green" href="#gir">Greens you hit from here</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="band is-pink" id="scramble">
+  <div class="wrap">
+    <h2>In a scramble, which ball do you play?</h2>
+    <div class="controls needs-js">
+      <div id="ball-fairway"></div>
+      <div id="ball-rough"></div>
+    </div>
+    <div class="duo is-beside after">
+      <div class="answer" id="verdict" aria-live="polite"><!-- slot:verdict --><h3>Play the rough ball</h3><ul class="facts"><li><b>25</b>yards closer,<br>your rough ball</li><li><b>21.0</b>yards closer<br>it needs</li></ul><p>The rough ball wins with 4.0 yards to spare.</p><!-- /slot:verdict --></div>
+      <div class="picture" id="balls"></div>
+    </div>
+    <p class="note after">This uses the handicap and rough you set at the top. The better ball is the one with the lower average score from there to the hole.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap duo is-side">
+    <div class="folds">
+
+      <details class="fold" id="gir"><summary>How often will you hit the green?</summary>
+        <div id="greens"><!-- slot:greens --><p>From 150 yards, for a 15 handicap. Every number here is an estimate from our simulation.</p><ul class="facts"><li><b>35%</b>from the<br>fairway</li><li><b>30%</b>from light<br>rough</li><li><b>26%</b>from normal<br>rough</li><li><b>22%</b>from deep<br>rough</li></ul><!-- /slot:greens --></div>
+        <div class="figure needs-js">
+          <h3 class="figure-title" id="greens-title"></h3>
+          <div class="picture" id="greens-chart"></div>
+          <p class="source">The green line is the fairway. The dashed red line is the rough you set.</p>
         </div>
-        <div class="labels"><span id="sc-label-need">gap needed to break even</span><span id="sc-label-have">gap you have</span></div>
-      </div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Greens hit by distance and lie">
+          <table class="data is-long is-compact" id="greens-table"><!-- slot:greens-table --><thead><tr><th scope="col">Yards out</th><th scope="col">Fairway</th><th scope="col">Light</th><th scope="col">Normal</th><th scope="col">Deep</th></tr></thead>
+<tbody><tr><th scope="row">60</th><td>62%</td><td>57%</td><td>52%</td><td>46%</td></tr>
+<tr><th scope="row">75</th><td>59%</td><td>53%</td><td>48%</td><td>42%</td></tr>
+<tr><th scope="row">100</th><td>52%</td><td>47%</td><td>42%</td><td>36%</td></tr>
+<tr><th scope="row">125</th><td>45%</td><td>40%</td><td>35%</td><td>29%</td></tr>
+<tr class="is-on"><th scope="row">150</th><td>35%</td><td>30%</td><td>26%</td><td>22%</td></tr>
+<tr><th scope="row">175</th><td>25%</td><td>21%</td><td>18%</td><td>15%</td></tr>
+<tr><th scope="row">200</th><td>14%</td><td>11%</td><td>9%</td><td>7%</td></tr>
+<tr><th scope="row">225</th><td>7%</td><td>5%</td><td>4%</td><td>3%</td></tr>
+<tr><th scope="row">250</th><td>5%</td><td>4%</td><td>4%</td><td>3%</td></tr></tbody><!-- /slot:greens-table --></table>
+        </div>
+        <p class="source">These count one shot and nothing after it. The yards at the top count every stroke to the hole, so the two do not line up. Our penalty for amateurs in the rough is a guess, and it may be too big.</p>
+      </details>
+
+      <details class="fold" id="distances"><summary>See every distance</summary>
+        <div class="figure needs-js">
+          <h3 class="figure-title" id="chart-title"></h3>
+          <div class="picture" id="chart"></div>
+        </div>
+        <p>Yards the fairway is worth, in the rough you set. A minus means the rough ball scores better.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="What the fairway is worth by distance">
+          <table class="data is-long" id="table"><!-- slot:table --><thead><tr><th scope="col">Fairway ball, yards out</th><th scope="col">You, 15</th><th scope="col">Rough ball that ties</th><th scope="col">Tour pro</th></tr></thead>
+<tbody><tr><th scope="row">25</th><td>6</td><td>19</td><td>10</td></tr>
+<tr><th scope="row">50</th><td>14</td><td>36</td><td>24</td></tr>
+<tr><th scope="row">75</th><td>27</td><td>48</td><td>41</td></tr>
+<tr><th scope="row">100</th><td>32</td><td>68</td><td>58</td></tr>
+<tr><th scope="row">125</th><td>26</td><td>99</td><td>76</td></tr>
+<tr class="is-on"><th scope="row">150</th><td>21</td><td>129</td><td>75</td></tr>
+<tr><th scope="row">175</th><td>15</td><td>160</td><td>63</td></tr>
+<tr><th scope="row">200</th><td>10</td><td>190</td><td>50</td></tr>
+<tr><th scope="row">225</th><td>5</td><td>220</td><td>37</td></tr>
+<tr><th scope="row">250</th><td>-1</td><td>251</td><td>33</td></tr></tbody><!-- /slot:table --></table>
+        </div>
+      </details>
+
+      <details class="fold needs-js" id="golfer"><summary>Show a Tour pro's numbers</summary>
+        <p>This changes every number on the page.</p>
+        <div class="seg" id="who" role="group" aria-label="Golfer"><button type="button" data-tour="">Me</button><button type="button" data-tour="1">Tour pro</button></div>
+      </details>
+
+      <details class="fold" id="sources"><summary>Where the numbers come from</summary>
+        <h3>What the fairway is worth</h3>
+        <ul>
+          <li><b>Handicaps 0 to 20.</b> Lou Stagner printed the rough distance that ties each fairway distance, from about a billion Arccos shots. He covers a 0, 5, 10, 15 and 20 handicap, every 10 yards from 20 to 250. We use his numbers as printed. Between two of his handicaps or distances we draw a straight line.</li>
+          <li><b>Handicaps 21 to 30.</b> Arccos printed nothing past 20. We run a straight line through 0 to 20 and carry it on, so these are estimates.</li>
+          <li><b>Tour pros.</b> Mark Broadie, 2011, average strokes to finish from the fairway and the rough, Table 9. It holds over 8 million PGA Tour shots from 2003 to 2010.</li>
+          <li><b>Light and deep rough.</b> Both averages above mix every kind of rough, and we call that normal. Light rough counts half as much and deep rough 1.7 times as much. Those steps are our estimate, from a 2021 USGA and R&amp;A simulation of rough, checked against a 2025 Golf Digest field test. Light is the first cut. Deep is thick primary rough.</li>
+          <li><b>Past 220 yards</b> the rough ball starts to win for higher handicaps. That is in the Arccos averages for a 15 and a 20 handicap. Stagner's table stops at 250 yards, and so do we.</li>
+        </ul>
+        <h3>Greens hit</h3>
+        <ul>
+          <li><b>A simulation.</b> We scatter 100,000 shots at a pin that can sit anywhere on a round green and count the ones that finish on it. Every greens-hit number is an estimate.</li>
+          <li><b>How far you miss.</b> Lou Stagner's Arccos medians by distance for a 0, 10 and 20 handicap, through 223 yards. Tour misses are PGA Tour averages from 100 to 200 yards (Mike Bury Golf and GOLFTEC). Past those distances we hold the last miss, as a share of the distance.</li>
+          <li><b>Shape of the misses.</b> GOLFTEC 7-iron fitting data sets how much longer than wide they spread.</li>
+          <li><b>Size of the green.</b> We fitted it to eight published greens-hit figures from Arccos, Shot Scope and the PGA Tour and kept a ninth out as a check. The model lands within 5 points of all nine. The green comes out larger than most real ones.</li>
+          <li><b>The rough penalty.</b> For Tour pros it comes from published averages. For amateurs it is our guess, and it may be too big. Broadie (2008) measured amateurs from 100 to 150 yards by score, with no handicaps. Their usual miss grew 6 to 20 percent from the rough. Ours grows 26 to 30 percent from normal rough at 125 yards.</li>
+          <li><b>Handicaps past 20</b> follow a straight line, as above. Inside 60 yards we have no greens-hit numbers.</li>
+          <li><b>Corrected December 2026.</b> Earlier greens-hit numbers read far too low for higher handicaps and too high for Tour pros. The yards the fairway is worth did not change.</li>
+        </ul>
+        <h3>What it leaves out</h3>
+        <ul>
+          <li><b>Your lie and your line.</b> A ball that sits down, a tree or a hazard in the way changes the call.</li>
+        </ul>
+        <h3>Sources</h3>
+        <ul>
+          <li><b>Lou Stagner,</b> "Fairway vs Rough" (newsletters 2 and 58) and "Approach Shot Proximity" (newsletter 71, September 13, 2024). <a href="https://newsletter.loustagnergolf.com/p/approach-shot-proximity">loustagnergolf.com</a></li>
+          <li><b>Mark Broadie,</b> Assessing Golfer Performance on the PGA TOUR, 2011, Table 9.</li>
+          <li><b>Mark Broadie,</b> Assessing Golfer Performance Using Golfmetrics, 2008, Table 2. <a href="https://www.columbia.edu/~mnb2/broadie/Assets/broadie_wscg_v_200804.pdf">columbia.edu</a></li>
+          <li><b>Arccos,</b> the distance where each handicap hits half its greens. <a href="https://www.arccosgolf.com/blogs/community/from-this-distance-you-have-a-50-chance-of-hitting-the-green">arccosgolf.com</a></li>
+          <li><b>GOLFTEC,</b> PGA Tour approach shots, 2016. <a href="https://scramble.golftec.com/blog/2016/10/golf-stats-pga-tour-approach-shots/">golftec.com</a></li>
+        </ul>
+        <p><a href="https://github.com/rathor21/dogleg-data/blob/main/analysis/001-fairway-vs-rough/SOURCES.md">Source log for greens hit</a>. <a href="https://github.com/rathor21/dogleg-data/tree/main/analysis/001-fairway-vs-rough">Model and tests</a>. You can use our charts for free with credit. <a href="../cite/">How to cite us</a></p>
+      </details>
+
     </div>
-    <div class="note">The break-even gap comes from the same worth model as the break-even explorer, at your fairway ball's distance, scaled for the rough severity you picked.</div>
+    <div class="share">
+      <button class="btn is-green needs-js" type="button" data-copy="link">Copy link</button>
+      <button class="btn is-green needs-js" type="button" data-copy="cite">Copy citation</button>
+      <button class="btn is-plain needs-js" type="button" data-print>Print</button>
+      <a class="see" href="./">Read the research behind it</a>
+    </div>
   </div>
-</div>
+</section>
 
-<!-- TAB 2: BREAK-EVEN -->
-<div class="tabpanel" id="tab-breakeven">
-  <div class="card">
-    <h2>How far does the rough ball need to be to catch the fairway ball?</h2>
-    <div class="sub">Built from Broadie's Tour ShotLink data and Stagner/Arccos amateur break-even data. 25/30-handicap values are extrapolated; the published table stops at 20.</div>
+</main>
 
-    <div class="controls">
-      <div class="control">
-        <label for="be-tier">Skill level</label>
-        <select id="be-tier"></select>
-      </div>
-      <div class="control">
-        <label for="be-sev">Rough severity</label>
-        <select id="be-sev">
-          <option value="light">Light (first cut)</option>
-          <option value="moderate" selected>Moderate (typical)</option>
-          <option value="deep">Deep (thick primary cut)</option>
-        </select>
-      </div>
-      <div class="control" style="flex:2;min-width:260px;">
-        <label for="be-dist">Fairway distance: <span class="val" id="be-dist-val">150 yd</span></label>
-        <input type="range" id="be-dist" min="20" max="250" step="2" value="150">
-      </div>
-    </div>
-
-    <div class="kpi-row">
-      <div class="kpi"><div class="l">Fairway distance</div><div class="v" id="be-kpi-d">150 yd</div></div>
-      <div class="kpi"><div class="l">Rough ball ties it at</div><div class="v" id="be-kpi-r">— yd</div></div>
-      <div class="kpi"><div class="l">The fairway is worth</div><div class="v" id="be-kpi-w">— yd</div></div>
-    </div>
-
-    <div class="chart-box"><canvas id="be-chart"></canvas></div>
-    <div class="note">Dashed line = no lie advantage (fairway and rough tie at the same distance). The gap between the solid curve and the dashed line, at any point, is what the fairway is worth for that skill level and rough severity.</div>
+<!-- prerender:start -->
+<!-- Generated by scripts/seo/prerender.mjs from this page's own model. Edit the script and rerun it; hand edits here are overwritten. -->
+<section class="answers" id="answers" aria-labelledby="answers-h">
+  <h2 id="answers-h">Is the fairway worth giving up distance?</h2>
+  <p class="answers-lead">From 100 yards the fairway is worth 26 to 32 yards at every handicap from 0 to 30, so 100 yards in the fairway scores about the same as 70 yards in the rough. From 150 yards it is worth 29 yards to a scratch golfer, 21 to a 15 handicap and 12 to a 30 handicap, against 75 for a Tour pro. Handicaps up to 20 come from Arccos averages. The numbers past 20 are estimates.</p>
+  <h3>What the fairway is worth by handicap and distance</h3>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
+    <table class="data is-long">
+<caption id="answers-cap">Yards closer a ball in normal rough has to be to give the same average score. A minus means the rough ball scores better.</caption>
+<thead><tr><th scope="col">Handicap</th><th scope="col">50 out</th><th scope="col">75 out</th><th scope="col">100 out</th><th scope="col">125 out</th><th scope="col">150 out</th><th scope="col">175 out</th><th scope="col">200 out</th><th scope="col">225 out</th><th scope="col">250 out</th></tr></thead>
+<tbody><tr><th scope="row">0</th><td>13</td><td>30</td><td>26</td><td>29</td><td>29</td><td>21</td><td>13</td><td>11</td><td>9</td></tr>
+<tr><th scope="row">5</th><td>13</td><td>28</td><td>30</td><td>31</td><td>25</td><td>19</td><td>12</td><td>7</td><td>5</td></tr>
+<tr><th scope="row">10</th><td>13</td><td>27</td><td>32</td><td>28</td><td>23</td><td>17</td><td>11</td><td>6</td><td>1</td></tr>
+<tr><th scope="row">15</th><td>14</td><td>27</td><td>32</td><td>26</td><td>21</td><td>15</td><td>10</td><td>5</td><td>-1</td></tr>
+<tr><th scope="row">20</th><td>15</td><td>25</td><td>27</td><td>25</td><td>17</td><td>13</td><td>6</td><td>3</td><td>-3</td></tr>
+<tr><th scope="row">25 <small>estimate</small></th><td>15</td><td>24</td><td>31</td><td>24</td><td>15</td><td>11</td><td>6</td><td>1</td><td>-7</td></tr>
+<tr><th scope="row">30 <small>estimate</small></th><td>16</td><td>23</td><td>31</td><td>22</td><td>12</td><td>9</td><td>4</td><td>-1</td><td>-10</td></tr>
+<tr><th scope="row">Tour pro</th><td>24</td><td>41</td><td>58</td><td>76</td><td>75</td><td>63</td><td>50</td><td>37</td><td>33</td></tr></tbody>
+    </table>
   </div>
-</div>
-
-<!-- TAB 3: GIR -->
-<div class="tabpanel" id="tab-gir">
-  <div class="card">
-    <h2>Simulated chance of hitting the green</h2>
-    <div class="sub">A Monte Carlo model built on published miss distances: Stagner/Arccos medians for amateurs, PGA Tour averages for pros. It lands within 5 points of nine published GIR figures. Eight of them set the green's size, and I kept the ninth out as a check. Corrected December 2026; earlier numbers read far too low for higher handicaps and high for the tour.</div>
-
-    <div class="controls">
-      <div class="control">
-        <label for="gir-tier">Skill level</label>
-        <select id="gir-tier"></select>
-      </div>
-      <div class="control" style="flex:2;min-width:260px;">
-        <label for="gir-dist">Approach distance: <span class="val" id="gir-dist-val">150 yd</span></label>
-        <input type="range" id="gir-dist" min="60" max="250" step="5" value="150">
-      </div>
-    </div>
-
-    <div class="chart-box small"><canvas id="gir-bar"></canvas></div>
-    <div class="chart-box"><canvas id="gir-line"></canvas></div>
-    <div class="note">This models single-shot proximity, so it misses the long-range rough roll-out effect that shows up in the real Stagner scoring data (see the post). The tour's rough penalty comes from published proximity. The amateur penalty is my assumption, and it likely runs high. Broadie (2008) measured amateurs from 100 to 150 yards by score band, not handicap: their typical miss grew 6 to 20 percent from the rough. Mine grows 26 to 30 percent in moderate rough at 125 yards. Past 223 yards the amateur data runs out and the model holds the last published miss percentage.</div>
+  <h3>Greens hit from the fairway and the rough</h3>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-greens-cap">
+    <table class="data is-long">
+<caption id="answers-greens-cap">Every number is an estimate from our simulation, in normal rough. Our penalty for amateurs in the rough is a guess, and it may be too big.</caption>
+<thead><tr><th scope="col">Handicap</th><th scope="col">Fairway, 100 yards</th><th scope="col">Rough, 100 yards</th><th scope="col">Fairway, 150 yards</th><th scope="col">Rough, 150 yards</th></tr></thead>
+<tbody><tr><th scope="row">0</th><td>70%</td><td>62%</td><td>55%</td><td>45%</td></tr>
+<tr><th scope="row">5</th><td>64%</td><td>55%</td><td>48%</td><td>38%</td></tr>
+<tr><th scope="row">10</th><td>58%</td><td>47%</td><td>42%</td><td>32%</td></tr>
+<tr><th scope="row">15</th><td>52%</td><td>42%</td><td>35%</td><td>26%</td></tr>
+<tr><th scope="row">20</th><td>48%</td><td>38%</td><td>30%</td><td>22%</td></tr>
+<tr><th scope="row">25</th><td>43%</td><td>33%</td><td>27%</td><td>19%</td></tr>
+<tr><th scope="row">30</th><td>39%</td><td>30%</td><td>24%</td><td>17%</td></tr>
+<tr><th scope="row">Tour pro</th><td>80%</td><td>69%</td><td>71%</td><td>57%</td></tr></tbody>
+    </table>
   </div>
-</div>
+  <p class="source-line">Yards from Arccos averages (Lou Stagner) and PGA Tour averages (Mark Broadie, 2011). <a href="#sources">Where the numbers come from</a> has every source and the limits. Set your own distance <a href="#main">in the tool above</a>.</p>
+</section>
+<!-- prerender:end -->
 
-<footer>
-  <p class="signoff">Dogleg Data &middot; Play the percentages.</p>
-  <p>Charts and sized exports are free to use with credit: <a href="../cite/index.html">doglegdata.com/cite</a></p>
-  <h3>Sources &amp; methodology</h3>
-  <p>Tour numbers: Broadie (2011), ShotLink Table 9, 8M+ shots. Amateur break-even: Lou Stagner / Arccos, ~1B shots (10/20-index published; 25/30-index extrapolated across the full published 0-20 range). Amateur proximity-by-distance: Stagner/Arccos newsletter #71, used here to set how far each amateur's shots miss in the GIR tool. Rough-severity scaling: 2021 USGA/R&amp;A rough-difficulty simulation, cross-checked against a 2025 Golf Digest field test. GIR simulation: tour miss distances are PGA Tour averages for 100 to 200 yards, the pin can sit anywhere on a round green, and the green's size is fitted to published GIR figures from Arccos, Shot Scope and the PGA Tour. GOLFTEC 7-iron fitting data sets how much longer than wide the shot pattern is. That simulation is the most model-dependent piece of this tool.</p>
+<footer class="site-foot">
+  <div class="wrap">
+    <div>
+      <p>Free golf tools and research for handicaps 0 to 30. You can use any chart if you credit us.</p>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="../tools/">Tools</a>
+        <a href="../#research">Research</a>
+        <a href="../about/">About and method</a>
+        <a href="../cite/">Cite us</a>
+        <a href="https://x.com/DoglegData">X</a>
+        <a href="https://www.linkedin.com/in/sunnyrathor">LinkedIn</a>
+        <a href="mailto:sunny@doglegdata.com">Email</a>
+      </nav>
+      <p>&copy; 2026 Dogleg Data. Play the percentages.</p>
+    </div>
+    <img src="../assets/brand/mascot-run.png" width="344" height="175" alt="Dachshund mascot running">
+  </div>
 </footer>
-
-</div>
 
 <script id="dashboard-data" type="application/json">
 {"worth": {"distances": [20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46, 48, 50, 52, 54, 56, 58, 60, 62, 64, 66, 68, 70, 72, 74, 76, 78, 80, 82, 84, 86, 88, 90, 92, 94, 96, 98, 100, 102, 104, 106, 108, 110, 112, 114, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156, 158, 160, 162, 164, 166, 168, 170, 172, 174, 176, 178, 180, 182, 184, 186, 188, 190, 192, 194, 196, 198, 200, 202, 204, 206, 208, 210, 212, 214, 216, 218, 220, 222, 224, 226, 228, 230, 232, 234, 236, 238, 240, 242, 244, 246, 248, 250], "tiers": {"tour": "Tour pro", "0": "0-hcp (scratch)", "5": "5-hcp", "10": "10-hcp", "15": "15-hcp", "20": "20-hcp", "25": "25-hcp (modeled)", "30": "30-hcp (modeled)"}, "worth_moderate": {"tour": [7.6, 8.64, 9.68, 10.72, 11.76, 12.8, 14.16, 15.52, 16.88, 18.24, 19.09, 20.0, 20.91, 21.82, 22.73, 23.64, 24.91, 26.18, 27.45, 28.73, 30.0, 31.5, 33.0, 34.5, 36.0, 37.5, 38.75, 40.0, 41.25, 42.5, 43.75, 45.25, 46.75, 48.25, 49.75, 51.25, 52.5, 53.78, 55.11, 56.44, 57.78, 59.22, 60.67, 62.11, 63.56, 65.0, 66.44, 67.89, 69.33, 70.78, 72.22, 73.56, 74.89, 76.22, 77.0, 77.5, 78.0, 78.5, 79.0, 79.5, 80.0, 78.5, 77.0, 75.67, 75.33, 75.0, 74.67, 74.33, 74.0, 73.67, 73.33, 72.0, 70.67, 69.33, 68.0, 66.67, 65.33, 64.0, 62.67, 61.33, 60.0, 58.86, 57.71, 56.57, 55.43, 54.29, 53.14, 52.25, 51.5, 50.75, 50.0, 48.75, 47.5, 46.25, 45.0, 43.75, 42.5, 41.25, 40.0, 38.75, 38.18, 37.82, 37.45, 37.09, 36.73, 36.36, 36.0, 35.64, 35.27, 34.91, 34.55, 34.18, 33.82, 33.45, 33.09, 32.73], "0": [6.0, 5.6, 5.2, 4.8, 4.4, 4.0, 4.6, 5.2, 5.8, 6.4, 7.0, 8.2, 9.4, 10.6, 11.8, 13.0, 14.4, 15.8, 17.2, 18.6, 20.0, 21.8, 23.6, 25.4, 27.2, 29.0, 29.4, 29.8, 30.2, 30.6, 31.0, 29.4, 27.8, 26.2, 24.6, 23.0, 23.6, 24.2, 24.8, 25.4, 26.0, 26.0, 26.0, 26.0, 26.0, 26.0, 26.6, 27.2, 27.8, 28.4, 29.0, 29.0, 29.0, 29.0, 29.0, 29.0, 29.2, 29.4, 29.6, 29.8, 30.0, 29.8, 29.6, 29.4, 29.2, 29.0, 28.2, 27.4, 26.6, 25.8, 25.0, 24.4, 23.8, 23.2, 22.6, 22.0, 21.4, 20.8, 20.2, 19.6, 19.0, 18.2, 17.4, 16.6, 15.8, 15.0, 14.6, 14.2, 13.8, 13.4, 13.0, 12.4, 11.8, 11.2, 10.6, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.2, 10.4, 10.6, 10.8, 11.0, 10.8, 10.6, 10.4, 10.2, 10.0, 9.8, 9.6, 9.4, 9.2, 9.0], "5": [5.0, 4.8, 4.6, 4.4, 4.2, 4.0, 4.6, 5.2, 5.8, 6.4, 7.0, 8.2, 9.4, 10.6, 11.8, 13.0, 14.2, 15.4, 16.6, 17.8, 19.0, 20.4, 21.8, 23.2, 24.6, 26.0, 26.6, 27.2, 27.8, 28.4, 29.0, 28.6, 28.2, 27.8, 27.4, 27.0, 27.6, 28.2, 28.8, 29.4, 30.0, 30.0, 30.0, 30.0, 30.0, 30.0, 30.6, 31.2, 31.8, 32.4, 33.0, 32.0, 31.0, 30.0, 29.0, 28.0, 27.6, 27.2, 26.8, 26.4, 26.0, 25.8, 25.6, 25.4, 25.2, 25.0, 24.4, 23.8, 23.2, 22.6, 22.0, 21.6, 21.2, 20.8, 20.4, 20.0, 19.4, 18.8, 18.2, 17.6, 17.0, 16.8, 16.6, 16.4, 16.2, 16.0, 15.2, 14.4, 13.6, 12.8, 12.0, 11.6, 11.2, 10.8, 10.4, 10.0, 9.6, 9.2, 8.8, 8.4, 8.0, 7.4, 6.8, 6.2, 5.6, 5.0, 5.2, 5.4, 5.6, 5.8, 6.0, 5.8, 5.6, 5.4, 5.2, 5.0], "10": [6.0, 6.0, 6.0, 6.0, 6.0, 6.0, 6.2, 6.4, 6.6, 6.8, 7.0, 8.2, 9.4, 10.6, 11.8, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.4, 20.8, 22.2, 23.6, 25.0, 25.6, 26.2, 26.8, 27.4, 28.0, 28.8, 29.6, 30.4, 31.2, 32.0, 32.0, 32.0, 32.0, 32.0, 32.0, 31.8, 31.6, 31.4, 31.2, 31.0, 30.6, 30.2, 29.8, 29.4, 29.0, 28.6, 28.2, 27.8, 27.4, 27.0, 26.4, 25.8, 25.2, 24.6, 24.0, 23.8, 23.6, 23.4, 23.2, 23.0, 22.4, 21.8, 21.2, 20.6, 20.0, 19.4, 18.8, 18.2, 17.6, 17.0, 16.8, 16.6, 16.4, 16.2, 16.0, 15.4, 14.8, 14.2, 13.6, 13.0, 12.6, 12.2, 11.8, 11.4, 11.0, 10.8, 10.6, 10.4, 10.2, 10.0, 9.4, 8.8, 8.2, 7.6, 7.0, 6.6, 6.2, 5.8, 5.4, 5.0, 4.4, 3.8, 3.2, 2.6, 2.0, 1.8, 1.6, 1.4, 1.2, 1.0], "15": [5.0, 5.4, 5.8, 6.2, 6.6, 7.0, 7.8, 8.6, 9.4, 10.2, 11.0, 11.6, 12.2, 12.8, 13.4, 14.0, 14.8, 15.6, 16.4, 17.2, 18.0, 19.4, 20.8, 22.2, 23.6, 25.0, 25.6, 26.2, 26.8, 27.4, 28.0, 28.8, 29.6, 30.4, 31.2, 32.0, 32.0, 32.0, 32.0, 32.0, 32.0, 31.0, 30.0, 29.0, 28.0, 27.0, 26.8, 26.6, 26.4, 26.2, 26.0, 25.8, 25.6, 25.4, 25.2, 25.0, 24.8, 24.6, 24.4, 24.2, 24.0, 23.4, 22.8, 22.2, 21.6, 21.0, 20.2, 19.4, 18.6, 17.8, 17.0, 16.6, 16.2, 15.8, 15.4, 15.0, 14.8, 14.6, 14.4, 14.2, 14.0, 13.4, 12.8, 12.2, 11.6, 11.0, 10.8, 10.6, 10.4, 10.2, 10.0, 9.4, 8.8, 8.2, 7.6, 7.0, 6.6, 6.2, 5.8, 5.4, 5.0, 4.8, 4.6, 4.4, 4.2, 4.0, 3.4, 2.8, 2.2, 1.6, 1.0, 0.6, 0.2, -0.2, -0.6, -1.0], "20": [4.0, 4.6, 5.2, 5.8, 6.4, 7.0, 7.8, 8.6, 9.4, 10.2, 11.0, 11.8, 12.6, 13.4, 14.2, 15.0, 15.4, 15.8, 16.2, 16.6, 17.0, 18.2, 19.4, 20.6, 21.8, 23.0, 23.8, 24.6, 25.4, 26.2, 27.0, 27.6, 28.2, 28.8, 29.4, 30.0, 29.4, 28.8, 28.2, 27.6, 27.0, 26.4, 25.8, 25.2, 24.6, 24.0, 24.0, 24.0, 24.0, 24.0, 24.0, 24.4, 24.8, 25.2, 25.6, 26.0, 25.2, 24.4, 23.6, 22.8, 22.0, 21.0, 20.0, 19.0, 18.0, 17.0, 16.6, 16.2, 15.8, 15.4, 15.0, 14.8, 14.6, 14.4, 14.2, 14.0, 13.4, 12.8, 12.2, 11.6, 11.0, 10.6, 10.2, 9.8, 9.4, 9.0, 8.4, 7.8, 7.2, 6.6, 6.0, 5.8, 5.6, 5.4, 5.2, 5.0, 4.8, 4.6, 4.4, 4.2, 4.0, 3.4, 2.8, 2.2, 1.6, 1.0, 0.6, 0.2, -0.2, -0.6, -1.0, -1.4, -1.8, -2.2, -2.6, -3.0], "25": [4.0, 4.86, 5.72, 6.58, 7.44, 8.3, 9.08, 9.86, 10.64, 11.42, 12.2, 12.78, 13.36, 13.94, 14.52, 15.1, 15.34, 15.58, 15.82, 16.06, 16.3, 17.38, 18.46, 19.54, 20.62, 21.7, 22.54, 23.38, 24.22, 25.06, 25.9, 27.62, 29.34, 31.06, 32.78, 34.5, 33.72, 32.94, 32.16, 31.38, 30.6, 29.58, 28.56, 27.54, 26.52, 25.5, 25.02, 24.54, 24.06, 23.58, 23.1, 23.34, 23.58, 23.82, 24.06, 24.3, 23.4, 22.5, 21.6, 20.7, 19.8, 18.76, 17.72, 16.68, 15.64, 14.6, 14.14, 13.68, 13.22, 12.76, 12.3, 12.1, 11.9, 11.7, 11.5, 11.3, 10.98, 10.66, 10.34, 10.02, 9.7, 9.3, 8.9, 8.5, 8.1, 7.7, 7.28, 6.86, 6.44, 6.02, 5.6, 5.38, 5.16, 4.94, 4.72, 4.5, 4.06, 3.62, 3.18, 2.74, 2.3, 1.62, 0.94, 0.26, -0.42, -1.1, -1.78, -2.46, -3.14, -3.82, -4.5, -4.96, -5.42, -5.88, -6.34, -6.8], "30": [3.6, 4.72, 5.84, 6.96, 8.08, 9.2, 10.04, 10.88, 11.72, 12.56, 13.4, 13.84, 14.28, 14.72, 15.16, 15.6, 15.6, 15.6, 15.6, 15.6, 15.6, 16.56, 17.52, 18.48, 19.44, 20.4, 21.32, 22.24, 23.16, 24.08, 25.0, 27.28, 29.56, 31.84, 34.12, 36.4, 35.32, 34.24, 33.16, 32.08, 31.0, 29.76, 28.52, 27.28, 26.04, 24.8, 24.12, 23.44, 22.76, 22.08, 21.4, 21.8, 22.2, 22.6, 23.0, 23.4, 22.32, 21.24, 20.16, 19.08, 18.0, 16.76, 15.52, 14.28, 13.04, 11.8, 11.4, 11.0, 10.6, 10.2, 9.8, 9.68, 9.56, 9.44, 9.32, 9.2, 8.92, 8.64, 8.36, 8.08, 7.8, 7.44, 7.08, 6.72, 6.36, 6.0, 5.6, 5.2, 4.8, 4.4, 4.0, 3.84, 3.68, 3.52, 3.36, 3.2, 2.72, 2.24, 1.76, 1.28, 0.8, -0.0, -0.8, -1.6, -2.4, -3.2, -4.0, -4.8, -5.6, -6.4, -7.2, -7.72, -8.24, -8.76, -9.28, -9.8]}, "severity_mult": {"light": 0.5, "moderate": 1.0, "deep": 1.7}, "extrapolated": ["25", "30"]}, "gir": {"distances": [60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120, 125, 130, 135, 140, 145, 150, 155, 160, 165, 170, 175, 180, 185, 190, 195, 200, 205, 210, 215, 220, 225, 230, 235, 240, 245, 250], "tiers": {"tour": "Tour pro", "0": "0-hcp (scratch)", "5": "5-hcp", "10": "10-hcp", "15": "15-hcp", "20": "20-hcp", "25": "25-hcp (modeled)", "30": "30-hcp (modeled)"}, "gir": {"tour": {"fairway": [83.02, 82.61, 82.14, 81.87, 81.55, 80.93, 80.42, 80.0, 79.55, 78.64, 77.58, 76.68, 76.34, 75.35, 74.18, 73.19, 72.54, 71.84, 70.67, 68.86, 67.06, 66.6, 65.3, 64.54, 64.14, 61.66, 58.59, 56.91, 54.46, 52.37, 51.03, 49.12, 44.73, 40.07, 39.1, 38.19, 37.29, 36.42, 35.57], "rough_light": [78.68, 78.21, 77.62, 77.33, 76.95, 76.21, 75.55, 75.03, 74.48, 73.4, 72.08, 70.94, 70.5, 69.28, 67.84, 66.6, 65.83, 64.96, 63.53, 61.33, 59.16, 58.66, 57.08, 56.28, 55.84, 52.94, 49.37, 47.55, 44.9, 42.72, 41.42, 39.42, 35.15, 30.59, 29.73, 28.86, 28.04, 27.22, 26.52], "rough_moderate": [74.48, 73.91, 73.27, 72.92, 72.42, 71.52, 70.76, 70.15, 69.48, 68.19, 66.67, 65.31, 64.77, 63.34, 61.65, 60.16, 59.3, 58.37, 56.73, 54.25, 51.89, 51.23, 49.54, 48.61, 48.12, 45.11, 41.53, 39.62, 37.03, 34.88, 33.61, 31.7, 27.67, 23.7, 22.98, 22.24, 21.51, 20.85, 20.23], "rough_deep": [68.7, 67.98, 67.17, 66.77, 66.2, 65.07, 64.12, 63.41, 62.62, 61.06, 59.26, 57.69, 57.06, 55.49, 53.51, 51.9, 50.87, 49.74, 47.95, 45.36, 42.82, 42.22, 40.55, 39.56, 39.07, 36.09, 32.59, 30.81, 28.38, 26.41, 25.32, 23.73, 20.35, 17.13, 16.54, 15.98, 15.44, 14.93, 14.42]}, "0": {"fairway": [74.8, 74.22, 73.59, 73.24, 72.78, 71.86, 71.08, 70.51, 69.87, 68.56, 67.06, 65.63, 64.96, 63.38, 61.54, 59.9, 58.76, 57.29, 55.25, 52.24, 49.24, 48.1, 45.91, 44.41, 43.45, 39.9, 36.03, 34.27, 31.69, 29.64, 28.39, 26.71, 23.14, 19.5, 18.86, 18.24, 17.66, 17.09, 16.54], "rough_light": [71.27, 70.61, 69.86, 69.44, 68.95, 67.9, 67.09, 66.44, 65.74, 64.31, 62.65, 61.06, 60.31, 58.63, 56.56, 54.82, 53.54, 52.04, 49.84, 46.72, 43.78, 42.68, 40.5, 39.09, 38.06, 34.54, 30.94, 29.17, 26.86, 25.02, 23.91, 22.42, 19.19, 16.15, 15.58, 15.05, 14.52, 14.03, 13.58], "rough_moderate": [67.53, 66.85, 66.11, 65.68, 65.17, 63.97, 63.08, 62.35, 61.57, 60.04, 58.16, 56.52, 55.77, 53.93, 51.78, 49.97, 48.73, 47.18, 44.89, 41.86, 38.95, 37.81, 35.72, 34.36, 33.37, 30.14, 26.62, 25.11, 23.04, 21.34, 20.39, 19.02, 16.18, 13.53, 13.05, 12.59, 12.15, 11.76, 11.37], "rough_deep": [62.38, 61.56, 60.65, 60.17, 59.57, 58.36, 57.39, 56.6, 55.71, 54.06, 52.22, 50.41, 49.65, 47.81, 45.68, 43.82, 42.55, 41.01, 38.92, 35.99, 33.22, 32.13, 30.13, 28.93, 28.01, 25.05, 22.01, 20.69, 18.85, 17.44, 16.56, 15.37, 13.04, 10.9, 10.49, 10.1, 9.72, 9.39, 9.05]}, "5": {"fairway": [70.63, 69.84, 69.19, 68.73, 68.01, 66.89, 65.85, 64.73, 63.7, 62.47, 60.86, 59.23, 58.51, 57.0, 55.2, 53.6, 51.96, 50.27, 48.29, 45.48, 42.7, 41.03, 38.73, 37.16, 35.68, 32.36, 28.71, 26.49, 24.45, 22.03, 19.78, 17.18, 14.47, 12.53, 12.05, 11.62, 11.24, 10.84, 10.46], "rough_light": [66.92, 66.05, 65.27, 64.75, 63.99, 62.75, 61.61, 60.37, 59.33, 58.0, 56.21, 54.51, 53.73, 52.14, 50.18, 48.4, 46.65, 44.91, 42.95, 40.35, 37.5, 35.88, 33.72, 32.19, 30.75, 27.6, 24.21, 22.27, 20.43, 18.34, 16.34, 14.09, 11.9, 10.25, 9.85, 9.45, 9.1, 8.81, 8.51], "rough_moderate": [63.12, 62.16, 61.37, 60.8, 60.0, 58.61, 57.4, 56.12, 54.98, 53.57, 51.69, 49.83, 48.98, 47.28, 45.31, 43.6, 41.91, 40.23, 38.32, 35.69, 32.92, 31.4, 29.38, 27.97, 26.62, 23.71, 20.65, 18.95, 17.32, 15.41, 13.68, 11.83, 9.94, 8.51, 8.19, 7.87, 7.55, 7.26, 7.02], "rough_deep": [57.65, 56.67, 55.75, 55.12, 54.25, 52.84, 51.6, 50.26, 49.08, 47.59, 45.72, 43.84, 42.91, 41.3, 39.35, 37.64, 35.98, 34.36, 32.59, 30.14, 27.67, 26.28, 24.42, 23.15, 21.92, 19.45, 16.78, 15.3, 13.93, 12.36, 10.94, 9.45, 7.87, 6.71, 6.46, 6.21, 5.98, 5.73, 5.5]}, "10": {"fairway": [66.08, 65.09, 64.41, 63.83, 62.92, 61.52, 60.29, 58.77, 57.54, 56.26, 54.53, 52.7, 51.88, 50.43, 48.67, 47.09, 45.18, 43.36, 41.73, 39.4, 36.83, 34.9, 32.77, 31.14, 29.38, 26.46, 23.13, 20.92, 19.27, 16.95, 14.46, 11.9, 10.04, 8.83, 8.52, 8.17, 7.86, 7.57, 7.31], "rough_light": [61.72, 60.56, 59.81, 59.19, 58.21, 56.75, 55.4, 53.69, 52.3, 51.02, 49.21, 47.3, 46.4, 44.97, 43.25, 41.72, 39.81, 38.06, 36.47, 34.12, 31.69, 29.87, 27.84, 26.42, 24.84, 22.08, 19.21, 17.36, 15.91, 13.91, 11.76, 9.73, 8.12, 7.13, 6.85, 6.57, 6.3, 6.05, 5.83], "rough_moderate": [57.25, 56.1, 55.33, 54.62, 53.63, 52.04, 50.61, 48.85, 47.43, 46.1, 44.31, 42.4, 41.55, 40.19, 38.45, 36.86, 35.0, 33.44, 31.92, 29.67, 27.38, 25.71, 23.99, 22.61, 21.14, 18.76, 16.23, 14.58, 13.32, 11.61, 9.88, 8.09, 6.67, 5.83, 5.61, 5.38, 5.18, 5.0, 4.8], "rough_deep": [51.29, 50.09, 49.24, 48.57, 47.48, 45.9, 44.49, 42.75, 41.35, 40.05, 38.28, 36.43, 35.67, 34.28, 32.68, 31.26, 29.5, 28.02, 26.68, 24.7, 22.65, 21.19, 19.59, 18.47, 17.26, 15.17, 13.06, 11.71, 10.7, 9.32, 7.83, 6.33, 5.25, 4.59, 4.42, 4.26, 4.11, 3.97, 3.81]}, "15": {"fairway": [62.05, 60.79, 59.46, 58.54, 57.39, 55.86, 55.01, 53.62, 52.31, 50.66, 48.53, 47.2, 46.6, 45.03, 43.18, 41.2, 38.6, 36.85, 35.47, 33.64, 30.96, 28.72, 26.58, 25.38, 23.09, 20.21, 17.64, 15.46, 13.72, 11.83, 9.89, 8.28, 7.22, 6.62, 6.37, 6.13, 5.89, 5.66, 5.43], "rough_light": [56.89, 55.56, 54.06, 53.07, 51.88, 50.4, 49.53, 48.09, 46.81, 45.16, 43.01, 41.65, 41.04, 39.51, 37.73, 35.88, 33.28, 31.62, 30.34, 28.68, 26.18, 24.17, 22.26, 21.16, 19.2, 16.77, 14.54, 12.63, 11.16, 9.59, 8.08, 6.69, 5.8, 5.31, 5.09, 4.88, 4.68, 4.51, 4.34], "rough_moderate": [51.94, 50.57, 49.07, 48.12, 46.97, 45.47, 44.54, 43.12, 41.87, 40.22, 38.2, 36.89, 36.31, 34.88, 33.16, 31.28, 28.9, 27.39, 26.15, 24.64, 22.46, 20.64, 18.88, 17.96, 16.29, 14.1, 12.19, 10.57, 9.3, 7.94, 6.67, 5.51, 4.75, 4.34, 4.19, 4.04, 3.85, 3.71, 3.57], "rough_deep": [45.72, 44.45, 43.04, 42.12, 41.03, 39.49, 38.62, 37.23, 36.02, 34.52, 32.6, 31.41, 30.82, 29.45, 27.79, 26.12, 24.01, 22.69, 21.67, 20.34, 18.32, 16.83, 15.4, 14.59, 13.16, 11.36, 9.77, 8.4, 7.36, 6.31, 5.28, 4.33, 3.77, 3.44, 3.28, 3.13, 3.03, 2.93, 2.82]}, "20": {"fairway": [58.24, 56.88, 54.83, 53.64, 52.34, 50.83, 50.38, 49.19, 48.0, 46.04, 43.62, 42.68, 42.22, 40.52, 38.67, 36.41, 33.35, 31.67, 30.47, 29.13, 26.61, 24.24, 21.99, 21.08, 18.73, 16.14, 14.02, 11.89, 10.28, 8.76, 7.3, 6.1, 5.46, 5.17, 4.94, 4.73, 4.53, 4.36, 4.18], "rough_light": [52.79, 51.33, 49.27, 48.05, 46.83, 45.29, 44.81, 43.59, 42.34, 40.5, 38.16, 37.26, 36.81, 35.16, 33.36, 31.25, 28.43, 26.92, 25.83, 24.58, 22.25, 20.15, 18.36, 17.54, 15.49, 13.23, 11.45, 9.75, 8.33, 7.07, 5.93, 4.9, 4.33, 4.08, 3.92, 3.76, 3.63, 3.5, 3.36], "rough_moderate": [47.8, 46.31, 44.17, 43.0, 41.85, 40.42, 39.99, 38.87, 37.64, 35.81, 33.54, 32.66, 32.24, 30.77, 29.13, 27.03, 24.5, 23.15, 22.11, 21.02, 18.92, 17.1, 15.52, 14.83, 13.0, 11.09, 9.61, 8.07, 6.9, 5.85, 4.86, 3.98, 3.55, 3.38, 3.26, 3.11, 3.0, 2.88, 2.77], "rough_deep": [41.75, 40.34, 38.37, 37.27, 36.16, 34.77, 34.34, 33.25, 32.14, 30.44, 28.31, 27.54, 27.15, 25.75, 24.23, 22.52, 20.19, 18.99, 18.12, 17.18, 15.47, 13.97, 12.59, 12.0, 10.46, 8.87, 7.63, 6.39, 5.47, 4.64, 3.81, 3.16, 2.82, 2.66, 2.57, 2.46, 2.37, 2.28, 2.2]}, "25": {"fairway": [54.13, 52.64, 50.68, 49.43, 48.11, 46.53, 46.02, 44.63, 43.26, 41.45, 39.16, 38.2, 37.79, 36.3, 34.6, 32.47, 29.6, 28.09, 27.05, 25.95, 23.51, 21.27, 19.41, 18.51, 16.31, 14.01, 12.09, 10.21, 8.86, 7.49, 6.09, 4.97, 4.35, 4.16, 3.97, 3.82, 3.68, 3.54, 3.41], "rough_light": [48.53, 47.06, 44.99, 43.74, 42.46, 40.97, 40.44, 39.11, 37.82, 36.09, 33.86, 32.94, 32.54, 31.18, 29.64, 27.7, 25.05, 23.6, 22.67, 21.66, 19.65, 17.7, 16.05, 15.34, 13.42, 11.46, 9.95, 8.29, 7.12, 6.03, 4.87, 3.93, 3.49, 3.33, 3.21, 3.09, 2.97, 2.85, 2.76], "rough_moderate": [43.45, 42.05, 40.18, 39.02, 37.79, 36.32, 35.81, 34.47, 33.28, 31.63, 29.58, 28.73, 28.36, 27.05, 25.61, 23.86, 21.44, 20.19, 19.36, 18.5, 16.64, 14.97, 13.53, 12.91, 11.27, 9.59, 8.23, 6.87, 5.9, 4.97, 4.01, 3.25, 2.9, 2.76, 2.65, 2.55, 2.46, 2.37, 2.27], "rough_deep": [37.76, 36.42, 34.57, 33.45, 32.29, 30.9, 30.41, 29.24, 28.13, 26.63, 24.74, 24.0, 23.66, 22.53, 21.21, 19.66, 17.61, 16.52, 15.83, 15.09, 13.6, 12.16, 10.9, 10.37, 9.0, 7.64, 6.54, 5.45, 4.68, 3.91, 3.18, 2.57, 2.29, 2.18, 2.09, 2.02, 1.95, 1.87, 1.81]}, "30": {"fairway": [50.68, 49.09, 46.93, 45.59, 44.26, 42.65, 42.19, 40.77, 39.48, 37.73, 35.46, 34.58, 34.17, 32.73, 31.2, 29.19, 26.33, 24.76, 23.85, 22.94, 20.8, 18.66, 16.93, 16.13, 14.01, 11.93, 10.3, 8.6, 7.38, 6.16, 4.96, 3.96, 3.55, 3.42, 3.29, 3.15, 3.03, 2.94, 2.83], "rough_light": [44.98, 43.36, 41.29, 40.06, 38.78, 37.26, 36.81, 35.48, 34.18, 32.51, 30.41, 29.6, 29.23, 28.01, 26.55, 24.65, 22.03, 20.74, 19.96, 19.16, 17.31, 15.45, 13.91, 13.32, 11.47, 9.77, 8.36, 6.93, 5.96, 4.94, 3.94, 3.19, 2.87, 2.76, 2.66, 2.56, 2.47, 2.36, 2.29], "rough_moderate": [40.12, 38.66, 36.66, 35.43, 34.18, 32.75, 32.32, 31.05, 29.88, 28.31, 26.38, 25.68, 25.35, 24.16, 22.81, 21.17, 18.82, 17.65, 16.97, 16.23, 14.62, 13.01, 11.73, 11.15, 9.6, 8.12, 6.96, 5.73, 4.9, 4.06, 3.27, 2.64, 2.36, 2.27, 2.18, 2.09, 2.01, 1.95, 1.88], "rough_deep": [34.57, 33.09, 31.23, 30.12, 28.98, 27.66, 27.28, 26.16, 25.09, 23.72, 21.89, 21.27, 20.99, 19.96, 18.83, 17.38, 15.35, 14.39, 13.83, 13.26, 11.85, 10.47, 9.38, 8.94, 7.68, 6.46, 5.51, 4.55, 3.86, 3.21, 2.58, 2.08, 1.88, 1.82, 1.74, 1.67, 1.6, 1.54, 1.48]}}, "extrapolated": ["25", "30"]}}
 </script>
-<script>
-const DATA = JSON.parse(document.getElementById('dashboard-data').textContent);
-const TIER_ORDER = ["tour","0","5","10","15","20","25","30"];
-// Dogleg Data tier ramp: ink -> slate blue -> baked clay -> maroon (25/30 modeled tiers sit on the maroon end)
-const TIER_COLORS = {tour:"#1C1B18",0:"#313C47",5:"#465E77",10:"#5B7FA6",15:"#8F6C6E",20:"#C05A36",25:"#9E4832",30:"#7D362E"};
-const BRAND_SANS = "'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif";
-const BRAND_MONO = "'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace";
-Chart.defaults.font.family = BRAND_SANS;
-Chart.defaults.color = "#665A4B";
-Chart.defaults.borderColor = "#E2D8C6";
-
-function isExtrapolated(key, section){ return DATA[section].extrapolated.includes(key); }
-
-function fillTierSelect(sel){
-  TIER_ORDER.forEach(k=>{
-    const opt = document.createElement('option');
-    opt.value = k; opt.textContent = DATA.worth.tiers[k];
-    sel.appendChild(opt);
-  });
-}
-['be-tier','gir-tier','sc-tier'].forEach(id=>fillTierSelect(document.getElementById(id)));
-document.getElementById('be-tier').value = "20";
-document.getElementById('gir-tier').value = "20";
-document.getElementById('sc-tier').value = "20";
-
-function interp(xs, ys, x){
-  if(x<=xs[0]) return ys[0];
-  if(x>=xs[xs.length-1]) return ys[ys.length-1];
-  let i=0; while(xs[i+1]<x) i++;
-  const t=(x-xs[i])/(xs[i+1]-xs[i]);
-  return ys[i] + t*(ys[i+1]-ys[i]);
-}
-
-// ---------------- TAB SWITCHING ----------------
-function activateTab(btn){
-  document.querySelectorAll('.tab-btn[data-tab]').forEach(b=>b.classList.remove('active'));
-  document.querySelectorAll('.tabpanel').forEach(p=>p.classList.remove('active'));
-  btn.classList.add('active');
-  document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
-}
-document.querySelectorAll('.tab-btn[data-tab]').forEach(btn=>{
-  btn.addEventListener('click', ()=> activateTab(btn));
-});
-// Hash-tab activation on load, so links like dashboard.html#breakeven land
-// on the right tab. Reuses the same activateTab used by the click handlers.
-const hashTab = location.hash.slice(1);
-const hashBtn = hashTab && document.querySelector('.tab-btn[data-tab="'+hashTab+'"]');
-if(hashBtn) activateTab(hashBtn);
-
-// ---------------- TAB 1: BREAK-EVEN ----------------
-const beDist = DATA.worth.distances;
-let beChart = null;
-function renderBreakeven(){
-  const tier = document.getElementById('be-tier').value;
-  const sev = document.getElementById('be-sev').value;
-  const D = Number(document.getElementById('be-dist').value);
-  const mult = DATA.worth.severity_mult[sev];
-
-  document.getElementById('be-dist-val').textContent = D + ' yd';
-  document.getElementById('be-kpi-d').textContent = D + ' yd';
-
-  const worthCurve = DATA.worth.worth_moderate[tier].map(w => w*mult);
-  const roughTieCurve = beDist.map((d,i)=> d - worthCurve[i]);
-
-  const worthAtD = interp(beDist, worthCurve, D);
-  const roughTieAtD = D - worthAtD;
-  document.getElementById('be-kpi-r').textContent = roughTieAtD.toFixed(0) + ' yd';
-  document.getElementById('be-kpi-w').textContent = worthAtD.toFixed(0) + ' yd';
-
-  const label = document.querySelector('label[for="be-tier"]');
-  label.innerHTML = 'Skill level' + (isExtrapolated(tier,'worth') ? '<span class="badge-modeled">modeled</span>' : '');
-
-  const cfg = {
-    type:'line',
-    data:{ labels: beDist,
-      datasets:[
-        { label:'No lie advantage (reference)', data: beDist.map(d=>d), borderColor:'#CBBFA9', borderDash:[5,4], borderWidth:1.5, pointRadius:0 },
-        { label: DATA.worth.tiers[tier] + ', rough ties at', data: roughTieCurve, borderColor: TIER_COLORS[tier], backgroundColor: TIER_COLORS[tier]+'22', borderWidth:2.5, pointRadius:0, fill:true, tension:0.15 },
-        { label:'Selected distance', data: beDist.map(d=> d===Math.round(D/2)*2 ? roughTieAtD : null),
-          type:'scatter', backgroundColor: TIER_COLORS[tier], pointRadius:6, showLine:false }
-      ]},
-    options:{ responsive:true, maintainAspectRatio:false,
-      plugins:{ legend:{position:'top', labels:{usePointStyle:true, boxWidth:8, color:'#1C1B18', font:{size:11.5}}},
-        tooltip:{ callbacks:{ label: c => `${c.dataset.label}: ${c.parsed.y?.toFixed?.(1) ?? c.parsed.y} yd` } } },
-      scales:{ x:{ title:{display:true,text:'Fairway distance (yd)',color:'#4A4437'}, grid:{display:false}, ticks:{color:'#665A4B',font:{family:BRAND_MONO,size:11}} },
-                y:{ title:{display:true,text:'Rough tie distance (yd)',color:'#4A4437'}, beginAtZero:true, grid:{color:'#E2D8C6'}, ticks:{color:'#665A4B',font:{family:BRAND_MONO,size:11}} } }
-    }
-  };
-  if(beChart){ beChart.data = cfg.data; beChart.update('none'); } else { beChart = new Chart(document.getElementById('be-chart'), cfg); }
-}
-['be-tier','be-sev','be-dist'].forEach(id=> document.getElementById(id).addEventListener('input', renderBreakeven));
-renderBreakeven();
-
-// ---------------- TAB 2: GIR ----------------
-const girDist = DATA.gir.distances;
-let girBar=null, girLine=null;
-function renderGir(){
-  const tier = document.getElementById('gir-tier').value;
-  const D = Number(document.getElementById('gir-dist').value);
-  document.getElementById('gir-dist-val').textContent = D + ' yd';
-  const label = document.querySelector('label[for="gir-tier"]');
-  label.innerHTML = 'Skill level' + (isExtrapolated(tier,'gir') ? '<span class="badge-modeled">modeled</span>' : '');
-
-  const lies = ['fairway','rough_light','rough_moderate','rough_deep'];
-  const lieLabels = ['Fairway','Rough (light)','Rough (moderate)','Rough (deep)'];
-  const lieColors = ['#5B7FA6','#D0906B','#C05A36','#7D362E'];
-  const barVals = lies.map(l => interp(girDist, DATA.gir.gir[tier][l], D));
-
-  const barCfg = { type:'bar', data:{ labels: lieLabels, datasets:[{ data: barVals, backgroundColor: lieColors, borderRadius:2 }] },
-    options:{ responsive:true, maintainAspectRatio:false,
-      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:c=>`${c.parsed.y.toFixed(1)}% GIR` } } },
-      scales:{ y:{ beginAtZero:true, max:100, title:{display:true,text:'GIR% at '+D+' yd',color:'#4A4437'}, grid:{color:'#E2D8C6'}, ticks:{color:'#665A4B',font:{family:BRAND_MONO,size:11}} }, x:{ grid:{display:false}, ticks:{color:'#4A4437',font:{size:11.5}} } } } };
-  if(girBar){ girBar.data = barCfg.data; girBar.options.scales.y.title.text = 'GIR% at '+D+' yd'; girBar.update('none'); }
-  else { girBar = new Chart(document.getElementById('gir-bar'), barCfg); }
-
-  const lineDatasets = lies.map((l,i)=>({ label: lieLabels[i], data: DATA.gir.gir[tier][l], borderColor: lieColors[i], backgroundColor:'transparent', borderWidth:2, pointRadius:0, tension:0.25 }));
-  const lineCfg = { type:'line', data:{ labels: girDist, datasets: lineDatasets },
-    options:{ responsive:true, maintainAspectRatio:false,
-      plugins:{ legend:{position:'top', labels:{usePointStyle:true, boxWidth:8, color:'#1C1B18', font:{size:11.5}}},
-        tooltip:{ callbacks:{ label:c=>`${c.dataset.label}: ${c.parsed.y.toFixed(1)}%` } } },
-      scales:{ x:{ title:{display:true,text:'Distance (yd)',color:'#4A4437'}, grid:{display:false}, ticks:{color:'#665A4B',font:{family:BRAND_MONO,size:11}} }, y:{ title:{display:true,text:'GIR%',color:'#4A4437'}, beginAtZero:true, max:100, grid:{color:'#E2D8C6'}, ticks:{color:'#665A4B',font:{family:BRAND_MONO,size:11}} } } } };
-  if(girLine){ girLine.data = lineCfg.data; girLine.update('none'); } else { girLine = new Chart(document.getElementById('gir-line'), lineCfg); }
-}
-['gir-tier','gir-dist'].forEach(id=> document.getElementById(id).addEventListener('input', renderGir));
-renderGir();
-
-// ---------------- TAB 3: SCRAMBLE ----------------
-function renderScramble(){
-  const fair = Number(document.getElementById('sc-fair').value);
-  let rough = Number(document.getElementById('sc-rough').value);
-  const tier = document.getElementById('sc-tier').value;
-  const sev = document.getElementById('sc-sev').value;
-  document.getElementById('sc-fair-val').textContent = fair + ' yd';
-  document.getElementById('sc-rough-val').textContent = rough + ' yd';
-
-  const label = document.querySelector('label[for="sc-tier"]');
-  label.innerHTML = 'Skill level' + (isExtrapolated(tier,'worth') ? '<span class="badge-modeled">modeled</span>' : '');
-
-  const mult = DATA.worth.severity_mult[sev];
-  const worthAtFair = interp(beDist, DATA.worth.worth_moderate[tier], fair) * mult;
-  const actualGap = fair - rough;
-  const playRough = actualGap > worthAtFair;
-  const margin = actualGap - worthAtFair;
-
-  const verdictEl = document.getElementById('sc-verdict');
-  verdictEl.className = 'verdict ' + (playRough ? 'rough' : 'fairway');
-  document.getElementById('sc-headline').textContent = playRough ? 'Play the rough ball' : 'Play the fairway ball';
-  document.getElementById('sc-detail').textContent =
-    `Break-even needed: ${worthAtFair.toFixed(1)} yd closer. You have: ${actualGap.toFixed(0)} yd. `+
-    `Margin: ${margin>=0?'+':''}${margin.toFixed(1)} yd ${playRough ? 'in favor of the rough ball.' : 'not enough to leave the fairway ball.'}`;
-
-  const maxScale = Math.max(actualGap, worthAtFair, 10) * 1.15;
-  const needPct = Math.max(0, Math.min(100, (worthAtFair/maxScale)*100));
-  const havePct = Math.max(0, Math.min(100, (Math.max(actualGap,0)/maxScale)*100));
-  document.getElementById('sc-bar-need').style.width = needPct + '%';
-  document.getElementById('sc-bar-have').style.width = havePct + '%';
-  document.getElementById('sc-bar-need').style.opacity = 0.9;
-  document.getElementById('sc-label-need').textContent = `gap needed: ${worthAtFair.toFixed(1)} yd`;
-  document.getElementById('sc-label-have').textContent = `gap you have: ${actualGap.toFixed(0)} yd`;
-}
-['sc-fair','sc-rough','sc-tier','sc-sev'].forEach(id=> document.getElementById(id).addEventListener('input', renderScramble));
-renderScramble();
-</script>
+<script type="module" src="app.js" onerror="document.getElementById('app-error').hidden = false"></script>
 </body>
 </html>

@@ -243,11 +243,29 @@ body {
 .facts { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 14px; }
 .facts li { flex: 0 1 auto; min-width: 104px; padding: 8px 12px 9px; background: var(--tile); color: var(--ink); border-radius: 3px; box-shadow: inset 0 -3px 0 #d9d9cf, 0 2px 0 #0004; font-size: 16px; font-weight: 600; line-height: 1.2; }
 .facts b { display: block; margin-bottom: 3px; font: 400 44px/1 var(--display); white-space: nowrap; }
+/* Three tiles share the width evenly, on a phone too. Their labels wrap by themselves. */
+.facts.is-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 460px; }
+.facts.is-three li { min-width: 0; padding-inline: 10px 6px; }
+@media (max-width: 860px) { .facts.is-three li { padding-inline: 8px 4px; font-size: 15px; } }
+@media (min-width: 621px) and (max-width: 740px) { .facts.is-three { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .answer .facts + p { margin-top: 0; }
 .band .lead + .facts { margin-block: 24px 32px; }
 .is-deep .parts h3 { color: var(--pink); }
 .answer h2 + p { margin-top: 16px; }
 .answer .source { font-size: 16px; }
+
+/* On a phone the bold line stands beside the red tile, so the white tiles reach the first screen. */
+@media (max-width: 620px), (max-height: 480px) and (max-width: 940px) {
+  .answer.is-tight { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-items: center; }
+  .answer.is-tight > :not(.tile, .unit), .answer.is-tight > .is-words, .answer.is-tight > .is-words + .unit { grid-column: 1 / -1; }
+  .answer.is-tight .tile { --size: 100px; margin-block: 0; }
+  .answer.is-tight .is-words { --size: 72px; margin-bottom: 10px; }
+  .answer.is-tight .unit { font-size: 17px; line-height: 1.3; }
+  .answer.is-tight .facts { margin-block: 12px; }
+}
+@media (max-height: 480px) and (min-width: 621px) and (max-width: 940px) {
+  .duo.is-beside:has(.is-tight) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
 
 /* dd.js adds .is-flipped for one turn when a number changes. */
 .is-flipped { animation: dd-flip .38s ease-out; }
@@ -303,6 +321,19 @@ body {
 .field-error { color: var(--red); font-size: 15px; font-weight: 600; }
 .band.is-green .field > small { color: #fff; }
 .band.is-green .field input[type="range"] { accent-color: var(--pink); }
+
+/* A name, a number and a slider. slider() in dd.js fills it. Beside a stepper in .controls it takes the room that is left. */
+.slider { grid-template-columns: 1fr auto; gap: 0 12px; align-items: baseline; }
+.slider b { font: 400 30px/1 var(--display); white-space: nowrap; }
+.slider input { grid-column: 1 / -1; }
+.controls .slider { flex: 1 1 170px; min-height: 64px; }
+/* On a tablet three sliders and a stepper make two rows of two, so none is left alone on a row. */
+@media (max-width: 1100px) { .controls .slider { flex-basis: 330px; } }
+@media (max-width: 984px) { .controls .slider { flex-basis: 290px; } }
+@media (max-width: 700px) { .controls .slider { flex-basis: 230px; } }
+@media (max-height: 480px) { .controls .slider { min-height: 52px; } .controls .slider input { height: 26px; } }
+@media (max-width: 620px) { .controls .slider { flex-basis: 140px; min-height: 0; } .controls .slider input { height: 30px; } }
+@media (max-width: 359px) { .controls .slider { flex-basis: 100%; } }
 
 /* Pick one of two to four. Radio inputs or buttons with aria-pressed. */
 .seg { display: inline-flex; flex-wrap: wrap; padding: 4px; gap: 4px; background: var(--gd); border-radius: 5px; }

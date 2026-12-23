@@ -1,32 +1,36 @@
-# Fairway vs rough dashboard
+# Fairway vs rough page
 
-One page with three tabs: which scramble ball to play, how close a rough ball must be to break even, and a simulated chance of hitting the green.
+One page that says how many yards the fairway is worth, which of two balls to play in a scramble, and how often each lie finds the green.
 
 ## Sub-features
 
+- `dash-breakeven` gives how much closer a rough ball has to be to match a fairway ball.
 - `dash-scramble` picks the fairway or rough ball.
-- `dash-breakeven` gives the rough distance that ties a fairway distance.
-- `dash-gir` charts green-hit chance by lie.
-- `dash-hash` opens a tab from the URL.
+- `dash-gir` gives greens hit by lie, in a fold.
+- `dash-tour` switches every number to a Tour pro, in the `#golfer` fold.
+- `dash-hash` opens a part of the page from the URL.
 
 ## How to get to it (user POV)
 
-- `Scramble decision`, `Break-even explorer` and `Monte Carlo GIR%` in the tool tabs on the other tool pages.
+- `Is the fairway worth less distance?` on the home page, and the tools page.
 - Links in the article at `/fairway-vs-rough/`.
-- `/fairway-vs-rough/dashboard.html` with `#scramble`, `#breakeven` or `#gir`.
+- `/fairway-vs-rough/dashboard.html` with `#scramble`, `#breakeven` or `#gir`, from the old tabs.
+- A copied link with `h` handicap, `d` fairway ball, `r` rough (`light`, `moderate`, `deep`), `b` rough ball, and `p=tour` for a Tour pro.
 
 ## Driving it with control.mjs
 
-Preconditions: baseline, network access for Chart.js.
+Preconditions: baseline.
 
-- **Hash entry.** `$C open '/fairway-vs-rough/dashboard.html#breakeven'`. `$C expect --css '.tab-btn.active' --contains Break-even` passes and `#be-kpi-r` reads `133 yd`.
-- **Break-even.** `$C set --css '#be-dist' --value 200`. `#be-kpi-r` reads `194 yd` and `#be-kpi-w` reads `6 yd`.
-- **Scramble.** `$C click --css '[data-tab=scramble]'`. `#sc-headline` reads `Play the rough ball`. `$C set --css '#sc-rough' --value 155` flips it to `Play the fairway ball`.
-- **GIR.** `$C click --css '[data-tab=gir]'`, `$C shot --name gir-150`, `$C set --css '#gir-dist' --value 200`, `$C shot --name gir-200`. For the default 20 handicap the fairway bar drops from about 30 to about 10, and the axis title changes to `GIR% at 200 yd`.
-- **Proof.** `$C shot --name dash` on each tab, then `$C events`.
+- **Break-even.** `$C open '/fairway-vs-rough/dashboard.html?h=20&d=150&r=moderate&b=125'`. `#answer .tile` reads `17`. `$C set --css '#yards-in' --value 200` turns it to `6`.
+- **Scramble.** `$C open '/fairway-vs-rough/dashboard.html?h=20&d=160&r=light&b=125'`. `#verdict h3` reads `Play the rough ball`. `$C set --css '#ball-rough-in' --value 155` flips it to `Play the fairway ball`.
+- **Greens hit.** `$C open '/fairway-vs-rough/dashboard.html?h=20&d=150&r=moderate#gir'`. The fold is open and `#greens` reads `30%` from the fairway. Set `#yards-in` to 200 and it reads `10%`. Under 60 it says there are no numbers.
+- **Proof.** `$C shot --name dash --full`, then `$C events`.
+
+`node scripts/design/fairway-vs-rough-check.mjs` compares the page with its model at every handicap and for a Tour pro.
 
 ## Gotchas
 
-- Clicking a tab leaves the URL hash alone. Do not assert the hash after a click.
-- The GIR results are drawn on canvases with no text version. The two screenshots are the proof.
-- The page reads the hash when it loads. Changing the hash on an open page does nothing.
+- `#yards-in` and `#ball-fairway-in` set the same number.
+- `#scramble` with no other keys opens at 160 and 125 yards in light rough, as the old tab did. The other links open at 150 yards in normal rough.
+- The handicap is the remembered one, 15 on a first visit.
+- Past about 220 yards the rough ball can win. The big tile then counts yards farther back.
