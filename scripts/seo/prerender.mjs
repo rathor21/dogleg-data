@@ -47,6 +47,10 @@ import * as Speed from "../../site/swing-speed/speed.js";
 import { pageView as speedView } from "../../site/swing-speed/view.js";
 import * as Shuffle from "../../site/practice-shuffler/shuffler.js";
 import { pageView as shuffleView } from "../../site/practice-shuffler/view.js";
+import { createTeeShot, dataIn as teeShotData } from "../../site/tee-shot-distance/teeshot.js";
+import { DEFAULTS as TEE_SHOT_START, createView as createTeeShotView } from "../../site/tee-shot-distance/view.js";
+import { createWorth, dataIn as worthData } from "../../site/fairway-vs-rough/worth.js";
+import { DEFAULTS as WORTH_START, createView as createWorthView } from "../../site/fairway-vs-rough/view.js";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "site");
 const readJson = (p) => JSON.parse(readFileSync(join(SITE, p), "utf8"));
@@ -879,6 +883,62 @@ function practiceShuffler() {
   return { file: "practice-shuffler/index.html", section, answer, anchor: afterMain };
 }
 
+// ---------------------------------------------------------------- 002 tee shot distance
+
+function teeShot() {
+  const file = "tee-shot-distance/tool.html";
+  const view = createTeeShotView(createTeeShot(teeShotData(readFileSync(join(SITE, file), "utf8"))));
+  const v = view(TEE_SHOT_START);
+  const need = (h, hole) => view({ h, hole }).need;
+  const answer =
+    `On a 400-yard par 4 a 15 handicap needs about ${v.need} yards off the tee to score with other 15 handicaps. ` +
+    `A 5 handicap needs about ${need(5, 400)}, and a 25 handicap about ${need(25, 400)}. ` +
+    `Hole length changes it little: on a 360-yard hole the 15 handicap needs about ${need(15, 360)}, and on a 440-yard hole about ${need(15, 440)}. ` +
+    `Every number is an estimate, from a model fitted to Shot Scope averages.`;
+  const section = answersSection({
+    title: "How far should I drive it for my handicap?",
+    lead: answer,
+    tables: [{
+      id: "answers-cap", title: "The drive you need by handicap and hole length",
+      caption: "Yards off the tee, with roll, to score within a tenth of a stroke of the average for your handicap. The fairway is 36 yards wide. Every number is an estimate, and 30 is beyond the Shot Scope data.",
+      html: view.everyHandicap([0, 5, 10, 15, 20, 25, 30], [300, 340, 380, 420, 460, 500]),
+    }],
+    source: `Averages from Shot Scope, through MyGolfSpy. <a href="#sources">Where the numbers come from</a> has every source and the limits. Set your own hole <a href="#main">in the tool above</a>.`,
+  });
+  return { file, section, slots: { answer: v.answer(), verdict: v.verdict(), clubs: v.board(), holes: v.table() }, answer, anchor: afterMain };
+}
+
+// ---------------------------------------------------------------- 001 fairway vs. rough
+
+function fairwayWorth() {
+  const file = "fairway-vs-rough/dashboard.html";
+  const model = createWorth(worthData(readFileSync(join(SITE, file), "utf8")));
+  const view = createWorthView(model);
+  const v = view(WORTH_START);
+  const worth = (h, yards = 150) => view({ h, yards }).worth;
+  const [low, high] = view.spread(100);
+  const answer =
+    `From 100 yards the fairway is worth ${low} to ${high} yards at every handicap from 0 to 30, so 100 yards in the fairway scores about the same as 70 yards in the rough. ` +
+    `From 150 yards it is worth ${worth(0)} yards to a scratch golfer, ${worth(15)} to a 15 handicap and ${worth(30)} to a 30 handicap, against ${view({ tour: true }).worth} for a Tour pro. ` +
+    `Handicaps up to 20 come from Arccos averages. The numbers past 20 are estimates.`;
+  const hcps = [0, 5, 10, 15, 20, 25, 30];
+  const G = (g, yards) => { const x = model.greens(g, yards); return `<td>${n0(x.fairway)}%</td><td>${n0(x.moderate)}%</td>`; };
+  // The 150-yard column is chart 3 in the article. It must match the Python results.
+  const chart3 = readResults("001-fairway-vs-rough/results/gir.json").chart3;
+  chart3.tiers.forEach((t, i) => mustMatch(`fairway greens ${t}`, `<td>${n0(chart3.fairway[i])}%</td><td>${n0(chart3.rough_moderate[i])}%</td>`, G(model.golfer(t === "tour" ? t : Number(t)), 150)));
+  const row = (name, who) => `<tr><th scope="row">${name}</th>${G(model.golfer(who), 100)}${G(model.golfer(who), 150)}</tr>`;
+  const section = answersSection({
+    title: "Is the fairway worth giving up distance?",
+    lead: answer,
+    tables: [
+      { id: "answers-cap", long: true, title: "What the fairway is worth by handicap and distance", caption: "Yards closer a ball in normal rough has to be to give the same average score. A minus means the rough ball scores better.", html: view.everyHandicap(hcps, [50, 75, 100, 125, 150, 175, 200, 225, 250]) },
+      { id: "answers-greens-cap", long: true, title: "Greens hit from the fairway and the rough", caption: "Every number is an estimate from our simulation, in normal rough. Our penalty for amateurs in the rough is a guess, and it may be too big.", html: `<thead><tr><th scope="col">Handicap</th><th scope="col">Fairway, 100 yards</th><th scope="col">Rough, 100 yards</th><th scope="col">Fairway, 150 yards</th><th scope="col">Rough, 150 yards</th></tr></thead>\n<tbody>${[...hcps.map((h) => row(h, h)), row("Tour pro", "tour")].join("\n")}</tbody>` },
+    ],
+    source: `Yards from Arccos averages (Lou Stagner) and PGA Tour averages (Mark Broadie, 2011). <a href="#sources">Where the numbers come from</a> has every source and the limits. Set your own distance <a href="#main">in the tool above</a>.`,
+  });
+  return { file, section, slots: { answer: v.answer(), verdict: v.scramble(), greens: v.greens(), "greens-table": v.greensTable(), table: v.table() }, answer, anchor: afterMain };
+}
+
 // ---------------------------------------------------------------- page writing
 
 // Anchors return the index just past where the block goes on the first run.
@@ -944,7 +1004,7 @@ function writeAbstract(html, answer) {
 }
 
 const model = flightModel();
-const pages = [clubGapping(model), weatherCarry(model), strokesBenchmark(), aimSandbox(), puttingSpeed(), teePicker(), rangeBall(model), makePutt(), holeInOne(), puttStartLine(), uphillYardage(model), swingTempo(), dropOptions(), swingSpeed(), practiceShuffler()];
+const pages = [clubGapping(model), weatherCarry(model), strokesBenchmark(), aimSandbox(), puttingSpeed(), teePicker(), rangeBall(model), makePutt(), holeInOne(), puttStartLine(), uphillYardage(model), swingTempo(), dropOptions(), swingSpeed(), practiceShuffler(), teeShot(), fairwayWorth()];
 for (const p of pages) {
   if (/\u2014/.test(p.section + Object.values(p.slots ?? {}).join(""))) throw new Error(`${p.file}: em dash in generated text`);
   const path = join(SITE, p.file);

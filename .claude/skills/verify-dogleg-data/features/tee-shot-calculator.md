@@ -1,29 +1,35 @@
 # Tee shot calculator
 
-The calculator tells a visitor whether their drive is long enough for a hole and whether to hit the backup club.
+The calculator tells a visitor how far they need to drive it on a par 4 to score with other golfers of their handicap, and whether to hit driver or a backup club.
 
 ## Sub-features
 
-- `tee-cost-line` compares the drive with the cost line for the hole.
-- `tee-backup` compares the driver with a backup club.
-- `tee-chart` plots expected score by driving distance.
+- `tee-need` gives the shortest drive that keeps up, with the reader's score and the average.
+- `tee-backup` compares driver with a backup club.
+- `tee-chart` plots score by driving distance.
+- `tee-holes` lists the drive needed on every hole length.
 
 ## How to get to it (user POV)
 
-- `Tee shot calculator` in the tool tabs on the other tool pages.
+- `How far do I need to drive it?` on the home page and the tools page.
 - Links in the article at `/tee-shot-distance/`.
+- A copied link with `h` handicap, `y` hole, `d` drive, `w` fairway width, `c` club (`wood`, `hybrid`, `iron`, `seven_iron`) and `b` its distance.
 
 ## Driving it with control.mjs
 
-Preconditions: baseline, network access for Chart.js.
+Preconditions: baseline.
 
-- **Open.** `$C open /tee-shot-distance/tool.html`. `#kpi-score` reads `5.29`, `#kpi-cost` reads `217.8 yd` and `#ts-headline` reads `Your distance is fine on this hole`.
-- **Short drive on a long hole.** `$C set --css '#ts-hole' --value 440` and `$C set --css '#ts-drive' --value 180`. `$C expect --css '#ts-headline' --contains 'below the cost line'` passes and `#kpi-sg` reads `-0.37`.
-- **Backup club.** `$C read --css '#ts-backup-headline'` reads `Stick with the driver`. Change `#ts-club` or `#ts-backup` and read `#ts-backup-detail` again: its numbers change.
-- **Proof.** `$C shot --name tee --full`, check that the chart drew its lines, then `$C events`.
+- **Open.** `$C open '/tee-shot-distance/tool.html?h=15&y=400&d=220&w=36'`. `#answer .tile` reads `218`, and the white tiles read `2`, `5.29` and `5.20`.
+- **Short drive on a long hole.** `$C set --css '#hole-in' --value 440` and `$C set --css '#drive-in' --value 180`. `$C expect --css '#answer' --contains 'comes up short'` passes.
+- **Backup club.** `#verdict h3` reads `Stick with driver`. Click `[data-club=seven_iron]` or set `#backup-yards-in`, and the row in `#clubs` changes.
+- **No drive works.** Set `#width-in` to 20. `#answer .tile` reads `No drive`.
+- **Proof.** `$C shot --name tee --full`, then `$C events`.
+
+`node scripts/design/tee-shot-distance-check.mjs` compares the page with its model at every handicap.
 
 ## Gotchas
 
-- `#ts-hole` moves in steps of 10 and `#ts-drive` in steps of 5.
-- The slider labels include the live value, so `--role slider --name` breaks after the first move. Use the ids.
-- The benchmark stays pinned to a 36 yd fairway by design. Narrowing `#ts-width` lowers strokes gained and leaves the benchmark alone.
+- `#hole-in` moves in steps of 10, `#drive-in` and `#backup-yards-in` in steps of 5.
+- The backup distance follows the drive until someone moves it. A new club resets it.
+- The average stays at a 36-yard fairway by design. Narrowing `#width-in` raises the reader's score and leaves the average alone.
+- The chart and the tables sit in closed folds: `#curve`, `#holes`, `#sources`.

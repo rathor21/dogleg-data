@@ -26,6 +26,11 @@
  *                                        number gets a message with the limits. Returns
  *                                        { value, set(text), setRange(min, max) }, both quiet.
  *
+ * A NUMBER ON A SLIDER
+ *   slider(el, { value, min, max, step = 1, label, unit = "yards", short = "yd", onChange })
+ *                                        fills an empty element with a named slider and its number. onChange(v)
+ *                                        runs while it moves. Returns { value, set(v) }, and set is quiet.
+ *
  * FOLDS
  *   A link to #id opens the fold that has or holds that id, on load and on click.
  *   <button data-print>                  prints the page. dd.css prints the folds open.
@@ -190,6 +195,23 @@ export function numberField(input, { min, max, onChange = () => {} }) {
     set(text) { input.value = text; check(); },
     setRange(lo, hi) { [min, max] = [lo, hi]; check(); },
   };
+}
+
+// ---------------------------------------------------------------- a number on a slider
+
+export function slider(el, { value, min, max, step = 1, label, unit = "yards", short = "yd", onChange = () => {} }) {
+  el.classList.add("field", "slider");
+  el.innerHTML = `<label for="${el.id}-in"></label><b aria-hidden="true"></b><input type="range" id="${el.id}-in" min="${min}" max="${max}" step="${step}">`;
+  const [name, number, input] = el.children;
+  name.textContent = label;
+  const show = () => {
+    number.textContent = `${input.value} ${short}`;
+    input.setAttribute("aria-valuetext", `${input.value} ${unit}`);
+  };
+  const set = (v) => { input.value = v; show(); }; // the browser keeps it on a step and inside the range
+  input.addEventListener("input", () => { show(); onChange(Number(input.value)); });
+  set(value);
+  return { get value() { return Number(input.value); }, set };
 }
 
 // ---------------------------------------------------------------- folds and print
