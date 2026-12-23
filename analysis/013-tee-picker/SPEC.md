@@ -12,7 +12,7 @@ The USGA's 2023 "Best Tees" method (S4) uses 7-iron distance. Its bands sit in a
 
 - A coach on a tablet at the range: types the student's measured driver distance, shows the band, and shows that from the back tees the student hits fairway wood into most par 4s.
 - A golfer on a phone in the car park: types driver distance and the yardage of each tee set from the card, and reads which one to play.
-- A golfer who does not know a distance: picks a handicap band and reads the R&A average for it, with a note that handicap explains about 15 percent of driving distance (S7c).
+- A golfer who does not know a distance: picks a handicap band and reads the R&A average for it, with a note that handicap explains about 15 percent of the spread in driving distance between golfers (S7c).
 
 ## Inputs
 
