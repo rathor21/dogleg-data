@@ -50,16 +50,19 @@ export function createWords(model) {
     const player = { pga: "a PGA Tour player", lpga: "an LPGA Tour player", amateur: "an average amateur" }[st.player];
     const club = clubName(st.club).toLowerCase();
     const source = `Estimate for ${player}, ${st.hand === "l" ? "left-handed, " : ""}with a ${club} at ${Math.round(st.clubSpeed)} mph. It comes from our model, fitted to TrackMan averages.`;
-    if (!cl) return { name: "No carry", big: "0", unit: "yards in the air", cause: cause(c), finish: "The ball never leaves the ground.", source };
+    if (!cl) return { name: "No carry", big: "0", unit: "yards in the air, an estimate", cause: cause(c), finish: "The ball never leaves the ground.", source };
     const curve = c.values.curve_yd.disp;
     const off = c.values.side_yd.disp;
     const out = { name: cl.name, cause: cause(c), source };
-    if (curves(c)) [out.big, out.unit] = [yards(curve), `${yards(curve) === "1" ? "yard" : "yards"} of curve to the ${side(curve)}`];
-    else if (onLine(off)) [out.big, out.unit] = ["On line", "The ball finishes within a yard of the target line."];
-    else [out.big, out.unit] = [yards(off), `${yards(off) === "1" ? "yard" : "yards"} ${side(off)} of the target line`];
+    if (curves(c)) [out.big, out.unit] = [yards(curve), `${yards(curve) === "1" ? "yard" : "yards"} of curve to the ${side(curve)}, an estimate`];
+    else if (onLine(off)) [out.big, out.unit] = ["On line", "By our estimate the ball finishes within a yard of the target line."];
+    else [out.big, out.unit] = [yards(off), `${yards(off) === "1" ? "yard" : "yards"} ${side(off)} of the target line, an estimate`];
     out.finish = `It carries ${plural(yards(c.s.flight.carry), "yard")} and finishes ${onLine(off) ? "on" : `${plural(yards(off), "yard")} ${side(off)} of`} the target line.`;
     return out;
   }
+
+  /** Which hand the picture is for. Nothing for a right-handed golfer. */
+  const handLine = (hand) => (hand === "l" ? "The picture shows a left-handed golfer's shot." : "");
 
   const drawn = (c, extra) => ({ x: c.rangeShot.x, y: c.rangeShot.y, z: c.rangeShot.z, t: c.rangeShot.t, ...extra });
 
@@ -83,8 +86,8 @@ export function createWords(model) {
     } else {
       const bends = curves(c);
       tiles = [
-        { at: "finish", value: finish(off), label: "Finishes", color: bends ? null : "red" },
-        ...(bends ? [{ at: "curve", value: `${yards(c.values.curve_yd.disp)} yd ${side(c.values.curve_yd.disp)}`, label: "Curves", color: "red" }] : []),
+        { at: "finish", value: finish(off), label: "Finishes" },
+        ...(bends ? [{ at: "curve", value: `${yards(c.values.curve_yd.disp)} yd ${side(c.values.curve_yd.disp)}`, label: "Curves" }] : []),
         { at: "start", value: start.word === "straight" ? "On line" : `${start.num} ${start.word}`, label: "Starts" },
       ];
       if (last) { shots.push({ ...last, color: "last" }); tiles.push({ at: "finish", shot: 1, label: "Last shot" }); }
@@ -130,5 +133,5 @@ export function createWords(model) {
     return `${a.name}. ${a.cause} ${a.finish}`;
   }
 
-  return { answer, picture, sidePicture, rangeTiles, spoken, finish };
+  return { answer, handLine, picture, sidePicture, rangeTiles, spoken, finish };
 }

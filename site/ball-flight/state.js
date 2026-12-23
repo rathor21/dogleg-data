@@ -17,7 +17,7 @@ export const snap = (v, step) => round3(Math.round(v / step) * step);
 const NUM_KEYS = { s: "clubSpeed", a: "attack", pa: "path", f: "face", l: "dynLoft", li: "lie", sx: "strikeToe", sy: "strikeUp" };
 const EXTRA_KEYS = ["lie", "strikeToe", "strikeUp"]; // 0 for a preset, a window or a plain link
 const MODES = ["e", "w", "c"]; // one shot, nine windows, compare
-const KEYS = [...Object.keys(NUM_KEYS), "c", "p", "h", "m", "w", "lf", "pf", "v"];
+const KEYS = [...Object.keys(NUM_KEYS), "c", "p", "h", "m", "w", "wc", "lf", "pf", "v"];
 /** What an address with no lab key opens on: a common slice, with the path left of the target and the face at the target. */
 export const FIRST_SHOT = "c=driver&p=amateur&pa=-4&f=0";
 export const WINDOW_HEIGHTS = ["high", "mid", "low"];
@@ -205,6 +205,8 @@ export function createStore(model) {
     if (MODES.includes(mode)) out.mode = mode;
     const win = (get("w") || "").toLowerCase().replace(/-/g, "_");
     if (WINDOW_KEYS.includes(win)) out.window = win;
+    const windowClub = (get("wc") || "").toLowerCase();
+    if (clubById[windowClub]) out.windowClub = windowClub;
     if (get("v") === "range") out.view = "range";
     const lf = (get("lf") || "").toLowerCase();
     if (lf === "1" || lf === "0") out.loftFollows = lf === "1";
@@ -221,7 +223,8 @@ export function createStore(model) {
 
   /**
    * Load state from a query string. With no lab key at all it is FIRST_SHOT. With any
-   * key, anything missing falls back to the preset for the club and player. In 9 Windows mode the club is the 7-iron and a
+   * key, anything missing falls back to the preset for the club and player. In nine windows the club is wc, or
+   * the 7-iron when there is none (older links wrote any club in c and still showed the 7-iron), and a
    * selected window is applied (afterPreset) before the numbers in the URL, so
    * a recipe you had adjusted comes back adjusted.
    */
@@ -233,7 +236,7 @@ export function createStore(model) {
     if (p.hand) state.hand = p.hand;
     state.mode = p.mode || "e";
     state.view = p.view || "map";
-    if (state.mode === "w") state.club = "7i";
+    if (state.mode === "w") state.club = p.windowClub || "7i";
     applyBase(false);
     if (p.loftFollows !== undefined) state.loftFollows = p.loftFollows;
     if (p.pathFollows !== undefined) state.pathFollows = p.pathFollows;
@@ -258,6 +261,7 @@ export function createStore(model) {
     // The lie and strike keys only appear when they are set, so an ordinary link stays short.
     for (const [k, key] of Object.entries(NUM_KEYS)) if (EXTRA_KEYS.includes(key) && Math.abs(st[key]) >= 0.005) q.set(k, r2(st[key]));
     if (st.mode === "w" && st.window) q.set("w", st.window.replace(/_/g, "-"));
+    if (st.mode === "w" && st.club !== "7i") q.set("wc", st.club);
     if (st.view === "range") q.set("v", "range");
     return location.pathname + "?" + q.toString();
   }

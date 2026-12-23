@@ -30,19 +30,24 @@
 .range[data-failed]::after { content: attr(data-failed); position: absolute; left: 10px; bottom: 10px; padding: 6px 10px; background: var(--tile); font-size: 15px; }
 .stage-note { margin-top: 10px; font-size: 16px; }
 .tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
-.tools-group { display: flex; flex-wrap: wrap; gap: 8px; }
+.tools-group { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.tools-group .see { margin-right: 10px; }
 .tools :is(.btn, .seg button) { padding-inline: 9px; }
 .tools .seg button { min-height: 44px; }
 
 /* ---------------------------------------------------------------- nine windows */
-[data-mode="w"] .swing { display: none; }
+/* The club and "Fly all nine" sit beside the question. */
+[data-mode="w"] .is-top .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 10px 32px; }
+[data-mode="w"] .swing { grid-template-columns: 200px auto; margin: 0; }
+[data-mode="w"] .swing .slider { display: none; }
 .win-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.win { display: grid; grid-template-columns: auto minmax(0, 1fr); padding: 0; border: 0; border-radius: 6px; background: var(--tile); text-align: left; cursor: pointer; overflow: hidden; }
+.win { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); padding: 0; border: 0; border-radius: 6px; background: var(--tile); text-align: left; cursor: pointer; overflow: hidden; }
 .win-text { padding: 10px 4px 8px 12px; }
 .win-text b { display: block; font-size: 16px; line-height: 1.2; }
-.win-text .digits { display: block; font: 400 40px/1.1 var(--display); }
+.win-text .digits { display: block; white-space: nowrap; font: 400 40px/1.1 var(--display); }
 .win-text small { display: block; font-size: 14px; line-height: 1.25; }
-.win .picture { height: 154px; background: var(--rough); }
+.win .picture { height: 100%; min-height: 0; background: var(--fair); }
+.win { height: clamp(112px, (100vh - 400px) / 3, 280px); }
 .win .picture svg { height: 100%; }
 .win:hover { background: #fff; }
 .win[aria-pressed="true"] { background: var(--gd); color: #fff; box-shadow: 0 0 0 4px var(--gd); }
@@ -60,7 +65,7 @@
 .cmp .is-a { background: var(--h20); color: #fff; }
 .cmp .is-b { background: var(--red); color: #fff; }
 /* The table holds the numbers of both shots, so the answer is their two names. */
-[data-mode="c"] .answer > :not(h2) { display: none; }
+[data-mode="c"] .answer > :not(h2, .unit) { display: none; }
 [data-mode="c"] .lab { grid-template-columns: 492px minmax(0, 1fr); } /* holds "102.3 yd right" three times */
 [data-mode="c"] .answer h2 { font-size: clamp(44px, 4.4vw, 64px); }
 
@@ -68,14 +73,13 @@
 #settings > .fields { grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
 #settings .seg { justify-self: start; }
 #numbers .group th { padding-top: 24px; font: 400 28px/1 var(--display); color: var(--g); border-top: 0; }
-#numbers td.out { font-weight: 800; }
-#numbers td.out small { font-weight: 600; color: var(--red); }
+#numbers .out > * { background: #fdeaf0; }
+#numbers .out td:last-child { font-weight: 800; }
 .impact { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; margin-bottom: 14px; }
 
 /* A taller screen gets a taller picture. */
 @media (min-width: 1101px) {
   .lab { --pic: clamp(430px, 100vh - 460px, 760px); }
-  .win .picture { height: clamp(154px, (100vh - 372px) / 3, 260px); }
 }
 
 /* ---------------------------------------------------------------- smaller screens */
@@ -84,14 +88,24 @@
   .cmp :is(th, td) { padding: 8px 5px; font-size: 15px; }
 }
 @media (max-width: 1100px) {
-  .win { grid-template-columns: minmax(0, 1fr); }
-  .win-text { padding: 8px 8px 4px; }
-  .win .picture { height: 96px; }
+  .win-text { padding: 8px 0 4px 8px; }
+  .win-text b { font-size: 15px; letter-spacing: -.02em; white-space: nowrap; }
 }
 @media (max-width: 860px) {
   .swing { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 24px; }
   .swing .btn { order: -1; }
   .swing label.field { order: -2; }
+}
+@media (max-width: 860px) and (min-height: 481px) {
+  /* The name across the top, then the number beside the picture. */
+  .win { grid-template-columns: 64px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); height: 150px; }
+  .win-text { display: contents; }
+  .win-text b { grid-column: 1 / -1; padding: 5px 0 4px 7px; }
+  .win-text .digits { padding-left: 7px; font-size: 34px; }
+  .win-text small { display: none; }
+  /* The map needs the whole width for two tags, so the table goes under it. */
+  [data-mode="c"] .lab { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  [data-mode="c"] .lab :is(.stage, .extra) { grid-row: auto; grid-column: 1; }
 }
 @media (min-width: 621px) and (max-width: 860px) {
   .lab { --pic: 400px; gap: 14px 28px; }
@@ -115,18 +129,22 @@
   .lab .answer .unit + p { margin-top: 10px; }
   .lab .answer .unit ~ p { grid-column: 1 / -1; }
   [data-mode="c"] .lab .answer { display: block; }
+  [data-mode="c"] .lab { --pic: 370px; }
   /* The swing for the window comes before the nine pictures, and the source after them. */
   [data-mode="w"] .extra { display: contents; }
   [data-mode="w"] .recipe { order: -1; margin: 0; }
   [data-mode="w"] .answer { order: -2; }
+  [data-mode="w"] #sl-line { display: none; } /* the recipe says it */
+  [data-mode="w"] .is-top .wrap { display: block; }
+  [data-mode="w"] .swing { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: 8px; }
   .win-grid { gap: 6px; }
-  .win-text { padding-inline: 7px 2px; }
+  .win { grid-template-columns: 54px minmax(0, 1fr); height: 106px; }
   .win-text b { font-size: 14px; letter-spacing: -.01em; white-space: nowrap; }
-  .win-text .digits { font-size: 32px; }
-  .win-text small { display: none; }
-  .win .picture { height: 84px; }
+  .win-text .digits { font-size: 30px; }
   .tools .seg, .tools-group { width: 100%; }
   .tools .seg button, .tools-group .btn { flex: 1; }
+  #compare .btns { flex-wrap: nowrap; gap: 8px; }
+  #compare .btn { flex: 1; padding-inline: 6px; font-size: 16px; }
   .cmp :is(th, td) { padding: 7px 5px; font-size: 15px; }
   #numbers table { table-layout: fixed; }
   #numbers :is(th, td) { padding-inline: 0 8px; white-space: normal; }
@@ -153,10 +171,14 @@
   .cmp { order: -1; margin-top: 0; }
   [data-mode="w"] .lab .answer :is(#sl-line, #sl-finish) { display: none; }
   [data-mode="w"] .lab .answer .tile { --size: 48px; }
-  .win { grid-template-columns: auto minmax(0, 1fr); }
-  .win .picture { height: 72px; }
+  [data-mode="w"] .is-top .swing { grid-template-columns: 186px auto; margin: 0; }
+  [data-mode="w"] .is-top .wrap { display: flex; }
+  [data-mode="w"] .swing label.field { display: flex; align-items: center; gap: 10px; }
+  [data-mode="w"] .stage-note { display: none; }
+  [data-mode="w"] .lab { grid-template-columns: 250px minmax(0, 1fr); }
+  .win { grid-template-columns: 98px minmax(0, 1fr); height: 66px; }
   .win-text { padding: 4px 4px 2px 8px; }
-  .win-text b { font-size: 14px; }
+  .win-text b { font-size: 14px; white-space: nowrap; }
   .win-text .digits { font-size: 28px; line-height: 1; }
   .win-text small { display: none; }
 }
@@ -171,19 +193,22 @@
 .presenting .swing { margin: 0; grid-template-columns: 200px minmax(0, 1fr) minmax(0, 1fr) auto; gap: 36px; }
 .presenting .slider b { font-size: 40px; }
 .presenting .slider input { margin-block: -7px; }
-.presenting .lab { --pic: calc(100vh / var(--tv) - 210px); height: 100%; grid-template-columns: 380px minmax(0, 1fr); gap: 12px 32px; }
+.presenting .lab { --pic: calc(100vh / var(--tv) - 210px); height: 100%; grid-template-columns: 410px minmax(0, 1fr); gap: 12px 32px; }
 .presenting .lab .answer h2 { font-size: 104px; }
-.presenting .lab .answer .tile { --size: 170px; }
+.presenting .lab .answer .tile { --size: 150px; }
 .presenting .lab .answer .tile.is-words { --size: 96px; }
-.presenting .lab .answer p { font-size: 22px; line-height: 1.35; max-width: none; }
+.presenting .lab .answer p { font-size: 21px; line-height: 1.3; max-width: none; }
+.presenting .lab .answer #sl-finish { font-size: 30px; font-weight: 800; line-height: 1.15; }
 .presenting .source { font-size: 15px; }
-.presenting[data-mode="w"] main { grid-template-rows: minmax(0, 1fr); }
-.presenting[data-mode="w"] .band.is-green { display: none; }
+.presenting[data-mode="w"] .lab { grid-template-columns: 360px minmax(0, 1fr); }
+.presenting .win-text b { white-space: nowrap; }
+.presenting[data-mode="w"] #sl-line { display: none; }
+.presenting[data-mode="w"] .lab .answer #sl-finish { font-size: 25px; }
+.presenting[data-mode="w"] .lab .answer h2 { font-size: 90px; }
 .presenting[data-mode="w"] .lab .answer .tile { --size: 110px; }
-.presenting .win { grid-template-columns: auto minmax(0, 1fr); }
-.presenting .win .picture { height: calc((100vh / var(--tv) - 190px) / 3); }
-.presenting .win-text b { font-size: 22px; }
-.presenting .win-text .digits { font-size: 60px; }
+.presenting .win { height: calc((100vh / var(--tv) - 262px) / 3); }
+.presenting .win-text b { font-size: 20px; }
+.presenting .win-text .digits { font-size: 56px; }
 .presenting .win-text small { font-size: 17px; }
 .presenting .recipe { font-size: 19px; }
 .presenting .recipe .tile { --size: 46px; }
@@ -193,10 +218,8 @@
 
 @media (max-width: 1279px) { /* a tablet: the buttons under the picture take two rows */
   .presenting .lab { --pic: calc(100vh / var(--tv) - 270px); grid-template-columns: 340px minmax(0, 1fr); }
-  .presenting .win { grid-template-columns: minmax(0, 1fr); }
-  .presenting .win-text { padding-block: 6px 2px; }
+  .presenting .win-text b { font-size: 17px; }
   .presenting .win-text .digits { font-size: 44px; }
-  .presenting .win .picture { height: calc((100vh / var(--tv) - 190px) / 3 - 104px); }
 }
 
 @media (max-width: 999px), (max-height: 599px) { #present-btn { display: none; } } /* as FITS in present.js */

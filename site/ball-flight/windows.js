@@ -1,13 +1,13 @@
 /*
- * Nine windows: nine 7-iron recipes, three heights by three shapes, from model.windows (windows.json).
- * Each window is a small picture from behind the ball, all nine on one scale, so a path is never far from
- * its name and number. A tap loads that swing. "Fly all nine" flies them in order.
+ * Nine windows: three heights by three shapes for the club on screen, from recipes.js. Each window is a small
+ * map with a height bar, all nine on one scale, so a path is never far from its name and number. A tap loads that swing. "Fly all nine" flies them in order.
  *
- * windows.json is right-handed. For a left-handed golfer the path and the face are negated and the columns
+ * Recipes are right-handed. For a left-handed golfer the path and the face are negated and the columns
  * swap sides, so a draw sits on the right, where it curves.
  */
 import { WINDOW_KEYS, WINDOW_HEIGHTS, WINDOW_SHAPES } from "./state.js";
 import { FT_PER_YD, show } from "./tiles.js";
+import { createRecipes } from "./recipes.js";
 import { drawFlight } from "../assets/js/pictures/flight.js";
 
 const windowName = (key) => (key.charAt(0).toUpperCase() + key.slice(1)).replace("_", " ");
@@ -15,6 +15,7 @@ const PEOPLE = { pga: "PGA Tour player", lpga: "LPGA Tour player", amateur: "ave
 
 export function createWindows({ store, model, onSelect }) {
   const { state } = store;
+  const recipe = createRecipes(model);
   const grid = document.querySelector("#win-grid");
   const flyBtn = document.querySelector("#fly-all");
   const note = document.querySelector("#win-note");
@@ -24,14 +25,14 @@ export function createWindows({ store, model, onSelect }) {
 
   /** The swing for a window, in the display frame for this hand. */
   function delivery(key) {
-    const { delivery: d, spin_trim } = model.windows.players[state.player][key];
+    const d = recipe(state.club, state.player, key);
     const sign = state.hand === "l" ? -1 : 1;
     // A recipe is a center strike at the address lie.
-    return { club: "7i", clubSpeed: d.club_speed_mph, attack: d.attack_deg, path: sign * d.path_deg + 0, face: sign * d.face_deg + 0, dynLoft: d.dyn_loft_deg, spinTrim: spin_trim, lie: 0, strikeToe: 0, strikeUp: 0 };
+    return { ...d, path: sign * d.path + 0, face: sign * d.face + 0, lie: 0, strikeToe: 0, strikeUp: 0 };
   }
 
   function applyWindow(key) {
-    store.switchClub("7i");
+    store.switchClub(state.club);
     Object.assign(state, delivery(key));
     store.syncLoftOffset(); // the recipe is where following the attack angle starts from
     store.syncSwingDir();
@@ -51,21 +52,21 @@ export function createWindows({ store, model, onSelect }) {
       const el = Object.assign(document.createElement("button"), { type: "button", className: "win", innerHTML: `<span class="win-text"><b>${windowName(key)}</b><span class="digits">${feet}</span><small>${curve}</small></span><span class="picture"></span>` });
       el.addEventListener("click", () => { stop(); onSelect(key); });
       grid.append(el);
-      return { key, el, picture: drawFlight(el.lastChild, { alt: `Flight of the ${windowName(key).toLowerCase()}, seen from behind the ball`, shots: [{ ...c.rangeShot, color: "red" }], tiles: [], frame }, { view: "behind" }) };
+      return { key, el, picture: drawFlight(el.lastChild, { alt: `Flight of the ${windowName(key).toLowerCase()}, from above, with a bar for its height`, shots: [{ ...c.rangeShot, color: "red" }], tiles: [], frame }, { view: "thumb" }) };
     });
     const used = shots[WINDOW_KEYS[0]].norm;
-    grid.setAttribute("aria-label", `Nine 7-iron shots for a ${PEOPLE[state.player]} at ${Math.round(used.clubSpeed)} mph`);
+    grid.setAttribute("aria-label", `Nine ${model.clubs.find((c) => c.id === state.club).name.toLowerCase()} shots for ${state.player === "lpga" ? "an" : state.player === "amateur" ? "an" : "a"} ${PEOPLE[state.player]} at ${Math.round(used.clubSpeed)} mph`);
   }
 
   function render() {
-    const wanted = `${state.player} ${state.hand}`;
+    const wanted = `${state.club} ${state.player} ${state.hand}`;
     if (built !== wanted) { stop(); built = wanted; build(); }
     for (const { key, el } of cells) el.setAttribute("aria-pressed", String(key === state.window));
-    const recipe = state.window && delivery(state.window);
-    const moved = recipe && ["path", "face", "attack", "dynLoft", "clubSpeed"].some((k) => Math.abs(state[k] - recipe[k]) > 0.06);
-    note.textContent = !recipe ? "Tap a window to see how to hit it."
+    const swing = state.window && delivery(state.window);
+    const moved = swing && ["path", "face", "attack", "dynLoft", "clubSpeed"].some((k) => Math.abs(state[k] - swing[k]) > 0.06);
+    note.textContent = !swing ? "Tap a window to see how to hit it."
       : moved ? `You have moved this swing off the ${windowName(state.window).toLowerCase()}. Tap the window to load it again.`
-        : "Big numbers are peak heights. All nine pictures share one scale, from behind the ball.";
+        : "The bar is the height. The line is the curve from above. All nine share one scale.";
   }
 
   function stop() {

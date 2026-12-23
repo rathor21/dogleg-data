@@ -62,7 +62,7 @@ async function main() {
 
   /** What sits in a closed fold is drawn when it opens. */
   function drawFolds() {
-    if ($("#numbers").open) {
+    if ($("#numbers").open || !numbers.tBodies.length) { // once while closed too, so the fold opens at its full height
       numbers.querySelectorAll("tbody").forEach((b) => b.remove());
       numbers.insertAdjacentHTML("beforeend", numberRows(current, state.hand));
     }
@@ -79,11 +79,14 @@ async function main() {
   function drawAnswer() {
     const a = words.answer(current, state);
     const kept = state.mode === "c" && compare.kept;
+    const unit = state.mode === "c" ? "Every number is an estimate." : a.unit;
     $("#sl-name").textContent = kept ? `${kept.name} to ${a.name.toLowerCase()}` : a.name;
     const big = $("#big");
     big.classList.toggle("is-words", Number.isNaN(Number(a.big)));
     setNumber(big, a.big);
-    $("#big-unit").textContent = a.unit;
+    $("#big-unit").textContent = unit;
+    $("#sl-hand").textContent = words.handLine(state.hand);
+    $("#sl-hand").hidden = state.hand !== "l";
     $("#sl-line").textContent = a.cause;
     $("#sl-finish").textContent = a.finish;
     $("#source").textContent = a.source;
@@ -107,6 +110,7 @@ async function main() {
     document.body.dataset.mode = mode;
     for (const b of document.querySelectorAll("#mode-seg [data-mode]")) b.hidden = (b.dataset.mode === "e") === (mode === "e");
     $("#windows").hidden = $("#fly-all").hidden = $("#recipe").hidden = mode !== "w";
+    $("#hit-btn").hidden = mode === "w";
     $("#compare").hidden = mode !== "c";
     $("#view-seg").hidden = mode === "w";
     $("#map").hidden = mode === "w" || state.view !== "map";
@@ -164,7 +168,7 @@ async function main() {
     // The button that was pressed is gone, so focus moves to one that is there.
     $(mode === "e" ? '[data-mode="w"]' : '[data-mode="e"]').focus({ preventScroll: true });
   }
-  for (const b of document.querySelectorAll("#mode-seg [data-mode]")) b.addEventListener("click", () => setMode(b.dataset.mode));
+  for (const b of document.querySelectorAll("#mode-seg [data-mode]")) b.addEventListener("click", (e) => { e.preventDefault(); setMode(b.dataset.mode); });
   $("#fly-all").addEventListener("click", () => windows.toggle(speed));
   createPresenter({ onChange: draw });
 
@@ -173,11 +177,13 @@ async function main() {
     model, store, first: $("#swing"), more: $("#sliders"),
     onInput: () => changed(),
   });
-  $("#swing").append($("#hit-btn")); // after the two sliders
+  $("#swing").append($("#hit-btn"), $("#fly-all")); // after the two sliders
 
   $("#club").innerHTML = model.clubs.map((c) => `<option value="${c.id}">${c.name}</option>`).join("");
   $("#club").addEventListener("change", (e) => {
-    store.switchClub(e.target.value);
+    state.club = e.target.value;
+    if (state.window) windows.applyWindow(state.window); // the same window with this club
+    else store.applyBase(true);
     changed({ keepLast: false });
   });
   $("#player").innerHTML = model.players.map((p) => `<option value="${p.id}">${p.name}</option>`).join("");
@@ -210,6 +216,7 @@ async function main() {
 
   store.loadFromSearch(location.search, windows.applyWindow);
   draw();
+  window.__labRange = range.placed;
   window.__labReady = true;
 }
 

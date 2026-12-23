@@ -334,6 +334,8 @@ body {
 .btn:hover { background: #a10f17; }
 .btn.is-green { background: var(--g); }
 .btn.is-green:hover { background: var(--gd); }
+.btn.is-pink { background: var(--pink); color: var(--gd); }
+.btn.is-pink:hover { background: #ffc9d8; }
 .btn.is-plain { background: #fff; color: var(--g); box-shadow: inset 0 0 0 2px var(--g); }
 .btn.is-plain:hover { background: var(--rough); }
 .signup { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; }

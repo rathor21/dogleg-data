@@ -91,9 +91,12 @@ export const METRICS = {
 /** Slider metrics in the order the sliders appear. */
 export const SLIDER_METRICS = Object.keys(METRICS).filter((k) => METRICS[k].slider);
 
-const GROUPS = { "The club": ["path_deg", "face_deg", "face_to_path_deg", "club_speed_mph", "attack_deg", "dyn_loft_deg", "spin_loft_deg", "lie_deg", "strike_toe_mm", "strike_up_mm"],
-  "The ball": ["launch_dir_deg", "launch_deg", "ball_speed_mph", "smash", "spin_rpm", "spin_axis_deg", "gear_side_rpm", "gear_back_rpm"],
-  "The flight": ["curve_yd", "side_yd", "carry_yd", "total_yd", "max_height_yd", "land_angle_deg"] };
+// The result first, then what made it.
+const GROUPS = {
+  "The flight": ["curve_yd", "side_yd", "carry_yd", "total_yd", "max_height_yd", "land_angle_deg"],
+  "The ball": ["launch_deg", "spin_rpm", "launch_dir_deg", "spin_axis_deg", "ball_speed_mph", "smash", "gear_side_rpm", "gear_back_rpm"],
+  "The club": ["face_to_path_deg", "path_deg", "face_deg", "club_speed_mph", "attack_deg", "dyn_loft_deg", "spin_loft_deg", "lie_deg", "strike_toe_mm", "strike_up_mm"],
+};
 
 export function fmt(v, dec, signed, grouped) {
   let s = Math.abs(v).toFixed(dec);
@@ -153,15 +156,15 @@ function statusText(metric, band, value) {
 
 const small = (t) => (t ? `<small>${t}</small>` : "");
 
-/** The table in "Every number": one <tbody> for the club, the ball and the flight. */
+/** The table in "Every number": one <tbody> for the flight, the ball and the club. */
 export function numberRows(c, hand) {
   return Object.entries(GROUPS).map(([name, items]) => `<tbody><tr class="group"><th scope="rowgroup" colspan="3">${name}</th></tr>${items.map((k) => {
     const m = METRICS[k];
     const e = c.values[k];
     const band = c.bands[k] ? displayBand(k, c.bands[k], hand) : null;
     const st = band && statusText(k, band, e.disp);
-    return `<tr data-metric="${k}"><th scope="row">${m.label}${small(m.plain)}</th><td>${show(k, e.disp)}${small(m.words && m.words(e.rh, e.disp, e))}</td>`
-      + (band ? `<td class="${st === "in range" ? "in" : "out"}">${rangeText(k, band)}<small>${st}</small></td></tr>` : `<td>no target</td></tr>`);
+    return `<tr data-metric="${k}"${band && st !== "in range" ? ` class="out"` : ""}><th scope="row">${m.label}${small(m.plain)}</th><td>${show(k, e.disp)}${small(m.words && m.words(e.rh, e.disp, e))}</td>`
+      + (band ? `<td>${rangeText(k, band)}<small>${st}</small></td></tr>` : `<td>no target</td></tr>`);
   }).join("")}</tbody>`).join("");
 }
 

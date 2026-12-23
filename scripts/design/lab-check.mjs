@@ -4,7 +4,9 @@
 //
 // It fails if a shot name, curve, finish or carry differs from flight.js, if an old link shows another shot
 // than the page at commit 11aef7c did, if the words in the HTML are not the first shot, or if a picture has
-// a tile that leaves it, touches another tile or sits on a path. Takes about half a minute.
+// a tile that leaves it, touches another tile or sits on a path or a dashed line. The map is checked on a
+// laptop and a phone, then the range, the big screen and Compare at more widths, where no leader line may cross
+// the other shot. The nine-window recipes that recipes.js solves must match windows.json. Takes about half a minute.
 
 import { execSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -13,6 +15,7 @@ import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer-core";
+import { createRecipes } from "../../site/ball-flight/recipes.js";
 import { createModel } from "../../site/ball-flight/flight.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -51,12 +54,17 @@ function sweep(paths, faces) {
     const frame = box(svg);
     const tiles = [...svg.querySelectorAll("[data-tile]")].map(box);
     const line = svg.querySelector("[data-path]");
+    const along = (l) => Array.from({ length: 60 }, (_, i) => l.getPointAtLength((l.getTotalLength() * i) / 59));
+    const dashes = [...svg.querySelectorAll("[data-line]")].flatMap(along);
+    const zoom = frame.width / svg.viewBox.baseVal.width;
+    const on = (a, p) => p.x * zoom + frame.left > a.left && p.x * zoom + frame.left < a.right && p.y * zoom + frame.top > a.top && p.y * zoom + frame.top < a.bottom;
     const dots = line ? Array.from({ length: 60 }, (_, i) => line.getPointAtLength((line.getTotalLength() * i) / 59)) : [];
     const faults = [];
     tiles.forEach((a, i) => {
       if (a.left < frame.left - 1 || a.right > frame.right + 1 || a.top < frame.top - 1 || a.bottom > frame.bottom + 1) faults.push("a tile leaves the map");
       if (tiles.slice(i + 1).some((b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)) faults.push("two tiles touch");
-      if (dots.some((p) => p.x + frame.left > a.left && p.x + frame.left < a.right && p.y + frame.top > a.top && p.y + frame.top < a.bottom)) faults.push("a tile sits on the path");
+      if (dots.some((p) => on(a, p))) faults.push("a tile sits on the path");
+      if (dashes.some((p) => on(a, p))) faults.push("a tile sits on a dashed line");
     });
     if (dots.some((p) => p.x < 0 || p.x > frame.width || p.y < 0 || p.y > frame.height)) faults.push("the path leaves the map");
     const text = document.querySelector("#main").innerText + svg.getAttribute("aria-label");
@@ -75,12 +83,12 @@ const server = http.createServer((req, res) => {
 await new Promise((done) => server.listen(0, "127.0.0.1", done));
 const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: true, args: process.getuid?.() === 0 ? ["--no-sandbox"] : [] });
 
-async function open(where, width = 1440, script = true) {
+async function open(where, width = 1440, script = true, height = 900) {
   const context = await browser.createBrowserContext();
   const page = await context.newPage();
   page.on("pageerror", (e) => problems.push(`${where}: ${e.message}`));
   await page.setJavaScriptEnabled(script);
-  await page.setViewport({ width, height: 900 });
+  await page.setViewport({ width, height });
   await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
   await page.goto(`http://127.0.0.1:${server.address().port}/${where}`, { waitUntil: "load" });
   if (script) await page.waitForFunction("window.__labReady === true");
@@ -100,6 +108,61 @@ async function grid(width, club, player, hand) {
     for (const f of got.faults) problems.push(`${where}: ${f}`);
   }
   await close();
+}
+
+// Runs in the page: the pictures alone, in any mode. A tile may cover the faint trace of the shot before. kept puts [path, face] in as shot A first.
+function looks(paths, faces, kept) {
+  const say = (id, v) => { const el = document.querySelector(id); el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); };
+  const swing = (p, f) => { say("#sl-path", p); say("#sl-face", f); };
+  if (kept) { swing(...kept); document.querySelector("#pin-btn").click(); }
+  const inside = (b, [x, y]) => x > b.x && x < b.x + b.w && y > b.y && y < b.y + b.h;
+  const out = [];
+  for (const path of paths) for (const face of faces) {
+    swing(path, face);
+    const faults = [];
+    let boxes, paths2, lines, W, H, quiet = [], leaders = [];
+    if (document.querySelector("#map").hidden) ({ boxes, paths: paths2, lines, W, H, quiet } = window.__labRange());
+    else {
+      const svg = document.querySelector("#map svg");
+      const along = (l) => Array.from({ length: 80 }, (_, i) => { const p = l.getPointAtLength((l.getTotalLength() * i) / 79); return [p.x, p.y]; });
+      ({ width: W, height: H } = svg.viewBox.baseVal);
+      boxes = [...svg.querySelectorAll("[data-tile]")].map((g) => { const r = g.querySelector("rect").getBBox(); const m = g.transform.baseVal[0].matrix; return { x: m.e, y: m.f, w: r.width, h: r.height }; });
+      paths2 = [...svg.querySelectorAll("[data-shot]")].sort((a, b) => a.dataset.shot - b.dataset.shot).map(along);
+      lines = [...svg.querySelectorAll("[data-line]")].map(along);
+      leaders = [...svg.querySelectorAll("[data-leader]")].map((l) => [Number(l.dataset.leader), along(l)]);
+    }
+    const [a, b] = paths2;
+    const apart = b ? Math.hypot(a.at(-1)[0] - b.at(-1)[0], a.at(-1)[1] - b.at(-1)[1]) : 0;
+    boxes.forEach((t, i) => {
+      if (t.x < 0 || t.y < 0 || t.x + t.w > W || t.y + t.h > H) faults.push("a tile leaves the picture");
+      if (paths2.some((l, n) => !quiet.includes(n) && l.some((p) => inside(t, p)))) faults.push("a tile sits on a path");
+      if (lines.some((l) => l.some((p) => inside(t, p)))) faults.push("a tile sits on a dashed line");
+      if (boxes.slice(i + 1).some((o) => t.x < o.x + o.w && o.x < t.x + t.w && t.y < o.y + o.h && o.y < t.y + t.h)) faults.push("two tiles touch");
+    });
+    // Two shots that land on the same spot cannot have clear leader lines.
+    if (kept && apart > 20) for (const [shot, l] of leaders) if (l.slice(20).some(([x, y]) => paths2[1 - shot]?.some(([px, py]) => Math.hypot(px - x, py - y) < 4))) faults.push("a leader line crosses the other shot");
+    out.push({ path, face, faults });
+  }
+  return out;
+}
+
+async function pictures(query, width, height, { big = false, kept = null, paths = PATHS, faces = FACES } = {}) {
+  const { page, close } = await open(`ball-flight/tool.html?${query}`, width, true, height);
+  if (big) { await page.click("#present-btn"); await new Promise((r) => setTimeout(r, 400)); }
+  for (const got of await page.evaluate(looks, paths, faces, kept)) {
+    states++;
+    for (const f of got.faults) problems.push(`${width}x${height} ${query}${big ? " big screen" : ""}${kept ? ` against ${kept}` : ""} path ${got.path} face ${got.face}: ${f}`);
+  }
+  await close();
+}
+
+/** The solver for other clubs gives back the 7-iron swings in windows.json. */
+function recipes() {
+  const solved = createRecipes({ ...model, idealDelivery: (club, player) => model.idealDelivery("7i", player), shot: (d) => model.shot({ ...d, club: "7i" }), clampToDomain: (d) => ({ ...model.clampToDomain({ ...d, club: "7i" }), club: "7i" }) });
+  for (const [player, set] of Object.entries(model.windows.players)) for (const [key, { delivery: d }] of Object.entries(set)) {
+    const got = solved("not 7i", player, key);
+    for (const [k, v] of [["path", d.path_deg], ["face", d.face_deg], ["attack", d.attack_deg], ["dynLoft", d.dyn_loft_deg]]) if (Math.abs(got[k] - v) > 0.15) problems.push(`recipe ${player} ${key}: ${k} is ${got[k].toFixed(2)}, windows.json says ${v.toFixed(2)}`);
+  }
 }
 
 /** An old link opens the same shot: every number, sign and all, against the old page. */
@@ -129,6 +192,14 @@ async function firstWords() {
 
 const jobs = [firstWords, ...LINKS.map((q) => () => link(q))];
 for (const [i, club] of CLUBS.entries()) for (const player of ["pga", "lpga", "amateur"]) for (const hand of ["r", "l"]) jobs.push(() => grid(hand === "l" || i % 2 ? 390 : 1440, club, player, hand));
+const SOME = [-6, -2, 0, 3, 8], FEW = [-4, 0, 1, 5];
+for (const q of ["c=driver&p=amateur", "c=7i&p=pga&h=l", "c=pw&p=lpga"]) {
+  for (const [w, h] of [[1920, 1080], [1024, 768]]) for (const v of ["map", "range"]) jobs.push(() => pictures(`${q}&v=${v}`, w, h, { big: true }));
+  for (const [w, h] of [[1440, 900], [390, 844], [844, 390], [768, 1024]]) jobs.push(() => pictures(`${q}&v=range`, w, h));
+  for (const [w, h] of [[844, 390], [768, 1024], [1024, 768]]) jobs.push(() => pictures(q, w, h));
+  for (const [w, h] of [[1440, 900], [390, 844], [768, 1024], [1024, 768]]) for (const kept of [[-4, 0], [3, 1]]) jobs.push(() => pictures(`${q}&m=c`, w, h, { kept, paths: SOME, faces: FEW }));
+}
+recipes();
 await Promise.all(Array.from({ length: 6 }, async () => { while (jobs.length) await jobs.shift()(); }));
 await browser.close();
 server.close();
