@@ -58,4 +58,4 @@ Sunny posts under his own name; the brand travels with the mark on each chart an
 
 ## Boilerplate (show notes / collab one-sheets)
 
-> Dogleg Data tests golf's conventional wisdom against real data for handicaps 0 to 30. Every number has a source, and every estimate says so. Built by Sunny Rathor, Head of Data at the fintech startup Arch, with a team of AI agents, it publishes the charts and the models behind them under one tagline: play the percentages.
+> Dogleg Data tests golf's conventional wisdom against real data for handicaps 0 to 30. Every number has a source, and every estimate says so. Sunny Rathor builds it with a team of AI agents and publishes the charts and the models behind them. Its tagline: play the percentages.
