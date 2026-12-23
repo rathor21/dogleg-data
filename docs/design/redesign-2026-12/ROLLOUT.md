@@ -70,13 +70,13 @@ Two tools keep a wider range. Course handicap and tee picker accept up to 54.0, 
 
 Strokes, ball flight lab, make-putt. Each uses a different picture, and the ball flight lab is the most crowded page. What we learn becomes one `redesign-page` skill that every later agent reads and cannot edit.
 
-**Built on 2026-12-22 on the branch, waiting for Sunny's review.** The waves start after a yes.
+**Built on 2026-12-22. Sunny approved them the same day and asked for two changes on every tool:** highlight the few numbers that matter, and keep the features people come back for on the first screen. Both are now rules 8 and 9 in `.impeccable.md`. The scores below include the changes.
 
 | Tool | Judge, old page | Judge, new page | Controls on the first laptop screen |
 | --- | --- | --- | --- |
-| Strokes | 0.82 | 0.95 | 7 |
-| Make-putt | 0.91 | 0.95 | 7 |
-| Ball flight lab | 0.57 | 0.89 | 9 |
+| Strokes | 0.82 | 0.97 | 6 |
+| Make-putt | 0.91 | 0.95 | 6 |
+| Ball flight lab | 0.57 | 0.90 | 11 |
 
 The bar is above 0.70. The lab failed its first round at 0.63 because red marked three things at once and the nine small pictures looked like loops. The old and new pages were judged on different rubrics, so the gain is rough. Small layout fixes followed the last judge run on each tool.
 

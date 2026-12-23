@@ -29,7 +29,7 @@ Scores from before and after are on different claims, so a difference between th
 | Tool | Old page, old rubric | New page, new rubric |
 |---|---|---|
 | Strokes benchmark | 0.823 | 0.969 with the white tiles (0.906, then 0.948 before them) |
-| Ball flight lab | 0.571 | 0.888 (first try 0.633, a fail) |
+| Ball flight lab | 0.571 | 0.896 with carry in red and four sliders (0.633, a fail, then 0.888 before them) |
 | Make-putt odds | 0.906 | 0.952 with the white tiles (0.894, then 0.952 before them) |
 | Each other tool, one row | | |
 

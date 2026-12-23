@@ -85,7 +85,7 @@
 #settings .seg { justify-self: start; }
 #numbers .group th { padding-top: 24px; font: 400 28px/1 var(--display); color: var(--g); border-top: 0; }
 #numbers .out > * { background: #fdeaf0; }
-#numbers .out > :first-child { box-shadow: -8px 0 0 #fdeaf0; }
+#numbers :is(th, td):first-child { padding-left: 10px; }
 #numbers .out td:last-child { font-weight: 800; }
 .impact { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; margin-bottom: 14px; }
 
@@ -211,7 +211,7 @@
 }
 /* A phone held sideways: the question, the club and the button on one row, the four sliders on the next. */
 @media (max-height: 480px) and (min-width: 621px) {
-  .band.is-top .wrap, [data-mode="w"] .is-top .wrap { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 20px; align-items: center; }
+  .band.is-top .wrap, [data-mode="w"] .is-top .wrap { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px 20px; align-items: center; }
   .band.is-top .wrap h1 { grid-column: 1 / 3; }
   .band.is-top .swing { display: contents; }
   .swing label.field { grid-area: 1 / 3; display: flex; align-items: center; gap: 8px; margin-right: -46px; }
