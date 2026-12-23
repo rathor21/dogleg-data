@@ -40,7 +40,7 @@ export function createCompare({ words, onChange }) {
       now = c;
       clearBtn.hidden = !kept;
       pinBtn.textContent = kept ? "Replace shot A" : "Keep this as shot A";
-      note.textContent = kept ? "Move the path or the face to change shot B." : "Set up the first shot, keep it as shot A, then change the swing.";
+      note.textContent = kept ? "Move a slider to change shot B." : "Set up the first shot, keep it as shot A, then change the swing.";
       const cell = (label, text) => `<td data-label="${label}">${text}</td>`;
       const row = (name, a, b, d) => `<tr><th scope="row">${name}</th>${cell("Shot A", a)}${cell("Shot B", b)}${cell("Change", d)}</tr>`;
       const none = "&ndash;";

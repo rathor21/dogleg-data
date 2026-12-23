@@ -129,15 +129,13 @@ export function createRange({ root, canvas, camera, onError }) {
     stroke(COLOR[color], lw);
   }
 
-  const short = (label) => label.split(",")[0]; // "Finishes, 145 yd carry" on a one-line tile
-
   /** The tiles for the shots on screen, each with its place. */
   function placeTiles(list) {
     const itemsAt = ({ digits, words, flat, pad }) => list.map(({ tile, point, sides, s }) => {
       ctx.font = `400 ${digits}px "League Gothic", Impact, sans-serif`;
       const num = ctx.measureText(tile.value).width;
       ctx.font = `600 ${words}px "Libre Franklin", Arial, sans-serif`;
-      const name = ctx.measureText(flat ? short(tile.label) : tile.label).width;
+      const name = ctx.measureText(tile.label).width;
       const [x, y] = at(point);
       return { w: flat ? num + name + 30 : Math.max(num, name) + 22, h: flat ? digits + 9 : digits + words + pad, pin: { x, y, sides }, shot: shots.indexOf(s) };
     });
@@ -162,7 +160,7 @@ export function createRange({ root, canvas, camera, onError }) {
     const put = (font, text, align, x, y) => { ctx.font = font; ctx.textAlign = align; ctx.fillText(text, x, y); };
     const [name, num] = [`600 ${words}px "Libre Franklin", Arial, sans-serif`, `400 ${digits}px "League Gothic", Impact, sans-serif`];
     if (flat) {
-      put(name, short(tile.label), "left", b.x + 9, b.y + b.h - 12);
+      put(name, tile.label, "left", b.x + 9, b.y + b.h - 12);
       put(num, tile.value, "right", b.x + b.w - 9, b.y + b.h - 8);
     } else {
       put(name, tile.label, "center", b.x + b.w / 2, b.y + b.h - 9);

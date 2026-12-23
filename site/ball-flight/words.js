@@ -5,7 +5,7 @@
  * c is what store.compute() returns. Every value here is in the display frame: right is right of
  * the target line for both hands.
  */
-import { DEG, FT_PER_YD } from "./tiles.js";
+import { DEG, FT_PER_YD, show } from "./tiles.js";
 
 export const side = (v) => (v > 0 ? "right" : "left");
 const plural = (n, word) => `${n} ${word}${n === "1" ? "" : "s"}`;
@@ -44,19 +44,28 @@ export function createWords(model) {
     return `The face and the path both point ${start.num.replace(DEG, "")} degrees ${start.word}, so the ball starts ${start.word} and does not curve.`;
   }
 
-  /** The answer: the shot's name, the number for the red tile, and the lines under it. */
+  const yardWord = (n) => (n === "1" ? "yard" : "yards");
+
+  /**
+   * The answer: the shot's name, the red tiles as [number, what it counts] (carry, then curve or finish),
+   * the white tiles, the cause, and the finish in words for a screen reader. The map shows the finish.
+   */
   function answer(c, st) {
     const cl = c.s.classification;
     const player = { pga: "a PGA Tour player", lpga: "an LPGA Tour player", amateur: "an average amateur" }[st.player];
     const club = clubName(st.club).toLowerCase();
     const source = `Estimate for ${player}, ${st.hand === "l" ? "left-handed, " : ""}with a ${club} at ${Math.round(st.clubSpeed)} mph. It comes from our model, fitted to TrackMan averages.`;
-    if (!cl) return { name: "No carry", big: "0", unit: "yards in the air, an estimate", cause: cause(c), finish: "The ball never leaves the ground.", source };
+    if (!cl) return { name: "No carry", red: [["0", "yards in the air"]], facts: [], cause: cause(c), finish: "The ball never leaves the ground.", source };
     const curve = c.values.curve_yd.disp;
     const off = c.values.side_yd.disp;
-    const out = { name: cl.name, cause: cause(c), source };
-    if (curves(c)) [out.big, out.unit] = [yards(curve), `${yards(curve) === "1" ? "yard" : "yards"} of curve to the ${side(curve)}, an estimate`];
-    else if (onLine(off)) [out.big, out.unit] = ["On line", "By our estimate the ball finishes within a yard of the target line."];
-    else [out.big, out.unit] = [yards(off), `${yards(off) === "1" ? "yard" : "yards"} ${side(off)} of the target line, an estimate`];
+    const carry = yards(c.s.flight.carry);
+    const facts = [[String(Math.round(c.values.max_height_yd.disp)), "feet high"], [show("launch_deg", c.values.launch_deg.disp), "launch angle"], [show("spin_rpm", c.values.spin_rpm.disp).replace(" rpm", ""), "rpm of spin"]];
+    const out = { name: cl.name, facts, cause: cause(c), source };
+    let second;
+    if (curves(c)) second = [yards(curve), `${yardWord(yards(curve))} of curve ${side(curve)}`];
+    else if (onLine(off)) second = ["On line", "within a yard of the target"];
+    else second = [yards(off), `${yardWord(yards(off))} ${side(off)} of the target`];
+    out.red = [[carry, `${yardWord(carry)} of carry`], second];
     out.finish = `It carries ${plural(yards(c.s.flight.carry), "yard")} and finishes ${onLine(off) ? "on" : `${plural(yards(off), "yard")} ${side(off)} of`} the target line.`;
     return out;
   }
@@ -84,10 +93,8 @@ export function createWords(model) {
         { at: "finish", shot: 1, value: finish(a.off), label: `Shot A: ${a.name}`, color: "blue" },
       ];
     } else {
-      const bends = curves(c);
       tiles = [
         { at: "finish", value: finish(off), label: "Finishes" },
-        ...(bends ? [{ at: "curve", value: `${yards(c.values.curve_yd.disp)} yd ${side(c.values.curve_yd.disp)}`, label: "Curves" }] : []),
         { at: "start", value: start.word === "straight" ? "On line" : `${start.num} ${start.word}`, label: "Starts" },
       ];
       if (last) { shots.push({ ...last, color: "last" }); tiles.push({ at: "finish", shot: 1, label: "Last shot" }); }
@@ -122,7 +129,7 @@ export function createWords(model) {
     if (!cl) return { peak: null, land: { value: "No carry", label: "Into the ground" } };
     return {
       peak: tag ? null : { value: `${Math.round(c.s.flight.maxHeight * FT_PER_YD)} ft`, label: "High" },
-      land: { value: finish(c.values.side_yd.disp), label: tag ? `Shot ${tag}: ${cl.name}` : `Finishes, ${Math.round(c.s.flight.carry)} yd carry` },
+      land: { value: finish(c.values.side_yd.disp), label: tag ? `Shot ${tag}: ${cl.name}` : "Finishes" },
     };
   }
 

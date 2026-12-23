@@ -313,7 +313,7 @@
     "actions": [
       "scrollTo:#numbers"
     ],
-    "focus": "Launch angle, spin rate and attack angle in the table, each with its target and whether it sits in range. The attack slider is in More settings."
+    "focus": "Launch angle, spin rate and attack angle in the table, each with its target and whether it sits in range. The attack slider is at the top of the page."
   },
   {
     "id": "laptop-straight-7i",

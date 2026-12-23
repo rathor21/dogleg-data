@@ -2,7 +2,8 @@
 //
 //   node scripts/design/lab-check.mjs
 //
-// It fails if a shot name, curve, finish or carry differs from flight.js, if an old link shows another shot
+// It fails if a shot name, a red tile, a white tile or a number in the table differs from flight.js (the four
+// sliders on the first screen each move through their range), if an old link shows another shot
 // than the page at commit 11aef7c did, if the words in the HTML are not the first shot, or if a picture has
 // a tile that leaves it, touches another tile or sits on a path or a dashed line. The map is checked on a
 // laptop and a phone, then the range, the big screen and Compare at more widths, where no leader line may cross
@@ -17,6 +18,7 @@ import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer-core";
 import { createRecipes } from "../../site/ball-flight/recipes.js";
 import { createModel } from "../../site/ball-flight/flight.js";
+import { createStore } from "../../site/ball-flight/state.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const SITE = join(ROOT, "site");
@@ -30,6 +32,25 @@ const LINKS = ["c=driver&p=amateur&pa=-4&f=0", "c=7i&p=amateur&h=l&pa=-6&f=-1", 
 const problems = [];
 let states = 0;
 
+/** The red tiles and the white tiles for a shot, as they should read. */
+function tiles(s, sign) {
+  if (!s.classification) return { red: "0 yards in the air", facts: "" };
+  const [curve, off] = ["curve_yd", "side_yd"].map((m) => sign * model.metricValue(m, s));
+  const yd = (v) => (Math.abs(v) < 0.95 ? Math.abs(v).toFixed(1) : String(Math.round(Math.abs(v))));
+  const count = (v, rest) => `${yd(v)} yard${yd(v) === "1" ? "" : "s"} ${rest}`;
+  const way = (v) => (v > 0 ? "right" : "left");
+  const second = s.classification.shape !== "straight" && Math.abs(curve) >= 0.05 ? count(curve, `of curve ${way(curve)}`)
+    : Math.abs(off) < model.data.model.classify.on_line_yd ? "On line within a yard of the target" : count(off, `${way(off)} of the target`);
+  const f = s.flight;
+  return { red: `${count(f.carry, "of carry")} | ${second}`, facts: `${Math.round(f.maxHeight * 3)} feet high | ${model.metricValue("launch_deg", s).toFixed(1)}\u00b0 launch angle | ${Math.round(model.metricValue("spin_rpm", s)).toLocaleString("en-US")} rpm of spin` };
+}
+
+// Runs in the page: the tiles that show, in the same form.
+const readTiles = `(() => {
+  const read = (sel) => [...document.querySelectorAll(sel)].filter((e) => !e.hidden && !e.parentElement.hidden).map((e) => [...e.children].map((c) => c.textContent).join(" ")).join(" | ");
+  return { red: read(".pair > div"), facts: read("#facts > li") };
+})()`;
+
 /** What the page should say, from flight.js alone. */
 function truth({ club, player, hand, path, face }) {
   const sign = hand === "l" ? -1 : 1;
@@ -38,11 +59,11 @@ function truth({ club, player, hand, path, face }) {
   const s = model.shot(model.clampToDomain({ ...d, club, path: sign * path, face: sign * face, lie: 0, strikeToe: 0, strikeUp: 0 }));
   const side = (v) => { const n = Math.abs(v).toFixed(1); return `${n} yd${Number(n) === 0 ? "" : v > 0 ? " right" : " left"}`; };
   const [curve, off] = ["curve_yd", "side_yd"].map((m) => sign * model.metricValue(m, s));
-  return { name: s.classification?.name ?? "No carry", curve: side(curve), finish: side(off).replace(/^0\.0 yd$/, "0.0 yd on line"), carry: `${Math.round(s.flight.carry)} yd`, off };
+  return { ...tiles(s, sign), name: s.classification?.name ?? "No carry", curve: side(curve), finish: side(off).replace(/^0\.0 yd$/, "0.0 yd on line"), carry: `${Math.round(s.flight.carry)} yd`, off };
 }
 
 // Runs in the page: puts a swing in by the page's own controls and reads what it says.
-function sweep(paths, faces) {
+function sweep(paths, faces, read) {
   const say = (el, v) => { el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); };
   const box = (el) => el.getBoundingClientRect();
   const cell = (k) => { const td = document.querySelector(`[data-metric="${k}"] td`); return td.firstChild.textContent; };
@@ -70,7 +91,7 @@ function sweep(paths, faces) {
     const text = document.querySelector("#main").innerText + svg.getAttribute("aria-label");
     const junk = /NaN|undefined|null|Infinity|(?<![\d.])1 yards|\d[2-9] yard\b|-0\b/.exec(text);
     if (junk) faults.push(`"${junk[0]}" is on the page`);
-    out.push({ path, face, faults, name: document.querySelector("#sl-name").textContent, curve: cell("curve_yd"), finish: cell("side_yd"), carry: cell("carry_yd"), said: `${document.querySelector("#big").textContent} ${document.querySelector("#big-unit").textContent}. ${document.querySelector("#sl-finish").textContent}` });
+    out.push({ path, face, faults, name: document.querySelector("#sl-name").textContent, curve: cell("curve_yd"), finish: cell("side_yd"), carry: cell("carry_yd"), tiles: eval(read), said: `${document.querySelector("#big").textContent} ${document.querySelector("#big-unit").textContent}. ${document.querySelector("#sl-finish").textContent}` });
   }
   return out;
 }
@@ -99,14 +120,42 @@ async function grid(width, club, player, hand) {
   const { page, close } = await open(`ball-flight/tool.html?c=${club}&p=${player}&h=${hand}`, width);
   await page.click("#numbers summary");
   await page.waitForSelector("[data-metric]");
-  for (const got of await page.evaluate(sweep, PATHS, FACES)) {
+  for (const got of await page.evaluate(sweep, PATHS, FACES, readTiles)) {
     states++;
     const want = truth({ club, player, hand, path: got.path, face: got.face });
     const where = `${width} ${club} ${player} ${hand} path ${got.path} face ${got.face}`;
     for (const k of ["name", "curve", "finish", "carry"]) if (got[k] !== want[k]) problems.push(`${where}: ${k} is "${got[k]}", flight.js says "${want[k]}"`);
+    for (const k of ["red", "facts"]) if (got.tiles[k] !== want[k]) problems.push(`${where}: the ${k} tiles say "${got.tiles[k]}", flight.js says "${want[k]}"`);
     if (want.name !== "No carry" && Math.abs(want.off) >= 1.5 && !got.said.includes(want.off > 0 ? "right of" : "left of")) problems.push(`${where}: the wrong side in "${got.said}"`);
     for (const f of got.faults) problems.push(`${where}: ${f}`);
   }
+  await close();
+}
+
+/** Attack angle and club speed on the first screen, end to end. The store works out the loft that follows. */
+async function speedAndAttack(width, club, player, hand) {
+  const { page, close } = await open(`ball-flight/tool.html?c=${club}&p=${player}&h=${hand}&pa=-2&f=1`, width);
+  const store = createStore(model);
+  store.loadFromSearch(`?c=${club}&p=${player}&h=${hand}&pa=-2&f=1`, () => {});
+  const seen = new Set();
+  for (const key of ["attack", "clubSpeed"]) for (let i = 0; i <= 8; i++) {
+    const value = await page.evaluate((id, k) => {
+      const el = document.querySelector(id);
+      if (el.closest("details") || !el.getClientRects().length) return null;
+      el.value = Number(el.min) + ((Number(el.max) - Number(el.min)) * k) / 8;
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+      return Number(el.value);
+    }, `#sl-${key}`, i);
+    states++;
+    if (value === null) { problems.push(`${width} the ${key} slider is not on the first screen`); break; }
+    if (value !== store.state[key]) { store.state[key] = value; store.afterSliderChange(key); }
+    const c = store.compute();
+    Object.assign(store.state, c.norm);
+    const want = tiles(c.s, hand === "l" ? -1 : 1), got = await page.evaluate(readTiles);
+    seen.add(got.facts);
+    for (const k of ["red", "facts"]) if (got[k] !== want[k]) problems.push(`${width} ${club} ${player} ${hand} ${key} ${value}: the ${k} tiles say "${got[k]}", flight.js says "${want[k]}"`);
+  }
+  if (seen.size < 10) problems.push(`${width} ${club} ${player}: the white tiles hold still while attack and speed move`);
   await close();
 }
 
@@ -149,6 +198,7 @@ function looks(paths, faces, kept) {
 async function pictures(query, width, height, { big = false, kept = null, paths = PATHS, faces = FACES } = {}) {
   const { page, close } = await open(`ball-flight/tool.html?${query}`, width, true, height);
   if (big) { await page.click("#present-btn"); await new Promise((r) => setTimeout(r, 400)); }
+  await page.waitForFunction(() => !document.querySelector("#map").hidden || window.__labRange()); // the range draws once it has a size
   for (const got of await page.evaluate(looks, paths, faces, kept)) {
     states++;
     for (const f of got.faults) problems.push(`${width}x${height} ${query}${big ? " big screen" : ""}${kept ? ` against ${kept}` : ""} path ${got.path} face ${got.face}: ${f}`);
@@ -184,7 +234,7 @@ async function link(query) {
 
 /** The words a reader without JavaScript gets are the first shot. */
 async function firstWords() {
-  const ids = ["sl-name", "big", "big-unit", "sl-line", "sl-finish", "source"];
+  const ids = ["sl-name", "carry", "carry-unit", "big", "big-unit", "sl-est", "facts", "sl-line", "sl-finish", "source"];
   const read = async (script) => { const t = await open("ball-flight/tool.html", 1440, script); const w = await t.page.evaluate((all) => all.map((i) => document.getElementById(i).textContent), ids); await t.close(); return w; };
   const [html, live] = await Promise.all([read(false), read(true)]);
   html.forEach((w, i) => w !== live[i] && problems.push(`#${ids[i]} in the HTML is "${w}", the page shows "${live[i]}"`));
@@ -192,6 +242,7 @@ async function firstWords() {
 
 const jobs = [firstWords, ...LINKS.map((q) => () => link(q))];
 for (const [i, club] of CLUBS.entries()) for (const player of ["pga", "lpga", "amateur"]) for (const hand of ["r", "l"]) jobs.push(() => grid(hand === "l" || i % 2 ? 390 : 1440, club, player, hand));
+for (const [w, ...who] of [[1440, "driver", "amateur", "r"], [390, "driver", "pga", "l"], [768, "7i", "lpga", "r"], [844, "pw", "amateur", "l"], [320, "hybrid", "pga", "r"]]) jobs.push(() => speedAndAttack(w, ...who));
 const SOME = [-6, -2, 0, 3, 8], FEW = [-4, 0, 1, 5];
 for (const q of ["c=driver&p=amateur", "c=7i&p=pga&h=l", "c=pw&p=lpga"]) {
   for (const [w, h] of [[1920, 1080], [1024, 768]]) for (const v of ["map", "range"]) jobs.push(() => pictures(`${q}&v=${v}`, w, h, { big: true }));

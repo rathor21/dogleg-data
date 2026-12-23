@@ -79,12 +79,20 @@ async function main() {
   function drawAnswer() {
     const a = words.answer(current, state);
     const kept = state.mode === "c" && compare.kept;
-    const unit = state.mode === "c" ? "Every number is an estimate." : a.unit;
     $("#sl-name").textContent = kept ? `${kept.name} to ${a.name.toLowerCase()}` : a.name;
-    const big = $("#big");
-    big.classList.toggle("is-words", Number.isNaN(Number(a.big)));
-    setNumber(big, a.big);
-    $("#big-unit").textContent = unit;
+    [["#carry", "#carry-unit"], ["#big", "#big-unit"]].forEach(([tile, unit], i) => {
+      const [text = "", counts = ""] = a.red[i] ?? [];
+      $(tile).parentElement.hidden = !counts;
+      $(tile).classList.toggle("is-words", Number.isNaN(Number(text)));
+      setNumber($(tile), text);
+      $(unit).textContent = counts;
+    });
+    $("#facts").hidden = !a.facts.length || state.mode === "w"; // each window has its height, and the recipe its own tiles
+    a.facts.forEach(([text, label], i) => {
+      const li = $("#facts").children[i];
+      setNumber(li.firstChild, text);
+      li.lastChild.textContent = label;
+    });
     $("#sl-hand").textContent = words.handLine(state.hand);
     $("#sl-hand").hidden = state.hand !== "l";
     $("#sl-line").textContent = a.cause;
@@ -177,7 +185,7 @@ async function main() {
     model, store, first: $("#swing"), more: $("#sliders"),
     onInput: () => changed(),
   });
-  $("#swing").append($("#hit-btn"), $("#fly-all")); // after the two sliders
+  $("#swing").append($("#hit-btn"), $("#fly-all")); // after the sliders
 
   $("#club").innerHTML = model.clubs.map((c) => `<option value="${c.id}">${c.name}</option>`).join("");
   $("#club").addEventListener("change", (e) => {

@@ -75,11 +75,15 @@ JavaScript. scripts/design/lab-check.mjs checks them against the model.
   <div class="wrap duo is-beside lab">
     <div class="answer" id="shot-label">
       <h2 id="sl-name">Slice</h2>
-      <div class="tile is-red" id="big">27</div>
-      <p class="unit" id="big-unit">yards of curve to the right, an estimate</p>
+      <div class="pair">
+        <div><div class="tile is-red" id="carry">220</div><p id="carry-unit">yards of carry</p></div>
+        <div><div class="tile is-red" id="big">27</div><p id="big-unit">yards of curve right</p></div>
+      </div>
+      <p class="unit" id="sl-est">Every number is an estimate.</p>
+      <ul class="facts" id="facts"><li><b>102</b><span>feet high</span></li><li><b>16.3°</b><span>launch angle</span></li><li><b>2,928</b><span>rpm of spin</span></li></ul>
       <p id="sl-hand" hidden></p>
       <p id="sl-line">The face points 4.0 degrees right of the path, so the ball curves right.</p>
-      <p id="sl-finish">It carries 220 yards and finishes 24 yards right of the target line.</p>
+      <p class="sr-only" id="sl-finish">It carries 220 yards and finishes 24 yards right of the target line.</p>
     </div>
 
     <div class="stage">
@@ -167,7 +171,8 @@ JavaScript. scripts/design/lab-check.mjs checks them against the model.
         <summary>How a coach uses it</summary>
         <ul>
           <li><b>Show the cause.</b> Type in the path and face from a launch monitor. The gap between them curves the ball, and the face sets most of where it starts.</li>
-          <li><b>Change one thing.</b> Move the path and hold the face, then do the reverse. The dashed line keeps the last shot in view.</li>
+          <li><b>Change one thing.</b> Move the path and hold the face, then do the reverse. The dashed line keeps the last shot in view. The attack angle turns the path a little too, as it does in a swing. More settings can hold the path still.</li>
+          <li><b>Fix the height.</b> Move the attack angle or the club speed and watch the carry, height, launch and spin.</li>
           <li><b>Compare two shots.</b> Keep the student's shot as shot A, set up the shot you want as shot B, and read the change in the table.</li>
           <li><b>Practice nine windows.</b> Three heights by three shapes with any club. Tap one to see its path, face, attack angle and loft, and fly all nine to compare them.</li>
           <li><b>Put it on a TV.</b> Big screen fills the display with the picture and the numbers. Press Escape to leave.</li>

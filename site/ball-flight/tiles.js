@@ -38,12 +38,12 @@ function faceNote(effective, entry) {
 // plain: what the number is, for a golfer who has not seen a launch monitor.
 // about: what a number with no target range is, for the sources fold.
 // slider: { stateKey, step, dom, first, label, plain }. stateKey is the key in the page state, dom
-// the key in model.domain. first marks the two on the first screen.
+// the key in model.domain. first marks the four on the first screen.
 export const METRICS = {
   club_speed_mph: { label: "Club speed", unit: "mph", dec: 1,
-    slider: { stateKey: "clubSpeed", step: 1, dom: "club_speed_mph", dec: 0 } },
+    slider: { stateKey: "clubSpeed", step: 1, dom: "club_speed_mph", dec: 0, first: true } },
   attack_deg: { label: "Attack angle", unit: DEG, dec: 1, ends: ["down", "up"], none: "level", plain: "the club moving down or up at the ball",
-    slider: { stateKey: "attack", step: 0.5, dom: "attack_deg" } },
+    slider: { stateKey: "attack", step: 0.5, dom: "attack_deg", first: true } },
   path_deg: { label: "Club path", unit: DEG, dec: 1, lateral: true, ends: LR, none: "straight", plain: "the way the club swings",
     words: (rh) => (zero(rh, 0.05) ? "" : rh > 0 ? "in-to-out" : "out-to-in"),
     slider: { stateKey: "path", step: 0.5, dom: "path_deg", first: true } },
@@ -89,7 +89,7 @@ export const METRICS = {
 };
 
 /** Slider metrics in the order the sliders appear. */
-export const SLIDER_METRICS = Object.keys(METRICS).filter((k) => METRICS[k].slider);
+export const SLIDER_METRICS = ["path_deg", "face_deg", "attack_deg", "club_speed_mph", "dyn_loft_deg", "lie_deg", "strike_toe_mm", "strike_up_mm"];
 
 // The result first, then what made it.
 const GROUPS = {

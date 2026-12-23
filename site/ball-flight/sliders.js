@@ -1,7 +1,7 @@
 /*
  * The sliders, one native range input per number, so the keyboard, touch and screen readers work the way
- * they do everywhere. Settings come from the slider block of each METRICS entry in tiles.js. The two that
- * make a ball curve go on the first screen, the rest in "More settings".
+ * they do everywhere. Settings come from the slider block of each METRICS entry in tiles.js. The four
+ * that change a shot the most go on the first screen, the rest in "More settings".
  */
 import { METRICS, SLIDER_METRICS, DEG, fmt, show } from "./tiles.js";
 import { clamp, snap } from "./state.js";

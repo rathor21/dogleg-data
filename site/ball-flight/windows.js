@@ -66,7 +66,7 @@ export function createWindows({ store, model, onSelect }) {
     const moved = swing && ["path", "face", "attack", "dynLoft", "clubSpeed"].some((k) => Math.abs(state[k] - swing[k]) > 0.06);
     note.textContent = !swing ? "Tap a window to see how to hit it."
       : moved ? `You have moved this swing off the ${windowName(state.window).toLowerCase()}. Tap the window to load it again.`
-        : "The bar is the height. The line is the curve from above. All nine share one scale.";
+        : "The bar is the height. The line is the curve from above. All nine share one scale and land on the target line.";
   }
 
   function stop() {
