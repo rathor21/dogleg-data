@@ -24,6 +24,10 @@ import * as Air from "../../site/weather-carry/air.js";
 import { clubTable } from "../../site/weather-carry/carry.js";
 import { createView as createStrokesView } from "../../site/strokes-benchmark/view.js";
 import { createAim } from "../../site/aim-sandbox/aim.js";
+import { readAddress as readAimAddress } from "../../site/aim-sandbox/state.js";
+import { words as aimWords } from "../../site/aim-sandbox/words.js";
+import { createHole, readAddress as readAugusta } from "../../site/augusta-12/tool-model.js";
+import { assumed as augustaAssumed, parts as augustaParts, words as augustaWords } from "../../site/augusta-12/tool-words.js";
 import * as Putt from "../../site/putting-speed/putt.js";
 import { pageView as puttView, parseQuery as puttQuery } from "../../site/putting-speed/view.js";
 import { readState as speedState, words as speedWords } from "../../site/putting-speed/words.js";
@@ -314,30 +318,56 @@ function aimSandbox() {
   const pick = rows.find((r) => r.h === 10 && r.d === 150);
   const water = hole.hazards.find((z) => z.kind === "water");
   const pinToWater = hole.width_yd / 2 - px + water.gap_yd;
-  const answer =
-    `A 10 handicap hitting 150 yards at a pin ${n0(pinToWater)} yards from water on the right should aim about ${pick.where}: ` +
-    `${n2(pick.b.expected)} expected strokes against ${n2(pick.b.flag_expected)} aiming at the flag, ${n2(pick.b.gain)} better (modeled). ` +
-    `The higher the handicap and the longer the shot, the farther from the water the best aim moves.`;
-  const verdict = (b) => (b.verdict === "tossup" ? "Tossup" : "Aim off") + (b.at_edge ? ", at search edge" : "");
-  const head = `<thead><tr><th scope="col">Handicap</th><th scope="col">Distance <span class="u">yd</span></th><th scope="col">Best aim <span class="u">from the flag</span></th><th scope="col" class="num">Best aim <span class="u">expected strokes</span></th><th scope="col" class="num">At the flag <span class="u">expected strokes</span></th><th scope="col" class="num">Gain <span class="u">strokes</span></th><th scope="col">Verdict</th></tr></thead>`;
-  const body = rows.map((r) => `<tr><th scope="row">${r.h}</th><td class="num">${r.d}</td><td>${r.where}</td><td class="num">${n2(r.b.expected)}</td><td class="num">${n2(r.b.flag_expected)}</td><td class="num">${n2(r.b.gain)}</td><td>${verdict(r.b)}</td></tr>`).join("");
+  const answer = `A 10 handicap hitting 150 yards at a flag ${n0(pinToWater)} yards from water on the right should aim about ${pick.where}. ` +
+    `That takes ${n2(pick.b.expected)} strokes on average against ${n2(pick.b.flag_expected)} aiming at the flag, by our estimate. ` +
+    `The higher your handicap and the longer the shot, the farther from the water you should aim.`;
+  const body = rows.map((r) => `<tr><th scope="row">${r.h}</th><td>${r.d} yd</td><td class="l nw">${r.where.replace(" and ", ", ").replace(" of the flag", "")}${r.b.verdict === "tossup" ? ", a toss-up" : ""}${r.b.at_edge ? ", as far as we look" : ""}</td><td>${n2(r.b.expected)}</td><td>${n2(r.b.flag_expected)}</td><td>${n2(r.b.gain)}</td></tr>`).join("\n");
+  const section = answersSection({
+    title: "Where should I aim on the green when there is water by the pin?",
+    lead: answer,
+    tables: [{
+      id: "answers-cap", title: "Best aim by handicap and distance",
+      caption: `The usual green on this page: ${n0(hole.width_yd)} yards wide and ${n0(hole.depth_yd)} deep, the flag ${n0(px)} yards right of the middle, and water ${n0(water.gap_yd)} yards off the right edge. Every number is an estimate.`,
+      html: `<thead><tr><th scope="col">Handicap</th><th scope="col">Shot</th><th scope="col" class="l">Best aim, from the flag</th><th scope="col">Strokes, best aim</th><th scope="col">Strokes, at the flag</th><th scope="col">Saved</th></tr></thead>\n<tbody>${body}</tbody>`,
+    }],
+    source: `Shot spread from our Augusta 12th model and Arccos averages, and up and downs from Arccos. Inside ${D.tossup_strokes} strokes we call it a toss-up. Past a 20 handicap we carry the trend on. <a href="#sources">Where the numbers come from</a> has every source and the limits. Set your own shot <a href="#main">in the tool above</a>.`,
+  });
+  // The first screen and the folds, for the default shot.
+  const S = readAimAddress("", D).S;
+  const o = { ratio: S.r };
+  const best = M.bestAim(hole, S.h, S.d, o);
+  const at = (aim) => M.evaluate(hole, S.h, S.d, aim, o);
+  const R = { best, flag: at(hole.pin), center: at([0, 0]), bestEval: at(best.aim), sens: M.bestAim(hole, S.h, S.d, { ...o, water_extra: D.water_sensitivity }) };
+  const w = aimWords({ S, D, M, hole, R, cur: R.bestEval, aim: best.aim });
+  const slots = { answer: w.answer(), why: w.why(), legend: w.legend(), cardsFor: `${w.setting()}. Every number is an estimate.`, compare: w.compare(), middle: w.middle(), waterCost: w.waterCost(), spreadFor: `${w.setting()}.`, pattern: w.pattern() };
+  return { file: "aim-sandbox/index.html", section, slots, answer, anchor: afterMain };
+}
 
-  const section = `<section class="card about answers" id="answers" aria-labelledby="answers-h">
-  <div class="card-head">
-    <h2 id="answers-h">Where should I aim on the green when there is water by the pin?</h2>
-  </div>
-  <p class="answers-lead">${answer}</p>
-  <p>The green below is the tool's default: ${n0(hole.width_yd)} yards wide and ${n0(hole.depth_yd)} deep, pin ${n0(px)} yards right of center, water ${n0(water.gap_yd)} yards off the right edge.</p>
-  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
-    <table class="answers-table">
-      <caption id="answers-cap">Best aim against aiming at the flag, water right with the pin right, by handicap and shot distance. Fewer expected strokes is better.</caption>
-      ${head}
-      <tbody>${body}</tbody>
-    </table>
-  </div>
-  <p class="source-line">Every number here is <span class="badge-modeled">modeled</span>: shot spread from the Dogleg Data Augusta 12 model and Arccos proximity (<a href="#s6">S6</a>), up-and-down rates from Arccos (<a href="#s7">S7</a>), depth to lateral ratio ${n1(D.ratio_default)}. Inside ${D.tossup_strokes} strokes the tool calls it a tossup. Above handicap 20 the inputs are extrapolated. Use the tool above for other greens, hazards and your own launch-monitor spread.</p>
-</section>`;
-  return { file: "aim-sandbox/index.html", section, answer, anchor: afterMain };
+// ---------------------------------------------------------------- 003 the aim tool for Augusta's 12th
+
+function augustaAim() {
+  const grids = readJson("augusta-12/data/003_sandbox_grids.json");
+  const geometry = readJson("augusta-12/data/003_chapters.json").geometry_yd;
+  const hole = createHole(grids, geometry);
+  const say = (tier, key) => {
+    const b = hole.best(tier, key, false);
+    return { ...b, off: augustaParts(b.at, grids.pins[key]).map(([v, way]) => `${v} yd ${way}`).join(", ") };
+  };
+  const PINS = ["left", "center", "sunday"];
+  const rows = grids.tiers.map((t) => `<tr><th scope="row">${t}</th>${PINS.map((k) => { const b = say(t, k); return `<td class="nw">${b.off}<span class="m">${b.toss ? "toss-up" : `saves ${n2(b.saved)}`}</span></td>`; }).join("")}</tr>`);
+  const sunday = say(15, "sunday");
+  if (!grids.tiers.every((t) => say(t, "left").toss && say(t, "center").toss && !say(t, "sunday").toss)) throw new Error("augusta-12/tool.html: the lead no longer matches the tables");
+  const answer = `At the Sunday flag, back right, a 15 handicap should aim ${sunday.off.replace(", ", " and ")} of it. That saves about ${n2(sunday.saved)} strokes against aiming at the flag, by our estimate. ` +
+    "The left and center flags are toss-ups at every handicap from 0 to 20 in calm air, so go at them.";
+  const section = answersSection({
+    title: "Where should you aim on the 12th at Augusta National?",
+    lead: answer,
+    tables: [{ id: "answers-cap", title: "Best aim by handicap and flag", caption: "Yards from each flag on a calm day, and the strokes saved against aiming at the flag. Every number is an estimate. We have none past a 20 handicap.", html: `<thead><tr><th scope="col">Handicap</th><th scope="col">Left flag</th><th scope="col">Center flag</th><th scope="col">Sunday flag</th></tr></thead>\n<tbody>${rows.join("\n")}</tbody>` }],
+    source: `Our model of the hole, with shot spread from Arccos and Shot Scope averages. Inside ${grids.tossup_threshold_strokes} strokes we call it a toss-up. <a href="#sources">Where the numbers come from</a> has every source and the limits. Set your own shot <a href="#main">in the tool above</a>.`,
+  });
+  const w = augustaWords({ S: { h: 15, ...readAugusta("") }, hole, grids, geometry });
+  const slots = { answer: w.answer(), legend: w.legend(), why: w.why(), setting: w.setting(), compare: w.compare(), flags: w.flags(), assumed: augustaAssumed(grids) };
+  return { file: "augusta-12/tool.html", section, slots, answer, anchor: afterMain };
 }
 
 // ---------------------------------------------------------------- 012 putting speed
@@ -999,7 +1029,7 @@ function writeAbstract(html, answer) {
 }
 
 const model = flightModel();
-const pages = [clubGapping(model), weatherCarry(model), strokesBenchmark(), aimSandbox(), puttingSpeed(), teePicker(), rangeBall(model), makePutt(), holeInOne(), puttStartLine(), uphillYardage(model), swingTempo(), dropOptions(), swingSpeed(), practiceShuffler(), teeShot(), fairwayWorth()];
+const pages = [clubGapping(model), weatherCarry(model), strokesBenchmark(), aimSandbox(), augustaAim(), puttingSpeed(), teePicker(), rangeBall(model), makePutt(), holeInOne(), puttStartLine(), uphillYardage(model), swingTempo(), dropOptions(), swingSpeed(), practiceShuffler(), teeShot(), fairwayWorth()];
 for (const p of pages) {
   if (/\u2014/.test(p.section + Object.values(p.slots ?? {}).join(""))) throw new Error(`${p.file}: em dash in generated text`);
   const path = join(SITE, p.file);
