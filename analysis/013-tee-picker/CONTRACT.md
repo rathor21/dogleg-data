@@ -127,7 +127,7 @@ What the page must show:
 - The verdict per set: in band, short or long, with the gap.
 - The approach table: per set, the par 4 (marked default and modeled, or typed), yards left, and the club; the `reach`, `beyond` and partial-wedge states in words.
 - The handicap panel, when `hi` and a set's CR, Slope and par are typed: Course Handicap per set, the change between the picked set and each other set, and Rule 6.2b (S10b) when pars differ. With nothing typed, one line says what to type.
-- The context panel: S3's 6,700 vs 8,100 yd line; the R&A averages (S7) with "handicap explains about 15 percent of driving distance" (S7c); the Best Tees anchors (S4) named as a 7-iron method the page does not model.
+- The context panel: S3's 6,700 vs 8,100 yd line; the R&A averages (S7) with "handicap explains about 15 percent of the spread in driving distance between golfers" (S7c); the Best Tees anchors (S4) named as a 7-iron method the page does not model.
 - A coach card: the drive, the band, the pick and the approach club on one card a coach can show on the first tee.
 - Sources and assumptions: total distance; chart rows step 25 yd; interpolation and the par-4 scale MODELED; Longleaf's club percentages credited to TrackMan with data not shown; handicap is a weak guide to distance.
 - The page never calls a set "correct" or "required". The chart is a guideline (S1).
