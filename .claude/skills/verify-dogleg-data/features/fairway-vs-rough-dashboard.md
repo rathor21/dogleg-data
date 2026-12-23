@@ -21,9 +21,11 @@ One page that says how many yards the fairway is worth, which of two balls to pl
 
 Preconditions: baseline.
 
-- **Break-even.** `$C open '/fairway-vs-rough/dashboard.html?h=20&d=150&r=moderate&b=125'`. `#answer .tile` reads `17`. `$C set --css '#yards-range' --value 200` turns it to `6`.
-- **Scramble.** `$C open '/fairway-vs-rough/dashboard.html?h=20&d=160&r=light&b=125'`. `#verdict h3` reads `Play the rough ball`. `$C set --css '#ball-rough-range' --value 155` flips it to `Play the fairway ball`.
-- **Greens hit.** `$C open '/fairway-vs-rough/dashboard.html?h=20&d=150&r=moderate#gir'`. The fold is open and `#greens` reads `30%` from the fairway. Set `#yards-range` to 200 and it reads `10%`. Under 60 it says there are no numbers.
+- **Break-even.** `$C open '/fairway-vs-rough/dashboard.html?h=20&d=150&r=moderate&b=125'`. `$C expect --css '#answer .tile' --contains 17` passes. `$C set --css '#yards-range' --value 200`, then `$C expect --css '#answer .tile' --contains 6`.
+- **Scramble.** `$C open '/fairway-vs-rough/dashboard.html?h=20&d=160&r=light&b=125'`. `$C expect --css '#verdict h3' --contains 'Play the rough ball'` passes. `$C set --css '#ball-rough-range' --value 155`, then `$C expect --css '#verdict h3' --contains 'Play the fairway ball'`.
+- **Old tab links.** `$C open '/fairway-vs-rough/dashboard.html#scramble'`. `$C expect --css '#verdict h3' --contains 'Play the rough ball'` and `$C expect --url 'd=160&r=light&b=125'` pass.
+- **Greens hit.** `$C open '/fairway-vs-rough/dashboard.html?h=20&d=150&r=moderate#gir'`. The fold is open and `$C expect --css '#greens' --contains '30%'` passes. `$C set --css '#yards-range' --value 200`, then `$C expect --css '#greens' --contains '10%'`. `$C set --css '#yards-range' --value 50`, then `$C expect --css '#greens' --contains 'no greens-hit numbers'`.
+- **Phone.** In a `--viewport phone` run, `$C open '/fairway-vs-rough/dashboard.html?h=15'`. `$C expect --css '#answer .tile' --contains 21 --on-screen` passes.
 - **Proof.** `$C shot --name dash --full`, then `$C events`.
 
 `node scripts/design/fairway-vs-rough-check.mjs` compares the page with its model at every handicap and for a Tour pro.

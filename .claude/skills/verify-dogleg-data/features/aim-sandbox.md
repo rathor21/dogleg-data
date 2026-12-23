@@ -18,12 +18,15 @@ The aim tool for Augusta's 12th lets a visitor pick a handicap, a flag and the w
 
 Preconditions: baseline.
 
-- **Open.** `$C open /augusta-12/tool.html`. `$C expect --css '#answer' --contains 'yards left of the flag'` passes. The defaults are a 15 handicap, the Sunday flag and no wind. The tiles read 6 yards left and 10 yards short.
-- **Aim at the flag.** `$C click --css '[data-aim=flag]'`. `#answer` then says `Your aim: the flag`.
-- **Wind and flag.** `$C click --css '[data-wind="1"]'` and `$C click --css '[data-pin=center]'`. `#answer` says `It's a toss-up`.
-- **State by address.** `/augusta-12/tool.html?h=20&p=sunday&w=1&ax=10&ay=150` sets everything. `ax` is yards right of the center flag's line and `ay` is the carry.
-- **No data.** `?h=27` shows `We have no numbers for a 27 handicap here` in `#no-data` and the numbers for a 20.
+- **Open.** `$C open '/augusta-12/tool.html?h=15'`. `$C expect --css '#answer' --contains 'yards left of the flag'` passes. The defaults are the Sunday flag and no wind. The tiles read 6 yards left and 10 yards short.
+- **Aim at the flag.** `$C click --css '[data-aim=flag]'`. `$C expect --css '#answer' --contains 'Your aim: the flag'` passes.
+- **Wind and flag.** `$C click --css '[data-wind="1"]'` and `$C click --css '[data-pin=center]'`. `$C expect --css '#answer' --contains 'toss-up'` passes.
+- **State by address.** `$C open '/augusta-12/tool.html?h=20&p=sunday&w=1&ax=10&ay=150'` sets everything, and `$C expect --css '#answer' --contains 'Your aim'` passes. `ax` is yards right of the center flag's line and `ay` is the carry.
+- **No data.** `$C open '/augusta-12/tool.html?h=27'`. `$C expect --css '#no-data' --contains 'no numbers for a 27 handicap'` passes and the numbers are for a 20.
+- **Phone.** In a `--viewport phone` run, `$C open '/augusta-12/tool.html?h=15'`. `$C expect --css '#answer .tile' --contains '6 | 10' --on-screen` passes.
 - **Proof.** `$C shot --name aim --full`. Then `$C events`.
+
+`node scripts/design/augusta-aim-check.mjs` compares the page with its model.
 
 ## Gotchas
 

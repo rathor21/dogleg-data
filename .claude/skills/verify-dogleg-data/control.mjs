@@ -36,11 +36,12 @@ const HELP = `control.mjs <command> [flags]     (--run <id> is needed only when 
   doctor                                     read-only health check, exit 1 if not worth driving
   open <path>                                load a page, e.g. open /ball-flight/tool.html
   click  (--role R --name N | --css S)       real mouse click
-  set    (--role R --name N | --css S) --value V   arrow keys on a slider, typing in a number box,
+  set    (--role R --name N | --css S) --value V   arrow keys on a slider, typing in a number box or stepper,
                                              option value or text on a select, on|off on a checkbox
   press  --key K                             one key press on the focused element
   read   --css S                             print text (or value) of every match
   expect --css S --contains T [--timeout ms] poll until visible text contains T, exit 1 if it never does
+                                             add --on-screen to count only what fits the window now
   expect --url T                             same for the page URL
   shot   --name N [--full]                   PNG into the run's evidence folder, once the page stops moving
   snapshot --name N                          accessibility tree + URL into the evidence folder
@@ -56,7 +57,7 @@ function parse(argv) {
   for (let i = 0; i < argv.length; i++) {
     if (!argv[i].startsWith("--")) { o._.push(argv[i]); continue; }
     const k = argv[i].slice(2);
-    if (k === "full") o.full = true;
+    if (k === "full" || k === "on-screen") o[k] = true;
     else { if (argv[i + 1] === undefined) die(`--${k} needs a value`); o[k] = argv[++i]; }
   }
   return o;
@@ -150,7 +151,7 @@ function selector(a) {
 async function setValue(page, sel, value) {
   await page.locator(sel).setTimeout(8000).wait().catch(() => die(`not found or not visible: ${sel}`));
   const h = await page.$(sel);
-  const info = await h.evaluate((e) => ({ tag: e.tagName, type: e.type, step: +e.step || 1, min: +e.min, max: +e.max, checked: e.checked }));
+  const info = await h.evaluate((e) => ({ tag: e.tagName, type: e.type, pad: /numeric|decimal/.test(e.inputMode), step: +e.step || 1, min: +e.min, max: +e.max, checked: e.checked }));
   const now = () => h.evaluate((e) => e.value);
   if (info.tag === "SELECT") {
     const v = await h.evaluate((e, want) => [...e.options].find((o) => o.value === want || o.text.trim() === want)?.value, value);
@@ -165,7 +166,8 @@ async function setValue(page, sel, value) {
   }
   const want = Number(value);
   if (!Number.isFinite(want)) die(`--value must be a number for ${sel}`);
-  if (info.type === "number") {
+  // Steppers and typed boxes on the redesigned pages are text inputs with a number pad.
+  if (info.type === "number" || (info.type === "text" && info.pad)) {
     await h.click({ count: 3 });
     await page.keyboard.type(value);
     await page.keyboard.press("Tab");
@@ -191,8 +193,11 @@ async function setValue(page, sel, value) {
   return got;
 }
 
-const visibleText = (page, css) => page.$$eval(css, (els) => els.filter((e) => e.checkVisibility()).map((e) =>
-  (["INPUT", "SELECT"].includes(e.tagName) ? e.value : e.innerText ?? e.textContent).trim()));
+// onScreen keeps the elements that fit whole inside the window, for "the phone's first screen holds the answer".
+const visibleText = (page, css, onScreen = false) => page.$$eval(css, (els, whole) => els.filter((e) => {
+  const r = e.getBoundingClientRect();
+  return e.checkVisibility() && (!whole || (r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth));
+}).map((e) => (["INPUT", "SELECT"].includes(e.tagName) ? e.value : e.innerText ?? e.textContent).trim()), onScreen);
 
 async function client(cmd, a) {
   const run = findRun(a.run);
@@ -254,7 +259,7 @@ async function client(cmd, a) {
       const end = Date.now() + Number(a.timeout || 10000);
       let got;
       do {
-        got = a.url !== undefined ? page.url() : (await visibleText(page, a.css)).join(" | ");
+        got = a.url !== undefined ? page.url() : (await visibleText(page, a.css, a["on-screen"])).join(" | ");
         if (got.replace(/\s+/g, " ").includes(want)) { say(`PASS ${a.css || "url"} contains "${want}": ${got.replace(/\s+/g, " ").slice(0, 300)}`); return; }
         await sleep(150);
       } while (Date.now() < end);
