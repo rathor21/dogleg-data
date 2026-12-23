@@ -1,28 +1,35 @@
 <!DOCTYPE html>
+<!--
+Tool 005, the weather tool. Contract: analysis/005-weather-carry/CONTRACT.md. Look: .impeccable.md.
+words.js writes the words and holds the address keys, chart.js draws the two charts, app.js wires the controls,
+air.js and carry.js are the model. tests/parity.mjs checks every data-num number below. The parts between "slot"
+comments and the search answers come from scripts/seo/prerender.mjs.
+-->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Golf distance in cold weather and at altitude: carry by club · Dogleg Data</title>
 <!-- seo -->
 <meta name="description" content="How much farther does the ball go at altitude, and how much shorter in the cold? Enter the temperature and course elevation to see each club's carry today next to a standard day (70 F, sea level), with a printable yardage card.">
 <link rel="canonical" href="https://doglegdata.com/weather-carry/">
-<meta name="theme-color" content="#F4EDE0">
-<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<meta name="theme-color" content="#0c5239">
+<link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Golf distance in cold weather and at altitude: carry by club · Dogleg Data">
-<meta property="og:description" content="Cold air shortens every club and thin air at altitude lengthens it. Enter the temperature and course elevation, then read each club's carry today against a standard day.">
+<meta property="og:description" content="Cold air shortens every club and thin air at altitude lengthens it. Set the temperature and course elevation, then read each club's carry today against a standard day.">
 <meta property="og:url" content="https://doglegdata.com/weather-carry/">
 <meta property="og:site_name" content="Dogleg Data">
-<meta property="og:image" content="https://doglegdata.com/weather-carry/art/hero-1376.webp">
-<meta property="og:image:width" content="1376">
-<meta property="og:image:height" content="768">
-<meta property="og:image:alt" content="Retro illustration: the same golf shot carries shorter on a cold sea-level links than on a warm mountain course">
+<meta property="og:image" content="https://doglegdata.com/weather-carry/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="How far will my ball carry today? A 7-iron on a 40 degree morning lands 3.5 yards short of a 70 degree day.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Golf distance in cold weather and at altitude: carry by club · Dogleg Data">
-<meta name="twitter:description" content="Cold air shortens every club and thin air at altitude lengthens it. Enter the temperature and course elevation, then read each club's carry today against a standard day.">
-<meta name="twitter:image" content="https://doglegdata.com/weather-carry/art/hero-1376.webp">
+<meta name="twitter:description" content="Cold air shortens every club and thin air at altitude lengthens it. Set the temperature and course elevation, then read each club's carry today against a standard day.">
+<meta name="twitter:image" content="https://doglegdata.com/weather-carry/share.png">
+<meta name="twitter:image:alt" content="How far will my ball carry today? A 7-iron on a 40 degree morning lands 3.5 yards short of a 70 degree day.">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -34,7 +41,7 @@
       "url": "https://doglegdata.com/weather-carry/",
       "applicationCategory": "Sports",
       "operatingSystem": "Any (web browser)",
-      "image": "https://doglegdata.com/weather-carry/art/hero-1376.webp",
+      "image": "https://doglegdata.com/weather-carry/share.png",
       "description": "Enter the air temperature and course elevation, with optional humidity, pressure, player type and club speed. The tool shows each club's carry today next to its carry on a standard day (70 F, sea level, 50% humidity), the change in yards and a printable yardage card.",
       "publisher": { "@id": "https://doglegdata.com/#org" }
     },
@@ -44,8 +51,8 @@
       "url": "https://doglegdata.com/weather-carry/",
       "name": "Golf distance in cold weather and at altitude: carry by club · Dogleg Data",
       "description": "How much farther does the ball go at altitude, and how much shorter in the cold? Enter the temperature and course elevation to see each club's carry today next to a standard day (70 F, sea level), with a printable yardage card.",
-      "abstract": "At 5,000 feet, about Denver's elevation, an amateur's 7-iron carries about 10 yards farther than at sea level (+7.3%) and the driver about 8 yards farther (modeled). At 40 F the same 7-iron carries about 3.5 yards shorter than on a 70 F day, and the driver about 2.7 yards shorter.",
-      "primaryImageOfPage": "https://doglegdata.com/weather-carry/art/hero-1376.webp",
+      "abstract": "At 5,000 feet, about Denver's elevation, an amateur's 7-iron carries about 10 yards farther than at sea level (+7.3%) and the driver about 8 yards farther, an estimate. At 40°F the same 7-iron carries about 3.5 yards shorter than on a 70°F day, and the driver about 2.7 yards shorter.",
+      "primaryImageOfPage": "https://doglegdata.com/weather-carry/share.png",
       "mainEntity": { "@id": "https://doglegdata.com/weather-carry/#tool" },
       "isPartOf": { "@type": "WebSite", "name": "Dogleg Data", "url": "https://doglegdata.com/" },
       "publisher": {
@@ -60,295 +67,248 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="weather.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Gothic&amp;family=Libre+Franklin:wght@400;600;800&amp;display=swap">
+<link rel="stylesheet" href="../assets/css/dd.css">
+<style>
+/* The yardage card prints alone. */
+.card-link { display: none; }
+#card-table tbody tr { cursor: pointer; }
+#published td { white-space: normal; }
+@media (max-width: 389px) { #card-table { font-size: 14px; } #card-table :is(th, td) { padding-left: 3px; } #card-table :is(th, td):first-child { padding-left: 0; } }
+@media (max-width: 359px) { #card-table th { letter-spacing: -.03em; } #card-table :is(th, td) { padding-left: 2px; } }
+#trap { margin-bottom: 18px; }
+@media print {
+  .is-card-only :is(.site-head, .site-foot, .is-top, .is-rough, .answers, .share, .fold:not(#card)) { display: none !important; }
+  .is-card-only .card-link { display: block; }
+}
+</style>
 </head>
 <body>
-<a class="skip-link" href="#tool">Skip to the tool</a>
-<div class="wrap">
-
-<header class="page-head">
-  <div class="brand">
-    <svg class="mark" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dogleg Data mark">
-      <path d="M8 28 V14 Q8 8 14 8 H21" fill="none" stroke="#1C1B18" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="26" cy="8" r="3.5" fill="#C05A36"/>
-    </svg>
-    <span class="wordmark">Dogleg Data</span>
-    <div class="seg seg-sm units" role="radiogroup" aria-label="Units" id="units-seg">
-      <button type="button" role="radio" aria-checked="true" data-u="us">US</button>
-      <button type="button" role="radio" aria-checked="false" data-u="metric">Metric</button>
-    </div>
-    <a class="home-link" href="/">&larr; <span class="long">Dogleg Data </span>home</a>
-  </div>
-  <div class="head-grid">
-    <div class="head-copy">
-      <h1>How far your ball carries today</h1>
-      <p class="lede"><span class="lede-long">Cold, dense air shortens every club. Thin air at altitude lengthens it. Set the day and read each club </span><span class="lede-short">Each club today </span>against a standard day.</p>
-    </div>
-    <!-- HERO ART: on phones the headline result must stay on the first screen, so the art
-         sits beside the title from 700 px up and is display:none below that.
-         loading="lazy" keeps phones from downloading an image they never show;
-         at 700 px and up it sits in the first viewport, so it loads at once. -->
-    <figure class="hero-art" id="hero-art" data-slot="hero-art">
-      <img src="art/hero-720.webp" srcset="art/hero-720.webp 720w, art/hero-1376.webp 1376w" sizes="(min-width:1100px) 24rem, 36vw" width="1376" height="768" loading="lazy" decoding="async" alt="Retro illustration: the same golf shot carries shorter on a cold sea-level links than on a warm mountain course">
-    </figure>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="logo" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 28V14Q8 8 14 8H21" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/><circle cx="27" cy="8" r="3.8" fill="#f6b3c6"/></svg>Dogleg Data</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="../tools/">Tools</a>
+      <a href="../#research">Research</a>
+      <a href="../about/#method">Method</a>
+      <a href="../cite/">Cite us</a>
+    </nav>
   </div>
 </header>
 
-<div id="app-loading" class="state-msg" role="status">Loading the carry model&hellip;</div>
-<div id="app-error" class="state-msg state-error" role="alert" hidden>Could not load the ball flight data. Try refreshing the page.</div>
-<noscript><div class="state-msg state-error">The carry adjuster needs JavaScript. Turn it on and reload.</div></noscript>
+<main id="main">
 
-<main id="tool" class="tool" hidden>
-
-  <!-- Headline result for the selected club -->
-  <section class="card result" aria-labelledby="hl-text" aria-live="polite">
-    <div class="result-top">
-      <label class="club-pick">
-        <span class="field-label">Club</span>
-        <span class="select-wrap"><select id="club-select" aria-label="Club"></select></span>
-      </label>
-      <span class="kicker" id="hl-player"></span>
+<section class="band is-green is-top">
+  <div class="wrap">
+    <h1>How far will my ball carry today?</h1>
+    <div class="picks needs-js">
+      <label class="field">Club<select id="club"><option value="driver">Driver</option><option value="3w">3-wood</option><option value="5w">5-wood</option><option value="hybrid">Hybrid</option><option value="3i">3-iron</option><option value="4i">4-iron</option><option value="5i">5-iron</option><option value="6i">6-iron</option><option value="7i" selected>7-iron</option><option value="8i">8-iron</option><option value="9i">9-iron</option><option value="pw">Pitching wedge</option></select></label>
+      <div class="field typed-slider" id="temp"></div>
+      <div class="field typed-slider" id="elev"></div>
     </div>
-    <p class="hl-text" id="hl-text"></p>
-    <dl class="hl-stats">
-      <div class="stat stat-today"><dt>Today</dt><dd id="hl-today"></dd></div>
-      <div class="stat"><dt>Standard day</dt><dd id="hl-std"></dd></div>
-      <div class="stat stat-change"><dt>Change</dt><dd id="hl-change"></dd></div>
-    </dl>
-    <p class="hl-plays" id="hl-plays"></p>
-    <p class="hl-base">Standard day: 70&nbsp;F, sea level, 50% humidity<span class="wide-only">, <span data-num="std-pressure-inhg">29.92</span>&nbsp;inHg. Same swing both days</span>.</p>
-  </section>
-
-  <!-- Conditions -->
-  <section class="card inputs" aria-labelledby="cond-title">
-    <h2 id="cond-title" class="inputs-head">Today&rsquo;s conditions</h2>
-    <div class="core">
-      <div class="stepper-field">
-        <label class="field-label" for="t-input"><span class="wide-only">Air t</span><span class="lede-short">T</span>emperature <span class="lbl-unit" id="t-lunit">F</span></label>
-        <div class="stepper" data-key="t">
-          <button type="button" class="step" data-dir="-1" aria-label="Colder">&minus;</button>
-          <span class="step-val"><input id="t-input" type="text" inputmode="decimal" autocomplete="off"><span class="unit" id="t-unit">F</span></span>
-          <button type="button" class="step" data-dir="1" aria-label="Warmer">+</button>
-        </div>
-      </div>
-      <div class="stepper-field">
-        <label class="field-label" for="e-input"><span class="wide-only">Course e</span><span class="lede-short">E</span>levation <span class="lbl-unit" id="e-lunit">ft</span></label>
-        <div class="stepper" data-key="e">
-          <button type="button" class="step" data-dir="-1" aria-label="Lower">&minus;</button>
-          <span class="step-val"><input id="e-input" type="text" inputmode="decimal" autocomplete="off"><span class="unit" id="e-unit">ft</span></span>
-          <button type="button" class="step" data-dir="1" aria-label="Higher">+</button>
-        </div>
-      </div>
-    </div>
-    <p class="range-note" id="range-note">20 to 110&nbsp;F, &minus;100 to 10,000&nbsp;ft.</p>
-
-    <button type="button" class="more-toggle" id="more-toggle" aria-expanded="false" aria-controls="more-panel">
-      <span>More: pressure, player, club speed, humidity</span>
-      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-    </button>
-
-    <div class="more-panel" id="more-panel" hidden>
-      <div class="more-grid">
-        <div class="stepper-field">
-          <label class="field-label" for="cs-input">Club speed <span class="lbl-unit">mph</span></label>
-          <div class="stepper stepper-sm" data-key="cs">
-            <button type="button" class="step" data-dir="-1" aria-label="Slower">&minus;</button>
-            <span class="step-val"><input id="cs-input" type="text" inputmode="decimal" autocomplete="off"><span class="unit">mph</span></span>
-            <button type="button" class="step" data-dir="1" aria-label="Faster">+</button>
-          </div>
-          <span class="cs-row"><span class="cs-club" id="cs-club"></span>
-          <button type="button" class="link-btn" id="cs-reset" hidden>Back to preset</button></span>
-        </div>
-        <div class="stepper-field">
-          <label class="field-label" for="h-input">Humidity <span class="lbl-unit">%</span></label>
-          <div class="stepper stepper-sm" data-key="h">
-            <button type="button" class="step" data-dir="-1" aria-label="Drier">&minus;</button>
-            <span class="step-val"><input id="h-input" type="text" inputmode="decimal" autocomplete="off"><span class="unit">%</span></span>
-            <button type="button" class="step" data-dir="1" aria-label="More humid">+</button>
-          </div>
-        </div>
-      </div>
-      <fieldset class="pressure">
-        <legend class="field-label">Pressure</legend>
-        <div class="seg seg-sm seg-fill" role="radiogroup" aria-label="Pressure reading" id="pkind-seg">
-          <button type="button" role="radio" aria-checked="true" data-k="none">None</button>
-          <button type="button" role="radio" aria-checked="false" data-k="al">From a weather app</button>
-          <button type="button" role="radio" aria-checked="false" data-k="ps">Station</button>
-        </div>
-        <div class="p-row" id="p-row" hidden>
-          <span class="step-val p-val"><input id="p-input" type="text" inputmode="decimal" autocomplete="off" aria-label="Pressure reading"><span class="unit" id="p-unit">inHg</span></span>
-          <span class="p-kind" id="p-kind"></span>
-        </div>
-        <p class="p-note" id="p-note">Weather apps show sea-level pressure. Entered as station pressure, it erases the altitude effect.</p>
-        <p class="p-warn" id="p-warn" hidden></p>
-      </fieldset>
-      <div class="player-field">
-        <span class="field-label" id="player-label">Player</span>
-        <div class="seg seg-sm seg-fill" role="radiogroup" aria-labelledby="player-label" id="player-seg">
-          <button type="button" role="radio" aria-checked="false" data-p="pga">PGA Tour</button>
-          <button type="button" role="radio" aria-checked="false" data-p="lpga">LPGA Tour</button>
-          <button type="button" role="radio" aria-checked="true" data-p="amateur">Amateur</button>
-        </div>
-      </div>
-    </div>
-    <p class="air-line" id="air-line"></p>
-  </section>
-
-  <!-- Yardage card -->
-  <section class="card table-card" id="card" aria-labelledby="card-title">
-    <div class="card-head">
-      <h2 id="card-title">Yardage card</h2>
-      <div class="card-actions">
-        <button type="button" class="btn btn-primary btn-mini" id="print-btn">
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6V2h8v4M4 12H2V7h12v5h-2M4 10h8v4H4z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-          Print card
-        </button>
-        <button type="button" class="btn btn-ghost btn-mini" id="share-btn">Copy link</button>
-        <span class="copy-status" id="copy-status" role="status"></span>
-      </div>
-    </div>
-    <p class="card-cond" id="card-cond"></p>
-    <div class="table-wrap">
-      <table class="carry-table" id="carry-table">
-        <caption class="sr-only">Carry by club on a standard day and today</caption>
-        <thead>
-          <tr><th scope="col"><span class="th-l">Club</span></th><th scope="col" class="num"><span class="th-l">Standard</span><span class="th-u" id="th-u1">yd</span></th><th scope="col" class="num"><span class="th-l">Today</span><span class="th-u" id="th-u2">yd</span></th><th scope="col" class="num"><span class="th-l">Change</span><span class="th-u" id="th-u3">yd</span></th><th scope="col" class="num pct"><span class="th-l">Change</span><span class="th-u">%</span></th></tr>
-        </thead>
-        <tbody id="carry-body"></tbody>
-      </table>
-    </div>
-    <p class="card-foot" id="lpga-note" hidden>* LPGA Tour tables have no 3-iron, so its row repeats the 4-iron.</p>
-    <p class="card-foot">Carry from the Dogleg Data ball flight model, preset swing for the player. Standard day: 70&nbsp;F, sea level, 50% humidity. <span class="badge-modeled">modeled</span></p>
-  </section>
-
-  <!-- Side profile -->
-  <section class="card profile" aria-labelledby="profile-title">
-    <h2 id="profile-title">Flight, standard day and today</h2>
-    <svg id="profile-svg" class="profile-svg" viewBox="0 0 600 230" role="img" aria-labelledby="profile-desc"><desc id="profile-desc"></desc></svg>
-    <p class="legend"><span class="lg-item"><span class="key key-std"></span> <span id="lg-std">Standard day</span></span> <span class="lg-item"><span class="key key-today"></span> <span id="lg-today">Today</span></span></p>
-  </section>
-</main>
-
-<section class="sources" id="how" aria-labelledby="how-title">
-  <h2 id="how-title">What this answers and how to use it</h2>
-  <ul class="assume">
-    <li><strong>The question.</strong> How far does each club carry today, compared with a standard day (70&nbsp;F, sea level, 50% humidity)? The tool changes the air and keeps the swing the same on both days.</li>
-    <li><strong>At the range.</strong> Enter the air temperature and the course elevation. Pick a club to read its change in yards. The table shows the whole bag.</li>
-    <li><strong>Before a trip.</strong> Set the destination&rsquo;s elevation and the forecast temperature, open &ldquo;More&rdquo; to pick the player type or enter a club speed, then print the card. It carries the conditions and the date. &ldquo;Copy link&rdquo; saves the scenario in the URL.</li>
-    <li><strong>Where the numbers come from.</strong> Air density follows the CIPM-2007 moist-air equation (S1 to S5) with standard-atmosphere pressure for the elevation (S8, S10). The carries come from the Dogleg Data ball flight model flying that air. The field figures in the table below are published rules of thumb (S13 to S20), shown for comparison only.</li>
-  </ul>
+  </div>
 </section>
+
+<section class="band is-rough" data-card>
+  <div class="wrap duo is-flight">
+    <div>
+      <div class="answer" id="answer" aria-live="polite"><!-- slot:answer --><div class="tile is-red">141</div><p class="unit">yards of carry with your <span style="white-space:nowrap">7-iron</span>, an estimate</p><ul class="facts"><li><b>−3.5</b>yards on a 40°F day</li><li><b>+10.3</b>yards at 5,000 ft</li></ul><p>That is the same as on a standard day, 70°F at sea level. Move the temperature or the elevation to see what changes.</p><p class="source">An estimate from our ball flight model with an average amateur's swing. It leaves out wind and roll.</p><!-- /slot:answer --></div>
+      <p class="msg is-error after" id="app-error" role="alert" hidden>The controls did not load. These numbers are for a 7-iron on a 70&deg;F day at sea level. Reload the page to try again.</p>
+      <noscript><p class="msg after">These numbers are for a 7-iron on a 70&deg;F day at sea level. Turn on JavaScript to set your own. The tables below have more days.</p></noscript>
+    </div>
+    <div>
+      <div class="picture" id="flight"></div>
+      <div class="btns needs-js"><a class="btn is-green" href="#card">Every club today</a><button class="btn is-plain" type="button" data-print-card>Print my yardage card</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap duo is-side">
+    <div class="folds">
+
+      <details class="fold needs-js" id="settings"><summary>Club speed, player, pressure and units</summary>
+        <div class="fields is-wide">
+          <div><div class="field typed-slider" id="club-speed"></div><button class="btn is-plain" type="button" id="speed-reset" hidden>Back to the average speed</button></div>
+          <div class="field typed-slider" id="humidity"></div>
+          <div class="field"><span id="player-l">Swing of</span><div class="seg" id="player" role="group" aria-labelledby="player-l"><button type="button" data-v="amateur">Amateur</button><button type="button" data-v="pga">PGA</button><button type="button" data-v="lpga">LPGA</button></div></div>
+          <div class="field"><span id="units-l">Units</span><div class="seg" id="units" role="group" aria-labelledby="units-l"><button type="button" data-v="us">US</button><button type="button" data-v="metric">Metric</button></div></div>
+          <div class="field"><span id="pressure-kind-l">Pressure reading</span><div class="seg" id="pressure-kind" role="group" aria-labelledby="pressure-kind-l"><button type="button" data-v="none">None</button><button type="button" data-v="al">Weather app</button><button type="button" data-v="ps">Station</button></div></div>
+          <label class="field" id="reading-field" hidden><span id="reading-label">Pressure, inHg</span><input id="reading" inputmode="decimal" autocomplete="off"></label>
+        </div>
+        <p>The swing is an average amateur's until you change it. We have no carry by handicap for this model, so set your own club speed if you know it. It counts for the club you picked.</p>
+        <p>A weather app shows pressure corrected to sea level, and we convert it for your elevation. A station reading is taken at the course. If you type an app's number as a station reading, it hides what the altitude does.</p>
+        <div class="msg" id="trap" hidden><p id="trap-text"></p><button class="btn is-green after" type="button" id="trap-fix">Use it as a weather app reading</button></div>
+        <p id="air-line"></p>
+      </details>
+
+      <details class="fold" id="card"><summary>Yardage card: every club today</summary>
+        <p id="card-day"><!-- slot:day -->70°F, sea level, 50% humidity, standard pressure, Amateur.<!-- /slot:day --></p>
+        <table class="data is-compact" id="card-table"><!-- slot:card --><thead><tr><th scope="col">Club</th><th scope="col">Standard, yd</th><th scope="col">Today, yd</th><th scope="col">Change, yd</th><th scope="col">Change, %</th></tr></thead>
+<tbody><tr data-club="driver"><th scope="row">Driver</th><td>213</td><td>213</td><td>0.0</td><td>0.0</td></tr>
+<tr data-club="3w"><th scope="row">3-wood</th><td>199</td><td>199</td><td>0.0</td><td>0.0</td></tr>
+<tr data-club="5w"><th scope="row">5-wood</th><td>190</td><td>190</td><td>0.0</td><td>0.0</td></tr>
+<tr data-club="hybrid"><th scope="row">Hybrid</th><td>181</td><td>181</td><td>0.0</td><td>0.0</td></tr>
+<tr data-club="3i"><th scope="row">3-iron</th><td>176</td><td>176</td><td>0.0</td><td>0.0</td></tr>
+<tr data-club="4i"><th scope="row">4-iron</th><td>171</td><td>171</td><td>0.0</td><td>0.0</td></tr>
+<tr data-club="5i"><th scope="row">5-iron</th><td>163</td><td>163</td><td>0.0</td><td>0.0</td></tr>
+<tr data-club="6i"><th scope="row">6-iron</th><td>153</td><td>153</td><td>0.0</td><td>0.0</td></tr>
+<tr data-club="7i" class="is-on"><th scope="row">7-iron</th><td>141</td><td>141</td><td>0.0</td><td>0.0</td></tr>
+<tr data-club="8i"><th scope="row">8-iron</th><td>131</td><td>131</td><td>0.0</td><td>0.0</td></tr>
+<tr data-club="9i"><th scope="row">9-iron</th><td>121</td><td>121</td><td>0.0</td><td>0.0</td></tr>
+<tr data-club="pw"><th scope="row">Pitching wedge</th><td>106</td><td>106</td><td>0.0</td><td>0.0</td></tr></tbody><!-- /slot:card --></table>
+        <p id="card-note"></p>
+        <p class="source">Carry is an estimate from our ball flight model. A standard day is 70&deg;F at sea level with 50% humidity and <span data-num="std-pressure-inhg">29.92</span> inHg of pressure. The swing is the same on both days.</p>
+        <p class="card-link" id="card-link"></p>
+        <button class="btn is-green needs-js" type="button" data-print-card>Print the card</button>
+      </details>
+
+      <details class="fold" id="why"><summary>Why weather changes your carry</summary>
+        <div class="figure needs-js">
+          <h3 class="figure-title" id="temp-title"></h3>
+          <div class="picture" id="temp-chart"></div>
+          <figcaption>Red line: our model, an estimate for the air alone. Blue band: 1 to 2.5 yards for each 10&deg;F, from published figures that include a warmer ball (<a href="#s13">S13</a> to <a href="#s17">S17</a>).</figcaption>
+        </div>
+        <p><b>We leave out the temperature of the ball, wind and roll.</b> A cold ball comes off the face slower (<a href="#s23">S23</a>). The tool changes the air and holds your swing.</p>
+        <div class="figure needs-js">
+          <h3 class="figure-title" id="elev-title"></h3>
+          <div class="picture" id="elev-chart"></div>
+          <figcaption>Red line: our model, an estimate. Blue band: 1.16% to 1.2% for each 1,000 feet, from published figures (<a href="#s19">S19</a>, <a href="#s20">S20</a>).</figcaption>
+        </div>
+        <p>Thick air slows the ball more, and it lifts it more too. Cold air is thicker, so the club carries shorter. Air gets thinner as you go up. On a standard day it weighs <span data-num="std-density">1.194</span> kg/m&sup3;. At 5,000 feet and the same temperature it is <span data-num="thinner-5000">17</span>% thinner, a ratio of <span data-num="ratio-5000">0.83</span>. Titleist says "about 14%" (<a href="#s19">S19</a>) because it also cools the air with height, a ratio of <span data-num="ratio-5000-isa">0.86</span>. We keep your temperature.</p>
+        <p>Humid air is lighter than dry air, and the effect is small. From dry air to 100% humidity at 70&deg;F, a Tour pro's carry gains <span data-num="humid-gain-lo">0.6</span> to <span data-num="humid-gain-hi">1.0</span> yards (<a href="#s21">S21</a>).</p>
+        <h3>What others have published</h3>
+        <p>These rules of thumb come from real days, so they include the temperature of the ball as well as the air. That is one reason they run above our model.</p>
+        <table class="data is-compact" id="published">
+          <thead><tr><th scope="col">For each 10&deg;F warmer</th><th scope="col" class="l">Club</th><th scope="col">Carry</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Arccos (<a href="#s17">S17</a>)</th><td class="l">average player</td><td>just over 1 yd</td></tr>
+            <tr><th scope="row">TrackMan (<a href="#s13">S13</a>)</th><td class="l">9-iron</td><td>1.75 yd</td></tr>
+            <tr><th scope="row">Foresight (<a href="#s14">S14</a>)</th><td class="l">driver</td><td>about 2 yd</td></tr>
+            <tr><th scope="row">GOLF.com (<a href="#s15">S15</a>)</th><td class="l">driver, 155 mph ball</td><td>about 2 yd</td></tr>
+            <tr><th scope="row">GOLF.com (<a href="#s16">S16</a>)</th><td class="l">driver, 155 mph ball</td><td>2.5 yd</td></tr>
+            <tr class="is-on needs-js"><th scope="row">Our model, air alone</th><td class="l" id="who-10"></td><td id="per-10"></td></tr>
+          </tbody>
+          <thead><tr><th scope="col">For each 1,000 ft higher</th><th scope="col" class="l">Club</th><th scope="col">Carry</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Titleist (<a href="#s19">S19</a>)</th><td class="l">any</td><td>1.16%</td></tr>
+            <tr><th scope="row">MyGolfSpy (<a href="#s20">S20</a>)</th><td class="l">any</td><td>1.2%</td></tr>
+            <tr><th scope="row">GOLF.com (<a href="#s15">S18</a>)</th><td class="l">driver</td><td>2.5 yd</td></tr>
+            <tr><th scope="row">GOLF.com (<a href="#s16">S18b</a>)</th><td class="l">driver, 155 mph ball</td><td>4.5 yd</td></tr>
+            <tr class="is-on needs-js"><th scope="row">Our model</th><td class="l" id="who-1k"></td><td id="per-1k"></td></tr>
+          </tbody>
+        </table>
+      </details>
+
+      <details class="fold" id="how"><summary>How a coach uses it</summary>
+        <ul>
+          <li><b>At the range.</b> Set the temperature and the elevation, then pick a club to read its change. The card has the whole bag.</li>
+          <li><b>Before a trip.</b> Set the elevation of the course and the forecast temperature. Set the player or a club speed, then print the card. It carries the day's conditions and the date.</li>
+          <li><b>Send it on.</b> Copy link keeps the whole day in the address.</li>
+        </ul>
+      </details>
+
+      <details class="fold" id="sources"><summary>Where the numbers come from</summary>
+        <h3>How it works</h3>
+        <ul>
+          <li><b>The air.</b> We work out its density from the CIPM-2007 equation for moist air (<a href="#s1">S1 to S5</a>). With no pressure reading we use the standard pressure for the elevation (<a href="#s8">S8</a>, <a href="#s10">S10</a>).</li>
+          <li><b>The carry.</b> The numbers are modeled. Our <a href="../ball-flight/tool.html">ball flight lab</a>'s model flies the same swing through both kinds of air. The published figures are there to compare with and do not change the answer.</li>
+          <li><b>A standard day.</b> 70&deg;F at sea level, 50% humidity, 101,325 Pa: the air our ball flight model uses, <span data-num="std-density">1.194</span> kg/m&sup3;.</li>
+        </ul>
+        <h3>Limits</h3>
+        <ul>
+          <li><b>Left out.</b> The temperature of the ball (<a href="#s23">S23</a>), wind and roll. The swing stays the same on both days.</li>
+          <li><b>TrackMan's numbers start from another day.</b> It sets everything to 77&deg;F at sea level (<a href="#s22">S22</a>). Compare the change in yards and leave the carries themselves alone.</li>
+          <li><b>The pressure trap.</b> A weather app's pressure is corrected to sea level. Typed as a station reading at 5,000 feet it makes the air <span data-num="trap-denser">20</span>% thicker and hides the gain. We convert an app's reading to station pressure (<a href="#s8">S8</a>).</li>
+          <li><b>Slow swings at altitude.</b> Thin air also holds a ball up less. In our model a slow driver swing can lose carry in it.</li>
+        </ul>
+        <h3>Sources</h3>
+        <ul>
+          <li id="s1"><b>S1 to S4.</b> Picard et al., CIPM-2007 equation for the density of moist air, <a href="https://www.nist.gov/system/files/documents/calibrations/CIPM-2007.pdf">Metrologia 45 (2008)</a>. Density, vapor pressure and enhancement factor.</li>
+          <li id="s5"><b>S5.</b> NIST, <a href="https://physics.nist.gov/cgi-bin/cuu/Value?r">molar gas constant</a>, 2022 CODATA.</li>
+          <li id="s8"><b>S8.</b> National Weather Service, <a href="https://www.weather.gov/media/epz/wxcalc/stationPressure.pdf">station pressure from altimeter setting</a>.</li>
+          <li id="s10"><b>S10.</b> US Standard Atmosphere 1976, <a href="https://ntrs.nasa.gov/citations/19770009539">NOAA-S/T 76-1562</a>. Base values 101,325 Pa, 288.15 K, 6.5 K/km.</li>
+          <li id="s12"><b>S12.</b> Sutherland's law for viscosity, <a href="https://ftp.cfd-online.com/Wiki/Sutherland_law">CFD-Online</a>. Checked against NASA Glenn (S11).</li>
+          <li id="s13"><b>S13.</b> TrackMan, <a href="https://www.trackman.com/blog/morning-vs-afternoon-numbers">Morning vs afternoon numbers</a>.</li>
+          <li id="s14"><b>S14.</b> Foresight Sports, <a href="https://www.foresightsports.com/blogs/golf-tips/how-altitude-affects-golf-ball-distance">How altitude affects golf ball distance</a>.</li>
+          <li id="s15"><b>S15, S18.</b> GOLF.com, <a href="https://golf.com/instruction/heat-altitude-affect-golf-ball-distance/">heat and altitude</a> (2018), with TrackMan.</li>
+          <li id="s16"><b>S16, S18b.</b> GOLF.com, <a href="https://golf.com/instruction/weather-conditions-effect-golf-ball/">weather conditions</a> (2019), with TrackMan.</li>
+          <li id="s17"><b>S17.</b> Arccos, <a href="https://www.arccosgolf.com/blogs/community/weather-or-not-prepare-for-course-conditions">Weather or not</a>.</li>
+          <li id="s19"><b>S19.</b> Titleist, <a href="https://www.titleist.com/teamtitleist/gb/b/weblog/posts/the-effect-of-altitude-on-golf-ball-performance">The effect of altitude on golf ball performance</a> (read through search summaries).</li>
+          <li id="s20"><b>S20.</b> MyGolfSpy, <a href="https://mygolfspy.com/news-opinion/instruction/golf-distance-chart-for-altitude-how-to-adjust-your-yardages/">golf distance chart for altitude</a>.</li>
+          <li id="s21"><b>S21.</b> GOLF.com 2018: humidity had almost no effect on carry. The yards come from our model.</li>
+          <li id="s22"><b>S22.</b> TrackMan, <a href="https://www.trackman.com/blog/normalization-feature-explained">Normalization feature explained</a>.</li>
+          <li id="s23"><b>S23.</b> Golf Monthly, <a href="https://golfmonthly.com/features/how-does-temperature-affect-golf-ball-performance">How temperature affects golf ball performance</a>.</li>
+        </ul>
+        <p>The full log is <a href="https://github.com/rathor21/dogleg-data/blob/main/analysis/005-weather-carry/SOURCES.md">SOURCES.md</a> on GitHub.</p>
+      </details>
+
+    </div>
+    <div class="share">
+      <button class="btn is-green needs-js" type="button" data-copy="link">Copy link</button>
+      <button class="btn is-green needs-js" type="button" data-copy="cite">Copy citation</button>
+      <button class="btn is-plain needs-js" type="button" data-print>Print</button>
+      <a class="see" href="../club-gapping/">Next: how far should you hit each club?</a>
+    </div>
+  </div>
+</section>
+
+</main>
 
 <!-- prerender:start -->
 <!-- Generated by scripts/seo/prerender.mjs from this page's own model. Edit the script and rerun it; hand edits here are overwritten. -->
-<section class="sources answers" id="answers" aria-labelledby="answers-title">
-  <h2 id="answers-title">How much farther does a golf ball go at altitude, and how much shorter in the cold?</h2>
-  <p class="answers-lead">At 5,000 feet, about Denver's elevation, an amateur's 7-iron carries about 10 yards farther than at sea level (+7.3%) and the driver about 8 yards farther (modeled). At 40 F the same 7-iron carries about 3.5 yards shorter than on a 70 F day, and the driver about 2.7 yards shorter.</p>
-  <p>Each change is against a standard day: 70&nbsp;F, sea level, 50% humidity. The swing stays the same; only the air changes.</p>
-  <h3 class="field-h">Golf ball distance in cold and hot weather, at sea level</h3>
-  <div class="table-wrap answers-wrap" tabindex="0" role="region" aria-labelledby="answers-temp-cap">
-    <table class="field-table answers-table">
-      <caption id="answers-temp-cap">Amateur 7-iron and driver carry by air temperature at sea level, 50% humidity, against a 70 F standard day</caption>
-      <thead><tr><th scope="col">Temperature</th><th scope="col" class="num">7-iron carry, yd</th><th scope="col" class="num">7-iron change, yd</th><th scope="col" class="num">7-iron change, %</th><th scope="col" class="num">Driver carry, yd</th><th scope="col" class="num">Driver change, yd</th><th scope="col" class="num">Driver change, %</th></tr></thead>
-      <tbody><tr><th scope="row">40 F</th><td class="num">138</td><td class="num">-3.5</td><td class="num">-2.5</td><td class="num">210</td><td class="num">-2.7</td><td class="num">-1.3</td></tr><tr><th scope="row">50 F</th><td class="num">139</td><td class="num">-2.3</td><td class="num">-1.6</td><td class="num">211</td><td class="num">-1.8</td><td class="num">-0.8</td></tr><tr><th scope="row">60 F</th><td class="num">140</td><td class="num">-1.2</td><td class="num">-0.8</td><td class="num">212</td><td class="num">-0.9</td><td class="num">-0.4</td></tr><tr><th scope="row">70 F</th><td class="num">141</td><td class="num">0.0</td><td class="num">0.0</td><td class="num">213</td><td class="num">0.0</td><td class="num">0.0</td></tr><tr><th scope="row">80 F</th><td class="num">142</td><td class="num">+1.1</td><td class="num">+0.8</td><td class="num">214</td><td class="num">+0.9</td><td class="num">+0.4</td></tr><tr><th scope="row">90 F</th><td class="num">144</td><td class="num">+2.3</td><td class="num">+1.6</td><td class="num">215</td><td class="num">+1.7</td><td class="num">+0.8</td></tr></tbody>
+<section class="answers" id="answers" aria-labelledby="answers-h">
+  <h2 id="answers-h">How much farther does a golf ball go at altitude, and how much shorter in the cold?</h2>
+  <p class="answers-lead">At 5,000 feet, about Denver's elevation, an amateur's 7-iron carries about 10 yards farther than at sea level (+7.3%) and the driver about 8 yards farther, an estimate. At 40°F the same 7-iron carries about 3.5 yards shorter than on a 70°F day, and the driver about 2.7 yards shorter.</p>
+  <h3>Golf ball distance in cold and hot weather, at sea level</h3>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-temp-cap">
+    <table>
+<caption id="answers-temp-cap">Carry for an average amateur's 7-iron and driver by air temperature, at sea level with 50% humidity. Each change is against a 70°F day. Every number is an estimate.</caption>
+<thead><tr><th scope="col">Temperature</th><th scope="col">7-iron carry, yd</th><th scope="col">7-iron change, yd</th><th scope="col">7-iron change, %</th><th scope="col">Driver carry, yd</th><th scope="col">Driver change, yd</th><th scope="col">Driver change, %</th></tr></thead>
+<tbody><tr><th scope="row">40°F</th><td>138</td><td>-3.5</td><td>-2.5</td><td>210</td><td>-2.7</td><td>-1.3</td></tr>
+<tr><th scope="row">50°F</th><td>139</td><td>-2.3</td><td>-1.6</td><td>211</td><td>-1.8</td><td>-0.8</td></tr>
+<tr><th scope="row">60°F</th><td>140</td><td>-1.2</td><td>-0.8</td><td>212</td><td>-0.9</td><td>-0.4</td></tr>
+<tr><th scope="row">70°F</th><td>141</td><td>0.0</td><td>0.0</td><td>213</td><td>0.0</td><td>0.0</td></tr>
+<tr><th scope="row">80°F</th><td>142</td><td>+1.1</td><td>+0.8</td><td>214</td><td>+0.9</td><td>+0.4</td></tr>
+<tr><th scope="row">90°F</th><td>144</td><td>+2.3</td><td>+1.6</td><td>215</td><td>+1.7</td><td>+0.8</td></tr></tbody>
     </table>
   </div>
-  <h3 class="field-h">Golf ball distance at altitude, at 70 F</h3>
-  <div class="table-wrap answers-wrap" tabindex="0" role="region" aria-labelledby="answers-elev-cap">
-    <table class="field-table answers-table">
-      <caption id="answers-elev-cap">Amateur 7-iron and driver carry by course elevation at 70 F, 50% humidity, standard pressure for the elevation, against sea level</caption>
-      <thead><tr><th scope="col">Elevation</th><th scope="col" class="num">7-iron carry, yd</th><th scope="col" class="num">7-iron change, yd</th><th scope="col" class="num">7-iron change, %</th><th scope="col" class="num">Driver carry, yd</th><th scope="col" class="num">Driver change, yd</th><th scope="col" class="num">Driver change, %</th></tr></thead>
-      <tbody><tr><th scope="row">Sea level</th><td class="num">141</td><td class="num">0.0</td><td class="num">0.0</td><td class="num">213</td><td class="num">0.0</td><td class="num">0.0</td></tr><tr><th scope="row">1,000 ft</th><td class="num">143</td><td class="num">+2.2</td><td class="num">+1.5</td><td class="num">215</td><td class="num">+1.9</td><td class="num">+0.9</td></tr><tr><th scope="row">2,500 ft</th><td class="num">147</td><td class="num">+5.3</td><td class="num">+3.8</td><td class="num">217</td><td class="num">+4.6</td><td class="num">+2.1</td></tr><tr><th scope="row">5,000 ft (Denver)</th><td class="num">152</td><td class="num">+10.3</td><td class="num">+7.3</td><td class="num">221</td><td class="num">+8.1</td><td class="num">+3.8</td></tr><tr><th scope="row">7,000 ft</th><td class="num">155</td><td class="num">+13.9</td><td class="num">+9.8</td><td class="num">223</td><td class="num">+10.1</td><td class="num">+4.7</td></tr></tbody>
+  <h3>Golf ball distance at altitude, at 70°F</h3>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-elev-cap">
+    <table>
+<caption id="answers-elev-cap">Carry for the same two clubs by elevation, at 70°F with 50% humidity. Each change is against sea level. Every number is an estimate.</caption>
+<thead><tr><th scope="col">Elevation</th><th scope="col">7-iron carry, yd</th><th scope="col">7-iron change, yd</th><th scope="col">7-iron change, %</th><th scope="col">Driver carry, yd</th><th scope="col">Driver change, yd</th><th scope="col">Driver change, %</th></tr></thead>
+<tbody><tr><th scope="row">Sea level</th><td>141</td><td>0.0</td><td>0.0</td><td>213</td><td>0.0</td><td>0.0</td></tr>
+<tr><th scope="row">1,000 ft</th><td>143</td><td>+2.2</td><td>+1.5</td><td>215</td><td>+1.9</td><td>+0.9</td></tr>
+<tr><th scope="row">2,500 ft</th><td>147</td><td>+5.3</td><td>+3.8</td><td>217</td><td>+4.6</td><td>+2.1</td></tr>
+<tr><th scope="row">5,000 ft (Denver)</th><td>152</td><td>+10.3</td><td>+7.3</td><td>221</td><td>+8.1</td><td>+3.8</td></tr>
+<tr><th scope="row">7,000 ft</th><td>155</td><td>+13.9</td><td>+9.8</td><td>223</td><td>+10.1</td><td>+4.7</td></tr></tbody>
     </table>
   </div>
-  <p class="src-foot">Every number is modeled: the Dogleg Data ball flight model flies the amateur preset swing through air from the CIPM-2007 density equation (S1 to S5) at standard-atmosphere pressure (S10). Ball temperature, wind and roll are left out. The field figures above (S13 to S20) are measured rules of thumb and run a little higher. Use the tool for PGA Tour and LPGA Tour players, every club and your own conditions.</p>
+  <p class="source-line">From our ball flight model, with the same swing in both kinds of air. The temperature of the ball, wind and roll are left out. <a href="#sources">Where the numbers come from</a> has every source and the limits. Set your own day <a href="#main">in the tool above</a>.</p>
 </section>
 <!-- prerender:end -->
 
-<section class="why" id="why" aria-labelledby="why-title" hidden>
-  <h2 id="why-title">Why the carry changes</h2>
-  <p class="why-cond" id="why-cond"></p>
-  <div class="why-grid">
-    <div class="why-copy">
-      <p>Drag and lift both scale with air density. Cold air is denser, so it slows the ball more and the club carries shorter. Thin air at altitude does the opposite. The standard day sits at <span data-num="std-density">1.194</span>&nbsp;kg/m&sup3;. At 5,000&nbsp;ft and the same temperature the air is <span data-num="thinner-5000">17</span>% thinner (density ratio <span data-num="ratio-5000">0.83</span>). Titleist&rsquo;s &ldquo;about 14%&rdquo; (S19) also cools the air with height (ratio <span data-num="ratio-5000-isa">0.86</span>); this tool keeps your temperature.</p>
-      <p>Humid air is lighter than dry air, but the effect is small: from dry to 100% humidity at 70&nbsp;F, PGA carries gain <span data-num="humid-gain-lo">0.6</span> to <span data-num="humid-gain-hi">1.0</span>&nbsp;yd (S6e, S21).</p>
-      <div class="left-out">
-        <h3>What the model leaves out</h3>
-        <p><strong>Ball temperature</strong> (a cold ball comes off the face slower, S23), <strong>wind</strong> and <strong>roll</strong> on firm or wet ground. The tool changes the air and holds the swing fixed.</p>
-      </div>
-      <h3 class="field-h">Field figures beside the model</h3>
-      <p class="field-sub">Published rules of thumb. They measure real days, so they include ball temperature as well as air. That is one reason they run above the model.</p>
-      <table class="field-table">
-        <thead><tr><th scope="col">Per 10&nbsp;F warmer</th><th scope="col">Club</th><th scope="col" class="num">Carry</th></tr></thead>
-        <tbody>
-          <tr><td>Arccos, S17</td><td>average player</td><td class="num">just over 1&nbsp;yd</td></tr>
-          <tr><td>TrackMan, S13</td><td>9-iron</td><td class="num">1.75&nbsp;yd</td></tr>
-          <tr><td>Foresight, S14</td><td>driver</td><td class="num">about 2&nbsp;yd</td></tr>
-          <tr><td>GOLF.com, TrackMan, S15</td><td>driver, 155&nbsp;mph</td><td class="num">about 2&nbsp;yd</td></tr>
-          <tr><td>GOLF.com, TrackMan, S16</td><td>driver, 155&nbsp;mph</td><td class="num">2.5&nbsp;yd</td></tr>
-          <tr class="model-row"><td>This model (air)</td><td id="m10-club"></td><td class="num" id="m10-val"></td></tr>
-        </tbody>
-        <thead><tr><th scope="col">Per 1,000&nbsp;ft higher</th><th scope="col">Club</th><th scope="col" class="num">Carry</th></tr></thead>
-        <tbody>
-          <tr><td>Titleist, S19</td><td>any</td><td class="num">1.16%</td></tr>
-          <tr><td>MyGolfSpy, S20</td><td>any</td><td class="num">1.2%</td></tr>
-          <tr><td>GOLF.com, S18</td><td>driver</td><td class="num">2.5&nbsp;yd</td></tr>
-          <tr><td>GOLF.com, S18b</td><td>driver, 155&nbsp;mph</td><td class="num">4.5&nbsp;yd</td></tr>
-          <tr class="model-row"><td>This model</td><td id="m1k-club"></td><td class="num" id="m1k-val"></td></tr>
-        </tbody>
-      </table>
+<footer class="site-foot">
+  <div class="wrap">
+    <div>
+      <p>Free golf tools and research for handicaps 0 to 30. You can use any chart if you credit us.</p>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="../tools/">Tools</a>
+        <a href="../#research">Research</a>
+        <a href="../about/">About and method</a>
+        <a href="../cite/">Cite us</a>
+        <a href="https://x.com/DoglegData">X</a>
+        <a href="https://www.linkedin.com/in/sunnyrathor">LinkedIn</a>
+        <a href="mailto:sunny@doglegdata.com">Email</a>
+      </nav>
+      <p>&copy; 2026 Dogleg Data. Play the percentages.</p>
     </div>
-    <div class="why-figs">
-      <figure class="card fig">
-        <figcaption><span class="fig-title" id="ft-title">Change vs temperature, sea level</span></figcaption>
-        <svg id="fig-temp" class="fig-svg" viewBox="0 0 520 250" role="img" aria-labelledby="fig-temp-desc"><desc id="fig-temp-desc"></desc></svg>
-        <p class="fig-key"><span class="key key-model"></span>Model, <span class="fk-club"></span> <span class="key key-band"></span>Field figures, 1 to 2.5&nbsp;yd per 10&nbsp;F (S13 to S17), which include ball temperature</p>
-      </figure>
-      <figure class="card fig">
-        <figcaption><span class="fig-title" id="fe-title">Change vs elevation, 70 F</span></figcaption>
-        <svg id="fig-elev" class="fig-svg" viewBox="0 0 520 250" role="img" aria-labelledby="fig-elev-desc"><desc id="fig-elev-desc"></desc></svg>
-        <p class="fig-key"><span class="key key-model"></span>Model, <span class="fk-club"></span> <span class="key key-band"></span>Field figures, 1.16 to 1.2% per 1,000&nbsp;ft (S19, S20)</p>
-      </figure>
-    </div>
+    <img src="../assets/brand/mascot-run.png" width="344" height="175" alt="Dachshund mascot running">
   </div>
-</section>
-
-<section class="sources" id="sources" aria-labelledby="sources-title">
-  <h2 id="sources-title">Sources and assumptions</h2>
-  <ul class="assume">
-    <li><strong>Standard day.</strong> 70&nbsp;F, sea level, 50% humidity, 101,325&nbsp;Pa: the air the Dogleg Data ball flight model uses, <span data-num="std-density">1.194</span>&nbsp;kg/m&sup3; (S6d).</li>
-    <li><strong>TrackMan numbers differ at baseline.</strong> TrackMan normalizes to 77&nbsp;F and sea level (S22). Compare the change in yards, not the absolute carries.</li>
-    <li><strong>The pressure trap.</strong> A weather app&rsquo;s pressure is corrected to sea level. Entered as station pressure at 5,000&nbsp;ft it makes the air <span data-num="trap-denser">20</span>% denser and erases the altitude gain. The tool converts a weather-app reading to station pressure (S8). With no pressure it uses the standard pressure for the elevation (S10).</li>
-    <li><strong>Left out.</strong> Ball temperature (S23), wind and roll. The swing stays the same on both days.</li>
-  </ul>
-  <ol class="src-list">
-    <li><span class="sid">S1 to S4</span> Picard et al., CIPM-2007 equation for the density of moist air, <a href="https://www.nist.gov/system/files/documents/calibrations/CIPM-2007.pdf">Metrologia 45 (2008)</a>. Density, vapor pressure and enhancement factor.</li>
-    <li><span class="sid">S5</span> NIST, <a href="https://physics.nist.gov/cgi-bin/cuu/Value?r">molar gas constant</a>, 2022 CODATA.</li>
-    <li><span class="sid">S8</span> National Weather Service, <a href="https://www.weather.gov/media/epz/wxcalc/stationPressure.pdf">station pressure from altimeter setting</a>.</li>
-    <li><span class="sid">S10</span> US Standard Atmosphere 1976, <a href="https://ntrs.nasa.gov/citations/19770009539">NOAA-S/T 76-1562</a>. Base values 101,325&nbsp;Pa, 288.15&nbsp;K, 6.5&nbsp;K/km.</li>
-    <li><span class="sid">S12</span> Sutherland&rsquo;s law for viscosity, <a href="https://ftp.cfd-online.com/Wiki/Sutherland_law">CFD-Online</a>; cross-check NASA Glenn (S11).</li>
-    <li><span class="sid">S13</span> TrackMan, <a href="https://www.trackman.com/blog/morning-vs-afternoon-numbers">Morning vs afternoon numbers</a>.</li>
-    <li><span class="sid">S14</span> Foresight Sports, <a href="https://www.foresightsports.com/blogs/golf-tips/how-altitude-affects-golf-ball-distance">How altitude affects golf ball distance</a>.</li>
-    <li><span class="sid">S15, S18</span> GOLF.com, <a href="https://golf.com/instruction/heat-altitude-affect-golf-ball-distance/">heat and altitude</a> (2018).</li>
-    <li><span class="sid">S16, S18b</span> GOLF.com, <a href="https://golf.com/instruction/weather-conditions-effect-golf-ball/">weather conditions</a> (2019).</li>
-    <li><span class="sid">S17</span> Arccos, <a href="https://www.arccosgolf.com/blogs/community/weather-or-not-prepare-for-course-conditions">Weather or not</a>.</li>
-    <li><span class="sid">S19</span> Titleist, <a href="https://www.titleist.com/teamtitleist/gb/b/weblog/posts/the-effect-of-altitude-on-golf-ball-performance">The effect of altitude on golf ball performance</a> (read through search summaries).</li>
-    <li><span class="sid">S20</span> MyGolfSpy, <a href="https://mygolfspy.com/news-opinion/instruction/golf-distance-chart-for-altitude-how-to-adjust-your-yardages/">golf distance chart for altitude</a>.</li>
-    <li><span class="sid">S21</span> GOLF.com 2018: humidity had almost no effect on carry.</li>
-    <li><span class="sid">S22</span> TrackMan, <a href="https://www.trackman.com/blog/normalization-feature-explained">Normalization feature explained</a>.</li>
-    <li><span class="sid">S23</span> Golf Monthly, <a href="https://golfmonthly.com/features/how-does-temperature-affect-golf-ball-performance">How temperature affects golf ball performance</a>.</li>
-  </ol>
-  <p class="src-foot">Full source log: <code>analysis/005-weather-carry/SOURCES.md</code>. Carries come from the <a href="/ball-flight/tool.html">ball flight lab</a>&rsquo;s model with the day&rsquo;s air.</p>
-</section>
-
-<div class="print-only print-foot" id="print-foot"></div>
-
-<footer class="page-foot">
-  <span>&copy; 2026 Dogleg Data &middot; Play the percentages.</span>
 </footer>
 
-</div>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js" onerror="document.getElementById('app-error').hidden = false"></script>
 </body>
 </html>

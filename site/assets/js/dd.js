@@ -43,6 +43,14 @@
  *   setNumber(el, text)                  writes text and flips the tile if the text changed.
  *   flip(el)                             the flip alone. Does nothing under prefers-reduced-motion.
  *
+ * A NUMBER ON A SLIDER THAT CAN ALSO BE TYPED
+ *   typedSlider(el, { value, min, max, step = 1, decimals = 0, trim = false, label, unit = "", onChange })
+ *                                        el is an empty <div class="field typed-slider">. A drag moves in steps, a typed
+ *                                        value keeps its decimals and is cut to the limits. trim prints 1.30
+ *                                        as 1.3 and 1 as 1.0. Returns
+ *                                        { value, set(v), setRange(min, max, v) }. setRange is quiet, as above.
+ *                                        To switch units, empty el and call typedSlider() again.
+ *
  * COPY BUTTONS, wired on every page that loads this file
  *   <button data-copy="link">            copies the address with the reader's inputs in it
  *   <button data-copy="cite">            copies: Dogleg Data, "<h1>", doglegdata.com/<page>/
@@ -254,6 +262,72 @@ export function setNumber(el, text) {
   if (el.textContent === String(text)) return;
   el.textContent = text;
   flip(el);
+}
+
+// ---------------------------------------------------------------- a number on a slider that can also be typed
+
+export function typedSlider(el, { value, min, max, step = 1, decimals = 0, trim = false, label, unit = "", onChange = () => {} }) {
+  const id = `${el.id}-range`;
+  el.innerHTML = `<label for="${id}">${label}</label>` +
+    `<span class="typed"><input type="text" autocomplete="off" inputmode="${min < 0 ? "text" : decimals ? "decimal" : "numeric"}" aria-label="${label}${unit ? `, ${unit}` : ""}">${unit ? `<span aria-hidden="true">${unit}</span>` : ""}</span>` +
+    `<input type="range" id="${id}" step="${step}">`;
+  const [box, range] = el.querySelectorAll("input");
+  let now = round(clamp(value, min, max), decimals);
+  let pause;
+  const text = () => now.toLocaleString("en-US", { minimumFractionDigits: trim ? Math.min(1, decimals) : Number.isInteger(now) ? 0 : decimals, maximumFractionDigits: decimals }).replace("-", "\u2212");
+  const read = () => {
+    const s = box.value.trim().replace("\u2212", "-").replace(/,(?=\d{3}(\D|$))/g, "").replace(",", ".");
+    return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(s) ? Number(s) : null;
+  };
+  const show = (rewrite = true) => {
+    if (rewrite) box.value = text();
+    box.style.width = `${Math.max(1, box.value.length) + 0.3}ch`;
+    range.value = now;
+    range.style.setProperty("--at", (range.value - range.min) / (range.max - range.min)); // colors the track, where the page styles it
+    range.setAttribute("aria-valuetext", unit ? `${text()} ${unit}` : text());
+  };
+  const limits = () => {
+    // The drag stops on whole steps. A typed value reaches the exact limits.
+    range.min = round(Math.ceil(min / step - 1e-9) * step, 4);
+    range.max = round(Math.floor(max / step + 1e-9) * step, 4);
+  };
+  const set = (v, rewrite = true) => {
+    const next = round(clamp(v, min, max), decimals);
+    const changed = next !== now;
+    now = next;
+    show(rewrite);
+    if (changed) onChange(now);
+  };
+  const commit = () => { clearTimeout(pause); set(read() ?? now); };
+  range.addEventListener("input", () => { clearTimeout(pause); set(Number(range.value)); });
+  box.addEventListener("focus", () => box.select());
+  box.addEventListener("change", commit);
+  box.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { commit(); box.select(); }
+    if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+      e.preventDefault();
+      commit();
+      set(now + (e.key === "ArrowUp" ? step : -step));
+      box.select();
+    }
+  });
+  box.addEventListener("input", () => {
+    clearTimeout(pause);
+    box.style.width = `${Math.max(1, box.value.length) + 0.3}ch`;
+    pause = setTimeout(() => { const v = read(); if (v !== null && v >= min && v <= max) set(v, false); }, 450);
+  });
+  limits();
+  show();
+  return {
+    get value() { return now; },
+    set: (v) => set(v),
+    setRange(lo, hi, v = now) {
+      [min, max] = [lo, hi];
+      now = round(clamp(v, min, max), decimals);
+      limits();
+      show();
+    },
+  };
 }
 
 // ---------------------------------------------------------------- copy buttons
