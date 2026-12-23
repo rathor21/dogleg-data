@@ -124,13 +124,15 @@ The parts between "slot" comments and the search answers come from scripts/seo/p
 .answers small { display: block; font-size: 14px; color: var(--soft); }
 .is-card .play, .is-card .phase, .is-card #beat, .is-card #plain { display: none; }
 @media (max-width: 1000px) { .tempo { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tempo .dial { min-height: 0; } }
+@media (max-width: 1000px) and (min-width: 621px) and (min-height: 481px) { .tempo .dial { order: 1; } .tempo .seg { display: flex; } .tempo .seg button { flex: 1; } }
 @media (max-width: 620px) {
   .band.is-top { padding-block: 12px 14px; }
   .tempo { gap: 8px 16px; margin-top: 10px; }
   .tempo > :is(.field, .control) { grid-column: 1 / -1; }
   .tempo .field { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; font-size: 19px; }
   .tempo select { height: 52px; }
-  .tempo .seg button { min-height: 46px; }
+  .tempo .seg { flex: 1; }
+  .tempo .seg button { flex: 1; min-height: 46px; }
   .band.is-rough { padding-top: 18px; }
   #answer .tile { --size: 108px; }
   .play { max-width: none; margin-top: 12px; }

@@ -40,6 +40,9 @@ Scores from before and after are on different claims, so a difference between th
 | Uphill yardage | | 0.938 |
 | Range ball | | 0.854 |
 | Hole-in-one | | 0.875 |
+| Drop options | | 0.948 |
+| Practice shuffler | | 0.971 |
+| Swing tempo | | 0.823 |
 | Each other tool, one row | | |
 
 Holdout: the private scenarios were written against the old pages. The evaluator checks them against the new claims before the first gate run.
