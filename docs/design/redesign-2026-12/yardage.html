@@ -1,0 +1,111 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Yardage book</title><link rel="icon" href="data:,">
+<meta name="claude:search" content="Mockup of a golf data site drawn like a caddie's yardage book. Set a handicap and the hole, the answers and the strokes tool update.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<style>
+:root{--ink:#10261c;--soft:#44584c;--fair:#8bd08a;--rough:#d8efd0;--green:#58b974;--water:#a5daf0;--sand:#f3e7cd;--flag:#f0431a;--flagt:#c22f0b;color-scheme:light}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.5 Archivo,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3,b,.n{font-stretch:112%;font-weight:750;line-height:1.05;letter-spacing:-.02em}h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}a{color:inherit}
+:focus-visible{outline:3px solid var(--flag);outline-offset:3px}
+.w{max-width:1240px;margin:auto;padding-inline:max(20px,4vw)}
+header{position:relative;z-index:3}header .w{display:flex;align-items:center;gap:28px;padding-block:18px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-stretch:118%;font-size:20px;letter-spacing:-.03em;margin-right:auto;white-space:nowrap}.logo svg{width:30px}
+nav{display:flex;gap:24px}nav a{text-decoration:none;font-weight:600;padding:10px 0}nav a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+body[data-page=home] .tool,body[data-page=tool] .home{display:none}
+/* hero */
+.hero{position:relative;background:var(--rough);margin-top:-84px;padding-top:84px;overflow:hidden}
+.hero .w{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px;align-items:center;min-height:660px}
+h1,h2{text-wrap:balance}.hero h1{font-size:clamp(40px,4.9vw,68px)}.u{font-size:22px;font-weight:600;letter-spacing:0;font-stretch:100%}.tk{font-size:19px;font-weight:600}.hero .lead{font-size:19px;max-width:34ch;margin:20px 0 28px}
+.hero svg{overflow:visible;display:block;width:100%;height:auto;align-self:end}
+.set{background:#fff;border-radius:14px;padding:18px 20px 16px;max-width:420px}
+.set label{display:flex;justify-content:space-between;align-items:baseline;font-weight:600}.set .n{font-size:44px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;cursor:grab}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:9px;background:linear-gradient(90deg,var(--ink) var(--p),#cfdcd2 var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-12px;border-radius:50%;background:#fff;border:9px solid var(--flag);box-shadow:0 2px 6px #10261c55}
+input[type=range]::-moz-range-track{height:10px;border-radius:9px;background:#cfdcd2}input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:9px solid var(--flag)}
+.btn{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;padding:14px 20px;border-radius:10px}.btn:hover{background:var(--flagt)}
+svg text{font-family:Archivo,Helvetica,sans-serif;fill:var(--ink)}
+/* answers */
+.ans{padding-block:64px}.ans h2,.tools h2,.res h2,.how h2{font-size:clamp(30px,3.6vw,46px);max-width:22ch}
+.ans ul{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;margin-top:32px;border-top:3px solid var(--ink)}
+.ans li{padding:20px 20px 0 0}.ans li+li{padding-left:20px;border-left:1px solid #c9d6cc}
+.ans .n{display:block;font-size:clamp(44px,5.4vw,76px)}.ans li:first-child .n{color:var(--flagt)}.ans p{margin-top:8px;max-width:26ch;color:var(--soft)}
+.tools{background:var(--fair);padding-block:64px}#tools{display:grid;grid-template-columns:repeat(5,1fr);gap:24px;margin-top:32px}
+#tools h3{font-size:19px;padding-bottom:12px;border-bottom:3px solid var(--ink)}#tools a{display:block;text-decoration:none;padding:14px 0;border-bottom:1px solid #10261c44}
+#tools b{display:block;font-size:17px;line-height:1.2;letter-spacing:-.01em;font-stretch:100%}#tools span{font-size:14.5px}#tools a:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.res{padding-block:64px}#research{margin-top:28px;border-top:3px solid var(--ink)}#research a{display:grid;grid-template-columns:7fr 5fr;gap:24px;padding:22px 0;border-bottom:1px solid #c9d6cc;text-decoration:none;align-items:baseline}#research b{font-size:clamp(21px,2.2vw,28px);line-height:1.12}#research a:hover b{color:var(--flagt)}#research span{color:var(--soft)}
+.how{background:var(--water);padding-block:64px}.how .lead{max-width:56ch;margin-top:14px}#pipe{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin:32px 0}#pipe li{border-top:3px solid var(--ink);padding-top:14px}#pipe b{display:block;font-size:21px;margin-bottom:8px}
+footer{padding-block:36px}footer .w{display:flex;gap:28px;align-items:center;justify-content:space-between;flex-wrap:wrap}footer img{width:130px;height:auto}footer p{max-width:48ch}
+/* tool */
+.tool .top{background:var(--rough);margin-top:-84px;padding:112px 0 0;overflow:hidden}.tool h1{font-size:clamp(34px,4.4vw,58px)}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 22px;margin:22px 0 0;font-size:21px;font-weight:600;align-items:center}
+.step{display:inline-flex;align-items:center;background:#fff;border-radius:12px;margin-left:10px}.step button{width:48px;height:48px;border:0;background:none;font:700 26px/1 Archivo,sans-serif;color:var(--ink);cursor:pointer;border-radius:12px}.step button:hover{background:var(--fair)}.step .n{width:44px;text-align:center;font-size:28px}
+.tool .grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:32px;align-items:center;padding-block:20px 0}
+.out .n{display:block;font-size:clamp(52px,6.6vw,96px);color:var(--flagt)}.out h2{font-size:30px;margin-bottom:10px}.out p{margin-top:14px;font-size:19px;max-width:30ch}
+.tool svg{display:block;width:100%;height:auto}
+.more{padding-block:36px 64px;display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:40px}.note{color:var(--soft);margin-bottom:16px}
+details{border-top:1px solid #c9d6cc}details:last-of-type{border-bottom:1px solid #c9d6cc}summary{font-weight:700;font-size:19px;padding:18px 0;cursor:pointer}details p{max-width:66ch;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:14px}.stats label{font-weight:600;font-size:15px}.stats input{display:block;width:100%;height:48px;margin-top:6px;border:2px solid var(--ink);border-radius:10px;padding:0 12px;font:600 18px Archivo,sans-serif;color:var(--ink)}
+.share{display:grid;gap:10px}.share button{height:50px;border:2px solid var(--ink);background:#fff;border-radius:10px;font:700 17px Archivo,sans-serif;color:var(--ink);cursor:pointer}.share button:hover{background:var(--fair)}
+@media(max-width:860px){nav a:nth-child(n+3){display:none}nav{gap:16px}.hero .w,.tool .grid,.more{grid-template-columns:minmax(0,1fr)}.hero .w{padding-top:22px;gap:8px}.ans ul{grid-template-columns:1fr 1fr}.ans li{padding:18px 12px 18px 0;border-bottom:1px solid #c9d6cc}.ans li+li{border-left:0;padding-left:0}.ans li:first-child{grid-column:1/-1}#tools,#pipe,.stats{grid-template-columns:1fr 1fr}#research a{grid-template-columns:minmax(0,1fr);gap:6px}.tool .grid{gap:8px}}
+@media(max-width:520px){.u{font-size:32px}.tk{font-size:27px}#tools{grid-template-columns:1fr}#pipe{grid-template-columns:1fr}.logo{font-size:18px}}
+@media(prefers-reduced-motion:no-preference){#ball,#leg{transition:none}}
+</style></head><body data-page="home">
+<header><div class="w"><a class="logo" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 28V14Q8 8 14 8H21" fill="none" stroke="#10261c" stroke-width="5.5" stroke-linecap="round"/><circle cx="27" cy="8" r="3.8" fill="#f0431a"/></svg>Dogleg Data</a><nav aria-label="Primary"><a href="#tool">Tools</a><a href="#home">Research</a><a href="#home">How it's built</a><a href="#home">Cite us</a></nav></div></header>
+<main class="home">
+<section class="hero"><div class="w"><div><h1>Golf numbers for your handicap</h1><p class="lead">Set your handicap once. Every tool and chart on this site answers for you.</p>
+<div class="set"><label for="hc">My handicap <span class="n" data-v="h"></span></label><input id="hc" data-h type="range" min="0" max="30" step="1"></div></div>
+<svg id="hole" viewBox="0 0 640 660" role="img" aria-label="A 400 yard dogleg hole from above with your average drive marked"></svg></div></section>
+<section class="ans"><div class="w"><h2>What a <span data-v="h"></span> handicap looks like</h2><ul>
+<li><span class="n" data-v="top"></span><p>Your biggest gap to a <span data-v="t"></span> handicap, about <span data-v="topS"></span> strokes a round. <a href="#tool">See all four</a></p></li>
+<li><span class="n"><span data-v="seven"></span></span><p>yards with a 7-iron, on average</p></li>
+<li><span class="n" data-v="greens"></span><p>greens hit in a round of 18</p></li>
+<li><span class="n" data-v="putt"></span><p>of 8-foot putts go in. Tour pros make <span data-v="puttTour"></span>.</p></li></ul></div></section>
+<section class="tools"><div class="w"><h2>Ask the question you have right now</h2><div id="tools"></div></div></section>
+<section class="res"><div class="w"><h2>What the research found</h2><ul id="research"></ul></div></section>
+<section class="how"><div class="w"><h2>Built and tested like software</h2><p class="lead">Every number traces back to a source you can open, and the code is public.</p><ul id="pipe"></ul><a class="btn" href="https://github.com/rathor21/dogleg-data">Read the code</a></div></section>
+</main>
+<main class="tool"><section class="top"><div class="w"><h1>Where do you lose your strokes?</h1>
+<div class="ctl"><span>I play off<span class="step"><button data-step="h:-1" aria-label="Lower handicap">−</button><span class="n" data-v="h"></span><button data-step="h:1" aria-label="Raise handicap">+</button></span></span><span>and want to play off<span class="step"><button data-step="t:-1" aria-label="Lower goal">−</button><span class="n" data-v="t"></span><button data-step="t:1" aria-label="Raise goal">+</button></span></span></div>
+<div class="grid"><div class="out" aria-live="polite"><h2 data-v="top"></h2><span class="n" data-v="topS"></span><p>of the <span data-v="total"></span> strokes between you and your goal.</p><p data-v="tip"></p></div>
+<svg id="split" viewBox="0 0 820 470" role="img" aria-label="Strokes lost on each part of a hole"></svg></div></div></section>
+<section class="more w"><div><p class="note"><span data-v="basis"></span> The strokes are an estimate.</p><div id="details"></div></div><div id="share"></div></section></main>
+<footer><div class="w"><p>Free golf tools and research for the 8-to-30 handicap. Every chart is free to use with credit.</p><img src="mascot-run.png" width="344" height="175" alt="Dachshund mascot running"></div></footer>
+<script type="module">
+import { onChange, HOLE_YD } from "./app.js";
+const NS="http://www.w3.org/2000/svg", $=s=>document.querySelector(s);
+const C="M170 640 V330 Q170 175 325 175 H520";
+$("#hole").innerHTML=`
+<path d="M-30 430C0 396 52 420 56 470S36 560 2 566-52 530-58 494-48 450-30 430Z" fill="var(--water)"/>
+<path d="${C}" fill="none" stroke="#bfe5b6" stroke-width="190" stroke-linecap="round"/>
+<path d="M170 560V330Q170 175 325 175H470" fill="none" stroke="var(--fair)" stroke-width="112" stroke-linecap="round"/>
+<ellipse cx="535" cy="172" rx="82" ry="68" fill="var(--green)"/>
+<path d="M246 272c10-16 34-18 48-6s28 4 40 14-2 30-22 30-24-8-42-6-34-14-24-32z" fill="var(--sand)" stroke="#d9c79c" stroke-width="3"/><path d="M440 250c10-16 34-18 48-6s28 4 40 14-2 30-22 30-24-8-42-6-34-14-24-32z" fill="var(--sand)" stroke="#d9c79c" stroke-width="3"/><path d="M420 92c10-16 34-18 48-6s28 4 40 14-2 30-22 30-24-8-42-6-34-14-24-32z" fill="var(--sand)" stroke="#d9c79c" stroke-width="3"/>
+<g fill="#4e9d62"><circle cx="330" cy="420" r="34"/><circle cx="382" cy="394" r="26"/><circle cx="372" cy="452" r="29"/><circle cx="318" cy="476" r="22"/><circle cx="60" cy="150" r="32"/><circle cx="102" cy="112" r="25"/><circle cx="40" cy="98" r="24"/></g>
+<rect x="142" y="612" width="56" height="34" rx="6" fill="var(--green)"/>
+<path id="cl" d="${C}" fill="none" stroke="#10261c" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round"/><g id="tk"></g>
+<path id="leg" fill="none" stroke="#10261c" stroke-width="6" stroke-linecap="round"/>
+<path d="M520 175V96" stroke="#10261c" stroke-width="4"/><path d="M522 96l46 16-46 17z" fill="var(--flag)"/><circle cx="520" cy="175" r="6" fill="#10261c"/>
+<g id="ball"><circle r="15" fill="#fff" stroke="#10261c" stroke-width="5"/></g><g id="lab"></g>`;
+const cl=$("#cl"), L=cl.getTotalLength(), at=y=>cl.getPointAtLength(L*y/HOLE_YD);
+const nrm=y=>{const a=at(Math.max(0,y-2)),b=at(Math.min(HOLE_YD,y+2)),d=Math.hypot(b.x-a.x,b.y-a.y);return[(b.y-a.y)/d,-(b.x-a.x)/d];};
+for(let y=100;y<HOLE_YD;y+=100){const p=at(y),[nx,ny]=nrm(y);$("#tk").insertAdjacentHTML("beforeend",`<text x="${p.x+nx*76}" y="${p.y+ny*76+6}" text-anchor="middle" class="tk">${y}</text>`);}
+onChange(v=>{const p=at(v.drive);$("#ball").setAttribute("transform",`translate(${p.x} ${p.y})`);$("#leg").setAttribute("d",cl.getAttribute("d"));$("#leg").setAttribute("stroke-dasharray",`${L*v.drive/HOLE_YD} ${L}`);
+$("#lab").innerHTML=`<text x="198" y="588" font-size="58" font-weight="750" font-stretch="112%" letter-spacing="-2">${v.drive}<tspan class="u" dx="10">yard drive</tspan></text><text x="${Math.min(p.x+40,420)}" y="52" font-size="58" font-weight="750" font-stretch="112%" letter-spacing="-2">${v.left}<tspan class="u" dx="10">yards left</tspan></text>`;});
+// strokes on a hole: a wide drawing for laptops, a tall one for phones
+const WIDE={vb:"0 0 820 470",line:"M62 380H210Q300 380 340 300T480 210H730",fair:"M150 380H210Q300 380 340 300T480 210H600",rough:"M60 380H210Q300 380 340 300T480 210H690",green:[692,206,112,88],tee:[38,360],flag:[752,208],pond:"M448 40C480 6 560 10 580 48S566 116 524 116 424 74 448 40Z",sand:[508,296],n:46,s:21,
+P:{off_the_tee:[150,380,150,300],approach:[388,240,330,158],around_green:[560,250,560,392],putting:[690,208,690,86]}};
+const TALL={vb:"0 0 390 500",line:"M96 468V340Q96 262 176 236T256 120V84",fair:"M96 420V340Q96 262 176 236T256 150V140",rough:"M96 470V340Q96 262 176 236T256 120V100",green:[256,86,74,62],tee:[76,450],flag:[278,84],pond:"M22 120C46 84 110 92 122 130S96 196 58 192 0 154 22 120Z",sand:[146,122],n:44,s:18,
+P:{off_the_tee:[96,392,212,404],approach:[176,236,286,262],around_green:[256,158,342,190],putting:[250,88,100,52]}};
+const mq=matchMedia("(max-width:620px)");let last=null;
+function split(v){last=v;const D=mq.matches?TALL:WIDE,tall=D===TALL,[gx,gy,rx,ry]=D.green,[fx,fy]=D.flag,w=tall?96:170,svg=$("#split");svg.setAttribute("viewBox",D.vb);
+const pins=Object.entries(D.P).map(([k,[x,y,lx,ly]])=>{const r=v.byId[k],on=k===v.top.id,up=!tall&&ly<y;
+const end=tall?[lx+(lx>x?-D.n*.95:D.n*.95),ly-14]:[lx,up?ly+8:ly-46];
+const ny=tall?ly:up?ly-26:ly, sy=tall?ly+24:up?ly-2:ly+26;
+return`<path d="M${x} ${y}L${end}" stroke="#10261c" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="${(tall?5:7)+r.strokes*(tall?6:9)}" fill="${on?"var(--flag)":"#fff"}" stroke="#10261c" stroke-width="4"/>
+<text x="${lx}" y="${ny}" text-anchor="middle" font-size="${D.n}" font-weight="750" font-stretch="112%" ${on?'style="fill:var(--flagt)"':""}>${r.strokes.toFixed(1)}</text><text x="${lx}" y="${sy}" text-anchor="middle" font-size="${D.s}" font-weight="600">${tall&&k==="around_green"?"Short game":r.name}</text>`}).join("");
+svg.innerHTML=`<path d="${D.rough}" fill="none" stroke="#bfe5b6" stroke-width="${w}" stroke-linecap="round"/><path d="${D.fair}" fill="none" stroke="var(--fair)" stroke-width="${w*.6}" stroke-linecap="round"/>
+<path d="${D.pond}" fill="var(--water)"/><ellipse cx="${gx}" cy="${gy}" rx="${rx}" ry="${ry}" fill="var(--green)"/><path transform="translate(${D.sand}) scale(${tall?.62:1})" d="M0 0c10-16 34-18 48-6s28 4 40 14-2 30-22 30-24-8-42-6-34-14-24-32z" fill="var(--sand)" stroke="#d9c79c" stroke-width="3"/>
+<rect x="${D.tee[0]}" y="${D.tee[1]}" width="${tall?40:46}" height="${tall?30:40}" rx="6" fill="var(--green)"/><path d="${D.line}" fill="none" stroke="#10261c" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round"/>
+<path d="M${fx} ${fy}v-${tall?56:78}" stroke="#10261c" stroke-width="4"/><path d="M${fx+2} ${fy-(tall?56:78)}l${tall?"32 11-32 12":"42 15-42 16"}z" fill="var(--flag)"/>${pins}`;}
+onChange(split);mq.addEventListener("change",()=>split(last));
+</script></body></html>

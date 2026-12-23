@@ -68,7 +68,7 @@ Hi Cordie, your zero path episode with Justin Kraft and Dr. Benoit has been ratt
 
 Thanks for connecting, Cordie.
 
-Quick background: I'm a data analyst by day, and I run Dogleg Data on the side, testing golf's received wisdom against published data for the 8-to-30 handicap crowd. This week I put out an analysis answering Hack It Out's "how far do you need to hit it" stat, and my model landed within a few yards of Lou's on-air numbers from a different dataset. Good week.
+Quick background: I'm a data analyst by day, and I run Dogleg Data on the side, testing golf's received wisdom against published data for golfers with handicaps from 0 to 30. This week I put out an analysis answering Hack It Out's "how far do you need to hit it" stat, and my model landed within a few yards of Lou's on-air numbers from a different dataset. Good week.
 
 The reason your show is on my list: the zero path episode with Justin Kraft and Dr. Benoit. I've been building an analysis of one shape versus two shapes versus straight, tour data plus labeled simulation for amateurs, and that debate framed the whole question. It ships in early August.
 

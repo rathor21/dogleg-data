@@ -45,3 +45,8 @@
 - `npm ci`, then `node scripts/org/check.mjs drop-options --queue`: exit 0. PASS parity (max deviation 0.00e+0); PASS tests (49 passed); PASS drop-options/ in 19 states; PASS post queue, 77 entries.
 - Known risk: `phone-yellow-metres` puts stroke and distance (366 m) below the first phone screen (c3). Judge not run here; the evaluator runs it.
 - Next: evaluator gate on the build PR.
+
+## 2026-12-22, any handicap from 0 to 30
+
+- The model and the URL take every whole handicap from 0 to 30. 26 to 30 are modeled (30: 160 yd fairway 3.94 strokes, 3.91 at 25).
+- The page still shows seven buttons. A link with `h=22` works and shows "22 handicap" with no button pressed. A handicap stepper belongs to the redesign.

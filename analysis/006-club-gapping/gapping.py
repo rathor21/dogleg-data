@@ -3,6 +3,7 @@
     driver_speed(handicap, golfer)                    -> {mph, basis}
     bag_table(driver_mph, clubs=None, target_gap_yd=10) -> [{club, club_speed_mph, carry_yd, gap_yd, flag}]
     reference_carry(club, handicap, golfer)           -> {yd, band, source, ...} or None
+    carry_by_handicap(club, handicap, golfer)         -> {yd, basis, source_id} or None
 
 Driver club speed by handicap comes from TrackMan (S1 men, S2 women), straight
 lines between the published points. Beyond the last published point the last
@@ -200,3 +201,26 @@ def reference_carry(club, handicap, golfer):
         "note": ref["note"],
         "label": f"Shot Scope, {band} handicaps",
     }
+
+
+def carry_by_handicap(club, handicap, golfer):
+    """Shot Scope's carry as a line over handicap 0 to 30, with its basis:
+    "measured" at a published band, "interpolated" between two, "modeled" past
+    the last (the last segment's line continued). None where nothing is
+    published. reference_carry() stays the nearest printed band."""
+    if club not in presets.CLUBS:
+        raise ValueError(f"club must be one of {presets.CLUBS}, got {club!r}")
+    _check_handicap(handicap)
+    _check_golfer(golfer)
+    ref = REFERENCES.get((club, golfer))
+    if ref is None:
+        return None
+    pts = sorted(ref["bands"].items())
+    out = {"yd": None, "basis": "measured", "source_id": ref["source_id"]}
+    for h, v in pts:
+        if handicap == h:
+            return {**out, "yd": float(v)}
+    i = next((k for k in range(1, len(pts)) if handicap < pts[k][0]), None)
+    (h0, v0), (h1, v1) = (pts[-2], pts[-1]) if i is None else (pts[i - 1], pts[i])
+    return {**out, "yd": v0 + (v1 - v0) * (handicap - h0) / (h1 - h0),
+            "basis": "modeled" if i is None else "interpolated"}

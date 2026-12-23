@@ -50,3 +50,8 @@ Conductor notes, newest last. 150 lines at most; older attempts trimmed to one l
 - Hero card: the S10 source cell names the printed rows: "15 hcp row" on a row, "10 and 15 hcp rows" between rows (export.py and view.js, results regenerated, parity 0).
 - Not done: laptop-ladder c6 (one focal point on the ladder screen); the judge named no single element to cut.
 - check.mjs hole-in-one --queue exit 0: 60 tests, parity 0, 15 states, queue 57.
+
+## 2026-12-22, handicaps 26 to 30
+
+- 26 to 30 now return odds, labeled ESTIMATE: from 150 yd, 1 in 30,000 at 30 (1 in 23,600 at 25, unchanged). No source prints a 30 handicap par-3 miss, so the 20 to 25 line runs on.
+- `eval/hole-in-one/cases.json`: the `y=150&h=30` case now expects a labeled estimate (1 in 30,000), and `y=260&h=30` covers the state with no data.

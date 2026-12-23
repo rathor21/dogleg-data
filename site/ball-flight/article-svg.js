@@ -2,7 +2,7 @@
  * Small SVG and DOM helpers shared by the article figures (release 004).
  * Vanilla, no dependencies. Figures draw at the pixel width of their
  * container and redraw when it changes, so type stays at its CSS size on a
- * 375 px phone and on a wide desktop.
+ * small phone and on a wide desktop.
  */
 
 export const NS = "http://www.w3.org/2000/svg";
@@ -45,14 +45,13 @@ export function ticks(lo, hi, step) {
   return out;
 }
 
-/** Design tokens read from the page's CSS custom properties (site.css). */
+/** The figures' colors and type, from the page's CSS custom properties (dd.css). */
 export function tokens() {
   const cs = getComputedStyle(document.documentElement);
   const g = (n) => cs.getPropertyValue(n).trim();
   return {
-    card: g("--card"), line: g("--line"), ink: g("--ink"), soft: g("--ink-soft"), muted: g("--muted"),
-    clay: g("--clay"), clayText: g("--clay-text"), blue: g("--blue"), blueText: g("--blue-text"), maroon: g("--maroon"),
-    mono: g("--mono"), sans: g("--sans"),
+    paper: "#fff", line: g("--line"), ink: g("--ink"), soft: g("--soft"), gray: "#8a948d", band: g("--semi"),
+    red: g("--red"), green: g("--h10"), blue: g("--h20"), text: g("--text"),
   };
 }
 
@@ -70,15 +69,6 @@ export function mountResponsive(container, draw) {
   run();
 }
 
-/** Bar with a 4 px rounded data end and a square baseline end. Works left or right of the baseline. */
-export function roundedBar(x0, x1, y, h, r = 4) {
-  const dir = x1 >= x0 ? 1 : -1;
-  const len = Math.abs(x1 - x0);
-  const rr = Math.min(r, len, h / 2);
-  const e = x1;
-  const sweep = dir > 0 ? 1 : 0;
-  return `M${x0} ${y}H${e - dir * rr}A${rr} ${rr} 0 0 ${sweep} ${e} ${y + rr}V${y + h - rr}A${rr} ${rr} 0 0 ${sweep} ${e - dir * rr} ${y + h}H${x0}Z`;
-}
 
 /* ---------- tooltip: one shared element, filled with text nodes only ---------- */
 
@@ -133,17 +123,15 @@ export function centerOf(node) {
 /** Fill a <details class="fig-table"> body with a table. rows are arrays of strings or nodes. */
 export function fillTable(details, headers, rows, note) {
   const body = details.querySelector(".fig-table-body");
-  const table = html("table", { class: "data" },
+  const table = html("table", { class: "data is-long" },
     html("thead", {}, html("tr", {}, headers.map((h, i) => html("th", { scope: "col", class: i === 0 ? "l" : "r" }, h)))),
     html("tbody", {}, rows.map((r) => html("tr", {}, r.map((c, i) => html(i === 0 ? "th" : "td", i === 0 ? { scope: "row", class: "l" } : { class: "r" }, c))))),
   );
-  body.replaceChildren(
-    html("p", { class: "scroll-hint" }, "Scroll the table sideways to see every column."),
-    html("div", { class: "tbl-wrap", tabindex: 0, role: "region", "aria-label": "Data table, scrolls sideways" }, table));
-  if (note) body.append(html("p", { class: "tbl-note" }, note));
+  body.replaceChildren(html("div", { class: "table-wrap", tabindex: 0, role: "region", "aria-label": "Every number in the chart" }, table));
+  if (note) body.append(html("p", { class: "source" }, note));
 }
 
-/** A legend key: a short line or a marker beside text. kind: line | dash | dot | ring | square | diamond | bar */
+/** A legend key: a short line or a marker beside text. kind: line | dash | dotted | dot | ring | square | box | diamond | bar */
 export function legendItem(kind, color, text) {
   const s = svg("svg", { width: 22, height: 12, viewBox: "0 0 22 12", "aria-hidden": "true" });
   if (kind === "line" || kind === "dash" || kind === "dotted") {
@@ -151,6 +139,7 @@ export function legendItem(kind, color, text) {
   } else if (kind === "dot") s.append(svg("circle", { cx: 11, cy: 6, r: 4.5, fill: color }));
   else if (kind === "ring") s.append(svg("circle", { cx: 11, cy: 6, r: 4, fill: "none", stroke: color, "stroke-width": 2 }));
   else if (kind === "square") s.append(svg("rect", { x: 7, y: 2, width: 8, height: 8, fill: color }));
+  else if (kind === "box") s.append(svg("rect", { x: 7, y: 2, width: 8, height: 8, fill: "none", stroke: color, "stroke-width": 2 }));
   else if (kind === "diamond") s.append(svg("path", { d: "M11 1L16 6L11 11L6 6Z", fill: color }));
   else if (kind === "bar") s.append(svg("rect", { x: 1, y: 3, width: 20, height: 6, rx: 3, fill: color }));
   return html("span", { class: "legend-item" }, s, html("span", {}, text));

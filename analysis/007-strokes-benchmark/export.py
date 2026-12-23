@@ -5,7 +5,7 @@ fixture, and the results files that hold every number the page publishes.
 
 Writes:
   site/strokes-benchmark/data/benchmark.json
-      The ladders (S6, S7), the Arccos GIR points (S1, S2, S8), the share tables (S1, S2),
+      The ladders (S6, S7, S21 to S25) with their modeled points at 30, the Arccos GIR points (S1, S2, S8), the share tables (S1, S2),
       the blend band, accepted ranges and the conversions the page uses.
       site/strokes-benchmark/benchmark.js reads it; nothing is hand-copied.
   site/strokes-benchmark/tests/parity_fixture.json
@@ -67,6 +67,7 @@ def site_data():
         "categories": list(bm.CATEGORIES),
         "category_stat": dict(bm.CATEGORY_STAT),
         "ladders": {s: [[h, v, src] for h, v, src in bm.LADDERS[s]] for s in bm.STATS},
+        "ladder_end": {s: list(bm.LADDER_END[s]) for s in bm.STATS},
         "stat_range": {s: list(r) for s, r in bm.STAT_RANGE.items()},
         "shown_range": SHOWN_RANGE,
         "share_s2": dict(bm.SHARE_S2),
@@ -74,6 +75,7 @@ def site_data():
         "blend": [bm.BLEND_LO, bm.BLEND_HI],
         "handicap_range": list(bm.HANDICAP_RANGE),
         "measured_top": bm.MEASURED_TOP,
+        "share_top": bm.SHARE_TOP,
         "tie_tol": bm.TIE_TOL,
         "arccos_gir_per_round": [[h, v, bm.ARCCOS_GIR_SOURCE[h]] for h, v in sorted(bm.ARCCOS_GIR_PER_ROUND.items())],
         "holes": HOLES,
@@ -103,7 +105,7 @@ STAT_LINES = [
     ({"gir_pct": 0, "putts": 42, "up_down_pct": 0, "driver_yd": 150}, 30, 0),
     ({"gir_pct": 0, "putts": 42, "up_down_pct": 0, "driver_yd": 150}, 5, 0),
     ({"gir_pct": 80, "putts": 25, "up_down_pct": 70, "driver_yd": 300}, 10, 2),
-    ({"gir_pct": 5}, 22, 7), ({"gir_pct": 59}, 22, 7), ({"putts": 35.6}, 22, 7), ({"putts": 42}, 22, 7),
+    ({"gir_pct": 5}, 22, 7), ({"gir_pct": 59}, 22, 7), ({"putts": 35.6}, 22, 7), ({"gir_pct": 5.79}, 30, 25), ({"gir_pct": 9}, 27, 22), ({"putts": 42}, 22, 7),
     ({"up_down_pct": 23}, 22, 7), ({"driver_yd": 191}, 22, 7), ({"driver_yd": 320}, 22, 7),
     ({"gir_pct": 21, "putts": 32.3, "up_down_pct": 35, "driver_yd": 242}, 16, 11),
     ({"gir_pct": 32, "putts": 31.2, "up_down_pct": 39, "driver_yd": 259}, 10, 9),

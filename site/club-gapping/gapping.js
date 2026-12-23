@@ -10,6 +10,7 @@
  *     bagTable(driverMph, clubs = null, targetGapYd = 10)
  *                                                   -> [{club, clubSpeedMph, carryYd, gapYd, flag}]
  *     referenceCarry(club, handicap, golfer)        -> {yd, band, source, sourceId, note, label} | null
+ *     carryByHandicap(club, handicap, golfer)       -> {yd, basis, sourceId} | null
  *     flagFor(gapYd, targetGapYd)
  *   }
  *
@@ -130,6 +131,21 @@ export function createGapping(model, data) {
     };
   }
 
+  /** Shot Scope's carry as a line over handicap 0 to 30. Past the last published band the line runs on, "modeled". */
+  function carryByHandicap(club, handicap, golfer) {
+    if (!CLUBS.includes(club)) throw new ValueError(`club must be one of the 004 clubs, got ${club}`);
+    checkHandicap(handicap);
+    checkGolfer(golfer);
+    const r = REFS.get(`${club}|${golfer}`);
+    if (!r) return null;
+    const pts = r.bands;
+    for (const [h, v] of pts) if (handicap === h) return { yd: v, basis: "measured", sourceId: r.source_id };
+    const i = pts.findIndex(([h]) => handicap < h);
+    const [h0, v0] = i < 0 ? pts[pts.length - 2] : pts[i - 1];
+    const [h1, v1] = i < 0 ? pts[pts.length - 1] : pts[i];
+    return { yd: v0 + ((v1 - v0) * (handicap - h0)) / (h1 - h0), basis: i < 0 ? "modeled" : "interpolated", sourceId: r.source_id };
+  }
+
   return {
     golfers: GOLFERS,
     clubs: data.clubs,
@@ -142,6 +158,7 @@ export function createGapping(model, data) {
     driverSpeed,
     bagTable,
     referenceCarry,
+    carryByHandicap,
     flagFor,
     clubSpeed,
   };

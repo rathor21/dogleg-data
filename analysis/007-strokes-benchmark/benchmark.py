@@ -4,9 +4,10 @@ Contract: CONTRACT.md in this folder. Sources: SOURCES.md (S-numbers).
 
 The model has three parts, all straight lines:
 
-1. Benchmark ladders. Shot Scope stat lines by handicap (S6 at 0, 10, 20; S7 GIR at 5
-   and 15). Straight line between measured points; above 20 the last segment continues
-   to 30 and every value there is modeled.
+1. Benchmark ladders. Shot Scope stat lines by handicap (S6 at 0, 10, 20; S7 GIR at 5, 15
+   and 25; S21 to S24 at 5, 15 and 25; S25 at 15 and 25). Straight line between measured points. No source prints 30,
+   so each ladder ends in one modeled point there (_end) and every value past the last
+   measured point is modeled.
 2. Category handicap. The ladder of a category's stat, inverted: the handicap whose
    benchmark equals the golfer's number, clamped to 0 and 30.
 3. Gap shares. Arccos shares of the strokes gap by category: S2 at 12 and below, S1 at
@@ -27,16 +28,25 @@ CATEGORY_STAT = {"off_the_tee": "driver_yd", "approach": "gir_pct", "around_gree
 ARCCOS_GIR_PER_ROUND = {0: 10.08, 12: 5.58, 15: 4.9, 18: 4.0, 20: 3.6}
 ARCCOS_GIR_SOURCE = {0: "S2", 12: "S2", 15: "S1", 18: "S8", 20: "S1"}
 
-# Measured points: (handicap, value, source). Shot Scope via Golf Monthly.
+# Measured points: (handicap, value, source). Shot Scope via Golf Monthly. The 5, 15 and
+# 25 points come from the same Shot Scope series as S6 (SOURCES.md, section F). Doubles have no printed 5.
 LADDERS = {
-    "gir_pct": ((0, 59, "S6"), (5, 41, "S7"), (10, 32, "S6"), (15, 21, "S7"), (20, 14, "S6")),
-    "putts": ((0, 29.9, "S6"), (10, 31.2, "S6"), (20, 33.4, "S6")),
-    "up_down_pct": ((0, 54, "S6"), (10, 39, "S6"), (20, 31, "S6")),
-    "driver_yd": ((0, 285, "S6"), (10, 259, "S6"), (20, 225, "S6")),
-    "three_putt_pct": ((0, 3, "S6"), (10, 7, "S6"), (20, 13, "S6")),
+    "gir_pct": ((0, 59, "S6"), (5, 41, "S7"), (10, 32, "S6"), (15, 21, "S7"), (20, 14, "S6"), (25, 9, "S7")),
+    "putts": ((0, 29.9, "S6"), (5, 30.3, "S21"), (10, 31.2, "S6"), (15, 32.1, "S21"), (20, 33.4, "S6"), (25, 34.3, "S21")),
+    "up_down_pct": ((0, 54, "S6"), (5, 47, "S22"), (10, 39, "S6"), (15, 34, "S22"), (20, 31, "S6"), (25, 25, "S22")),
+    "driver_yd": ((0, 285, "S6"), (5, 261, "S23"), (10, 259, "S6"), (15, 236, "S23"), (20, 225, "S6"), (25, 204, "S23")),
+    "three_putt_pct": ((0, 3, "S6"), (5, 6, "S24"), (10, 7, "S6"), (15, 11, "S24"), (20, 13, "S6"), (25, 13, "S24")),
     "fairway_pct": ((0, 50, "S6"), (10, 48, "S6"), (20, 45, "S6")),
-    "doubles": ((0, 0.27, "S6"), (10, 2.88, "S6"), (20, 6.66, "S6")),
+    "doubles": ((0, 0.27, "S6"), (10, 2.88, "S6"), (15, 4.68, "S25"), (20, 6.66, "S6"), (25, 9.18, "S25")),
 }
+
+# How each ladder reaches 30 (MODELED, no source prints a 30 handicap stat line).
+#   "line"   the last measured segment runs on at the same slope
+#   "ratio"  the last segment's ratio repeats, so a share of greens stays above zero
+#   "hold"   the last measured value stays: Shot Scope prints 50% (S26) and 46% (S27) fairways at
+#            25 against 45 at 20, so no source supports a further fall
+END_RULE = {"gir_pct": "ratio", "putts": "line", "up_down_pct": "line", "driver_yd": "line",
+            "three_putt_pct": "line", "fairway_pct": "hold", "doubles": "line"}
 
 # Accepted input ranges for the four scored stats.
 STAT_RANGE = {"gir_pct": (0, 100), "putts": (24, 42), "up_down_pct": (0, 100), "driver_yd": (150, 320)}
@@ -48,7 +58,8 @@ BLEND_LO = 12
 BLEND_HI = 15
 
 HANDICAP_RANGE = (0, 30)
-MEASURED_TOP = 20  # no stat line beyond 20; above it every value is modeled
+MEASURED_TOP = 25  # the highest handicap with a measured stat (fairways stop at 20)
+SHARE_TOP = 20  # the highest handicap in an Arccos gap share; S1 holds flat past it
 TIE_TOL = 1e-9
 
 
@@ -98,6 +109,21 @@ def _line(p0, p1, h):
     return v0 + (v1 - v0) * (h - h0) / (h1 - h0)
 
 
+def _end(stat):
+    """The ladder's modeled point at 30: (30, value, source of the points it comes from)."""
+    (h0, v0, s0), (h1, v1, s1) = LADDERS[stat][-2:]
+    h = HANDICAP_RANGE[1]
+    rule = END_RULE[stat]
+    if rule == "hold":
+        return (h, v1, s1)
+    if rule == "ratio":
+        return (h, v1 * (v1 / v0) ** ((h - h1) / (h1 - h0)), _src(s0, s1))
+    return (h, v1 + (v1 - v0) * (h - h1) / (h1 - h0), _src(s0, s1))
+
+
+LADDER_END = {s: _end(s) for s in STATS}
+
+
 def benchmark(stat, handicap):
     """The stat's benchmark at a handicap: dict value, basis, source."""
     _check_stat(stat)
@@ -109,8 +135,9 @@ def benchmark(stat, handicap):
     for p0, p1 in zip(pts, pts[1:]):
         if p0[0] < handicap < p1[0]:
             return {"value": _line(p0, p1, handicap), "basis": "interpolated", "source": _src(p0[2], p1[2])}
-    p0, p1 = pts[-2], pts[-1]
-    return {"value": _line(p0, p1, handicap), "basis": "modeled", "source": _src(p0[2], p1[2])}
+    end = LADDER_END[stat]
+    value = end[1] if handicap == end[0] else _line(pts[-1], end, handicap)
+    return {"value": value, "basis": "modeled", "source": end[2]}
 
 
 def category_handicap(category, value):
@@ -118,7 +145,7 @@ def category_handicap(category, value):
     _check_category(category)
     stat = CATEGORY_STAT[category]
     _check_value(stat, value)
-    pts = LADDERS[stat]
+    pts = LADDERS[stat] + (LADDER_END[stat],)
     lo, hi = HANDICAP_RANGE
     falling = pts[-1][1] < pts[0][1]
     # "better" means a lower handicap: more GIR, up-and-down, distance; fewer putts.
@@ -127,10 +154,8 @@ def category_handicap(category, value):
         return float(lo)
     for (h0, v0, _), (h1, v1, _) in zip(pts, pts[1:]):
         if better(value, v1):
-            return h0 + (value - v0) * (h1 - h0) / (v1 - v0)
-    (h0, v0, _), (h1, v1, _) = pts[-2], pts[-1]
-    h = h0 + (value - v0) * (h1 - h0) / (v1 - v0)
-    return float(min(hi, h))
+            return min(hi, h0 + (value - v0) * (h1 - h0) / (v1 - v0))
+    return float(hi)
 
 
 # ---------------------------------------------------------------- shares

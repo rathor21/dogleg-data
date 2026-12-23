@@ -15,7 +15,7 @@
    "mobile": true
   },
   "url": "",
-  "focus": "The inputs stimp 10, 10 ft, level and 17 in past; the hole speed 0.69 m/s beside the 1.63 m/s capture limit; the catchable width about 8.2 cm; the launch speed 1.96 m/s."
+  "focus": "The inputs stimp 10, 10 ft, level and 17 in past, and the answer: hit it like a flat putt of 11.4 ft, labeled estimate or modeled. The hole left, about 3.2 in (8.2 cm), the speed at the hole and the drop limit in small tiles. The launch speed one tap away."
  },
  {
   "id": "phone-club-stimp",
@@ -32,7 +32,7 @@
    "mobile": true
   },
   "url": "s=11.5&d=8",
-  "focus": "The inputs stimp 11.5 and 8 ft; the hole speed 0.64 m/s against 1.63 m/s; the catchable width about 8.4 cm; the launch speed 1.66 m/s."
+  "focus": "The inputs stimp 11.5 and 8 ft, and the answer: hit it like a flat putt of 9.4 ft. The hole left, about 3.3 in (8.4 cm), and the speed at the hole in small tiles. The launch speed one tap away."
  },
  {
   "id": "phone-downhill-fast",
@@ -50,7 +50,7 @@
    "mobile": true
   },
   "url": "s=12&d=10&p=-4",
-  "focus": "The inputs stimp 12, 10 ft and 4 percent downhill; the hole speed 0.39 m/s; the launch speed 1.11 m/s; the catchable width about 9.4 cm; a note that a slope beyond 3 percent is steeper than the guidance for a hole."
+  "focus": "The inputs stimp 12, 10 ft and 4 percent downhill, and the answer: hit it like a flat putt of 4.4 ft. The hole left, about 3.7 in (9.4 cm), and the speed at the hole in small tiles. The launch speed and the note that a slope beyond 3 percent is steeper than the guidance for a hole one tap away."
  },
  {
   "id": "phone-no-stop",
@@ -106,7 +106,7 @@
    "mobile": true
   },
   "url": "s=9&d=6&m=1&mph=1",
-  "focus": "Distances in metres (about 1.83 m putt, 0.43 m past) and speeds in mph (about 1.6 mph at the hole, 3.7 mph launch); the catchable width about 8.0 cm."
+  "focus": "Distances in metres (about 1.83 m putt, 0.43 m past), and the answer: hit it like a flat putt of about 2.3 m (7.4 ft). About 8.0 cm of the hole left and about 1.6 mph at the hole in small tiles. The launch speed 3.7 mph one tap away."
  },
  {
   "id": "tablet-coach-six-feet",
@@ -124,7 +124,7 @@
    "mobile": true
   },
   "url": "r=72",
-  "focus": "The inputs stimp 10, 10 ft, level, 6 ft past; the hole speed 1.42 m/s near the 1.63 m/s limit; the catchable width about 3.9 cm drawn on the hole picture."
+  "focus": "The inputs stimp 10, 10 ft, level and 6 ft past, and the answer: hit it like a flat putt of 16.0 ft. The hole left, about 1.5 in (3.9 cm), drawn on the hole picture. The speed at the hole and the drop limit in small tiles."
  },
  {
   "id": "tablet-same-stroke",
@@ -182,7 +182,7 @@
    "mobile": false
   },
   "url": "r=48&o=30",
-  "focus": "The inputs 4 ft past and 30 mm off center; the capture limit at that offset about 1.13 m/s; the hole speed 1.16 m/s; a clear statement that this ball lips out."
+  "focus": "A clear statement that this ball lips out, with 4 ft past set. The 30 mm off center, the capture limit at that offset (about 1.13 m/s) and the hole speed 1.16 m/s one tap away."
  },
  {
   "id": "laptop-slope-panel",
@@ -219,7 +219,7 @@
    "mobile": false
   },
   "url": "",
-  "focus": "The notes: MODELED; the 1.83 m/s exit speed is calculated, not measured, and its error squares; constant deceleration; straight putts only; no grain or skid; capture held at 1.63 m/s on slopes; flagstick out; historic stimp tables.",
+  "focus": "The notes: the numbers are labeled estimate or modeled; the 1.83 m/s exit speed is calculated, not measured, and its error squares; constant deceleration; straight putts only; no grain or skid; capture held at 1.63 m/s on slopes; flagstick out; historic stimp tables.",
   "actions": [
    "scrollTo:#sources"
   ]

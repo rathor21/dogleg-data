@@ -15,7 +15,7 @@
    "mobile": true
   },
   "url": "",
-  "focus": "Starts straight as the one focal element, MODELED, with drops beside it, no larger; length 10 ft, face 0 and path 0 set, firm speed and the amateur average spread (0.87 deg, S10) named; the line that the face sets about 83% of where a putt starts."
+  "focus": "Misses right as the heading, with 0.83 deg right of the aim as the big number, labeled estimate or modeled; length 10 ft, face 1.0 right (open) and path 0 set. The page opens on a miss, because a straight putt explains nothing. Firm speed, the amateur average spread (0.87 deg, S10) and the line that the face sets about 83% of the start one tap away."
  },
  {
   "id": "phone-open-face",
@@ -32,7 +32,7 @@
    "mobile": true
   },
   "url": "d=13&f=1&v=dying",
-  "focus": "Starts 0.83 deg right as the focal element, MODELED; misses 0.1 in right of the edge beside it; face 1.0 right (open), path 0, 13 ft and dying speed set."
+  "focus": "Starts 0.83 deg right as the focal element, labeled estimate or modeled; misses 0.1 in right of the edge beside it; face 1.0 right (open), path 0 and 13 ft set. Dying speed one tap away."
  },
  {
   "id": "phone-path-alone",
@@ -49,7 +49,7 @@
    "mobile": true
   },
   "url": "d=6&p=-3",
-  "focus": "Starts 0.51 deg left as the focal element, MODELED; drops beside it; path 3.0 left (out-to-in), face 0 and 6 ft set; the answer shows a path error alone still holes."
+  "focus": "Starts 0.51 deg left as the focal element, labeled estimate or modeled; drops beside it; path 3.0 left (out-to-in), face 0 and 6 ft set; the answer shows a path error alone still holes."
  },
  {
   "id": "phone-typed-spread",
@@ -66,7 +66,7 @@
    "mobile": true
   },
   "url": "d=8&f=-0.4&sd=1.25",
-  "focus": "Starts 0.33 deg left; drops; the typed spread 1.25 deg labeled as the reader's number; the make chance 54 in 100 from 8 ft, MODELED, with the start-line-alone caution before it.",
+  "focus": "The typed spread 1.25 deg labeled as the reader's number; the make chance 54 in 100 from 8 ft, labeled estimate or modeled, with the start-line-alone caution before it.",
   "actions": [
    "scrollTo:#chance"
   ]
@@ -86,7 +86,7 @@
    "mobile": true
   },
   "url": "m=1&d=4&f=1&c=tour",
-  "focus": "Starts 0.83 deg right; misses 1.7 cm right of the edge; 4 m, face 1.0 right, the Tour top spread 0.39 deg with S1 named; lengths in metres and the miss in cm."
+  "focus": "Starts 0.83 deg right; misses 1.7 cm right of the edge; 4 m and face 1.0 right; lengths in metres and the miss in cm. The Tour top spread 0.39 deg (S1) one tap away."
  },
  {
   "id": "tablet-coach-split",
@@ -104,7 +104,7 @@
    "mobile": true
   },
   "url": "f=1&p=-2",
-  "focus": "Starts 0.49 deg right as the focal element; drops; the sum 0.83 x 1.0 + 0.17 x (-2.0) = 0.49 with the sources range 0.80 to 0.92 (S2 to S6) beside the 0.83; face and path inputs with their sign words."
+  "focus": "Starts 0.49 deg right as the focal element; drops; face and path inputs with their sign words. The sum 0.83 x 1.0 + 0.17 x (-2.0) = 0.49 and the sources range 0.80 to 0.92 (S2 to S6) one tap away."
  },
  {
   "id": "tablet-picture",
@@ -182,7 +182,7 @@
    "mobile": false
   },
   "url": "d=15&f=-0.6&p=1&c=hcp10&v=dying",
-  "focus": "Starts 0.33 deg left; drops; the sum 0.83 x (-0.6) + 0.17 x 1.0; the 10 hcp spread 0.81 deg with S1's fit named; make chance 56 in 100 from 15 ft, MODELED, the caution before it; all inputs visible."
+  "focus": "Starts 0.33 deg left as the focal element; drops; length, face and path set. The sum 0.83 x (-0.6) + 0.17 x 1.0, the 10 hcp spread 0.81 deg (S1) and the make chance 56 in 100 from 15 ft with its caution one tap away."
  },
  {
   "id": "laptop-ladder",

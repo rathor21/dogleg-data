@@ -91,6 +91,7 @@ export function pageView(st) {
   const x = make(y, h, s);
   const state = x.state;
   const L = len(y);
+  const est = h > S10_HCPS[S10_HCPS.length - 1]; // past Shot Scope's last row: an estimate
   const a = art(h);
   const who = `${a} ${h} handicap`;
   const scratch = h <= HCP_MODEL[1] ? null : make(y, 0, s);
@@ -107,21 +108,21 @@ export function pageView(st) {
     tour_text: state === "length_no_source" ? "" : oddsText(x.tour_n),
     note: "", misses: [], years_text: "",
   };
-  if (state === "model") v.cautions = x.extrap ? ["MODELED", "upper bound", "past the data, extended"] : ["MODELED", "upper bound"];
+  if (state === "model") v.cautions = [est ? "ESTIMATE, past 25 handicap" : "MODELED", "upper bound", ...(x.extrap ? ["past the data, extended"] : [])];
   else if (state === "hcp_no_source") {
-    v.lead = "No source covers handicaps above 25";
+    v.lead = "No source covers handicaps above 30";
     v.cautions = x.extrap ? ["Tour MODELED", "upper bound", "past the data, extended"] : ["Tour MODELED", "upper bound"];
   } else v.lead = `The data cover par 3s from ${range}`;
 
   v.note = {
     model: "Upper bound: a rolling ball with the flagstick out, no bounce, spin or fly-in. Expect longer odds in real play.",
-    hcp_no_source: `Shot Scope prints par-3 misses for 0 to 25 handicap (S10), so the page prints no odds for ${who}. You still get the Tour figure.`,
+    hcp_no_source: `The par-3 misses stop at 30 handicap (S10), so the page prints no odds for ${who}. You still get the Tour figure.`,
     length_no_source: `No source gives par-3 misses for ${L}, so the page prints no odds, Tour included. Set a length from ${range}.`,
   }[state];
   if (state === "model") {
     const exact = S10_HCPS.filter((r) => r === h);
-    const rows = exact.length ? exact : [Math.max(...S10_HCPS.filter((r) => r < h)), Math.min(...S10_HCPS.filter((r) => r > h))];
-    const trace = rows.length === 1 ? `${rows[0]} hcp row` : `${rows[0]} and ${rows[1]} hcp rows`;
+    const rows = exact.length ? exact : est ? S10_HCPS.slice(-2) : [Math.max(...S10_HCPS.filter((r) => r < h)), Math.min(...S10_HCPS.filter((r) => r > h))];
+    const trace = rows.length === 1 ? `${rows[0]} hcp row` : `${rows[0]} and ${rows[1]} hcp rows${est ? ", line run on" : ""}`;
     v.misses.push({ who: "Your mean miss", value: ft(x.hcp_ft), src: `Shot Scope (S10), ${trace}` });
   }
   if (state !== "length_no_source") v.misses.push({ who: "Tour mean miss", value: ft(x.tour_ft), src: tourSrc });
@@ -139,7 +140,7 @@ export function pageView(st) {
   });
   v.counts = COUNTS.map(([src, tour, season, aces]) => ({ who: `${tour}, ${season}`, aces: `${aces} aces`, src, note: season === 1994 ? "most since 1983" : "" }));
 
-  // the pattern picture: the reader's pattern, or Tour's above 25 handicap
+  // the pattern picture: the reader's pattern, or Tour's above 30 handicap
   const pFt = state === "model" ? x.hcp_ft : state === "hcp_no_source" ? x.tour_ft : null;
   v.pattern_ft = pFt;
   v.pattern_who = state === "model" ? `${h} hcp` : "Tour";
@@ -161,11 +162,11 @@ export function pageView(st) {
 
   // the chart
   v.chart_hcp = h <= HCP_MODEL[1];
-  v.chart_readout = state === "model" ? `At ${L}${x.extrap ? ", past the data, extended" : ""}: ${h} hcp ${v.hcp_text} (MODELED), Tour ${v.tour_text}.`
+  v.chart_readout = state === "model" ? `At ${L}${x.extrap ? ", past the data, extended" : ""}: ${h} hcp ${v.hcp_text} (${est ? "ESTIMATE" : "MODELED"}), Tour ${v.tour_text}.`
     : state === "hcp_no_source" ? `At ${L}${x.extrap ? ", past the data, extended" : ""}: Tour ${v.tour_text}. No source covers ${who}.`
       : `${L} sits outside the data. Set ${range} to mark it.`;
   v.legend = {
-    hcp: v.chart_hcp ? `${h} hcp, MODELED from Shot Scope (S10)` : "",
+    hcp: v.chart_hcp ? `${h} hcp, ${est ? "ESTIMATE" : "MODELED"} from Shot Scope (S10)` : "",
     tour: "Tour, MODELED from PGA Tour 2026 (S7)",
     flat: `Dotted: held flat under the first band midpoint, ${len(S10_MID_YD[0])} (Tour ${len(S7_MID_YD[0])})`,
     ext: `Shaded: past ${len(S10_MID_YD[2])}, extended past the data`,
@@ -178,7 +179,7 @@ export function pageView(st) {
     const r = make(ly, h, s);
     return {
       yd: ly, len_text: len(ly),
-      hcp_text: r.state === "model" ? oddsText(r.hcp_n) : "no source above 25",
+      hcp_text: r.state === "model" ? oddsText(r.hcp_n) : "no source above 30",
       tour_text: oddsText(r.tour_n),
       note: ly < S10_MID_YD[0] ? "held flat" : "",
       mine: Math.abs(ly - y) < 1e-9,

@@ -154,3 +154,11 @@ A second set of reference values and browser scenarios lives in the evaluator's 
 - Name the source beside each proximity and claim, not in a caption (playbook, tool 011 c7).
 - "1 in 14,800" stays on one line (`white-space: nowrap`) (playbook, tool 013 c8).
 - A caution that changes how to read the odds (no source, extended, upper bound) sits before the number at every width (playbook, tool 014 c7).
+
+## Amendment, 2026-12-22: estimates from 26 to 30 handicap
+
+The 0 to 30 range is standard on every tool. This replaces decision 6, the `HCP_MODEL` row, M5's first case, P5 and the page notes that say 25. Values at 0 to 25 do not change.
+
+- `HCP_MODEL` is `(0.0, 30.0)`. Past 25 the S10 line from 20 to 25 runs on: 76 / 136 / 205 ft at 125 / 175 / 225 yd for a 30 handicap. Above 30 the state stays `hcp_no_source`.
+- `make` returns `basis`: "interpolated" up to 25 handicap and 225 yd, "modeled" past either, None when there is no handicap number. `s10` lists the 20 and 25 rows for a handicap above 25.
+- The page says ESTIMATE above 25.

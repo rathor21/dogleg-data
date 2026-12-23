@@ -7,7 +7,7 @@
       "search",
       "headline"
     ],
-    "scenario": "A golfer arrives from search on a phone asking where an 18 handicapper loses strokes to the next level. No inputs are set.",
+    "scenario": "A golfer arrives from search on a phone asking where they lose strokes to the next level. No inputs are set, so the page opens at its default, a 15 handicap with a goal of 10.",
     "viewport": {
       "w": 390,
       "h": 844,
@@ -15,7 +15,7 @@
       "mobile": true
     },
     "url": "",
-    "focus": "The one-line answer, the handicap picker at 18 and the target at 13, and the headline naming approach as the biggest gap with its strokes out of 5 and the share source."
+    "focus": "The handicap and the goal at their defaults, and the headline naming approach as the biggest gap with its strokes, labeled estimate or modeled, and one source named. The strokes for the other parts of the game on the hole or one tap away."
   },
   {
     "id": "phone-20-to-15",
@@ -32,7 +32,7 @@
       "mobile": true
     },
     "url": "h=20&t=15",
-    "focus": "Handicap 20 and target 15, the headline naming approach at about 1.9 of 5 strokes with its source (Arccos via Golf Monthly), labeled modeled or sourced as a share."
+    "focus": "Handicap 20 and goal 15, and the headline naming approach at about 1.9 strokes, labeled estimate or modeled, with one source named (Arccos). That it is 1.9 of 5 one tap away."
   },
   {
     "id": "phone-coach-student",
@@ -50,7 +50,7 @@
       "mobile": true
     },
     "url": "h=18&t=13&p=30&gir=18",
-    "focus": "The entered putts (30) and GIR (18%), the category handicaps with putting near 1 and approach near 17, and the strokes list with approach on top marked practice this first and labeled modeled."
+    "focus": "The headline naming approach as the part to practice first with its strokes, labeled estimate or modeled. The entered putts (30) and GIR (18%), and the handicap each stat plays like (putting near 1, approach near 17), one tap away."
   },
   {
     "id": "phone-strokes-list",
@@ -67,7 +67,7 @@
       "mobile": true
     },
     "url": "h=24&t=16&ud=45&d=250",
-    "focus": "Handicap 24 and target 16, the strokes to the target rows sorted biggest first with values, the top row marked practice this first, and categories at or below the target shown at 0 with that said.",
+    "focus": "Handicap 24 and target 16, the four parts sorted biggest gap first with values, a line that says what to practice first, and parts at or below the goal shown at 0 with that said.",
     "actions": [
       "scrollTo:#strokes"
     ]
@@ -87,7 +87,7 @@
       "mobile": true
     },
     "url": "h=10&t=5",
-    "focus": "The benchmark table rows at handicaps 0, 5, 10, 15, 20, 25, 30 with readable values and measured, interpolated or modeled marks per cell.",
+    "focus": "The start of the full table, which has a row for every handicap from 0 to 30, with readable values and units, and a word or note that tells our estimates from published values. The reader scrolls for the lower rows.",
     "actions": [
       "scrollTo:#table"
     ]
@@ -107,7 +107,7 @@
       "mobile": true
     },
     "url": "h=28&t=23",
-    "focus": "Handicap 28, the headline for 28 to 23, and every number for handicaps above 20 labeled modeled."
+    "focus": "Handicap 28, the headline for 28 to 23, and every number for the handicap labeled estimate or modeled."
   },
   {
     "id": "tablet-category-bars",
@@ -124,7 +124,7 @@
       "mobile": true
     },
     "url": "h=15&t=10&gir=30&p=33&ud=40&d=240",
-    "focus": "The four entered stats with units, the category handicap bars on one 0 to 30 axis with the student's handicap 15 marked and each bar's handicap value shown, and the strokes list."
+    "focus": "The headline with the biggest gap and its strokes for the student's handicap 15. The four entered stats with units, the handicap each one plays like and the strokes list one tap away."
   },
   {
     "id": "tablet-two-datasets",
@@ -141,7 +141,7 @@
       "mobile": true
     },
     "url": "h=20&t=15",
-    "focus": "The Two data sets chart with the Shot Scope GIR line and the Arccos points in greens per round, both sources named, and the stated gap at 15 and 20.",
+    "focus": "The Two data sets section with a table of greens hit in 18 holes from Shot Scope and from Arccos, both named, and the stated gap at 15 and 20.",
     "actions": [
       "scrollTo:#datasets"
     ]
@@ -162,7 +162,7 @@
       "mobile": false
     },
     "url": "h=14&t=4&gir=40&p=31",
-    "focus": "Handicap 14 and target 4, the headline with its strokes out of 10 and the blended share source said, the entered stats, the category bars and the strokes list in one view."
+    "focus": "Handicap 14 and goal 4, and the headline with its strokes, labeled estimate or modeled, and one source named. The entered stats, the handicap each one plays like, the strokes list and how the shares are blended one tap away."
   },
   {
     "id": "laptop-metric",
@@ -179,7 +179,7 @@
       "mobile": false
     },
     "url": "h=12&t=6&d=230&u=metric",
-    "focus": "Units set to metric, driver distance shown in metres (about 210 m) with the unit, and the off the tee category handicap."
+    "focus": "The headline with the biggest gap and its strokes. Units set to metric, driver distance in metres (about 210 m) and the off the tee handicap one tap away; any distance on screen is in metres."
   },
   {
     "id": "laptop-sources",

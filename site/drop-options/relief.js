@@ -8,7 +8,8 @@
 export const SITUATIONS = Object.freeze(["red", "yellow", "unplayable", "bunker", "lost"]);
 export const DEFAULT_SITUATION = "red";
 export const LIES = Object.freeze(["tee", "fairway", "rough", "sand", "recovery"]);
-export const BASELINES = Object.freeze(["tour", 0, 5, 10, 15, 20, 25]);
+export const BASELINES = Object.freeze(["tour", 0, 5, 10, 15, 20, 25]); // the page's menu; strokes() and the URL take any whole handicap
+export const HCP_RANGE = Object.freeze([0, 30]);
 export const DEFAULT_BASELINE = 15;
 export const DIST_YD = Object.freeze([10, 600]);
 export const UNITS = Object.freeze(["yd", "m"]);
@@ -34,6 +35,27 @@ const PUTTS_PER_GIR_PUB = { 0: 1.85, 5: 1.95, 10: 2.05, 15: 2.1, 20: 2.18, 25: 2
 const HCPS = [0, 5, 10, 15, 20, 25];
 const ePos = Object.fromEntries(HCPS.map((t) => [t, 1.0 + PUTTS_PER_GIR_PUB[t] + (1.0 - GIR_PCT_PUB[t])]));
 export const TIER_SCALE = Object.freeze(Object.fromEntries(HCPS.map((t) => [t, ePos[t] / ePos[0]])));
+// 30 handicap, MODELED: GIR repeats the 20 to 25 ratio (0.15 to 0.09, so 0.054, never zero), putts per GIR hold at 2.18.
+const GIR_30 = (GIR_PCT_PUB[25] * GIR_PCT_PUB[25]) / GIR_PCT_PUB[20];
+export const SCALE_30 = (1.0 + PUTTS_PER_GIR_PUB[25] + (1.0 - GIR_30)) / ePos[0];
+
+/** The scale for a whole handicap 0 to 30: TIER_SCALE at the fives, a straight line between, SCALE_30 at 30. */
+export function tierScale(hcp) {
+  const h = hcp_(hcp);
+  if (HCPS.includes(h)) return TIER_SCALE[h];
+  if (h === HCP_RANGE[1]) return SCALE_30;
+  const h0 = h - (h % 5);
+  const y0 = TIER_SCALE[h0];
+  const y1 = HCPS.includes(h0 + 5) ? TIER_SCALE[h0 + 5] : SCALE_30;
+  return y0 + ((y1 - y0) * (h - h0)) / 5;
+}
+
+/** Label for a baseline: tour "measured" (S11), 0 to 25 "interpolated", 26 to 30 "modeled" (past the last row). */
+export function baselineBasis(baseline) {
+  const b = baseline_(baseline);
+  if (b === "tour") return "measured";
+  return b <= 25 ? "interpolated" : "modeled";
+}
 
 export const NAMES = Object.freeze({
   sd: "Stroke and distance", line: "Back-on-the-line", lateral: "Lateral drop",
@@ -96,7 +118,10 @@ function situation_(s) {
 }
 function baseline_(b) {
   if (b === "tour") return b;
-  if (typeof b !== "number" || !HCPS.includes(b)) throw new ValueError(`unknown baseline ${String(b)}`);
+  return hcp_(b);
+}
+function hcp_(b) {
+  if (typeof b !== "number" || !Number.isInteger(b) || b < HCP_RANGE[0] || b > HCP_RANGE[1]) throw new ValueError(`unknown baseline ${String(b)}`);
   return b;
 }
 function bool_(e, name = "e5") {
@@ -156,7 +181,7 @@ export function strokes(yd, lie, baseline) {
   const b = baseline_(baseline);
   const t = tourStrokes(yd, lie);
   if (b === "tour") return t;
-  return (t + TOUR_TO_SCRATCH) * TIER_SCALE[b];
+  return (t + TOUR_TO_SCRATCH) * tierScale(b);
 }
 
 // ------------------------------------------------------------------ options and ranking
@@ -237,8 +262,8 @@ export function mToYd(m) {
 // ------------------------------------------------------------------ URL state
 
 const DIGITS = /^[0-9]+$/;
-const HCP = { tour: "tour", 0: 0, 5: 5, 10: 10, 15: 15, 20: 20, 25: 25 };
-const HCP_KEYS = ["tour", "0", "5", "10", "15", "20", "25"];
+const HCP = Object.fromEntries([["tour", "tour"], ...Array.from({ length: HCP_RANGE[1] + 1 }, (_, h) => [String(h), h])]);
+const HCP_KEYS = Object.keys(HCP);
 
 /** First value of each key, decoded by URLSearchParams: "+" is a space, percent escapes decode as UTF-8. */
 function query(qs) {

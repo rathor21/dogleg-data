@@ -1,92 +1,96 @@
-# Dogleg Data — Brand Specification
+# Dogleg Data brand spec
 
-Date: 2026-07-01 · Status: awaiting Sunny's sign-off · Author: Claude, direction by Sunny
+`.impeccable.md` holds the design rules for the site: every color, type size and page part. This file covers the brand around it: who we are, the logo, the voice, and how to make things that live outside the site. If the two disagree on how something looks, `.impeccable.md` wins.
 
 ## 1. Positioning
 
-Dogleg Data runs golf's conventional wisdom through real data, at every handicap. The tour has ShotLink and Data Golf. Betting has RickRunGood. The 8-to-30 handicap playing a $40 muni has hand-me-down advice built from tour numbers. Dogleg Data serves that golfer with peer-reviewed, source-cited analysis that says plainly what is measured and what is modeled.
+Dogleg Data answers golf questions with numbers for your handicap. Tour pros have ShotLink and Data Golf. Bettors have their own sites. The golfer at a public course gets advice built from tour numbers. We rerun the math for handicaps 0 to 30, name every source and say which numbers are estimates.
 
-Vision: become the analysis golf podcasters and YouTubers cite when the question is "what do the numbers say for a normal golfer," and from there earn collaborations with a major golf brand or content creator.
+The goal: podcasters, YouTubers and coaches cite us when someone asks what the numbers say for a normal golfer. Work with a golf brand or creator follows from that.
 
-Audience, in order: golf X/Twitter, the LinkedIn data community, golf podcasters and YouTubers (Golfwell, Dr. Luke Benoit), golf brands.
+Audience, in order:
+
+1. Golfers with a handicap from 0 to 30.
+2. Golf media and coaches who may cite the work.
+3. Brands and sponsors.
+4. Data and AI engineers who judge how it is built.
 
 ## 2. Name and tagline
 
-**Dogleg Data.** A dogleg is the hole that punishes the straight line — the whole brand is "the obvious play isn't always the right one, here's the math." Alliteration aids podcast recall. Adjacent "Dogleg" marks exist (Swiss apparel, a brewery, a putter maker); none are analytics content, and the compound "Dogleg Data" is unclaimed and searchable.
+**Dogleg Data.** A dogleg is a hole that punishes the straight line. The golfer who knows the distances picks a better one. Other golf companies use "Dogleg", and we know of none that publishes analysis. Nobody has run a trademark search yet. Run one before spending money on merch or paid promotion.
 
 **Tagline: "Play the percentages."**
 
-## 3. Aesthetic direction
+## 3. The look
 
-Malbon-inspired: vintage country club meets streetwear. Retro-leisure over lab-report. Badge and mascot energy, flat screen-print surfaces, cream paper, leather-goods tones. The data credibility lives in the details (mono numbers, source lines, modeled-data flags), while the shell reads like a brand you'd wear.
+We borrow two things golfers read on a course. The scoreboard carries the numbers: white tiles, tall condensed digits and a deep green frame. The yardage book carries the pictures: a flat map of a hole, a ball flight or a green, with number tiles pinned to it.
 
-## 4. Logo system
+## 4. Logo
 
-- **The mark:** a dogleg-right hole drawn as one thick rounded stroke from tee to bend to a baked-clay dot at the green. Reads as both a hole diagram and a chart line ending in a data point.
-- **Primary badge:** circular patch, ink field, cream mark, "DOGLEG DATA" curved along the top ring, "PLAY THE PERCENTAGES" along the bottom, double ring border. No EST dates.
-- **Avatar:** mark alone on ink circle. Must read at 44px.
-- **Mascot:** the dogleg dachshund — body bent 90° like the hole shape, bucket hat, retro-cartoon linework. Merch, stickers, watermarks, empty states.
-- **Chart badge:** compact ink strip with mark, wordmark, and mono source line, stamped on every published chart. Charts travel farther than profiles.
+- **The mark:** a dogleg-right hole drawn as one thick rounded stroke, from the tee through the bend to a dot at the green.
+- **Colors:** white line on scoreboard green `#0c5239`, with an azalea pink dot `#f6b3c6`. On white, the line is green and the dot stays pink. One-color printing uses all white or all ink.
+- **Wordmark:** "Dogleg Data" in League Gothic, sentence case, to the right of the mark. Set it in the real font. An image model never draws it.
+- **Avatar:** the mark alone on a green circle. It must read at 44 px.
+- **Mascot:** a dachshund whose body bends like the hole, in a bucket hat. It appears in the footer, on stickers and merch, and on an empty page. It never stands beside an answer.
 
-Badge, mascot, and banner art generated in Gemini per `Gemini_Image_Prompts.md`; geometry, lockups, exports, and chart badge assembled here from those images. Wordmark type is always set in real fonts, never image-generated.
+Leave space around the mark equal to the width of its stroke. Do not add a ring, a ribbon, crossed clubs or a founding date.
 
-## 5. Color
+## 5. Color and type away from the site
 
-Charts sit on cream paper, not white — instantly recognizable in a feed of white-background stats charts. No green, no yellow, anywhere.
+For slides, social images, merch and documents. The full table is in `.impeccable.md`.
 
-| Role | Name | Hex | Use |
-|---|---|---|---|
-| Paper | Range ball cream | #F4EDE0 | Chart/dashboard backgrounds, badge linework |
-| Primary | Ink | #1C1B18 | Wordmark, tour data, primary text |
-| Accent | Baked clay | #C05A36 | 20-hcp data, highlights, the mark's dot |
-| Cool | Faded denim | #5B7FA6 | 10-hcp data, secondary accents |
-| Deep | Oxblood | #7D362E | 30-hcp data (dashed + labeled modeled) |
-| Muted | Saddle | #8A7F6E | Secondary text, axis labels, source lines |
-| Line | Warm grid | #E2D8C6 | Gridlines and hairlines on cream |
+| Use | Value |
+|---|---|
+| Main color, headings, frames | Green `#0c5239`, dark green `#073a28` |
+| The one number that matters | Red `#c8141e` |
+| Second color | Azalea pink `#f6b3c6` |
+| Picture background | Pale rough `#dcefd2` |
+| Number tile | `#fbfbf6` |
+| Text | Ink `#141414` on white or pale rough, white on green |
+| Headings and big numbers | League Gothic, sentence case, 24 px or larger |
+| Everything else | Libre Franklin 400, 600, 800 |
 
-Fixed tier mapping everywhere: tour = ink, 10 = denim, 20 = clay, 30 = oxblood. Blue/orange axis keeps tiers separable for colorblind readers; the 30 tier is additionally dashed and starred as modeled, so color is never the only signal.
+Both fonts are free on Google Fonts. Use no third font and no monospace.
 
-## 6. Typography
+## 6. Social images
 
-- **Headlines / wordmark:** Fraunces (600, 900) — soft retro serif, 70s clubhouse warmth
-- **Numbers, axes, source lines:** IBM Plex Mono (mono digits align in tables)
-- **Body:** Inter
+One image holds one number tile, one finding and one source line.
 
-All free via Google Fonts. Charts: TTFs registered with matplotlib; DejaVu Sans is the documented fallback if font install fails (fonts are presentation, not data).
+- The background is green or pale rough. Text on green is white.
+- The number sits in a white tile in League Gothic, red when it is the answer.
+- The finding is one sentence a golfer would repeat. The source line is 14 px or larger at the size people see it.
+- The mark goes in one corner, small. It is the only logo.
+- `scripts/seo/share-cards.mjs` makes the share image for each page. Match it when you make one by hand.
 
-## 7. Voice
+## 7. Charts
 
-1. Show the work. Every claim names its source (Broadie 2011 Table 9, Stagner/Arccos, GOLFTEC, USGA/R&A). Every modeled number is labeled modeled, in every chart, every time it appears.
-2. Talk to the 15-handicap, quote the tour data. Second person over abstraction.
-3. Admit what broke. Peer-review findings get published, not buried. This is the signature move.
-4. Invite the reader in: "bring me your scramble read."
-5. Stop-slop discipline: no em dashes, no filler adverbs, active voice, no "not X, it's Y" reversals, varied sentence rhythm, no hype vocabulary ("game-changer," "unlock").
+- White background, thin light grid lines, a title that states the finding.
+- Label each line at its end. Use a legend when there is no room.
+- Series colors never change: the reader or the answer is red `#c8141e`, Tour is ink `#141414`, 10 handicap is green `#23804f`, 20 is blue `#1f6fb8`, and 30 is pink `#d0669a` with a dashed line.
+- Two things compared use red and blue. Amounts use one color from light to dark.
+- A dash, a label or a position repeats what the color says.
+- An estimate says "estimate" on the chart.
+- The shared Python style is `analysis/002-tee-shot-distance/style.py`.
 
-## 8. Social architecture (hybrid)
+## 8. Voice
 
-- **X:** brand account. Handle preference order: @DoglegData, @DoglegDataGolf, @dogleg_data (verify at signup). Posts in brand voice, first person singular.
-- **LinkedIn:** Sunny posts personally; headline includes "Founder, Dogleg Data." Brand travels via the chart badge and a plug line ("Full model at Dogleg Data").
-- Bios, banner, and pinned-post copy delivered in the brand kit.
+1. Use plain words and short sentences. Talk to the 15 handicap in the second person.
+2. Name the source near the number. On screen, a modeled number says "estimate". The word "modeled" and the S-numbers belong in the sources fold and in method notes.
+3. Say what a number is. Leave out how impressive it is.
+4. Publish what broke. When a review finds a mistake, we say what it was and what changed.
+5. Invite the reader in: "Bring me your scramble read."
+6. No em dashes, no -ly adverbs, active voice, no "not X, but Y", no throat-clearing, no hype words.
 
-## 9. Asset inventory
+On X the brand account speaks in the first person singular, as a casual golfer with receipts. On LinkedIn, Sunny posts under his own name. Bios are in `brand/bios_and_handles.md`.
 
-Brand kit → `Golf Analytics/brand/`:
-1. `Dogleg_Data_Brand_Guide.md` (this spec, expanded with usage rules)
-2. `logo/` — mark, primary lockup, avatar, chart badge (SVG + PNG)
-3. `banner_x.png` (1500×500), `banner_linkedin.png` (1584×396)
-4. `bios_and_handles.md`
-5. `content_growth_plan.md`
+## 9. Sponsors and ads
 
-Post refresh → `Fairway_vs_Rough_Post/`:
-6. `source/style.py` rebranded (only file edited in source/); charts 1–5, CSV, dashboard data regenerated
-7. Dashboard HTML re-skinned (typography, palette, header with mark; data untouched)
-8. `Post_Copy_LinkedIn.md` + `Post_Copy_X.md` (platform-tuned, all sourced claims intact)
-9. Updated peer review addendum covering the rebrand pass
+- A sponsor never changes a number, a source or a finding.
+- Ads never sit inside the answer band.
+- Sponsored work says so at the top of the page and in every post about it.
 
-## 10. Verification standard (unchanged from project rules)
+## 10. Verification standard
 
-Headline numbers re-derived independently after regeneration (150yd: 75.0 / 23.0 / 17.0 / 11.8→"12"; peak 80 at 140yd). Chart-to-chart consistency re-checked. Peer-review addendum with must-fix/should-fix/minor and sign-off before anything is called publishable.
-
-## 11. Out of scope (this round)
-
-Website, merch, paid design tools, trademark filing (worth a search before real money is spent on the name), video/motion assets.
+- Every published number traces to a source log and a results file.
+- A second pass works out the headline numbers again after any regeneration and compares every chart with the others.
+- A reviewer lists problems as must fix, should fix or minor. Nothing publishes with a must-fix open.

@@ -61,3 +61,27 @@ Where the ball meets the face, in millimeters from the face center, toward the t
 ## Gear effect
 
 The spin an off-center strike adds because the head turns about its center of gravity and friction turns the ball the other way. Horizontal: a toe strike adds draw spin and a heel strike fade spin, on every club. Vertical: a strike above center takes backspin off a driver or fairway wood, below center adds it. The added spin is a vector sum with the D-plane spin, so the spin rate and the spin axis both move.
+
+## Answer
+
+The one short sentence, with one big number and its unit, that a page gives to the question in its heading. It sits on the first screen in the answer band and changes with the reader's inputs. A page has one. Other numbers support it and are never called answers.
+
+## Picture
+
+The drawing beside the answer: a hole from above, a ball flight or a green. The page draws it from the tool's own numbers, so it moves when they do. Shared code lives in `site/assets/js/pictures/`. A generated image of a real place is art, and a picture may be drawn over it.
+
+## Fold
+
+A section that opens on a tap and says in its label what it holds, such as "Where the numbers come from". It is closed when the page loads, and a number in it is one tap away. For the bottom edge of what a reader sees on arrival, write "first screen".
+
+## Board
+
+The scoreboard table with the green frame, one row per part of the game or per handicap, each number in a tile. The home page has one. A plain data table inside a fold is a table, never a board.
+
+## Tile
+
+A box that holds one number in League Gothic, or a few words when the answer is words. White by default. Red marks the answer. Labels and units sit beside the tile. A picture pins tiles to a map.
+
+## Estimate
+
+The word a reader sees for a number our model or a fit produced, where no source measured it. The same number is MODELED in analysis files, source logs and the sources fold. An average a source published is never an estimate, even when we read it off a chart.

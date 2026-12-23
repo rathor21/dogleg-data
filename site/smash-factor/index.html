@@ -1,41 +1,35 @@
 <!DOCTYPE html>
 <!--
-Tool 011: what is a good smash factor for my handicap? The smash factor check. Contract: analysis/011-smash-factor/CONTRACT.md.
-Unlisted until promotion: no nav link, no sitemap entry, no tools hub card.
-
-Every number on this page comes from one of two places:
-- SOURCES.md (S-numbers), written into the markup below with its S-number beside it, or
-- the model: smash.js (browser port of analysis/011-smash-factor/smash.py) on the ball flight lab's
-  site/ball-flight/flight.js and its data (read only), rendered live by app.js through view.js.
-analysis/011-smash-factor/results/published.json holds every number the page prints on its default
-screen and on each browser scenario; tests/parity.mjs checks view.js against it.
-
-URL keys: c, cs, bs, sf, g, h, mon, m, ms (see CONTRACT.md, "The page").
+Tool 011, the smash factor tool. Contract: analysis/011-smash-factor/CONTRACT.md. Look: .impeccable.md.
+words.js writes the words, face.js draws the club face, app.js wires the controls, smash.js is the model. view.js
+holds the address keys and the numbers tests/parity.mjs checks. The parts between "slot" comments and the search
+answers come from scripts/seo/prerender.mjs.
 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>What is a good smash factor? Smash factor check by handicap · Dogleg Data</title>
 <!-- seo -->
-<meta name="description" content="What is a good smash factor for a driver? TrackMan's averages by handicap run 1.43 to 1.49 for men and 1.41 to 1.46 for women. Type your club speed and ball speed to see yours and the modeled carry. PGA Tour values for irons.">
+<meta name="description" content="What is a good smash factor for a driver? TrackMan's averages by handicap run 1.43 to 1.49 for men and 1.41 to 1.46 for women. Type your club speed and ball speed to see yours and the carry a better strike adds. PGA Tour values for irons.">
 <link rel="canonical" href="https://doglegdata.com/smash-factor/">
-<meta name="theme-color" content="#F4EDE0">
-<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<meta name="theme-color" content="#0c5239">
+<link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="What is a good smash factor? Smash factor check by handicap · Dogleg Data">
-<meta property="og:description" content="Driver smash factor by handicap from TrackMan's averages. Type club speed and ball speed, see yours and the modeled carry. PGA Tour values for irons.">
+<meta property="og:description" content="Driver smash factor by handicap from TrackMan's averages. Type club speed and ball speed, see yours and the carry a better strike adds. PGA Tour values for irons.">
 <meta property="og:url" content="https://doglegdata.com/smash-factor/">
 <meta property="og:site_name" content="Dogleg Data">
-<meta property="og:image" content="https://doglegdata.com/smash-factor/art/hero-1376.webp">
-<meta property="og:image:width" content="1376">
-<meta property="og:image:height" content="508">
-<meta property="og:image:alt" content="Retro illustration of a driver head striking a golf ball at impact: the ball squashed against the face, lifting off a tilted tee, with speed lines and a burst of lines at the contact point, hills and a low sun behind">
+<meta property="og:image" content="https://doglegdata.com/smash-factor/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="What is a good smash factor? A driver with 94 mph of club speed and 133 mph of ball speed has a smash factor of 1.415. The average for a 15 handicap is 1.44, which carries 5 yards farther.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="What is a good smash factor? Smash factor check by handicap · Dogleg Data">
-<meta name="twitter:description" content="Driver smash factor by handicap from TrackMan's averages. Type club speed and ball speed, see yours and the modeled carry. PGA Tour values for irons.">
-<meta name="twitter:image" content="https://doglegdata.com/smash-factor/art/hero-1376.webp">
+<meta name="twitter:description" content="Driver smash factor by handicap from TrackMan's averages. Type club speed and ball speed, see yours and the carry a better strike adds. PGA Tour values for irons.">
+<meta name="twitter:image" content="https://doglegdata.com/smash-factor/share.png">
+<meta name="twitter:image:alt" content="What is a good smash factor? A driver with 94 mph of club speed and 133 mph of ball speed has a smash factor of 1.415. The average for a 15 handicap is 1.44, which carries 5 yards farther.">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -47,8 +41,8 @@ URL keys: c, cs, bs, sf, g, h, mon, m, ms (see CONTRACT.md, "The page").
       "url": "https://doglegdata.com/smash-factor/",
       "applicationCategory": "Sports",
       "operatingSystem": "Any (web browser)",
-      "image": "https://doglegdata.com/smash-factor/art/hero-1376.webp",
-      "description": "Type a club speed and a ball speed, or the smash your launch monitor shows. For a driver, pick a handicap column and the tool puts your smash beside TrackMan's Combine averages, with ball speed and modeled carry at each column. For other clubs it shows the PGA Tour value. It also shows ball speed lost on off-center strikes in an R&A robot test and the Rules limits on the face.",
+      "image": "https://doglegdata.com/smash-factor/share.png",
+      "description": "Type a club speed and a ball speed, or the smash your launch monitor shows. For a driver, set your handicap and the tool puts your smash factor beside TrackMan's Combine averages, with ball speed and an estimated carry at each one. For other clubs it shows the PGA Tour value. It also shows ball speed lost on off-center strikes in an R&A robot test and the Rules limits on the face.",
       "publisher": {
         "@id": "https://doglegdata.com/#org"
       }
@@ -58,8 +52,9 @@ URL keys: c, cs, bs, sf, g, h, mon, m, ms (see CONTRACT.md, "The page").
       "@id": "https://doglegdata.com/smash-factor/#page",
       "url": "https://doglegdata.com/smash-factor/",
       "name": "What is a good smash factor? Smash factor check by handicap \u00b7 Dogleg Data",
-      "description": "What is a good smash factor for a driver? TrackMan's averages by handicap run 1.43 to 1.49 for men and 1.41 to 1.46 for women. Type your club speed and ball speed to see yours and the modeled carry. PGA Tour values for irons.",
-      "primaryImageOfPage": "https://doglegdata.com/smash-factor/art/hero-1376.webp",
+      "description": "What is a good smash factor for a driver? TrackMan's averages by handicap run 1.43 to 1.49 for men and 1.41 to 1.46 for women. Type your club speed and ball speed to see yours and the carry a better strike adds. PGA Tour values for irons.",
+      "abstract": "A good smash factor with a driver is about 1.44 for an average golfer and 1.49 for a scratch golfer, from TrackMan's averages. By handicap the averages run 1.43 to 1.49 for men and 1.41 to 1.46 for women. Smash factor is ball speed divided by club speed. At 94 mph, a step from 1.415 to 1.44 adds about 5.2 yards of carry, an estimate.",
+      "primaryImageOfPage": "https://doglegdata.com/smash-factor/share.png",
       "mainEntity": {
         "@id": "https://doglegdata.com/smash-factor/#tool"
       },
@@ -83,286 +78,238 @@ URL keys: c, cs, bs, sf, g, h, mon, m, ms (see CONTRACT.md, "The page").
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/smash-factor/smash.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Gothic&amp;family=Libre+Franklin:wght@400;600;800&amp;display=swap">
+<link rel="stylesheet" href="../assets/css/dd.css">
 </head>
 <body>
-<a class="skip-link" href="#answer">Skip to the smash factor check</a>
-<div class="wrap">
-
-<header class="page-head">
-  <div class="brand">
-    <svg class="mark" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dogleg Data mark">
-      <path d="M8 28 V14 Q8 8 14 8 H21" fill="none" stroke="#1C1B18" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="26" cy="8" r="3.5" fill="#C05A36"/>
-    </svg>
-    <span class="wordmark">Dogleg Data</span>
-    <span class="tagline">Play the percentages</span>
-    <a class="home-link" href="/">&larr; <span class="long">Dogleg Data </span>home</a>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="logo" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 28V14Q8 8 14 8H21" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/><circle cx="27" cy="8" r="3.8" fill="#f6b3c6"/></svg>Dogleg Data</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="../tools/">Tools</a>
+      <a href="../#research">Research</a>
+      <a href="../about/#method">Method</a>
+      <a href="../cite/">Cite us</a>
+    </nav>
   </div>
 </header>
 
-<!-- HERO SLOT: the artist adds the hero image here later.
-     To turn it on: add class "has-art" to the figure and put the <img> inside (pattern: site/tee-height/index.html).
-     Without "has-art" the figure is not displayed, so the page is complete without it. Shown from 700 px wide
-     on tall screens only, so the inputs and the answer stay on a phone's first screen. -->
-<figure class="hero has-art" id="hero">
-  <img src="/smash-factor/art/hero-720.webp" srcset="/smash-factor/art/hero-720.webp 720w, /smash-factor/art/hero-1376.webp 1376w" sizes="(min-width:1400px) 84rem, 100vw" width="1376" height="508" loading="lazy" decoding="async" alt="Retro illustration of a driver head striking a golf ball at impact: the ball squashed against the face, lifting off a tilted tee, with speed lines and a burst of lines at the contact point, hills and a low sun behind">
-</figure>
+<main id="main">
 
-<div id="app-loading" class="state-msg" role="status">Loading the smash factor check&hellip;</div>
-<div id="app-error" class="state-msg state-error" role="alert" hidden>Could not load the smash factor check. Try refreshing the page.</div>
-<noscript><div class="state-msg state-error">The smash factor check needs JavaScript. Turn it on and reload.</div></noscript>
-
-<main id="app" class="layout" hidden>
-
-  <section class="intro" aria-labelledby="page-title">
-    <p class="kicker">Tool N&ordm; 011 &middot; Smash factor check</p>
-    <h1 id="page-title">What is a good smash factor?</h1>
-    <p class="oneliner">For a driver, 1.44 is the average golfer and 1.49 is scratch. Here is where you sit.</p>
-    <p class="lede">Smash factor is ball speed divided by club speed. Type both from your launch monitor, pick a handicap column, and see your number beside TrackMan's average, with the gap priced in ball speed and modeled carry. At the average golfer's speeds, the step up to that group's listed smash is a few yards.</p>
-  </section>
-
-  <section class="card answer" id="answer" aria-label="Your smash factor and your inputs">
-    <div class="ans" aria-live="polite">
-      <p class="ans-kicker">Your smash factor</p>
-      <p class="ans-main"><span class="big" id="ans-smash"></span><span class="vs" id="ans-vs"></span></p>
-      <p class="ans-head" id="ans-head"></p>
-      <p class="ans-warn" id="ans-warn"></p>
-      <p class="ans-note" id="ans-note"></p>
-      <p class="ans-gap" id="ans-gap"></p>
+<section class="band is-green is-top">
+  <div class="wrap">
+    <h1>What is a good smash factor?</h1>
+    <div class="picks needs-js">
+      <div class="control">My handicap <div class="step" id="hcp"></div></div>
+      <label class="field">Club<select id="club"><option value="driver">Driver</option><option value="3w">3-wood</option><option value="5w">5-wood</option><option value="hybrid">Hybrid</option><option value="3i">3-iron</option><option value="4i">4-iron</option><option value="5i">5-iron</option><option value="6i">6-iron</option><option value="7i">7-iron</option><option value="8i">8-iron</option><option value="9i">9-iron</option><option value="pw">Pitching wedge</option></select></label>
+      <div class="field typed-slider" id="club-speed"></div>
+      <div class="field typed-slider" id="ball-speed"></div>
     </div>
+  </div>
+</section>
 
-    <div class="inputs">
-      <div class="fld">
-        <label class="field-label" for="c-in">Club</label>
-        <select id="c-in" class="select">
-          <option value="driver">Driver</option>
-          <option value="3w">3 wood</option>
-          <option value="5w">5 wood</option>
-          <option value="hybrid">Hybrid</option>
-          <option value="3i">3 iron</option>
-          <option value="4i">4 iron</option>
-          <option value="5i">5 iron</option>
-          <option value="6i">6 iron</option>
-          <option value="7i">7 iron</option>
-          <option value="8i">8 iron</option>
-          <option value="9i">9 iron</option>
-          <option value="pw">Pitching wedge</option>
-        </select>
-      </div>
-      <div class="fld">
-        <label class="field-label" for="h-in">Handicap column</label>
-        <select id="h-in" class="select"></select>
-      </div>
-      <div class="fld fld-cs">
-        <label class="field-label" for="cs-in">Club speed</label>
-        <div class="unit-in"><input type="text" id="cs-in" class="num-in" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="cs-err"><span class="unit" id="cs-unit">mph</span></div>
-        <p class="err" id="cs-err"></p>
-      </div>
-      <div class="fld fld-bs">
-        <label class="field-label" for="bs-in">Ball speed</label>
-        <div class="unit-in"><input type="text" id="bs-in" class="num-in" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="bs-err"><span class="unit" id="bs-unit">mph</span></div>
-        <p class="err" id="bs-err"></p>
-      </div>
-      <div class="fld fld-sf">
-        <label class="field-label" for="sf-in">Or smash <span class="unit-lbl">from the monitor</span></label>
-        <input type="text" id="sf-in" class="num-in num-plain" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="sf-err">
-        <p class="err" id="sf-err"></p>
-      </div>
-      <div class="fld">
-        <span class="field-label" id="g-lbl">Benchmark group</span>
-        <div class="seg" role="group" aria-labelledby="g-lbl">
-          <button type="button" id="g-men" aria-pressed="true">Men</button>
-          <button type="button" id="g-women" aria-pressed="false">Women</button>
+<section class="band is-rough" data-card>
+  <div class="wrap duo is-flight">
+    <div>
+      <div class="answer is-tight" id="answer" aria-live="polite"><!-- slot:answer --><div class="tile is-red">1.415</div><p class="unit">is your smash factor: ball speed divided by club speed</p><ul class="facts"><li><b>1.44</b>average near your handicap</li><li><b>+5.2</b>yards if you match it, estimate</li><li><b>1.49</b>average for scratch golfers</li></ul><p>That is below the average for a 14.5 handicap, the closest group to a 15 handicap. A strike closer to the center of the face raises it.</p><p class="source">Averages from TrackMan. The yards are carry, from our ball flight model.</p><!-- /slot:answer --></div>
+      <p class="msg is-error after" id="app-error" role="alert" hidden>The controls did not load. These numbers are for a driver with 94 mph of club speed and 133 mph of ball speed. Reload the page to try again.</p>
+      <noscript><p class="msg after">These numbers are for a driver with 94 mph of club speed and 133 mph of ball speed. Turn on JavaScript to set your own.</p></noscript>
+    </div>
+    <div class="picture" id="flight"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap duo is-side">
+    <div class="folds">
+
+      <details class="fold needs-js" id="settings"><summary>Men or women, monitor and units</summary>
+        <div class="fields is-wide">
+          <div class="field"><span id="group-l">Averages for</span><div class="seg" id="group" role="group" aria-labelledby="group-l"><button type="button" data-v="men">Men</button><button type="button" data-v="women">Women</button></div></div>
+          <div class="field"><span id="monitor-l">My launch monitor</span><div class="seg" id="monitor" role="group" aria-labelledby="monitor-l"><button type="button" data-v="radar">Radar</button><button type="button" data-v="camera">Camera</button></div></div>
+          <div class="field"><span id="speed-unit-l">Speed in</span><div class="seg" id="speed-unit" role="group" aria-labelledby="speed-unit-l"><button type="button" data-v="mph">mph</button><button type="button" data-v="ms">m/s</button></div></div>
+          <div class="field"><span id="dist-unit-l">Distance in</span><div class="seg" id="dist-unit" role="group" aria-labelledby="dist-unit-l"><button type="button" data-v="yd">Yards</button><button type="button" data-v="m">Meters</button></div></div>
+          <label class="field">Smash factor from my monitor<input id="typed-smash" inputmode="decimal" autocomplete="off"><small>Sets the ball speed for you. 1.0 to 1.6.</small></label>
         </div>
-      </div>
-      <div class="fld">
-        <span class="field-label" id="mon-lbl">Monitor</span>
-        <div class="seg" role="group" aria-labelledby="mon-lbl">
-          <button type="button" id="mon-radar" aria-pressed="true">Radar</button>
-          <button type="button" id="mon-camera" aria-pressed="false">Camera</button>
+        <p id="monitor-note"></p>
+        <p>A new club starts at the speeds of an average amateur. Set your own after you pick it.</p>
+      </details>
+
+      <details class="fold" id="cost"><summary>Every average, and the yards it adds</summary>
+        <p id="groups-line"><!-- slot:groupsLine -->Every average TrackMan prints for men. They are averages, so treat none as a target. Carry is an estimate with your club speed of 94 mph and that smash factor.<!-- /slot:groupsLine --></p>
+        <div class="table-wrap" id="ladder" tabindex="0" role="region" aria-label="Average smash factor by handicap, with the carry it gives">
+          <table class="data is-compact" id="groups"><!-- slot:groups --><thead><tr><th scope="col">Driver</th><th scope="col">Smash factor</th><th scope="col">Ball speed, mph</th><th scope="col">Carry, yd</th><th scope="col">Next to yours</th></tr></thead>
+<tbody><tr><th scope="row">Scratch or better</th><td>1.49</td><td>140.1</td><td>220</td><td>+15.2</td></tr>
+<tr><th scope="row">5 handicap</th><td>1.45</td><td>136.3</td><td>212</td><td>+7.2</td></tr>
+<tr><th scope="row">10 handicap</th><td>1.45</td><td>136.3</td><td>212</td><td>+7.2</td></tr>
+<tr><th scope="row">Average golfer (14.5) <small>closest to you</small></th><td>1.44</td><td>135.4</td><td>210</td><td>+5.2</td></tr>
+<tr><th scope="row">Bogey golfer</th><td>1.43</td><td>134.4</td><td>208</td><td>+3.2</td></tr>
+<tr class="is-on"><th scope="row">You</th><td>1.415</td><td>133.0</td><td>205</td><td>0</td></tr></tbody><!-- /slot:groups --></table>
         </div>
-      </div>
-      <div class="fld fld-units">
-        <span class="field-label" id="units-lbl">Units</span>
-        <div class="unit-segs" role="group" aria-labelledby="units-lbl">
-          <div class="seg" role="group" aria-label="Speed unit">
-            <button type="button" id="ms-mph" aria-pressed="true">mph</button>
-            <button type="button" id="ms-ms" aria-pressed="false">m/s</button>
-          </div>
-          <div class="seg" role="group" aria-label="Distance unit">
-            <button type="button" id="m-yd" aria-pressed="true">yd</button>
-            <button type="button" id="m-m" aria-pressed="false">m</button>
-          </div>
-        </div>
-      </div>
-    </div>
-    <p class="note mon-note" id="mon-note"></p>
-    <div class="ans-actions">
-      <button type="button" class="btn" id="copy-btn">Copy link</button>
-      <span class="copy-msg" id="copy-msg" role="status"></span>
-    </div>
-  </section>
+        <p class="source">TrackMan gives no sample size for its averages. Its average golfer swings 94 mph and makes 133 mph of ball speed, a ratio of 1.415, yet the group's smash factor is listed as 1.44. An average of ratios need not equal a ratio of averages.</p>
+      </details>
 
-  <section class="card ladder" id="ladder" aria-labelledby="ladder-h">
-    <div class="card-head">
-      <h2 id="ladder-h">Where you sit</h2>
-      <span class="tag tag-meas">TrackMan averages</span>
-    </div>
-    <p class="ctx" id="ladder-ctx"></p>
-    <div class="lad" id="lad" role="list"></div>
-    <div class="lad-axis" id="lad-axis" aria-hidden="true"></div>
-    <p class="source-line" id="ladder-src"></p>
-    <p class="note" id="ratio-note"></p>
-  </section>
+      <details class="fold" id="face"><summary>Where on the face you lose speed</summary>
+        <p><b>Measured on one robot and one modern driver.</b> <span id="robot"><!-- slot:robot -->Ball speed lost against a center strike, in mph. The robot swung at 109 mph and a center strike left at 158.4 mph.<!-- /slot:robot --></span></p>
+        <div class="picture needs-js" id="face-picture"></div>
+        <table class="data is-compact" id="face-table"><!-- slot:face --><thead><tr><th scope="col">Strike</th><th scope="col">Ball speed, mph</th><th scope="col">Of a center strike</th></tr></thead>
+<tbody><tr><th scope="row">Toe, 12.7 mm out</th><td>+0.7</td><td>+0.4%</td></tr>
+<tr><th scope="row">Toe, 25.4 mm out</th><td>−2.5</td><td>−1.6%</td></tr>
+<tr><th scope="row">Heel, 12.7 mm out</th><td>−3.4</td><td>−2.1%</td></tr>
+<tr><th scope="row">Heel, 25.4 mm out</th><td>−10.7</td><td>−6.8%</td></tr>
+<tr><th scope="row">High, 12.7 mm out</th><td>−4.5</td><td>−2.8%</td></tr>
+<tr><th scope="row">Low, 12.7 mm out</th><td>−3.0</td><td>−1.9%</td></tr></tbody><!-- /slot:face --></table>
+        <p id="lab-line"><!-- slot:lab -->The ball flight lab's off-center rule takes 3.2% off at 12.7 mm and 12.9% at 25.4 mm in any direction. The robot lost less, and more on the heel than the toe.<!-- /slot:lab --></p>
+        <p class="source">R&amp;A robot test, 10 shots at each spot (<a href="#s19">S19</a>). The report prints a 12.7 mm grid, and the 25.4 mm rows are the researcher's reading of it. The face is 53 mm tall (<a href="#s18">S18</a>) and the spots are to scale. The width of the head is a sketch.</p>
+      </details>
 
-  <section class="card cost" id="cost" aria-labelledby="cost-h">
-    <div class="card-head">
-      <h2 id="cost-h">What the gap costs</h2>
-      <span class="tag tag-model">modeled carry</span>
-    </div>
-    <p class="ctx" id="cost-ctx"></p>
-    <table class="tbl cost-tbl">
-      <thead>
-        <tr><th scope="col">Column</th><th scope="col" class="num" id="cost-bs-h">Ball speed</th><th scope="col" class="num" id="cost-carry-h">Modeled carry</th></tr>
-      </thead>
-      <tbody id="cost-body"></tbody>
-    </table>
-    <p class="source-line">Ball speed is your club speed times each column's smash. Carry runs the ball flight lab's amateur delivery for this club at your club speed, center strike, with the smash alone changed: ball speed and spin move, launch holds. Gains compare with your own modeled carry.</p>
-  </section>
+      <details class="fold" id="irons"><summary>Irons and wedges</summary>
+        <p>TrackMan says no standard exists for a good smash factor past the driver (<a href="#s6">S6</a>). We found no published amateur average for an iron or a wedge, so the Tour number is the one reference. More loft means a lower smash factor. A pitching wedge sits near 1.25 (<a href="#s1">S1</a>).</p>
+        <table class="data is-compact" id="clubs"><!-- slot:clubs --><thead><tr><th scope="col">Club</th><th scope="col">PGA Tour average</th></tr></thead>
+<tbody><tr class="is-on"><th scope="row">Driver <small>yours is 1.415</small></th><td>1.49</td></tr>
+<tr><th scope="row">3-wood</th><td>1.47</td></tr>
+<tr><th scope="row">5-wood</th><td>1.47</td></tr>
+<tr><th scope="row">Hybrid</th><td>1.47</td></tr>
+<tr><th scope="row">3-iron</th><td>1.46</td></tr>
+<tr><th scope="row">4-iron</th><td>1.44</td></tr>
+<tr><th scope="row">5-iron</th><td>1.41</td></tr>
+<tr><th scope="row">6-iron</th><td>1.39</td></tr>
+<tr><th scope="row">7-iron</th><td>1.34</td></tr>
+<tr><th scope="row">8-iron</th><td>1.33</td></tr>
+<tr><th scope="row">9-iron</th><td>1.29</td></tr>
+<tr><th scope="row">Pitching wedge</th><td>1.24</td></tr></tbody><!-- /slot:clubs --></table>
+        <p class="source">PGA Tour averages from TrackMan, 2023 (<a href="#s5">S5</a>).</p>
+      </details>
 
-  <section class="card face" id="face" aria-labelledby="face-h">
-    <div class="card-head">
-      <h2 id="face-h">Where smash goes</h2>
-      <span class="tag tag-meas">measured on one robot</span>
-    </div>
-    <p class="ctx" id="face-ctx"></p>
-    <figure class="fig-face">
-      <svg id="face-svg" viewBox="0 0 360 230" role="img" aria-labelledby="face-svg-t"><title id="face-svg-t">Driver face with the ball speed the robot lost at each strike point</title></svg>
-    </figure>
-    <table class="tbl face-tbl">
-      <thead><tr><th scope="col">Strike</th><th scope="col" class="num" id="face-mph-h">Ball speed</th><th scope="col" class="num">Of center</th></tr></thead>
-      <tbody id="face-body"></tbody>
-    </table>
-    <p class="note" id="lab-line"></p>
-    <p class="source-line">R&amp;A robot face mapping, modern 457 cc driver, 10 shots per point <span class="srcs">(<a class="sref" href="#s19">S19</a>)</span>. The report prints a 12.7 mm grid; the 25.4 mm rows are the researcher's reading of that grid. Face height 53 mm <span class="srcs">(<a class="sref" href="#s18">S18</a>)</span>, drawn to scale; the face width is a sketch.</p>
-  </section>
-
-  <section class="card irons" id="irons" aria-labelledby="irons-h">
-    <div class="card-head">
-      <h2 id="irons-h">Irons and wedges</h2>
-      <span class="tag tag-meas">PGA Tour averages</span>
-    </div>
-    <p class="irons-you" id="irons-you"></p>
-    <ul class="tour" id="tour-list"></ul>
-    <p class="irons-why">TrackMan says no standard exists for a good smash factor beyond the driver <span class="srcs">(<a class="sref" href="#s6">S6</a>)</span>. We found no published amateur average for any iron or wedge, so the page shows the Tour value as the one reference. Loft lowers smash: a pitching wedge sits near 1.25 <span class="srcs">(<a class="sref" href="#s1">S1</a>)</span>.</p>
-    <p class="source-line">PGA Tour, TrackMan 2023 averages <span class="srcs">(<a class="sref" href="#s5">S5</a>)</span>.</p>
-  </section>
-
-  <section class="card ceiling" id="ceiling" aria-labelledby="ceiling-h">
-    <div class="card-head">
-      <h2 id="ceiling-h">Is there a maximum?</h2>
-      <span class="tag tag-rule">rules limits</span>
-    </div>
-    <p class="ceil-main">No governing body publishes a maximum smash factor. The Rules limit the face instead.</p>
-    <div class="tiles">
-      <div class="tile">
-        <p class="tile-k">Face flexibility (CT)</p>
-        <p class="tile-v">239 <span class="tile-u">&micro;s</span></p>
-        <p class="tile-s">plus an 18 &micro;s tolerance, at the face center and in the impact area <span class="srcs">(<a class="sref" href="#s11">S11</a>)</span></p>
-      </div>
-      <div class="tile">
-        <p class="tile-k">Spring effect (COR)</p>
-        <p class="tile-v">0.822</p>
-        <p class="tile-s">plus a 0.008 tolerance, for woods since 1998 <span class="srcs">(<a class="sref" href="#s14">S14</a>)</span></p>
-      </div>
-    </div>
-    <p class="note">The R&amp;A ties a CT of 239 &micro;s to a COR of 0.822 <span class="srcs">(<a class="sref" href="#s14">S14</a>)</span>. A reading above 1.50 sits above every published average on this page. The tool still computes it and asks you to check the reading.</p>
-  </section>
-
-  <section class="card coach" aria-labelledby="coach-h">
-    <h2 id="coach-h">With a student</h2>
-    <ol>
-      <li>Enter their club speed and ball speed from one monitor, then pick the column for their handicap. Stay on that monitor, since radar and camera units can read a different smash.</li>
-      <li>Show them the gap in ball speed and modeled carry. Say the yards out loud, even when the answer is a few.</li>
-      <li>Mark the face, hit a set and check the strike marks against "Where smash goes". That panel is one robot and one driver, so your student can differ.</li>
-      <li>With an iron or wedge, you have the PGA Tour value alone. Treat it as a reference and leave the target open.</li>
-    </ol>
-  </section>
-
-  <section class="card next" id="next" aria-labelledby="next-h">
-    <h2 id="next-h">Next: the full delivery</h2>
-    <p>Smash is one number from the strike. In <a href="/ball-flight/tool.html">the ball flight lab</a> you can set the whole delivery: club speed, attack, path, face, loft and strike.</p>
-  </section>
-
-  <section class="card sources" id="sources" aria-labelledby="sources-h">
-    <div class="card-head">
-      <h2 id="sources-h">Sources and assumptions</h2>
-    </div>
-    <p class="src-lead">TrackMan publishes the averages, an R&amp;A robot test supplies the face losses, and R&amp;A documents give the rules limits. Carry tagged <b>modeled</b> comes from the ball flight lab. Your smash and each column's ball speed are arithmetic on what you type. An S-number points to its entry below.</p>
-    <div class="src-grid">
-      <div>
-        <h3>The benchmarks</h3>
-        <ul class="plain">
-          <li><b>TrackMan Combine averages, sample size not published.</b> The handicap columns give no sample size, dates or spread, so the page names no percentile and no target <span class="srcs">(<a class="sref" href="#s1">S1</a>)</span>.</li>
-          <li><b>1.44 against 1.415.</b> TrackMan lists the average golfer's smash as 1.44, yet its average speeds, 94 mph and 133 mph, give 1.415 <span class="srcs">(<a class="sref" href="#s1">S1</a> to <a class="sref" href="#s3">S3</a>)</span>. The page shows the columns as published.</li>
-          <li><b>Published columns, nothing between.</b> The page offers the handicap columns TrackMan prints and no value between them. It never guesses a handicap from a smash.</li>
-          <li><b>No amateur iron numbers.</b> Irons and wedges get PGA Tour values alone <span class="srcs">(<a class="sref" href="#s5">S5</a>, <a class="sref" href="#s6">S6</a>)</span>.</li>
+      <details class="fold" id="ceiling"><summary>Is there a maximum?</summary>
+        <p>No governing body publishes a maximum smash factor. The Rules limit the club face instead.</p>
+        <ul class="facts">
+          <li><b>239 &micro;s</b>of flex in the face (CT),<br>plus 18 &micro;s of tolerance</li>
+          <li><b>0.822</b>of spring effect (COR),<br>plus 0.008 of tolerance</li>
         </ul>
-      </div>
-      <div>
+        <p>The first limit is called CT. It holds at the center of the face and across the impact area (<a href="#s11">S11</a>). The second is called COR and has covered woods since 1998. The R&amp;A ties a CT of 239 &micro;s to a COR of 0.822 (<a href="#s14">S14</a>).</p>
+        <p>A reading above 1.50 sits above every published average on this page. We still show it and ask you to check the reading.</p>
+      </details>
+
+      <details class="fold" id="coach"><summary>How a coach uses it</summary>
+        <ul>
+          <li><b>One monitor.</b> Set the student's handicap, club speed and ball speed from one launch monitor, and stay on it. Radar and camera units can read a different smash factor.</li>
+          <li><b>Say the yards out loud.</b> Show the gap in ball speed and carry, even when the answer is a few yards.</li>
+          <li><b>Mark the face.</b> Hit a set and check the marks against "Where on the face you lose speed". That test is one robot and one driver, so your student can differ.</li>
+          <li><b>Irons are a reference.</b> With an iron or a wedge you have the PGA Tour number alone. Leave the target open.</li>
+        </ul>
+      </details>
+
+      <details class="fold" id="sources"><summary>Where the numbers come from</summary>
+        <p>TrackMan publishes the averages. An R&amp;A robot test gives the speed lost off center, and R&amp;A documents give the limits in the Rules. Carry is modeled. Your smash factor and the ball speed of each group are arithmetic on the speeds you set.</p>
+        <h3>The averages</h3>
+        <ul>
+          <li><b>TrackMan Combine averages, with no published sample size.</b> TrackMan gives no dates or spread either, so the page names no percentile and no target (<a href="#s1">S1</a>).</li>
+          <li><b>1.44 against 1.415.</b> TrackMan lists the average golfer's smash factor as 1.44, yet its average speeds of 94 and 133 mph give 1.415 (<a href="#s1">S1</a> to <a href="#s3">S3</a>). The page shows the averages as published.</li>
+          <li><b>Nothing between the groups.</b> TrackMan prints men at scratch, 5, 10, 14.5 and bogey, and women at scratch, 5, 10 and 15. Your handicap reads the closest group. We count a bogey golfer as a 20 handicap. The page never guesses a handicap from a smash factor.</li>
+          <li><b>No amateur numbers for irons.</b> Irons and wedges get the PGA Tour averages alone (<a href="#s5">S5</a>, <a href="#s6">S6</a>).</li>
+        </ul>
         <h3>What the model assumes</h3>
-        <ul class="plain">
-          <li><b>The lab's amateur delivery.</b> Each carry uses the ball flight lab's amateur preset for the club at your club speed: center strike, square face, zero path. <span id="lab-smash-line"></span></li>
-          <li><b>A forced smash moves ball speed and spin.</b> The page sets ball speed to club speed times the smash and scales spin with it. Launch angle holds.</li>
-          <li><b>Women's columns run on the same preset.</b> The lab has one amateur delivery per club, so the women's columns use it too.</li>
-          <li><b>Robot data on one driver.</b> The face losses come from one robot and one modern 457 cc driver at 109 mph <span class="srcs">(<a class="sref" href="#s19">S19</a>)</span>. The 25.4 mm rows are the researcher's reading of the 12.7 mm grid.</li>
-          <li><b>Monitors differ.</b> Radar and camera units measure club speed at different points on the head <span class="srcs">(<a class="sref" href="#s7">S7</a>, <a class="sref" href="#s8">S8</a>)</span>.</li>
+        <ul>
+          <li><b>An average amateur's swing.</b> Each carry uses our ball flight model's amateur swing for the club at your club speed, with a center strike, a square face and a straight path. <span id="lab-smash"><!-- slot:labSmash -->At 94 mph the model's own center strike with a driver has a smash factor of 1.454.<!-- /slot:labSmash --></span></li>
+          <li><b>A new smash factor moves ball speed and spin.</b> Ball speed is club speed times the smash factor, and the spin scales with it. The launch angle holds.</li>
+          <li><b>Women's numbers use the same swing.</b> The model has one amateur swing for each club.</li>
+          <li><b>Robot data on one driver.</b> The losses come from one robot and one modern 457 cc driver at 109 mph (<a href="#s19">S19</a>).</li>
+          <li><b>Monitors differ.</b> Radar and camera units measure club speed at different points on the head (<a href="#s7">S7</a>, <a href="#s8">S8</a>).</li>
         </ul>
-      </div>
-      <div>
-        <h3>Source list</h3>
-        <ol class="src-list">
-          <li id="s1"><b>S1</b> TrackMan, smash factor by handicap. <a href="https://www.trackman.com/blog/golf/smash-factor">trackman.com</a></li>
-          <li id="s2"><b>S2</b> TrackMan, club speed by handicap. <a href="https://www.trackman.com/blog/what-is-club-speed">trackman.com</a></li>
-          <li id="s3"><b>S3</b> TrackMan, ball speed by handicap. <a href="https://www.trackman.com/blog/ball-speed">trackman.com</a></li>
-          <li id="s5"><b>S5</b> PGA Tour averages by club, TrackMan 2023 (chart image).</li>
-          <li id="s6"><b>S6</b> TrackMan, Smash Index. <a href="https://www.trackman.com/blog/trackman-talks-master-the-smash-index-and-spin-index">trackman.com</a></li>
-          <li id="s7"><b>S7</b> TrackMan, club data definitions. <a href="https://www.trackman.com/blog/golf/club-data-definitions">trackman.com</a></li>
-          <li id="s8"><b>S8</b> TrackMan 4 against Mevo+, JSAMS Plus 7:100128, 2025. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13227226/">pmc.ncbi.nlm.nih.gov</a></li>
-          <li id="s11"><b>S11</b> R&amp;A, protocol for measuring clubhead flexibility, 2019. <a href="https://assets.randa.org/c42c7bf4-dca7-00ea-4f2e-373223f80f76/fdc1808e-7b32-48c6-83aa-0fb73e8d13f8/Protocol%20for%20Measuring%20the%20Flexibility%20of%20a%20Golf%20Clubhead.pdf">randa.org PDF</a></li>
-          <li id="s14"><b>S14</b> R&amp;A, R48 driver clubhead review 1992 to 2018. <a href="https://assets.randa.org/c42c7bf4-dca7-00ea-4f2e-373223f80f76/fc539504-fcff-4857-a4f8-7151255eba0d/R48%20-%20Review%20of%20Driver%20Clubhead%20Characteristics%201992-2018.pdf">randa.org PDF</a></li>
-          <li id="s18"><b>S18</b> R&amp;A and USGA, R22-07, impact position and driving distance. <a href="https://rulesworkshops.usga.org/content/dam/usga/pdf/Equipment/R22-07%20The%20effect%20of%20impact%20position%20on%20driving%20distance.pdf">usga.org PDF</a></li>
-          <li id="s19"><b>S19</b> R&amp;A, R47 robot face mapping, 2020. <a href="https://assets.randa.org/c42c7bf4-dca7-00ea-4f2e-373223f80f76/22e94a24-3f0a-4521-bfe1-c89c748afb9c/R47%20-%20Results%20of%20Robot%20Facemapping.pdf">randa.org PDF</a></li>
-        </ol>
-        <p class="source-line">Full source log: <a href="https://github.com/rathor21/dogleg-data/blob/main/analysis/011-smash-factor/SOURCES.md">SOURCES.md</a></p>
-      </div>
+        <h3>Sources</h3>
+        <ul>
+          <li id="s1"><b>S1.</b> TrackMan, smash factor by handicap. <a href="https://www.trackman.com/blog/golf/smash-factor">trackman.com</a></li>
+          <li id="s2"><b>S2.</b> TrackMan, club speed by handicap. <a href="https://www.trackman.com/blog/what-is-club-speed">trackman.com</a></li>
+          <li id="s3"><b>S3.</b> TrackMan, ball speed by handicap. <a href="https://www.trackman.com/blog/ball-speed">trackman.com</a></li>
+          <li id="s5"><b>S5.</b> PGA Tour averages by club, TrackMan 2023 (chart image).</li>
+          <li id="s6"><b>S6.</b> TrackMan, Smash Index. <a href="https://www.trackman.com/blog/trackman-talks-master-the-smash-index-and-spin-index">trackman.com</a></li>
+          <li id="s7"><b>S7.</b> TrackMan, club data definitions. <a href="https://www.trackman.com/blog/golf/club-data-definitions">trackman.com</a></li>
+          <li id="s8"><b>S8.</b> TrackMan 4 against Mevo+, JSAMS Plus 7:100128, 2025. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13227226/">pmc.ncbi.nlm.nih.gov</a></li>
+          <li id="s11"><b>S11.</b> R&amp;A, protocol for measuring clubhead flexibility, 2019. <a href="https://assets.randa.org/c42c7bf4-dca7-00ea-4f2e-373223f80f76/fdc1808e-7b32-48c6-83aa-0fb73e8d13f8/Protocol%20for%20Measuring%20the%20Flexibility%20of%20a%20Golf%20Clubhead.pdf">randa.org PDF</a></li>
+          <li id="s14"><b>S14.</b> R&amp;A, R48 driver clubhead review 1992 to 2018. <a href="https://assets.randa.org/c42c7bf4-dca7-00ea-4f2e-373223f80f76/fc539504-fcff-4857-a4f8-7151255eba0d/R48%20-%20Review%20of%20Driver%20Clubhead%20Characteristics%201992-2018.pdf">randa.org PDF</a></li>
+          <li id="s18"><b>S18.</b> R&amp;A and USGA, R22-07, impact position and driving distance. <a href="https://rulesworkshops.usga.org/content/dam/usga/pdf/Equipment/R22-07%20The%20effect%20of%20impact%20position%20on%20driving%20distance.pdf">usga.org PDF</a></li>
+          <li id="s19"><b>S19.</b> R&amp;A, R47 robot face mapping, 2020. <a href="https://assets.randa.org/c42c7bf4-dca7-00ea-4f2e-373223f80f76/22e94a24-3f0a-4521-bfe1-c89c748afb9c/R47%20-%20Results%20of%20Robot%20Facemapping.pdf">randa.org PDF</a></li>
+        </ul>
+        <p>The full log is <a href="https://github.com/rathor21/dogleg-data/blob/main/analysis/011-smash-factor/SOURCES.md">SOURCES.md</a> on GitHub.</p>
+      </details>
+
     </div>
-  </section>
+    <div class="share">
+      <button class="btn is-green needs-js" type="button" data-copy="link">Copy link</button>
+      <button class="btn is-green needs-js" type="button" data-copy="cite">Copy citation</button>
+      <button class="btn is-plain needs-js" type="button" data-print>Print</button>
+      <a class="see" href="../ball-flight/tool.html" id="next">Next: set the whole swing in the ball flight lab</a>
+    </div>
+  </div>
+</section>
 
 </main>
 
-<footer class="foot">
-  <p class="signoff">Dogleg Data &middot; Play the percentages.</p>
-  <p>Charts are free to use with credit: <a href="/cite/">doglegdata.com/cite</a></p>
+<!-- prerender:start -->
+<!-- Generated by scripts/seo/prerender.mjs from this page's own model. Edit the script and rerun it; hand edits here are overwritten. -->
+<section class="answers" id="answers" aria-labelledby="answers-h">
+  <h2 id="answers-h">What is a good smash factor for my handicap?</h2>
+  <p class="answers-lead">A good smash factor with a driver is about 1.44 for an average golfer and 1.49 for a scratch golfer, from TrackMan's averages. By handicap the averages run 1.43 to 1.49 for men and 1.41 to 1.46 for women. Smash factor is ball speed divided by club speed. At 94 mph, a step from 1.415 to 1.44 adds about 5.2 yards of carry, an estimate.</p>
+  <h3>Driver smash factor by handicap</h3>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
+    <table>
+<caption id="answers-cap">TrackMan Combine averages. TrackMan prints no sample size, and nothing for handicaps past its bogey golfers.</caption>
+<thead><tr><th scope="col">Golfers</th><th scope="col">Smash factor</th><th scope="col">Club speed, mph</th><th scope="col">Ball speed, mph</th></tr></thead>
+<tbody><tr><th scope="row">Men, scratch or better</th><td>1.49</td><td>110</td><td>161</td></tr>
+<tr><th scope="row">Men, 5 handicap</th><td>1.45</td><td>101</td><td>147</td></tr>
+<tr><th scope="row">Men, 10 handicap</th><td>1.45</td><td>95</td><td>138</td></tr>
+<tr><th scope="row">Men, average golfer (14.5)</th><td>1.44</td><td>94</td><td>133</td></tr>
+<tr><th scope="row">Men, bogey golfer</th><td>1.43</td><td>92</td><td>131</td></tr>
+<tr><th scope="row">Women, scratch or better</th><td>1.46</td><td>90</td><td>131</td></tr>
+<tr><th scope="row">Women, 5 handicap</th><td>1.45</td><td>87</td><td>125</td></tr>
+<tr><th scope="row">Women, 10 handicap</th><td>1.44</td><td>83</td><td>119</td></tr>
+<tr><th scope="row">Women, 15 handicap</th><td>1.41</td><td>79</td><td>111</td></tr></tbody>
+    </table>
+  </div>
+  <h3>Smash factor by club on the PGA Tour</h3>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-tour-cap">
+    <table>
+<caption id="answers-tour-cap">PGA Tour averages from TrackMan, 2023. No amateur average is published for irons and wedges.</caption>
+<thead><tr><th scope="col">Club</th><th scope="col">Smash factor</th></tr></thead>
+<tbody><tr><th scope="row">Driver</th><td>1.49</td></tr>
+<tr><th scope="row">3-wood</th><td>1.47</td></tr>
+<tr><th scope="row">5-wood</th><td>1.47</td></tr>
+<tr><th scope="row">Hybrid</th><td>1.47</td></tr>
+<tr><th scope="row">3-iron</th><td>1.46</td></tr>
+<tr><th scope="row">4-iron</th><td>1.44</td></tr>
+<tr><th scope="row">5-iron</th><td>1.41</td></tr>
+<tr><th scope="row">6-iron</th><td>1.39</td></tr>
+<tr><th scope="row">7-iron</th><td>1.34</td></tr>
+<tr><th scope="row">8-iron</th><td>1.33</td></tr>
+<tr><th scope="row">9-iron</th><td>1.29</td></tr>
+<tr><th scope="row">Pitching wedge</th><td>1.24</td></tr></tbody>
+    </table>
+  </div>
+  <p class="source-line">Averages from TrackMan. Carry comes from our ball flight model. <a href="#sources">Where the numbers come from</a> has every source and the limits. Set your own speeds <a href="#main">in the tool above</a>.</p>
+</section>
+<!-- prerender:end -->
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div>
+      <p>Free golf tools and research for handicaps 0 to 30. You can use any chart if you credit us.</p>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="../tools/">Tools</a>
+        <a href="../#research">Research</a>
+        <a href="../about/">About and method</a>
+        <a href="../cite/">Cite us</a>
+        <a href="https://x.com/DoglegData">X</a>
+        <a href="https://www.linkedin.com/in/sunnyrathor">LinkedIn</a>
+        <a href="mailto:sunny@doglegdata.com">Email</a>
+      </nav>
+      <p>&copy; 2026 Dogleg Data. Play the percentages.</p>
+    </div>
+    <img src="../assets/brand/mascot-run.png" width="344" height="175" alt="Dachshund mascot running">
+  </div>
 </footer>
 
-</div>
-
-<script>
-/* If the app does not start (a failed module import, an old browser), swap the loading text for the error. */
-(function(){
-  function fail(){
-    if (window.__smashReady) return;
-    var l=document.getElementById('app-loading'), e=document.getElementById('app-error');
-    if (l) l.hidden=true;
-    if (e) e.hidden=false;
-  }
-  window.addEventListener('error', function(ev){ if (ev && ev.filename && /smash-factor/.test(ev.filename)) fail(); });
-  setTimeout(fail, 20000);
-})();
-</script>
-<script type="module" src="/smash-factor/app.js"></script>
+<script type="module" src="app.js" onerror="document.getElementById('app-error').hidden = false"></script>
 </body>
 </html>

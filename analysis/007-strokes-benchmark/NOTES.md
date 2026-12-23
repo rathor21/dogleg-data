@@ -35,3 +35,10 @@ Issue #76. Branch `tool/007-strokes-benchmark`. Conductor notes, newest last. 15
 - Held for promotion: sitemap `<url><loc>https://doglegdata.com/strokes-benchmark/</loc><lastmod>(promotion date)</lastmod><priority>0.9</priority></url>` (multi-line, weather-carry format). Inbound links to add after promotion: `site/club-gapping/index.html` about text "which part of your game holds the most strokes"; `site/tee-shot-distance/index.html` closing takeaway "where else you lose strokes at your handicap"; `site/augusta-12/index.html` approach closing "approach vs putting: where your handicap loses strokes"; `site/index.html` tools list "Handicap strokes benchmark". All -> `/strokes-benchmark/`.
 - Final conductor run: 007 pytest 77 passed, parity 5171/0; 006 pytest 53, parity 889/0; 005 parity OK; lab parity OK. Judge not run by the conductor; axe not run (axe-core absent locally).
 - Next: evaluator gates the PR. On a fail, raise the lowest rubric claims first.
+
+## 2026-12-22, handicaps 21 to 30
+
+- Added Shot Scope 25 handicap points (SOURCES.md section F) and one modeled point at 30 per ladder. GIR at 30 reads 5.8%, was 0. Fairways hold at 45% past 20 because Shot Scope prints 50% and 46% at 25.
+- Follow-up the same day: the printed 5 and 15 handicap values replaced the straight-line ones (driver 272 to 261 and 242 to 236; the rest in SOURCES.md conflict 8). Numbers between 0 and 20 move with them.
+- Driver sits at 261 yd for a 5 and 259 for a 10, so a yard of driver moves "plays like" by 2.5 handicaps in that stretch.
+- `scripts/seo/prerender.mjs` names the measured handicaps in its caption and source line.

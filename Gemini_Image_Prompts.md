@@ -1,50 +1,50 @@
-# Dogleg Data — Gemini Image Generation Brief
+# Gemini image prompts
 
-Paste the context block into every prompt, then use the specific prompts below it. Generate 4+ variations per asset and pick; ask Gemini for "same design, minor variations" once you find a keeper.
+Use generated art for three things: real places, the mascot and brand banners. Everything else comes from numbers. A tool's picture is drawn by `site/assets/js/pictures/`, and share images come from `scripts/seo/share-cards.mjs`. Tools and articles get no poster scenes and no decorative art.
 
----
+Make four or more versions, pick one, and save the prompt beside the file you keep. Never let the model draw text or the logo. We set type in League Gothic and Libre Franklin and place the real mark on top.
 
-## Context block (include with every prompt)
+## Context block for the mascot and banners
 
-> Brand: "Dogleg Data," a golf analytics brand with a vintage country-club-meets-streetwear aesthetic, inspired by Malbon Golf's retro-leisure style. Flat vector illustration, screen-print texture acceptable, no gradients, no 3D, no photorealism, no drop shadows. Strict palette: cream #F4EDE0, soft ink black #1C1B18, baked clay orange #C05A36, faded denim blue #5B7FA6, oxblood #7D362E. Never use green or yellow. Clean edges suitable for conversion to a logo. White or transparent background.
+Paste this into every mascot or banner prompt.
 
----
+> Brand: "Dogleg Data", golf numbers for everyday golfers. Flat illustration with clean edges, like a printed yardage book. Flat fills, no gradients, no 3D, no drop shadows, no paper texture. Palette: scoreboard green #0c5239, dark green #073a28, azalea pink #f6b3c6, pale rough #dcefd2, fairway green #86c589, white, ink #141414. Red #c8141e only as one small accent. No text, no letters, no numbers, no logo.
 
-## Prompt A — Primary badge logo
+## Prompt A: a real place
 
-> A circular embroidered-patch-style golf logo badge. Center element: a single thick rounded line drawing the shape of a dogleg-right golf hole, starting at the bottom as a tee, bending 90 degrees at a smooth rounded corner, and ending at a small solid circle in baked clay orange (the green/data point). The line is cream on an ink-black badge. Around the ring, the words "DOGLEG DATA" curved along the top and "PLAY THE PERCENTAGES" curved along the bottom, in a clean monospaced or engraved style, cream color, with two small dot separators at 3 and 9 o'clock. Double thin ring border in cream. Vintage 1970s country club patch energy, flat vector, no gradients.
+Skip the context block. A real place keeps its real colors, green included.
 
-Variations to try: swap ring text bottom for "GOLF ANALYTICS"; try badge in cream with ink linework (inverted); try a subtle halftone texture.
+> [Course, hole number], seen from [the tee, an elevated view behind the tee, above the green]. Daylight, natural color, painted or photographic, in the character of the real hole. The green is [shape, size, angle to the player]. [Water, bunkers, trees, bridges]: [where each one sits and how large it is]. No people, no flags, no text, no logos.
 
-## Prompt B — Mascot: the dogleg dachshund
+Rules:
 
-> Character sheet for a retro cartoon mascot: a long dachshund whose elongated body bends in a smooth 90-degree curve, like a dogleg golf hole seen from above. The dog wears a small vintage golf bucket hat and carries a single golf club in its mouth. Style: 1960s-70s American cartoon advertising mascot, thick even outlines in soft black ink, flat fills only from this palette: baked clay orange body, cream accents, faded denim blue hat, oxblood collar. Friendly, confident, slightly smug expression. Three poses on one sheet: (1) body bent in the signature dogleg curve, (2) lining up a putt, (3) sitting proudly next to a golf flag. Flat vector, white background, no gradients, no 3D.
+1. **The picture must look like the real place.** Describe the hole from yardage books and published descriptions. Someone who has played it should name it without a caption.
+2. Generate from scratch. Then fit the page's camera and overlays to the picture. Never bend a picture to match our geometry.
+3. Use no club's own photographs and no broadcast frames, as an input or as a trace ([ADR 0001](docs/adr/0001-name-augusta-in-003.md)).
+4. Compare the result with the hole's known features before you show it to anyone: width of the water, angle of the green, number and place of the bunkers.
 
-The bent-body pose is the one that matters — it should read as the brand mark's silhouette. If Gemini fights the 90-degree bend, ask for "top-down view of the dog walking a dogleg-shaped path."
+Today two places qualify: Augusta National's 12th and the range in the ball flight lab. The prompts behind them are in `analysis/003-augusta-12/art/` and `analysis/004-ball-flight-laws/art/`.
 
-## Prompt C — Simplified avatar mark
+## Prompt B: the mascot
 
-> A minimal flat logo mark on a solid ink-black circle: one thick cream rounded stroke forming a dogleg-right golf hole shape (vertical line from bottom, smooth 90-degree bend to the right, short horizontal line), ending in one solid baked clay orange dot. Nothing else. Perfectly balanced composition, generous margins, legible at 44 pixels. Flat vector.
+Give the model the approved character sheet in `brand/from_gemini/` as a reference image, so the dog stays the same dog.
 
-This is the X/LinkedIn avatar. It must stay dead simple — reject any variation Gemini decorates.
+> The same dachshund as in the reference image, same colors, same bucket hat, same line weight. Its long body bends in a smooth 90-degree curve, like a dogleg hole seen from above. New pose: [pose]. Plain white background, one character, nothing else.
 
-## Prompt D — Social banners
+Keep the dog's own coat and hat colors. The page around it supplies the green and pink.
 
-X banner (1500×500):
-> A wide horizontal banner, cream #F4EDE0 background with a subtle scorecard grid texture. Left third: the Dogleg Data badge logo. Center: the phrase "Play the percentages." in a bold retro serif, ink black. Right third: a minimal top-down illustration of a dogleg golf hole in faded denim blue and baked clay, drawn like a vintage yardage-book diagram with small monospaced yardage numbers. Flat vector, retro country club aesthetic, no gradients, no green, no yellow.
+## Prompt C: banners
 
-LinkedIn banner (1584×396): same prompt, but replace the badge with the dachshund mascot at small scale on the left, and add thin ink rule lines top and bottom like a scorecard.
+X is 1500 x 500. LinkedIn is 1584 x 396.
 
-## Prompt E — Sticker/watermark set (optional, for later)
+> A wide flat map of one dogleg-right golf hole seen from above, like a page of a yardage book. Tee at the lower left, fairway bending right to a putting green at the upper right. Pale rough #dcefd2 background, fairway #86c589, putting green #3f9c66, one pond #9fd4ea, one bunker #f3e7cd. Leave the left third empty.
 
-> Sticker sheet: the dogleg dachshund mascot in five small poses (swinging a club, reading a yardage book, sitting in a bucket hat, celebrating with a flag, asleep on a golf bag), plus the circular badge logo, plus the words "worth 17 yards" in a retro serif inside a small banner ribbon. Flat vector, thick outlines, palette: cream, ink, baked clay, faded denim, oxblood. White background.
+Place the mark, the name and "Play the percentages." in the empty third by hand. Keep the lower left clear on X, where the avatar covers it.
 
----
+## Reject a picture that has
 
-## What to avoid (add as needed)
+Text or numbers, a logo, badge borders, poster framing, a cream or brown cast, neon, a glowing ball, crossed clubs, or a place a golfer would not recognize.
 
-No green, no yellow, no gradients, no 3D render, no photorealism, no neon, no golf ball with wings, no shield shapes, no crossed golf clubs, no script/cursive fonts, no "EST." dates.
+## When you keep one
 
-## When you bring images back
-
-Save whatever you pick into `Golf Analytics/brand/from_gemini/`. I will: extract/trace the geometry where needed, cut PNG exports at avatar (400×400), badge (1000×1000), and banner sizes, build the chart-corner badge from the approved mark, and match the charts' fonts and colors to the exact hexes above. Fonts stay my job (Fraunces for headlines, IBM Plex Mono for numbers, Inter for body) — don't let Gemini invent type, its logo text usually needs replacing anyway. If badge text comes out garbled, pick the version with the best shapes and I'll rebuild the text layer.
+Save it in `brand/from_gemini/`, or in the release's `art/` folder for a place. Export at the size the page uses, add alt text that says what the picture shows, and write the prompt into that release's `NOTES.md`.

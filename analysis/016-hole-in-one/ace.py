@@ -45,7 +45,7 @@ COUNTS = (("S4", "PGA Tour", 1994, 44), ("S6", "PGA Tour", 2025, 25), ("S5", "LP
 YD_INPUT = (50.0, 300.0)
 YD_MODEL = (100.0, 250.0)
 HCP_INPUT = (0.0, 36.0)
-HCP_MODEL = (0.0, 25.0)
+HCP_MODEL = (0.0, 30.0)  # S10 stops at 25; its 20 to 25 line runs on to 30, basis "modeled"
 STIMP = (8.0, 13.0)
 PAR3S = (1, 500)
 DEFAULT_YD = 150
@@ -129,9 +129,11 @@ def _line(x, xs, ys):
 
 
 def _bracket(hcp):
-    """The S10 handicaps that bracket hcp: one when hcp is a row, two otherwise."""
+    """The S10 handicaps behind hcp: one when hcp is a row, two otherwise (the last two past 25)."""
     if hcp in S10_HCPS:
         return (int(hcp),)
+    if hcp > S10_HCPS[-1]:
+        return S10_HCPS[-2:]
     lo = max(h for h in S10_HCPS if h < hcp)
     hi = min(h for h in S10_HCPS if h > hcp)
     return (lo, hi)
@@ -146,6 +148,13 @@ def prox_hcp(yd, hcp):
     if len(hs) == 1:
         return per[0]
     return per[0] + (per[1] - per[0]) * (hcp - hs[0]) / (hs[1] - hs[0])
+
+
+def basis_for(yd, hcp):
+    """Label of a handicap's mean miss: "interpolated" inside S10's midpoints and rows, "modeled" past them."""
+    yd = _in(yd, YD_MODEL, "yd")
+    hcp = _in(hcp, HCP_MODEL, "hcp")
+    return "modeled" if hcp > S10_HCPS[-1] or yd > S10_MID_YD[-1] else "interpolated"
 
 
 def prox_tour(yd):
@@ -175,6 +184,7 @@ def make(yd, hcp, stimp=10):
     out = {
         "state": "model", "extrap": False, "area_ft2": catch_area_m2(stimp) / (FT * FT),
         "tour_ft": None, "tour_p": None, "tour_n": None, "hcp_ft": None, "hcp_p": None, "hcp_n": None,
+        "basis": None,
         "s7": [], "s10": [],
     }
     if not YD_MODEL[0] <= yd <= YD_MODEL[1]:
@@ -189,7 +199,7 @@ def make(yd, hcp, stimp=10):
         return out
     m = prox_hcp(yd, hcp)
     hp = p_ace(m, stimp)
-    out.update(hcp_ft=m, hcp_p=hp, hcp_n=1 / hp, s10=_s10_rows(yd, hcp))
+    out.update(hcp_ft=m, hcp_p=hp, hcp_n=1 / hp, basis=basis_for(yd, hcp), s10=_s10_rows(yd, hcp))
     return out
 
 

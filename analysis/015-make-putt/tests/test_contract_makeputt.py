@@ -47,7 +47,8 @@ def test_r1_constants():
     assert mp.HCPS == (0, 5, 10, 15, 20)
     assert tuple(map(tuple, mp.S6_BANDS)) == ((3, 5), (6, 9), (10, 14))
     assert tuple(mp.LENGTH_FT) == (2.0, 40.0) and tuple(mp.HCP_INPUT) == (0.0, 36.0)
-    assert tuple(mp.HCP_MODEL) == (0.0, 20.0) and tuple(mp.AMATEUR_FT) == (2.0, 14.0)
+    # HCP_MODEL top was 20 until 2026-12-22; Shot Scope 3 to 6 ft makes at 25 (S15) and 30 (S16) extend it
+    assert tuple(mp.HCP_MODEL) == (0.0, 30.0) and tuple(mp.AMATEUR_FT) == (2.0, 14.0)
     assert tuple(mp.SA_BOUNDS) == (1.0, 8.0)
     assert (mp.DEFAULT_FT, mp.DEFAULT_HCP) == (8, 15)
 
@@ -123,7 +124,8 @@ def test_m4_m5_coach():
 
 
 def test_m6_no_number_states():
-    r = mp.make(8, 25)
+    # was make(8, 25) until 2026-12-22; 25 now has an estimate (S15), 31 has none
+    r = mp.make(8, 31)
     assert (r["state"], r["hcp_pct"], r["sa_deg"], r["s6"]) == ("hcp_no_source", None, None, [])
     assert r["tour_pct"] == pytest.approx(50.377848, abs=TOL)
     r = mp.make(20, 10)
@@ -142,6 +144,34 @@ def test_m7_half():
         assert ref_p1(x, mp.sa_for(h)) == pytest.approx(0.5, abs=1e-9)
 
 
+def test_past_20_from_shot_scope():
+    """25 and 30: sa(20) times the ratio of the sa that hits Shot Scope's 3 to 6 ft percents (S15, S16)."""
+    def ref_sa(pct):
+        lo, hi = 1.0, 8.0
+        for _ in range(60):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if 100 * ref_band(3, 6, mid) > pct else (lo, mid)
+        return (lo + hi) / 2
+    assert mp.sa_for(25) == pytest.approx(3.936817 * ref_sa(48) / ref_sa(55), abs=TOL)
+    assert mp.sa_for(30) == pytest.approx(3.936817 * ref_sa(40) / ref_sa(48), abs=TOL)
+    assert mp.sa_for(27) == pytest.approx(mp.sa_for(25) + 0.4 * (mp.sa_for(30) - mp.sa_for(25)), abs=1e-12)
+    assert mp.make(8, 25)["s6"] == []
+
+
+def test_every_handicap_0_to_30():
+    """All 31 handicaps, 2 to 14 ft: a finite percent between 0 and Tour, with a label. Past 14 ft: no number."""
+    for h in range(31):
+        for x in lengths():
+            r = mp.make(x, h)
+            assert r["state"] == "model" and math.isfinite(r["hcp_pct"])
+            assert 0 < r["hcp_pct"] < r["tour_pct"]
+            assert r["basis"] == ("interpolated" if h <= 20 else "modeled")
+        r = mp.make(20, h)
+        assert (r["state"], r["hcp_pct"], r["basis"]) == ("past_data", None, None)
+        assert 2 < mp.half_ft(h) < 6
+    assert mp.make(8, 31)["basis"] is None
+
+
 # ---------------------------------------------------------------- properties
 
 def test_p1_monotone():
@@ -158,7 +188,7 @@ def test_p1_monotone():
 
 def test_p2_handicap_order():
     for x in lengths():
-        vals = [mp.make(x, h)["hcp_pct"] for h in range(0, 21)]
+        vals = [mp.make(x, h)["hcp_pct"] for h in range(0, 31)]
         assert all(a > b for a, b in zip(vals, vals[1:]))
         assert mp.make(x, 0)["tour_pct"] > vals[0]
 
@@ -168,12 +198,13 @@ def test_p3_sa_for():
     for h, sa in f.items():
         assert mp.sa_for(h) == pytest.approx(sa, abs=1e-12)
     assert mp.sa_for(12) == pytest.approx(f[10] + 0.4 * (f[15] - f[10]), abs=1e-12)
-    s = [mp.sa_for(h / 2) for h in range(0, 41)]
+    s = [mp.sa_for(h / 2) for h in range(0, 61)]
     assert all(a < b for a, b in zip(s, s[1:]))
 
 
 def test_p4_no_number_outside_the_data():
-    for h in (20.5, 21, 30, 36):
+    # was (20.5, 21, 30, 36) until 2026-12-22: S15 and S16 carry the estimate to 30
+    for h in (30.5, 31, 33, 36):
         for x in (2, 8, 14, 30):
             r = mp.make(x, h)
             assert r["hcp_pct"] is None and r["state"] == "hcp_no_source" and r["tour_pct"] > 0
@@ -206,8 +237,8 @@ def test_p6_band_lookup():
 @pytest.mark.parametrize("call", [
     lambda: mp.make(1.99, 15), lambda: mp.make(40.01, 15), lambda: mp.make(8, -1), lambda: mp.make(8, 36.5),
     lambda: mp.make(float("nan"), 15), lambda: mp.make(8, float("inf")), lambda: mp.make(True, 15),
-    lambda: mp.make("8", 15), lambda: mp.make(8, None), lambda: mp.sa_for(21), lambda: mp.sa_for(-0.1),
-    lambda: mp.half_ft(25), lambda: mp.guess_gap(101, 8, 15), lambda: mp.guess_gap(-1, 8, 15),
+    lambda: mp.make("8", 15), lambda: mp.make(8, None), lambda: mp.sa_for(30.5), lambda: mp.sa_for(-0.1),
+    lambda: mp.half_ft(31), lambda: mp.guess_gap(101, 8, 15), lambda: mp.guess_gap(-1, 8, 15),
     lambda: mp.guess_gap(50, 1, 15), lambda: mp.p1(0, 1.46), lambda: mp.p1(8, 0), lambda: mp.p1(8, -1),
     lambda: mp.band_mean(5, 3, 2.0), lambda: mp.band_mean(3, 3, 2.0), lambda: mp.guess_gap(False, 8, 15),
 ])

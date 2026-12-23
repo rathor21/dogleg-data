@@ -14,5 +14,8 @@ The built page and the spec.
 
 ## Rules
 
+- The h1 is the page's one question, in the golfer's words. Keep the title close to it.
+- The search answers written by `scripts/seo/prerender.mjs` stay in the page for everyone to read, below the folds. Add no text to the first screen for search engines.
+- The share image is `site/<slug>/share.png`, made by `scripts/seo/share-cards.mjs`. Check that `og:image` points at it with width 1200 and height 630 and that its alt text states the finding.
 - Write for the question a golfer types into search.
 - Every claim in a description traces to the page.

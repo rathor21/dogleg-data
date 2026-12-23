@@ -73,6 +73,8 @@ One JSON object per line in `docs/agents/post-queue.jsonl`. The writer appends t
 {"id": "005-01", "text": "...", "image": "launch/005-social/01.png", "alt_text": "...", "source": "analysis/005-slug/SOURCES.md", "link": false, "after": "stage:live"}
 ```
 
+The image shows one number tile, one finding and one source line, in the style of `Dogleg_Data_Brand_Spec.md` section 6.
+
 Read `image` from the repo and send it as `image_base64`. `link` is true when the text holds a doglegdata.com link.
 
 ## Monday scoreboard (09:00 run)

@@ -1,0 +1,168 @@
+/*
+ * The pages built around pictures/aim.js: the aim sandbox and Augusta's 12th. The shared look is dd.css.
+ * This file has the inputs, the two red tiles, the picture's size and the target the reader drags.
+ */
+
+/* ---------------------------------------------------------------- inputs */
+.aim-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 14px 32px; margin-top: 20px; }
+.aim-controls .control { display: grid; gap: 6px; font-size: 17px; }
+.aim-controls .control small { display: inline; margin-left: 5px; }
+.aim-controls .field { flex: 1 1 210px; max-width: 300px; font-size: 17px; }
+.aim-controls .field select { height: 64px; }
+.aim-controls .seg { gap: 4px; }
+.aim-controls .seg button { min-height: 56px; }
+
+/* ---------------------------------------------------------------- answer */
+.aim { --pic: 430px; grid-template-rows: auto 1fr; gap: 14px 44px; align-items: start; }
+.aim .stage { grid-row: 1 / 3; grid-column: 2; min-width: 0; }
+.aim .extra { grid-column: 1; }
+.aim .answer h2 { font-size: clamp(44px, 4.6vw, 68px); }
+.aim .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-block: 12px 8px; }
+.aim .pair .tile { --size: clamp(96px, 10vw, 136px); width: auto; height: calc(var(--size) * 1.08); margin: 0; padding-inline: 4px; }
+.aim .pair p { margin: 6px 0 0; font-size: 17px; font-weight: 800; line-height: 1.25; }
+.aim .answer > .tile.is-words { --size: clamp(62px, 6.6vw, 88px); height: auto; padding: .1em .2em .12em; margin-block: 12px 8px; }
+.aim .answer .unit { max-width: none; font-size: 17px; }
+.aim .answer .est { max-width: none; margin-top: 4px; font-size: 16px; }
+.on-card { display: none; } /* the share image has no controls, so it names the golfer */
+.aim .at { margin-top: 14px; font-size: 17px; font-weight: 800; }
+.aim .facts { display: grid; grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr)); margin-block: 8px 0; }
+.aim .facts li { min-width: 0; padding: 7px 8px 8px 10px; font-size: 15px; }
+.aim .facts b { font-size: 40px; }
+.aim .extra p { font-size: 17px; max-width: 40ch; text-wrap: pretty; }
+.aim .extra p + p { margin-top: 10px; }
+.aim .extra .source { margin-top: 10px; font-size: 16px; }
+.aim .msg { margin-bottom: 14px; }
+[aria-busy="true"] > :is(.pair, .facts) { opacity: .55; }
+
+/* ---------------------------------------------------------------- picture */
+.picture.is-aim { position: relative; height: var(--pic); }
+.picture.is-aim:empty { background: var(--semi); border-radius: 6px; aspect-ratio: auto; }
+.picture.is-aim svg { width: 100%; height: 100%; }
+.aim-art { height: 100%; cursor: crosshair; }
+.aim-handle { position: absolute; width: 52px; height: 52px; margin: -26px 0 0 -26px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: grab; touch-action: none; }
+.aim-handle:hover { box-shadow: 0 0 0 3px #fff9; }
+.aim-handle:focus-visible { box-shadow: 0 0 0 2px var(--gd), 0 0 0 7px var(--gd); }
+.is-dragging .aim-handle { cursor: grabbing; box-shadow: 0 0 0 3px #fff; }
+.is-dragging { user-select: none; }
+.aim .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 12px; }
+.aim .tools .seg button { min-height: 48px; }
+.aim .tools p { flex: 1 1 240px; font-size: 16px; line-height: 1.35; text-wrap: pretty; }
+
+/* ---------------------------------------------------------------- folds */
+.fold .facts { margin-block: 4px 14px; }
+.fold .facts li { flex: 1 1 0; min-width: 0; max-width: 170px; padding-inline: 10px 6px; font-size: 15px; }
+.fold .facts b { font-size: 38px; }
+.fold div > p { margin-bottom: 12px; }
+.fields.is-wide { grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+.pins { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-width: 520px; margin-bottom: 18px; }
+.pins .btn { min-height: 48px; padding: 8px 4px; font-size: 16px; }
+.pins .btn[aria-pressed="true"] { background: var(--g); color: #fff; }
+.hazard { padding-block: 14px 18px; border-top: 1px solid var(--line); }
+.hazard-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+/* A highlighted row reaches past the column on both sides. */
+.data.is-compact :is(th, td):first-child { padding-left: 6px; box-shadow: none; }
+.data.is-compact :is(th, td):last-child { padding-right: 6px; }
+.data.is-compact :where(th, td):not(:first-child) { padding-left: 12px; }
+.data.is-compact thead small { white-space: nowrap; }
+#pattern p { max-width: 66ch; margin-bottom: 14px; }
+.fold .step { margin-bottom: 24px; }
+.fold .btns { margin-bottom: 18px; }
+.check { display: flex; align-items: center; gap: 12px; min-height: 44px; margin-bottom: 14px; font-weight: 600; cursor: pointer; }
+.check input { width: 24px; height: 24px; margin: 0; flex: none; }
+
+/* A taller screen gets a taller picture. */
+@media (min-width: 1101px) { .aim { --pic: clamp(430px, 100vh - 460px, 760px); } }
+
+/* ---------------------------------------------------------------- smaller screens */
+@media (min-width: 621px) and (max-width: 860px) {
+  .aim-controls { gap: 14px 24px; }
+  .aim-controls .step.is-wide input { width: 88px; }
+  .aim { --pic: 520px; gap: 14px 28px; }
+  .aim .pair { gap: 8px; }
+  .aim .answer > .tile.is-words { --size: 52px; }
+  .aim .pair .tile { --size: 84px; }
+  .aim .pair p { font-size: 16px; }
+  .aim .facts { grid-template-columns: minmax(0, 1fr); }
+  .aim .facts li { display: flex; align-items: center; gap: 10px; }
+  .aim .facts b { min-width: 62px; margin: 0; }
+  .aim .facts br { display: none; }
+  .aim .facts { gap: 6px; }
+}
+@media (max-width: 620px) {
+  .band.is-top { padding-block: 14px 16px; }
+  .band.is-top h1 { font-size: 44px; }
+  .aim-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; margin-top: 12px; }
+  .aim-controls .control, .aim-controls .control:not(:only-child) { display: grid; justify-content: stretch; font-size: 16px; }
+  .aim-controls .step { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 4px; min-width: 0; min-height: 52px; }
+  .aim-controls .step :is(button, input) { width: 100%; height: 52px; --size: 44px; }
+  .aim-controls .field { grid-column: 1 / -1; max-width: none; display: flex; align-items: center; gap: 14px; font-size: 16px; }
+  .aim-controls .field select { flex: 1; height: 50px; }
+  .band.is-top h1:has(+ .is-hole) { font-size: clamp(32px, 10vw, 40px); }
+  /* The tiles say left and short, so the map can start higher. */
+  .aim.is-map h2:has(+ .pair) { display: none; }
+  .aim-controls.is-hole .control:nth-child(2) { order: 3; grid-column: 1 / -1; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; }
+  .aim-controls .control:has(.seg) .seg { display: flex; }
+  .aim-controls .seg button { flex: 1; min-height: 44px; padding-inline: 4px; }
+  .aim .msg { font-size: 16px; margin-bottom: 10px; }
+  .band.is-rough { padding-block: 14px 24px; }
+  .aim { --pic: 400px; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 12px; }
+  .aim.is-map { --pic: 350px; }
+  .aim :is(.stage, .extra) { grid-row: auto; grid-column: 1; }
+  .aim .answer h2 { font-size: 40px; }
+  .aim .pair { margin-block: 8px 4px; }
+  .aim .pair .tile { --size: 76px; }
+  .aim .pair p { margin-top: 5px; font-size: 16px; }
+  .aim .answer .unit { font-size: 16px; line-height: 1.3; }
+  .aim .answer .est { font-size: 15px; line-height: 1.35; }
+  .aim .answer > .tile.is-words { --size: 68px; margin-block: 8px 4px; }
+  .aim .at { margin-top: 8px; font-size: 16px; }
+  .aim .facts { margin-top: 6px; }
+  .aim .facts b { font-size: 34px; }
+  .aim .tools .seg { width: 100%; }
+  .aim .tools .seg button { flex: 1; padding-inline: 8px; }
+}
+@media (max-width: 350px) {
+  .aim-controls { grid-template-columns: minmax(0, 1fr); }
+  .aim .pair .tile { --size: 68px; }
+  .aim-controls .field select { padding: 0 30px 0 8px; font-size: 16px; }
+  .aim .facts li { padding-inline: 7px 4px; font-size: 14px; }
+  .fold .facts b { font-size: 30px; }
+  .data.is-compact :where(th, td):not(:first-child) { padding-left: 6px; }
+}
+
+/* A phone held sideways: the inputs on one row, then the answer beside the picture. */
+@media (max-height: 480px) and (min-width: 621px) {
+  .band.is-top h1 { font-size: 30px; }
+  .band.is-top .aim-controls { margin-top: 4px; gap: 10px 18px; }
+  .aim-controls .control { display: flex; flex-wrap: nowrap; gap: 8px; font-size: 15px; white-space: nowrap; }
+  .band.is-top .step :is(button, input) { height: 46px; }
+  .aim-controls .step { gap: 4px; }
+  .aim-controls .step button { width: 40px; }
+  .aim-controls .step input, .aim-controls .step.is-wide input { --size: 40px; width: 62px; }
+  .aim-controls .field { display: flex; flex: 1 1 190px; gap: 8px; align-items: center; font-size: 15px; }
+  .aim-controls .field select { height: 46px; padding: 0 30px 0 8px; font-size: 16px; }
+  .aim-controls .seg button { min-height: 38px; padding: 4px 10px; font-size: 15px; }
+  .band.is-rough { padding-block: 8px; }
+  .aim { --pic: max(210px, 100vh - 170px); gap: 8px 24px; }
+  .aim .msg { margin-bottom: 4px; padding: 4px 10px; font-size: 15px; line-height: 1.3; }
+  .aim .answer h2 { font-size: 28px; }
+  .aim .pair { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); margin-block: 4px 0; }
+  .aim .pair .tile { --size: 48px; }
+  .aim .pair p { margin-top: 3px; font-size: 14px; letter-spacing: -.01em; }
+  .aim .answer .unit, .aim .at { margin-top: 1px; font-size: 15px; line-height: 1.3; }
+  .aim .answer .est { margin-top: 1px; font-size: 14px; line-height: 1.3; }
+  .aim .at.is-best { display: none; }
+  .aim .answer > .tile.is-words { --size: 44px; margin-block: 4px 0; }
+  .aim .facts { grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr)); margin-top: 4px; }
+  .aim .facts li { display: block; padding: 3px 6px 4px; font-size: 14px; line-height: 1.1; }
+  .aim .facts br { display: inline; }
+  .aim .facts b { font-size: 26px; margin: 0; }
+}
+
+/* ---------------------------------------------------------------- share card */
+.is-card .aim { --pic: 430px; grid-template-columns: 4fr 6fr; }
+.is-card .aim :is(.extra, .tools) { display: none; }
+.is-card .aim .stage { grid-row: 1; }
+.is-card .on-card { display: block; margin-top: 4px; }
+.is-card .aim .at { margin-top: 8px; }
+@media (max-width: 380px) { .data.is-compact { font-size: 14px; } .data.is-compact :is(th, td) { padding-left: 4px; } }

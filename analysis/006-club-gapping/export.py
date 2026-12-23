@@ -104,7 +104,10 @@ def fixture():
                for m, tg in ((92.5, 8), (66.6, 15))]
     tables += [{"driver_mph": m, "clubs": list(cl), "target_gap_yd": tg, "rows": gapping.bag_table(m, cl, tg)}
                for m, cl, tg in FIXTURE_BAGS]
-    return {"driver_speed": speeds, "bag_table": tables}
+    carries = [{"club": c, "golfer": g, "handicap": h, "result": gapping.carry_by_handicap(c, h, g)}
+               for c, g in (("7i", "men"), ("7i", "women"), ("pw", "men"), ("pw", "women"), ("5i", "men"))
+               for h in (*range(31), 2.5, 27.5)]
+    return {"driver_speed": speeds, "bag_table": tables, "carry_by_handicap": carries}
 
 
 def results():
@@ -119,6 +122,7 @@ def results():
                 "driver_basis": d["basis"],
                 "bag": gapping.bag_table(d["mph"]),
                 "references": {c: gapping.reference_carry(c, h, g) for c in ("7i", "pw")},
+                "carry_by_handicap": {c: gapping.carry_by_handicap(c, h, g) for c in ("7i", "pw")},
             })
         by_golfer[g] = out
     shortfall = []

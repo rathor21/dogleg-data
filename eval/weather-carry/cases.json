@@ -15,7 +15,7 @@
       "mobile": true
     },
     "url": "t=40&e=0&p=amateur&c=7i",
-    "focus": "The headline for the 7-iron with today's carry, the standard-day carry and the change in yards (a loss), and the 40 F temperature input."
+    "focus": "The change in yards for the 7-iron (a loss) as the focal number, labeled estimate or modeled, with today's carry and the standard-day carry under it, and the 40 F temperature input."
   },
   {
     "id": "phone-default-first-visit",
@@ -33,7 +33,7 @@
       "mobile": true
     },
     "url": "",
-    "focus": "The one-line answer, the temperature and elevation inputs at their defaults (70 F, 0 ft), and the headline result for the default club."
+    "focus": "The temperature and elevation inputs at their opening values (45 F, 0 ft), and the headline result for the default club: about 2.9 yards shorter than a 70 F day. The page opens on a cold day, because a standard day shows no change."
   },
   {
     "id": "phone-denver-driver",
@@ -51,7 +51,7 @@
       "mobile": true
     },
     "url": "t=75&e=5280&p=amateur&c=driver",
-    "focus": "The driver headline with today's carry, standard-day carry and the gain in yards, plus the elevation 5,280 ft and the temperature."
+    "focus": "The gain in yards for the driver as the focal number, with today's carry and the standard-day carry under it, and the elevation 5,280 ft and the temperature."
   },
   {
     "id": "phone-landscape-table",
@@ -68,7 +68,7 @@
       "mobile": true
     },
     "url": "t=50&e=1500&p=pga&c=7i",
-    "focus": "The club table: club names with standard, today and change columns, readable without zooming, and the conditions."
+    "focus": "The headline change with its baseline, and the conditions. The club table with standard, today and change columns one tap away."
   },
   {
     "id": "phone-pressure-trap",
@@ -86,7 +86,7 @@
       "mobile": true
     },
     "url": "t=65&e=6000&al=30.10&p=amateur&c=7i&more=1",
-    "focus": "The pressure input with 30.10 and its label as a weather-app or altimeter reading, the one-line warning about the trap, and the 7-iron change showing a gain."
+    "focus": "The 7-iron change showing a gain. The pressure input with 30.10, its label as a weather-app or altimeter reading and the one-line warning about the trap one tap away."
   },
   {
     "id": "tablet-hot-afternoon-table",
@@ -104,7 +104,7 @@
       "mobile": true
     },
     "url": "t=95&e=0&p=lpga&c=9i",
-    "focus": "The club table with every club's change (gains), the air density today and its ratio to standard, and the 9-iron headline."
+    "focus": "The 9-iron's change (a gain) as the focal number. The club table with every club's change, the air density today and its ratio to standard one tap away."
   },
   {
     "id": "tablet-flight-overlay",
@@ -139,7 +139,7 @@
       "mobile": false
     },
     "url": "t=60&e=7000&p=pga&c=6i",
-    "focus": "The full club table with standard, today and change, the conditions (60 F, 7,000 ft), and the print or yardage card button."
+    "focus": "The headline change for the chosen club and the conditions (60 F, 7,000 ft). The full club table and the print or yardage card button one tap away."
   },
   {
     "id": "laptop-why-and-sources",
@@ -195,6 +195,6 @@
       "mobile": true
     },
     "url": "t=45&e=0&p=amateur&c=7i&cs=80&more=1",
-    "focus": "The club speed field with 80 mph, the 7-iron headline with today's carry and the change, and the temperature 45 F."
+    "focus": "The 7-iron's change with today's carry, and the temperature 45 F. The club speed field with 80 mph one tap away."
   }
 ]

@@ -15,7 +15,7 @@
    "mobile": true
   },
   "url": "",
-  "focus": "MODELED 1 in 14,800 for a 15 handicap at 150 yd as the one focal number; Tour 1 in 1,810 beside it, smaller, with PGA Tour 2026 named; length 150 yd, handicap 15 and stimp 10 set; the registry's 12,000 to 1 shown as a claim with S1 and no method stated."
+  "focus": "1 in 14,800 for a 15 handicap at 150 yd as the one focal number, labeled estimate or modeled, with the length and handicap set and one source named. Tour 1 in 1,810, stimp 10 and the registry's 12,000 to 1 claim one tap away."
  },
  {
   "id": "phone-scratch-wedge",
@@ -32,7 +32,7 @@
    "mobile": true
   },
   "url": "y=125&h=0",
-  "focus": "MODELED 1 in 2,560 for a 0 handicap at 125 yd; Tour 1 in 1,280; the 31 ft mean miss with Shot Scope (S10) named beside it."
+  "focus": "1 in 2,560 for a 0 handicap at 125 yd, labeled estimate or modeled, with Shot Scope named (S10). Tour 1 in 1,280 and the 31 ft mean miss one tap away."
  },
  {
   "id": "phone-long-par3",
@@ -49,7 +49,7 @@
    "mobile": true
   },
   "url": "y=200&h=15",
-  "focus": "MODELED 1 in 32,900 for a 15 handicap at 200 yd; Tour 1 in 4,160; the 111 ft mean miss with S10 named."
+  "focus": "1 in 32,900 for a 15 handicap at 200 yd, labeled estimate or modeled, with Shot Scope named (S10). Tour 1 in 4,160 and the 111 ft mean miss one tap away."
  },
  {
   "id": "phone-high-handicap",
@@ -66,7 +66,24 @@
    "mobile": true
   },
   "url": "y=150&h=30",
-  "focus": "No handicap odds; a note that no source covers handicaps above 25, placed before or in place of the number; Tour 1 in 1,810 still shown."
+  "focus": "1 in 30,000 as the one large number, labeled as an estimate past 25 handicap and as an upper bound; the 106 ft mean miss with Shot Scope (S10) named, beside it or one tap away; Tour 1 in 1,810 one tap away."
+ },
+ {
+  "id": "phone-high-handicap-long",
+  "page": "hole-in-one/",
+  "tags": [
+   "phone",
+   "state"
+  ],
+  "scenario": "A 30 handicap on a phone types a 260 yd par 3, past the length data.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "y=260&h=30",
+  "focus": "No odds at all, Tour included; a plain sentence that the data cover par 3s from 100 to 250 yd, in the place of the answer; the inputs still usable."
  },
  {
   "id": "phone-short-hole",
@@ -100,7 +117,7 @@
    "mobile": true
   },
   "url": "y=165&h=10&m=1",
-  "focus": "Length about 151 m with metres on; MODELED 1 in 11,500 for a 10 handicap; Tour 1 in 2,250; the length and handicap inputs reachable."
+  "focus": "Length about 151 m with metres on; 1 in 11,500 for a 10 handicap, labeled estimate or modeled; the length and handicap inputs reachable. Tour 1 in 2,250 one tap away."
  },
  {
   "id": "tablet-coach-pattern",
@@ -138,7 +155,7 @@
    "mobile": true
   },
   "url": "y=150&h=15&n=60",
-  "focus": "About 247 years at 60 par 3s a year, labeled MODELED, with the assumption that every par 3 plays 150 yd; 1 in 14,800 still the focal number."
+  "focus": "1 in 14,800 as the focal number, labeled estimate or modeled. About 247 years at 60 par 3s a year, with the assumption that every par 3 plays 150 yd, one tap away."
  },
  {
   "id": "tablet-chart",
@@ -176,7 +193,7 @@
    "mobile": false
   },
   "url": "y=150&h=5&s=12",
-  "focus": "MODELED 1 in 4,810 for a 5 handicap at 150 yd and stimp 12; Tour 1 in 1,510; stimp 12 shown in the inputs; the claims beside the number with S1 and S2 named."
+  "focus": "1 in 4,810 for a 5 handicap at 150 yd, labeled estimate or modeled. Stimp 12, Tour 1 in 1,510 and the claims with their sources (S1, S2) one tap away."
  },
  {
   "id": "laptop-ladder",

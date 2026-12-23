@@ -81,7 +81,7 @@ for (const r of fx.tour_strokes) {
   call("tour_strokes", `tour_strokes(${yd}, ${lie})`, () => M.tourStrokes(yd, lie), r.result);
   call("tour_strokes", `tee_fallback(${yd}, ${lie})`, () => M.teeFallback(yd, lie), r.tee_fallback);
 }
-for (const r of fx.strokes) {
+for (const r of [...fx.strokes, ...fx.strokes_by_handicap]) {
   const { yd, lie, baseline } = r.args;
   call("strokes", `strokes(${yd}, ${lie}, ${baseline})`, () => M.strokes(yd, lie, baseline), r.result);
 }
@@ -141,6 +141,10 @@ for (const r of csvRows("tour_table.csv")) {
 }
 for (const r of csvRows("tier_scale.csv")) {
   deepNear("results", `tier_scale ${r.baseline}`, [M.TIER_SCALE[Number(r.baseline)], M.TOUR_TO_SCRATCH], [Number(r.scale), Number(r.offset)]);
+}
+for (const r of csvRows("scale_by_handicap.csv")) {
+  const h = Number(r.handicap);
+  deepNear("results", `scale_by_handicap ${h}`, [M.tierScale(h), M.baselineBasis(h)], [Number(r.scale), r.basis]);
 }
 deepNear("results", "options.csv", csvRows("options.csv").map((r) => [r.situation, r.id, r.rule, Number(r.penalty)]),
   M.SITUATIONS.flatMap((s) => M.options(s, true).map((o) => [s, o.id, o.rule, o.penalty])));

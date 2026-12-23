@@ -45,7 +45,7 @@ export const COUNTS = freezeAll([["S4", "PGA Tour", 1994, 44], ["S6", "PGA Tour"
 export const YD_INPUT = Object.freeze([50, 300]);
 export const YD_MODEL = Object.freeze([100, 250]);
 export const HCP_INPUT = Object.freeze([0, 36]);
-export const HCP_MODEL = Object.freeze([0, 25]);
+export const HCP_MODEL = Object.freeze([0, 30]); // S10 stops at 25; its 20 to 25 line runs on to 30, basis "modeled"
 export const STIMP = Object.freeze([8, 13]);
 export const PAR3S = Object.freeze([1, 500]);
 export const DEFAULT_YD = 150;
@@ -110,6 +110,7 @@ function line(x, xs, ys) {
 }
 function bracket(hcp) {
   if (S10_HCPS.includes(hcp)) return [hcp];
+  if (hcp > S10_HCPS[S10_HCPS.length - 1]) return S10_HCPS.slice(-2);
   return [Math.max(...S10_HCPS.filter((h) => h < hcp)), Math.min(...S10_HCPS.filter((h) => h > hcp))];
 }
 
@@ -120,6 +121,12 @@ export function proxHcp(yd, hcp) {
   const per = hs.map((h) => line(yd, S10_MID_YD, S10[h]));
   if (hs.length === 1) return per[0];
   return per[0] + ((per[1] - per[0]) * (hcp - hs[0])) / (hs[1] - hs[0]);
+}
+/** Label of a handicap's mean miss: "interpolated" inside S10's midpoints and rows, "modeled" past them. */
+export function basisFor(yd, hcp) {
+  within(yd, YD_MODEL, "yd");
+  within(hcp, HCP_MODEL, "hcp");
+  return hcp > S10_HCPS[S10_HCPS.length - 1] || yd > S10_MID_YD[S10_MID_YD.length - 1] ? "modeled" : "interpolated";
 }
 const S7_FT = Object.freeze(S7.map((r) => r[3]));
 export function proxTour(yd) {
@@ -137,7 +144,7 @@ export function make(yd, hcp, stimp = 10) {
   within(stimp, STIMP, "stimp");
   const out = {
     state: "model", extrap: false, area_ft2: catchAreaM2(stimp) / (FT * FT),
-    tour_ft: null, tour_p: null, tour_n: null, hcp_ft: null, hcp_p: null, hcp_n: null, s7: [], s10: [],
+    tour_ft: null, tour_p: null, tour_n: null, hcp_ft: null, hcp_p: null, hcp_n: null, basis: null, s7: [], s10: [],
   };
   if (!(YD_MODEL[0] <= yd && yd <= YD_MODEL[1])) {
     out.state = "length_no_source";
@@ -159,6 +166,7 @@ export function make(yd, hcp, stimp = 10) {
   out.hcp_ft = m;
   out.hcp_p = hp;
   out.hcp_n = 1 / hp;
+  out.basis = basisFor(yd, hcp);
   const hs = bracket(hcp);
   out.s10 = S10_BANDS.map(([lo, hi], k) => [lo, hi, k]).filter(([lo, hi]) => inBand(yd, lo, hi))
     .map(([lo, hi, k]) => ({ lo_yd: lo, hi_yd: hi, values: hs.map((h) => [h, S10[h][k]]) }));

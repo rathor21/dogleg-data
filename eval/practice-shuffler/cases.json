@@ -15,7 +15,7 @@
    "mobile": true
   },
   "url": "s=20261222",
-  "focus": "The next shot 'Ball 1 of 50: Driver' with its flag as the one focal element, Hit and Miss buttons under it; 50 balls, 4 clubs, mid handicap and mixed order shown or one labeled tap away; all on the first screen."
+  "focus": "The next shot 'Ball 1 of 50: Driver' with its flag as the one focal element, Hit and Miss buttons under it, and 50 balls in mixed order. The 4 clubs and the mid handicap level one tap away."
  },
  {
   "id": "phone-mid-session",
@@ -33,7 +33,7 @@
    "mobile": true
   },
   "url": "s=7&r=hhmhhmhhhm",
-  "focus": "The next shot 'Ball 11 of 50' with its club and flag as the focal element; Hit, Miss and an undo control within thumb reach; the result so far visible or one tap away."
+  "focus": "The next shot 'Ball 11 of 50' with its club and flag as the focal element, and Hit, Miss and an undo control within thumb reach. The result so far one tap away."
  },
  {
   "id": "phone-scorecard",
@@ -70,7 +70,7 @@
    "mobile": true
   },
   "url": "b=100&l=high&s=9&r=hhm",
-  "focus": "The next shot 'Ball 4 of 100' with its club and flag, and the Hit and Miss buttons, all on the first screen; high handicap shown."
+  "focus": "The next shot 'Ball 4 of 100' with its club and flag, and the Hit and Miss buttons, all on the first screen. The high handicap level one tap away."
  },
  {
   "id": "phone-one-club",
@@ -108,7 +108,7 @@
    "mobile": true
   },
   "url": "b=10&c=driver,pw&t=1&o=blocked&s=1&r=hhhhhmmmhh",
-  "focus": "'Done: 7 of 10 hits' as the focal element with a control to start a new session; driver 5 of 5 and PW 2 of 5 visible or one scroll away; no Hit or Miss for an eleventh ball."
+  "focus": "'Done: 7 of 10 hits' as the focal element with a control to start a new session; no Hit or Miss for an eleventh ball. Driver 5 of 5 and PW 2 of 5 one tap away."
  },
  {
   "id": "tablet-coach-plan",
@@ -207,7 +207,7 @@
    "mobile": false
   },
   "url": "s=20261222",
-  "focus": "The next shot 'Ball 1 of 50: Driver' with its flag as the focal element; balls 50 with presets 25, 50, 100; four clubs; 2 targets; mid handicap; mixed order; share link."
+  "focus": "The next shot 'Ball 1 of 50: Driver' with its flag as the focal element, Hit and Miss, 50 balls and mixed order. The presets 25, 50 and 100, the four clubs, 2 targets, the mid handicap level and the share link one tap away."
  },
  {
   "id": "laptop-why-settings",

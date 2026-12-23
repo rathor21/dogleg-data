@@ -11,7 +11,7 @@ Writes:
       eval/make-putt/cases.json ("scenarios", keyed by case id), worked through makeputt.py with page_view()
       below, which mirrors site/make-putt/view.js. Text fields are the exact strings the page prints.
   analysis/015-make-putt/results/fit.csv      one row per handicap in HCPS: sa, RMS, each band printed and modeled
-  analysis/015-make-putt/results/curves.csv   ft 2 to 40 by 0.5: Tour and hcp 0 to 20 (MODELED, blank past 14 ft)
+  analysis/015-make-putt/results/curves.csv   ft 2 to 40 by 0.5: Tour and hcp 0 to 30 (MODELED, blank past 14 ft)
 
 Deterministic: sorted keys, floats as Python repr (full precision).
 """
@@ -131,6 +131,7 @@ def page_view(st):
     x = M.make(d, h)
     revealed = st["v"] or st["g"] is not None
     state = x["state"]
+    est = x["basis"] == "modeled"  # past Arccos' last handicap: an estimate
     L = ln(d)
     a = art(h)
     tp = fmt(x["tour_pct"], 0)
@@ -144,11 +145,11 @@ def page_view(st):
         "tour_text": f"{tp}%",
         "hcp_text": f"{hp}%" if hp else "",
         "ans_label": f"{h} handicap from {L}",
-        "caution": {"model": "MODELED from Arccos bands", "hcp_no_source": "No source covers handicaps above 20",
+        "caution": {"model": "ESTIMATE, past the Arccos data" if est else "MODELED from Arccos bands", "hcp_no_source": "No source covers handicaps above 30",
                     "past_data": f"The handicap data stop at {stop}"}[state],
         "note": {
-            "model": "",
-            "hcp_no_source": f"Arccos prints bands for 0 to 20 handicap, so the page prints no number for {a} {h} handicap. Tour still shows.",
+            "model": f"No Arccos band covers {a} {h} handicap. The page widens the 20 handicap curve by how much Shot Scope's 3 to 6 ft make percent falls past 20." if est else "",
+            "hcp_no_source": f"The putting data stop at 30 handicap, so the page prints no number for {a} {h} handicap. Tour still shows.",
             "past_data": f"Past {stop} the fitted curve runs at about half of what Arccos and Shot Scope print, so the page shows Tour alone.",
         }[state],
         "prompt": "" if revealed else f"Type a guess for {a} {h} handicap from {L}, or tap Show me.",
@@ -184,25 +185,25 @@ def page_view(st):
     if not revealed:
         v["readout"] = f"At {L}: Tour {tp}%. Your handicap curve shows once you guess or tap Show me."
     elif state == "model":
-        v["readout"] = f"At {L}: Tour {tp}%, {h} hcp {hp}% (MODELED)."
+        v["readout"] = f"At {L}: Tour {tp}%, {h} hcp {hp}% ({'ESTIMATE' if est else 'MODELED'})."
     elif state == "past_data":
         v["readout"] = f"At {L}: Tour {tp}%. {h} hcp: no data past {stop}."
     else:
         v["readout"] = f"At {L}: Tour {tp}%. No source covers {a} {h} handicap."
-    if h <= M.HCP_MODEL[1]:
+    if h <= M.HCPS[-1]:
         s6h = [h] if h in M.HCPS else [max(k for k in M.HCPS if k < h), min(k for k in M.HCPS if k > h)]
     else:
         s6h = []
     v["legend"] = {
         "tour": "Tour, Broadie model (S1)",
-        "hcp": f"{h} hcp, MODELED, {ln(M.AMATEUR_FT[0])} to {ln(M.AMATEUR_FT[1])}" if show_hcp else "",
+        "hcp": f"{h} hcp, {'MODELED' if h <= M.HCPS[-1] else 'ESTIMATE'}, {ln(M.AMATEUR_FT[0])} to {ln(M.AMATEUR_FT[1])}" if show_hcp else "",
         "s2": "PGA Tour 2026 bands (S2)",
-        "s6": f"Arccos {' and '.join(str(k) for k in s6h)} hcp bands (S6)" if show_hcp else "",
+        "s6": f"Arccos {' and '.join(str(k) for k in s6h)} hcp bands (S6)" if show_hcp and s6h else "",
     }
     v["s6_hcps"] = s6h if show_hcp else []
     v["axis_unit"] = u
 
-    v["ladder_head"] = f"{h} hcp, MODELED"
+    v["ladder_head"] = f"{h} hcp, {'MODELED' if h <= M.HCPS[-1] else 'ESTIMATE'}"
     v["ladder_note"] = "" if revealed else f"The {h} handicap column fills once you guess or tap Show me at the top."
     rows = []
     for ft in LADDER_FT:
@@ -210,7 +211,7 @@ def page_view(st):
         if not revealed:
             cell = ""
         elif r["state"] == "hcp_no_source":
-            cell = "no source above 20"
+            cell = "no source above 30"
         elif r["state"] == "past_data":
             cell = f"no data past {ln(14)}"
         else:
@@ -221,7 +222,7 @@ def page_view(st):
     hh = M.half_ft(h) if h <= M.HCP_MODEL[1] else None
     v["half"] = [{"who": who, "len_text": len1(ft), "src": src, "modeled": False} for who, ft, src in HALF_ROWS] + [
         {"who": "Tour, this page's model", "len_text": len1(M.half_ft()), "src": "S1", "modeled": True},
-        {"who": f"{h} handicap, this page's model", "len_text": "no source above 20" if hh is None else len1(hh),
+        {"who": f"{h} handicap, this page's model", "len_text": "no source above 30" if hh is None else len1(hh),
          "src": "S6", "modeled": True},
     ]
     v["three"] = [{"id": i, "band": band(lo, hi), "value": f"{fmt(p, 2)}%", "count": f"{fmt(n3, 0)} of {fmt(n, 0)}"}
@@ -230,7 +231,7 @@ def page_view(st):
     if not revealed:
         reveal = "Tap Show me at the top, or type the student's guess there."
     elif state == "model":
-        reveal = f"{hp} of 100, MODELED from Arccos (S6). Tour: {tp} of 100 (S1)."
+        reveal = f"{hp} of 100, {'an estimate past Arccos (S6), from Shot Scope (S15, S16)' if est else 'MODELED from Arccos (S6)'}. Tour: {tp} of 100 (S1)."
     elif state == "past_data":
         reveal = f"The handicap data stop at {stop}. Tour: {tp} of 100 (S1)."
     else:
@@ -255,9 +256,10 @@ def page_view(st):
 
 FTS = [2, 2.5, 3, 3.5, 4, 4.5, 5, 5.25, 5.5, 5.75, 6, 7, 8, 9, 9.5, 10, 12, 14, 14.01, 15, 20, 25, 30, 40,
        0.9 / FT_M, 1.5 / FT_M, 2.4 / FT_M, 3.7 / FT_M]
-HS = [0, 2.5, 5, 7, 10, 12, 15, 17.5, 20, 21, 25, 36]
+HS = [0, 2.5, 5, 7, 10, 12, 15, 17.5, 20, 21, 25, 27.5, 30, 31, 36]
 EXTRA_VIEWS = ["", "d=3&h=8&v=1", "d=12&h=11&g=11", "d=14&h=20&m=1&g=0", "d=40&h=36&g=100", "d=5.5&h=12&v=1",
-               "d=2&h=0&g=99.5&m=1", "d=abc&h=7.5&g=-1&m=2", "d=1e2&h=&v=0", "d=9&h=18&g=33", "d=30&h=0&v=1&m=1"]
+               "d=2&h=0&g=99.5&m=1", "d=abc&h=7.5&g=-1&m=2", "d=1e2&h=&v=0", "d=9&h=18&g=33", "d=30&h=0&v=1&m=1",
+               "d=8&h=25&g=30", "d=6&h=28&v=1&m=1", "d=20&h=30&v=1", "d=8&h=31&v=1"]
 
 
 def constants():
@@ -266,7 +268,8 @@ def constants():
         "S6_BANDS": [list(b) for b in M.S6_BANDS], "S6": {str(k): list(v) for k, v in M.S6.items()},
         "S2": [list(b) for b in M.S2], "S3": [list(b) for b in M.S3], "S11": dict(M.S11),
         "BAND_STEPS": M.BAND_STEPS, "LENGTH_FT": list(M.LENGTH_FT), "HCP_INPUT": list(M.HCP_INPUT),
-        "HCP_MODEL": list(M.HCP_MODEL), "AMATEUR_FT": list(M.AMATEUR_FT), "SA_BOUNDS": list(M.SA_BOUNDS),
+        "HCP_MODEL": list(M.HCP_MODEL), "SS_BAND": list(M.SS_BAND),
+        "SS_PAST_20": [[h, v, v20] for h, (v, v20) in sorted(M.SS_PAST_20.items())], "AMATEUR_FT": list(M.AMATEUR_FT), "SA_BOUNDS": list(M.SA_BOUNDS),
         "DEFAULT_FT": M.DEFAULT_FT, "DEFAULT_HCP": M.DEFAULT_HCP,
     }
 
@@ -278,12 +281,12 @@ def fixture():
     p1 += [{"args": {"ft": ft, "sa_deg": 7.9, "sd": 0.2}, "result": M.p1(ft, 7.9, 0.2)} for ft in (0.5, 2, 60)]
     half = [{"args": {"hcp": h}, "result": M.half_ft(h)} for h in (None, *M.HCPS)]
     gaps = [{"args": {"guess": g, "ft": ft, "hcp": h}, "result": M.guess_gap(g, ft, h)}
-            for g, ft, h in ((60, 8, 15), (0, 2, 0), (100, 14, 20), (50, 20, 10), (50, 8, 25), (33.3, 6.5, 12.5))]
+            for g, ft, h in ((60, 8, 15), (0, 2, 0), (100, 14, 20), (50, 20, 10), (50, 8, 25), (50, 8, 31), (33.3, 6.5, 12.5))]
     errors = [
         {"fn": "make", "args": [1.99, 15]}, {"fn": "make", "args": [40.01, 15]}, {"fn": "make", "args": [8, -1]},
         {"fn": "make", "args": [8, 36.5]}, {"fn": "make", "args": [True, 15]}, {"fn": "make", "args": ["8", 15]},
-        {"fn": "make", "args": [8, None]}, {"fn": "sa_for", "args": [21]}, {"fn": "sa_for", "args": [-0.1]},
-        {"fn": "half_ft", "args": [25]}, {"fn": "guess_gap", "args": [101, 8, 15]}, {"fn": "guess_gap", "args": [-1, 8, 15]},
+        {"fn": "make", "args": [8, None]}, {"fn": "sa_for", "args": [30.5]}, {"fn": "sa_for", "args": [-0.1]},
+        {"fn": "half_ft", "args": [31]}, {"fn": "guess_gap", "args": [101, 8, 15]}, {"fn": "guess_gap", "args": [-1, 8, 15]},
         {"fn": "guess_gap", "args": [50, 1, 15]}, {"fn": "guess_gap", "args": [False, 8, 15]}, {"fn": "p1", "args": [0, 1.46]},
         {"fn": "p1", "args": [8, 0]}, {"fn": "p1", "args": [8, -1]}, {"fn": "band_mean", "args": [5, 3, 2.0]},
         {"fn": "band_mean", "args": [3, 3, 2.0]},
@@ -333,7 +336,7 @@ def curve_rows():
     for i in range(77):
         ft = 2 + i / 2
         r = {"ft": repr(ft), "tour_pct": repr(M.make(ft, 0)["tour_pct"])}
-        for h in range(21):
+        for h in range(31):
             p = M.make(ft, h)["hcp_pct"]
             r[f"hcp_{h}"] = "" if p is None else repr(p)
         rows.append(r)

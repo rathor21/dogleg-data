@@ -1,6 +1,8 @@
 # Dogleg Data — Bios & Handles
 
-Copy-ready profile text for the hybrid architecture: X as the brand, LinkedIn as Sunny. Voice per the brand spec: sources named, modeled numbers labeled, second person over abstraction, no hype.
+Copy-ready profile text for the hybrid architecture: X as the brand, LinkedIn as Sunny. Voice per the brand spec: plain words, sources named, estimates labeled, no hype.
+
+**To do, Sunny:** the live X and LinkedIn profiles still show the old text and the old cream and clay art. Paste the bio and headline below, then upload the new avatar and banner. No agent can change either profile.
 
 Date: 2026-07-01 · Status: draft for Sunny's review
 
@@ -22,11 +24,11 @@ Verify availability at signup. If a preferred handle is taken, check whether the
 
 **Dogleg Data**
 
-### Bio (148 characters, limit 160)
+### Bio (128 characters, limit 160)
 
-> Golf's conventional wisdom, tested against real data. Sourced analysis for the 8-to-30 handicap. Every modeled number labeled. Play the percentages.
+> Golf numbers for your handicap, 0 to 30. Free tools, a source for every number, and estimates that say so. Play the percentages.
 
-Profile fields: website slot carries the dashboard link until a site exists. Avatar is the mark on the ink circle; banner per the brand kit.
+Profile fields: the website slot carries https://doglegdata.com. The avatar is the white mark with the pink dot on a green circle (`#0c5239`, `#f6b3c6`). The banner is a flat map of a dogleg hole on pale rough, with the mark, the name and the tagline set on top (`Gemini_Image_Prompts.md`, prompt C).
 
 ### Pinned tweet
 
@@ -36,15 +38,17 @@ Pin the Fairway vs. Rough launch thread on day one and leave it through phases 1
 
 ## LinkedIn (Sunny, personal)
 
-Sunny posts under his own name; the brand travels via the chart badge and the plug line "Full model at Dogleg Data."
+Sunny posts under his own name; the brand travels with the mark on each chart and the plug line "Full model at Dogleg Data."
 
 ### Headline
 
-> Founder, Dogleg Data · Data analytics professional · Golf's conventional wisdom, tested at every handicap
+> Head of Data at Arch · Founder, Dogleg Data · I build data products with AI agents
 
 ### About section (first person)
 
-> I run Dogleg Data, where golf's conventional wisdom gets tested against real data. Most amateur advice descends from tour numbers, so I check what holds for a 10, 20, or 30 handicap, with every source cited and every modeled number labeled. I work in data analytics by day, and the same habit carries over: name the source. Bring me a scramble read and I'll run it through the model.
+> I run Dogleg Data, where golf's conventional wisdom gets tested against real data. Most amateur advice descends from tour numbers, so I check what holds for handicaps 0 to 30. Every number has a source, and every estimate says so. A team of AI agents builds and tests the tools, on rules I wrote.
+>
+> By day I'm the Head of Data at Arch, a fintech startup. Before that I was a Staff Data Analyst at Trust & Will. Bring me a scramble read and I'll run it through the model.
 
 ### Experience entry (Founder, Dogleg Data)
 
@@ -54,4 +58,4 @@ Sunny posts under his own name; the brand travels via the chart badge and the pl
 
 ## Boilerplate (show notes / collab one-sheets)
 
-> Dogleg Data tests golf's conventional wisdom against real data at every handicap, with every source cited and every modeled number labeled. Built by Sunny, a data analytics professional, it publishes the charts and the models behind them under one tagline: play the percentages.
+> Dogleg Data tests golf's conventional wisdom against real data for handicaps 0 to 30. Every number has a source, and every estimate says so. Sunny Rathor builds it with a team of AI agents and publishes the charts and the models behind them. Its tagline: play the percentages.

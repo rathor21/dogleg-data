@@ -108,3 +108,8 @@ A second set of reference values and browser scenarios lives in the evaluator's 
 
 - The model's ladder flags a hybrid to 3-iron overlap and a 9-iron to PW hole at most speeds. Both come from the 004 anchors (the TrackMan default PW loft, the hybrid interpolation), not from any golfer. The page must not present them as advice about a student's bag without the loft caveat above.
 - `site/ball-flight/flight.js` must not change behavior. If the page needs a hook in it, the 004 parity check is the proof.
+
+## Amendment, 2026-12-22: Shot Scope carry at any handicap
+
+- New: `carry_by_handicap(club, handicap, golfer)` returns `{yd, basis, source_id}` for handicap 0 to 30, or None where no Shot Scope carry exists. "measured" at a printed band, "interpolated" between, "modeled" past the last band (men 7-iron 118 yd and wedge 72 yd at 30). JS: `carryByHandicap`.
+- `reference_carry` still returns the nearest printed band. `driver_speed` already covered 0 to 30. No existing value changed.

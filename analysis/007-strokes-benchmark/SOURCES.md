@@ -61,6 +61,24 @@ Reading note: WebFetch returns a small-model summary of each page, not raw text.
 - **S19** Published regression of score on GIR for amateurs: only a 2021 stepwise-regression study (JHSE 16(4)) naming GIR and putt rate as predictors, seen in search snippets, **UNVERIFIED**. No coefficients read. https://rua.ua.es/dspace/bitstream/10045/107171/6/JHSE_16-4_09.pdf
 - **S20** Broadie (2012) states strokes gained is an alternative to regression on counting stats (search summary, **UNVERIFIED** wording). A published conversion from GIR, putts, and fairways into per-category strokes gained was not found. Any such mapping in the tool is MODELED.
 
+## F. Handicaps 5, 15 and 25, and the check at 30 (read 2026-12-22)
+
+Each page below was opened and read on 2026-12-22. All Shot Scope pages belong to the series S6 and S7 come from.
+
+- **S7, 25 handicap row.** Same Golf Monthly page as S7, reopened: GIR 59 / 41 / 32 / 21 / 14 / **9**% at 0 / 5 / 10 / 15 / 20 / 25. https://www.golfmonthly.com/features/how-many-greens-in-regulation-5-10-and-15-handicap-golfers
+- **S21** Golf Monthly, putts per 18 holes, Shot Scope data, 2025-02-21. Putts at 0 / 5 / 10 / 15 / 20 / 25: 29.9 / 30.3 / 31.2 / 32.1 / 33.4 / **34.3**. https://www.golfmonthly.com/features/how-many-putts-does-the-average-golfer-take-per-18-holes
+- **S22** Golf Monthly, short game 2026, Shot Scope data, 2026-12-11. Up-and-down from inside 50 yd: 54 / 47 / 39 / 34 / 31 / **25**%. https://www.golfmonthly.com/features/short-game-2026-amateur-data
+- **S23** Golf Monthly, "How Far Do Amateur Golfers Drive The Ball In 2026?", Shot Scope data, 2026-05-29. Driver yd: 285 / 261 / 259 / 236 / 225 / **204**. https://www.golfmonthly.com/features/shot-scope-data-reveals-the-real-secret-to-lower-scores-in-womens-golf
+- **S24** Golf Monthly, three-putts by handicap, Shot Scope data, 2024-08-16, updated 2025-04-04. Three-putt % of holes: 3 / 6 / 7 / 11 / 13 / **13**. https://www.golfmonthly.com/features/data-reveals-how-many-3-putts-amateur-golfers-make-per-round
+- **S25** Golf Monthly, "3 key differences between a 15 and 25 handicapper", Shot Scope data, 2026-03-23. Double bogey or worse per round: 4.68 at 15, **9.18** at 25. Driver 204 yd at 25 again. https://www.golfmonthly.com/features/3-key-differences-between-a-15-and-25-handicapper
+- **S26** Shot Scope, 25 handicap page, 2023-11-17, updated 2025-03-14. Fairways **50%**, GIR 9%, up-and-down 24%, three-putt 13%, driver 204 yd (P-Avg). First-hand check on S7, S23 and S24. https://shotscope.com/blog/practice-green/game-improvement/reduce-your-handicap-25hcp/
+- **S27** Shot Scope, 50/50 scenarios, 2026-06-05. Fairways run from 50% (scratch) to **46%** (25 handicap). https://shotscope.com/blog/practice-green/stats-and-data/heads-or-tails-golfs-50-50-scenarios-that-define-your-scores/
+- **S28** TheGrint, GIR by handicap, 2013. GIR 10% for 25 to 30 handicaps, **6%** for 30 and up. A check on the modeled 30, never an input. https://thegrint.com/range/2013/03/golf-tips-gir
+
+Not opened: mygolfspy.com and womenandgolf.com (HTTP 403). Their numbers are not used.
+
+**Modeled at 30.** No source prints a 30 handicap Shot Scope stat line. Putts 35.2, up-and-down 19%, driver 183 yd, three-putts 13% and doubles 11.7 carry the 20 to 25 change on. GIR repeats the 14 to 9 ratio: 9 x 9/14 = 5.79%, beside S28's 6%. Fairways hold at 45%.
+
 ## Conflicts (logged, not resolved)
 
 1. 15 hcp GIR: Shot Scope 3.78 per round, 21% (S5, S7) vs Arccos 4.9 per round (S1). Different data sets, different players.
@@ -69,11 +87,15 @@ Reading note: WebFetch returns a small-model summary of each page, not raw text.
 4. Gap shares differ by pair: 15 to 20 hcp approach 38%, driving 26%, putting 20% (S1); scratch to 12 hcp 40/28/16/16 (S2); Broadie Am1 to Am2 long game 62% (S11d). Category definitions differ (Broadie long game starts at 100 yd and includes driving).
 5. Putts at 5 hcp: 30.3 vs 32.1 (S9). 15 hcp 32.1 is from the same summary and looks duplicated.
 6. Arccos benchmarks to scratch (S3 summary), Broadie to scratch (S11), Shot Scope to a chosen handicap (S14), the issue to the next level. Baselines are not interchangeable.
+7. 25 hcp fairways: 50% (S26) vs 46% (S27), both Shot Scope. S6 has 45% at 20. The ladder holds 45 past 20 and labels it modeled.
+8. 5 and 15 hcp: RESOLVED 2026-12-22. The ladder now holds the printed values: driver 261 and 236 (the old line gave 272 and 242), putts 30.3 and 32.1 (30.55 and 32.3), up-and-down 47 and 34 (46.5 and 35), three-putts 6 and 11% (5 and 10), doubles at 15 4.68 (4.77). S21, S22, S23 and S24 each print 0, 10 and 20 handicap values equal to S6's, so the series is the same. S25 prints doubles at 15 and 25 alone. The match for doubles rests on a second-hand table of Shot Scope 2025 data, 0.3 / 1.4 / 2.9 / 4.7 / 6.7 / 9.2 (stevethomasgolf.com, October 2026), which agrees with S6 and S25 to one decimal. Its 1.4 at 5 is second-hand and rounded, so doubles at 5 stay interpolated (1.575).
+9. Level by data set at high handicaps: Game Golf, via Today's Golfer (2018-01-11), prints GIR 23% at 20 and 14% at 28, up-and-down 10% and 5%, driver 196 and 171 yd. https://www.todays-golfer.com/news-and-events/general-news/2017/november/how-do-you-really-compare-to-other-golfers/ Higher GIR and lower up-and-down than Shot Scope, not blended.
+10. An older Golf Monthly table prints 15% GIR at 25 against S7's 9%. Different vintage; the ladder keeps S7.
 
 ## Gaps (treat as MODELED)
 
 - Strokes gained by category for each of 0/5/10/15/20/25/30 hcp: no per-band table from Arccos or Shot Scope. Only gap shares for two pairs (S1, S2) and Broadie score bands (S11).
-- 30 hcp: no per-round stat line found anywhere. 25 hcp: only putts (S9) and 002 par-4 numbers.
+- 30 hcp: no per-round stat line found anywhere (searched again 2026-12-22). 25 hcp: closed by section F, except fairways.
 - Penalty strokes per round by handicap: not found in any read page. Doubles or worse stands in as the proxy.
 - Strokes to hole out for amateurs by distance and lie: none (S16).
 - Shot Scope values: all second-hand through Golf Monthly or MyGolfSpy. MyGolfSpy "where golfers lose the most strokes" returned HTTP 403 (and the "next handicap level" chart too); unread.

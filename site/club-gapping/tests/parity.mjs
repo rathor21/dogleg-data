@@ -64,7 +64,21 @@ for (const t of fx.bag_table) {
   });
 }
 
+for (const c of fx.carry_by_handicap) {
+  const where = `carry_by_handicap(${c.club}, ${c.handicap}, ${c.golfer})`;
+  const g = gap.carryByHandicap(c.club, c.handicap, c.golfer);
+  if (c.result === null || g === null) {
+    same(where, g, c.result);
+    continue;
+  }
+  near(where + ".yd", g.yd, c.result.yd, 1e-9);
+  same(where + ".basis", g.basis, c.result.basis);
+  same(where + ".source", g.sourceId, c.result.source_id);
+}
+
 const bad = [
+  () => gap.carryByHandicap("7i", 31, "men"),
+  () => gap.carryByHandicap("gw", 10, "men"),
   () => gap.driverSpeed(-1, "men"),
   () => gap.driverSpeed(31, "men"),
   () => gap.driverSpeed(NaN, "men"),

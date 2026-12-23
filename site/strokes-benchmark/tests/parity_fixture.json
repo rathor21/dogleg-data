@@ -288,144 +288,144 @@
    "value": 14
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 20.5,
-   "source": "S7,S6",
+   "source": "S6,S7",
    "stat": "gir_pct",
-   "value": 13.3
+   "value": 13.5
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 21.0,
-   "source": "S7,S6",
+   "source": "S6,S7",
    "stat": "gir_pct",
-   "value": 12.6
+   "value": 13.0
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 21.5,
-   "source": "S7,S6",
+   "source": "S6,S7",
    "stat": "gir_pct",
-   "value": 11.9
+   "value": 12.5
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 22.0,
-   "source": "S7,S6",
+   "source": "S6,S7",
    "stat": "gir_pct",
-   "value": 11.2
+   "value": 12.0
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 22.5,
-   "source": "S7,S6",
+   "source": "S6,S7",
+   "stat": "gir_pct",
+   "value": 11.5
+  },
+  {
+   "basis": "interpolated",
+   "handicap": 23.0,
+   "source": "S6,S7",
+   "stat": "gir_pct",
+   "value": 11.0
+  },
+  {
+   "basis": "interpolated",
+   "handicap": 23.5,
+   "source": "S6,S7",
    "stat": "gir_pct",
    "value": 10.5
   },
   {
-   "basis": "modeled",
-   "handicap": 23.0,
-   "source": "S7,S6",
-   "stat": "gir_pct",
-   "value": 9.8
-  },
-  {
-   "basis": "modeled",
-   "handicap": 23.5,
-   "source": "S7,S6",
-   "stat": "gir_pct",
-   "value": 9.1
-  },
-  {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 24.0,
-   "source": "S7,S6",
+   "source": "S6,S7",
    "stat": "gir_pct",
-   "value": 8.4
+   "value": 10.0
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 24.5,
-   "source": "S7,S6",
+   "source": "S6,S7",
    "stat": "gir_pct",
-   "value": 7.699999999999999
+   "value": 9.5
   },
   {
-   "basis": "modeled",
+   "basis": "measured",
    "handicap": 25.0,
-   "source": "S7,S6",
+   "source": "S7",
    "stat": "gir_pct",
-   "value": 7.0
+   "value": 9
   },
   {
    "basis": "modeled",
    "handicap": 25.5,
-   "source": "S7,S6",
+   "source": "S6,S7",
    "stat": "gir_pct",
-   "value": 6.300000000000001
+   "value": 8.678571428571429
   },
   {
    "basis": "modeled",
    "handicap": 26.0,
-   "source": "S7,S6",
+   "source": "S6,S7",
    "stat": "gir_pct",
-   "value": 5.6
+   "value": 8.357142857142858
   },
   {
    "basis": "modeled",
    "handicap": 26.5,
-   "source": "S7,S6",
+   "source": "S6,S7",
    "stat": "gir_pct",
-   "value": 4.899999999999999
+   "value": 8.035714285714286
   },
   {
    "basis": "modeled",
    "handicap": 27.0,
-   "source": "S7,S6",
+   "source": "S6,S7",
    "stat": "gir_pct",
-   "value": 4.199999999999999
+   "value": 7.714285714285714
   },
   {
    "basis": "modeled",
    "handicap": 27.5,
-   "source": "S7,S6",
+   "source": "S6,S7",
    "stat": "gir_pct",
-   "value": 3.5
+   "value": 7.392857142857143
   },
   {
    "basis": "modeled",
    "handicap": 28.0,
-   "source": "S7,S6",
+   "source": "S6,S7",
    "stat": "gir_pct",
-   "value": 2.8000000000000007
+   "value": 7.071428571428572
   },
   {
    "basis": "modeled",
    "handicap": 28.5,
-   "source": "S7,S6",
+   "source": "S6,S7",
    "stat": "gir_pct",
-   "value": 2.1000000000000014
+   "value": 6.750000000000001
   },
   {
    "basis": "modeled",
    "handicap": 29.0,
-   "source": "S7,S6",
+   "source": "S6,S7",
    "stat": "gir_pct",
-   "value": 1.3999999999999986
+   "value": 6.428571428571429
   },
   {
    "basis": "modeled",
    "handicap": 29.5,
-   "source": "S7,S6",
+   "source": "S6,S7",
    "stat": "gir_pct",
-   "value": 0.6999999999999993
+   "value": 6.107142857142858
   },
   {
    "basis": "modeled",
    "handicap": 30.0,
-   "source": "S7,S6",
+   "source": "S6,S7",
    "stat": "gir_pct",
-   "value": 0.0
+   "value": 5.7857142857142865
   },
   {
    "basis": "measured",
@@ -437,135 +437,135 @@
   {
    "basis": "interpolated",
    "handicap": 0.5,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 29.965
+   "value": 29.939999999999998
   },
   {
    "basis": "interpolated",
    "handicap": 1.0,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 30.029999999999998
+   "value": 29.98
   },
   {
    "basis": "interpolated",
    "handicap": 1.5,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 30.095
+   "value": 30.02
   },
   {
    "basis": "interpolated",
    "handicap": 2.0,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 30.16
+   "value": 30.06
   },
   {
    "basis": "interpolated",
    "handicap": 2.5,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 30.224999999999998
+   "value": 30.1
   },
   {
    "basis": "interpolated",
    "handicap": 3.0,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 30.29
+   "value": 30.14
   },
   {
    "basis": "interpolated",
    "handicap": 3.5,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 30.355
+   "value": 30.18
   },
   {
    "basis": "interpolated",
    "handicap": 4.0,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 30.419999999999998
+   "value": 30.22
   },
   {
    "basis": "interpolated",
    "handicap": 4.5,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 30.485
+   "value": 30.26
   },
   {
-   "basis": "interpolated",
+   "basis": "measured",
    "handicap": 5.0,
-   "source": "S6",
+   "source": "S21",
    "stat": "putts",
-   "value": 30.549999999999997
+   "value": 30.3
   },
   {
    "basis": "interpolated",
    "handicap": 5.5,
-   "source": "S6",
+   "source": "S21,S6",
    "stat": "putts",
-   "value": 30.615
+   "value": 30.39
   },
   {
    "basis": "interpolated",
    "handicap": 6.0,
-   "source": "S6",
+   "source": "S21,S6",
    "stat": "putts",
-   "value": 30.68
+   "value": 30.48
   },
   {
    "basis": "interpolated",
    "handicap": 6.5,
-   "source": "S6",
+   "source": "S21,S6",
    "stat": "putts",
-   "value": 30.744999999999997
+   "value": 30.57
   },
   {
    "basis": "interpolated",
    "handicap": 7.0,
-   "source": "S6",
+   "source": "S21,S6",
    "stat": "putts",
-   "value": 30.81
+   "value": 30.66
   },
   {
    "basis": "interpolated",
    "handicap": 7.5,
-   "source": "S6",
+   "source": "S21,S6",
    "stat": "putts",
-   "value": 30.875
+   "value": 30.75
   },
   {
    "basis": "interpolated",
    "handicap": 8.0,
-   "source": "S6",
+   "source": "S21,S6",
    "stat": "putts",
-   "value": 30.939999999999998
+   "value": 30.84
   },
   {
    "basis": "interpolated",
    "handicap": 8.5,
-   "source": "S6",
+   "source": "S21,S6",
    "stat": "putts",
-   "value": 31.005
+   "value": 30.93
   },
   {
    "basis": "interpolated",
    "handicap": 9.0,
-   "source": "S6",
+   "source": "S21,S6",
    "stat": "putts",
-   "value": 31.07
+   "value": 31.02
   },
   {
    "basis": "interpolated",
    "handicap": 9.5,
-   "source": "S6",
+   "source": "S21,S6",
    "stat": "putts",
-   "value": 31.134999999999998
+   "value": 31.11
   },
   {
    "basis": "measured",
@@ -577,135 +577,135 @@
   {
    "basis": "interpolated",
    "handicap": 10.5,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 31.31
+   "value": 31.29
   },
   {
    "basis": "interpolated",
    "handicap": 11.0,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 31.419999999999998
+   "value": 31.38
   },
   {
    "basis": "interpolated",
    "handicap": 11.5,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 31.529999999999998
+   "value": 31.47
   },
   {
    "basis": "interpolated",
    "handicap": 12.0,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 31.64
+   "value": 31.56
   },
   {
    "basis": "interpolated",
    "handicap": 12.5,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 31.75
+   "value": 31.65
   },
   {
    "basis": "interpolated",
    "handicap": 13.0,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 31.86
+   "value": 31.740000000000002
   },
   {
    "basis": "interpolated",
    "handicap": 13.5,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 31.97
+   "value": 31.830000000000002
   },
   {
    "basis": "interpolated",
    "handicap": 14.0,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 32.08
+   "value": 31.92
   },
   {
    "basis": "interpolated",
    "handicap": 14.5,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 32.19
+   "value": 32.01
   },
   {
-   "basis": "interpolated",
+   "basis": "measured",
    "handicap": 15.0,
-   "source": "S6",
+   "source": "S21",
    "stat": "putts",
-   "value": 32.3
+   "value": 32.1
   },
   {
    "basis": "interpolated",
    "handicap": 15.5,
-   "source": "S6",
+   "source": "S21,S6",
    "stat": "putts",
-   "value": 32.41
+   "value": 32.230000000000004
   },
   {
    "basis": "interpolated",
    "handicap": 16.0,
-   "source": "S6",
+   "source": "S21,S6",
    "stat": "putts",
-   "value": 32.519999999999996
+   "value": 32.36
   },
   {
    "basis": "interpolated",
    "handicap": 16.5,
-   "source": "S6",
+   "source": "S21,S6",
    "stat": "putts",
-   "value": 32.629999999999995
+   "value": 32.49
   },
   {
    "basis": "interpolated",
    "handicap": 17.0,
-   "source": "S6",
+   "source": "S21,S6",
    "stat": "putts",
-   "value": 32.74
+   "value": 32.62
   },
   {
    "basis": "interpolated",
    "handicap": 17.5,
-   "source": "S6",
+   "source": "S21,S6",
    "stat": "putts",
-   "value": 32.85
+   "value": 32.75
   },
   {
    "basis": "interpolated",
    "handicap": 18.0,
-   "source": "S6",
+   "source": "S21,S6",
    "stat": "putts",
-   "value": 32.96
+   "value": 32.88
   },
   {
    "basis": "interpolated",
    "handicap": 18.5,
-   "source": "S6",
+   "source": "S21,S6",
    "stat": "putts",
-   "value": 33.07
+   "value": 33.01
   },
   {
    "basis": "interpolated",
    "handicap": 19.0,
-   "source": "S6",
+   "source": "S21,S6",
    "stat": "putts",
-   "value": 33.18
+   "value": 33.14
   },
   {
    "basis": "interpolated",
    "handicap": 19.5,
-   "source": "S6",
+   "source": "S21,S6",
    "stat": "putts",
-   "value": 33.29
+   "value": 33.269999999999996
   },
   {
    "basis": "measured",
@@ -715,144 +715,144 @@
    "value": 33.4
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 20.5,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 33.51
+   "value": 33.489999999999995
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 21.0,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 33.62
+   "value": 33.58
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 21.5,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 33.73
+   "value": 33.67
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 22.0,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 33.839999999999996
+   "value": 33.76
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 22.5,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 33.949999999999996
+   "value": 33.849999999999994
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 23.0,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 34.059999999999995
+   "value": 33.94
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 23.5,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 34.17
+   "value": 34.03
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 24.0,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 34.28
+   "value": 34.12
+  },
+  {
+   "basis": "interpolated",
+   "handicap": 24.5,
+   "source": "S6,S21",
+   "stat": "putts",
+   "value": 34.209999999999994
+  },
+  {
+   "basis": "measured",
+   "handicap": 25.0,
+   "source": "S21",
+   "stat": "putts",
+   "value": 34.3
   },
   {
    "basis": "modeled",
-   "handicap": 24.5,
-   "source": "S6",
+   "handicap": 25.5,
+   "source": "S6,S21",
    "stat": "putts",
    "value": 34.39
   },
   {
    "basis": "modeled",
-   "handicap": 25.0,
-   "source": "S6",
-   "stat": "putts",
-   "value": 34.5
-  },
-  {
-   "basis": "modeled",
-   "handicap": 25.5,
-   "source": "S6",
-   "stat": "putts",
-   "value": 34.61
-  },
-  {
-   "basis": "modeled",
    "handicap": 26.0,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 34.72
+   "value": 34.48
   },
   {
    "basis": "modeled",
    "handicap": 26.5,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 34.83
+   "value": 34.56999999999999
   },
   {
    "basis": "modeled",
    "handicap": 27.0,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 34.94
+   "value": 34.66
   },
   {
    "basis": "modeled",
    "handicap": 27.5,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 35.05
+   "value": 34.75
   },
   {
    "basis": "modeled",
    "handicap": 28.0,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 35.16
+   "value": 34.839999999999996
   },
   {
    "basis": "modeled",
    "handicap": 28.5,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 35.269999999999996
+   "value": 34.92999999999999
   },
   {
    "basis": "modeled",
    "handicap": 29.0,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 35.379999999999995
+   "value": 35.019999999999996
   },
   {
    "basis": "modeled",
    "handicap": 29.5,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 35.489999999999995
+   "value": 35.11
   },
   {
    "basis": "modeled",
    "handicap": 30.0,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 35.599999999999994
+   "value": 35.199999999999996
   },
   {
    "basis": "measured",
@@ -864,135 +864,135 @@
   {
    "basis": "interpolated",
    "handicap": 0.5,
-   "source": "S6",
+   "source": "S6,S22",
    "stat": "up_down_pct",
-   "value": 53.25
+   "value": 53.3
   },
   {
    "basis": "interpolated",
    "handicap": 1.0,
-   "source": "S6",
+   "source": "S6,S22",
    "stat": "up_down_pct",
-   "value": 52.5
+   "value": 52.6
   },
   {
    "basis": "interpolated",
    "handicap": 1.5,
-   "source": "S6",
+   "source": "S6,S22",
    "stat": "up_down_pct",
-   "value": 51.75
+   "value": 51.9
   },
   {
    "basis": "interpolated",
    "handicap": 2.0,
-   "source": "S6",
+   "source": "S6,S22",
    "stat": "up_down_pct",
-   "value": 51.0
+   "value": 51.2
   },
   {
    "basis": "interpolated",
    "handicap": 2.5,
-   "source": "S6",
+   "source": "S6,S22",
    "stat": "up_down_pct",
-   "value": 50.25
+   "value": 50.5
   },
   {
    "basis": "interpolated",
    "handicap": 3.0,
-   "source": "S6",
+   "source": "S6,S22",
    "stat": "up_down_pct",
-   "value": 49.5
+   "value": 49.8
   },
   {
    "basis": "interpolated",
    "handicap": 3.5,
-   "source": "S6",
+   "source": "S6,S22",
    "stat": "up_down_pct",
-   "value": 48.75
+   "value": 49.1
   },
   {
    "basis": "interpolated",
    "handicap": 4.0,
-   "source": "S6",
+   "source": "S6,S22",
    "stat": "up_down_pct",
-   "value": 48.0
+   "value": 48.4
   },
   {
    "basis": "interpolated",
    "handicap": 4.5,
-   "source": "S6",
+   "source": "S6,S22",
    "stat": "up_down_pct",
-   "value": 47.25
+   "value": 47.7
   },
   {
-   "basis": "interpolated",
+   "basis": "measured",
    "handicap": 5.0,
-   "source": "S6",
+   "source": "S22",
    "stat": "up_down_pct",
-   "value": 46.5
+   "value": 47
   },
   {
    "basis": "interpolated",
    "handicap": 5.5,
-   "source": "S6",
+   "source": "S22,S6",
    "stat": "up_down_pct",
-   "value": 45.75
+   "value": 46.2
   },
   {
    "basis": "interpolated",
    "handicap": 6.0,
-   "source": "S6",
+   "source": "S22,S6",
    "stat": "up_down_pct",
-   "value": 45.0
+   "value": 45.4
   },
   {
    "basis": "interpolated",
    "handicap": 6.5,
-   "source": "S6",
+   "source": "S22,S6",
    "stat": "up_down_pct",
-   "value": 44.25
+   "value": 44.6
   },
   {
    "basis": "interpolated",
    "handicap": 7.0,
-   "source": "S6",
+   "source": "S22,S6",
    "stat": "up_down_pct",
-   "value": 43.5
+   "value": 43.8
   },
   {
    "basis": "interpolated",
    "handicap": 7.5,
-   "source": "S6",
+   "source": "S22,S6",
    "stat": "up_down_pct",
-   "value": 42.75
+   "value": 43.0
   },
   {
    "basis": "interpolated",
    "handicap": 8.0,
-   "source": "S6",
+   "source": "S22,S6",
    "stat": "up_down_pct",
-   "value": 42.0
+   "value": 42.2
   },
   {
    "basis": "interpolated",
    "handicap": 8.5,
-   "source": "S6",
+   "source": "S22,S6",
    "stat": "up_down_pct",
-   "value": 41.25
+   "value": 41.4
   },
   {
    "basis": "interpolated",
    "handicap": 9.0,
-   "source": "S6",
+   "source": "S22,S6",
    "stat": "up_down_pct",
-   "value": 40.5
+   "value": 40.6
   },
   {
    "basis": "interpolated",
    "handicap": 9.5,
-   "source": "S6",
+   "source": "S22,S6",
    "stat": "up_down_pct",
-   "value": 39.75
+   "value": 39.8
   },
   {
    "basis": "measured",
@@ -1004,135 +1004,135 @@
   {
    "basis": "interpolated",
    "handicap": 10.5,
-   "source": "S6",
+   "source": "S6,S22",
    "stat": "up_down_pct",
-   "value": 38.6
+   "value": 38.5
   },
   {
    "basis": "interpolated",
    "handicap": 11.0,
-   "source": "S6",
+   "source": "S6,S22",
    "stat": "up_down_pct",
-   "value": 38.2
+   "value": 38.0
   },
   {
    "basis": "interpolated",
    "handicap": 11.5,
-   "source": "S6",
+   "source": "S6,S22",
    "stat": "up_down_pct",
-   "value": 37.8
+   "value": 37.5
   },
   {
    "basis": "interpolated",
    "handicap": 12.0,
-   "source": "S6",
-   "stat": "up_down_pct",
-   "value": 37.4
-  },
-  {
-   "basis": "interpolated",
-   "handicap": 12.5,
-   "source": "S6",
+   "source": "S6,S22",
    "stat": "up_down_pct",
    "value": 37.0
   },
   {
    "basis": "interpolated",
-   "handicap": 13.0,
-   "source": "S6",
+   "handicap": 12.5,
+   "source": "S6,S22",
    "stat": "up_down_pct",
-   "value": 36.6
+   "value": 36.5
+  },
+  {
+   "basis": "interpolated",
+   "handicap": 13.0,
+   "source": "S6,S22",
+   "stat": "up_down_pct",
+   "value": 36.0
   },
   {
    "basis": "interpolated",
    "handicap": 13.5,
-   "source": "S6",
+   "source": "S6,S22",
    "stat": "up_down_pct",
-   "value": 36.2
+   "value": 35.5
   },
   {
    "basis": "interpolated",
    "handicap": 14.0,
-   "source": "S6",
-   "stat": "up_down_pct",
-   "value": 35.8
-  },
-  {
-   "basis": "interpolated",
-   "handicap": 14.5,
-   "source": "S6",
-   "stat": "up_down_pct",
-   "value": 35.4
-  },
-  {
-   "basis": "interpolated",
-   "handicap": 15.0,
-   "source": "S6",
+   "source": "S6,S22",
    "stat": "up_down_pct",
    "value": 35.0
   },
   {
    "basis": "interpolated",
-   "handicap": 15.5,
-   "source": "S6",
+   "handicap": 14.5,
+   "source": "S6,S22",
    "stat": "up_down_pct",
-   "value": 34.6
+   "value": 34.5
+  },
+  {
+   "basis": "measured",
+   "handicap": 15.0,
+   "source": "S22",
+   "stat": "up_down_pct",
+   "value": 34
+  },
+  {
+   "basis": "interpolated",
+   "handicap": 15.5,
+   "source": "S22,S6",
+   "stat": "up_down_pct",
+   "value": 33.7
   },
   {
    "basis": "interpolated",
    "handicap": 16.0,
-   "source": "S6",
-   "stat": "up_down_pct",
-   "value": 34.2
-  },
-  {
-   "basis": "interpolated",
-   "handicap": 16.5,
-   "source": "S6",
-   "stat": "up_down_pct",
-   "value": 33.8
-  },
-  {
-   "basis": "interpolated",
-   "handicap": 17.0,
-   "source": "S6",
+   "source": "S22,S6",
    "stat": "up_down_pct",
    "value": 33.4
   },
   {
    "basis": "interpolated",
-   "handicap": 17.5,
-   "source": "S6",
+   "handicap": 16.5,
+   "source": "S22,S6",
    "stat": "up_down_pct",
-   "value": 33.0
+   "value": 33.1
+  },
+  {
+   "basis": "interpolated",
+   "handicap": 17.0,
+   "source": "S22,S6",
+   "stat": "up_down_pct",
+   "value": 32.8
+  },
+  {
+   "basis": "interpolated",
+   "handicap": 17.5,
+   "source": "S22,S6",
+   "stat": "up_down_pct",
+   "value": 32.5
   },
   {
    "basis": "interpolated",
    "handicap": 18.0,
-   "source": "S6",
-   "stat": "up_down_pct",
-   "value": 32.6
-  },
-  {
-   "basis": "interpolated",
-   "handicap": 18.5,
-   "source": "S6",
+   "source": "S22,S6",
    "stat": "up_down_pct",
    "value": 32.2
   },
   {
    "basis": "interpolated",
-   "handicap": 19.0,
-   "source": "S6",
+   "handicap": 18.5,
+   "source": "S22,S6",
    "stat": "up_down_pct",
-   "value": 31.8
+   "value": 31.9
+  },
+  {
+   "basis": "interpolated",
+   "handicap": 19.0,
+   "source": "S22,S6",
+   "stat": "up_down_pct",
+   "value": 31.6
   },
   {
    "basis": "interpolated",
    "handicap": 19.5,
-   "source": "S6",
+   "source": "S22,S6",
    "stat": "up_down_pct",
-   "value": 31.4
+   "value": 31.3
   },
   {
    "basis": "measured",
@@ -1142,144 +1142,144 @@
    "value": 31
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 20.5,
-   "source": "S6",
+   "source": "S6,S22",
    "stat": "up_down_pct",
-   "value": 30.6
+   "value": 30.4
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 21.0,
-   "source": "S6",
-   "stat": "up_down_pct",
-   "value": 30.2
-  },
-  {
-   "basis": "modeled",
-   "handicap": 21.5,
-   "source": "S6",
+   "source": "S6,S22",
    "stat": "up_down_pct",
    "value": 29.8
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
+   "handicap": 21.5,
+   "source": "S6,S22",
+   "stat": "up_down_pct",
+   "value": 29.2
+  },
+  {
+   "basis": "interpolated",
    "handicap": 22.0,
-   "source": "S6",
-   "stat": "up_down_pct",
-   "value": 29.4
-  },
-  {
-   "basis": "modeled",
-   "handicap": 22.5,
-   "source": "S6",
-   "stat": "up_down_pct",
-   "value": 29.0
-  },
-  {
-   "basis": "modeled",
-   "handicap": 23.0,
-   "source": "S6",
+   "source": "S6,S22",
    "stat": "up_down_pct",
    "value": 28.6
   },
   {
-   "basis": "modeled",
-   "handicap": 23.5,
-   "source": "S6",
+   "basis": "interpolated",
+   "handicap": 22.5,
+   "source": "S6,S22",
    "stat": "up_down_pct",
-   "value": 28.2
+   "value": 28.0
   },
   {
-   "basis": "modeled",
-   "handicap": 24.0,
-   "source": "S6",
-   "stat": "up_down_pct",
-   "value": 27.8
-  },
-  {
-   "basis": "modeled",
-   "handicap": 24.5,
-   "source": "S6",
+   "basis": "interpolated",
+   "handicap": 23.0,
+   "source": "S6,S22",
    "stat": "up_down_pct",
    "value": 27.4
   },
   {
-   "basis": "modeled",
-   "handicap": 25.0,
-   "source": "S6",
+   "basis": "interpolated",
+   "handicap": 23.5,
+   "source": "S6,S22",
    "stat": "up_down_pct",
-   "value": 27.0
+   "value": 26.8
   },
   {
-   "basis": "modeled",
-   "handicap": 25.5,
-   "source": "S6",
-   "stat": "up_down_pct",
-   "value": 26.6
-  },
-  {
-   "basis": "modeled",
-   "handicap": 26.0,
-   "source": "S6",
+   "basis": "interpolated",
+   "handicap": 24.0,
+   "source": "S6,S22",
    "stat": "up_down_pct",
    "value": 26.2
   },
   {
-   "basis": "modeled",
-   "handicap": 26.5,
-   "source": "S6",
+   "basis": "interpolated",
+   "handicap": 24.5,
+   "source": "S6,S22",
    "stat": "up_down_pct",
-   "value": 25.8
+   "value": 25.6
+  },
+  {
+   "basis": "measured",
+   "handicap": 25.0,
+   "source": "S22",
+   "stat": "up_down_pct",
+   "value": 25
   },
   {
    "basis": "modeled",
-   "handicap": 27.0,
-   "source": "S6",
+   "handicap": 25.5,
+   "source": "S6,S22",
    "stat": "up_down_pct",
-   "value": 25.4
+   "value": 24.4
   },
   {
    "basis": "modeled",
-   "handicap": 27.5,
-   "source": "S6",
-   "stat": "up_down_pct",
-   "value": 25.0
-  },
-  {
-   "basis": "modeled",
-   "handicap": 28.0,
-   "source": "S6",
-   "stat": "up_down_pct",
-   "value": 24.6
-  },
-  {
-   "basis": "modeled",
-   "handicap": 28.5,
-   "source": "S6",
-   "stat": "up_down_pct",
-   "value": 24.2
-  },
-  {
-   "basis": "modeled",
-   "handicap": 29.0,
-   "source": "S6",
+   "handicap": 26.0,
+   "source": "S6,S22",
    "stat": "up_down_pct",
    "value": 23.8
   },
   {
    "basis": "modeled",
-   "handicap": 29.5,
-   "source": "S6",
+   "handicap": 26.5,
+   "source": "S6,S22",
    "stat": "up_down_pct",
-   "value": 23.4
+   "value": 23.2
+  },
+  {
+   "basis": "modeled",
+   "handicap": 27.0,
+   "source": "S6,S22",
+   "stat": "up_down_pct",
+   "value": 22.6
+  },
+  {
+   "basis": "modeled",
+   "handicap": 27.5,
+   "source": "S6,S22",
+   "stat": "up_down_pct",
+   "value": 22.0
+  },
+  {
+   "basis": "modeled",
+   "handicap": 28.0,
+   "source": "S6,S22",
+   "stat": "up_down_pct",
+   "value": 21.4
+  },
+  {
+   "basis": "modeled",
+   "handicap": 28.5,
+   "source": "S6,S22",
+   "stat": "up_down_pct",
+   "value": 20.8
+  },
+  {
+   "basis": "modeled",
+   "handicap": 29.0,
+   "source": "S6,S22",
+   "stat": "up_down_pct",
+   "value": 20.2
+  },
+  {
+   "basis": "modeled",
+   "handicap": 29.5,
+   "source": "S6,S22",
+   "stat": "up_down_pct",
+   "value": 19.6
   },
   {
    "basis": "modeled",
    "handicap": 30.0,
-   "source": "S6",
+   "source": "S6,S22",
    "stat": "up_down_pct",
-   "value": 23.0
+   "value": 19.0
   },
   {
    "basis": "measured",
@@ -1291,135 +1291,135 @@
   {
    "basis": "interpolated",
    "handicap": 0.5,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 283.7
+   "value": 282.6
   },
   {
    "basis": "interpolated",
    "handicap": 1.0,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 282.4
+   "value": 280.2
   },
   {
    "basis": "interpolated",
    "handicap": 1.5,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 281.1
+   "value": 277.8
   },
   {
    "basis": "interpolated",
    "handicap": 2.0,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 279.8
+   "value": 275.4
   },
   {
    "basis": "interpolated",
    "handicap": 2.5,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 278.5
+   "value": 273.0
   },
   {
    "basis": "interpolated",
    "handicap": 3.0,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 277.2
+   "value": 270.6
   },
   {
    "basis": "interpolated",
    "handicap": 3.5,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 275.9
+   "value": 268.2
   },
   {
    "basis": "interpolated",
    "handicap": 4.0,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 274.6
+   "value": 265.8
   },
   {
    "basis": "interpolated",
    "handicap": 4.5,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 273.3
+   "value": 263.4
   },
   {
-   "basis": "interpolated",
+   "basis": "measured",
    "handicap": 5.0,
-   "source": "S6",
+   "source": "S23",
    "stat": "driver_yd",
-   "value": 272.0
+   "value": 261
   },
   {
    "basis": "interpolated",
    "handicap": 5.5,
-   "source": "S6",
+   "source": "S23,S6",
    "stat": "driver_yd",
-   "value": 270.7
+   "value": 260.8
   },
   {
    "basis": "interpolated",
    "handicap": 6.0,
-   "source": "S6",
+   "source": "S23,S6",
    "stat": "driver_yd",
-   "value": 269.4
+   "value": 260.6
   },
   {
    "basis": "interpolated",
    "handicap": 6.5,
-   "source": "S6",
+   "source": "S23,S6",
    "stat": "driver_yd",
-   "value": 268.1
+   "value": 260.4
   },
   {
    "basis": "interpolated",
    "handicap": 7.0,
-   "source": "S6",
+   "source": "S23,S6",
    "stat": "driver_yd",
-   "value": 266.8
+   "value": 260.2
   },
   {
    "basis": "interpolated",
    "handicap": 7.5,
-   "source": "S6",
+   "source": "S23,S6",
    "stat": "driver_yd",
-   "value": 265.5
+   "value": 260.0
   },
   {
    "basis": "interpolated",
    "handicap": 8.0,
-   "source": "S6",
+   "source": "S23,S6",
    "stat": "driver_yd",
-   "value": 264.2
+   "value": 259.8
   },
   {
    "basis": "interpolated",
    "handicap": 8.5,
-   "source": "S6",
+   "source": "S23,S6",
    "stat": "driver_yd",
-   "value": 262.9
+   "value": 259.6
   },
   {
    "basis": "interpolated",
    "handicap": 9.0,
-   "source": "S6",
+   "source": "S23,S6",
    "stat": "driver_yd",
-   "value": 261.6
+   "value": 259.4
   },
   {
    "basis": "interpolated",
    "handicap": 9.5,
-   "source": "S6",
+   "source": "S23,S6",
    "stat": "driver_yd",
-   "value": 260.3
+   "value": 259.2
   },
   {
    "basis": "measured",
@@ -1431,135 +1431,135 @@
   {
    "basis": "interpolated",
    "handicap": 10.5,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 257.3
+   "value": 256.7
   },
   {
    "basis": "interpolated",
    "handicap": 11.0,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 255.6
+   "value": 254.4
   },
   {
    "basis": "interpolated",
    "handicap": 11.5,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 253.9
+   "value": 252.1
   },
   {
    "basis": "interpolated",
    "handicap": 12.0,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 252.2
+   "value": 249.8
   },
   {
    "basis": "interpolated",
    "handicap": 12.5,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 250.5
+   "value": 247.5
   },
   {
    "basis": "interpolated",
    "handicap": 13.0,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 248.8
+   "value": 245.2
   },
   {
    "basis": "interpolated",
    "handicap": 13.5,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 247.1
+   "value": 242.9
   },
   {
    "basis": "interpolated",
    "handicap": 14.0,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 245.4
+   "value": 240.6
   },
   {
    "basis": "interpolated",
    "handicap": 14.5,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 243.7
+   "value": 238.3
   },
   {
-   "basis": "interpolated",
+   "basis": "measured",
    "handicap": 15.0,
-   "source": "S6",
+   "source": "S23",
    "stat": "driver_yd",
-   "value": 242.0
+   "value": 236
   },
   {
    "basis": "interpolated",
    "handicap": 15.5,
-   "source": "S6",
+   "source": "S23,S6",
    "stat": "driver_yd",
-   "value": 240.3
+   "value": 234.9
   },
   {
    "basis": "interpolated",
    "handicap": 16.0,
-   "source": "S6",
+   "source": "S23,S6",
    "stat": "driver_yd",
-   "value": 238.6
+   "value": 233.8
   },
   {
    "basis": "interpolated",
    "handicap": 16.5,
-   "source": "S6",
+   "source": "S23,S6",
    "stat": "driver_yd",
-   "value": 236.9
+   "value": 232.7
   },
   {
    "basis": "interpolated",
    "handicap": 17.0,
-   "source": "S6",
+   "source": "S23,S6",
    "stat": "driver_yd",
-   "value": 235.2
+   "value": 231.6
   },
   {
    "basis": "interpolated",
    "handicap": 17.5,
-   "source": "S6",
+   "source": "S23,S6",
    "stat": "driver_yd",
-   "value": 233.5
+   "value": 230.5
   },
   {
    "basis": "interpolated",
    "handicap": 18.0,
-   "source": "S6",
+   "source": "S23,S6",
    "stat": "driver_yd",
-   "value": 231.8
+   "value": 229.4
   },
   {
    "basis": "interpolated",
    "handicap": 18.5,
-   "source": "S6",
+   "source": "S23,S6",
    "stat": "driver_yd",
-   "value": 230.1
+   "value": 228.3
   },
   {
    "basis": "interpolated",
    "handicap": 19.0,
-   "source": "S6",
+   "source": "S23,S6",
    "stat": "driver_yd",
-   "value": 228.4
+   "value": 227.2
   },
   {
    "basis": "interpolated",
    "handicap": 19.5,
-   "source": "S6",
+   "source": "S23,S6",
    "stat": "driver_yd",
-   "value": 226.7
+   "value": 226.1
   },
   {
    "basis": "measured",
@@ -1569,144 +1569,144 @@
    "value": 225
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 20.5,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 223.3
+   "value": 222.9
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 21.0,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 221.6
+   "value": 220.8
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 21.5,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 219.9
+   "value": 218.7
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 22.0,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 218.2
+   "value": 216.6
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 22.5,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 216.5
+   "value": 214.5
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 23.0,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 214.8
+   "value": 212.4
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 23.5,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 213.1
+   "value": 210.3
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 24.0,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 211.4
+   "value": 208.2
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 24.5,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 209.7
+   "value": 206.1
   },
   {
-   "basis": "modeled",
+   "basis": "measured",
    "handicap": 25.0,
-   "source": "S6",
+   "source": "S23",
    "stat": "driver_yd",
-   "value": 208.0
+   "value": 204
   },
   {
    "basis": "modeled",
    "handicap": 25.5,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 206.3
+   "value": 201.9
   },
   {
    "basis": "modeled",
    "handicap": 26.0,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 204.6
+   "value": 199.8
   },
   {
    "basis": "modeled",
    "handicap": 26.5,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 202.9
+   "value": 197.7
   },
   {
    "basis": "modeled",
    "handicap": 27.0,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 201.2
+   "value": 195.6
   },
   {
    "basis": "modeled",
    "handicap": 27.5,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 199.5
+   "value": 193.5
   },
   {
    "basis": "modeled",
    "handicap": 28.0,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 197.8
+   "value": 191.4
   },
   {
    "basis": "modeled",
    "handicap": 28.5,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 196.1
+   "value": 189.3
   },
   {
    "basis": "modeled",
    "handicap": 29.0,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 194.4
+   "value": 187.2
   },
   {
    "basis": "modeled",
    "handicap": 29.5,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 192.7
+   "value": 185.1
   },
   {
    "basis": "modeled",
    "handicap": 30.0,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 191.0
+   "value": 183.0
   },
   {
    "basis": "measured",
@@ -1718,135 +1718,135 @@
   {
    "basis": "interpolated",
    "handicap": 0.5,
-   "source": "S6",
+   "source": "S6,S24",
    "stat": "three_putt_pct",
-   "value": 3.2
+   "value": 3.3
   },
   {
    "basis": "interpolated",
    "handicap": 1.0,
-   "source": "S6",
-   "stat": "three_putt_pct",
-   "value": 3.4
-  },
-  {
-   "basis": "interpolated",
-   "handicap": 1.5,
-   "source": "S6",
+   "source": "S6,S24",
    "stat": "three_putt_pct",
    "value": 3.6
   },
   {
    "basis": "interpolated",
+   "handicap": 1.5,
+   "source": "S6,S24",
+   "stat": "three_putt_pct",
+   "value": 3.9
+  },
+  {
+   "basis": "interpolated",
    "handicap": 2.0,
-   "source": "S6",
-   "stat": "three_putt_pct",
-   "value": 3.8
-  },
-  {
-   "basis": "interpolated",
-   "handicap": 2.5,
-   "source": "S6",
-   "stat": "three_putt_pct",
-   "value": 4.0
-  },
-  {
-   "basis": "interpolated",
-   "handicap": 3.0,
-   "source": "S6",
+   "source": "S6,S24",
    "stat": "three_putt_pct",
    "value": 4.2
   },
   {
    "basis": "interpolated",
-   "handicap": 3.5,
-   "source": "S6",
+   "handicap": 2.5,
+   "source": "S6,S24",
    "stat": "three_putt_pct",
-   "value": 4.4
+   "value": 4.5
   },
   {
    "basis": "interpolated",
-   "handicap": 4.0,
-   "source": "S6",
-   "stat": "three_putt_pct",
-   "value": 4.6
-  },
-  {
-   "basis": "interpolated",
-   "handicap": 4.5,
-   "source": "S6",
+   "handicap": 3.0,
+   "source": "S6,S24",
    "stat": "three_putt_pct",
    "value": 4.8
   },
   {
    "basis": "interpolated",
-   "handicap": 5.0,
-   "source": "S6",
+   "handicap": 3.5,
+   "source": "S6,S24",
    "stat": "three_putt_pct",
-   "value": 5.0
+   "value": 5.1
   },
   {
    "basis": "interpolated",
-   "handicap": 5.5,
-   "source": "S6",
-   "stat": "three_putt_pct",
-   "value": 5.2
-  },
-  {
-   "basis": "interpolated",
-   "handicap": 6.0,
-   "source": "S6",
+   "handicap": 4.0,
+   "source": "S6,S24",
    "stat": "three_putt_pct",
    "value": 5.4
   },
   {
    "basis": "interpolated",
-   "handicap": 6.5,
-   "source": "S6",
+   "handicap": 4.5,
+   "source": "S6,S24",
    "stat": "three_putt_pct",
-   "value": 5.6
+   "value": 5.7
+  },
+  {
+   "basis": "measured",
+   "handicap": 5.0,
+   "source": "S24",
+   "stat": "three_putt_pct",
+   "value": 6
   },
   {
    "basis": "interpolated",
-   "handicap": 7.0,
-   "source": "S6",
+   "handicap": 5.5,
+   "source": "S24,S6",
    "stat": "three_putt_pct",
-   "value": 5.8
+   "value": 6.1
   },
   {
    "basis": "interpolated",
-   "handicap": 7.5,
-   "source": "S6",
-   "stat": "three_putt_pct",
-   "value": 6.0
-  },
-  {
-   "basis": "interpolated",
-   "handicap": 8.0,
-   "source": "S6",
+   "handicap": 6.0,
+   "source": "S24,S6",
    "stat": "three_putt_pct",
    "value": 6.2
   },
   {
    "basis": "interpolated",
-   "handicap": 8.5,
-   "source": "S6",
+   "handicap": 6.5,
+   "source": "S24,S6",
+   "stat": "three_putt_pct",
+   "value": 6.3
+  },
+  {
+   "basis": "interpolated",
+   "handicap": 7.0,
+   "source": "S24,S6",
    "stat": "three_putt_pct",
    "value": 6.4
   },
   {
    "basis": "interpolated",
-   "handicap": 9.0,
-   "source": "S6",
+   "handicap": 7.5,
+   "source": "S24,S6",
+   "stat": "three_putt_pct",
+   "value": 6.5
+  },
+  {
+   "basis": "interpolated",
+   "handicap": 8.0,
+   "source": "S24,S6",
    "stat": "three_putt_pct",
    "value": 6.6
   },
   {
    "basis": "interpolated",
-   "handicap": 9.5,
-   "source": "S6",
+   "handicap": 8.5,
+   "source": "S24,S6",
+   "stat": "three_putt_pct",
+   "value": 6.7
+  },
+  {
+   "basis": "interpolated",
+   "handicap": 9.0,
+   "source": "S24,S6",
    "stat": "three_putt_pct",
    "value": 6.8
+  },
+  {
+   "basis": "interpolated",
+   "handicap": 9.5,
+   "source": "S24,S6",
+   "stat": "three_putt_pct",
+   "value": 6.9
   },
   {
    "basis": "measured",
@@ -1858,135 +1858,135 @@
   {
    "basis": "interpolated",
    "handicap": 10.5,
-   "source": "S6",
+   "source": "S6,S24",
    "stat": "three_putt_pct",
-   "value": 7.3
+   "value": 7.4
   },
   {
    "basis": "interpolated",
    "handicap": 11.0,
-   "source": "S6",
+   "source": "S6,S24",
    "stat": "three_putt_pct",
-   "value": 7.6
+   "value": 7.8
   },
   {
    "basis": "interpolated",
    "handicap": 11.5,
-   "source": "S6",
-   "stat": "three_putt_pct",
-   "value": 7.9
-  },
-  {
-   "basis": "interpolated",
-   "handicap": 12.0,
-   "source": "S6",
+   "source": "S6,S24",
    "stat": "three_putt_pct",
    "value": 8.2
   },
   {
    "basis": "interpolated",
-   "handicap": 12.5,
-   "source": "S6",
+   "handicap": 12.0,
+   "source": "S6,S24",
    "stat": "three_putt_pct",
-   "value": 8.5
+   "value": 8.6
+  },
+  {
+   "basis": "interpolated",
+   "handicap": 12.5,
+   "source": "S6,S24",
+   "stat": "three_putt_pct",
+   "value": 9.0
   },
   {
    "basis": "interpolated",
    "handicap": 13.0,
-   "source": "S6",
-   "stat": "three_putt_pct",
-   "value": 8.8
-  },
-  {
-   "basis": "interpolated",
-   "handicap": 13.5,
-   "source": "S6",
-   "stat": "three_putt_pct",
-   "value": 9.1
-  },
-  {
-   "basis": "interpolated",
-   "handicap": 14.0,
-   "source": "S6",
+   "source": "S6,S24",
    "stat": "three_putt_pct",
    "value": 9.4
   },
   {
    "basis": "interpolated",
+   "handicap": 13.5,
+   "source": "S6,S24",
+   "stat": "three_putt_pct",
+   "value": 9.8
+  },
+  {
+   "basis": "interpolated",
+   "handicap": 14.0,
+   "source": "S6,S24",
+   "stat": "three_putt_pct",
+   "value": 10.2
+  },
+  {
+   "basis": "interpolated",
    "handicap": 14.5,
-   "source": "S6",
-   "stat": "three_putt_pct",
-   "value": 9.7
-  },
-  {
-   "basis": "interpolated",
-   "handicap": 15.0,
-   "source": "S6",
-   "stat": "three_putt_pct",
-   "value": 10.0
-  },
-  {
-   "basis": "interpolated",
-   "handicap": 15.5,
-   "source": "S6",
-   "stat": "three_putt_pct",
-   "value": 10.3
-  },
-  {
-   "basis": "interpolated",
-   "handicap": 16.0,
-   "source": "S6",
+   "source": "S6,S24",
    "stat": "three_putt_pct",
    "value": 10.6
   },
   {
-   "basis": "interpolated",
-   "handicap": 16.5,
-   "source": "S6",
+   "basis": "measured",
+   "handicap": 15.0,
+   "source": "S24",
    "stat": "three_putt_pct",
-   "value": 10.9
+   "value": 11
   },
   {
    "basis": "interpolated",
-   "handicap": 17.0,
-   "source": "S6",
+   "handicap": 15.5,
+   "source": "S24,S6",
    "stat": "three_putt_pct",
    "value": 11.2
   },
   {
    "basis": "interpolated",
-   "handicap": 17.5,
-   "source": "S6",
+   "handicap": 16.0,
+   "source": "S24,S6",
    "stat": "three_putt_pct",
-   "value": 11.5
+   "value": 11.4
   },
   {
    "basis": "interpolated",
-   "handicap": 18.0,
-   "source": "S6",
+   "handicap": 16.5,
+   "source": "S24,S6",
+   "stat": "three_putt_pct",
+   "value": 11.6
+  },
+  {
+   "basis": "interpolated",
+   "handicap": 17.0,
+   "source": "S24,S6",
    "stat": "three_putt_pct",
    "value": 11.8
   },
   {
    "basis": "interpolated",
-   "handicap": 18.5,
-   "source": "S6",
+   "handicap": 17.5,
+   "source": "S24,S6",
    "stat": "three_putt_pct",
-   "value": 12.1
+   "value": 12.0
   },
   {
    "basis": "interpolated",
-   "handicap": 19.0,
-   "source": "S6",
+   "handicap": 18.0,
+   "source": "S24,S6",
+   "stat": "three_putt_pct",
+   "value": 12.2
+  },
+  {
+   "basis": "interpolated",
+   "handicap": 18.5,
+   "source": "S24,S6",
    "stat": "three_putt_pct",
    "value": 12.4
   },
   {
    "basis": "interpolated",
-   "handicap": 19.5,
-   "source": "S6",
+   "handicap": 19.0,
+   "source": "S24,S6",
    "stat": "three_putt_pct",
-   "value": 12.7
+   "value": 12.6
+  },
+  {
+   "basis": "interpolated",
+   "handicap": 19.5,
+   "source": "S24,S6",
+   "stat": "three_putt_pct",
+   "value": 12.8
   },
   {
    "basis": "measured",
@@ -1996,144 +1996,144 @@
    "value": 13
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 20.5,
-   "source": "S6",
+   "source": "S6,S24",
    "stat": "three_putt_pct",
-   "value": 13.3
+   "value": 13.0
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 21.0,
-   "source": "S6",
+   "source": "S6,S24",
    "stat": "three_putt_pct",
-   "value": 13.6
+   "value": 13.0
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 21.5,
-   "source": "S6",
+   "source": "S6,S24",
    "stat": "three_putt_pct",
-   "value": 13.9
+   "value": 13.0
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 22.0,
-   "source": "S6",
+   "source": "S6,S24",
    "stat": "three_putt_pct",
-   "value": 14.2
+   "value": 13.0
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 22.5,
-   "source": "S6",
+   "source": "S6,S24",
    "stat": "three_putt_pct",
-   "value": 14.5
+   "value": 13.0
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 23.0,
-   "source": "S6",
+   "source": "S6,S24",
    "stat": "three_putt_pct",
-   "value": 14.8
+   "value": 13.0
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 23.5,
-   "source": "S6",
+   "source": "S6,S24",
    "stat": "three_putt_pct",
-   "value": 15.1
+   "value": 13.0
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 24.0,
-   "source": "S6",
+   "source": "S6,S24",
    "stat": "three_putt_pct",
-   "value": 15.4
+   "value": 13.0
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 24.5,
-   "source": "S6",
+   "source": "S6,S24",
    "stat": "three_putt_pct",
-   "value": 15.7
+   "value": 13.0
   },
   {
-   "basis": "modeled",
+   "basis": "measured",
    "handicap": 25.0,
-   "source": "S6",
+   "source": "S24",
    "stat": "three_putt_pct",
-   "value": 16.0
+   "value": 13
   },
   {
    "basis": "modeled",
    "handicap": 25.5,
-   "source": "S6",
+   "source": "S6,S24",
    "stat": "three_putt_pct",
-   "value": 16.3
+   "value": 13.0
   },
   {
    "basis": "modeled",
    "handicap": 26.0,
-   "source": "S6",
+   "source": "S6,S24",
    "stat": "three_putt_pct",
-   "value": 16.6
+   "value": 13.0
   },
   {
    "basis": "modeled",
    "handicap": 26.5,
-   "source": "S6",
+   "source": "S6,S24",
    "stat": "three_putt_pct",
-   "value": 16.9
+   "value": 13.0
   },
   {
    "basis": "modeled",
    "handicap": 27.0,
-   "source": "S6",
+   "source": "S6,S24",
    "stat": "three_putt_pct",
-   "value": 17.2
+   "value": 13.0
   },
   {
    "basis": "modeled",
    "handicap": 27.5,
-   "source": "S6",
+   "source": "S6,S24",
    "stat": "three_putt_pct",
-   "value": 17.5
+   "value": 13.0
   },
   {
    "basis": "modeled",
    "handicap": 28.0,
-   "source": "S6",
+   "source": "S6,S24",
    "stat": "three_putt_pct",
-   "value": 17.8
+   "value": 13.0
   },
   {
    "basis": "modeled",
    "handicap": 28.5,
-   "source": "S6",
+   "source": "S6,S24",
    "stat": "three_putt_pct",
-   "value": 18.1
+   "value": 13.0
   },
   {
    "basis": "modeled",
    "handicap": 29.0,
-   "source": "S6",
+   "source": "S6,S24",
    "stat": "three_putt_pct",
-   "value": 18.4
+   "value": 13.0
   },
   {
    "basis": "modeled",
    "handicap": 29.5,
-   "source": "S6",
+   "source": "S6,S24",
    "stat": "three_putt_pct",
-   "value": 18.7
+   "value": 13.0
   },
   {
    "basis": "modeled",
    "handicap": 30.0,
-   "source": "S6",
+   "source": "S6,S24",
    "stat": "three_putt_pct",
-   "value": 19.0
+   "value": 13.0
   },
   {
    "basis": "measured",
@@ -2427,140 +2427,140 @@
    "handicap": 20.5,
    "source": "S6",
    "stat": "fairway_pct",
-   "value": 44.85
+   "value": 45.0
   },
   {
    "basis": "modeled",
    "handicap": 21.0,
    "source": "S6",
    "stat": "fairway_pct",
-   "value": 44.7
+   "value": 45.0
   },
   {
    "basis": "modeled",
    "handicap": 21.5,
    "source": "S6",
    "stat": "fairway_pct",
-   "value": 44.55
+   "value": 45.0
   },
   {
    "basis": "modeled",
    "handicap": 22.0,
    "source": "S6",
    "stat": "fairway_pct",
-   "value": 44.4
+   "value": 45.0
   },
   {
    "basis": "modeled",
    "handicap": 22.5,
    "source": "S6",
    "stat": "fairway_pct",
-   "value": 44.25
+   "value": 45.0
   },
   {
    "basis": "modeled",
    "handicap": 23.0,
    "source": "S6",
    "stat": "fairway_pct",
-   "value": 44.1
+   "value": 45.0
   },
   {
    "basis": "modeled",
    "handicap": 23.5,
    "source": "S6",
    "stat": "fairway_pct",
-   "value": 43.95
+   "value": 45.0
   },
   {
    "basis": "modeled",
    "handicap": 24.0,
    "source": "S6",
    "stat": "fairway_pct",
-   "value": 43.8
+   "value": 45.0
   },
   {
    "basis": "modeled",
    "handicap": 24.5,
    "source": "S6",
    "stat": "fairway_pct",
-   "value": 43.65
+   "value": 45.0
   },
   {
    "basis": "modeled",
    "handicap": 25.0,
    "source": "S6",
    "stat": "fairway_pct",
-   "value": 43.5
+   "value": 45.0
   },
   {
    "basis": "modeled",
    "handicap": 25.5,
    "source": "S6",
    "stat": "fairway_pct",
-   "value": 43.35
+   "value": 45.0
   },
   {
    "basis": "modeled",
    "handicap": 26.0,
    "source": "S6",
    "stat": "fairway_pct",
-   "value": 43.2
+   "value": 45.0
   },
   {
    "basis": "modeled",
    "handicap": 26.5,
    "source": "S6",
    "stat": "fairway_pct",
-   "value": 43.05
+   "value": 45.0
   },
   {
    "basis": "modeled",
    "handicap": 27.0,
    "source": "S6",
    "stat": "fairway_pct",
-   "value": 42.9
+   "value": 45.0
   },
   {
    "basis": "modeled",
    "handicap": 27.5,
    "source": "S6",
    "stat": "fairway_pct",
-   "value": 42.75
+   "value": 45.0
   },
   {
    "basis": "modeled",
    "handicap": 28.0,
    "source": "S6",
    "stat": "fairway_pct",
-   "value": 42.6
+   "value": 45.0
   },
   {
    "basis": "modeled",
    "handicap": 28.5,
    "source": "S6",
    "stat": "fairway_pct",
-   "value": 42.45
+   "value": 45.0
   },
   {
    "basis": "modeled",
    "handicap": 29.0,
    "source": "S6",
    "stat": "fairway_pct",
-   "value": 42.3
+   "value": 45.0
   },
   {
    "basis": "modeled",
    "handicap": 29.5,
    "source": "S6",
    "stat": "fairway_pct",
-   "value": 42.15
+   "value": 45.0
   },
   {
    "basis": "modeled",
    "handicap": 30.0,
    "source": "S6",
    "stat": "fairway_pct",
-   "value": 42.0
+   "value": 45
   },
   {
    "basis": "measured",
@@ -2712,135 +2712,135 @@
   {
    "basis": "interpolated",
    "handicap": 10.5,
-   "source": "S6",
+   "source": "S6,S25",
    "stat": "doubles",
-   "value": 3.069
+   "value": 3.06
   },
   {
    "basis": "interpolated",
    "handicap": 11.0,
-   "source": "S6",
+   "source": "S6,S25",
    "stat": "doubles",
-   "value": 3.258
+   "value": 3.2399999999999998
   },
   {
    "basis": "interpolated",
    "handicap": 11.5,
-   "source": "S6",
+   "source": "S6,S25",
    "stat": "doubles",
-   "value": 3.447
+   "value": 3.42
   },
   {
    "basis": "interpolated",
    "handicap": 12.0,
-   "source": "S6",
+   "source": "S6,S25",
    "stat": "doubles",
-   "value": 3.636
+   "value": 3.5999999999999996
   },
   {
    "basis": "interpolated",
    "handicap": 12.5,
-   "source": "S6",
+   "source": "S6,S25",
    "stat": "doubles",
-   "value": 3.825
+   "value": 3.78
   },
   {
    "basis": "interpolated",
    "handicap": 13.0,
-   "source": "S6",
+   "source": "S6,S25",
    "stat": "doubles",
-   "value": 4.013999999999999
+   "value": 3.96
   },
   {
    "basis": "interpolated",
    "handicap": 13.5,
-   "source": "S6",
+   "source": "S6,S25",
    "stat": "doubles",
-   "value": 4.202999999999999
+   "value": 4.14
   },
   {
    "basis": "interpolated",
    "handicap": 14.0,
-   "source": "S6",
+   "source": "S6,S25",
    "stat": "doubles",
-   "value": 4.3919999999999995
+   "value": 4.32
   },
   {
    "basis": "interpolated",
    "handicap": 14.5,
-   "source": "S6",
+   "source": "S6,S25",
    "stat": "doubles",
-   "value": 4.5809999999999995
+   "value": 4.5
   },
   {
-   "basis": "interpolated",
+   "basis": "measured",
    "handicap": 15.0,
-   "source": "S6",
+   "source": "S25",
    "stat": "doubles",
-   "value": 4.77
+   "value": 4.68
   },
   {
    "basis": "interpolated",
    "handicap": 15.5,
-   "source": "S6",
+   "source": "S25,S6",
    "stat": "doubles",
-   "value": 4.959
+   "value": 4.878
   },
   {
    "basis": "interpolated",
    "handicap": 16.0,
-   "source": "S6",
+   "source": "S25,S6",
    "stat": "doubles",
-   "value": 5.148
+   "value": 5.076
   },
   {
    "basis": "interpolated",
    "handicap": 16.5,
-   "source": "S6",
+   "source": "S25,S6",
    "stat": "doubles",
-   "value": 5.337
+   "value": 5.274
   },
   {
    "basis": "interpolated",
    "handicap": 17.0,
-   "source": "S6",
+   "source": "S25,S6",
    "stat": "doubles",
-   "value": 5.526
+   "value": 5.4719999999999995
   },
   {
    "basis": "interpolated",
    "handicap": 17.5,
-   "source": "S6",
+   "source": "S25,S6",
    "stat": "doubles",
-   "value": 5.715
+   "value": 5.67
   },
   {
    "basis": "interpolated",
    "handicap": 18.0,
-   "source": "S6",
+   "source": "S25,S6",
    "stat": "doubles",
-   "value": 5.904
+   "value": 5.868
   },
   {
    "basis": "interpolated",
    "handicap": 18.5,
-   "source": "S6",
+   "source": "S25,S6",
    "stat": "doubles",
-   "value": 6.093
+   "value": 6.066
   },
   {
    "basis": "interpolated",
    "handicap": 19.0,
-   "source": "S6",
+   "source": "S25,S6",
    "stat": "doubles",
-   "value": 6.282
+   "value": 6.264
   },
   {
    "basis": "interpolated",
    "handicap": 19.5,
-   "source": "S6",
+   "source": "S25,S6",
    "stat": "doubles",
-   "value": 6.471
+   "value": 6.462
   },
   {
    "basis": "measured",
@@ -2850,144 +2850,144 @@
    "value": 6.66
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 20.5,
-   "source": "S6",
+   "source": "S6,S25",
    "stat": "doubles",
-   "value": 6.849
+   "value": 6.912
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 21.0,
-   "source": "S6",
+   "source": "S6,S25",
    "stat": "doubles",
-   "value": 7.038
+   "value": 7.164
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 21.5,
-   "source": "S6",
+   "source": "S6,S25",
    "stat": "doubles",
-   "value": 7.227
+   "value": 7.416
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 22.0,
-   "source": "S6",
+   "source": "S6,S25",
    "stat": "doubles",
-   "value": 7.4159999999999995
+   "value": 7.668
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 22.5,
-   "source": "S6",
+   "source": "S6,S25",
    "stat": "doubles",
-   "value": 7.6049999999999995
+   "value": 7.92
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 23.0,
-   "source": "S6",
-   "stat": "doubles",
-   "value": 7.794
-  },
-  {
-   "basis": "modeled",
-   "handicap": 23.5,
-   "source": "S6",
-   "stat": "doubles",
-   "value": 7.983
-  },
-  {
-   "basis": "modeled",
-   "handicap": 24.0,
-   "source": "S6",
+   "source": "S6,S25",
    "stat": "doubles",
    "value": 8.172
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
+   "handicap": 23.5,
+   "source": "S6,S25",
+   "stat": "doubles",
+   "value": 8.424
+  },
+  {
+   "basis": "interpolated",
+   "handicap": 24.0,
+   "source": "S6,S25",
+   "stat": "doubles",
+   "value": 8.676
+  },
+  {
+   "basis": "interpolated",
    "handicap": 24.5,
-   "source": "S6",
-   "stat": "doubles",
-   "value": 8.361
-  },
-  {
-   "basis": "modeled",
-   "handicap": 25.0,
-   "source": "S6",
-   "stat": "doubles",
-   "value": 8.55
-  },
-  {
-   "basis": "modeled",
-   "handicap": 25.5,
-   "source": "S6",
-   "stat": "doubles",
-   "value": 8.739
-  },
-  {
-   "basis": "modeled",
-   "handicap": 26.0,
-   "source": "S6",
+   "source": "S6,S25",
    "stat": "doubles",
    "value": 8.928
   },
   {
+   "basis": "measured",
+   "handicap": 25.0,
+   "source": "S25",
+   "stat": "doubles",
+   "value": 9.18
+  },
+  {
+   "basis": "modeled",
+   "handicap": 25.5,
+   "source": "S6,S25",
+   "stat": "doubles",
+   "value": 9.432
+  },
+  {
+   "basis": "modeled",
+   "handicap": 26.0,
+   "source": "S6,S25",
+   "stat": "doubles",
+   "value": 9.684
+  },
+  {
    "basis": "modeled",
    "handicap": 26.5,
-   "source": "S6",
+   "source": "S6,S25",
    "stat": "doubles",
-   "value": 9.117
+   "value": 9.936
   },
   {
    "basis": "modeled",
    "handicap": 27.0,
-   "source": "S6",
+   "source": "S6,S25",
    "stat": "doubles",
-   "value": 9.306000000000001
+   "value": 10.187999999999999
   },
   {
    "basis": "modeled",
    "handicap": 27.5,
-   "source": "S6",
+   "source": "S6,S25",
    "stat": "doubles",
-   "value": 9.495000000000001
+   "value": 10.44
   },
   {
    "basis": "modeled",
    "handicap": 28.0,
-   "source": "S6",
+   "source": "S6,S25",
    "stat": "doubles",
-   "value": 9.684000000000001
+   "value": 10.692
   },
   {
    "basis": "modeled",
    "handicap": 28.5,
-   "source": "S6",
+   "source": "S6,S25",
    "stat": "doubles",
-   "value": 9.873000000000001
+   "value": 10.943999999999999
   },
   {
    "basis": "modeled",
    "handicap": 29.0,
-   "source": "S6",
+   "source": "S6,S25",
    "stat": "doubles",
-   "value": 10.062000000000001
+   "value": 11.196
   },
   {
    "basis": "modeled",
    "handicap": 29.5,
-   "source": "S6",
+   "source": "S6,S25",
    "stat": "doubles",
-   "value": 10.251000000000001
+   "value": 11.448
   },
   {
    "basis": "modeled",
    "handicap": 30.0,
-   "source": "S6",
+   "source": "S6,S25",
    "stat": "doubles",
-   "value": 10.440000000000001
+   "value": 11.7
   },
   {
    "basis": "interpolated",
@@ -3011,158 +3011,158 @@
    "value": 17.779999999999998
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 23.9,
-   "source": "S7,S6",
+   "source": "S6,S7",
    "stat": "gir_pct",
-   "value": 8.540000000000003
+   "value": 10.100000000000001
   },
   {
    "basis": "modeled",
    "handicap": 29.99,
-   "source": "S7,S6",
+   "source": "S6,S7",
    "stat": "gir_pct",
-   "value": 0.014000000000002899
+   "value": 5.792142857142859
   },
   {
    "basis": "interpolated",
    "handicap": 0.25,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 29.932499999999997
+   "value": 29.919999999999998
   },
   {
    "basis": "interpolated",
    "handicap": 12.7,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 31.794
+   "value": 31.686
   },
   {
    "basis": "interpolated",
    "handicap": 17.3,
-   "source": "S6",
+   "source": "S21,S6",
    "stat": "putts",
-   "value": 32.806
+   "value": 32.698
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 23.9,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 34.257999999999996
+   "value": 34.102
   },
   {
    "basis": "modeled",
    "handicap": 29.99,
-   "source": "S6",
+   "source": "S6,S21",
    "stat": "putts",
-   "value": 35.5978
+   "value": 35.19819999999999
   },
   {
    "basis": "interpolated",
    "handicap": 0.25,
-   "source": "S6",
+   "source": "S6,S22",
    "stat": "up_down_pct",
-   "value": 53.625
+   "value": 53.65
   },
   {
    "basis": "interpolated",
    "handicap": 12.7,
-   "source": "S6",
+   "source": "S6,S22",
    "stat": "up_down_pct",
-   "value": 36.84
+   "value": 36.3
   },
   {
    "basis": "interpolated",
    "handicap": 17.3,
-   "source": "S6",
+   "source": "S22,S6",
    "stat": "up_down_pct",
-   "value": 33.16
+   "value": 32.62
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 23.9,
-   "source": "S6",
+   "source": "S6,S22",
    "stat": "up_down_pct",
-   "value": 27.880000000000003
+   "value": 26.32
   },
   {
    "basis": "modeled",
    "handicap": 29.99,
-   "source": "S6",
+   "source": "S6,S22",
    "stat": "up_down_pct",
-   "value": 23.008000000000003
+   "value": 19.012
   },
   {
    "basis": "interpolated",
    "handicap": 0.25,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 284.35
+   "value": 283.8
   },
   {
    "basis": "interpolated",
    "handicap": 12.7,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 249.82
+   "value": 246.58
   },
   {
    "basis": "interpolated",
    "handicap": 17.3,
-   "source": "S6",
+   "source": "S23,S6",
    "stat": "driver_yd",
-   "value": 234.18
+   "value": 230.94
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 23.9,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 211.74
+   "value": 208.62
   },
   {
    "basis": "modeled",
    "handicap": 29.99,
-   "source": "S6",
+   "source": "S6,S23",
    "stat": "driver_yd",
-   "value": 191.034
+   "value": 183.042
   },
   {
    "basis": "interpolated",
    "handicap": 0.25,
-   "source": "S6",
+   "source": "S6,S24",
    "stat": "three_putt_pct",
-   "value": 3.1
+   "value": 3.15
   },
   {
    "basis": "interpolated",
    "handicap": 12.7,
-   "source": "S6",
+   "source": "S6,S24",
    "stat": "three_putt_pct",
-   "value": 8.62
+   "value": 9.16
   },
   {
    "basis": "interpolated",
    "handicap": 17.3,
-   "source": "S6",
+   "source": "S24,S6",
    "stat": "three_putt_pct",
-   "value": 11.38
+   "value": 11.92
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 23.9,
-   "source": "S6",
+   "source": "S6,S24",
    "stat": "three_putt_pct",
-   "value": 15.34
+   "value": 13.0
   },
   {
    "basis": "modeled",
    "handicap": 29.99,
-   "source": "S6",
+   "source": "S6,S24",
    "stat": "three_putt_pct",
-   "value": 18.994
+   "value": 13.0
   },
   {
    "basis": "interpolated",
@@ -3190,14 +3190,14 @@
    "handicap": 23.9,
    "source": "S6",
    "stat": "fairway_pct",
-   "value": 43.83
+   "value": 45.0
   },
   {
    "basis": "modeled",
    "handicap": 29.99,
    "source": "S6",
    "stat": "fairway_pct",
-   "value": 42.003
+   "value": 45.0
   },
   {
    "basis": "interpolated",
@@ -3209,30 +3209,30 @@
   {
    "basis": "interpolated",
    "handicap": 12.7,
-   "source": "S6",
+   "source": "S6,S25",
    "stat": "doubles",
-   "value": 3.9006
+   "value": 3.8519999999999994
   },
   {
    "basis": "interpolated",
    "handicap": 17.3,
-   "source": "S6",
+   "source": "S25,S6",
    "stat": "doubles",
-   "value": 5.6394
+   "value": 5.5908
   },
   {
-   "basis": "modeled",
+   "basis": "interpolated",
    "handicap": 23.9,
-   "source": "S6",
+   "source": "S6,S25",
    "stat": "doubles",
-   "value": 8.1342
+   "value": 8.625599999999999
   },
   {
    "basis": "modeled",
    "handicap": 29.99,
-   "source": "S6",
+   "source": "S6,S25",
    "stat": "doubles",
-   "value": 10.43622
+   "value": 11.694959999999998
   }
  ],
  "category_handicap": [
@@ -3288,77 +3288,77 @@
   },
   {
    "category": "off_the_tee",
-   "handicap": 30.0,
+   "handicap": 30,
+   "value": 183.0
+  },
+  {
+   "category": "off_the_tee",
+   "handicap": 29.424603174603178,
    "value": 185.41666666666666
   },
   {
    "category": "off_the_tee",
-   "handicap": 30.0,
+   "handicap": 28.581349206349206,
    "value": 188.95833333333334
   },
   {
    "category": "off_the_tee",
-   "handicap": 30.0,
-   "value": 191.0
-  },
-  {
-   "category": "off_the_tee",
-   "handicap": 29.558823529411764,
+   "handicap": 27.738095238095237,
    "value": 192.5
   },
   {
    "category": "off_the_tee",
-   "handicap": 28.517156862745104,
+   "handicap": 26.894841269841272,
    "value": 196.04166666666666
   },
   {
    "category": "off_the_tee",
-   "handicap": 27.475490196078425,
+   "handicap": 26.0515873015873,
    "value": 199.58333333333334
   },
   {
    "category": "off_the_tee",
-   "handicap": 26.433823529411764,
+   "handicap": 25.208333333333332,
    "value": 203.125
   },
   {
    "category": "off_the_tee",
-   "handicap": 25.392156862745104,
+   "handicap": 25.0,
+   "value": 204.0
+  },
+  {
+   "category": "off_the_tee",
+   "handicap": 24.365079365079367,
    "value": 206.66666666666666
   },
   {
    "category": "off_the_tee",
-   "handicap": 25.0,
-   "value": 208.0
-  },
-  {
-   "category": "off_the_tee",
-   "handicap": 24.35049019607843,
+   "handicap": 23.521825396825395,
    "value": 210.20833333333334
   },
   {
    "category": "off_the_tee",
-   "handicap": 23.308823529411764,
+   "handicap": 22.678571428571427,
    "value": 213.75
   },
   {
    "category": "off_the_tee",
-   "handicap": 22.267156862745093,
+   "handicap": 22.0,
+   "value": 216.6
+  },
+  {
+   "category": "off_the_tee",
+   "handicap": 21.835317460317455,
    "value": 217.29166666666669
   },
   {
    "category": "off_the_tee",
-   "handicap": 22.000000000000004,
-   "value": 218.2
-  },
-  {
-   "category": "off_the_tee",
-   "handicap": 21.22549019607844,
+   "handicap": 20.992063492063497,
    "value": 220.83333333333331
   },
   {
    "category": "off_the_tee",
-   "handicap": 20.183823529411764,
+   "handicap": 20.148809523809526,
    "value": 224.375
   },
   {
@@ -3368,57 +3368,62 @@
   },
   {
    "category": "off_the_tee",
-   "handicap": 19.142156862745093,
+   "handicap": 18.674242424242415,
    "value": 227.91666666666669
   },
   {
    "category": "off_the_tee",
-   "handicap": 18.10049019607844,
+   "handicap": 17.06439393939395,
    "value": 231.45833333333331
   },
   {
    "category": "off_the_tee",
-   "handicap": 17.058823529411764,
+   "handicap": 17.000000000000004,
+   "value": 231.6
+  },
+  {
+   "category": "off_the_tee",
+   "handicap": 15.454545454545455,
    "value": 235.0
   },
   {
    "category": "off_the_tee",
-   "handicap": 17.000000000000004,
-   "value": 235.2
+   "handicap": 15.0,
+   "value": 236.0
   },
   {
    "category": "off_the_tee",
-   "handicap": 16.017156862745093,
+   "handicap": 14.447463768115938,
    "value": 238.54166666666669
   },
   {
    "category": "off_the_tee",
-   "handicap": 14.975490196078436,
+   "handicap": 13.677536231884062,
    "value": 242.08333333333331
   },
   {
    "category": "off_the_tee",
-   "handicap": 13.933823529411764,
+   "handicap": 13.3,
+   "value": 243.82
+  },
+  {
+   "category": "off_the_tee",
+   "handicap": 12.907608695652174,
    "value": 245.625
   },
   {
    "category": "off_the_tee",
-   "handicap": 13.3,
-   "value": 247.78
-  },
-  {
-   "category": "off_the_tee",
-   "handicap": 12.892156862745093,
+   "handicap": 12.137681159420286,
    "value": 249.16666666666669
   },
   {
    "category": "off_the_tee",
-   "handicap": 11.850490196078438,
+   "handicap": 11.36775362318841,
    "value": 252.70833333333331
   },
   {
    "category": "off_the_tee",
-   "handicap": 10.808823529411764,
+   "handicap": 10.597826086956522,
    "value": 256.25
   },
   {
@@ -3428,52 +3433,57 @@
   },
   {
    "category": "off_the_tee",
-   "handicap": 9.695512820512814,
+   "handicap": 8.020833333333286,
    "value": 259.7916666666667
   },
   {
    "category": "off_the_tee",
-   "handicap": 8.333333333333341,
+   "handicap": 7.000000000000028,
+   "value": 260.2
+  },
+  {
+   "category": "off_the_tee",
+   "handicap": 5.0,
+   "value": 261.0
+  },
+  {
+   "category": "off_the_tee",
+   "handicap": 4.513888888888893,
    "value": 263.3333333333333
   },
   {
    "category": "off_the_tee",
-   "handicap": 6.999999999999996,
-   "value": 266.8
-  },
-  {
-   "category": "off_the_tee",
-   "handicap": 6.971153846153846,
+   "handicap": 3.7760416666666665,
    "value": 266.875
   },
   {
    "category": "off_the_tee",
-   "handicap": 5.6089743589743515,
+   "handicap": 3.0381944444444406,
    "value": 270.4166666666667
   },
   {
    "category": "off_the_tee",
-   "handicap": 4.246794871794879,
+   "handicap": 2.5,
+   "value": 273.0
+  },
+  {
+   "category": "off_the_tee",
+   "handicap": 2.3003472222222263,
    "value": 273.9583333333333
   },
   {
    "category": "off_the_tee",
-   "handicap": 2.8846153846153846,
+   "handicap": 1.5625,
    "value": 277.5
   },
   {
    "category": "off_the_tee",
-   "handicap": 2.5,
-   "value": 278.5
-  },
-  {
-   "category": "off_the_tee",
-   "handicap": 1.522435897435912,
+   "handicap": 0.8246527777777857,
    "value": 281.04166666666663
   },
   {
    "category": "off_the_tee",
-   "handicap": 0.16025641025639567,
+   "handicap": 0.08680555555554766,
    "value": 284.58333333333337
   },
   {
@@ -3538,42 +3548,47 @@
   },
   {
    "category": "approach",
-   "handicap": 28.511904761904763,
+   "handicap": 30.0,
    "value": 2.0833333333333335
   },
   {
    "category": "approach",
-   "handicap": 27.023809523809522,
+   "handicap": 30.0,
    "value": 4.166666666666667
   },
   {
    "category": "approach",
-   "handicap": 25.535714285714285,
+   "handicap": 30,
+   "value": 5.7857142857142865
+  },
+  {
+   "category": "approach",
+   "handicap": 29.27777777777778,
    "value": 6.25
   },
   {
    "category": "approach",
-   "handicap": 25.0,
-   "value": 7.0
-  },
-  {
-   "category": "approach",
-   "handicap": 24.047619047619047,
+   "handicap": 26.037037037037038,
    "value": 8.333333333333334
   },
   {
    "category": "approach",
-   "handicap": 22.55952380952381,
+   "handicap": 25.0,
+   "value": 9.0
+  },
+  {
+   "category": "approach",
+   "handicap": 23.583333333333336,
    "value": 10.416666666666666
   },
   {
    "category": "approach",
    "handicap": 22.0,
-   "value": 11.2
+   "value": 12.0
   },
   {
    "category": "approach",
-   "handicap": 21.07142857142857,
+   "handicap": 21.5,
    "value": 12.5
   },
   {
@@ -3878,43 +3893,38 @@
   },
   {
    "category": "around_green",
-   "handicap": 30.0,
+   "handicap": 30,
+   "value": 19.0
+  },
+  {
+   "category": "around_green",
+   "handicap": 28.47222222222222,
    "value": 20.833333333333332
   },
   {
    "category": "around_green",
-   "handicap": 30.0,
+   "handicap": 26.73611111111111,
    "value": 22.916666666666668
   },
   {
    "category": "around_green",
-   "handicap": 30.0,
-   "value": 23.0
-  },
-  {
-   "category": "around_green",
-   "handicap": 27.5,
+   "handicap": 25.0,
    "value": 25.0
   },
   {
    "category": "around_green",
-   "handicap": 25.0,
-   "value": 27.0
-  },
-  {
-   "category": "around_green",
-   "handicap": 24.895833333333336,
+   "handicap": 23.26388888888889,
    "value": 27.083333333333332
   },
   {
    "category": "around_green",
-   "handicap": 22.291666666666664,
-   "value": 29.166666666666668
+   "handicap": 22.0,
+   "value": 28.6
   },
   {
    "category": "around_green",
-   "handicap": 22.0,
-   "value": 29.4
+   "handicap": 21.52777777777778,
+   "value": 29.166666666666668
   },
   {
    "category": "around_green",
@@ -3923,32 +3933,37 @@
   },
   {
    "category": "around_green",
-   "handicap": 19.6875,
+   "handicap": 19.583333333333332,
    "value": 31.25
   },
   {
    "category": "around_green",
-   "handicap": 17.08333333333333,
+   "handicap": 17.000000000000004,
+   "value": 32.8
+  },
+  {
+   "category": "around_green",
+   "handicap": 16.111111111111107,
    "value": 33.333333333333336
   },
   {
    "category": "around_green",
-   "handicap": 17.0,
-   "value": 33.4
+   "handicap": 15.0,
+   "value": 34.0
   },
   {
    "category": "around_green",
-   "handicap": 14.47916666666667,
+   "handicap": 13.583333333333336,
    "value": 35.416666666666664
   },
   {
    "category": "around_green",
-   "handicap": 13.3,
-   "value": 36.36
+   "handicap": 13.299999999999997,
+   "value": 35.7
   },
   {
    "category": "around_green",
-   "handicap": 11.875,
+   "handicap": 11.5,
    "value": 37.5
   },
   {
@@ -3958,47 +3973,52 @@
   },
   {
    "category": "around_green",
-   "handicap": 9.611111111111109,
+   "handicap": 9.635416666666664,
    "value": 39.583333333333336
   },
   {
    "category": "around_green",
-   "handicap": 8.222222222222223,
+   "handicap": 8.333333333333336,
    "value": 41.666666666666664
   },
   {
    "category": "around_green",
-   "handicap": 7.0,
-   "value": 43.5
-  },
-  {
-   "category": "around_green",
-   "handicap": 6.833333333333333,
+   "handicap": 7.03125,
    "value": 43.75
   },
   {
    "category": "around_green",
-   "handicap": 5.444444444444443,
+   "handicap": 7.000000000000002,
+   "value": 43.8
+  },
+  {
+   "category": "around_green",
+   "handicap": 5.729166666666665,
    "value": 45.833333333333336
   },
   {
    "category": "around_green",
-   "handicap": 4.055555555555557,
+   "handicap": 5.0,
+   "value": 47.0
+  },
+  {
+   "category": "around_green",
+   "handicap": 4.345238095238097,
    "value": 47.916666666666664
   },
   {
    "category": "around_green",
-   "handicap": 2.6666666666666665,
+   "handicap": 2.857142857142857,
    "value": 50.0
   },
   {
    "category": "around_green",
    "handicap": 2.5,
-   "value": 50.25
+   "value": 50.5
   },
   {
    "category": "around_green",
-   "handicap": 1.2777777777777761,
+   "handicap": 1.3690476190476173,
    "value": 52.083333333333336
   },
   {
@@ -4208,32 +4228,37 @@
   },
   {
    "category": "putting",
-   "handicap": 0.7692307692307797,
+   "handicap": 1.250000000000011,
    "value": 30.0
   },
   {
    "category": "putting",
-   "handicap": 2.4999999999999933,
-   "value": 30.224999999999998
+   "handicap": 2.500000000000022,
+   "value": 30.1
   },
   {
    "category": "putting",
-   "handicap": 3.6538461538461626,
+   "handicap": 5.0,
+   "value": 30.3
+  },
+  {
+   "category": "putting",
+   "handicap": 5.416666666666663,
    "value": 30.375
   },
   {
    "category": "putting",
-   "handicap": 6.538461538461545,
+   "handicap": 7.0,
+   "value": 30.66
+  },
+  {
+   "category": "putting",
+   "handicap": 7.5,
    "value": 30.75
   },
   {
    "category": "putting",
-   "handicap": 6.999999999999997,
-   "value": 30.81
-  },
-  {
-   "category": "putting",
-   "handicap": 9.423076923076929,
+   "handicap": 9.583333333333336,
    "value": 31.125
   },
   {
@@ -4243,42 +4268,47 @@
   },
   {
    "category": "putting",
-   "handicap": 11.363636363636367,
+   "handicap": 11.666666666666666,
    "value": 31.5
   },
   {
    "category": "putting",
-   "handicap": 13.068181818181822,
+   "handicap": 13.299999999999999,
+   "value": 31.794
+  },
+  {
+   "category": "putting",
+   "handicap": 13.749999999999995,
    "value": 31.875
   },
   {
    "category": "putting",
-   "handicap": 13.299999999999997,
-   "value": 31.926
+   "handicap": 15.0,
+   "value": 32.1
   },
   {
    "category": "putting",
-   "handicap": 14.772727272727277,
+   "handicap": 15.576923076923073,
    "value": 32.25
   },
   {
    "category": "putting",
-   "handicap": 16.477272727272734,
+   "handicap": 16.99999999999999,
+   "value": 32.62
+  },
+  {
+   "category": "putting",
+   "handicap": 17.019230769230766,
    "value": 32.625
   },
   {
    "category": "putting",
-   "handicap": 17.000000000000014,
-   "value": 32.74
-  },
-  {
-   "category": "putting",
-   "handicap": 18.181818181818187,
+   "handicap": 18.461538461538463,
    "value": 33.0
   },
   {
    "category": "putting",
-   "handicap": 19.88636363636364,
+   "handicap": 19.90384615384616,
    "value": 33.375
   },
   {
@@ -4288,38 +4318,43 @@
   },
   {
    "category": "putting",
-   "handicap": 21.590909090909097,
+   "handicap": 21.944444444444457,
    "value": 33.75
   },
   {
    "category": "putting",
-   "handicap": 21.999999999999993,
-   "value": 33.839999999999996
+   "handicap": 22.0,
+   "value": 33.76
   },
   {
    "category": "putting",
-   "handicap": 23.295454545454554,
+   "handicap": 24.027777777777793,
    "value": 34.125
   },
   {
    "category": "putting",
-   "handicap": 25.000000000000007,
+   "handicap": 25.0,
+   "value": 34.3
+  },
+  {
+   "category": "putting",
+   "handicap": 26.11111111111113,
    "value": 34.5
   },
   {
    "category": "putting",
-   "handicap": 26.704545454545464,
+   "handicap": 28.194444444444464,
    "value": 34.875
   },
   {
    "category": "putting",
-   "handicap": 28.409090909090917,
-   "value": 35.25
+   "handicap": 30,
+   "value": 35.199999999999996
   },
   {
    "category": "putting",
-   "handicap": 29.999999999999982,
-   "value": 35.599999999999994
+   "handicap": 30.0,
+   "value": 35.25
   },
   {
    "category": "putting",
@@ -9130,21 +9165,21 @@
      "category_handicap": 17.999999999999996,
      "stat": "driver_yd",
      "strokes": 1.3133333333333326,
-     "value": 231.8
+     "value": 229.4
     },
     {
      "category": "putting",
-     "category_handicap": 18.000000000000007,
+     "category_handicap": 18.00000000000001,
      "stat": "putts",
-     "strokes": 0.9733333333333347,
-     "value": 32.96
+     "strokes": 0.9733333333333356,
+     "value": 32.88
     },
     {
      "category": "around_green",
-     "category_handicap": 18.0,
+     "category_handicap": 17.999999999999996,
      "stat": "up_down_pct",
-     "strokes": 0.8,
-     "value": 32.6
+     "strokes": 0.7999999999999994,
+     "value": 32.2
     }
    ],
    "stats": {},
@@ -9190,31 +9225,31 @@
    "rows": [
     {
      "category": "approach",
-     "category_handicap": 30.0,
+     "category_handicap": 30,
      "stat": "gir_pct",
      "strokes": 11.670000000000002,
-     "value": 0.0
+     "value": 5.7857142857142865
     },
     {
      "category": "off_the_tee",
-     "category_handicap": 30.0,
+     "category_handicap": 30,
      "stat": "driver_yd",
      "strokes": 8.07,
-     "value": 191.0
+     "value": 183.0
     },
     {
      "category": "putting",
-     "category_handicap": 29.999999999999982,
+     "category_handicap": 30,
      "stat": "putts",
-     "strokes": 5.459999999999996,
-     "value": 35.599999999999994
+     "strokes": 5.46,
+     "value": 35.199999999999996
     },
     {
      "category": "around_green",
-     "category_handicap": 30.0,
+     "category_handicap": 30,
      "stat": "up_down_pct",
      "strokes": 4.8,
-     "value": 23.0
+     "value": 19.0
     }
    ],
    "stats": {},
@@ -9232,24 +9267,24 @@
     },
     {
      "category": "off_the_tee",
-     "category_handicap": 12.000000000000004,
+     "category_handicap": 11.999999999999998,
      "stat": "driver_yd",
-     "strokes": 3.360000000000001,
-     "value": 252.2
+     "strokes": 3.36,
+     "value": 249.8
     },
     {
      "category": "around_green",
-     "category_handicap": 12.000000000000002,
+     "category_handicap": 12.0,
      "stat": "up_down_pct",
-     "strokes": 1.9200000000000002,
-     "value": 37.4
+     "strokes": 1.92,
+     "value": 37.0
     },
     {
      "category": "putting",
-     "category_handicap": 12.000000000000007,
+     "category_handicap": 11.999999999999993,
      "stat": "putts",
-     "strokes": 1.920000000000001,
-     "value": 31.64
+     "strokes": 1.9199999999999988,
+     "value": 31.56
     }
    ],
    "stats": {},
@@ -9267,24 +9302,24 @@
     },
     {
      "category": "off_the_tee",
-     "category_handicap": 13.999999999999998,
+     "category_handicap": 14.0,
      "stat": "driver_yd",
-     "strokes": 2.7866666666666666,
-     "value": 245.4
+     "strokes": 2.786666666666667,
+     "value": 240.6
     },
     {
      "category": "putting",
-     "category_handicap": 13.999999999999996,
+     "category_handicap": 14.000000000000004,
      "stat": "putts",
-     "strokes": 1.626666666666666,
-     "value": 32.08
+     "strokes": 1.6266666666666674,
+     "value": 31.92
     },
     {
      "category": "around_green",
-     "category_handicap": 14.000000000000004,
+     "category_handicap": 14.0,
      "stat": "up_down_pct",
-     "strokes": 1.6000000000000005,
-     "value": 35.8
+     "strokes": 1.6,
+     "value": 35.0
     }
    ],
    "stats": {},
@@ -9298,28 +9333,28 @@
      "category_handicap": 28.0,
      "stat": "gir_pct",
      "strokes": 1.9,
-     "value": 2.8000000000000007
+     "value": 7.071428571428572
     },
     {
      "category": "off_the_tee",
-     "category_handicap": 27.999999999999996,
+     "category_handicap": 28.0,
      "stat": "driver_yd",
-     "strokes": 1.2999999999999992,
-     "value": 197.8
+     "strokes": 1.3,
+     "value": 191.4
     },
     {
      "category": "putting",
-     "category_handicap": 27.999999999999993,
+     "category_handicap": 28.0,
      "stat": "putts",
-     "strokes": 0.9999999999999987,
-     "value": 35.16
+     "strokes": 1.0,
+     "value": 34.839999999999996
     },
     {
      "category": "around_green",
      "category_handicap": 28.0,
      "stat": "up_down_pct",
      "strokes": 0.8,
-     "value": 24.6
+     "value": 21.4
     }
    ],
    "stats": {},
@@ -9337,24 +9372,24 @@
     },
     {
      "category": "off_the_tee",
-     "category_handicap": 1.0000000000000087,
+     "category_handicap": 1.0000000000000024,
      "stat": "driver_yd",
-     "strokes": 0.28000000000000247,
-     "value": 282.4
+     "strokes": 0.2800000000000007,
+     "value": 280.2
     },
     {
      "category": "around_green",
-     "category_handicap": 1.0,
+     "category_handicap": 0.999999999999999,
      "stat": "up_down_pct",
-     "strokes": 0.16,
-     "value": 52.5
+     "strokes": 0.15999999999999984,
+     "value": 52.6
     },
     {
      "category": "putting",
-     "category_handicap": 0.9999999999999918,
+     "category_handicap": 1.0000000000000178,
      "stat": "putts",
-     "strokes": 0.1599999999999987,
-     "value": 30.029999999999998
+     "strokes": 0.16000000000000283,
+     "value": 29.98
     }
    ],
    "stats": {},
@@ -9372,24 +9407,24 @@
     },
     {
      "category": "off_the_tee",
-     "category_handicap": 13.500000000000002,
+     "category_handicap": 13.499999999999998,
      "stat": "driver_yd",
-     "strokes": 0.34270833333333384,
-     "value": 247.1
+     "strokes": 0.3427083333333329,
+     "value": 242.9
     },
     {
      "category": "putting",
-     "category_handicap": 13.5,
+     "category_handicap": 13.500000000000005,
      "stat": "putts",
-     "strokes": 0.21458333333333335,
-     "value": 31.97
+     "strokes": 0.2145833333333343,
+     "value": 31.830000000000002
     },
     {
      "category": "around_green",
-     "category_handicap": 13.499999999999996,
+     "category_handicap": 13.5,
      "stat": "up_down_pct",
-     "strokes": 0.19999999999999943,
-     "value": 36.2
+     "strokes": 0.2,
+     "value": 35.5
     }
    ],
    "stats": {},
@@ -9410,18 +9445,18 @@
      "category_handicap": 17.999999999999996,
      "stat": "driver_yd",
      "strokes": 1.3133333333333326,
-     "value": 231.8
+     "value": 229.4
     },
     {
      "category": "around_green",
-     "category_handicap": 18.0,
+     "category_handicap": 17.999999999999996,
      "stat": "up_down_pct",
-     "strokes": 0.8,
-     "value": 32.6
+     "strokes": 0.7999999999999994,
+     "value": 32.2
     },
     {
      "category": "putting",
-     "category_handicap": 0.7692307692307797,
+     "category_handicap": 1.250000000000011,
      "stat": "putts",
      "strokes": 0,
      "value": 30
@@ -9441,25 +9476,25 @@
      "category_handicap": 24.0,
      "stat": "gir_pct",
      "strokes": 3.04,
-     "value": 8.4
+     "value": 10.0
     },
     {
      "category": "putting",
-     "category_handicap": 24.000000000000014,
+     "category_handicap": 24.0,
      "stat": "putts",
-     "strokes": 1.600000000000003,
-     "value": 34.28
+     "strokes": 1.6,
+     "value": 34.12
     },
     {
      "category": "off_the_tee",
-     "category_handicap": 12.647058823529411,
+     "category_handicap": 11.956521739130435,
      "stat": "driver_yd",
      "strokes": 0,
      "value": 250
     },
     {
      "category": "around_green",
-     "category_handicap": 6.0,
+     "category_handicap": 6.25,
      "stat": "up_down_pct",
      "strokes": 0,
      "value": 45
@@ -9475,18 +9510,18 @@
    "handicap": 15,
    "rows": [
     {
-     "category": "off_the_tee",
-     "category_handicap": 15.588235294117647,
-     "stat": "driver_yd",
-     "strokes": 1.5229411764705882,
-     "value": 240
+     "category": "putting",
+     "category_handicap": 18.461538461538463,
+     "stat": "putts",
+     "strokes": 1.5523076923076928,
+     "value": 33
     },
     {
-     "category": "putting",
-     "category_handicap": 18.181818181818187,
-     "stat": "putts",
-     "strokes": 1.4963636363636375,
-     "value": 33
+     "category": "off_the_tee",
+     "category_handicap": 14.130434782608695,
+     "stat": "driver_yd",
+     "strokes": 1.1413925645872716,
+     "value": 240
     },
     {
      "category": "approach",
@@ -9497,7 +9532,7 @@
     },
     {
      "category": "around_green",
-     "category_handicap": 9.333333333333334,
+     "category_handicap": 9.375,
      "stat": "up_down_pct",
      "strokes": 0,
      "value": 40
@@ -9516,23 +9551,23 @@
    "rows": [
     {
      "category": "off_the_tee",
-     "category_handicap": 13.999999999999998,
+     "category_handicap": 14.0,
      "stat": "driver_yd",
-     "strokes": 2.7866666666666666,
-     "value": 245.4
+     "strokes": 2.786666666666667,
+     "value": 240.6
     },
     {
      "category": "around_green",
-     "category_handicap": 14.000000000000004,
+     "category_handicap": 14.0,
      "stat": "up_down_pct",
-     "strokes": 1.6000000000000005,
-     "value": 35.8
+     "strokes": 1.6,
+     "value": 35.0
     },
     {
      "category": "putting",
-     "category_handicap": 8.461538461538467,
+     "category_handicap": 8.888888888888891,
      "stat": "putts",
-     "strokes": 0.7138461538461547,
+     "strokes": 0.7822222222222226,
      "value": 31
     },
     {
@@ -9554,9 +9589,9 @@
    "rows": [
     {
      "category": "off_the_tee",
-     "category_handicap": 18.529411764705884,
+     "category_handicap": 17.727272727272727,
      "stat": "driver_yd",
-     "strokes": 3.40764705882353,
+     "strokes": 3.199090909090909,
      "value": 230
     },
     {
@@ -9568,17 +9603,17 @@
     },
     {
      "category": "around_green",
-     "category_handicap": 12.000000000000002,
+     "category_handicap": 12.0,
      "stat": "up_down_pct",
-     "strokes": 0.9600000000000003,
-     "value": 37.4
+     "strokes": 0.96,
+     "value": 37.0
     },
     {
      "category": "putting",
-     "category_handicap": 12.000000000000007,
+     "category_handicap": 11.999999999999993,
      "stat": "putts",
-     "strokes": 0.9600000000000011,
-     "value": 31.64
+     "strokes": 0.9599999999999989,
+     "value": 31.56
     }
    ],
    "stats": {
@@ -9594,28 +9629,28 @@
      "category_handicap": 22.0,
      "stat": "gir_pct",
      "strokes": 5.83,
-     "value": 11.2
+     "value": 12.0
     },
     {
      "category": "off_the_tee",
-     "category_handicap": 22.000000000000004,
+     "category_handicap": 22.0,
      "stat": "driver_yd",
-     "strokes": 4.030000000000001,
-     "value": 218.2
+     "strokes": 4.03,
+     "value": 216.6
     },
     {
      "category": "putting",
-     "category_handicap": 21.999999999999993,
+     "category_handicap": 22.0,
      "stat": "putts",
-     "strokes": 2.7399999999999984,
-     "value": 33.839999999999996
+     "strokes": 2.74,
+     "value": 33.76
     },
     {
      "category": "around_green",
      "category_handicap": 22.0,
      "stat": "up_down_pct",
      "strokes": 2.4000000000000004,
-     "value": 29.4
+     "value": 28.6
     }
    ],
    "stats": {
@@ -9791,31 +9826,31 @@
    "rows": [
     {
      "category": "approach",
-     "category_handicap": 26.42857142857143,
+     "category_handicap": 30.0,
      "stat": "gir_pct",
-     "strokes": 7.512857142857143,
+     "strokes": 8.870000000000001,
      "value": 5
     },
     {
      "category": "off_the_tee",
-     "category_handicap": 22.000000000000004,
+     "category_handicap": 22.0,
      "stat": "driver_yd",
-     "strokes": 4.030000000000001,
-     "value": 218.2
+     "strokes": 4.03,
+     "value": 216.6
     },
     {
      "category": "putting",
-     "category_handicap": 21.999999999999993,
+     "category_handicap": 22.0,
      "stat": "putts",
-     "strokes": 2.7399999999999984,
-     "value": 33.839999999999996
+     "strokes": 2.74,
+     "value": 33.76
     },
     {
      "category": "around_green",
      "category_handicap": 22.0,
      "stat": "up_down_pct",
      "strokes": 2.4000000000000004,
-     "value": 29.4
+     "value": 28.6
     }
    ],
    "stats": {
@@ -9828,24 +9863,24 @@
    "rows": [
     {
      "category": "off_the_tee",
-     "category_handicap": 22.000000000000004,
+     "category_handicap": 22.0,
      "stat": "driver_yd",
-     "strokes": 4.030000000000001,
-     "value": 218.2
+     "strokes": 4.03,
+     "value": 216.6
     },
     {
      "category": "putting",
-     "category_handicap": 21.999999999999993,
+     "category_handicap": 22.0,
      "stat": "putts",
-     "strokes": 2.7399999999999984,
-     "value": 33.839999999999996
+     "strokes": 2.74,
+     "value": 33.76
     },
     {
      "category": "around_green",
      "category_handicap": 22.0,
      "stat": "up_down_pct",
      "strokes": 2.4000000000000004,
-     "value": 29.4
+     "value": 28.6
     },
     {
      "category": "approach",
@@ -9868,7 +9903,7 @@
      "category_handicap": 22.0,
      "stat": "gir_pct",
      "strokes": 5.83,
-     "value": 11.2
+     "value": 12.0
     },
     {
      "category": "putting",
@@ -9879,23 +9914,97 @@
     },
     {
      "category": "off_the_tee",
-     "category_handicap": 22.000000000000004,
+     "category_handicap": 22.0,
      "stat": "driver_yd",
-     "strokes": 4.030000000000001,
-     "value": 218.2
+     "strokes": 4.03,
+     "value": 216.6
     },
     {
      "category": "around_green",
      "category_handicap": 22.0,
      "stat": "up_down_pct",
      "strokes": 2.4000000000000004,
-     "value": 29.4
+     "value": 28.6
     }
    ],
    "stats": {
     "putts": 35.6
    },
    "target": 7
+  },
+  {
+   "handicap": 30,
+   "rows": [
+    {
+     "category": "approach",
+     "category_handicap": 29.993333333333336,
+     "stat": "gir_pct",
+     "strokes": 1.8974666666666677,
+     "value": 5.79
+    },
+    {
+     "category": "off_the_tee",
+     "category_handicap": 30,
+     "stat": "driver_yd",
+     "strokes": 1.3,
+     "value": 183.0
+    },
+    {
+     "category": "putting",
+     "category_handicap": 30,
+     "stat": "putts",
+     "strokes": 1.0,
+     "value": 35.199999999999996
+    },
+    {
+     "category": "around_green",
+     "category_handicap": 30,
+     "stat": "up_down_pct",
+     "strokes": 0.8,
+     "value": 19.0
+    }
+   ],
+   "stats": {
+    "gir_pct": 5.79
+   },
+   "target": 25
+  },
+  {
+   "handicap": 27,
+   "rows": [
+    {
+     "category": "off_the_tee",
+     "category_handicap": 27.0,
+     "stat": "driver_yd",
+     "strokes": 1.3,
+     "value": 195.6
+    },
+    {
+     "category": "approach",
+     "category_handicap": 25.0,
+     "stat": "gir_pct",
+     "strokes": 1.1400000000000001,
+     "value": 9
+    },
+    {
+     "category": "putting",
+     "category_handicap": 27.0,
+     "stat": "putts",
+     "strokes": 1.0,
+     "value": 34.66
+    },
+    {
+     "category": "around_green",
+     "category_handicap": 27.0,
+     "stat": "up_down_pct",
+     "strokes": 0.8,
+     "value": 22.6
+    }
+   ],
+   "stats": {
+    "gir_pct": 9
+   },
+   "target": 22
   },
   {
    "handicap": 22,
@@ -9905,7 +10014,7 @@
      "category_handicap": 22.0,
      "stat": "gir_pct",
      "strokes": 5.83,
-     "value": 11.2
+     "value": 12.0
     },
     {
      "category": "putting",
@@ -9916,17 +10025,17 @@
     },
     {
      "category": "off_the_tee",
-     "category_handicap": 22.000000000000004,
+     "category_handicap": 22.0,
      "stat": "driver_yd",
-     "strokes": 4.030000000000001,
-     "value": 218.2
+     "strokes": 4.03,
+     "value": 216.6
     },
     {
      "category": "around_green",
      "category_handicap": 22.0,
      "stat": "up_down_pct",
      "strokes": 2.4000000000000004,
-     "value": 29.4
+     "value": 28.6
     }
    ],
    "stats": {
@@ -9942,28 +10051,28 @@
      "category_handicap": 22.0,
      "stat": "gir_pct",
      "strokes": 5.83,
-     "value": 11.2
+     "value": 12.0
     },
     {
      "category": "off_the_tee",
-     "category_handicap": 22.000000000000004,
+     "category_handicap": 22.0,
      "stat": "driver_yd",
-     "strokes": 4.030000000000001,
-     "value": 218.2
+     "strokes": 4.03,
+     "value": 216.6
     },
     {
      "category": "around_green",
-     "category_handicap": 30.0,
+     "category_handicap": 26.666666666666668,
      "stat": "up_down_pct",
-     "strokes": 3.6799999999999997,
+     "strokes": 3.146666666666667,
      "value": 23
     },
     {
      "category": "putting",
-     "category_handicap": 21.999999999999993,
+     "category_handicap": 22.0,
      "stat": "putts",
-     "strokes": 2.7399999999999984,
-     "value": 33.839999999999996
+     "strokes": 2.74,
+     "value": 33.76
     }
    ],
    "stats": {
@@ -9975,32 +10084,32 @@
    "handicap": 22,
    "rows": [
     {
-     "category": "off_the_tee",
-     "category_handicap": 30.0,
-     "stat": "driver_yd",
-     "strokes": 6.11,
-     "value": 191
-    },
-    {
      "category": "approach",
      "category_handicap": 22.0,
      "stat": "gir_pct",
      "strokes": 5.83,
-     "value": 11.2
+     "value": 12.0
+    },
+    {
+     "category": "off_the_tee",
+     "category_handicap": 28.095238095238095,
+     "stat": "driver_yd",
+     "strokes": 5.614761904761904,
+     "value": 191
     },
     {
      "category": "putting",
-     "category_handicap": 21.999999999999993,
+     "category_handicap": 22.0,
      "stat": "putts",
-     "strokes": 2.7399999999999984,
-     "value": 33.839999999999996
+     "strokes": 2.74,
+     "value": 33.76
     },
     {
      "category": "around_green",
      "category_handicap": 22.0,
      "stat": "up_down_pct",
      "strokes": 2.4000000000000004,
-     "value": 29.4
+     "value": 28.6
     }
    ],
    "stats": {
@@ -10016,21 +10125,21 @@
      "category_handicap": 22.0,
      "stat": "gir_pct",
      "strokes": 5.83,
-     "value": 11.2
+     "value": 12.0
     },
     {
      "category": "putting",
-     "category_handicap": 21.999999999999993,
+     "category_handicap": 22.0,
      "stat": "putts",
-     "strokes": 2.7399999999999984,
-     "value": 33.839999999999996
+     "strokes": 2.74,
+     "value": 33.76
     },
     {
      "category": "around_green",
      "category_handicap": 22.0,
      "stat": "up_down_pct",
      "strokes": 2.4000000000000004,
-     "value": 29.4
+     "value": 28.6
     },
     {
      "category": "off_the_tee",
@@ -10056,24 +10165,24 @@
      "value": 21
     },
     {
-     "category": "off_the_tee",
-     "category_handicap": 15.0,
-     "stat": "driver_yd",
-     "strokes": 1.09,
-     "value": 242
-    },
-    {
      "category": "putting",
-     "category_handicap": 14.999999999999993,
+     "category_handicap": 15.769230769230754,
      "stat": "putts",
-     "strokes": 0.6999999999999986,
+     "strokes": 0.8538461538461509,
      "value": 32.3
     },
     {
+     "category": "off_the_tee",
+     "category_handicap": 13.695652173913043,
+     "stat": "driver_yd",
+     "strokes": 0.7451984877126654,
+     "value": 242
+    },
+    {
      "category": "around_green",
-     "category_handicap": 15.0,
+     "category_handicap": 14.0,
      "stat": "up_down_pct",
-     "strokes": 0.64,
+     "strokes": 0.48,
      "value": 35
     }
    ],
@@ -10184,16 +10293,16 @@
     },
     {
      "category": "around_green",
-     "category_handicap": 30.0,
+     "category_handicap": 29.166666666666668,
      "stat": "up_down_pct",
-     "strokes": 1.44,
+     "strokes": 1.3066666666666669,
      "value": 20
     },
     {
      "category": "approach",
-     "category_handicap": 21.07142857142857,
+     "category_handicap": 21.5,
      "stat": "gir_pct",
-     "strokes": 0.027142857142856372,
+     "strokes": 0.19,
      "value": 12.5
     }
    ],
@@ -10210,24 +10319,24 @@
    "rows": [
     {
      "category": "off_the_tee",
-     "category_handicap": 8.000000000000004,
+     "category_handicap": 7.999999999999972,
      "stat": "driver_yd",
-     "strokes": 1.400000000000001,
-     "value": 264.2
+     "strokes": 1.3999999999999921,
+     "value": 259.8
     },
     {
      "category": "around_green",
-     "category_handicap": 8.0,
+     "category_handicap": 7.999999999999998,
      "stat": "up_down_pct",
-     "strokes": 0.8,
-     "value": 42.0
+     "strokes": 0.7999999999999997,
+     "value": 42.2
     },
     {
      "category": "putting",
-     "category_handicap": 7.999999999999989,
+     "category_handicap": 8.0,
      "stat": "putts",
-     "strokes": 0.7999999999999983,
-     "value": 30.939999999999998
+     "strokes": 0.8,
+     "value": 30.84
     },
     {
      "category": "approach",
@@ -10254,17 +10363,17 @@
     },
     {
      "category": "off_the_tee",
-     "category_handicap": 3.0000000000000044,
+     "category_handicap": 2.999999999999995,
      "stat": "driver_yd",
-     "strokes": 0.8400000000000013,
-     "value": 277.2
+     "strokes": 0.8399999999999987,
+     "value": 270.6
     },
     {
      "category": "around_green",
-     "category_handicap": 3.0,
+     "category_handicap": 3.000000000000002,
      "stat": "up_down_pct",
-     "strokes": 0.48,
-     "value": 49.5
+     "strokes": 0.48000000000000037,
+     "value": 49.8
     },
     {
      "category": "putting",
@@ -10291,21 +10400,21 @@
     },
     {
      "category": "off_the_tee",
-     "category_handicap": 12.999999999999996,
+     "category_handicap": 13.000000000000004,
      "stat": "driver_yd",
-     "strokes": 0.27666666666666573,
-     "value": 248.8
+     "strokes": 0.27666666666666767,
+     "value": 245.2
     },
     {
      "category": "putting",
-     "category_handicap": 13.000000000000002,
+     "category_handicap": 13.000000000000007,
      "stat": "putts",
-     "strokes": 0.16666666666666696,
-     "value": 31.86
+     "strokes": 0.1666666666666679,
+     "value": 31.740000000000002
     },
     {
      "category": "around_green",
-     "category_handicap": 2.3333333333333335,
+     "category_handicap": 2.5,
      "stat": "up_down_pct",
      "strokes": 0,
      "value": 50.5
@@ -10328,21 +10437,21 @@
     },
     {
      "category": "putting",
-     "category_handicap": 18.181818181818187,
+     "category_handicap": 18.461538461538463,
      "stat": "putts",
-     "strokes": 0.8296969696969708,
+     "strokes": 0.8856410256410261,
      "value": 33
     },
     {
      "category": "around_green",
-     "category_handicap": 17.0,
+     "category_handicap": 17.000000000000004,
      "stat": "up_down_pct",
-     "strokes": 0.48,
-     "value": 33.4
+     "strokes": 0.48000000000000054,
+     "value": 32.8
     },
     {
      "category": "off_the_tee",
-     "category_handicap": 5.769230769230769,
+     "category_handicap": 3.125,
      "stat": "driver_yd",
      "strokes": 0,
      "value": 270
@@ -10359,23 +10468,23 @@
    "rows": [
     {
      "category": "off_the_tee",
-     "category_handicap": 19.0,
+     "category_handicap": 19.000000000000007,
      "stat": "driver_yd",
-     "strokes": 1.4375,
-     "value": 228.4
+     "strokes": 1.4375000000000018,
+     "value": 227.2
     },
     {
      "category": "putting",
      "category_handicap": 19.000000000000007,
      "stat": "putts",
      "strokes": 1.0850000000000015,
-     "value": 33.18
+     "value": 33.14
     },
     {
      "category": "around_green",
-     "category_handicap": 17.5,
+     "category_handicap": 16.666666666666668,
      "stat": "up_down_pct",
-     "strokes": 0.64,
+     "strokes": 0.5066666666666668,
      "value": 33
     },
     {
@@ -10437,17 +10546,24 @@
    "rows": [
     {
      "category": "off_the_tee",
-     "category_handicap": 6.000000000000009,
+     "category_handicap": 5.999999999999943,
      "stat": "driver_yd",
-     "strokes": 0.2800000000000025,
-     "value": 269.4
+     "strokes": 0.2799999999999841,
+     "value": 260.6
+    },
+    {
+     "category": "putting",
+     "category_handicap": 6.388888888888891,
+     "stat": "putts",
+     "strokes": 0.22222222222222257,
+     "value": 30.55
     },
     {
      "category": "around_green",
-     "category_handicap": 6.0,
+     "category_handicap": 6.000000000000001,
      "stat": "up_down_pct",
-     "strokes": 0.16,
-     "value": 45.0
+     "strokes": 0.16000000000000014,
+     "value": 45.4
     },
     {
      "category": "approach",
@@ -10455,13 +10571,6 @@
      "stat": "gir_pct",
      "strokes": 0,
      "value": 41
-    },
-    {
-     "category": "putting",
-     "category_handicap": 5.000000000000013,
-     "stat": "putts",
-     "strokes": 2.1316282072803005e-15,
-     "value": 30.55
     }
    ],
    "stats": {
@@ -10482,24 +10591,24 @@
     },
     {
      "category": "off_the_tee",
-     "category_handicap": 11.499999999999998,
+     "category_handicap": 11.500000000000002,
      "stat": "driver_yd",
-     "strokes": 2.5199999999999996,
-     "value": 253.9
+     "strokes": 2.520000000000001,
+     "value": 252.1
     },
     {
      "category": "putting",
-     "category_handicap": 12.500000000000004,
+     "category_handicap": 13.055555555555552,
      "stat": "putts",
-     "strokes": 1.6016666666666672,
+     "strokes": 1.696316872427983,
      "value": 31.75
     },
     {
      "category": "around_green",
-     "category_handicap": 11.500000000000004,
+     "category_handicap": 11.5,
      "stat": "up_down_pct",
-     "strokes": 1.4400000000000006,
-     "value": 37.8
+     "strokes": 1.44,
+     "value": 37.5
     }
    ],
    "stats": {
@@ -10512,9 +10621,9 @@
    "rows": [
     {
      "category": "approach",
-     "category_handicap": 29.642857142857142,
+     "category_handicap": 30.0,
      "stat": "gir_pct",
-     "strokes": 11.134285714285713,
+     "strokes": 11.27,
      "value": 0.5
     },
     {
@@ -10526,17 +10635,17 @@
     },
     {
      "category": "putting",
-     "category_handicap": 28.99999999999999,
+     "category_handicap": 29.0,
      "stat": "putts",
-     "strokes": 5.099999999999998,
-     "value": 35.379999999999995
+     "strokes": 5.1,
+     "value": 35.019999999999996
     },
     {
      "category": "around_green",
      "category_handicap": 29.0,
      "stat": "up_down_pct",
      "strokes": 4.48,
-     "value": 23.8
+     "value": 20.2
     }
    ],
    "stats": {

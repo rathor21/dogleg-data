@@ -9,8 +9,8 @@ Date: 2026-07-01 · Status: draft for Sunny's review
 ## Operating constraints
 
 - **Time:** one flagship analysis per month at most. Everything else reuses the model, the charts, or the audience.
-- **Platforms:** X posts as the brand, first person singular. LinkedIn posts come from Sunny personally with the plug line "Full model at Dogleg Data." Every chart carries the badge and source line, because charts travel farther than profiles.
-- **Quality bar:** nothing publishes without a source line, and modeled numbers stay labeled modeled. The peer-review habit is the brand's signature move; keep publishing what broke.
+- **Platforms:** X posts as the brand, first person singular. LinkedIn posts come from Sunny personally with the plug line "Full model at Dogleg Data." Every chart carries the mark and a source line, because charts travel farther than profiles.
+- **Quality bar:** nothing publishes without a source line, and every estimate says so. The peer-review habit is the brand's signature move; keep publishing what broke.
 
 ---
 
@@ -71,7 +71,7 @@ Goal: put finished work in front of the named targets. No pitch goes out before 
 ### How citations get earned (standing rules)
 
 1. **Tag the source every time their data appears.** Stagner, Arccos, Broadie, GOLFTEC, USGA/R&A. Tags on the post, source lines on the chart. Goodwill compounds; so does its absence.
-2. **Charts, never takes** (rule above). Podcasters cite artifacts, and a chart with a badge is an artifact.
+2. **Charts, never takes** (rule above). Podcasters cite artifacts, and a chart with our mark and a source line is an artifact.
 3. **Pitch finished work only.** Every pitch contains a completed, credited chart the recipient can use as-is. The only ask: "if it's useful, it's yours." No calls, no "would you be interested," no follow-up sequence. One polite nudge after two weeks, then done.
 
 ### Warm-pitch template (Golfwell / Benoit)
@@ -90,7 +90,7 @@ Adjust one line per recipient. For Benoit, name the specific piece of his that p
 
 ### What a brand needs to see before saying yes
 
-- **A consistent visual identity.** Badge on every chart, cream paper, fixed tier colors. A brand manager should recognize a Dogleg chart with the wordmark cropped out.
+- **A consistent visual identity.** Scoreboard green, white number tiles, hole maps and the fixed handicap colors in `.impeccable.md`. A brand manager should recognize a Dogleg chart with the wordmark cropped out.
 - **Cadence they can set a calendar by.** Twelve-plus weeks without ghosting. A skipped week gets announced, never silently dropped.
 - **Engagement quality over volume.** Saves and reposts from credible analytics and coaching accounts, submitted scramble reads, a citation or two. A small audience that includes the right hundred people beats a large one that includes nobody they know.
 

@@ -10,14 +10,14 @@ Every agent that writes prose uses the skill on its row, then the de-AI pass on 
 | LinkedIn drafts and carousel copy | writer | `linkedin-writer` | `humanizer` |
 | Tool page prose, analysis articles, about, cite, tools hub | writer | `sepia` write (technical articles route) | `sepia` review, then refactor |
 | Rewriting existing site copy | writer | `sepia` refactor (minimal edits) | `sepia` review |
-| Headlines, meta descriptions, home page hero, CTAs | writer | `brand-copywriter` | `humanizer` |
+| Headlines, meta descriptions, home page heading, button labels | writer | `brand-copywriter` | `humanizer` |
 | Outreach and cold email (Sunny sends) | local session only | `outreach-specialist` (Sunny's machine) | `humanizer` |
 | Issue comments, handoffs, PR descriptions | everyone | none | Sunny's rules below, no skill |
 
 ## Rules that override every skill
 
 1. Sunny's rules: no em dashes, no -ly adverbs, active voice with a person as subject, no "not X, but Y", no throat-clearing openers, no vague declaratives.
-2. Numbers never change in a rewrite. Every number keeps its source tag (measured, interpolated, modeled, S-number).
+2. Numbers never change in a rewrite. Every number keeps its label. On the first screen that is a plain source name or the word "estimate". In the sources fold it is the full tag (measured, interpolated, modeled, S-number).
 3. Voice on X is [voice.md](org/voice.md). When `linkedin-writer` asks you to pick a voice or a format, do not ask anyone. Pick the plainest format that fits and use Sunny's plain voice. Skip "viral" templates that need hype, invented stakes, or claims the sources don't back.
 4. LinkedIn copy is Sunny's first person and still goes through his review (no change to the LinkedIn rule).
 5. The job test in [publisher.md](org/publisher.md) applies to everything public.

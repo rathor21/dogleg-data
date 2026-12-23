@@ -70,7 +70,7 @@
   ],
   "HCP_MODEL": [
    0.0,
-   25.0
+   30.0
   ],
   "LADDER_YD": [
    100,
@@ -1100,11 +1100,11 @@
     "ans_label": "30 handicap from 150 yd, stimp 10",
     "catch_text": "The cup, 4¼ in across, and its catch zone: at stimp 10 a rolling ball that would stop up to 7.9 ft past the hole still drops. Area 1.50 ft², about 15 times the cup.",
     "cautions": [
-     "Tour MODELED",
+     "ESTIMATE, past 25 handicap",
      "upper bound"
     ],
-    "chart_hcp": false,
-    "chart_readout": "At 150 yd: Tour 1 in 1,810. No source covers a 30 handicap.",
+    "chart_hcp": true,
+    "chart_readout": "At 150 yd: 30 hcp 1 in 30,000 (ESTIMATE), Tour 1 in 1,810.",
     "claims": [
      {
       "odds": "12,000 to 1",
@@ -1135,15 +1135,190 @@
     "coach": [
      [
       "Pattern",
-      "From 150 yd a Tour player misses by 26 ft on average. Half the tee shots stop inside 24 ft, nine in ten inside 45 ft. The odds follow the area of that pattern."
+      "From 150 yd a 30 handicap misses by 106 ft on average. Half the tee shots stop inside 100 ft, nine in ten inside 181 ft. The odds follow the area of that pattern."
      ],
      [
       "Halve the miss",
-      "Halve the 26 ft miss and an ace becomes four times as likely: 1 in 452 against 1 in 1,810."
+      "Halve the 106 ft miss and an ace becomes four times as likely: 1 in 7,490 against 1 in 30,000."
      ],
      [
       "Short par 3s",
-      "From 125 yd a Tour player gets 1 in 1,280; from 200 yd, 1 in 4,160. The pattern widens with length, so short holes give the best chance."
+      "From 125 yd a 30 handicap gets 1 in 15,400; from 200 yd, 1 in 77,600. The pattern widens with length, so short holes give the best chance."
+     ],
+     [
+      "Try",
+      "Set the student's handicap, then step the length from 125 yd to 200 yd and watch the rings grow on the green."
+     ]
+    ],
+    "counts": [
+     {
+      "aces": "44 aces",
+      "note": "most since 1983",
+      "src": "S4",
+      "who": "PGA Tour, 1994"
+     },
+     {
+      "aces": "25 aces",
+      "note": "",
+      "src": "S6",
+      "who": "PGA Tour, 2025"
+     },
+     {
+      "aces": "22 aces",
+      "note": "",
+      "src": "S5",
+      "who": "LPGA, 2025"
+     },
+     {
+      "aces": "31 aces",
+      "note": "",
+      "src": "S6",
+      "who": "DP World Tour, 2025"
+     }
+    ],
+    "extrap": false,
+    "hcp": 30,
+    "hcp_field": "30",
+    "hcp_text": "1 in 30,000",
+    "ladder": [
+     {
+      "hcp_text": "1 in 15,400",
+      "len_text": "100 yd",
+      "mine": false,
+      "note": "held flat",
+      "tour_text": "1 in 1,090",
+      "yd": 100
+     },
+     {
+      "hcp_text": "1 in 15,400",
+      "len_text": "125 yd",
+      "mine": false,
+      "note": "",
+      "tour_text": "1 in 1,280",
+      "yd": 125
+     },
+     {
+      "hcp_text": "1 in 30,000",
+      "len_text": "150 yd",
+      "mine": true,
+      "note": "",
+      "tour_text": "1 in 1,810",
+      "yd": 150
+     },
+     {
+      "hcp_text": "1 in 49,300",
+      "len_text": "175 yd",
+      "mine": false,
+      "note": "",
+      "tour_text": "1 in 2,610",
+      "yd": 175
+     },
+     {
+      "hcp_text": "1 in 77,600",
+      "len_text": "200 yd",
+      "mine": false,
+      "note": "",
+      "tour_text": "1 in 4,160",
+      "yd": 200
+     },
+     {
+      "hcp_text": "1 in 112,000",
+      "len_text": "225 yd",
+      "mine": false,
+      "note": "",
+      "tour_text": "1 in 6,780",
+      "yd": 225
+     }
+    ],
+    "ladder_hcp_head": "30 hcp",
+    "ladder_tag": "30 handicap, stimp 10",
+    "lead": "",
+    "legend": {
+     "ext": "Shaded: past 225 yd, extended past the data",
+     "flat": "Dotted: held flat under the first band midpoint, 125 yd (Tour 112.5 yd)",
+     "hcp": "30 hcp, ESTIMATE from Shot Scope (S10)",
+     "tour": "Tour, MODELED from PGA Tour 2026 (S7)"
+    },
+    "len_field": "150",
+    "len_text": "150 yd",
+    "metric": false,
+    "misses": [
+     {
+      "src": "Shot Scope (S10), 20 and 25 hcp rows, line run on",
+      "value": "106 ft",
+      "who": "Your mean miss"
+     },
+     {
+      "src": "PGA Tour 2026 (S7)",
+      "value": "26 ft",
+      "who": "Tour mean miss"
+     }
+    ],
+    "n_field": "",
+    "note": "Upper bound: a rolling ball with the flagstick out, no bounce, spin or fly-in. Expect longer odds in real play.",
+    "par3s": null,
+    "pattern_ft": 106.0,
+    "pattern_readout": "30 handicap from 150 yd: mean miss 106 ft, Shot Scope (S10).",
+    "pattern_who": "30 hcp",
+    "ring_50": "100 ft",
+    "ring_90": "181 ft",
+    "state": "model",
+    "stimp": 10,
+    "stimp_field": "10",
+    "tighter": "If your mean miss from 150 yd shrank from 106 ft to 37 ft (a scratch golfer's, S10), your odds would go from 1 in 30,000 to 1 in 3,650.",
+    "tour_text": "1 in 1,810",
+    "unit": "yd",
+    "yd": 150.0,
+    "years_text": "Type your par 3s a year to see the years to an ace."
+   }
+  },
+  "phone-high-handicap-long": {
+   "url": "y=260&h=30",
+   "view": {
+    "ans_label": "30 handicap from 260 yd, stimp 10",
+    "catch_text": "The cup, 4¼ in across, and its catch zone: at stimp 10 a rolling ball that would stop up to 7.9 ft past the hole still drops. Area 1.50 ft², about 15 times the cup.",
+    "cautions": [],
+    "chart_hcp": true,
+    "chart_readout": "260 yd sits outside the data. Set 100 to 250 yd to mark it.",
+    "claims": [
+     {
+      "odds": "12,000 to 1",
+      "src": "S1",
+      "who": "Registry, average player"
+     },
+     {
+      "odds": "5,000 to 1",
+      "src": "S1",
+      "who": "Registry, low handicapper"
+     },
+     {
+      "odds": "3,000 to 1",
+      "src": "S1",
+      "who": "Registry, tour player"
+     },
+     {
+      "odds": "12,500 to 1",
+      "src": "S2",
+      "who": "Insurer, average player"
+     },
+     {
+      "odds": "2,500 to 1",
+      "src": "S2",
+      "who": "Insurer, tour player"
+     }
+    ],
+    "coach": [
+     [
+      "Pattern",
+      "Set a length from 100 to 250 yd to see the pattern."
+     ],
+     [
+      "Halve the miss",
+      "Halving the mean miss makes an ace four times as likely: the odds follow the pattern's area."
+     ],
+     [
+      "Short par 3s",
+      "From 125 yd a 30 handicap gets 1 in 15,400; from 200 yd, 1 in 77,600. The pattern widens with length, so short holes give the best chance."
      ],
      [
       "Try",
@@ -1182,7 +1357,7 @@
     "hcp_text": "",
     "ladder": [
      {
-      "hcp_text": "no source above 25",
+      "hcp_text": "1 in 15,400",
       "len_text": "100 yd",
       "mine": false,
       "note": "held flat",
@@ -1190,7 +1365,7 @@
       "yd": 100
      },
      {
-      "hcp_text": "no source above 25",
+      "hcp_text": "1 in 15,400",
       "len_text": "125 yd",
       "mine": false,
       "note": "",
@@ -1198,15 +1373,15 @@
       "yd": 125
      },
      {
-      "hcp_text": "no source above 25",
+      "hcp_text": "1 in 30,000",
       "len_text": "150 yd",
-      "mine": true,
+      "mine": false,
       "note": "",
       "tour_text": "1 in 1,810",
       "yd": 150
      },
      {
-      "hcp_text": "no source above 25",
+      "hcp_text": "1 in 49,300",
       "len_text": "175 yd",
       "mine": false,
       "note": "",
@@ -1214,7 +1389,7 @@
       "yd": 175
      },
      {
-      "hcp_text": "no source above 25",
+      "hcp_text": "1 in 77,600",
       "len_text": "200 yd",
       "mine": false,
       "note": "",
@@ -1222,7 +1397,7 @@
       "yd": 200
      },
      {
-      "hcp_text": "no source above 25",
+      "hcp_text": "1 in 112,000",
       "len_text": "225 yd",
       "mine": false,
       "note": "",
@@ -1232,38 +1407,32 @@
     ],
     "ladder_hcp_head": "30 hcp",
     "ladder_tag": "30 handicap, stimp 10",
-    "lead": "No source covers handicaps above 25",
+    "lead": "The data cover par 3s from 100 to 250 yd",
     "legend": {
      "ext": "Shaded: past 225 yd, extended past the data",
      "flat": "Dotted: held flat under the first band midpoint, 125 yd (Tour 112.5 yd)",
-     "hcp": "",
+     "hcp": "30 hcp, ESTIMATE from Shot Scope (S10)",
      "tour": "Tour, MODELED from PGA Tour 2026 (S7)"
     },
-    "len_field": "150",
-    "len_text": "150 yd",
+    "len_field": "260",
+    "len_text": "260 yd",
     "metric": false,
-    "misses": [
-     {
-      "src": "PGA Tour 2026 (S7)",
-      "value": "26 ft",
-      "who": "Tour mean miss"
-     }
-    ],
+    "misses": [],
     "n_field": "",
-    "note": "Shot Scope prints par-3 misses for 0 to 25 handicap (S10), so the page prints no odds for a 30 handicap. You still get the Tour figure.",
+    "note": "No source gives par-3 misses for 260 yd, so the page prints no odds, Tour included. Set a length from 100 to 250 yd.",
     "par3s": null,
-    "pattern_ft": 26.041666666666664,
-    "pattern_readout": "No source covers a 30 handicap, so this is Tour's pattern from 150 yd: mean miss 26 ft, PGA Tour 2026 (S7).",
+    "pattern_ft": null,
+    "pattern_readout": "Set a length from 100 to 250 yd to draw the pattern.",
     "pattern_who": "Tour",
-    "ring_50": "24 ft",
-    "ring_90": "45 ft",
-    "state": "hcp_no_source",
+    "ring_50": "",
+    "ring_90": "",
+    "state": "length_no_source",
     "stimp": 10,
     "stimp_field": "10",
-    "tighter": "No source covers a 30 handicap. For scale, from 150 yd a scratch golfer's 37 ft mean miss (S10) gives 1 in 3,650, and Tour's 26 ft (S7) gives 1 in 1,810.",
-    "tour_text": "1 in 1,810",
+    "tighter": "Set a length from 100 to 250 yd to see what a tighter pattern buys.",
+    "tour_text": "",
     "unit": "yd",
-    "yd": 150.0,
+    "yd": 260.0,
     "years_text": ""
    }
   },

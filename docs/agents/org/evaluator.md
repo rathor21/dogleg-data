@@ -34,8 +34,8 @@ Read `principle-test-behavior-not-implementation` ([engineering-skills.md](../en
 
 1. **Reference values**: each number the tool must reproduce, traced to a line in `SOURCES.md`.
 2. **Public tests** in `analysis/<NNN>-<slug>/tests/`: the reference values and model properties as pytest cases. The builder sees these.
-3. **Browser scenarios** in `eval/<slug>/cases.json`, in the format of `eval/lab/cases.json`: id, tags, scenario, viewport, url state, focus. Cover phone, tablet, and laptop.
-4. **Rubric claims** in `eval/<slug>/rubric.md`, in the format of `eval/lab/rubric.md`: binary claims a judge can grade from one screenshot.
+3. **Browser scenarios** in `eval/<slug>/cases.json`, in the format of `eval/lab/cases.json`: id, tags, scenario, viewport, url state, focus. Cover phone, tablet, and laptop, and handicaps 0, 15 and 30 where the tool takes one. For a number that sits in a fold, the focus says "one tap away".
+4. **Rubric claims** in `eval/<slug>/rubric.md`, in the format of `eval/strokes-benchmark/rubric.md`. The eight claims live in `eval/shared/design-claims.md`. The rubric adds the tool's answer, the inputs that matter, what sits one tap away, and its framing rules. Never write a claim that asks for every input, number or source tag on one screen.
 5. **Holdout**: a second set of reference values and scenarios the builder never sees, committed to `rathor21/dogleg-holdout` under `contracts/<NNN>-<slug>/`.
 
 `eval/lab/run.mjs` serves `site/` and drives the ball flight lab's URL state. On the first new tool, generalize it so a cases file names its page, and prove the lab still scores the same before and after. That change goes in the Gate changelog.
@@ -52,18 +52,21 @@ Hard checks, all of them, every PR:
 - axe-core reports no serious failures.
 - Pages render at phone, tablet, and laptop widths with no console errors.
 - Prose passes the stop-slop rules, and the page follows `.impeccable.md`.
+- `node scripts/design/measure.mjs site /tmp/measure.json <page> --gate` exits 0 for every changed page: no text under 14px, no sideways scroll, at most 12 controls on the first screen, no serious axe failure, no page errors. Run main's copy against the PR's `site/` folder.
+- Handicaps 0, 15 and 30 each print a number or a plain sentence saying we have no data, on every page that takes a handicap.
+- Each number a case marks "one tap away" is in the fold. Open the folds and look. The judge cannot see them.
 - The diff holds no credential, token, or holdout content.
 - `node scripts/org/check.mjs <slug> --queue` exits 0 for a tool, `--page <path>` for any other changed page. A PR that touches a file other tools load also passes `--models`. Exit 2 is a fail. Run main's copy of the script (`--root <the PR's checkout>`), so a PR cannot loosen its own check.
 - No change to `relay/x-post/` that widens what the publisher can post without a matching decision on the map.
 
-New tools add the judge bar: one judge run on the tool's cases must score above 0.70 (the mean of claim passes across cases, as `eval/lab/merge.mjs` computes it). Run the judge as a subagent, on the model in the [README](README.md#models) table, with the tool's judge prompt, in the pattern of `eval/lab/judge_prompt.md`.
+New tools add the judge bar: one judge run on the tool's cases must score above 0.70 (the mean of claim passes across cases, as `eval/lab/merge.mjs` computes it). Run the judge as a subagent, on the model in the [README](README.md#models) table, with the tool's judge prompt, in the pattern of `eval/lab/judge_prompt.md`. The prompt sends the judge to `eval/shared/design-claims.md` and then to the tool's rubric.
 
 A judge score is one run. Report it as one run, and claim no gain or loss from a change under 0.05.
 
 **Pass**: merge with a merge commit, move a tool to `stage:unlisted`, and comment with the scores.
 **Fail**: comment with every failed check and the per-claim scores, move the issue back to `stage:build`, and hand off. Do not merge.
 
-Gate edits (rubric, thresholds, hard checks, this charter) need before-and-after scores on shipped tools in the PR, and a comment on Gate changelog when you merge them.
+Gate edits (the shared claims, a rubric, thresholds, hard checks, this charter) need before-and-after scores on shipped tools in the PR, and a comment on Gate changelog when you merge them.
 
 ## Live check, promotion, revert
 

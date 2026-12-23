@@ -23,7 +23,7 @@
       "controls",
       "explore"
     ],
-    "scenario": "A lefty student hooks their 7-iron. The coach opens the swing controls on a phone to show that the face is closed to the path, and that the ball starts left and turns hard right for a left-hander.",
+    "scenario": "A lefty student hooks their 7-iron. The coach opens More settings on a phone to show the hand, after showing that the face is closed to the path and that the ball starts left and turns hard right for a left-hander.",
     "viewport": {
       "w": 390,
       "h": 844,
@@ -32,9 +32,9 @@
     },
     "url": "c=7i&p=amateur&h=l&pa=-6&f=-1",
     "actions": [
-      "openDrawer"
+      "scrollTo:#settings"
     ],
-    "focus": "Shot name (a hook), that the hand is set to Left, the curve direction for a left-hander, and the path and face sliders with their values and words."
+    "focus": "More settings is open. The hand is set to Left. The shot name, the path and the face are one scroll up."
   },
   {
     "id": "phone-window-high-draw",
@@ -72,7 +72,7 @@
       "pin",
       "set:{\"path\":3,\"face\":1}"
     ],
-    "focus": "Two tracers on the range (A and B) that can be told apart, the shot names for A and B, and the A/B/difference table for carry, curve and start line."
+    "focus": "Two paths on the map (A blue, B red) that can be told apart, and the shot names for A and B. The table for start, curve, finish and carry one scroll away."
   },
   {
     "id": "phone-wedge-fade",
@@ -89,7 +89,7 @@
       "mobile": true
     },
     "url": "c=pw&p=lpga&pa=-3&f=-1",
-    "focus": "The shot name, finish, and how little the ball curves in yards. The face to path number."
+    "focus": "The shot name, finish, and how little the ball curves in yards. The cause in words, with the face to path number."
   },
   {
     "id": "phone-default-7i",
@@ -115,7 +115,7 @@
       "views",
       "explore"
     ],
-    "scenario": "Coach on a phone shows how hitting up on the driver (attack +4) raises launch and lowers spin. The Side view tab shows the launch angle.",
+    "scenario": "Coach on a phone shows how hitting up on the driver (attack +4) raises launch and lowers spin. The side view shows the launch angle.",
     "viewport": {
       "w": 390,
       "h": 844,
@@ -124,9 +124,9 @@
     },
     "url": "c=driver&p=pga&a=4",
     "actions": [
-      "tab:side"
+      "scrollTo:#views"
     ],
-    "focus": "Launch angle and spin rate numbers, the Side profile view, the attack angle value."
+    "focus": "The side view with launch angle, peak height and landing angle, and the attack angle in the impact view."
   },
   {
     "id": "phoneland-driver-draw",
@@ -143,7 +143,7 @@
       "mobile": true
     },
     "url": "c=driver&p=pga&pa=3&f=1",
-    "focus": "Shot name, finish, the range and tracer (short screen), key numbers, and whether the controls are visible beside the range."
+    "focus": "Shot name, the red number, the map and the path of the ball (short screen), the path and face values, and whether the controls are visible."
   },
   {
     "id": "phoneland-push-6i",
@@ -169,7 +169,7 @@
       "windows",
       "windows"
     ],
-    "scenario": "Coach taps Fly all nine on a phone in landscape to show the whole nine-window chart with every tracer on the range.",
+    "scenario": "Coach taps Fly all nine on a phone in landscape to show the whole nine-window chart.",
     "viewport": {
       "w": 844,
       "h": 390,
@@ -180,7 +180,7 @@
     "actions": [
       "flyAll"
     ],
-    "focus": "Nine tracers visible on the range with their numbers, and the window grid. Whether the range is still legible with nine tracers."
+    "focus": "Nine small pictures, each with its name and peak height, and whether each path is legible."
   },
   {
     "id": "phoneland-compare-face",
@@ -201,7 +201,7 @@
       "pin",
       "set:{\"face\":-3}"
     ],
-    "focus": "Pinned A and live B tracers, the change in start line, the compare table."
+    "focus": "Kept shot A and live shot B on the map and the change in start line in the table."
   },
   {
     "id": "tabletl-face-start-7i",
@@ -218,7 +218,7 @@
       "mobile": true
     },
     "url": "c=7i&p=pga&pa=0&f=3",
-    "focus": "Start line (3 degrees right), shot name, the face slider, launch direction number."
+    "focus": "Start line (close to 3 degrees right), shot name and the face control."
   },
   {
     "id": "tabletl-window-low-fade",
@@ -235,7 +235,7 @@
       "mobile": true
     },
     "url": "m=w&w=low-fade&p=pga",
-    "focus": "Selected window, its recipe numbers, the shot label, the range and tracer."
+    "focus": "Selected window, its swing numbers (path, face, attack, loft), the shot name and the nine pictures."
   },
   {
     "id": "tabletl-present",
@@ -244,7 +244,7 @@
       "present",
       "present"
     ],
-    "scenario": "Coach mirrors an iPad to a small screen and taps Present for an amateur 5-wood slice.",
+    "scenario": "Coach mirrors an iPad to a small screen and taps Big screen for an amateur 5-wood slice.",
     "viewport": {
       "w": 1024,
       "h": 768,
@@ -255,7 +255,7 @@
     "actions": [
       "present"
     ],
-    "focus": "Presentation layout: big shot name, the range, key tiles, and the slim control bar."
+    "focus": "Big screen layout: big shot name, the picture, the red number, and the slim control bar."
   },
   {
     "id": "tabletp-slice-to-draw",
@@ -293,7 +293,7 @@
       "mobile": true
     },
     "url": "c=7i&p=pga&h=l&pa=-3&f=-1",
-    "focus": "Shot name (draw), the hand set to Left, and the curve direction on the range and top view consistent with a left-handed draw."
+    "focus": "Shot name (draw), the source line that says left-handed, and the curve direction on the map consistent with a left-handed draw."
   },
   {
     "id": "tabletp-attack-down-driver",
@@ -311,9 +311,9 @@
     },
     "url": "c=driver&p=amateur&a=-5",
     "actions": [
-      "openDrawer"
+      "scrollTo:#numbers"
     ],
-    "focus": "Launch angle, spin rate and attack angle numbers, and the attack slider (open in the drawer)."
+    "focus": "Launch angle, spin rate and attack angle in the table, each with its target and whether it sits in range. The attack slider is at the top of the page."
   },
   {
     "id": "laptop-straight-7i",
@@ -329,8 +329,8 @@
       "dpr": 1,
       "mobile": false
     },
-    "url": "c=7i&p=pga",
-    "focus": "Shot name (Straight), where it finishes, the range and tracer, the key numbers."
+    "url": "c=7i&p=pga&v=range",
+    "focus": "On the range view: shot name (Straight), where it finishes, the tracer, and the path and face values."
   },
   {
     "id": "laptop-fade-driver-lpga",
@@ -347,7 +347,7 @@
       "mobile": false
     },
     "url": "c=driver&p=lpga&pa=-2&f=-1",
-    "focus": "Shot name, the start line to the left and the drift right, the path, face and face-to-path values."
+    "focus": "Shot name, the start line to the left and the drift right, the path and face values, and the face to path in the cause."
   },
   {
     "id": "laptop-flyall-nine",
@@ -367,7 +367,7 @@
     "actions": [
       "flyAll"
     ],
-    "focus": "Nine tracers on the range, the nine-window grid, and whether each window can be matched to its tracer."
+    "focus": "Nine small pictures, each with its name, peak height and curve, and whether each window can be matched to its path."
   },
   {
     "id": "laptop-compare-slice-draw",
@@ -388,7 +388,7 @@
       "pin",
       "set:{\"path\":3,\"face\":1}"
     ],
-    "focus": "A and B tracers, the compare table, the change in curve and start line, shot names."
+    "focus": "A and B paths, the compare table, the change in curve and start line, shot names."
   },
   {
     "id": "laptop-hook-first-screen",
@@ -405,7 +405,7 @@
       "mobile": false
     },
     "url": "c=7i&p=pga&pa=6&f=1",
-    "focus": "Shot name (a hook), start line and curve, path, face and face-to-path values, and whether any view of face and path at impact is on the first screen."
+    "focus": "Shot name (a hook), start line and curve, and the path and face values. Face to path and the view of face and path at impact one tap away."
   },
   {
     "id": "laptop-push-3wood",
@@ -422,7 +422,7 @@
       "mobile": false
     },
     "url": "c=3w&p=pga&pa=3&f=3",
-    "focus": "Shot name (push), starts right with no curve, the controls next to the range."
+    "focus": "Shot name (push), starts right with no curve, the controls above the map."
   },
   {
     "id": "laptop-launch-spin-numbers",
@@ -439,7 +439,10 @@
       "mobile": false
     },
     "url": "c=driver&p=amateur&pa=-4&f=0",
-    "focus": "Launch angle and spin rate (and face to path) readable on the first screen without scrolling, with a clear in-band or out-of-band signal on each."
+    "focus": "Launch angle, spin rate and face to path in the table, each with its target and words that say whether it is in range.",
+    "actions": [
+      "scrollTo:#numbers"
+    ]
   },
   {
     "id": "tv-present-driver-draw",
@@ -459,7 +462,7 @@
     "actions": [
       "present"
     ],
-    "focus": "From across a room: the shot name and finish, the tracer, the key tiles. Size, contrast and whether the control bar stays out of the way."
+    "focus": "From across a room: the shot name and finish, the path of the ball, the red number. Size, contrast and whether the control bar stays out of the way."
   },
   {
     "id": "tv-present-slice-amateur",
@@ -475,11 +478,11 @@
       "dpr": 1,
       "mobile": false
     },
-    "url": "c=driver&p=amateur&pa=-4&f=0",
+    "url": "c=driver&p=amateur&pa=-4&f=0&v=range",
     "actions": [
       "present"
     ],
-    "focus": "Shot name, the curve direction on the range, key tiles, readable from across the room."
+    "focus": "On the range view: shot name, the curve direction, the number tiles, readable from across the room."
   },
   {
     "id": "tv-present-flyall",
@@ -500,7 +503,7 @@
       "flyAll",
       "present"
     ],
-    "focus": "Nine tracers on a big range, whether each can be told apart, and the shot label state after the sequence."
+    "focus": "Nine pictures on a big screen, each with a name and a number, whether each can be told apart, and the shot name beside them."
   },
   {
     "id": "tv-present-compare",
@@ -522,7 +525,7 @@
       "set:{\"path\":3,\"face\":1}",
       "present"
     ],
-    "focus": "A and B tracers with their tags, the shot name, and whether the difference between A and B can be read without the compare table."
+    "focus": "A and B paths with their tags, the names of both shots, and whether the difference between A and B can be read."
   },
   {
     "id": "tv-wedge-explore",

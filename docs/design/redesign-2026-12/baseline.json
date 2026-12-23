@@ -1,0 +1,684 @@
+{
+ "404.html": {
+  "phone": {
+   "words": 63,
+   "foldWords": 55,
+   "controls": 0,
+   "smallTextPct": 68,
+   "overflow": 0,
+   "height": 966,
+   "axe": [],
+   "errors": []
+  },
+  "laptop": {
+   "words": 63,
+   "foldWords": 63,
+   "controls": 0,
+   "smallTextPct": 68,
+   "overflow": 0,
+   "height": 900,
+   "axe": [],
+   "errors": []
+  }
+ },
+ "about/index.html": {
+  "phone": {
+   "words": 315,
+   "foldWords": 109,
+   "controls": 0,
+   "smallTextPct": 33,
+   "overflow": 0,
+   "height": 2042,
+   "axe": [],
+   "errors": []
+  },
+  "laptop": {
+   "words": 315,
+   "foldWords": 171,
+   "controls": 0,
+   "smallTextPct": 33,
+   "overflow": 0,
+   "height": 1446,
+   "axe": [],
+   "errors": []
+  }
+ },
+ "aim-sandbox/index.html": {
+  "phone": {
+   "words": 1871,
+   "foldWords": 106,
+   "controls": 42,
+   "smallTextPct": 87,
+   "overflow": 0,
+   "height": 9551,
+   "axe": [],
+   "errors": []
+  },
+  "laptop": {
+   "words": 1913,
+   "foldWords": 364,
+   "controls": 42,
+   "smallTextPct": 86,
+   "overflow": 0,
+   "height": 3954,
+   "axe": [],
+   "errors": []
+  }
+ },
+ "augusta-12/index.html": {
+  "laptop": {
+   "words": 3915,
+   "foldWords": 108,
+   "controls": 1,
+   "smallTextPct": 17,
+   "overflow": 0,
+   "height": 17706,
+   "axe": [],
+   "errors": []
+  },
+  "phone": {
+   "words": 3915,
+   "foldWords": 108,
+   "controls": 1,
+   "smallTextPct": 17,
+   "overflow": 0,
+   "height": 21719,
+   "axe": [],
+   "errors": []
+  }
+ },
+ "augusta-12/tool.html": {
+  "phone": {
+   "words": 724,
+   "foldWords": 154,
+   "controls": 5,
+   "smallTextPct": 84,
+   "overflow": 0,
+   "height": 4254,
+   "axe": [],
+   "errors": []
+  },
+  "laptop": {
+   "words": 724,
+   "foldWords": 219,
+   "controls": 5,
+   "smallTextPct": 84,
+   "overflow": 0,
+   "height": 2664,
+   "axe": [],
+   "errors": []
+  }
+ },
+ "ball-flight/index.html": {
+  "phone": {
+   "words": 5234,
+   "foldWords": 145,
+   "controls": 0,
+   "smallTextPct": 20,
+   "overflow": 0,
+   "height": 21440,
+   "axe": [],
+   "errors": []
+  },
+  "laptop": {
+   "words": 5325,
+   "foldWords": 239,
+   "controls": 0,
+   "smallTextPct": 21,
+   "overflow": 0,
+   "height": 14505,
+   "axe": [],
+   "errors": []
+  }
+ },
+ "ball-flight/tool.html": {
+  "phone": {
+   "words": 919,
+   "foldWords": 113,
+   "controls": 64,
+   "smallTextPct": 91,
+   "overflow": 0,
+   "height": 5399,
+   "axe": [],
+   "errors": []
+  },
+  "laptop": {
+   "words": 1013,
+   "foldWords": 232,
+   "controls": 61,
+   "smallTextPct": 91,
+   "overflow": 0,
+   "height": 3262,
+   "axe": [],
+   "errors": []
+  }
+ },
+ "cite/index.html": {
+  "phone": {
+   "words": 561,
+   "foldWords": 131,
+   "controls": 0,
+   "smallTextPct": 18,
+   "overflow": 0,
+   "height": 6620,
+   "axe": [],
+   "errors": []
+  },
+  "laptop": {
+   "words": 561,
+   "foldWords": 175,
+   "controls": 0,
+   "smallTextPct": 18,
+   "overflow": 0,
+   "height": 3805,
+   "axe": [],
+   "errors": []
+  }
+ },
+ "club-gapping/index.html": {
+  "phone": {
+   "words": 1907,
+   "foldWords": 136,
+   "controls": 40,
+   "smallTextPct": 72,
+   "overflow": 0,
+   "height": 8222,
+   "axe": [],
+   "errors": []
+  },
+  "laptop": {
+   "words": 1912,
+   "foldWords": 209,
+   "controls": 40,
+   "smallTextPct": 72,
+   "overflow": 0,
+   "height": 4864,
+   "axe": [],
+   "errors": []
+  }
+ },
+ "drop-options/index.html": {
+  "phone": {
+   "words": 1259,
+   "foldWords": 112,
+   "controls": 27,
+   "smallTextPct": 56,
+   "overflow": 0,
+   "height": 6004,
+   "axe": [],
+   "errors": []
+  },
+  "laptop": {
+   "words": 1301,
+   "foldWords": 209,
+   "controls": 27,
+   "smallTextPct": 53,
+   "overflow": 0,
+   "height": 3013,
+   "axe": [],
+   "errors": []
+  }
+ },
+ "fairway-vs-rough/dashboard.html": {
+  "phone": {
+   "words": 287,
+   "foldWords": 94,
+   "controls": 7,
+   "smallTextPct": 85,
+   "overflow": 0,
+   "height": 1747,
+   "axe": [],
+   "errors": []
+  },
+  "laptop": {
+   "words": 287,
+   "foldWords": 266,
+   "controls": 7,
+   "smallTextPct": 85,
+   "overflow": 0,
+   "height": 1074,
+   "axe": [],
+   "errors": []
+  }
+ },
+ "fairway-vs-rough/index.html": {
+  "phone": {
+   "words": 1676,
+   "foldWords": 103,
+   "controls": 2,
+   "smallTextPct": 16,
+   "overflow": 0,
+   "height": 9563,
+   "axe": [],
+   "errors": []
+  },
+  "laptop": {
+   "words": 1676,
+   "foldWords": 103,
+   "controls": 2,
+   "smallTextPct": 16,
+   "overflow": 0,
+   "height": 8952,
+   "axe": [],
+   "errors": []
+  }
+ },
+ "hole-in-one/index.html": {
+  "phone": {
+   "words": 1567,
+   "foldWords": 183,
+   "controls": 15,
+   "smallTextPct": 76,
+   "overflow": 0,
+   "height": 6354,
+   "axe": [],
+   "errors": []
+  },
+  "laptop": {
+   "words": 1608,
+   "foldWords": 367,
+   "controls": 15,
+   "smallTextPct": 75,
+   "overflow": 0,
+   "height": 2899,
+   "axe": [],
+   "errors": []
+  }
+ },
+ "index.html": {
+  "phone": {
+   "words": 1274,
+   "foldWords": 66,
+   "controls": 2,
+   "smallTextPct": 15,
+   "overflow": 0,
+   "height": 12773,
+   "axe": [],
+   "errors": []
+  },
+  "laptop": {
+   "words": 1274,
+   "foldWords": 106,
+   "controls": 2,
+   "smallTextPct": 15,
+   "overflow": 0,
+   "height": 7090,
+   "axe": [],
+   "errors": []
+  }
+ },
+ "make-putt/index.html": {
+  "phone": {
+   "words": 1382,
+   "foldWords": 98,
+   "controls": 11,
+   "smallTextPct": 70,
+   "overflow": 0,
+   "height": 6774,
+   "axe": [],
+   "errors": []
+  },
+  "laptop": {
+   "words": 1417,
+   "foldWords": 275,
+   "controls": 11,
+   "smallTextPct": 69,
+   "overflow": 0,
+   "height": 3077,
+   "axe": [],
+   "errors": []
+  }
+ },
+ "practice-shuffler/index.html": {
+  "phone": {
+   "words": 1573,
+   "foldWords": 147,
+   "controls": 6,
+   "smallTextPct": 52,
+   "overflow": 0,
+   "height": 7365,
+   "axe": [],
+   "errors": []
+  },
+  "laptop": {
+   "words": 1674,
+   "foldWords": 315,
+   "controls": 21,
+   "smallTextPct": 55,
+   "overflow": 0,
+   "height": 3596,
+   "axe": [],
+   "errors": []
+  }
+ },
+ "putt-start-line/index.html": {
+  "phone": {
+   "words": 1811,
+   "foldWords": 171,
+   "controls": 19,
+   "smallTextPct": 75,
+   "overflow": 0,
+   "height": 7134,
+   "axe": [],
+   "errors": []
+  },
+  "laptop": {
+   "words": 1876,
+   "foldWords": 446,
+   "controls": 19,
+   "smallTextPct": 74,
+   "overflow": 0,
+   "height": 3537,
+   "axe": [],
+   "errors": []
+  }
+ },
+ "putting-speed/index.html": {
+  "phone": {
+   "words": 1628,
+   "foldWords": 171,
+   "controls": 20,
+   "smallTextPct": 73,
+   "overflow": 0,
+   "height": 7373,
+   "axe": [],
+   "errors": []
+  },
+  "laptop": {
+   "words": 1695,
+   "foldWords": 484,
+   "controls": 20,
+   "smallTextPct": 70,
+   "overflow": 0,
+   "height": 3213,
+   "axe": [],
+   "errors": []
+  }
+ },
+ "range-ball/index.html": {
+  "phone": {
+   "words": 1421,
+   "foldWords": 140,
+   "controls": 15,
+   "smallTextPct": 71,
+   "overflow": 0,
+   "height": 6418,
+   "axe": [],
+   "errors": []
+  },
+  "laptop": {
+   "words": 1480,
+   "foldWords": 442,
+   "controls": 15,
+   "smallTextPct": 69,
+   "overflow": 0,
+   "height": 3115,
+   "axe": [],
+   "errors": []
+  }
+ },
+ "shots-received/index.html": {
+  "phone": {
+   "words": 1270,
+   "foldWords": 104,
+   "controls": 12,
+   "smallTextPct": 71,
+   "overflow": 0,
+   "height": 6051,
+   "axe": [],
+   "errors": []
+  },
+  "laptop": {
+   "words": 1429,
+   "foldWords": 387,
+   "controls": 12,
+   "smallTextPct": 65,
+   "overflow": 0,
+   "height": 3230,
+   "axe": [],
+   "errors": []
+  }
+ },
+ "smash-factor/index.html": {
+  "phone": {
+   "words": 1291,
+   "foldWords": 167,
+   "controls": 14,
+   "smallTextPct": 74,
+   "overflow": 0,
+   "height": 6299,
+   "axe": [],
+   "errors": []
+  },
+  "laptop": {
+   "words": 1356,
+   "foldWords": 452,
+   "controls": 14,
+   "smallTextPct": 69,
+   "overflow": 0,
+   "height": 2623,
+   "axe": [],
+   "errors": []
+  }
+ },
+ "strokes-benchmark/index.html": {
+  "phone": {
+   "words": 1772,
+   "foldWords": 127,
+   "controls": 18,
+   "smallTextPct": 87,
+   "overflow": 0,
+   "height": 7320,
+   "axe": [],
+   "errors": []
+  },
+  "laptop": {
+   "words": 1777,
+   "foldWords": 287,
+   "controls": 18,
+   "smallTextPct": 86,
+   "overflow": 0,
+   "height": 4175,
+   "axe": [],
+   "errors": []
+  }
+ },
+ "swing-speed/index.html": {
+  "phone": {
+   "words": 1544,
+   "foldWords": 145,
+   "controls": 17,
+   "smallTextPct": 51,
+   "overflow": 0,
+   "height": 7447,
+   "axe": [],
+   "errors": []
+  },
+  "laptop": {
+   "words": 1559,
+   "foldWords": 316,
+   "controls": 17,
+   "smallTextPct": 51,
+   "overflow": 0,
+   "height": 3756,
+   "axe": [],
+   "errors": []
+  }
+ },
+ "swing-tempo/index.html": {
+  "phone": {
+   "words": 1495,
+   "foldWords": 134,
+   "controls": 21,
+   "smallTextPct": 68,
+   "overflow": 0,
+   "height": 6420,
+   "axe": [],
+   "errors": []
+  },
+  "laptop": {
+   "words": 1536,
+   "foldWords": 291,
+   "controls": 21,
+   "smallTextPct": 67,
+   "overflow": 0,
+   "height": 3511,
+   "axe": [],
+   "errors": []
+  }
+ },
+ "tee-height/index.html": {
+  "laptop": {
+   "words": 1480,
+   "foldWords": 430,
+   "controls": 16,
+   "smallTextPct": 76,
+   "overflow": 0,
+   "height": 2627,
+   "axe": [],
+   "errors": []
+  },
+  "phone": {
+   "words": 1413,
+   "foldWords": 143,
+   "controls": 16,
+   "smallTextPct": 79,
+   "overflow": 0,
+   "height": 6227,
+   "axe": [],
+   "errors": []
+  }
+ },
+ "tee-picker/index.html": {
+  "phone": {
+   "words": 1379,
+   "foldWords": 122,
+   "controls": 45,
+   "smallTextPct": 76,
+   "overflow": 0,
+   "height": 7203,
+   "axe": [],
+   "errors": []
+  },
+  "laptop": {
+   "words": 1451,
+   "foldWords": 325,
+   "controls": 45,
+   "smallTextPct": 73,
+   "overflow": 0,
+   "height": 4005,
+   "axe": [],
+   "errors": []
+  }
+ },
+ "tee-shot-distance/index.html": {
+  "phone": {
+   "words": 2582,
+   "foldWords": 179,
+   "controls": 2,
+   "smallTextPct": 14,
+   "overflow": 0,
+   "height": 12773,
+   "axe": [],
+   "errors": []
+  },
+  "laptop": {
+   "words": 2582,
+   "foldWords": 321,
+   "controls": 2,
+   "smallTextPct": 14,
+   "overflow": 0,
+   "height": 11960,
+   "axe": [],
+   "errors": []
+  }
+ },
+ "tee-shot-distance/tool.html": {
+  "phone": {
+   "words": 633,
+   "foldWords": 131,
+   "controls": 6,
+   "smallTextPct": 84,
+   "overflow": 0,
+   "height": 3700,
+   "axe": [],
+   "errors": []
+  },
+  "laptop": {
+   "words": 633,
+   "foldWords": 234,
+   "controls": 6,
+   "smallTextPct": 84,
+   "overflow": 0,
+   "height": 2221,
+   "axe": [],
+   "errors": []
+  }
+ },
+ "tools/index.html": {
+  "phone": {
+   "words": 941,
+   "foldWords": 112,
+   "controls": 0,
+   "smallTextPct": 11,
+   "overflow": 0,
+   "height": 5606,
+   "axe": [],
+   "errors": []
+  },
+  "laptop": {
+   "words": 941,
+   "foldWords": 195,
+   "controls": 0,
+   "smallTextPct": 11,
+   "overflow": 0,
+   "height": 4513,
+   "axe": [],
+   "errors": []
+  }
+ },
+ "uphill-yardage/index.html": {
+  "phone": {
+   "words": 1447,
+   "foldWords": 171,
+   "controls": 14,
+   "smallTextPct": 72,
+   "overflow": 0,
+   "height": 6255,
+   "axe": [],
+   "errors": []
+  },
+  "laptop": {
+   "words": 1490,
+   "foldWords": 411,
+   "controls": 14,
+   "smallTextPct": 69,
+   "overflow": 0,
+   "height": 2932,
+   "axe": [],
+   "errors": []
+  }
+ },
+ "weather-carry/index.html": {
+  "phone": {
+   "words": 1367,
+   "foldWords": 95,
+   "controls": 12,
+   "smallTextPct": 47,
+   "overflow": 0,
+   "height": 6372,
+   "axe": [],
+   "errors": []
+  },
+  "laptop": {
+   "words": 1415,
+   "foldWords": 272,
+   "controls": 12,
+   "smallTextPct": 45,
+   "overflow": 0,
+   "height": 3947,
+   "axe": [],
+   "errors": []
+  }
+ }
+}

@@ -222,7 +222,10 @@ def test_url_rules():
     s = rf.state_from_url("line=abc-rough&sd=500-swamp")
     assert tuple(s["spots"]["line"]) == (175, "rough") and tuple(s["spots"]["sd"]) == (500, "tee")
     s = rf.state_from_url("line=200-tee&h=7&s=nope&u=ft")
-    assert tuple(s["spots"]["line"]) == (200, "fairway") and s["baseline"] == 15 and s["situation"] == "red" and s["units"] == "yd"
+    assert tuple(s["spots"]["line"]) == (200, "fairway") and s["baseline"] == 7 and s["situation"] == "red" and s["units"] == "yd"
+    # h=7 fell back to 15 until 2026-12-22; the URL now takes any whole handicap from 0 to 30
+    for bad in ("31", "-1", "7.5", "07", "x"):
+        assert rf.state_from_url(f"h={bad}")["baseline"] == 15
     s = rf.state_from_url("s=bunker&line_in=40-rough&lateral_in=rough")
     assert tuple(s["spots"]["line_in"]) == (40, "sand") and tuple(s["spots"]["lateral_in"]) == (30, "sand")
     s = rf.state_from_url("r=%31%36%30&r=200&h=0")
@@ -249,6 +252,28 @@ def test_p2_handicap_order():
         for d in range(100, 601, 25):
             vals = [rf.strokes(d, lie, b) for b in ("tour",) + HCPS]
             assert all(a < b for a, b in zip(vals, vals[1:])), (lie, d)
+
+
+def test_30_scale_from_the_gir_ratio():
+    """No source prints 30: par-4 GIR repeats 0.15 to 0.09 (0.054), putts per GIR hold at 2.18."""
+    assert rf.tier_scale(30) == close((1 + 2.18 + 1 - 0.054) / (1 + 1.85 + 1 - 0.52), 1e-12)
+    assert rf.tier_scale(7) == close(rf.TIER_SCALE[5] + 0.4 * (rf.TIER_SCALE[10] - rf.TIER_SCALE[5]), 1e-12)
+    assert rf.tier_scale(28) == close(rf.TIER_SCALE[25] + 0.6 * (rf.tier_scale(30) - rf.TIER_SCALE[25]), 1e-12)
+
+
+def test_every_handicap_0_to_30():
+    """All 31 handicaps: finite strokes that rise with handicap at every lie and distance, a label, a full ranking."""
+    for lie in LIES:
+        for d in range(10, 601, 10):
+            vals = [rf.strokes(d, lie, "tour")] + [rf.strokes(d, lie, h) for h in range(31)]
+            assert all(math.isfinite(v) and 2 < v < 9 for v in vals), (lie, d)
+            assert all(a < b for a, b in zip(vals, vals[1:])), (lie, d)
+    for h in range(31):
+        assert rf.baseline_basis(h) == ("interpolated" if h <= 25 else "modeled")
+        assert rf.state_from_url(f"h={h}")["baseline"] == h
+        for sit in rf.SITUATIONS:
+            assert len(ranked(sit, h, e5=True)) == len(rf.options(sit, True))
+    assert rf.baseline_basis("tour") == "measured"
 
 
 def _all_cases():
@@ -296,7 +321,8 @@ def test_p6_value_errors():
         lambda: rf.tour_strokes(9, "fairway"), lambda: rf.tour_strokes(601, "fairway"),
         lambda: rf.tour_strokes(150.5, "fairway"), lambda: rf.tour_strokes(150, "bush"),
         lambda: rf.tour_strokes(True, "fairway"), lambda: rf.tour_strokes("150", "fairway"),
-        lambda: rf.tour_strokes(float("nan"), "fairway"), lambda: rf.strokes(150, "fairway", 7),
+        lambda: rf.tour_strokes(float("nan"), "fairway"), lambda: rf.strokes(150, "fairway", 31),  # was 7 until 2026-12-22
+        lambda: rf.strokes(150, "fairway", 7.5), lambda: rf.tier_scale(-1), lambda: rf.tier_scale("tour"),
         lambda: rf.strokes(150, "fairway", True), lambda: rf.options("blue"), lambda: rf.options("lost", 1),
         lambda: rf.yd_to_m(5), lambda: rf.m_to_yd(float("inf")),
     ]

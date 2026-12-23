@@ -1,11 +1,13 @@
 # Dogleg Data
 
-Golf analytics content site (github.com/rathor21/dogleg-data): numbered data-driven analyses (`analysis/<NNN>-<topic>/`) turned into a static site (`site/`), plus brand and launch material (`brand/`, `launch/`).
+Golf numbers for handicaps 0 to 30 (github.com/rathor21/dogleg-data): numbered data-driven analyses (`analysis/<NNN>-<topic>/`) turned into a static site (`site/`), plus brand and launch material (`brand/`, `launch/`).
 
 ## Existing reference docs
 
-- **Design system**: `.impeccable.md` — brand personality, design tokens, reference implementation.
-- **Brand spec**: `Dogleg_Data_Brand_Spec.md`.
+- **Design rules**: `.impeccable.md` is the source of truth for color, type, page parts and limits. Read it before any change to `site/`. The approved mockup is `docs/design/redesign-2026-12/combo.html`, and [ADR 0005](docs/adr/0005-scoreboard-design.md) says why the look changed.
+- **Shared parts**: `site/assets/css/dd.css`, `site/assets/js/dd.js` and `site/assets/js/pictures/`. `docs/design/parts.html` shows every part with the markup to copy. Nothing new loads `site/assets/css/site.css`.
+- **Handicaps**: every tool gives handicaps 0 to 30 a number or a plain sentence saying we have no data. The default is 15.
+- **Brand spec**: `Dogleg_Data_Brand_Spec.md` for the logo, voice, social images and sponsor rules. `Gemini_Image_Prompts.md` for generated art.
 - **Launch strategy**: `Dogleg_Data_Launch_Strategy.md`, `launch/Launch_Day_Kit.md`, `launch/Launch_Plan_Monday_Jul6.md`.
 - **Per-analysis plans and peer review**: `docs/plans/`, `docs/sources/`.
 
@@ -25,4 +27,4 @@ Single-context layout — one `CONTEXT.md` (the binding glossary) + `docs/adr/` 
 
 ### Engineering skills
 
-Eleven pstack skills live in `docs/agents/pstack/`. `docs/agents/engineering-skills.md` says which one to read and when. Before any PR that touches `site/`, `analysis/` or the post queue, run `node scripts/org/check.mjs` (usage at the top of the file).
+Eleven pstack skills live in `docs/agents/pstack/`. `docs/agents/engineering-skills.md` says which one to read and when. Before any PR that touches `site/`, `analysis/` or the post queue, run `node scripts/org/check.mjs` (usage at the top of the file). For a page, also run `node scripts/design/measure.mjs site /tmp/measure.json <page> --gate`.

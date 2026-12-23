@@ -1,25 +1,35 @@
 <!DOCTYPE html>
+<!--
+Tool 004, the ball flight lab. Look: .impeccable.md. flight.js is the model and state.js the address and the swing.
+words.js writes the first screen, tiles.js the table of numbers, ui.js wires the page. windows.js, compare.js and
+present.js are the coach tools. The words in the answer are the shot in FIRST_SHOT (state.js), for a reader without
+JavaScript. scripts/design/lab-check.mjs checks them against the model.
+-->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ball flight lab: face, path and attack angle · Dogleg Data</title>
 <!-- seo -->
 <meta name="description" content="Move club path, face angle, attack angle, club speed and dynamic loft and watch the tracer fly over a driving range. The shot gets its name (push draw, pull hook, draw) and every number sits against its ideal band for the club and player.">
 <link rel="canonical" href="https://doglegdata.com/ball-flight/tool.html">
-<meta name="theme-color" content="#F4EDE0">
-<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<meta name="theme-color" content="#0c5239">
+<link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Ball flight lab: face, path and attack angle · Dogleg Data">
 <meta property="og:description" content="Move club path, face angle, attack angle, club speed and dynamic loft and watch the tracer fly over a driving range. The shot gets its name and every number sits against its ideal band.">
 <meta property="og:url" content="https://doglegdata.com/ball-flight/tool.html">
 <meta property="og:site_name" content="Dogleg Data">
-<meta property="og:image" content="https://doglegdata.com/assets/img/004_range.jpg">
-<meta property="og:image:width" content="1376">
-<meta property="og:image:height" content="768">
-<meta property="og:image:alt" content="A driving range at dusk seen from the tee, with painted target greens and a white center line under an orange and purple sky">
+<meta property="og:image" content="https://doglegdata.com/ball-flight/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Why does your ball curve? A map of a slice from above: the ball starts 0.7 degrees left, curves 27 yards right and finishes 24 yards right of the target line.">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ball flight lab: face, path and attack angle · Dogleg Data">
+<meta name="twitter:description" content="Move club path, face angle, attack angle, club speed and dynamic loft and watch the tracer fly over a driving range. The shot gets its name and every number sits against its ideal band.">
+<meta name="twitter:image" content="https://doglegdata.com/ball-flight/share.png">
+<meta name="twitter:image:alt" content="Why does your ball curve? A map of a slice from above: the ball starts 0.7 degrees left, curves 27 yards right and finishes 24 yards right of the target line.">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -27,231 +37,196 @@
   "name": "Dogleg Data Ball Flight Lab",
   "url": "https://doglegdata.com/ball-flight/tool.html",
   "applicationCategory": "Sports",
-  "description": "An instructor tool for the ball flight laws. Set club path, face angle, attack angle, club speed and dynamic loft for a club and a player type, watch the tracer fly over a driving range, and read the shot name and every launch and flight number against its ideal band."
+  "operatingSystem": "Any (web browser)",
+  "image": "https://doglegdata.com/ball-flight/share.png",
+  "description": "A tool for the ball flight laws. Set club path, face angle, attack angle, club speed and dynamic loft for a club and a player type, see the shot on a map or a driving range, and read the shot name and every launch and flight number against its target range."
 }
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Gothic&amp;family=Libre+Franklin:wght@400;600;800&amp;display=swap">
+<link rel="stylesheet" href="../assets/css/dd.css">
 <link rel="stylesheet" href="tool.css">
 </head>
-<body>
-<a class="skip-link" href="#app">Skip to the lab</a>
-<div class="wrap">
+<body data-mode="e">
+<a class="skip" href="#main">Skip to the page</a>
 
-<header class="page-head">
-  <div class="brand">
-    <svg class="mark" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dogleg Data mark">
-      <path d="M8 28 V14 Q8 8 14 8 H21" fill="none" stroke="#1C1B18" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="26" cy="8" r="3.5" fill="#C05A36"/>
-    </svg>
-    <span class="wordmark">Dogleg Data</span>
-    <span class="tagline">Play the percentages</span>
-    <a class="home-link" href="/">&larr; <span class="long">Dogleg Data </span>home</a>
-  </div>
-  <div class="head-copy">
-    <h1>Ball flight lab: face, path and attack angle</h1>
+<header class="site-head">
+  <div class="wrap">
+    <a class="logo" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 28V14Q8 8 14 8H21" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/><circle cx="27" cy="8" r="3.8" fill="#f6b3c6"/></svg>Dogleg Data</a>
+    <nav class="site-nav" aria-label="Primary"><a href="../tools/">Tools</a><a href="../#research">Research</a><a href="../about/#method">Method</a><a href="../cite/">Cite us</a></nav>
   </div>
 </header>
 
-<div id="app-loading" class="state-msg" role="status">Loading the ball flight lab&hellip;</div>
-<div id="app-error" class="state-msg state-error" role="alert" hidden>Could not load the ball flight data. Try refreshing the page.</div>
-<noscript><div class="state-msg state-error">The ball flight lab needs JavaScript. Turn it on and reload.</div></noscript>
+<main id="main">
 
-<main id="app" class="lab" hidden>
-
-  <div class="modebar">
-    <div class="seg" role="radiogroup" aria-label="Mode" id="mode-seg">
-      <button type="button" role="radio" aria-checked="true" data-mode="e">Explore</button>
-      <button type="button" role="radio" aria-checked="false" data-mode="w">9 Windows</button>
-      <button type="button" role="radio" aria-checked="false" data-mode="c">Compare</button>
+<section class="band is-green is-top">
+  <div class="wrap">
+    <h1>Why does your ball curve?</h1>
+    <div class="swing needs-js" id="swing">
+      <label class="field">Club<select id="club"></select></label>
+      <button class="btn is-pink" type="button" id="hit-btn">Hit it</button>
+      <button class="btn is-pink" type="button" id="fly-all" aria-pressed="false" hidden>Fly all nine</button>
     </div>
-    <p class="mode-hint" id="mode-hint"></p>
-    <button type="button" class="btn btn-ghost" id="present-btn">
-      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
-      Present
-    </button>
   </div>
+</section>
 
-  <section class="stage" aria-label="Range view">
-    <div class="range-wrap">
-      <div class="range" id="range">
-        <canvas id="range-canvas" role="img" aria-label="Driving range with the ball flight tracer"></canvas>
-        <div class="range-loading" id="range-loading" aria-hidden="true">Loading the range&hellip;</div>
+<section class="band is-rough" data-card>
+  <div class="wrap duo is-beside lab">
+    <div class="answer" id="shot-label">
+      <h2 id="sl-name">Slice</h2>
+      <div class="pair">
+        <div><div class="tile is-red" id="carry">220</div><p id="carry-unit">yards of carry</p></div>
+        <div><div class="tile is-red" id="big">27</div><p id="big-unit">yards of curve right</p></div>
       </div>
-      <div class="shot-label" id="shot-label">
-        <span class="sl-kicker">Shot shape</span>
-        <span class="sl-name" id="sl-name"></span>
-        <span class="sl-finish" id="sl-finish"></span>
-        <span class="sl-carry" id="sl-carry"></span>
-        <span class="sl-line" id="sl-line"></span>
+      <p class="unit" id="sl-est">Every number is an estimate.</p>
+      <ul class="facts" id="facts"><li><b>102</b><span>feet high</span></li><li><b>16.3°</b><span>launch angle</span></li><li><b>2,928</b><span>rpm of spin</span></li></ul>
+      <p id="sl-hand" hidden></p>
+      <p id="sl-line">The face points 4.0 degrees right of the path, so the ball curves right.</p>
+      <p class="sr-only" id="sl-finish">It carries 220 yards and finishes 24 yards right of the target line.</p>
+    </div>
+
+    <div class="stage">
+      <p class="msg is-error" id="app-error" role="alert" hidden>The model did not load, so the picture and the controls do nothing. Reload the page to try again.</p>
+      <noscript><p class="msg">This is one shot. Turn on JavaScript to change the swing and see the picture.</p></noscript>
+      <div class="picture" id="map"></div>
+      <div class="range" id="range" hidden><canvas id="range-canvas" role="img"></canvas></div>
+      <div id="windows" hidden>
+        <div class="win-grid" id="win-grid" role="group"></div>
+        <p class="stage-note" id="win-note"></p>
       </div>
-      <div class="sr-only" id="sr-live" role="status" aria-live="polite" aria-atomic="true"></div>
-      <div class="range-bar">
-        <button type="button" class="btn btn-primary" id="hit-btn">
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 2 L13 8 L3 14 Z" fill="currentColor"/></svg>
-          Hit again
-        </button>
-        <div class="seg seg-sm" role="radiogroup" aria-label="Playback speed" id="speed-seg">
-          <button type="button" role="radio" aria-checked="true" data-speed="1">1x</button>
-          <button type="button" role="radio" aria-checked="false" data-speed="2">2x</button>
+      <div class="tools needs-js">
+        <div class="seg" id="view-seg" role="group" aria-label="View">
+          <button type="button" data-view="map" aria-pressed="true">Map</button><button type="button" data-view="range" aria-pressed="false">On the range</button>
         </div>
-        <label class="check"><input type="checkbox" id="ghost-check" checked> <span>Show last shot</span></label>
-        <span class="range-bar-gap"></span>
-        <button type="button" class="btn btn-ghost" id="copy-btn">Copy link</button>
-        <span class="copy-status" id="copy-status" role="status" aria-live="polite"></span>
+        <span class="tools-group" id="mode-seg" role="group" aria-label="Coach tools">
+          <a class="see" href="tool.html" data-mode="e" hidden>Back to one shot</a>
+          <button class="btn is-green" type="button" data-mode="w">Nine windows</button>
+          <button class="btn is-green" type="button" data-mode="c">Compare two shots</button>
+          <button class="btn is-plain" type="button" id="present-btn">Big screen</button>
+        </span>
       </div>
     </div>
-    <section class="card windows" id="windows" aria-labelledby="win-h" hidden>
-      <h2 id="win-h">9 Windows</h2>
-      <p class="win-club" id="win-club-note" role="status" aria-live="polite"></p>
-      <div class="win-layout">
-        <div class="win-grid" id="win-grid" role="group" aria-label="Nine windows: height by shape"></div>
-        <div class="win-recipe" id="win-recipe"></div>
-      </div>
-      <div class="win-actions">
-        <button type="button" class="btn btn-primary" id="fly-all" aria-pressed="false">Fly all nine</button>
-      </div>
-      <p class="win-note"><span class="badge-modeled">modeled</span> <span class="wn-more">Recipes are Dogleg Data model output. </span>The nine-window drill is Tiger Woods's. Dogleg Data computed these numbers, and Woods has not published any.</p>
-    </section>
 
-    <section class="card compare" id="compare" aria-labelledby="cmp-h" hidden>
-      <h2 id="cmp-h">Compare two shots</h2>
-      <div class="cmp-actions">
-        <button type="button" class="btn btn-primary" id="pin-btn">Pin this shot</button>
-        <button type="button" class="btn btn-outline" id="clear-pin-btn" disabled>Clear</button>
+    <div class="extra">
+      <dl class="recipe" id="recipe" hidden></dl>
+      <div id="compare" hidden>
+        <div class="btns"><button class="btn is-green" type="button" id="pin-btn">Keep this as shot A</button><button class="btn is-plain" type="button" id="clear-pin-btn" hidden>Clear shot A</button></div>
+        <p class="stage-note" id="cmp-note"></p>
+        <table class="cmp">
+          <caption class="sr-only">Shot A, shot B and the change between them</caption>
+          <thead><tr><td>Estimates</td><th scope="col" class="is-a">Shot A</th><th scope="col" class="is-b">Shot B</th><th scope="col">Change</th></tr></thead>
+          <tbody id="cmp-body"></tbody>
+        </table>
       </div>
-      <p class="cmp-status" id="pin-status" role="status"></p>
-      <table class="cmp-table" hidden>
-        <thead><tr><th scope="col"><span class="sr-only">Measure</span></th><th scope="col">A (pinned)</th><th scope="col">B (now)</th><th scope="col">B minus A</th></tr></thead>
-        <tbody id="cmp-body"></tbody>
-      </table>
-    </section>
-
-    <div class="key-tiles" id="key-tiles" aria-label="Key numbers"></div>
-
-  </section>
-
-  <aside class="side" aria-label="Shot setup">
-    <section class="swing card" id="swing" aria-label="Swing controls">
-      <div class="drawer-tip" id="drawer-tip" aria-hidden="true" hidden>Tap to change the shot</div>
-      <div class="swing-head">
-        <h2 class="swing-title">Swing</h2>
-        <button type="button" class="swing-toggle" id="swing-toggle" aria-expanded="false" aria-controls="swing-body" aria-label="Adjust shot">
-          <b class="sw-name" id="swing-name" aria-hidden="true"></b>
-          <span class="adjust-pill" aria-hidden="true"><span class="adj-text" id="adj-text">Adjust shot</span><span class="swing-chev"></span></span>
-          <span class="sw-sets" aria-hidden="true"><span class="cs-club">Club </span>speed · attack · path · face</span>
-        </button>
-        <button type="button" class="btn btn-outline btn-mini" id="reset-btn">Reset to ideal</button>
-        <button type="button" class="btn btn-ghost btn-mini" id="avg-btn" hidden>Tour average</button>
-        <button type="button" class="btn btn-primary btn-mini" id="hit-btn-2">Hit</button>
-        <button type="button" class="btn btn-outline btn-mini" id="exit-present">Exit</button>
-      </div>
-      <div class="swing-body" id="swing-body">
-        <div class="swing-inner">
-          <div class="sliders" id="sliders"></div>
-          <details class="advanced" id="advanced">
-            <summary>Advanced</summary>
-            <div class="sliders" id="sliders-adv"></div>
-          </details>
-          <div class="reset-row">
-            <button type="button" class="btn btn-outline" id="reset-btn-2">Reset to ideal</button>
-            <button type="button" class="btn btn-ghost" id="avg-btn-2" hidden>Tour average</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="setup card" aria-labelledby="setup-h">
-      <h2 id="setup-h" class="sr-only">Club and player</h2>
-      <div class="field">
-        <span class="field-label" id="group-label">Club</span>
-        <div class="chips" role="radiogroup" aria-labelledby="group-label" id="group-chips"></div>
-        <div class="chips chips-sm" role="radiogroup" aria-label="Specific club" id="club-chips"></div>
-      </div>
-      <div class="field-row">
-        <div class="field">
-          <span class="field-label" id="player-label">Player</span>
-          <div class="seg" role="radiogroup" aria-labelledby="player-label" id="player-seg"></div>
-        </div>
-        <div class="field">
-          <span class="field-label" id="hand-label">Hand</span>
-          <div class="seg" role="radiogroup" aria-labelledby="hand-label" id="hand-seg">
-            <button type="button" role="radio" aria-checked="true" data-hand="r">Right</button>
-            <button type="button" role="radio" aria-checked="false" data-hand="l">Left</button>
-          </div>
-        </div>
-      </div>
-      <p class="preset-note" id="preset-note" hidden></p>
-    </section>
-  </aside>
-
-  <section class="views" id="views" aria-label="More views of this shot">
-    <div class="view-tabs" role="tablist" aria-label="Choose a view">
-      <button type="button" role="tab" class="view-tab" id="tab-top" data-view="top" aria-selected="true" aria-controls="panel-top">Top</button>
-      <button type="button" role="tab" class="view-tab" id="tab-side" data-view="side" aria-selected="false" aria-controls="panel-side">Side</button>
-      <button type="button" role="tab" class="view-tab" id="tab-impact" data-view="impact" aria-selected="false" aria-controls="panel-impact">Impact</button>
+      <p class="source" id="source">Estimate for an average amateur, with a driver at 94 mph. It comes from our model, fitted to TrackMan averages.</p>
     </div>
-    <div class="view-panels">
-      <figure class="vpanel" data-view="top" data-active="true" id="panel-top">
-        <figcaption><h3>Top view</h3><span>Carry up the page. Curve and start line.</span></figcaption>
-        <div class="vbody"></div>
-      </figure>
-      <figure class="vpanel" data-view="side" data-active="false" id="panel-side">
-        <figcaption><h3>Side profile</h3><span>Height against distance, angles to scale.</span></figcaption>
-        <div class="vbody"></div>
-      </figure>
-      <figure class="vpanel" data-view="impact" data-active="false" id="panel-impact">
-        <figcaption><h3>Impact</h3><span>Face, path, attack and loft at impact.</span></figcaption>
-        <div class="vbody"></div>
-      </figure>
-    </div>
-  </section>
+  </div>
+  <p class="sr-only" id="sr-live" role="status"></p>
+</section>
 
-  <section class="card all-tiles" id="all-tiles" aria-labelledby="all-h">
-    <h2 id="all-h">Every number</h2>
-    <p class="sub">The shaded stretch on each bar is the ideal band for this club and player. A green marker sits inside it, a clay marker sits outside. Tap the <span class="i-glyph" aria-hidden="true">i</span> on a tile for the source.</p>
-    <div class="tile-groups" id="tile-groups"></div>
-  </section>
+<section class="band">
+  <div class="wrap duo is-side">
+    <div class="folds">
+
+      <details class="fold needs-js" id="settings">
+        <summary>More settings</summary>
+        <div class="fields">
+          <label class="field">Player<select id="player"></select></label>
+          <div class="field"><span id="hand-label">Hand</span><div class="seg" id="hand-seg" role="group" aria-labelledby="hand-label"><button type="button" data-hand="r">Right</button><button type="button" data-hand="l">Left</button></div></div>
+          <div class="field"><span id="speed-label">Playback speed</span><div class="seg" id="speed-seg" role="group" aria-labelledby="speed-label"><button type="button" data-speed="1" aria-pressed="true">1x</button><button type="button" data-speed="2" aria-pressed="false">2x</button></div></div>
+        </div>
+        <p id="preset-note" hidden></p>
+        <h3>The rest of the swing</h3>
+        <div class="fields sliders" id="sliders"></div>
+        <div class="switches">
+          <div><label class="check"><input type="checkbox" id="loft-follow"> Loft follows the attack angle</label><p class="note" id="loft-note"></p></div>
+          <div><label class="check"><input type="checkbox" id="path-follow"> Path follows the attack angle</label><p class="note" id="path-note"></p></div>
+          <div><label class="check"><input type="checkbox" id="ghost-check" checked> Show the last shot</label><p class="note">A dashed line on the map and the range shows the shot before your last change.</p></div>
+        </div>
+        <div class="btns">
+          <button class="btn is-green" type="button" id="reset-btn">Reset to the target swing</button>
+          <button class="btn is-plain" type="button" id="avg-btn"></button>
+        </div>
+      </details>
+
+      <details class="fold needs-js" id="numbers">
+        <summary>Every number</summary>
+        <table class="data">
+          <caption>The shot on screen, with a target range for a straight shot by this player with this club. The words under each target say where the shot sits. Every number is an estimate.</caption>
+          <thead><tr><th scope="col">Number</th><th scope="col">This shot</th><th scope="col">Target</th></tr></thead>
+        </table>
+      </details>
+
+      <details class="fold needs-js" id="views">
+        <summary>Side and impact views</summary>
+        <h3>From the side</h3>
+        <div class="picture" id="side-view"></div>
+        <h3>The moment of impact</h3>
+        <div class="impact"><div class="picture" id="impact-above"></div><div class="picture" id="impact-side"></div></div>
+        <p class="note">The pink wedge from above is the face measured from the path. That gap curves the ball. The pink wedge from the side is the spin loft, and more of it gives more spin.</p>
+      </details>
+
+      <details class="fold" id="coach">
+        <summary>How a coach uses it</summary>
+        <ul>
+          <li><b>Show the cause.</b> Type in the path and face from a launch monitor. The gap between them curves the ball, and the face sets most of where it starts.</li>
+          <li><b>Change one thing.</b> Move the path and hold the face, then do the reverse. The dashed line keeps the last shot in view. The attack angle turns the path a little too, as it does in a swing. More settings can hold the path still.</li>
+          <li><b>Fix the height.</b> Move the attack angle or the club speed and watch the carry, height, launch and spin.</li>
+          <li><b>Compare two shots.</b> Keep the student's shot as shot A, set up the shot you want as shot B, and read the change in the table.</li>
+          <li><b>Practice nine windows.</b> Three heights by three shapes with any club. Tap one to see its path, face, attack angle and loft, and fly all nine to compare them.</li>
+          <li><b>Put it on a TV.</b> Big screen fills the display with the picture and the numbers. Press Escape to leave.</li>
+          <li><b>Send it home.</b> Copy link keeps the swing in the address, so a student opens the same shot.</li>
+        </ul>
+      </details>
+
+      <details class="fold" id="sources">
+        <summary>Where the numbers come from</summary>
+        <p>Dogleg Data built two models. The first turns path, face, attack angle and loft into launch and spin. The second flies the ball and rolls it out. We fitted both to published tables, so every result is an estimate and none is a measured shot. <a href="./#method">Method and limits in the article</a> shows where they miss.</p>
+        <h3>Published sources</h3>
+        <ul>
+          <li>TrackMan 2023 averages for the PGA Tour and the LPGA Tour, and TrackMan Combine averages for the average amateur. They set each player's normal swing.</li>
+          <li>The TrackMan Optimizer, the TrackMan 2010 Driver Fitting Chart and the PING 2019 Optimal Launch &amp; Spin Chart. They set the driver targets for launch and spin, which move with your club speed and attack angle.</li>
+          <li>TrackMan's published examples of off-center strikes, and its driver numbers for the curve of the clubface.</li>
+        </ul>
+        <h3>What we modeled</h3>
+        <ul>
+          <li><b>Path and attack angle.</b> A club that moves down more also swings more to the right for a right-handed golfer. The swing plane is 49 degrees for the driver, from TrackMan's Combine average, and 60 for the 6-iron, from TrackMan's worked example. We modeled the clubs between.</li>
+          <li><b>Lie and strike.</b> A toe-up lie opens the face, which is geometry. A strike off the center adds spin and loses ball speed. We modeled the lost speed.</li>
+          <li><b>Nine windows.</b> The swings come from our model. High is 125 percent of the club's normal height and low is 70 percent. A draw or a fade curves 5 percent of its carry and lands on the target line. In the model a short iron cannot fly that high, so its high windows are lower. The drill is Tiger Woods's, and he has published no numbers for it.</li>
+        </ul>
+        <h3>Reading a launch monitor</h3>
+        <p>Club speed, attack angle and path follow TrackMan and describe the center of the club head. Face angle and loft describe the point where the ball meets the face. With a driver, a camera monitor reads about 1 degree more up in attack angle and 3 degrees more out-to-in in path.</p>
+        <p>The driving range is a painting. The ball's path across it follows the model.</p>
+        <h3 class="needs-js">Each target for the shot on screen</h3>
+        <ul class="needs-js" id="target-sources"></ul>
+        <p>You can use our charts for free with credit. <a href="../cite/">How to cite us</a></p>
+      </details>
+
+    </div>
+
+    <div class="share">
+      <button class="btn is-green needs-js" type="button" data-copy="link">Copy link</button>
+      <button class="btn is-green needs-js" type="button" data-copy="cite">Copy citation</button>
+      <button class="btn is-plain needs-js" type="button" data-print>Print</button>
+      <a class="see" href="./">Read the research: face, path and what makes a ball curve</a>
+    </div>
+  </div>
+</section>
 
 </main>
 
-<nav class="tabs" aria-label="Dogleg Data tools">
-  <span class="tab-btn active" aria-current="page">Ball flight lab</span>
-  <a class="tab-btn" href="/augusta-12/tool.html">Aim sandbox</a>
-  <a class="tab-btn" href="/tee-shot-distance/tool.html">Tee shot calculator</a>
-  <a class="tab-btn" href="/fairway-vs-rough/dashboard.html#scramble">Scramble decision</a>
-  <a class="tab-btn" href="/fairway-vs-rough/dashboard.html#breakeven">Break-even explorer</a>
-  <a class="tab-btn" href="/fairway-vs-rough/dashboard.html#gir">Monte Carlo GIR%</a>
-</nav>
-
-<footer>
-  <p class="signoff">Dogleg Data &middot; Play the percentages.</p>
-  <p>Charts and sized exports are free to use with credit: <a href="/cite/">doglegdata.com/cite</a></p>
-  <h3>Sources &amp; methodology</h3>
-  <p>Ideal bands and presets come from TrackMan 2023 PGA Tour and LPGA Tour averages, TrackMan Combine averages (the average amateur), the TrackMan Optimizer, the TrackMan 2010 Driver Fitting Chart and the PING 2019 Optimal Launch &amp; Spin Chart. Driver launch and spin bands move with your club speed and attack angle.</p>
-  <p>The delivery model (how path, face, attack angle and dynamic loft set launch and spin) and the flight model (how the ball flies and rolls) are Dogleg Data models calibrated to those tables. Path follows attack angle holds the swing direction on the club's swing plane (driver 49 degrees from TrackMan's Combine average, 6-iron 60 from TrackMan's worked example, the rest modeled between them), so hitting down moves the path right. The Advanced sliders add the lie at impact (geometry: toe up opens the face) and the strike location (gear effect from TrackMan's published examples, bulge and roll from TrackMan's driver numbers, and a modeled ball speed loss). Club speed, attack angle and path are TrackMan's references at the center of the club head; face angle and dynamic loft are read at the impact point, where a camera monitor reads about 1 degree more attack angle and 3 degrees more out-to-in path on a driver. Anything marked <span class="badge-modeled">modeled</span> is model output or a design choice that no published table contains. Read the Method and limits section of <a href="/ball-flight/#method">the article</a> for how the models work and where they miss.</p>
-  <p>The range scene is an illustration. Yardage plates on the painted greens are approximate.</p>
+<footer class="site-foot">
+  <div class="wrap">
+    <div>
+      <p>Free golf tools and research for handicaps 0 to 30. You can use any chart if you credit us.</p>
+      <nav class="foot-links" aria-label="Footer"><a href="../tools/">Tools</a><a href="../#research">Research</a><a href="../about/">About and method</a><a href="../cite/">Cite us</a><a href="https://x.com/DoglegData">X</a><a href="https://www.linkedin.com/in/sunnyrathor">LinkedIn</a><a href="mailto:sunny@doglegdata.com">Email</a></nav>
+      <p>&copy; 2026 Dogleg Data. Play the percentages.</p>
+    </div>
+    <img src="../assets/brand/mascot-run.png" width="344" height="175" alt="Dachshund mascot running">
+  </div>
 </footer>
 
-</div>
-
-<script>
-/* If the app does not start (a failed module import, an old browser, a stalled
-   request), replace the loading text with the error message. */
-(function(){
-  function fail(){
-    if (window.__labReady) return;
-    var l=document.getElementById('app-loading'), e=document.getElementById('app-error');
-    if (l) l.hidden=true;
-    if (e) e.hidden=false;
-  }
-  window.__labFail=fail;
-  window.addEventListener('error', fail);
-  window.addEventListener('unhandledrejection', fail);
-  setTimeout(fail, 12000);
-})();
-</script>
-<script type="module" src="ui.js" onerror="window.__labFail()"></script>
+<script type="module" src="ui.js" onerror="document.getElementById('app-error').hidden = false"></script>
 </body>
 </html>

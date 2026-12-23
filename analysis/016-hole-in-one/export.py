@@ -125,6 +125,7 @@ def page_view(st):
     x = A.make(y, h, s)
     state = x["state"]
     L = ln(y)
+    est = h > A.S10_HCPS[-1]  # past Shot Scope's last row: an estimate
     who = f"{art(h)} {h} handicap"
     scratch = None if h <= A.HCP_MODEL[1] else A.make(y, 0, s)
     s0 = None if state == "length_no_source" else A.make(y, 0, s)
@@ -143,23 +144,23 @@ def page_view(st):
     }
     ext = ["past the data, extended"] if x["extrap"] else []
     if state == "model":
-        v["cautions"] = ["MODELED", "upper bound"] + ext
+        v["cautions"] = (["ESTIMATE, past 25 handicap"] if est else ["MODELED"]) + ["upper bound"] + ext
     elif state == "hcp_no_source":
-        v["lead"] = "No source covers handicaps above 25"
+        v["lead"] = "No source covers handicaps above 30"
         v["cautions"] = ["Tour MODELED", "upper bound"] + ext
     else:
         v["lead"] = f"The data cover par 3s from {rng}"
 
     v["note"] = {
         "model": "Upper bound: a rolling ball with the flagstick out, no bounce, spin or fly-in. Expect longer odds in real play.",
-        "hcp_no_source": (f"Shot Scope prints par-3 misses for 0 to 25 handicap (S10), so the page prints no odds for "
+        "hcp_no_source": (f"The par-3 misses stop at 30 handicap (S10), so the page prints no odds for "
                           f"{who}. You still get the Tour figure."),
         "length_no_source": (f"No source gives par-3 misses for {L}, so the page prints no odds, Tour included. "
                              f"Set a length from {rng}."),
     }[state]
     if state == "model":
-        rows = [r for r in A.S10_HCPS if r == h] or [max(r for r in A.S10_HCPS if r < h), min(r for r in A.S10_HCPS if r > h)]
-        trace = f"{rows[0]} hcp row" if len(rows) == 1 else f"{rows[0]} and {rows[1]} hcp rows"
+        rows = list(A._bracket(h))
+        trace = f"{rows[0]} hcp row" if len(rows) == 1 else f"{rows[0]} and {rows[1]} hcp rows{', line run on' if est else ''}"
         v["misses"].append({"who": "Your mean miss", "value": ft(x["hcp_ft"]), "src": f"Shot Scope (S10), {trace}"})
     if state != "length_no_source":
         v["misses"].append({"who": "Tour mean miss", "value": ft(x["tour_ft"]), "src": tour_src})
@@ -208,13 +209,13 @@ def page_view(st):
     v["chart_hcp"] = h <= A.HCP_MODEL[1]
     exs = ", past the data, extended" if x["extrap"] else ""
     if state == "model":
-        v["chart_readout"] = f"At {L}{exs}: {h} hcp {v['hcp_text']} (MODELED), Tour {v['tour_text']}."
+        v["chart_readout"] = f"At {L}{exs}: {h} hcp {v['hcp_text']} ({'ESTIMATE' if est else 'MODELED'}), Tour {v['tour_text']}."
     elif state == "hcp_no_source":
         v["chart_readout"] = f"At {L}{exs}: Tour {v['tour_text']}. No source covers {who}."
     else:
         v["chart_readout"] = f"{L} sits outside the data. Set {rng} to mark it."
     v["legend"] = {
-        "hcp": f"{h} hcp, MODELED from Shot Scope (S10)" if v["chart_hcp"] else "",
+        "hcp": f"{h} hcp, {'ESTIMATE' if est else 'MODELED'} from Shot Scope (S10)" if v["chart_hcp"] else "",
         "tour": "Tour, MODELED from PGA Tour 2026 (S7)",
         "flat": f"Dotted: held flat under the first band midpoint, {ln(A.S10_MID_YD[0])} (Tour {ln(A.S7_MID_YD[0])})",
         "ext": f"Shaded: past {ln(A.S10_MID_YD[2])}, extended past the data",
@@ -226,7 +227,7 @@ def page_view(st):
     for ly in A.LADDER_YD:
         r = A.make(ly, h, s)
         rows.append({"yd": ly, "len_text": ln(ly),
-                     "hcp_text": A.odds_text(r["hcp_n"]) if r["state"] == "model" else "no source above 25",
+                     "hcp_text": A.odds_text(r["hcp_n"]) if r["state"] == "model" else "no source above 30",
                      "tour_text": A.odds_text(r["tour_n"]), "note": "held flat" if ly < A.S10_MID_YD[0] else "",
                      "mine": abs(ly - y) < 1e-9})
     v["ladder"] = rows
@@ -277,11 +278,11 @@ def page_view(st):
 
 YDS = [50, 80, 95, 99.9, 100, 105, 112.5, 120, 125, 130, 137.5, 140, 150, 155 / YD_M, 162.5, 165, 175, 187.5, 190,
        200, 210, 225, 225.5, 240, 250, 250.1, 260, 300]
-HS = [0, 2.5, 5, 7.5, 11, 15, 20, 23, 25, 25.5, 26, 30, 36]
+HS = [0, 2.5, 5, 7.5, 11, 15, 20, 23, 25, 25.5, 26, 30, 31, 36]
 STIMPS = [8, 10, 13]
 EXTRA_VIEWS = ["", "y=240&h=15", "y=240&h=30&n=40", "y=100&h=0&m=1", "y=300&h=36&s=13&n=500", "y=169.510061&h=8&m=1",
                "y=abc&h=wood&s=7&n=0", "y=225&h=25&s=8&n=1", "y=150&h=11&n=3", "y=112.5&h=18&m=1&n=60",
-               "y=50&h=0&m=1", "y=250&h=26"]
+               "y=50&h=0&m=1", "y=250&h=26", "y=150&h=31&n=20", "y=175&h=28&m=1&n=40"]
 
 
 def constants():
@@ -309,12 +310,12 @@ def fixture():
     odds = [{"args": {"n": n}, "result": A.odds_text(n)} for n in r3]
     yrs = [{"args": {"n": n, "par3s": k}, "result": A.years(n, k)} for n in (1, 1809.3267, 14807.849) for k in (1, 7, 60, 500)]
     prox = [{"args": {"yd": y, "hcp": h}, "result": {"hcp": A.prox_hcp(y, h), "tour": A.prox_tour(y)}}
-            for y in (100, 112.5, 125, 150, 175, 199.9, 225, 250) for h in (0, 3, 12.5, 25)]
+            for y in (100, 112.5, 125, 150, 175, 199.9, 225, 250) for h in (0, 3, 12.5, 25, 28, 30)]
     errors = [
         {"fn": "make", "args": [49, 10]}, {"fn": "make", "args": [301, 10]}, {"fn": "make", "args": [150, -1]},
         {"fn": "make", "args": [150, 37]}, {"fn": "make", "args": [150, 10, 7]}, {"fn": "make", "args": [150, 10, 14]},
         {"fn": "make", "args": [True, 10]}, {"fn": "make", "args": ["150", 10]}, {"fn": "make", "args": [150, None]},
-        {"fn": "prox_hcp", "args": [80, 10]}, {"fn": "prox_hcp", "args": [150, 26]}, {"fn": "prox_tour", "args": [251]},
+        {"fn": "prox_hcp", "args": [80, 10]}, {"fn": "prox_hcp", "args": [150, 31]}, {"fn": "prox_tour", "args": [251]},
         {"fn": "p_ace", "args": [0]}, {"fn": "p_ace", "args": [-5]}, {"fn": "sigma_ft", "args": [0]},
         {"fn": "ring_ft", "args": [50, 0]}, {"fn": "ring_ft", "args": [50, 1]}, {"fn": "years", "args": [1000, 0]},
         {"fn": "years", "args": [1000, 501]}, {"fn": "years", "args": [0.5, 10]}, {"fn": "round3", "args": [0]},
@@ -355,9 +356,9 @@ def grid_rows():
         y = 100 + 5 * i
         t = A.make(y, 0)
         r = {"yd": y, "tour_ft": repr(t["tour_ft"]), "tour_n": repr(t["tour_n"])}
-        for h in range(26):
+        for h in range(31):
             r[f"hcp_{h}_n"] = repr(A.make(y, h)["hcp_n"])
-        for h in range(26):
+        for h in range(31):
             r[f"hcp_{h}_ft"] = repr(A.make(y, h)["hcp_ft"])
         rows.append(r)
     return rows

@@ -25,14 +25,17 @@ def test_constants():
 
 # ---------------------------------------------------------------- reference values
 
+# Changed 2026-12-22: 5 and 15 are measured for putts (S21), up-and-down (S22), driver (S23) and
+# three-putts (S24), and 15 for doubles (S25). They were straight-line values: putts 30.55 and 32.3,
+# up-and-down 46.5 and 35, driver 272 and 242, three-putts 5 and 10, doubles 4.77.
 LADDERS = [
     ("R1", "gir_pct", {0: (59, "S6"), 5: (41, "S7"), 10: (32, "S6"), 15: (21, "S7"), 20: (14, "S6")}),
-    ("R2", "putts", {0: (29.9, "S6"), 10: (31.2, "S6"), 20: (33.4, "S6")}),
-    ("R3", "up_down_pct", {0: (54, "S6"), 10: (39, "S6"), 20: (31, "S6")}),
-    ("R4", "driver_yd", {0: (285, "S6"), 10: (259, "S6"), 20: (225, "S6")}),
-    ("R5", "three_putt_pct", {0: (3, "S6"), 10: (7, "S6"), 20: (13, "S6")}),
+    ("R2", "putts", {0: (29.9, "S6"), 5: (30.3, "S21"), 10: (31.2, "S6"), 15: (32.1, "S21"), 20: (33.4, "S6")}),
+    ("R3", "up_down_pct", {0: (54, "S6"), 5: (47, "S22"), 10: (39, "S6"), 15: (34, "S22"), 20: (31, "S6")}),
+    ("R4", "driver_yd", {0: (285, "S6"), 5: (261, "S23"), 10: (259, "S6"), 15: (236, "S23"), 20: (225, "S6")}),
+    ("R5", "three_putt_pct", {0: (3, "S6"), 5: (6, "S24"), 10: (7, "S6"), 15: (11, "S24"), 20: (13, "S6")}),
     ("R6", "fairway_pct", {0: (50, "S6"), 10: (48, "S6"), 20: (45, "S6")}),
-    ("R7", "doubles", {0: (0.27, "S6"), 10: (2.88, "S6"), 20: (6.66, "S6")}),
+    ("R7", "doubles", {0: (0.27, "S6"), 10: (2.88, "S6"), 15: (4.68, "S25"), 20: (6.66, "S6")}),
 ]
 
 
@@ -85,6 +88,8 @@ def test_gap_split_values(mid, h, t, want):
     assert _split(bm.gap_split(h, t)) == pytest.approx(list(want), abs=TOL), mid
 
 
+# Changed 2026-12-22: 30 putts read 0.769231 on the 0 to 10 line and 1.25 with S21's 30.3 at 5;
+# the 18 handicap driver read 231.8 and reads 229.4 with S23's 236 at 15.
 def test_m5_coach_example():
     rows = bm.strokes_to_target({"putts": 30, "gir_pct": 18}, 18, 13)
     assert [r["category"] for r in rows] == ["approach", "off_the_tee", "around_green", "putting"]
@@ -94,14 +99,17 @@ def test_m5_coach_example():
     assert got["off_the_tee"]["category_handicap"] == pytest.approx(18, abs=1e-6)
     assert got["off_the_tee"]["strokes"] == pytest.approx(1.313333, abs=1e-6)
     assert got["around_green"]["strokes"] == pytest.approx(0.8, abs=1e-6)
-    assert got["putting"]["category_handicap"] == pytest.approx(0.769231, abs=1e-6)
+    assert got["putting"]["category_handicap"] == pytest.approx(1.25, abs=1e-6)
     assert got["putting"]["strokes"] == 0
     assert got["putting"]["stat"] == "putts" and got["putting"]["value"] == 30
-    assert got["off_the_tee"]["value"] == pytest.approx(231.8, abs=TOL)
+    assert got["off_the_tee"]["value"] == pytest.approx(229.4, abs=TOL)
 
 
+# Changed 2026-12-22. The old M6 ran the 10 to 20 line to 30: GIR 0, putts 35.6, up-and-down 23,
+# driver 191, three-putt 19, fairways 42, doubles 10.44. Shot Scope 25 handicap points (S7, S21 to
+# S25) now set the slope; fairways hold because Shot Scope prints 50 (S26) and 46 (S27) at 25.
 def test_m6_modeled_at_30():
-    want = {"gir_pct": 0, "putts": 35.6, "up_down_pct": 23, "driver_yd": 191, "three_putt_pct": 19, "fairway_pct": 42, "doubles": 10.44}
+    want = {"gir_pct": 9 * 9 / 14, "putts": 35.2, "up_down_pct": 19, "driver_yd": 183, "three_putt_pct": 13, "fairway_pct": 45, "doubles": 11.7}
     for stat, v in want.items():
         b = bm.benchmark(stat, 30)
         assert b["value"] == pytest.approx(v, abs=TOL), stat
@@ -109,7 +117,8 @@ def test_m6_modeled_at_30():
 
 
 @pytest.mark.parametrize("cat, value, want", [
-    ("putting", 30, 0.769231), ("approach", 32, 10), ("approach", 0, 30),
+    ("putting", 30, 1.25),  # was 0.769231 before S21's 5 handicap point
+    ("approach", 32, 10), ("approach", 0, 30),
     ("off_the_tee", 320, 0), ("off_the_tee", 150, 30),
 ])
 def test_m7_category_handicap(cat, value, want):
@@ -142,10 +151,21 @@ FALLING = ("gir_pct", "up_down_pct", "driver_yd", "fairway_pct")
 RISING = ("putts", "three_putt_pct", "doubles")
 
 
+# Changed 2026-12-22: three-putts read 13% at 20 (S6) and at 25 (S24), and fairways hold past 20
+# (S26, S27), so those two may stay level above 20. Every other step stays strict.
+LEVEL_PAST_20 = ("three_putt_pct", "fairway_pct")
+
+
 def test_p3_monotonic():
     hs = [x / 2 for x in range(61)]
     for stat in FALLING + RISING:
-        vals = [bm.benchmark(stat, h)["value"] for h in hs]
+        if stat in LEVEL_PAST_20:
+            past = [bm.benchmark(stat, h)["value"] for h in hs if h >= 20]
+            assert past == pytest.approx([past[0]] * len(past), abs=TOL), stat
+            hs_strict = [h for h in hs if h <= 20]
+        else:
+            hs_strict = hs
+        vals = [bm.benchmark(stat, h)["value"] for h in hs_strict]
         pairs = list(zip(vals, vals[1:]))
         if stat in FALLING:
             assert all(b < a for a, b in pairs), stat
@@ -184,19 +204,58 @@ def test_p6_better_never_costs():
             prev = s
 
 
+# Shot Scope at 25 handicap, added 2026-12-22 (SOURCES.md section F).
+AT_25 = {"gir_pct": (9, "S7"), "putts": (34.3, "S21"), "up_down_pct": (25, "S22"), "driver_yd": (204, "S23"),
+         "three_putt_pct": (13, "S24"), "doubles": (9.18, "S25")}
+
+
+def test_measured_at_25():
+    for stat, (v, src) in AT_25.items():
+        assert bm.benchmark(stat, 25) == {"value": pytest.approx(v, abs=TOL), "basis": "measured", "source": src}
+    assert bm.benchmark("fairway_pct", 25)["basis"] == "modeled"
+
+
+def test_plays_like_on_uneven_steps():
+    """Driver drops 24 yd from 0 to 5 and 2 yd from 5 to 10 (S6, S23): lookups stay ordered and exact."""
+    for yd, want in ((285, 0), (273, 2.5), (261, 5), (260, 7.5), (259, 10), (247.5, 12.5), (236, 15), (225, 20), (204, 25), (183, 30)):
+        assert bm.category_handicap("off_the_tee", yd) == pytest.approx(want, abs=1e-9), yd
+    for cat, stat in bm.CATEGORY_STAT.items():
+        lo, hi = bm.STAT_RANGE[stat]
+        vals = [lo + (hi - lo) * i / 400 for i in range(401)]
+        hs = [bm.category_handicap(cat, v) for v in vals]
+        assert all(0 <= h <= 30 for h in hs)
+        up = stat == "putts"
+        assert all((a <= b) if up else (a >= b) for a, b in zip(hs, hs[1:])), cat
+
+
+def test_every_handicap_0_to_30():
+    """All 31 handicaps: a finite value in range with a label, GIR above zero, categories in 0 to 30."""
+    top = {"gir_pct": 100, "up_down_pct": 100, "fairway_pct": 100, "three_putt_pct": 100, "putts": 42, "driver_yd": 320, "doubles": 18}
+    for h in range(31):
+        for stat in bm.STATS:
+            b = bm.benchmark(stat, h)
+            assert math.isfinite(b["value"]) and 0 < b["value"] <= top[stat], (stat, h)
+            assert b["basis"] in ("measured", "interpolated", "modeled"), (stat, h)
+        assert 5 < bm.benchmark("gir_pct", h)["value"]
+        if h:
+            assert sum(bm.gap_split(h, h - 1).values()) == pytest.approx(1, abs=TOL)
+
+
+# Changed 2026-12-22: 25 is measured and 21 to 24 interpolated for six stats (both were "modeled").
 def test_p7_basis():
     for stat, points in [(s, p) for _, s, p in LADDERS]:
         for h in range(31):
             b = bm.benchmark(stat, h)
-            if h in points:
+            if h in points or (h == 25 and stat in AT_25):
                 assert b["basis"] == "measured", (stat, h)
-            elif h > 20:
+            elif h > (25 if stat in AT_25 else 20):
                 assert b["basis"] == "modeled", (stat, h)
             else:
                 assert b["basis"] == "interpolated", (stat, h)
     assert bm.benchmark("gir_pct", 2)["source"] == "S6,S7"
     assert bm.benchmark("gir_pct", 17)["source"] == "S7,S6"
-    assert bm.benchmark("putts", 4)["source"] == "S6"
+    assert bm.benchmark("putts", 4)["source"] == "S6,S21"  # was "S6"
+    assert bm.benchmark("fairway_pct", 4)["source"] == "S6"
     assert bm.benchmark("gir_pct", 7)["value"] == pytest.approx(41 + (32 - 41) * 2 / 5, abs=TOL)
 
 

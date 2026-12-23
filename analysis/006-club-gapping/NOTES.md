@@ -40,3 +40,8 @@ Issue #75. Branch `tool/006-club-gapping`. Conductor notes, newest last. 150 lin
 - Tests (conductor run): 006 pytest 53 passed; 006 parity 889 checks 0 failures (max 3e-10 yd); 004 pytest 1238 passed 42 xfailed; lab parity OK; lab article numbers match. No 004 or lab file changed.
 - Judge not run by the conductor. Risks: compare scenario on laptop puts the second 7-iron line below the fold; hybrid to 3i overlap shows at default (ladder lofts, caveat present).
 - Next: evaluator gates the PR. On a fail, raise the lowest rubric claims first.
+
+## 2026-12-22, handicaps to 30
+
+- Added `carry_by_handicap` (Python and JS), so a 30 handicap man gets a labeled 7-iron number instead of the 25 band. The current page does not call it yet.
+- Open question for a person: Golf Monthly prints the same Shot Scope numbers as carry on one page and as total distance on another (SOURCES.md conflict 2a).

@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dogleg Data · Golf stats and calculators for your handicap</title>
 <!-- seo -->
-<meta name="description" content="Free golf calculators and sourced analysis for the 8-to-30 handicap: club distance by handicap, carry in the cold and at altitude, where you lose strokes, and where to aim.">
+<meta name="description" content="Free golf calculators and sourced research for handicaps 0 to 30: club distance by handicap, carry in the cold and at altitude, where you lose strokes, and where to aim.">
 <link rel="canonical" href="https://doglegdata.com/">
-<meta name="theme-color" content="#F4EDE0">
+<meta name="theme-color" content="#0c5239">
 <link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Dogleg Data · Play the percentages">
-<meta property="og:description" content="Free golf calculators and sourced analysis for the 8-to-30 handicap: club distance by handicap, carry in the cold and at altitude, where you lose strokes, and where to aim.">
+<meta property="og:description" content="Free golf calculators and sourced research for handicaps 0 to 30: club distance by handicap, carry in the cold and at altitude, where you lose strokes, and where to aim.">
 <meta property="og:url" content="https://doglegdata.com/">
 <meta property="og:site_name" content="Dogleg Data">
 <meta property="og:image" content="https://doglegdata.com/assets/brand/og-banner.jpg">
-<meta property="og:image:width" content="1024">
-<meta property="og:image:height" content="537">
-<meta property="og:image:alt" content="Dogleg Data wordmark and dogleg mark on cream, golf analytics for the 8-to-30 handicap">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Dogleg Data. Golf numbers for your handicap. Play the percentages.">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
 {
@@ -28,7 +28,7 @@
       "@type": "WebSite",
       "name": "Dogleg Data",
       "url": "https://doglegdata.com/",
-      "description": "Golf's conventional wisdom, tested against real data. Sourced analysis for the 8-to-30 handicap."
+      "description": "Golf's conventional wisdom, tested against real data. Sourced research for handicaps 0 to 30."
     },
     {
       "@type": "Organization",
@@ -52,368 +52,196 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Gothic&amp;family=Libre+Franklin:wght@400;600;800&amp;display=swap">
+<link rel="stylesheet" href="assets/css/dd.css">
 </head>
-<body class="home">
-<div class="wrap">
-
-<header class="site-header">
-  <div class="header-row">
-    <div class="brand">
-      <svg class="mark" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dogleg Data mark">
-        <path d="M8 28 V14 Q8 8 14 8 H21" fill="none" stroke="#1C1B18" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="26" cy="8" r="3.5" fill="#C05A36"/>
-      </svg>
-      <span class="wordmark">Dogleg Data</span>
-      <span class="tagline">Play the percentages</span>
-    </div>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="logo" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 28V14Q8 8 14 8H21" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/><circle cx="27" cy="8" r="3.8" fill="#f6b3c6"/></svg>Dogleg Data</a>
     <nav class="site-nav" aria-label="Primary">
-      <a href="ball-flight/">Analyses</a>
       <a href="tools/">Tools</a>
-      <a href="about/index.html">About</a>
-      <a href="cite/index.html">Cite</a>
+      <a href="#research">Research</a>
+      <a href="about/#method">Method</a>
+      <a href="cite/">Cite us</a>
     </nav>
   </div>
 </header>
 
-<main>
+<main id="main">
 
-  <section class="hero">
-    <svg class="hero-mark" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M8 28 V14 Q8 8 14 8 H21" fill="none" stroke="#1C1B18" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="26" cy="8" r="3.5" fill="#C05A36"/>
-    </svg>
-    <div class="hero-inner">
-      <h1>Play the shot that saves you a stroke.</h1>
-      <p class="hero-sub">Most golf advice was calculated for tour pros, and you play a $65 muni. I rerun the numbers for the mid-to-high handicap golfer, so every analysis and tool here shows you the call that keeps strokes off your card.</p>
-      <div class="hero-ctas">
-        <a class="btn btn-solid" href="ball-flight/">Read the latest analysis</a>
-        <a class="btn btn-outline" href="tools/">Run your own numbers</a>
+<section class="band is-green is-hero" data-card>
+  <div class="wrap duo">
+    <div>
+      <h1 class="home-h1">Golf numbers for your handicap</h1>
+      <p class="lead">Set your handicap to see where you lose strokes.</p>
+      <div class="controls needs-js">
+        <div class="control">My handicap
+          <div class="step" id="hcp">
+            <button type="button" data-step="-1" aria-label="Lower handicap">&minus;</button>
+            <input class="tile" type="text" inputmode="numeric" autocomplete="off" value="15" aria-label="Handicap">
+            <button type="button" data-step="1" aria-label="Raise handicap">+</button>
+          </div>
+        </div>
+      </div>
+      <p class="sr-only" role="status" id="spoken"></p>
+    </div>
+    <div>
+      <div class="board">
+        <!-- The content between the default marks is for handicap 15, written by scripts/design/home-defaults.mjs. -->
+        <table id="board"><!-- default:board --><caption class="sr-only">Average stats a round, and the strokes between you and your goal</caption>
+          <thead><tr><th scope="col">Per round</th><th scope="col">You, 15</th><th scope="col">Goal, 10</th><th scope="col">Strokes</th></tr></thead>
+          <tbody>
+            <tr class="is-on"><th scope="row">Approach<small>greens hit</small></th><td>21%</td><td>32%</td><td class="is-key">2.0</td></tr>
+            <tr><th scope="row">Off the tee<small>average drive<span class="unit-label">, yd</span></small></th><td>236<span class="unit"> yd</span></td><td>259<span class="unit"> yd</span></td><td class="is-key">1.4</td></tr>
+            <tr><th scope="row">Putting<small>putts a round</small></th><td>32.1</td><td>31.2</td><td class="is-key">0.9</td></tr>
+            <tr><th scope="row">Around the green<small>up and down</small></th><td>34%</td><td>39%</td><td class="is-key">0.8</td></tr>
+          </tbody><!-- /default:board --></table>
+      </div>
+      <div class="board-foot">
+        <p class="note" id="board-note"><!-- default:note -->Averages from Shot Scope. The strokes are an estimate.<!-- /default:note --></p>
+        <p><a class="see" id="hole-link" href="strokes-benchmark/?h=15&amp;t=10">See it on the hole</a></p>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section aria-labelledby="latest-heading">
-    <h2 class="section-label" id="latest-heading">Latest analysis</h2>
-    <div class="card analysis-card">
-      <div class="thumb">
-        <img src="practice-shuffler/art/hero-720.webp" srcset="practice-shuffler/art/hero-720.webp 720w, practice-shuffler/art/hero-1376.webp 1376w" sizes="(min-width:900px) 40vw, 100vw" width="1376" height="584" loading="lazy" decoding="async" alt="Retro illustration of a driving range seen from behind the mat, with a small pile of golf balls and three dotted arcs of different heights leading to three plain flags, left, center and right">
-      </div>
-      <div class="content">
-        <span class="kicker">Tool N&ordm; 022</span>
-        <h3>How Should I Practice Golf?</h3>
-        <div class="meta">December 22, 2026</div>
-        <p class="dek">Set your balls, clubs and flags. Get a numbered shot list, tap hit or miss, and read what the research found.</p>
-        <a class="btn btn-outline" href="practice-shuffler/">Open the range session shuffler</a>
-      </div>
-    </div>
-    <div class="card analysis-card">
-      <div class="thumb">
-        <img src="swing-speed/art/hero-720.webp" srcset="swing-speed/art/hero-720.webp 720w, swing-speed/art/hero-1376.webp 1376w" sizes="(min-width:900px) 40vw, 100vw" width="1376" height="584" loading="lazy" decoding="async" alt="Retro illustration of a golf ball flying along a long dotted arc from a tee to a far fairway, with a flagstick, trees, blue hills and a low sun beyond">
-      </div>
-      <div class="content">
-        <span class="kicker">Tool N&ordm; 021</span>
-        <h3>How Much Is 5 mph of Swing Speed Worth?</h3>
-        <div class="meta">December 22, 2026</div>
-        <p class="dek">Type your driver speed and a gain. See the yards before and after, modeled, and the strokes a round they are worth on average.</p>
-        <a class="btn btn-outline" href="swing-speed/">Open the swing speed calculator</a>
-      </div>
-    </div>
-    <div class="card analysis-card">
-      <div class="thumb">
-        <img src="drop-options/art/hero-720.webp" srcset="drop-options/art/hero-720.webp 720w, drop-options/art/hero-1376.webp 1376w" sizes="(min-width:900px) 40vw, 100vw" width="1376" height="584" loading="lazy" decoding="async" alt="Retro illustration of a golf ball resting on tan turf just outside a line of red stakes at the edge of a blue pond, with a flagstick, trees, blue hills and a low sun beyond">
-      </div>
-      <div class="content">
-        <span class="kicker">Tool N&ordm; 020</span>
-        <h3>Where Do I Drop?</h3>
-        <div class="meta">December 22, 2026</div>
-        <p class="dek">See your relief options ranked by expected strokes to hole out. Handicap values are modeled.</p>
-        <a class="btn btn-outline" href="drop-options/">Open the drop options helper</a>
-      </div>
-    </div>
-    <div class="card analysis-card">
-      <div class="thumb">
-        <img src="swing-tempo/art/hero-720.webp" srcset="swing-tempo/art/hero-720.webp 720w, swing-tempo/art/hero-1376.webp 1376w" sizes="(min-width:900px) 40vw, 100vw" width="1376" height="584" loading="lazy" decoding="async" alt="Retro illustration of a quiet fairway at dusk: a slim flagstick with a clay pennant casts a fan of long ink shadows over saddle tan turf toward three evenly spaced oxblood markers, with trees, blue hills, water and a low sun beyond">
-      </div>
-      <div class="content">
-        <span class="kicker">Tool N&ordm; 019</span>
-        <h3>What Is a Good Golf Swing Tempo?</h3>
-        <div class="meta">December 22, 2026</div>
-        <p class="dek">Hear a 3 to 1 count or set your own times, with measured tempos and their sources.</p>
-        <a class="btn btn-outline" href="swing-tempo/">Open the swing tempo trainer</a>
-      </div>
-    </div>
-    <div class="card analysis-card">
-      <div class="thumb">
-        <img src="uphill-yardage/art/hero-720.webp" srcset="uphill-yardage/art/hero-720.webp 720w, uphill-yardage/art/hero-1376.webp 1376w" sizes="(min-width:900px) 40vw, 100vw" width="1376" height="584" loading="lazy" decoding="async" alt="Retro illustration of an uphill approach: a saddle tan fairway climbs to a raised green on a plateau, where a slim flagstick carries a clay pennant above a clay bank, with trees, blue hills and a low sun beyond">
-      </div>
-      <div class="content">
-        <span class="kicker">Tool Nº 018</span>
-        <h3>How Much Club for an Uphill Shot?</h3>
-        <div class="meta">December 22, 2026</div>
-        <p class="dek">Set a distance and a height change and see what the shot plays like and the club that reaches. Every yardage change is <span class="badge-modeled">modeled</span>.</p>
-        <a class="btn btn-outline" href="uphill-yardage/">Open the uphill yardage tool</a>
-      </div>
-    </div>
-    <div class="card analysis-card">
-      <div class="thumb">
-        <img src="putt-start-line/art/hero-720.webp" srcset="putt-start-line/art/hero-720.webp 720w, putt-start-line/art/hero-1376.webp 1376w" sizes="(min-width:900px) 40vw, 100vw" width="1376" height="584" loading="lazy" decoding="async" alt="Retro illustration of a quiet putting surface seen low: a cream ball sits on a thin straight cream start line that runs to the hole, where a slim flagstick carries a clay pennant, with trees, blue hills and a low sun beyond">
-      </div>
-      <div class="content">
-        <span class="kicker">Tool Nº 017</span>
-        <h3>Why Do You Miss Putts Left or Right?</h3>
-        <div class="meta">December 22, 2026</div>
-        <p class="dek">Set a putt length, the face and the path and see where the putt starts. Every miss and make chance is <span class="badge-modeled">modeled</span>.</p>
-        <a class="btn btn-outline" href="putt-start-line/">Open the putt start-line lab</a>
-      </div>
-    </div>
-    <div class="card analysis-card">
-      <div class="thumb">
-        <img src="hole-in-one/art/hero-720.webp" srcset="hole-in-one/art/hero-720.webp 720w, hole-in-one/art/hero-1376.webp 1376w" sizes="(min-width:900px) 40vw, 100vw" width="1376" height="584" loading="lazy" decoding="async" alt="Retro illustration of a quiet par-3 hole from the tee: a cream ball arcs on a dashed line over a blue pond toward a distant flagstick with a clay pennant, with trees, blue hills and a low sun beyond">
-      </div>
-      <div class="content">
-        <span class="kicker">Tool Nº 016</span>
-        <h3>What Are Your Odds of a Hole in One?</h3>
-        <div class="meta">December 22, 2026</div>
-        <p class="dek">Set a length and handicap and see the odds for one tee shot. Every odds figure is <span class="badge-modeled">modeled</span>.</p>
-        <a class="btn btn-outline" href="hole-in-one/">Open the hole-in-one odds</a>
-      </div>
-    </div>
-    <div class="card analysis-card">
-      <div class="thumb">
-        <img src="make-putt/art/hero-720.webp" srcset="make-putt/art/hero-720.webp 720w, make-putt/art/hero-1376.webp 1376w" sizes="(min-width:900px) 40vw, 100vw" width="1376" height="584" loading="lazy" decoding="async" alt="Retro illustration of a quiet putting green from a low side angle: a cream ball rests a few feet from the cup, a slim flagstick with a clay pennant stands in the hole, and trees, blue hills and a low sun sit beyond">
-      </div>
-      <div class="content">
-        <span class="kicker">Tool Nº 015</span>
-        <h3>What Percentage of Putts Should You Make?</h3>
-        <div class="meta">December 22, 2026</div>
-        <p class="dek">Set a length and handicap, guess, then see the make percent. Handicap figures are modeled.</p>
-        <a class="btn btn-outline" href="make-putt/">Open the make-putt odds</a>
-      </div>
-    </div>
-    <div class="card analysis-card">
-      <div class="thumb">
-        <img src="range-ball/art/hero-720.webp" srcset="range-ball/art/hero-720.webp 720w, range-ball/art/hero-1376.webp 1376w" sizes="(min-width:900px) 40vw, 100vw" width="1376" height="523" loading="lazy" decoding="async" alt="Retro illustration of a practice tee at a driving range: a wire bucket tipped over on a blue hitting mat spills worn striped range balls, with a flat field of scattered balls, two target flags, a net, trees, hills and a low sun beyond">
-      </div>
-      <div class="content">
-        <span class="kicker">Tool Nº 014</span>
-        <h3>How Much Shorter Are Range Balls?</h3>
-        <div class="meta">December 22, 2026</div>
-        <p class="dek">Type the carry the range screen shows and pick the ball in the bucket. See the carry band with a premium ball that three published tests imply, each test named.</p>
-        <a class="btn btn-outline" href="range-ball/">Open the range ball converter</a>
-      </div>
-    </div>
-    <div class="card analysis-card">
-      <div class="thumb">
-        <img src="tee-picker/art/hero-720.webp" srcset="tee-picker/art/hero-720.webp 720w, tee-picker/art/hero-1376.webp 1376w" sizes="(min-width:900px) 40vw, 100vw" width="1376" height="508" loading="lazy" decoding="async" alt="Retro illustration of a fairway seen at ground level from the tee: five pairs of round tee markers in black, blue, cream, clay and oxblood stand one behind another down the hole, each pair farther back, toward a flagstick, trees, hills and a low sun">
-      </div>
-      <div class="content">
-        <span class="kicker">Tool Nº 013</span>
-        <h3>What Tees Should I Play?</h3>
-        <div class="meta">December 22, 2026</div>
-        <p class="dek">Pick your tees by how far you drive it. See the Tee It Forward length band, the set on your card that fits and the <span class="badge-modeled">modeled</span> club left into a par 4.</p>
-        <a class="btn btn-outline" href="tee-picker/">Open the tee picker</a>
-      </div>
-    </div>
-    <div class="card analysis-card">
-      <div class="thumb">
-        <img src="putting-speed/art/hero-720.webp" srcset="putting-speed/art/hero-720.webp 720w, putting-speed/art/hero-1376.webp 1376w" sizes="(min-width:900px) 40vw, 100vw" width="1376" height="508" loading="lazy" decoding="async" alt="Retro illustration of a putt seen at ground level: a golf ball with speed lines behind it rolls along a dotted track toward the hole and flagstick, with trees, hills and a low sun behind">
-      </div>
-      <div class="content">
-        <span class="kicker">Tool Nº 012</span>
-        <h3>How Hard to Hit a Putt</h3>
-        <div class="meta">December 22, 2026</div>
-        <p class="dek">Set the stimp, putt length, slope and how far past the hole. See the speed off the putter, the speed at the hole and how wide the hole plays. Every number is <span class="badge-modeled">modeled</span>.</p>
-        <a class="btn btn-outline" href="putting-speed/">Open the putting speed lab</a>
-      </div>
-    </div>
-    <div class="card analysis-card">
-      <div class="thumb">
-        <img src="smash-factor/art/hero-720.webp" srcset="smash-factor/art/hero-720.webp 720w, smash-factor/art/hero-1376.webp 1376w" sizes="(min-width:900px) 40vw, 100vw" width="1376" height="508" loading="lazy" decoding="async" alt="Retro illustration of a driver head striking a golf ball at impact: the ball squashed against the face, lifting off a tilted tee, with speed lines and a burst of lines at the contact point, hills and a low sun behind">
-      </div>
-      <div class="content">
-        <span class="kicker">Tool Nº 011</span>
-        <h3>What Is a Good Smash Factor?</h3>
-        <div class="meta">December 22, 2026</div>
-        <p class="dek">Type your club speed and ball speed. See your smash factor beside TrackMan's averages by handicap, 1.43 to 1.49 for men, with the gap priced in ball speed and modeled carry.</p>
-        <a class="btn btn-outline" href="smash-factor/">Open the smash factor check</a>
-      </div>
-    </div>
-    <div class="card analysis-card">
-      <div class="thumb">
-        <img src="tee-height/art/hero-720.webp" srcset="tee-height/art/hero-720.webp 720w, tee-height/art/hero-1376.webp 1376w" sizes="(min-width:900px) 40vw, 100vw" width="1376" height="508" loading="lazy" decoding="async" alt="Retro illustration of a driver tee shot at ground level: a row of wooden tees rising from very low to very tall, a ball on its tee beside a soled driver head, and a fairway winding away to the hills">
-      </div>
-      <div class="content">
-        <span class="kicker">Tool Nº 010</span>
-        <h3>How High to Tee Your Driver</h3>
-        <div class="meta">December 21, 2026</div>
-        <p class="dek">No single tee height wins. Set your club speed and usual tee height, drag the tee higher or lower, and see where the ball meets the face, how the attack angle moves, and the modeled carry change.</p>
-        <a class="btn btn-outline" href="tee-height/">Open the tee height lab</a>
-      </div>
-    </div>
-    <div class="card analysis-card">
-      <div class="thumb">
-        <img src="shots-received/art/hero-720.webp" srcset="shots-received/art/hero-720.webp 720w, shots-received/art/hero-1376.webp 1376w" sizes="(min-width:900px) 40vw, 100vw" width="1376" height="508" loading="lazy" decoding="async" alt="Retro illustration of an imaginary golf course: a row of tee markers in five colours on the first tee, with holes and flags receding over rolling hills">
-      </div>
-      <div class="content">
-        <span class="kicker">Tool Nº 009</span>
-        <h3>How Many Shots You Get on This Course</h3>
-        <div class="meta">December 21, 2026</div>
-        <p class="dek">Type your Handicap Index and the tee's Course Rating, Slope Rating and par. The page works out your Course Handicap, the shots you get in each format, which holes get a stroke, and how slope and rating add to your Index.</p>
-        <a class="btn btn-outline" href="shots-received/">Open the shots calculator</a>
-      </div>
-    </div>
-    <div class="card analysis-card">
-      <div class="thumb">
-        <img src="aim-sandbox/art/hero-720.webp" srcset="aim-sandbox/art/hero-720.webp 720w, aim-sandbox/art/hero-1376.webp 1376w" sizes="(min-width:900px) 40vw, 100vw" width="1376" height="508" loading="lazy" decoding="async" alt="Retro illustration of an imaginary approach shot: a dotted ball flight lands on a clay target in the middle of the green, well left of a flag tucked beside a blue lake on the right">
-      </div>
-      <div class="content">
-        <span class="kicker">Tool Nº 008</span>
-        <h3>Where to Aim on the Green, Given Your Misses</h3>
-        <div class="meta">December 21, 2026</div>
-        <p class="dek">Set your handicap, the shot distance and a green with its pin and hazards. You get the aim with the fewest expected strokes, what aiming at the flag costs you, and how often each aim finds the green, the water or a bunker. Every number is <span class="badge-modeled">modeled</span>.</p>
-        <a class="btn btn-outline" href="aim-sandbox/">Open the approach shot sandbox</a>
-      </div>
-    </div>
-    <div class="card analysis-card">
-      <div class="thumb">
-        <img src="strokes-benchmark/art/hero-720.webp" srcset="strokes-benchmark/art/hero-720.webp 720w, strokes-benchmark/art/hero-1376.webp 1376w" sizes="(min-width:900px) 40vw, 100vw" width="1376" height="508" loading="lazy" decoding="async" alt="Retro illustration of an imaginary golf hole read left to right: an oxblood tee box with a ball on a tee, a cream fairway past sand bunkers and a blue pond, and a putting green where a ball rolls toward the flag">
-      </div>
-      <div class="content">
-        <span class="kicker">Tool Nº 007</span>
-        <h3>Where You Lose Strokes to the Next Handicap Level</h3>
-        <div class="meta">December 21, 2026</div>
-        <p class="dek">Pick your handicap and a target and see which part of the game holds the biggest share of the gap: off the tee, approach, around the green or putting. The stat line from 0 to 20 comes from Shot Scope; above 20 it is <span class="badge-modeled">modeled</span>. It benchmarks the gap and does not measure strokes gained.</p>
-        <a class="btn btn-outline" href="strokes-benchmark/">Open the benchmark</a>
-      </div>
-    </div>
-    <div class="card analysis-card">
-      <div class="thumb">
-        <img src="club-gapping/art/hero-720.webp" srcset="club-gapping/art/hero-720.webp 720w, club-gapping/art/hero-1376.webp 1376w" sizes="(min-width:900px) 40vw, 100vw" width="1376" height="508" loading="lazy" decoding="async" alt="Retro illustration: a set of irons laid out longest to shortest on a range mat at dawn, with target flags standing at staggered distances down the range">
-      </div>
-      <div class="content">
-        <span class="kicker">Tool Nº 006</span>
-        <h3>How Far You Should Hit Each Club</h3>
-        <div class="meta">December 21, 2026</div>
-        <p class="dek">Pick a handicap, for men or women, and read the carry for every club in the bag. The 7-iron and pitching wedge come from Shot Scope's measured averages for that handicap band. The other clubs are <span class="badge-modeled">modeled</span> from the Dogleg Data ball flight model, with the gap between each pair of clubs.</p>
-        <a class="btn btn-outline" href="club-gapping/">Open the gapping chart</a>
-      </div>
-    </div>
-    <div class="card analysis-card">
-      <div class="thumb">
-        <img src="weather-carry/art/hero-720.webp" srcset="weather-carry/art/hero-720.webp 720w, weather-carry/art/hero-1376.webp 1376w" sizes="(min-width:900px) 40vw, 100vw" width="1376" height="768" loading="lazy" decoding="async" alt="Retro illustration: the same golf shot carries shorter on a cold sea-level links than on a warm mountain course">
-      </div>
-      <div class="content">
-        <span class="kicker">Tool Nº 005</span>
-        <h3>How Far Your Ball Carries Today</h3>
-        <div class="meta">December 20, 2026</div>
-        <p class="dek">Cold, dense air shortens every club. Thin air at altitude lengthens it. Set the temperature and course elevation and read each club's carry against a standard day: 70 F, sea level, 50% humidity. Carries are <span class="badge-modeled">modeled</span> from the Dogleg Data ball flight model.</p>
-        <a class="btn btn-outline" href="weather-carry/">Open the carry adjuster</a>
-      </div>
-    </div>
-    <div class="card analysis-card">
-      <div class="thumb">
-        <img src="assets/img/004_range.jpg" width="1376" height="768" alt="A driving range at dusk seen from the tee, with painted target greens and a white center line under an orange and purple sky">
-      </div>
-      <div class="content">
-        <span class="kicker">Analysis Nº 004</span>
-        <h3>Face, Path, and the Ball Flight Laws, in Numbers</h3>
-        <div class="meta">September 29, 2026</div>
-        <p class="dek">The face sets the start line, and the gap between face and path sets the curve. A flight model fitted to TrackMan's Tour averages puts a number on each rule. The Ball flight lab lets a coach move path, face and attack angle and watch the ball fly. Model figures carry the <span class="badge-modeled">modeled</span> label.</p>
-        <a class="btn btn-outline" href="ball-flight/">Read the analysis</a>
-        <a class="btn btn-outline" href="ball-flight/tool.html">Open the Ball flight lab</a>
-      </div>
-    </div>
-    <div class="card analysis-card">
-      <div class="thumb">
-        <img src="assets/img/003_hero.png" width="1600" height="900" alt="Stylized elevated three-quarter view of Augusta National's 12th hole, five simulated tee shots arcing toward the green across Rae's Creek, colored by outcome">
-      </div>
-      <div class="content">
-        <span class="kicker">Analysis Nº 003</span>
-        <h3>Where to Aim at Augusta's 12th, Pin by Pin</h3>
-        <div class="meta">September 11, 2026</div>
-        <p class="dek">The 12th at Augusta National plays 155 yards over Rae's Creek. Two of its three pins are safe to attack at every handicap. The back-right Sunday pin isn't. The aim point per tier, in yards and clubs.</p>
-        <a class="btn btn-outline" href="augusta-12/">Read the analysis</a>
-        <a class="btn btn-outline" href="augusta-12/tool.html">Open the aim sandbox</a>
-      </div>
-    </div>
-    <div class="card analysis-card">
-      <div class="thumb">
-        <img src="assets/img/002_chart1_cost_line.png" width="2680" height="1920" alt="Chart showing the cost line by par-4 length for seven handicap tiers, each sitting below that tier's average drive">
-      </div>
-      <div class="content">
-        <span class="kicker">Analysis Nº 002</span>
-        <h3>230 Yards Is Enough: How Far You Need to Drive It</h3>
-        <div class="meta">July 24, 2026</div>
-        <p class="dek">A podcast asked how far you need to hit it to score like your handicap. The answer is shorter than you think: 230 yards does it for a 10-handicap on a 360-yard par 4. And keep hitting driver, unless it costs you a lost ball about every two rounds or the fairway pinches tight. Built on Shot Scope data, <span class="badge-modeled">modeled</span> figures labeled.</p>
-        <a class="btn btn-outline" href="tee-shot-distance/index.html">Read the analysis</a>
-      </div>
-    </div>
-    <div class="card analysis-card">
-      <div class="thumb">
-        <img src="assets/img/chart1_handicap_breakeven.png" width="2680" height="1920" alt="Chart showing how many yards the fairway is worth over the rough, by handicap, at a 150-yard approach">
-      </div>
-      <div class="content">
-        <span class="kicker">Analysis Nº 001</span>
-        <h3>Fairway vs. Rough, by Handicap</h3>
-        <div class="meta">July 2, 2026</div>
-        <p class="dek">At a 150-yard approach, the fairway is worth 75 yards to a tour pro, 23 yards to a 10-handicap, and 17 yards to a 20-handicap. For a 30-handicap it comes to 12 yards, a <span class="badge-modeled">modeled</span> figure extrapolated from the published data above it.</p>
-        <a class="btn btn-outline" href="fairway-vs-rough/index.html">Read the analysis</a>
-      </div>
-    </div>
-  </section>
+<section class="band is-pink">
+  <div class="wrap">
+    <h2>The average <span id="avg-h">15</span> handicap</h2>
+    <ul class="stats" id="averages">
+        <!-- default:averages --><li><div class="tile">154</div><p>yards with a 7-iron</p></li>
+        <li><div class="tile">3.8</div><p>greens hit in 18 holes</p></li>
+        <li><div class="tile">23%</div><p>of 8-foot putts made, an estimate. Tour pros make 50%.</p></li>
+        <li><div class="tile">236</div><p>yards off the tee</p></li><!-- /default:averages -->
+    </ul>
+    <p class="note">These are averages for men from Shot Scope. The putts are worked out from Arccos and Shot Scope data. Between two published handicaps we draw a straight line.</p>
+  </div>
+</section>
 
-  <section aria-labelledby="follow-heading">
-    <h2 class="section-label" id="follow-heading">Follow along</h2>
-    <div class="invite">
-      <div>
-        <h3>Playing it safe is costing you strokes. I show you when to stop, in every new analysis.</h3>
-        <p class="follow-sub">Follow for the next analysis, built at your handicap. Send a real scramble read and I'll run it through the model on the feed.</p>
-      </div>
-      <a class="btn btn-solid" href="https://x.com/DoglegData" target="_blank" rel="noopener">Follow on X</a>
+<section class="band" id="tools">
+  <div class="wrap">
+    <h2>Tools</h2>
+    <div class="groups">
+      <section>
+        <h3>Before the round</h3>
+        <ul>
+          <li><a href="strokes-benchmark/"><b>Where do I lose strokes?</b><span>Handicap strokes benchmark</span></a></li>
+          <li><a href="tee-picker/"><b>Which tees should I play?</b><span>Tee picker</span></a></li>
+          <li><a href="shots-received/"><b>How many shots do I get here?</b><span>Course Handicap calculator</span></a></li>
+          <li><a href="weather-carry/"><b>How far will it carry in the cold?</b><span>Weather carry adjuster</span></a></li>
+          <li><a href="club-gapping/"><b>How far do I hit each club?</b><span>Club gapping chart</span></a></li>
+        </ul>
+      </section>
+      <section>
+        <h3>On the tee</h3>
+        <ul>
+          <li><a href="tee-shot-distance/tool.html"><b>How far do I need to drive it?</b><span>Tee shot calculator</span></a></li>
+          <li><a href="tee-height/"><b>How high should I tee it?</b><span>Driver tee height lab</span></a></li>
+          <li><a href="swing-speed/"><b>How many yards is 5 mph worth?</b><span>Swing speed gain calculator</span></a></li>
+          <li><a href="fairway-vs-rough/dashboard.html"><b>Is the fairway worth less distance?</b><span>Fairway vs. rough calculators</span></a></li>
+        </ul>
+      </section>
+      <section>
+        <h3>Into the green</h3>
+        <ul>
+          <li><a href="aim-sandbox/"><b>Where should I aim?</b><span>Approach shot aim sandbox</span></a></li>
+          <li><a href="uphill-yardage/"><b>How much more club uphill?</b><span>Uphill and downhill yardage</span></a></li>
+          <li><a href="drop-options/"><b>Where do I drop?</b><span>Drop options helper</span></a></li>
+          <li><a href="hole-in-one/"><b>What are my odds of an ace?</b><span>Hole-in-one odds</span></a></li>
+          <li><a href="augusta-12/tool.html"><b>Where do I aim at Augusta's 12th?</b><span>Augusta 12th aim sandbox</span></a></li>
+        </ul>
+      </section>
+      <section>
+        <h3>On the green</h3>
+        <ul>
+          <li><a href="make-putt/"><b>What putts should I make?</b><span>Make-putt odds</span></a></li>
+          <li><a href="putting-speed/"><b>How hard should I hit it?</b><span>Putting speed lab</span></a></li>
+          <li><a href="putt-start-line/"><b>Why do I miss left or right?</b><span>Putt start-line lab</span></a></li>
+        </ul>
+      </section>
+      <section>
+        <h3>At the range</h3>
+        <ul>
+          <li><a href="ball-flight/tool.html"><b>Why does my ball curve?</b><span>Ball flight lab</span></a></li>
+          <li><a href="range-ball/"><b>Are range balls shorter?</b><span>Range ball converter</span></a></li>
+          <li><a href="smash-factor/"><b>Is my strike any good?</b><span>Smash factor check</span></a></li>
+          <li><a href="swing-tempo/"><b>What is a good tempo?</b><span>Swing tempo trainer</span></a></li>
+          <li><a href="practice-shuffler/"><b>How should I practice?</b><span>Range session shuffler</span></a></li>
+        </ul>
+      </section>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section aria-labelledby="card-heading">
-    <h2 class="section-label" id="card-heading">The Percentages Card</h2>
-    <div class="invite signup">
-      <div>
-        <h3>The break-even numbers, on one card.</h3>
-        <p class="follow-sub">Fairway-vs-rough break-evens at 100 to 175 yards, the scramble rule, and the 240-yard crossover. Sources named, modeled figures starred. Get the card now and the next analysis when it survives review.</p>
-      </div>
-      <!-- TODO(sunny): create a free Buttondown account with username "doglegdata"
-           (form action below assumes it). In Buttondown: Settings -> Subscribing ->
-           welcome email; paste a link to https://doglegdata.com/assets/percentages-card.pdf
-           so the card is delivered on confirm. If the username differs, update the action URL
-           here and on fairway-vs-rough/index.html. -->
-      <form class="signup-form" action="https://buttondown.com/api/emails/embed-subscribe/doglegdata" method="post" target="_blank">
-        <label class="visually-hidden" for="bd-email">Email address</label>
-        <input type="email" name="email" id="bd-email" required placeholder="you@email.com" autocomplete="email">
-        <button type="submit" class="btn btn-solid">Send me the card</button>
-      </form>
+<section class="band is-deep" id="research">
+  <div class="wrap">
+    <h2>Research</h2>
+    <ul class="rows">
+      <li><h3><a href="fairway-vs-rough/">The fairway is worth 23 yards to a 10 handicap</a></h3><p>That is from 150 yards out. For a tour pro it is worth 75.</p></li>
+      <li><h3><a href="tee-shot-distance/">A 10 handicap needs 230 yards off the tee</a></h3><p>On a 360-yard par 4, that keeps them within a tenth of a stroke of their average score.</p></li>
+      <li><h3><a href="augusta-12/">Two of three pins at Augusta's 12th are safe to attack</a></h3><p>Aim away from the back-right Sunday pin. The page has aim points for each handicap.</p></li>
+      <li><h3><a href="ball-flight/">The clubface sets most of the start line</a></h3><p>Our ball flight model puts it at 83% for a tour driver. We fitted the model to TrackMan's averages.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>How we make the numbers</h2>
+    <p class="lead">We name the source of each number and label the estimates. A team of AI agents builds and tests the tools, and all the code is public. <a href="about/#agents">See how the agents work</a>.</p>
+    <ol class="parts">
+      <li><h3>Source log</h3><p>We write down where each input came from. The repo has <span data-count="logs">22</span> logs.</p></li>
+      <li><h3>Python model</h3><p>We build and test each tool in Python first. The repo has <span data-count="tests">985</span> tests.</p></li>
+      <li><h3>Browser version</h3><p>We rewrite the model in JavaScript so it runs on your phone.</p></li>
+      <li><h3>Parity check</h3><p><span data-count="parity">21</span> test suites compare the two versions and fail if the answers differ.</p></li>
+    </ol>
+    <a class="btn" href="https://github.com/rathor21/dogleg-data">Read the code</a>
+  </div>
+</section>
+
+<section class="band is-rough is-tall" aria-labelledby="signup-h">
+  <div class="wrap duo">
+    <div>
+      <h2 id="signup-h">Get the Percentages Card</h2>
+      <p class="after">One page to keep in your bag: how many yards the fairway is worth from 100 to 175 yards, and when to take the longer ball in a scramble. You also get an email when new research is out.</p>
     </div>
-  </section>
+    <!-- Buttondown sends the card. Its welcome email links to /assets/percentages-card.pdf. -->
+    <form class="signup" action="https://buttondown.com/api/emails/embed-subscribe/doglegdata" method="post" target="_blank">
+      <label class="field">Email<input type="email" name="email" required autocomplete="email"></label>
+      <button class="btn is-green" type="submit">Send me the card</button>
+    </form>
+  </div>
+</section>
 
 </main>
 
-<footer class="site-footer">
-  <div class="footer-grid">
-    <div class="footer-copy">
-      <p>Dogleg Data tests golf's conventional wisdom against real data for the mid-to-high handicap golfer. Each analysis names its sources and labels anything modeled.</p>
-      <div class="footer-social">
-        <a href="https://x.com/DoglegData" target="_blank" rel="noopener" title="X">X</a>
-        <a href="https://www.linkedin.com/in/sunnyrathor" target="_blank" rel="noopener" title="LinkedIn">LinkedIn</a>
-        <a href="mailto:sunny@doglegdata.com" title="Email">Email</a>
-      </div>
-      <p class="footer-cite">Podcast or video? <a href="cite/index.html">Every chart is free to use with credit.</a></p>
+<footer class="site-foot">
+  <div class="wrap">
+    <div>
+      <p>Free golf tools and research for handicaps 0 to 30. You can use any chart if you credit us.</p>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="tools/">Tools</a>
+        <a href="#research">Research</a>
+        <a href="about/">About and method</a>
+        <a href="cite/">Cite us</a>
+        <a href="https://x.com/DoglegData">X</a>
+        <a href="https://www.linkedin.com/in/sunnyrathor">LinkedIn</a>
+        <a href="mailto:sunny@doglegdata.com">Email</a>
+      </nav>
+      <p>&copy; 2026 Dogleg Data. Play the percentages.</p>
     </div>
-    <img class="footer-mascot" src="assets/brand/mascot-run.png" width="344" height="175" alt="Dogleg Data mascot dachshund, mid-run">
+    <img src="assets/brand/mascot-run.png" width="344" height="175" alt="Dachshund mascot running">
   </div>
-  <div class="copyright">&copy; 2026 Dogleg Data &middot; Play the percentages.</div>
-  <div class="footer-quip">The dog legs. The data doesn't.</div>
 </footer>
 
-</div>
+<script type="module">
+import { handicap, flip } from "./assets/js/dd.js";
+import { start } from "./assets/js/home.js";
+start({ handicap, flip }).catch(() => {
+  document.getElementById("board-note").textContent = "The numbers for other handicaps did not load. These are for a 15. Reload the page to try again.";
+});
+</script>
 </body>
 </html>

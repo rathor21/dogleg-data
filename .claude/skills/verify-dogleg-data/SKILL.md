@@ -1,11 +1,11 @@
 ---
 name: verify-dogleg-data
-description: Drives the Dogleg Data static site (site/) in headless Chrome the way a visitor does and saves proof. Use after changing anything under site/, such as the ball flight lab, aim sandbox, tee shot calculator, fairway-vs-rough dashboard or article pages, or when asked to prove a site change works.
+description: Drives the Dogleg Data static site (site/) in headless Chrome the way a visitor does and saves proof. Use after changing anything under site/, such as the ball flight lab, aim sandbox, tee shot calculator, fairway-vs-rough page, any other calculator or the article pages, or when asked to prove a site change works.
 ---
 
 # Verify Dogleg Data
 
-The surface is the static site in `site/`: article pages plus interactive tools. Four tools have full recipes; the newer ones have an open-and-check pass. There is no build step, login, database or seed data. `control.mjs` in this folder serves the checkout, owns a Chrome with a throwaway profile, and performs one user action per command.
+The surface is the static site in `site/`: article pages plus interactive tools. Four tools have full recipes. The other 18 have one row each: open, change an input, open an old link, and check the phone's first screen. There is no build step, login, database or seed data. `control.mjs` in this folder serves the checkout, owns a Chrome with a throwaway profile, and performs one user action per command.
 
 Run everything from the repo root:
 
@@ -14,7 +14,7 @@ C=.claude/skills/verify-dogleg-data/control.mjs
 $C help
 ```
 
-`node scripts/org/check.mjs` stays the required check before a PR. This skill adds the visitor's path. Other surfaces are out of scope here: `npm run test:relay`, `npm run test:org`, the pytest suites under `analysis/*/tests`, and `eval/lab/run.mjs`, which scores the lab's design.
+`node scripts/org/check.mjs` stays the required check before a PR. `node scripts/design/check-all.mjs` compares every page with its model and checks widths and hover. This skill adds the visitor's path. Other surfaces are out of scope here: `npm run test:relay`, `npm run test:org`, the pytest suites under `analysis/*/tests`, and `eval/lab/run.mjs`, which scores the lab's design.
 
 ## Launch
 
@@ -42,16 +42,16 @@ Read-only. It checks that the daemon is ours, the home page returns 200, and the
 Read [the feature map](features/README.md), then follow the file for the feature you changed. The short version:
 
 ```bash
-$C open '/ball-flight/tool.html?c=driver&p=amateur'
-$C set --css '#sl-path' --value -4
-$C expect --css '#sl-name' --contains Slice
+$C open /ball-flight/tool.html
+$C set --css '#sl-path' --value 3
+$C expect --css '#sl-name' --contains Hook
 $C click --role button --name 'Copy link'
 $C events
 ```
 
 - `open` waits for the network to go quiet and clears the event log.
-- `set` presses arrow keys on sliders, types in number boxes, picks select options by value or text, and takes `on` or `off` for checkboxes.
-- `expect` polls visible text for 10 s and exits 1 on a miss. Use it in place of sleeps.
+- `set` presses arrow keys on sliders, types in steppers and number boxes, picks select options by value or text, and takes `on` or `off` for checkboxes.
+- `expect` polls visible text for 10 s and exits 1 on a miss. Use it in place of sleeps. `--on-screen` counts only what fits the window with no scroll.
 - `click` takes `--role` and `--name` (exact accessible name) or `--css`. The URL it prints can lag, because the lab rewrites its URL after a short delay. Assert URLs with `expect --url`.
 
 ## Evidence
@@ -64,7 +64,7 @@ A proof needs all of these:
 - The state before the action, the action, and the state after it.
 - The side effect beside the visible change, such as the URL a slider writes.
 - `$C events` with no errors after the last action. It covers page errors, console errors, failed requests and HTTP errors since the last `open`.
-- A screenshot you opened and looked at. The charts and the range are canvases, so text checks cannot see them.
+- A screenshot you opened and looked at. The range in the ball flight lab is a canvas, so text checks cannot see it.
 
 A failed `expect` is a finding. Report it, and do not loosen the check to get a pass.
 
@@ -80,6 +80,6 @@ This closes the Chrome and server this run started, after checking a token that 
 
 - The email signup forms post to the live Buttondown list. The driver's Chrome cannot reach buttondown.com, so check that the form is there and stop short of submitting it anywhere else.
 - Cloudflare serves the live site from `wrangler.jsonc`. The local server copies its 404 page and folder redirects. It does not copy Cloudflare's own `.html` redirects, headers or caching, so check those on the deployed site.
-- Fonts come from Google and Chart.js from jsdelivr. Offline, `events` lists the failed requests and the two chart pages break.
+- Fonts come from Google. Offline, `events` lists the failed requests and the pages fall back to system fonts.
 
 When the site's features change, update the map with `/pstack:maintain-verification-skill`.

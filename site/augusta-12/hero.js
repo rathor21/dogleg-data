@@ -23,7 +23,7 @@
 "use strict";
 
 var MODEL_W = 1600, MODEL_H = 900;
-var MOBILE_BREAKPOINT = 640;  // matches site.css "phone width"
+var MOBILE_BREAKPOINT = 640;  // matches hero.css
 
 var STAGGER_S = 1.0;   // seconds between each shot's launch
 var FLIGHT_S = 2.2;    // seconds in the air
@@ -154,23 +154,21 @@ function runSelfTest(cam, manifestPins){
 }
 
 // ---------------------------------------------------------------
-// Brand colors, read from the CSS custom properties so the scene
-// stays in lockstep with site.css.
+// Brand colors from dd.css. On the photo a shot that finds the green is
+// white, sand and water keep their map colors, and red marks the miss that
+// costs you: short-sided. The markers differ in shape as well.
 // ---------------------------------------------------------------
 function readColors(){
   var cs = getComputedStyle(document.documentElement);
   function v(name){ return cs.getPropertyValue(name).trim(); }
   return {
     ink: v("--ink"),
-    inkSoft: v("--ink-soft"),
-    muted: v("--muted"),
-    clay: v("--clay"),
-    clayText: v("--clay-text"),
-    blue: v("--blue"),
-    blueText: v("--blue-text"),
-    maroon: v("--maroon"),
-    card: v("--card"),
-    line: v("--line")
+    tile: v("--tile"),
+    sand: v("--sand"),
+    water: v("--water"),
+    red: v("--red"),
+    gray: "#c3ccc5",
+    dark: v("--gd")
   };
 }
 
@@ -204,24 +202,24 @@ function init(){
 
   var COLORS = readColors();
   var OUTCOME_COLOR = {
-    green: COLORS.ink,
-    bunker: COLORS.clay,
-    water: COLORS.blueText,
-    short_sided: COLORS.maroon,
-    long: COLORS.muted
+    green: COLORS.tile,
+    bunker: COLORS.sand,
+    water: COLORS.water,
+    short_sided: COLORS.red,
+    long: COLORS.gray
   };
   var REGION_COLOR = [
-    COLORS.ink,      // 0 green
-    COLORS.clay,     // 1 front_bunker
-    COLORS.clay,     // 2 back_bunker
-    COLORS.blueText, // 3 creek
-    COLORS.maroon,   // 4 long_trouble
-    COLORS.muted,    // 5 long_rough
-    COLORS.muted      // 6 greenside_rough
+    COLORS.tile,     // 0 green
+    COLORS.sand,     // 1 front_bunker
+    COLORS.sand,     // 2 back_bunker
+    COLORS.water,    // 3 creek
+    COLORS.red,      // 4 long_trouble
+    COLORS.gray,     // 5 long_rough
+    COLORS.gray       // 6 greenside_rough
   ];
 
   function colorFor(outcomeClass){
-    return OUTCOME_COLOR[outcomeClass] || COLORS.ink;
+    return OUTCOME_COLOR[outcomeClass] || COLORS.tile;
   }
 
   // Offscreen layers, sized on resize.
@@ -262,7 +260,9 @@ function init(){
     fetch("/augusta-12/data/camera_hero.json").then(function(r){
       if (!r.ok) throw new Error("camera_hero fetch failed: " + r.status);
       return r.json();
-    })
+    }),
+    // Canvas text falls back to Arial unless the font is in before the first label.
+    Promise.all(["600", "800"].map(function(w){ return document.fonts.load(w + " 14px 'Libre Franklin'"); })).catch(function(){})
   ])
     .then(function(results){
       manifest = results[0];
@@ -441,7 +441,7 @@ function init(){
       ctx.moveTo(bx, by);
       ctx.lineTo(bx, by - stickPx);
       ctx.stroke();
-      ctx.fillStyle = COLORS.clayText;
+      ctx.fillStyle = COLORS.red;
       ctx.strokeStyle = COLORS.ink;
       ctx.lineWidth = 0.75;
       ctx.beginPath();
@@ -461,10 +461,8 @@ function init(){
 
   function strokeTrailSegment(ctx, shot, fromT, toT, steps){
     ctx.save();
-    ctx.strokeStyle = colorFor(shot.outcome_class);
-    ctx.lineWidth = 2;
     ctx.lineCap = "round";
-    ctx.setLineDash(shot.outcome_class === "bunker" ? [6, 4] : []);
+    ctx.setLineDash(shot.outcome_class === "bunker" ? [7, 6] : []);
     ctx.beginPath();
     var n = steps || 1;
     for (var i = 0; i <= n; i++){
@@ -472,13 +470,19 @@ function init(){
       var pt = arcPoint(shot, t);
       if (i === 0) ctx.moveTo(pt.px, pt.py); else ctx.lineTo(pt.px, pt.py);
     }
+    // A dark edge under the color, so pale lines read on the painting.
+    ctx.strokeStyle = withAlpha(COLORS.ink, 0.5);
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    ctx.strokeStyle = colorFor(shot.outcome_class);
+    ctx.lineWidth = 3;
     ctx.stroke();
     ctx.restore();
   }
 
   function drawBall(ctx, pt){
     ctx.save();
-    ctx.fillStyle = COLORS.card;
+    ctx.fillStyle = COLORS.tile;
     ctx.strokeStyle = COLORS.ink;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
@@ -495,7 +499,7 @@ function init(){
     var squashT = clamp(progress / 0.5, 0, 1);
     var rx = lerp(5, 8, squashT < 1 ? 1 - Math.abs(0.5 - squashT) * 2 : 0);
     var ry = lerp(5, 3, squashT < 1 ? Math.abs(0.5 - squashT) * 2 : 1);
-    ctx.fillStyle = COLORS.card;
+    ctx.fillStyle = COLORS.tile;
     ctx.strokeStyle = COLORS.ink;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
@@ -505,13 +509,13 @@ function init(){
 
     var puffAlpha = 1 - progress;
     if (shot.outcome_class === "water"){
-      ctx.strokeStyle = withAlpha(COLORS.blueText, puffAlpha * 0.8);
+      ctx.strokeStyle = withAlpha(COLORS.water, puffAlpha * 0.8);
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(pt.px, pt.py, lerp(3, 16, progress), 0, Math.PI * 2);
       ctx.stroke();
     } else {
-      ctx.fillStyle = withAlpha(COLORS.muted, puffAlpha * 0.35);
+      ctx.fillStyle = withAlpha(COLORS.tile, puffAlpha * 0.35);
       ctx.beginPath();
       ctx.arc(pt.px, pt.py, lerp(4, 14, progress), 0, Math.PI * 2);
       ctx.fill();
@@ -524,7 +528,7 @@ function init(){
     var color = colorFor(shot.outcome_class);
     if (shot.outcome_class === "short_sided"){
       var s = 9;
-      ctx.fillStyle = COLORS.card;
+      ctx.fillStyle = COLORS.tile;
       ctx.strokeStyle = color;
       ctx.lineWidth = 2;
       ctx.fillRect(pt.px - s / 2, pt.py - s / 2, s, s);
@@ -548,8 +552,11 @@ function init(){
     } else {
       ctx.fillStyle = color;
       ctx.beginPath();
-      ctx.arc(pt.px, pt.py, 5, 0, Math.PI * 2);
+      ctx.arc(pt.px, pt.py, 6, 0, Math.PI * 2);
       ctx.fill();
+      ctx.strokeStyle = COLORS.ink;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
     }
     ctx.restore();
   }
@@ -561,32 +568,35 @@ function init(){
   function bakeLabel(ctx, shot, pt, index, placedBoxes){
     ctx.save();
     if (isMobile){
-      var r = 8;
-      ctx.fillStyle = COLORS.ink;
+      // The phone crop leaves two landings past its right edge. Their numbers wait at the edge.
+      var r = 11, bx = clamp(pt.px + 12, r + 3, cssW - r - 3), by = clamp(pt.py - 14, r + 3, cssH - r - 3);
+      while (placedBoxes.some(function(b){ return Math.hypot(b.x - bx, b.y - by) < r * 2 + 2; })) by -= r * 2 + 3;
+      placedBoxes.push({ x: bx, y: by, w: 0, h: 0 });
+      ctx.fillStyle = COLORS.dark;
       ctx.beginPath();
-      ctx.arc(pt.px + 12, pt.py - 12, r, 0, Math.PI * 2);
+      ctx.arc(bx, by, r, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = COLORS.card;
-      ctx.font = "500 9px 'IBM Plex Mono', ui-monospace, monospace";
+      ctx.fillStyle = COLORS.tile;
+      ctx.font = "800 14px 'Libre Franklin', Helvetica, Arial, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(String(index + 1), pt.px + 12, pt.py - 11.5);
+      ctx.fillText(String(index + 1), bx, by + 1);
       ctx.restore();
       return;
     }
 
-    ctx.font = "500 11px 'IBM Plex Mono', ui-monospace, monospace";
-    var text = shot.label.toUpperCase();
+    ctx.font = "600 14px 'Libre Franklin', Helvetica, Arial, sans-serif";
+    var text = shot.label;
     var textW = ctx.measureText(text).width;
-    var padX = 6, h = 16, w = textW + padX * 2;
+    var padX = 7, h = 24, w = textW + padX * 2;
     var leaderLen = 20; // gap between marker and label box, filled by the leader line
     // Push the label outward from the fairway's centerline -- left-of-center
     // landings get their label further left, right-of-center further right --
     // so labels spread apart instead of stacking toward the middle.
     var outward = shot.landing.x < 0 ? -1 : 1;
     var candidates = outward < 0
-      ? [[-leaderLen - w, -14], [-leaderLen - w, 14], [10, -14], [10, 14], [-leaderLen - w, -32], [-leaderLen - w, 32]]
-      : [[leaderLen, -14], [leaderLen, 14], [-10 - w, -14], [-10 - w, 14], [leaderLen, -32], [leaderLen, 32]];
+      ? [[-leaderLen - w, -18], [-leaderLen - w, 18], [14, -18], [14, 18], [-leaderLen - w, -44], [-leaderLen - w, 44]]
+      : [[leaderLen, -18], [leaderLen, 18], [-14 - w, -18], [-14 - w, 18], [leaderLen, -44], [leaderLen, 44]];
     var chosen = candidates[0];
     for (var i = 0; i < candidates.length; i++){
       var dx = candidates[i][0], dy = candidates[i][1];
@@ -600,19 +610,16 @@ function init(){
     // Leader line from the marker to whichever box edge sits closest to it.
     var boxLeft = lx - padX, boxRight = lx - padX + w;
     var nearX = chosen[0] < 0 ? boxRight : boxLeft;
-    ctx.strokeStyle = withAlpha(COLORS.ink, 0.4);
+    ctx.strokeStyle = COLORS.dark;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(pt.px, pt.py);
     ctx.lineTo(nearX, ly);
     ctx.stroke();
 
-    ctx.fillStyle = withAlpha(COLORS.card, 0.92);
-    ctx.strokeStyle = COLORS.line;
-    ctx.lineWidth = 1;
+    ctx.fillStyle = COLORS.tile;
     ctx.fillRect(boxLeft, ly - h / 2, w, h);
-    ctx.strokeRect(boxLeft, ly - h / 2, w, h);
-    ctx.fillStyle = COLORS.inkSoft;
+    ctx.fillStyle = COLORS.ink;
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
     ctx.fillText(text, lx, ly + 0.5);
@@ -636,7 +643,7 @@ function init(){
       // the frame land outside this polygon by construction.
       if (!pointInPolygon(proj, cam.playfield_polygon_px)) return;
       var s = toScreen(proj[0], proj[1]);
-      var color = REGION_COLOR[p[2]] || COLORS.ink;
+      var color = REGION_COLOR[p[2]] || COLORS.tile;
       ctx.fillStyle = withAlpha(color, alpha);
       ctx.beginPath();
       ctx.arc(s[0], s[1], 2, 0, Math.PI * 2);
@@ -756,8 +763,8 @@ function init(){
       if (scatterState.phase === "fading"){
         var sp = clamp((elapsed - scatterState.startElapsed) / SCATTER_FADE_S, 0, 1);
         if (sp >= 1){
-          bakeScatter(trailsCtx, SCATTER_ALPHA);
           scatterState.phase = "done";
+          rebuildTrails(); // puts the dots under the labels
         }
       }
     }
@@ -834,14 +841,12 @@ function init(){
         bakeLandingMarker(trailsCtx, shot, arcPoint(shot, 1));
       }
     });
+    if (scatterState.phase === "done") bakeScatter(trailsCtx, SCATTER_ALPHA);
     shotStates.forEach(function(st, i){
       if (st.phase === "done"){
         bakeLabel(trailsCtx, shots[i], arcPoint(shots[i], 1), i, placedBoxes);
       }
     });
-    if (scatterState.phase === "done"){
-      bakeScatter(trailsCtx, SCATTER_ALPHA);
-    }
     compositeFrame();
   }
 
@@ -857,13 +862,14 @@ function init(){
       strokeTrailSegment(trailsCtx, shots[i], 0, 1, 60);
       bakeLandingMarker(trailsCtx, shots[i], arcPoint(shots[i], 1));
     }
+    // The dots go under the labels.
+    if (n >= shots.length) bakeScatter(trailsCtx, SCATTER_ALPHA);
     for (var j = 0; j < n; j++){
       bakeLabel(trailsCtx, shots[j], arcPoint(shots[j], 1), j, placedBoxes);
     }
     if (n >= 1) showLegend();
     if (n >= shots.length){
       scatterState.phase = "done";
-      bakeScatter(trailsCtx, SCATTER_ALPHA);
     }
     overlayCtx.clearRect(0, 0, cssW, cssH);
     compositeFrame();

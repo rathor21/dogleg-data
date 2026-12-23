@@ -90,6 +90,18 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "measured",
+      "source_id": "S4",
+      "yd": 178.0
+     },
+     "pw": {
+      "basis": "measured",
+      "source_id": "S6",
+      "yd": 141.0
+     }
+    },
     "driver_basis": "measured",
     "driver_mph": 110.0,
     "handicap": 0,
@@ -199,6 +211,18 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S4",
+      "yd": 175.2
+     },
+     "pw": {
+      "basis": "interpolated",
+      "source_id": "S6",
+      "yd": 138.0
+     }
+    },
     "driver_basis": "interpolated",
     "driver_mph": 108.2,
     "handicap": 1,
@@ -308,6 +332,18 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S4",
+      "yd": 172.4
+     },
+     "pw": {
+      "basis": "interpolated",
+      "source_id": "S6",
+      "yd": 135.0
+     }
+    },
     "driver_basis": "interpolated",
     "driver_mph": 106.4,
     "handicap": 2,
@@ -417,6 +453,18 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S4",
+      "yd": 169.6
+     },
+     "pw": {
+      "basis": "interpolated",
+      "source_id": "S6",
+      "yd": 132.0
+     }
+    },
     "driver_basis": "interpolated",
     "driver_mph": 104.6,
     "handicap": 3,
@@ -526,6 +574,18 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S4",
+      "yd": 166.8
+     },
+     "pw": {
+      "basis": "interpolated",
+      "source_id": "S6",
+      "yd": 129.0
+     }
+    },
     "driver_basis": "interpolated",
     "driver_mph": 102.8,
     "handicap": 4,
@@ -635,6 +695,18 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "measured",
+      "source_id": "S4",
+      "yd": 164.0
+     },
+     "pw": {
+      "basis": "measured",
+      "source_id": "S6",
+      "yd": 126.0
+     }
+    },
     "driver_basis": "measured",
     "driver_mph": 101.0,
     "handicap": 5,
@@ -744,6 +816,18 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S4",
+      "yd": 163.4
+     },
+     "pw": {
+      "basis": "interpolated",
+      "source_id": "S6",
+      "yd": 126.2
+     }
+    },
     "driver_basis": "interpolated",
     "driver_mph": 99.8,
     "handicap": 6,
@@ -853,6 +937,18 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S4",
+      "yd": 162.8
+     },
+     "pw": {
+      "basis": "interpolated",
+      "source_id": "S6",
+      "yd": 126.4
+     }
+    },
     "driver_basis": "interpolated",
     "driver_mph": 98.6,
     "handicap": 7,
@@ -962,6 +1058,18 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S4",
+      "yd": 162.2
+     },
+     "pw": {
+      "basis": "interpolated",
+      "source_id": "S6",
+      "yd": 126.6
+     }
+    },
     "driver_basis": "interpolated",
     "driver_mph": 97.4,
     "handicap": 8,
@@ -1071,6 +1179,18 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S4",
+      "yd": 161.6
+     },
+     "pw": {
+      "basis": "interpolated",
+      "source_id": "S6",
+      "yd": 126.8
+     }
+    },
     "driver_basis": "interpolated",
     "driver_mph": 96.2,
     "handicap": 9,
@@ -1180,6 +1300,18 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "measured",
+      "source_id": "S4",
+      "yd": 161.0
+     },
+     "pw": {
+      "basis": "measured",
+      "source_id": "S6",
+      "yd": 127.0
+     }
+    },
     "driver_basis": "measured",
     "driver_mph": 95.0,
     "handicap": 10,
@@ -1289,6 +1421,18 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S4",
+      "yd": 159.6
+     },
+     "pw": {
+      "basis": "interpolated",
+      "source_id": "S6",
+      "yd": 125.8
+     }
+    },
     "driver_basis": "interpolated",
     "driver_mph": 94.77777777777777,
     "handicap": 11,
@@ -1398,6 +1542,18 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S4",
+      "yd": 158.2
+     },
+     "pw": {
+      "basis": "interpolated",
+      "source_id": "S6",
+      "yd": 124.6
+     }
+    },
     "driver_basis": "interpolated",
     "driver_mph": 94.55555555555556,
     "handicap": 12,
@@ -1507,6 +1663,18 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S4",
+      "yd": 156.8
+     },
+     "pw": {
+      "basis": "interpolated",
+      "source_id": "S6",
+      "yd": 123.4
+     }
+    },
     "driver_basis": "interpolated",
     "driver_mph": 94.33333333333333,
     "handicap": 13,
@@ -1616,6 +1784,18 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S4",
+      "yd": 155.4
+     },
+     "pw": {
+      "basis": "interpolated",
+      "source_id": "S6",
+      "yd": 122.2
+     }
+    },
     "driver_basis": "interpolated",
     "driver_mph": 94.11111111111111,
     "handicap": 14,
@@ -1725,6 +1905,18 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "measured",
+      "source_id": "S4",
+      "yd": 154.0
+     },
+     "pw": {
+      "basis": "measured",
+      "source_id": "S6",
+      "yd": 121.0
+     }
+    },
     "driver_basis": "interpolated",
     "driver_mph": 93.81818181818181,
     "handicap": 15,
@@ -1834,6 +2026,18 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S4",
+      "yd": 152.4
+     },
+     "pw": {
+      "basis": "interpolated",
+      "source_id": "S6",
+      "yd": 118.4
+     }
+    },
     "driver_basis": "interpolated",
     "driver_mph": 93.45454545454545,
     "handicap": 16,
@@ -1943,6 +2147,18 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S4",
+      "yd": 150.8
+     },
+     "pw": {
+      "basis": "interpolated",
+      "source_id": "S6",
+      "yd": 115.8
+     }
+    },
     "driver_basis": "interpolated",
     "driver_mph": 93.0909090909091,
     "handicap": 17,
@@ -2052,6 +2268,18 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S4",
+      "yd": 149.2
+     },
+     "pw": {
+      "basis": "interpolated",
+      "source_id": "S6",
+      "yd": 113.2
+     }
+    },
     "driver_basis": "interpolated",
     "driver_mph": 92.72727272727273,
     "handicap": 18,
@@ -2161,6 +2389,18 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S4",
+      "yd": 147.6
+     },
+     "pw": {
+      "basis": "interpolated",
+      "source_id": "S6",
+      "yd": 110.6
+     }
+    },
     "driver_basis": "interpolated",
     "driver_mph": 92.36363636363636,
     "handicap": 19,
@@ -2270,6 +2510,18 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "measured",
+      "source_id": "S4",
+      "yd": 146.0
+     },
+     "pw": {
+      "basis": "measured",
+      "source_id": "S6",
+      "yd": 108.0
+     }
+    },
     "driver_basis": "measured",
     "driver_mph": 92.0,
     "handicap": 20,
@@ -2379,6 +2631,18 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S4",
+      "yd": 143.2
+     },
+     "pw": {
+      "basis": "interpolated",
+      "source_id": "S6",
+      "yd": 104.4
+     }
+    },
     "driver_basis": "modeled",
     "driver_mph": 91.63636363636364,
     "handicap": 21,
@@ -2488,6 +2752,18 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S4",
+      "yd": 140.4
+     },
+     "pw": {
+      "basis": "interpolated",
+      "source_id": "S6",
+      "yd": 100.8
+     }
+    },
     "driver_basis": "modeled",
     "driver_mph": 91.27272727272727,
     "handicap": 22,
@@ -2597,6 +2873,18 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S4",
+      "yd": 137.6
+     },
+     "pw": {
+      "basis": "interpolated",
+      "source_id": "S6",
+      "yd": 97.2
+     }
+    },
     "driver_basis": "modeled",
     "driver_mph": 90.9090909090909,
     "handicap": 23,
@@ -2706,6 +2994,18 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S4",
+      "yd": 134.8
+     },
+     "pw": {
+      "basis": "interpolated",
+      "source_id": "S6",
+      "yd": 93.6
+     }
+    },
     "driver_basis": "modeled",
     "driver_mph": 90.54545454545455,
     "handicap": 24,
@@ -2815,6 +3115,18 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "measured",
+      "source_id": "S4",
+      "yd": 132.0
+     },
+     "pw": {
+      "basis": "measured",
+      "source_id": "S6",
+      "yd": 90.0
+     }
+    },
     "driver_basis": "modeled",
     "driver_mph": 90.18181818181819,
     "handicap": 25,
@@ -2924,6 +3236,18 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "modeled",
+      "source_id": "S4",
+      "yd": 129.2
+     },
+     "pw": {
+      "basis": "modeled",
+      "source_id": "S6",
+      "yd": 86.4
+     }
+    },
     "driver_basis": "modeled",
     "driver_mph": 89.81818181818181,
     "handicap": 26,
@@ -3033,6 +3357,18 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "modeled",
+      "source_id": "S4",
+      "yd": 126.4
+     },
+     "pw": {
+      "basis": "modeled",
+      "source_id": "S6",
+      "yd": 82.8
+     }
+    },
     "driver_basis": "modeled",
     "driver_mph": 89.45454545454545,
     "handicap": 27,
@@ -3142,6 +3478,18 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "modeled",
+      "source_id": "S4",
+      "yd": 123.6
+     },
+     "pw": {
+      "basis": "modeled",
+      "source_id": "S6",
+      "yd": 79.2
+     }
+    },
     "driver_basis": "modeled",
     "driver_mph": 89.0909090909091,
     "handicap": 28,
@@ -3251,6 +3599,18 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "modeled",
+      "source_id": "S4",
+      "yd": 120.8
+     },
+     "pw": {
+      "basis": "modeled",
+      "source_id": "S6",
+      "yd": 75.6
+     }
+    },
     "driver_basis": "modeled",
     "driver_mph": 88.72727272727273,
     "handicap": 29,
@@ -3360,6 +3720,18 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "modeled",
+      "source_id": "S4",
+      "yd": 118.0
+     },
+     "pw": {
+      "basis": "modeled",
+      "source_id": "S6",
+      "yd": 72.0
+     }
+    },
     "driver_basis": "modeled",
     "driver_mph": 88.36363636363636,
     "handicap": 30,
@@ -3471,6 +3843,14 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "measured",
+      "source_id": "S5",
+      "yd": 149.0
+     },
+     "pw": null
+    },
     "driver_basis": "measured",
     "driver_mph": 90.0,
     "handicap": 0,
@@ -3573,6 +3953,14 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S5",
+      "yd": 146.8
+     },
+     "pw": null
+    },
     "driver_basis": "interpolated",
     "driver_mph": 89.4,
     "handicap": 1,
@@ -3675,6 +4063,14 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S5",
+      "yd": 144.6
+     },
+     "pw": null
+    },
     "driver_basis": "interpolated",
     "driver_mph": 88.8,
     "handicap": 2,
@@ -3777,6 +4173,14 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S5",
+      "yd": 142.4
+     },
+     "pw": null
+    },
     "driver_basis": "interpolated",
     "driver_mph": 88.2,
     "handicap": 3,
@@ -3879,6 +4283,14 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S5",
+      "yd": 140.2
+     },
+     "pw": null
+    },
     "driver_basis": "interpolated",
     "driver_mph": 87.6,
     "handicap": 4,
@@ -3981,6 +4393,14 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "measured",
+      "source_id": "S5",
+      "yd": 138.0
+     },
+     "pw": null
+    },
     "driver_basis": "measured",
     "driver_mph": 87.0,
     "handicap": 5,
@@ -4083,6 +4503,14 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S5",
+      "yd": 135.6
+     },
+     "pw": null
+    },
     "driver_basis": "interpolated",
     "driver_mph": 86.2,
     "handicap": 6,
@@ -4185,6 +4613,14 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S5",
+      "yd": 133.2
+     },
+     "pw": null
+    },
     "driver_basis": "interpolated",
     "driver_mph": 85.4,
     "handicap": 7,
@@ -4287,6 +4723,14 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S5",
+      "yd": 130.8
+     },
+     "pw": null
+    },
     "driver_basis": "interpolated",
     "driver_mph": 84.6,
     "handicap": 8,
@@ -4389,6 +4833,14 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S5",
+      "yd": 128.4
+     },
+     "pw": null
+    },
     "driver_basis": "interpolated",
     "driver_mph": 83.8,
     "handicap": 9,
@@ -4491,6 +4943,14 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "measured",
+      "source_id": "S5",
+      "yd": 126.0
+     },
+     "pw": null
+    },
     "driver_basis": "measured",
     "driver_mph": 83.0,
     "handicap": 10,
@@ -4593,6 +5053,14 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S5",
+      "yd": 124.6
+     },
+     "pw": null
+    },
     "driver_basis": "interpolated",
     "driver_mph": 82.2,
     "handicap": 11,
@@ -4695,6 +5163,14 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S5",
+      "yd": 123.2
+     },
+     "pw": null
+    },
     "driver_basis": "interpolated",
     "driver_mph": 81.4,
     "handicap": 12,
@@ -4797,6 +5273,14 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S5",
+      "yd": 121.8
+     },
+     "pw": null
+    },
     "driver_basis": "interpolated",
     "driver_mph": 80.6,
     "handicap": 13,
@@ -4899,6 +5383,14 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S5",
+      "yd": 120.4
+     },
+     "pw": null
+    },
     "driver_basis": "interpolated",
     "driver_mph": 79.8,
     "handicap": 14,
@@ -5001,6 +5493,14 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "measured",
+      "source_id": "S5",
+      "yd": 119.0
+     },
+     "pw": null
+    },
     "driver_basis": "measured",
     "driver_mph": 79.0,
     "handicap": 15,
@@ -5103,6 +5603,14 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S5",
+      "yd": 116.6
+     },
+     "pw": null
+    },
     "driver_basis": "modeled",
     "driver_mph": 78.2,
     "handicap": 16,
@@ -5205,6 +5713,14 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S5",
+      "yd": 114.2
+     },
+     "pw": null
+    },
     "driver_basis": "modeled",
     "driver_mph": 77.4,
     "handicap": 17,
@@ -5307,6 +5823,14 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S5",
+      "yd": 111.8
+     },
+     "pw": null
+    },
     "driver_basis": "modeled",
     "driver_mph": 76.6,
     "handicap": 18,
@@ -5409,6 +5933,14 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S5",
+      "yd": 109.4
+     },
+     "pw": null
+    },
     "driver_basis": "modeled",
     "driver_mph": 75.8,
     "handicap": 19,
@@ -5511,6 +6043,14 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "measured",
+      "source_id": "S5",
+      "yd": 107.0
+     },
+     "pw": null
+    },
     "driver_basis": "modeled",
     "driver_mph": 75.0,
     "handicap": 20,
@@ -5613,6 +6153,14 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S5",
+      "yd": 106.2
+     },
+     "pw": null
+    },
     "driver_basis": "modeled",
     "driver_mph": 74.2,
     "handicap": 21,
@@ -5715,6 +6263,14 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S5",
+      "yd": 105.4
+     },
+     "pw": null
+    },
     "driver_basis": "modeled",
     "driver_mph": 73.4,
     "handicap": 22,
@@ -5817,6 +6373,14 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S5",
+      "yd": 104.6
+     },
+     "pw": null
+    },
     "driver_basis": "modeled",
     "driver_mph": 72.6,
     "handicap": 23,
@@ -5919,6 +6483,14 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S5",
+      "yd": 103.8
+     },
+     "pw": null
+    },
     "driver_basis": "modeled",
     "driver_mph": 71.8,
     "handicap": 24,
@@ -6021,6 +6593,14 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "measured",
+      "source_id": "S5",
+      "yd": 103.0
+     },
+     "pw": null
+    },
     "driver_basis": "modeled",
     "driver_mph": 71.0,
     "handicap": 25,
@@ -6123,6 +6703,14 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S5",
+      "yd": 102.0
+     },
+     "pw": null
+    },
     "driver_basis": "modeled",
     "driver_mph": 70.2,
     "handicap": 26,
@@ -6225,6 +6813,14 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S5",
+      "yd": 101.0
+     },
+     "pw": null
+    },
     "driver_basis": "modeled",
     "driver_mph": 69.4,
     "handicap": 27,
@@ -6327,6 +6923,14 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S5",
+      "yd": 100.0
+     },
+     "pw": null
+    },
     "driver_basis": "modeled",
     "driver_mph": 68.6,
     "handicap": 28,
@@ -6429,6 +7033,14 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "interpolated",
+      "source_id": "S5",
+      "yd": 99.0
+     },
+     "pw": null
+    },
     "driver_basis": "modeled",
     "driver_mph": 67.8,
     "handicap": 29,
@@ -6531,6 +7143,14 @@
       "gap_yd": null
      }
     ],
+    "carry_by_handicap": {
+     "7i": {
+      "basis": "measured",
+      "source_id": "S5",
+      "yd": 98.0
+     },
+     "pw": null
+    },
     "driver_basis": "modeled",
     "driver_mph": 67.0,
     "handicap": 30,

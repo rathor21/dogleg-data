@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parts · Dogleg Data</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0c5239">
+<link rel="icon" href="../../site/assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Gothic&amp;family=Libre+Franklin:wght@400;600;800&amp;display=swap">
+<link rel="stylesheet" href="../../site/assets/css/dd.css">
+<style>
+/* Spacing between samples on this page only. Do not copy it. */
+.demo { margin-top: 24px; display: grid; gap: 24px; justify-items: start; }
+.demo > * { width: 100%; }
+.demo > .seg, .demo > .step { width: auto; }
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+.swatches i { display: block; height: 60px; border: 1px solid #0003; border-radius: 3px; }
+</style>
+</head>
+<body>
+<!-- Serve the repo root to view this page: npx serve . then open /docs/design/parts.html.
+     Section comments say what to copy. The numbers are samples. -->
+<a class="skip" href="#main">Skip to the page</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="logo" href="../../site/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 28V14Q8 8 14 8H21" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/><circle cx="27" cy="8" r="3.8" fill="#f6b3c6"/></svg>Dogleg Data</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="../../site/tools/">Tools</a>
+      <a href="../../site/#research">Research</a>
+      <a href="../../site/about/#method">Method</a>
+      <a href="../../site/cite/">Cite us</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- TOP BAND of a tool: the question, then the two or three inputs that change the answer most. -->
+<section class="band is-green is-top">
+  <div class="wrap">
+    <h1>Where do you lose your strokes?</h1>
+    <div class="controls needs-js">
+      <!-- An empty .step is filled by handicap() or stepper() in dd.js. -->
+      <div class="control">My handicap <div class="step" id="p-hcp"></div></div>
+      <div class="control">My goal <div class="step" id="p-goal"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ANSWER BAND: data-card marks what the share image shows. Answer left, picture right. -->
+<section class="band is-rough" data-card>
+  <!-- is-beside keeps the picture next to the answer on a tablet. Use it when the picture has a tall drawing. -->
+  <div class="wrap duo is-beside">
+    <div class="answer">
+      <h2 id="p-name">Approach</h2>
+      <div class="tile is-red" id="p-num">2.0</div>
+      <p class="unit" id="p-line">of the 5.0 strokes a round between you and a 10 handicap.</p>
+      <!-- Two or three numbers that give the answer context. Never more. Each label is one or two short lines. -->
+      <ul class="facts"><li><b>3.8</b>greens a round,<br>15 handicap</li><li><b>5.8</b>greens a round,<br>10 handicap</li></ul>
+      <p class="source">The strokes are an estimate, based on Shot Scope and Arccos averages.</p>
+    </div>
+    <div class="picture" id="p-hole"></div>
+  </div>
+</section>
+
+<!-- FOLDS and share buttons, under the answer band. Give each fold an id: a link to #id opens it.
+     numberField() in dd.js wires a box that may stay empty and prints its limits. -->
+<section class="band">
+  <div class="wrap duo is-side">
+    <div class="folds">
+      <details class="fold needs-js" id="p-own"><summary>Use my own numbers</summary>
+        <p>Type what you know. An empty box uses the average for your handicap.</p>
+        <div class="fields">
+          <label class="field">Greens hit, %<input id="p-gir" inputmode="decimal" autocomplete="off"><small>Average at 15: 21%</small></label>
+          <label class="field">Average drive, yd<input id="p-drive" inputmode="decimal" autocomplete="off"><small>Average at 15: 236 yd</small></label>
+        </div>
+      </details>
+      <details class="fold" id="p-table"><summary>See the full table</summary>
+        <p>One line that says which rows are estimates.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Average stats by handicap">
+          <!-- is-long: a row for every handicap, with "estimate" beside the number. .star hangs an asterisk. -->
+          <table class="data is-long">
+            <thead><tr><th scope="col">Handicap</th><th scope="col">Greens hit</th><th scope="col">Putts</th><th scope="col">Fairways</th></tr></thead>
+            <tbody><tr><th scope="row">14 <small>estimate</small></th><td>23%</td><td>31.9</td><td>47%</td></tr><tr class="is-on"><th scope="row">15 <small>you</small></th><td>21%</td><td>32.1</td><td><span>47%<i class="star">*</i></span></td></tr></tbody>
+          </table>
+        </div>
+      </details>
+      <details class="fold" id="p-sources"><summary>Where the numbers come from</summary>
+        <h3>The averages</h3>
+        <ul><li><b>Measured.</b> Shot Scope averages, as Golf Monthly printed them (<a href="#p-s6">S6</a>).</li></ul>
+        <h3>Sources</h3>
+        <ul><li id="p-s6"><b>S6.</b> Golf Monthly, "Scratch vs 10 vs 20 handicap", Shot Scope data, 2025.</li></ul>
+      </details>
+    </div>
+    <div class="share needs-js">
+      <button class="btn is-green" type="button" data-copy="link">Copy link</button>
+      <button class="btn is-green" type="button" data-copy="cite">Copy citation</button>
+      <button class="btn is-plain" type="button" data-print>Print</button>
+    </div>
+  </div>
+</section>
+
+<section class="band is-green is-hero" id="p-board">
+  <div class="wrap">
+    <h2>Board</h2>
+    <p class="lead">The scoreboard. Mark the row that costs the most with is-on and the column to read first with is-key.</p>
+    <div class="demo">
+      <div class="board">
+        <table><caption class="sr-only">Average stats a round, and the strokes between you and your goal</caption>
+          <thead><tr><th scope="col">Per round</th><th scope="col">You, 15</th><th scope="col">Goal, 10</th><th scope="col">Strokes</th></tr></thead>
+          <tbody>
+            <tr class="is-on"><th scope="row">Approach<small>greens hit</small></th><td>21%</td><td>32%</td><td class="is-key">2.0</td></tr>
+            <tr><th scope="row">Off the tee<small>average drive<span class="unit-label">, yd</span></small></th><td>236<span class="unit"> yd</span></td><td>259<span class="unit"> yd</span></td><td class="is-key">1.4</td></tr>
+            <tr><th scope="row">Putting<small>putts a round</small></th><td>32.1</td><td>31.2</td><td class="is-key">0.9</td></tr>
+            <tr><th scope="row">Around the green<small>up and down</small></th><td>34%</td><td>39%</td><td class="is-key">0.8</td></tr>
+          </tbody></table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band is-pink" id="p-tiles">
+  <div class="wrap">
+    <h2>Tiles</h2>
+    <p class="lead">Numbers in a band. Set --size on a tile to change its digits. Add is-words when the tile holds words.</p>
+    <div class="demo">
+      <ul class="stats">
+        <li><div class="tile">154</div><p>yards with a 7-iron</p></li>
+        <li><div class="tile">3.8</div><p>greens hit in 18 holes</p></li>
+        <li><div class="tile is-words">No data</div><p>on 8-foot putts for a 28 handicap</p></li>
+        <li><div class="tile is-red">236</div><p>the red one is the answer</p></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band " id="p-controls">
+  <div class="wrap">
+    <h2>Controls</h2>
+    <p class="lead">A label sits above each box. A toggle holds two to four choices. Toggles and steppers are the same height.</p>
+    <div class="demo">
+      <div class="fields">
+        <label class="field">Distance, yd<input inputmode="numeric" value="150"></label>
+        <label class="field">Lie<select><option>Fairway</option><option>Rough</option></select></label>
+        <label class="field">Wind, mph<input inputmode="numeric" value="abc" aria-invalid="true" aria-describedby="p-err"><span class="field-error" id="p-err">Type a number from 0 to 40.</span></label>
+        <label class="field">Slope<input type="range" min="-5" max="5" value="1"></label>
+      </div>
+      <fieldset><legend class="sr-only">Golfer</legend>
+        <div class="seg">
+          <label><input type="radio" name="p-seg" checked>Men</label>
+          <label><input type="radio" name="p-seg">Women</label>
+        </div>
+      </fieldset>
+      <div class="seg" role="group" aria-label="Units"><button type="button" aria-pressed="true">Yards</button><button type="button" aria-pressed="false">Meters</button></div>
+      <div class="step is-wide" id="p-dist"></div>
+      <!-- Three or four sliders for the top band. slider() in dd.js fills each .dial. For three, set style="--n:3". -->
+      <div class="dials"><div class="dial" id="p-dial-a"></div><div class="dial" id="p-dial-b"></div><div class="dial" id="p-dial-c"></div><div class="dial" id="p-dial-d"></div></div>
+      <!-- A .dial in .controls takes the room beside a stepper. On a phone they go two per row under it. -->
+      <div class="controls"><div class="control">My handicap <div class="step" id="p-dial-step"></div></div><div class="dial" id="p-dial-e"></div><div class="dial" id="p-dial-f"></div></div>
+      <!-- typedSlider() in dd.js fills it: drag it, or type the number. On a green band, put up to four in a .picks row. -->
+      <div class="fields is-wide"><div class="field typed-slider" id="p-speed"></div></div>
+      <p class="btns"><a class="btn" href="#p-controls">Main button</a> <a class="btn is-green" href="#p-controls">Second button</a> <a class="btn is-plain" href="#p-controls">Quiet button</a> <a class="see" href="#p-controls">Next step link</a></p>
+      <p class="msg">A plain message, such as a limit in the data.</p>
+      <p class="msg is-error" role="alert">The numbers did not load. Reload the page to try again.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band " id="p-tables">
+  <div class="wrap">
+    <h2>Tables</h2>
+    <p class="lead">A small table turns into blocks on a phone with is-stack and a data-label on each cell. A wide one goes in a box that scrolls and has a label.</p>
+    <div class="demo">
+      <table class="data is-stack">
+        <caption>Averages at three handicaps</caption>
+        <thead><tr><th scope="col">Handicap</th><th scope="col">7-iron, yd</th><th scope="col">8-foot putts</th><th scope="col">Drive, yd</th></tr></thead>
+        <tbody><tr><th scope="row">0</th><td data-label="7-iron, yd">178</td><td data-label="8-foot putts">35%</td><td data-label="Drive, yd">285</td></tr><tr class=is-on><th scope="row">10</th><td data-label="7-iron, yd">161</td><td data-label="8-foot putts">27%</td><td data-label="Drive, yd">259</td></tr><tr><th scope="row">20</th><td data-label="7-iron, yd">146</td><td data-label="8-foot putts">20%</td><td data-label="Drive, yd">225</td></tr></tbody>
+      </table>
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="p-cap">
+        <table class="data">
+          <caption id="p-cap">Average stats by handicap, per round</caption>
+          <thead><tr><th scope="col">Handicap</th><th scope="col">Greens hit</th><th scope="col">Putts</th><th scope="col">Up and down</th><th scope="col">Drive</th><th scope="col">Three-putts</th><th scope="col">Fairways</th><th scope="col">Doubles</th></tr></thead>
+          <tbody><tr><th scope="row">0</th><td>59%</td><td>29.9</td><td>54%</td><td>285 yd</td><td>0.5</td><td>50%</td><td>0.3</td></tr><tr><th scope="row">10</th><td>32%</td><td>31.2</td><td>39%</td><td>259 yd</td><td>1.3</td><td>48%</td><td>2.9</td></tr><tr><th scope="row">20</th><td>14%</td><td>33.4</td><td>31%</td><td>225 yd</td><td>2.3</td><td>45%</td><td>6.7</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band " id="p-links">
+  <div class="wrap">
+    <h2>Links in columns</h2>
+    <p class="lead">Questions first, tool names under them.</p>
+    <div class="demo">
+      <div class="groups">
+        <section><h3>On the tee</h3><ul><li><a href="#p-links"><b>How high should I tee it?</b><span>Driver tee height lab</span></a></li><li><a href="#p-links"><b>How many yards is 5 mph worth?</b><span>Swing speed gain calculator</span></a></li></ul></section>
+        <section><h3>On the green</h3><ul><li><a href="#p-links"><b>What putts should I make?</b><span>Make-putt odds</span></a></li></ul></section>
+      </div>
+      <ol class="parts">
+        <li><h3>Source log</h3><p>Short blocks in order.</p></li>
+        <li><h3>Python model</h3><p>Three or four at most.</p></li>
+        <li><h3>Parity check</h3><p>One sentence each.</p></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="band is-deep" id="p-rows">
+  <div class="wrap">
+    <h2>Links in rows</h2>
+    <p class="lead">One finding per row. The whole row is the link.</p>
+    <div class="demo">
+      <ul class="rows">
+        <li><h3><a href="#p-rows">The fairway is worth 23 yards to a 10 handicap</a></h3><p>That is from 150 yards out. For a tour pro it is worth 75.</p></li>
+        <li><h3><a href="#p-rows">A 10 handicap needs 230 yards off the tee</a></h3><p>On a 360-yard par 4.</p></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ARTICLE TEXT. Figures sit between paragraphs. The chart itself is an SVG or image with alt text. -->
+<article class="band" id="p-article">
+  <div class="wrap">
+    <div class="text">
+      <h2>Article text</h2>
+      <p>Text runs 66 characters wide at 17px. Links look <a href="#p-article">like this</a>, and the finding comes in the first two sentences.</p>
+      <h3>A smaller heading</h3>
+      <ul><li>One point per line.</li><li>Bullets take the green.</li></ul>
+      <blockquote>A quote or a paragraph to copy sits on pale rough.</blockquote>
+    </div>
+    <!-- CHARTS. An article keeps its charts in site/<slug>/charts.js: a finding, a unit, a source and a draw() that returns SVG from
+         lines.js or bars.js. article-data.js beside it holds the numbers, written by scripts/seo/article-numbers.py from the analysis code.
+         scripts/seo/prerender.mjs puts each one in its slot in the page, and drawCharts() in assets/js/article.js redraws it at the reader's
+         width. scripts/seo/chart-images.mjs makes the images to download, in site/assets/img/ and site/assets/cite/, from the same draw().
+         The chart*.py files in analysis/ no longer make anything the site shows.
+         scripts/design/article-charts-check.mjs compares the numbers, the drawings and the pages.
+         The chart in the answer band goes in a .chart-card. site/tee-shot-distance/ is the example to copy. -->
+    <figure class="figure">
+      <h3>A 10 handicap needs 230 yards on a 360-yard par 4</h3>
+      <img src="../../site/assets/cite/002_chart5_quote_card_1280x720.png" width="1280" height="720" loading="lazy" alt="Sample chart: a 10 handicap needs 230 yards off the tee on a 360-yard par 4">
+      <figcaption>Source: Shot Scope averages and the Dogleg Data model. The benchmark is an estimate.</figcaption>
+      <p class="figure-links"><a href="#p-article">Link to this chart</a> <a href="#p-article">Full size</a></p>
+    </figure>
+  </div>
+</article>
+
+<!-- SEARCH ANSWERS. answersSection() in scripts/seo/prerender.mjs writes this. Leave it as its own section after main. -->
+<section class="answers" id="answers" aria-labelledby="answers-h">
+  <h2 id="answers-h">Where do I lose strokes? Average stats by handicap</h2>
+  <p class="answers-lead">A 20 handicap aiming for 15 loses the most strokes on approach: about 1.9 of the 5. From 15 to 10, approach leads again with about 2.0 of 5. Both are estimates from Arccos data. A 15 handicap hits 21% of greens in regulation and takes about 32.1 putts a round, from Shot Scope averages.</p>
+  <h3>Where the strokes go between handicaps</h3>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-split-cap">
+    <table>
+<caption id="answers-split-cap">Strokes a round between two handicaps, by part of the game. An estimate from Arccos data, through Golf Monthly.</caption>
+<thead><tr><th scope="col">Handicap</th><th scope="col">Off the tee</th><th scope="col">Approach</th><th scope="col">Around the green</th><th scope="col">Putting</th><th scope="col">Biggest gap</th></tr></thead>
+<tbody><tr><th scope="row">20 to 15</th><td>1.3</td><td>1.9</td><td>0.8</td><td>1.0</td><td>Approach</td></tr>
+<tr><th scope="row">15 to 10</th><td>1.4</td><td>2.0</td><td>0.8</td><td>0.9</td><td>Approach</td></tr></tbody>
+    </table>
+  </div>
+  <h3>Average stats by handicap</h3>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-stats-cap">
+    <table class="data is-long">
+<caption id="answers-stats-cap">Shot Scope averages, through Golf Monthly. The 30 row is an estimate, and so is any number with an asterisk. Putts, three-putts and doubles are per round.</caption>
+<thead><tr><th scope="col">Handicap</th><th scope="col">Greens hit</th><th scope="col">Putts</th><th scope="col">Up and down</th><th scope="col">Drive</th><th scope="col">Three-putts</th><th scope="col">Fairways</th><th scope="col">Doubles or worse</th></tr></thead>
+<tbody><tr><th scope="row">0</th><td>59%</td><td>29.9</td><td>54%</td><td>285 yd</td><td>0.5</td><td>50%</td><td>0.3</td></tr>
+<tr><th scope="row">5</th><td>41%</td><td>30.3</td><td>47%</td><td>261 yd</td><td>1.1</td><td><span>49%<i class="star">*</i></span></td><td><span>1.6<i class="star">*</i></span></td></tr>
+<tr><th scope="row">10</th><td>32%</td><td>31.2</td><td>39%</td><td>259 yd</td><td>1.3</td><td>48%</td><td>2.9</td></tr>
+<tr><th scope="row">15</th><td>21%</td><td>32.1</td><td>34%</td><td>236 yd</td><td>2.0</td><td><span>47%<i class="star">*</i></span></td><td>4.7</td></tr>
+<tr><th scope="row">20</th><td>14%</td><td>33.4</td><td>31%</td><td>225 yd</td><td>2.3</td><td>45%</td><td>6.7</td></tr>
+<tr><th scope="row">25</th><td>9%</td><td>34.3</td><td>25%</td><td>204 yd</td><td>2.3</td><td><span>45%<i class="star">*</i></span></td><td>9.2</td></tr>
+<tr><th scope="row">30 <small>estimate</small></th><td>6%</td><td>35.2</td><td>19%</td><td>183 yd</td><td>2.3</td><td>45%</td><td>11.7</td></tr></tbody>
+    </table>
+  </div>
+  <p class="source-line">Averages from Shot Scope, strokes from Arccos data. We count one handicap stroke as one stroke a round. <a href="#p-sources">Where the numbers come from</a> has every source and the limits. Type your own numbers <a href="#p-own">in the tool above</a>.</p>
+</section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div>
+      <p>Free golf tools and research for handicaps 0 to 30. You can use any chart if you credit us.</p>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="../../site/tools/">Tools</a>
+        <a href="../../site/#research">Research</a>
+        <a href="../../site/about/">About and method</a>
+        <a href="../../site/cite/">Cite us</a>
+        <a href="https://x.com/DoglegData">X</a>
+        <a href="https://www.linkedin.com/in/sunnyrathor">LinkedIn</a>
+        <a href="mailto:sunny@doglegdata.com">Email</a>
+      </nav>
+      <p>&copy; 2026 Dogleg Data. Play the percentages.</p>
+    </div>
+    <img src="../../site/assets/brand/mascot-run.png" width="344" height="175" alt="Dachshund mascot running">
+  </div>
+</footer>
+
+<script type="module">
+import { handicap, numberField, slider, stepper, setNumber, typedSlider } from "../../site/assets/js/dd.js";
+import { drawHole } from "../../site/assets/js/pictures/hole.js";
+
+// Sample numbers only. A tool gets these from its own model.
+const sample = (h, t) => [["tee", "Off the tee", 0.28], ["fairway", "Approach", 0.4], ["around", "Around the green", 0.16], ["green", "Putting", 0.16]]
+  .map(([at, label, share]) => ({ at, label, weight: share * (h - t), value: (share * (h - t)).toFixed(1), answer: at === "fairway" }));
+const picture = (h, t) => {
+  const tiles = sample(h, t);
+  return { alt: `Strokes lost on a hole. ${tiles.map((x) => `${x.label} ${x.value}`).join(", ")}.`, tiles };
+};
+const update = drawHole(document.getElementById("p-hole"), picture(15, 10));
+
+let goal;
+const show = () => {
+  const h = hcp.value, t = goal.value;
+  setNumber(document.getElementById("p-num"), (0.4 * (h - t)).toFixed(1));
+  document.getElementById("p-line").textContent = `of the ${(h - t).toFixed(1)} strokes a round between you and a ${t} handicap.`;
+  update(picture(h, t));
+};
+const hcp = handicap(document.getElementById("p-hcp"), { onChange: (h) => { if (goal) { goal.setRange(0, Math.max(0, h - 1), Math.max(0, h - 5)); show(); } } });
+goal = stepper(document.getElementById("p-goal"), { value: Math.max(0, hcp.value - 5), min: 0, max: Math.max(0, hcp.value - 1), label: "Goal handicap", onChange: show });
+show();
+numberField(document.getElementById("p-gir"), { min: 0, max: 100 });
+numberField(document.getElementById("p-drive"), { min: 150, max: 320 });
+for (const [k, name, unit] of [["a", "Green speed", ""], ["b", "Putt length", " ft"], ["c", "Slope", "%"], ["d", "Past the hole", " in"], ["e", "Distance", " yd"], ["f", "Wind", " mph"]]) {
+  slider(document.getElementById(`p-dial-${k}`), { name, value: 10, min: 0, max: 20, step: 1, text: (v) => ({ value: `${v}${unit}` }) });
+}
+stepper(document.getElementById("p-dial-step"), { value: 15, min: 0, max: 30, label: "Sample handicap" });
+stepper(document.getElementById("p-dist"), { value: 150, min: 50, max: 300, step: 5, label: "Distance in yards" });
+typedSlider(document.getElementById("p-speed"), { value: 94, min: 60, max: 130, decimals: 1, label: "Club speed", unit: "mph" });
+</script>
+</body>
+</html>

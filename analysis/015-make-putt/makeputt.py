@@ -6,7 +6,9 @@ Contract: CONTRACT.md. Sources: SOURCES.md (S-numbers below).
 - Tour: S1's own parameters, sa 1.46 deg and sd 0.057, not refitted (contract decision 2).
 - Handicaps 0 / 5 / 10 / 15 / 20: sd fixed at 0.057 and the angle SD fitted so the band mean of p1 matches the
   Arccos bands (S6) in least squares (decisions 1 and 3). Between them, sa is interpolated in a straight line.
-- No handicap number above 20 hcp (decision 4) or past 14 ft (decision 5). Tour always has one.
+- Handicaps 25 and 30: Arccos stops at 20, so sa(20) is scaled by the ratio Shot Scope's 3 to 6 ft make percent
+  gives (S15 at 25, S16 at 30). Basis "modeled", an estimate. See CONTRACT.md, amendment 2026-12-22.
+- No handicap number above 30 hcp or past 14 ft (decision 5). Tour always has one.
 
 The browser port is site/make-putt/makeputt.js; export.py writes the parity fixture.
 """
@@ -42,7 +44,10 @@ S11 = {"1-5": 9.44, "6-10": 11.71, "11-15": 14.51, "15+": 19.58}  # three-putt r
 BAND_STEPS = 21
 LENGTH_FT = (2.0, 40.0)
 HCP_INPUT = (0.0, 36.0)
-HCP_MODEL = (0.0, 20.0)
+HCP_MODEL = (0.0, 30.0)
+SS_BAND = (3, 6)  # ft, the Shot Scope band behind the estimates past 20 (S15, S16)
+# handicap: (its 3 to 6 ft make percent, the 20 handicap's in the same table)
+SS_PAST_20 = {25: (48, 55), 30: (40, 48)}  # S15; S16, where the group reads "30 or higher"
 AMATEUR_FT = (2.0, 14.0)
 SA_BOUNDS = (1.0, 8.0)
 DEFAULT_FT = 8
@@ -117,10 +122,10 @@ def band_mean(lo_ft, hi_ft, sa_deg, sd=SD):
     return sum(p1(x, sa_deg, sd) for x in _steps(lo, hi)) / BAND_STEPS
 
 
-def _slope(sa, values):
-    """d/d sa of the squared error sum((100 band_mean - value)^2) over the S6 bands."""
+def _slope(sa, values, bands):
+    """d/d sa of the squared error sum((100 band_mean - value)^2) over the bands."""
     g = 0.0
-    for (lo, hi), v in zip(S6_BANDS, values):
+    for (lo, hi), v in zip(bands, values):
         xs = _steps(lo, hi)
         m = sum(p1(x, sa) for x in xs) / BAND_STEPS
         dm = sum(_dp1_dsa(x, sa, SD) for x in xs) / BAND_STEPS
@@ -128,13 +133,13 @@ def _slope(sa, values):
     return g
 
 
-def _fit_sa(values):
+def _fit_sa(values, bands=S6_BANDS):
     """The least squares sa: the root of the slope, by bisection inside SA_BOUNDS."""
     lo, hi = SA_BOUNDS
-    g_lo = _slope(lo, values)
+    g_lo = _slope(lo, values, bands)
     for _ in range(_FIT_ITER):
         mid = (lo + hi) / 2
-        g = _slope(mid, values)
+        g = _slope(mid, values, bands)
         if (g < 0) == (g_lo < 0):
             lo, g_lo = mid, g
         else:
@@ -150,6 +155,20 @@ def _fitted():
     if _FIT_SA is None:
         _FIT_SA = tuple(_fit_sa(S6[h]) for h in HCPS)
     return _FIT_SA
+
+
+_KNOTS = None
+
+
+def _knots():
+    """(handicap, sa) from 0 to 30: the five Arccos fits, then sa(20) times each Shot Scope ratio."""
+    global _KNOTS
+    if _KNOTS is None:
+        sa = _fitted()
+        past = [(h, sa[-1] * _fit_sa((v,), (SS_BAND,)) / _fit_sa((v20,), (SS_BAND,)))
+                for h, (v, v20) in sorted(SS_PAST_20.items())]
+        _KNOTS = tuple(zip(HCPS, sa)) + tuple(past)
+    return _KNOTS
 
 
 def fit():
@@ -171,16 +190,23 @@ def _bracket(hcp):
 
 
 def sa_for(hcp):
-    """Angle SD for a handicap in HCP_MODEL, deg: a straight line between the fitted handicaps."""
+    """Angle SD for a handicap in HCP_MODEL, deg: a straight line between the knots."""
     h = _in(hcp, HCP_MODEL, "hcp")
-    sa = _fitted()
-    i = _bracket(h)
-    h0, h1 = HCPS[i], HCPS[i + 1]
-    if h == h0:
-        return sa[i]
-    if h == h1:
-        return sa[i + 1]
-    return sa[i] + (h - h0) / (h1 - h0) * (sa[i + 1] - sa[i])
+    knots = _knots()
+    for (h0, s0), (h1, s1) in zip(knots, knots[1:]):
+        if h == h0:
+            return s0
+        if h < h1:
+            return s0 + (h - h0) / (h1 - h0) * (s1 - s0)
+    return knots[-1][1]
+
+
+def basis_for(hcp):
+    """Label: "interpolated" from 0 to 20 (Arccos), "modeled" past 20 to 30, None past 30."""
+    h = _in(hcp, HCP_INPUT, "hcp")
+    if h > HCP_MODEL[1]:
+        return None
+    return "interpolated" if h <= HCPS[-1] else "modeled"
 
 
 def _s6_values(h):
@@ -191,7 +217,7 @@ def _s6_values(h):
 
 
 def make(ft, hcp):
-    """Tour and handicap make percent at a length, the state, and the S2 and S6 bands that hold it."""
+    """Tour and handicap make percent at a length, the state, the basis, and the S2 and S6 bands that hold it."""
     ft = _in(ft, LENGTH_FT, "ft")
     h = _in(hcp, HCP_INPUT, "hcp")
     tour = 100 * p1(ft, SA_TOUR)
@@ -206,11 +232,12 @@ def make(ft, hcp):
     s2 = [{"id": i, "lo_ft": lo, "hi_ft": hi, "pct": pct2, "attempts": n}
           for i, lo, hi, pct2, n in S2 if lo <= ft and (hi is None or ft <= hi)]
     s6 = []
-    if h <= HCP_MODEL[1]:
+    if h <= HCPS[-1]:
         for k, (lo, hi) in enumerate(S6_BANDS):
             if lo <= ft <= hi:
                 s6.append({"lo_ft": lo, "hi_ft": hi, "values": [[x, S6[x][k]] for x in _s6_values(h)]})
-    return {"tour_pct": tour, "hcp_pct": pct, "state": state, "sa_deg": sa, "s2": s2, "s6": s6}
+    return {"tour_pct": tour, "hcp_pct": pct, "state": state,
+            "basis": None if pct is None else basis_for(h), "sa_deg": sa, "s2": s2, "s6": s6}
 
 
 def guess_gap(guess, ft, hcp):

@@ -1,39 +1,34 @@
 <!DOCTYPE html>
 <!--
-Tool 007: where do I lose strokes? A handicap benchmark. Contract: analysis/007-strokes-benchmark/CONTRACT.md.
-Unlisted until promotion: no nav link, no sitemap entry. The llms.txt entry ships with the build, as for 005 and 006.
-
-Every number on this page comes from one of two places:
-- SOURCES.md (S-numbers), written as plain text or read from data/benchmark.json, or
-- the model, benchmark.js (the browser port of analysis/007-strokes-benchmark/benchmark.py), rendered live by app.js.
-analysis/007-strokes-benchmark/results/ holds every number the page publishes without typed stats.
-
-URL keys: h, t, gir, p, tp, ud, d, fw, db, u (see CONTRACT.md, "The page").
+Tool 007, the strokes tool. Contract: analysis/007-strokes-benchmark/CONTRACT.md. Look: .impeccable.md.
+view.js writes the words, app.js wires the controls, benchmark.js is the model.
+The parts between "slot" comments and the search answers come from scripts/seo/prerender.mjs.
 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Where do I lose strokes? Stats by handicap · Dogleg Data</title>
 <!-- seo -->
-<meta name="description" content="Where do I lose strokes? Pick your handicap and a target and see which part of the game holds the biggest share of the gap: off the tee, approach, around the green or putting. The stat line at every handicap from 0 to 30 comes from Shot Scope (measured at 0 to 20, modeled above 20), and strokes per category come from Arccos shares via Golf Monthly (modeled). A benchmark, not strokes gained.">
+<meta name="description" content="Where do I lose strokes? Set your handicap and a goal and see which part of the game holds the biggest share of the gap: off the tee, approach, around the green or putting. Average stats at every handicap from 0 to 30 come from Shot Scope, published up to 25 and estimated above that. The strokes are an estimate from Arccos data.">
 <link rel="canonical" href="https://doglegdata.com/strokes-benchmark/">
-<meta name="theme-color" content="#F4EDE0">
-<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<meta name="theme-color" content="#0c5239">
+<link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Where do I lose strokes? Stats by handicap · Dogleg Data">
-<meta property="og:description" content="What stats separate a 15 and a 20 handicap? Pick your handicap and a target, read the Shot Scope stat line from 0 to 30 (measured to 20, modeled above), and see which part of the game holds the biggest share of the gap. A benchmark, not strokes gained.">
+<meta property="og:description" content="What stats separate a 15 and a 20 handicap? Set your handicap and a goal and see which part of the game holds the biggest share of the gap, with average stats at every handicap from 0 to 30. The strokes are an estimate.">
 <meta property="og:url" content="https://doglegdata.com/strokes-benchmark/">
 <meta property="og:site_name" content="Dogleg Data">
-<meta property="og:image" content="https://doglegdata.com/strokes-benchmark/art/hero-1376.webp">
-<meta property="og:image:width" content="1376">
-<meta property="og:image:height" content="508">
-<meta property="og:image:alt" content="Retro illustration of an imaginary golf hole read left to right: an oxblood tee box with a ball on a tee, a cream fairway past sand bunkers and a blue pond, and a putting green where a ball rolls toward the flag">
+<meta property="og:image" content="https://doglegdata.com/strokes-benchmark/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Where do you lose your strokes? A golf hole seen from above for a 15 handicap with a goal of 10. Approach costs the most, 2.0 of 5.0 strokes a round. Off the tee is 1.4, putting 0.9 and around the green 0.8.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Where do I lose strokes? Stats by handicap · Dogleg Data">
-<meta name="twitter:description" content="What stats separate a 15 and a 20 handicap? Pick your handicap and a target, read the Shot Scope stat line from 0 to 30 (measured to 20, modeled above), and see which part of the game holds the biggest share of the gap. A benchmark, not strokes gained.">
-<meta name="twitter:image" content="https://doglegdata.com/strokes-benchmark/art/hero-1376.webp">
+<meta name="twitter:description" content="What stats separate a 15 and a 20 handicap? Set your handicap and a goal and see which part of the game holds the biggest share of the gap, with average stats at every handicap from 0 to 30. The strokes are an estimate.">
+<meta name="twitter:image" content="https://doglegdata.com/strokes-benchmark/share.png">
+<meta name="twitter:image:alt" content="Where do you lose your strokes? A golf hole seen from above for a 15 handicap with a goal of 10. Approach costs the most, 2.0 of 5.0 strokes a round. Off the tee is 1.4, putting 0.9 and around the green 0.8.">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -45,8 +40,8 @@ URL keys: h, t, gir, p, tp, ud, d, fw, db, u (see CONTRACT.md, "The page").
       "url": "https://doglegdata.com/strokes-benchmark/",
       "applicationCategory": "Sports",
       "operatingSystem": "Any (web browser)",
-      "image": "https://doglegdata.com/strokes-benchmark/art/hero-1376.webp",
-      "description": "Pick a handicap and a target. The tool splits the strokes between them across off the tee, approach, around the green and putting, using Arccos shares via Golf Monthly (modeled), and shows the Shot Scope stat line at every handicap from 0 to 30 (measured at 0 to 20, modeled above 20). Enter your own greens in regulation, putts, up-and-down and driver distance to see which part of your game plays like which handicap. A benchmark, not strokes gained.",
+      "image": "https://doglegdata.com/strokes-benchmark/share.png",
+      "description": "Set a handicap and a goal. The tool splits the strokes between them across off the tee, approach, around the green and putting, an estimate from Arccos data via Golf Monthly. It shows Shot Scope averages at every handicap from 0 to 30, published up to 25 and estimated above that. Type your own greens hit, putts, up and down and average drive to see which handicap each part of your game plays like.",
       "publisher": {
         "@id": "https://doglegdata.com/#org"
       }
@@ -56,9 +51,9 @@ URL keys: h, t, gir, p, tp, ud, d, fw, db, u (see CONTRACT.md, "The page").
       "@id": "https://doglegdata.com/strokes-benchmark/#page",
       "url": "https://doglegdata.com/strokes-benchmark/",
       "name": "Where do I lose strokes? Stats by handicap · Dogleg Data",
-      "description": "Where do I lose strokes? Pick your handicap and a target and see which part of the game holds the biggest share of the gap: off the tee, approach, around the green or putting. The stat line at every handicap from 0 to 30 comes from Shot Scope (measured at 0 to 20, modeled above 20), and strokes per category come from Arccos shares via Golf Monthly (modeled). A benchmark, not strokes gained.",
-      "abstract": "A 20 handicap aiming for 15 loses the most strokes on approach: about 1.9 of the 5 strokes (Arccos shares via Golf Monthly, modeled). From 15 to 10, approach leads again with about 2.0 of 5. A 15 handicap hits 21% of greens in regulation (Shot Scope, measured) and takes about 32.3 putts per round.",
-      "primaryImageOfPage": "https://doglegdata.com/strokes-benchmark/art/hero-1376.webp",
+      "description": "Where do I lose strokes? Set your handicap and a goal and see which part of the game holds the biggest share of the gap: off the tee, approach, around the green or putting. Average stats at every handicap from 0 to 30 come from Shot Scope, published up to 25 and estimated above that. The strokes are an estimate from Arccos data.",
+      "abstract": "A 20 handicap aiming for 15 loses the most strokes on approach: about 1.9 of the 5. From 15 to 10, approach leads again with about 2.0 of 5. Both are estimates from Arccos data. A 15 handicap hits 21% of greens in regulation and takes about 32.1 putts a round, from Shot Scope averages.",
+      "primaryImageOfPage": "https://doglegdata.com/strokes-benchmark/share.png",
       "mainEntity": {
         "@id": "https://doglegdata.com/strokes-benchmark/#tool"
       },
@@ -82,256 +77,242 @@ URL keys: h, t, gir, p, tp, ud, d, fw, db, u (see CONTRACT.md, "The page").
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/strokes-benchmark/benchmark.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Gothic&amp;family=Libre+Franklin:wght@400;600;800&amp;display=swap">
+<link rel="stylesheet" href="../assets/css/dd.css">
 </head>
 <body>
-<a class="skip-link" href="#app">Skip to the benchmark</a>
-<div class="wrap">
-
-<header class="page-head">
-  <div class="brand">
-    <svg class="mark" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dogleg Data mark">
-      <path d="M8 28 V14 Q8 8 14 8 H21" fill="none" stroke="#1C1B18" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="26" cy="8" r="3.5" fill="#C05A36"/>
-    </svg>
-    <span class="wordmark">Dogleg Data</span>
-    <span class="tagline">Play the percentages</span>
-    <a class="home-link" href="/">&larr; <span class="long">Dogleg Data </span>home</a>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="logo" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 28V14Q8 8 14 8H21" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/><circle cx="27" cy="8" r="3.8" fill="#f6b3c6"/></svg>Dogleg Data</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="../tools/">Tools</a>
+      <a href="../#research">Research</a>
+      <a href="../about/#method">Method</a>
+      <a href="../cite/">Cite us</a>
+    </nav>
   </div>
 </header>
 
-<!-- HERO SLOT: hero image (gemini-3-pro-image, prompts in analysis/007-strokes-benchmark/NOTES.md).
-     Shown as a banner from 700 px; hidden on phones and landscape phones (lazy, so phones never fetch it),
-     so the handicap pickers and the headline stay on a phone's first screen. -->
-<figure class="hero" id="hero">
-  <img src="/strokes-benchmark/art/hero-720.webp" srcset="/strokes-benchmark/art/hero-720.webp 720w, /strokes-benchmark/art/hero-1376.webp 1376w" sizes="(min-width:1400px) 84rem, 100vw" width="1376" height="508" loading="lazy" decoding="async" alt="Retro illustration of an imaginary golf hole read left to right: an oxblood tee box with a ball on a tee, a cream fairway past sand bunkers and a blue pond, and a putting green where a ball rolls toward the flag">
-</figure>
+<main id="main">
 
-<div id="app-loading" class="state-msg" role="status">Loading the benchmark&hellip;</div>
-<div id="app-error" class="state-msg state-error" role="alert" hidden>Could not load the benchmark data. Try refreshing the page.</div>
-<noscript><div class="state-msg state-error">The benchmark needs JavaScript. Turn it on and reload.</div></noscript>
-
-<main id="app" class="layout" hidden>
-
-  <div class="col col-a">
-    <section class="intro" aria-labelledby="page-title">
-      <p class="kicker">Tool Nº 007 &middot; Handicap benchmark</p>
-      <h1 id="page-title">Where you lose strokes to the next handicap level</h1>
-    </section>
-
-    <section class="card pickers" id="pickers" aria-label="Handicap and target">
-      <div class="picker">
-        <label class="field-label" for="h-in">Your handicap</label>
-        <div class="stepper">
-          <button type="button" class="step" data-step="h:-1" aria-label="Lower your handicap by 1">&minus;</button>
-          <input type="number" id="h-in" class="step-in" inputmode="numeric" min="0" max="30" step="1">
-          <button type="button" class="step" data-step="h:1" aria-label="Raise your handicap by 1">+</button>
-        </div>
-      </div>
-      <div class="picker">
-        <label class="field-label" for="t-in">Target</label>
-        <div class="stepper">
-          <button type="button" class="step" data-step="t:-1" aria-label="Lower the target by 1">&minus;</button>
-          <input type="number" id="t-in" class="step-in" inputmode="numeric" min="0" max="29" step="1">
-          <button type="button" class="step" data-step="t:1" aria-label="Raise the target by 1">+</button>
-        </div>
-      </div>
-      <p class="pick-note" id="pick-note"></p>
-    </section>
-
-    <section class="card headline" id="headline" aria-live="polite" aria-label="The biggest gap"></section>
+<section class="band is-green is-top">
+  <div class="wrap">
+    <h1>Where do you lose your strokes?</h1>
+    <div class="controls needs-js" id="controls">
+      <div class="control">My handicap <div class="step" id="hcp"></div></div>
+      <div class="control" id="goal-control">My goal <div class="step" id="goal"></div></div>
+    </div>
   </div>
+</section>
 
-  <div class="col col-b">
-    <section class="card numbers" id="numbers" aria-labelledby="numbers-h">
-      <div class="card-head">
-        <h2 id="numbers-h">Your numbers</h2>
-        <div class="num-actions">
-          <button type="button" class="btn btn-ghost" id="clear-btn">Clear</button>
-          <button type="button" class="btn btn-ghost" id="copy-btn">Copy link</button>
-          <button type="button" class="btn btn-ghost" id="print-btn">Print</button>
-        </div>
-        <div class="seg" role="group" aria-label="Distance units" id="u-seg">
-          <button type="button" data-u="us" aria-pressed="true">yd</button>
-          <button type="button" data-u="metric" aria-pressed="false">m</button>
-        </div>
-      </div>
-      <p class="hint" id="numbers-hint"></p>
-      <div class="fields" id="fields-scored"></div>
-      <h3 class="sub-h">Shown beside the score, not scored</h3>
-      <div class="fields fields-shown" id="fields-shown"></div>
-      <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
-    </section>
+<section class="band is-rough" data-card>
+  <div class="wrap duo is-beside">
+    <div>
+      <div class="answer is-tight" id="answer" aria-live="polite"><!-- slot:answer --><h2>Approach</h2><div class="tile is-red">2.0</div><p class="unit">of the 5.0 strokes a round between you and a 10 handicap.</p><ul class="facts"><li><b>3.8</b>greens a round,<br>15 handicap</li><li><b>5.8</b>greens a round,<br>10 handicap</li></ul><p class="source">The strokes are an estimate, based on Shot Scope and Arccos averages.</p><!-- /slot:answer --></div>
+      <p class="msg is-error after" id="app-error" role="alert" hidden>The numbers for other handicaps did not load. These are for a 15 handicap with a goal of 10. Reload the page to try again.</p>
+      <noscript><p class="msg after">These numbers are for a 15 handicap with a goal of 10. Turn on JavaScript to set your own. The averages for every handicap are in the table below.</p></noscript>
+    </div>
+    <div class="picture" id="hole"></div>
   </div>
+</section>
 
-  <div class="col col-c">
-    <section class="card bars-card" id="bars" aria-labelledby="bars-h">
-      <div class="card-head">
-        <h2 id="bars-h">Each part plays like a</h2>
-        <span class="badge-modeled">modeled</span>
-      </div>
-      <div class="cbars" id="cbars"></div>
-      <p class="source-line" id="bars-note"></p>
-    </section>
+<section class="band">
+  <div class="wrap duo is-side">
+    <div class="folds">
 
-    <section class="card strokes-card" id="strokes" aria-labelledby="strokes-h">
-      <div class="card-head">
-        <h2 id="strokes-h">Strokes to the target</h2>
-        <span class="badge-modeled">modeled</span>
-      </div>
-      <p class="ctx" id="strokes-ctx"></p>
-      <div id="strokes-body"></div>
-      <p class="source-line" id="strokes-note"></p>
-    </section>
+      <details class="fold needs-js" id="own"><summary>Use my own numbers</summary>
+        <p>Type what you know. An empty box uses the average for your handicap.</p>
+        <div class="fields">
+          <label class="field">Greens hit, %<input id="in-gir" inputmode="decimal" autocomplete="off"><small id="avg-gir"></small></label>
+          <label class="field">Putts a round<input id="in-p" inputmode="decimal" autocomplete="off"><small id="avg-p"></small></label>
+          <label class="field">Up and down, %<input id="in-ud" inputmode="decimal" autocomplete="off"><small id="avg-ud"></small></label>
+          <label class="field"><span>Average drive, <span id="drive-unit">yd</span></span><input id="in-d" inputmode="decimal" autocomplete="off"><small id="avg-d"></small></label>
+        </div>
+        <p>The next three do not change the strokes. Compare them with the average.</p>
+        <div class="fields">
+          <label class="field">Three-putts a round<input id="in-tp" inputmode="decimal" autocomplete="off"><small id="avg-tp"></small></label>
+          <label class="field">Fairways hit, %<input id="in-fw" inputmode="decimal" autocomplete="off"><small id="avg-fw"></small></label>
+          <label class="field">Doubles or worse a round<input id="in-db" inputmode="decimal" autocomplete="off"><small id="avg-db"></small></label>
+        </div>
+        <div class="btns">
+          <div class="seg" id="units" role="group" aria-label="Units"><button type="button" data-unit="us">Yards</button><button type="button" data-unit="metric">Meters</button></div>
+          <button class="btn is-plain" type="button" id="clear">Clear my numbers</button>
+        </div>
+      </details>
+
+      <details class="fold" id="strokes"><summary>What each part plays like</summary>
+        <div id="parts"><!-- slot:parts --><p><b>You: 15 handicap. Goal: 10.</b> Practice this first: approach. It holds 2.0 of the 5.0 strokes between you and a 10 handicap.</p>
+<p class="source">The strokes are an estimate, based on Shot Scope and Arccos averages.</p>
+<table class="data is-compact"><caption class="sr-only">Each part of the game, biggest gap first</caption><thead><tr><th scope="col">Part</th><th scope="col">You</th><th scope="col">Plays like</th><th scope="col">Goal</th><th scope="col">Strokes</th></tr></thead><tbody><tr class="is-on"><th scope="row">Approach<small>average greens hit</small></th><td>21%</td><td>15.0</td><td>32%</td><td>2.0</td></tr><tr><th scope="row">Off the tee<small>average drive</small></th><td>236 yd</td><td>15.0</td><td>259 yd</td><td>1.4</td></tr><tr><th scope="row">Putting<small>average putts a round</small></th><td>32.1</td><td>15.0</td><td>31.2</td><td>0.9</td></tr><tr><th scope="row">Around the green<small>average up and down</small></th><td>34%</td><td>15.0</td><td>39%</td><td>0.8</td></tr></tbody></table><!-- /slot:parts --></div>
+        <p class="source">"Plays like" is the handicap whose Shot Scope average matches your number. It is an estimate, and a strokes gained figure measures something else. The strokes are rounded, so the four can miss the total by a tenth or two.</p>
+      </details>
+
+      <details class="fold" id="table"><summary>See the full table</summary>
+        <p id="table-lead"><!-- slot:table-lead --><b>You: 15 handicap. Goal: 10.</b> Both rows are shaded. Averages from Shot Scope. * is an estimate.<!-- /slot:table-lead --></p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Average stats by handicap">
+          <table class="data is-long" id="averages"><!-- slot:table --><thead><tr><th scope="col">Handicap</th><th scope="col">Greens hit</th><th scope="col">Putts</th><th scope="col">Up and down</th><th scope="col">Drive</th><th scope="col">Three-putts</th><th scope="col">Fairways</th><th scope="col">Doubles or worse</th></tr></thead>
+<tbody><tr><th scope="row">0</th><td>59%</td><td>29.9</td><td>54%</td><td>285 yd</td><td>0.5</td><td>50%</td><td>0.3</td></tr>
+<tr><th scope="row">1 <small>estimate</small></th><td>55%</td><td>30.0</td><td>53%</td><td>280 yd</td><td>0.6</td><td>50%</td><td>0.5</td></tr>
+<tr><th scope="row">2 <small>estimate</small></th><td>52%</td><td>30.1</td><td>51%</td><td>275 yd</td><td>0.8</td><td>50%</td><td>0.8</td></tr>
+<tr><th scope="row">3 <small>estimate</small></th><td>48%</td><td>30.1</td><td>50%</td><td>271 yd</td><td>0.9</td><td>49%</td><td>1.1</td></tr>
+<tr><th scope="row">4 <small>estimate</small></th><td>45%</td><td>30.2</td><td>48%</td><td>266 yd</td><td>1.0</td><td>49%</td><td>1.3</td></tr>
+<tr><th scope="row">5</th><td>41%</td><td>30.3</td><td>47%</td><td>261 yd</td><td>1.1</td><td><span>49%<i class="star">*</i></span></td><td><span>1.6<i class="star">*</i></span></td></tr>
+<tr><th scope="row">6 <small>estimate</small></th><td>39%</td><td>30.5</td><td>45%</td><td>261 yd</td><td>1.1</td><td>49%</td><td>1.8</td></tr>
+<tr><th scope="row">7 <small>estimate</small></th><td>37%</td><td>30.7</td><td>44%</td><td>260 yd</td><td>1.2</td><td>49%</td><td>2.1</td></tr>
+<tr><th scope="row">8 <small>estimate</small></th><td>36%</td><td>30.8</td><td>42%</td><td>260 yd</td><td>1.2</td><td>48%</td><td>2.4</td></tr>
+<tr><th scope="row">9 <small>estimate</small></th><td>34%</td><td>31.0</td><td>41%</td><td>259 yd</td><td>1.2</td><td>48%</td><td>2.6</td></tr>
+<tr class="is-on"><th scope="row">10 <small>goal</small></th><td>32%</td><td>31.2</td><td>39%</td><td>259 yd</td><td>1.3</td><td>48%</td><td>2.9</td></tr>
+<tr><th scope="row">11 <small>estimate</small></th><td>30%</td><td>31.4</td><td>38%</td><td>254 yd</td><td>1.4</td><td>48%</td><td>3.2</td></tr>
+<tr><th scope="row">12 <small>estimate</small></th><td>28%</td><td>31.6</td><td>37%</td><td>250 yd</td><td>1.5</td><td>47%</td><td>3.6</td></tr>
+<tr><th scope="row">13 <small>estimate</small></th><td>25%</td><td>31.7</td><td>36%</td><td>245 yd</td><td>1.7</td><td>47%</td><td>4.0</td></tr>
+<tr><th scope="row">14 <small>estimate</small></th><td>23%</td><td>31.9</td><td>35%</td><td>241 yd</td><td>1.8</td><td>47%</td><td>4.3</td></tr>
+<tr class="is-on"><th scope="row">15 <small>you</small></th><td>21%</td><td>32.1</td><td>34%</td><td>236 yd</td><td>2.0</td><td><span>47%<i class="star">*</i></span></td><td>4.7</td></tr>
+<tr><th scope="row">16 <small>estimate</small></th><td>20%</td><td>32.4</td><td>33%</td><td>234 yd</td><td>2.1</td><td>46%</td><td>5.1</td></tr>
+<tr><th scope="row">17 <small>estimate</small></th><td>18%</td><td>32.6</td><td>33%</td><td>232 yd</td><td>2.1</td><td>46%</td><td>5.5</td></tr>
+<tr><th scope="row">18 <small>estimate</small></th><td>17%</td><td>32.9</td><td>32%</td><td>229 yd</td><td>2.2</td><td>46%</td><td>5.9</td></tr>
+<tr><th scope="row">19 <small>estimate</small></th><td>15%</td><td>33.1</td><td>32%</td><td>227 yd</td><td>2.3</td><td>45%</td><td>6.3</td></tr>
+<tr><th scope="row">20</th><td>14%</td><td>33.4</td><td>31%</td><td>225 yd</td><td>2.3</td><td>45%</td><td>6.7</td></tr>
+<tr><th scope="row">21 <small>estimate</small></th><td>13%</td><td>33.6</td><td>30%</td><td>221 yd</td><td>2.3</td><td>45%</td><td>7.2</td></tr>
+<tr><th scope="row">22 <small>estimate</small></th><td>12%</td><td>33.8</td><td>29%</td><td>217 yd</td><td>2.3</td><td>45%</td><td>7.7</td></tr>
+<tr><th scope="row">23 <small>estimate</small></th><td>11%</td><td>33.9</td><td>27%</td><td>212 yd</td><td>2.3</td><td>45%</td><td>8.2</td></tr>
+<tr><th scope="row">24 <small>estimate</small></th><td>10%</td><td>34.1</td><td>26%</td><td>208 yd</td><td>2.3</td><td>45%</td><td>8.7</td></tr>
+<tr><th scope="row">25</th><td>9%</td><td>34.3</td><td>25%</td><td>204 yd</td><td>2.3</td><td><span>45%<i class="star">*</i></span></td><td>9.2</td></tr>
+<tr><th scope="row">26 <small>estimate</small></th><td>8%</td><td>34.5</td><td>24%</td><td>200 yd</td><td>2.3</td><td>45%</td><td>9.7</td></tr>
+<tr><th scope="row">27 <small>estimate</small></th><td>8%</td><td>34.7</td><td>23%</td><td>196 yd</td><td>2.3</td><td>45%</td><td>10.2</td></tr>
+<tr><th scope="row">28 <small>estimate</small></th><td>7%</td><td>34.8</td><td>21%</td><td>191 yd</td><td>2.3</td><td>45%</td><td>10.7</td></tr>
+<tr><th scope="row">29 <small>estimate</small></th><td>6%</td><td>35.0</td><td>20%</td><td>187 yd</td><td>2.3</td><td>45%</td><td>11.2</td></tr>
+<tr><th scope="row">30 <small>estimate</small></th><td>6%</td><td>35.2</td><td>19%</td><td>183 yd</td><td>2.3</td><td>45%</td><td>11.7</td></tr></tbody><!-- /slot:table --></table>
+        </div>
+        <p class="source">Shot Scope published 0, 5, 10, 15, 20 and 25. The rows marked estimate are ours, and so is any number with an asterisk. Putts, three-putts and doubles or worse are per round. Up and down is from inside 50 yards. Shot Scope prints three-putts as a share of holes, and we multiply by 18.</p>
+      </details>
+
+      <details class="fold" id="datasets"><summary>Two data sets, two answers</summary>
+        <!-- slot:datasets --><p>Shot Scope and Arccos both count greens hit by handicap, and they disagree. Arccos golfers hit 1.12 more a round at a 15 handicap and 1.08 more at a 20.</p>
+<table class="data is-stack"><caption>Greens hit in 18 holes. An asterisk marks an estimate between two published handicaps.</caption>
+<thead><tr><th scope="col">Handicap</th><th scope="col">Shot Scope</th><th scope="col">Arccos</th><th scope="col">Arccos has</th></tr></thead>
+<tbody><tr><th scope="row">0</th><td data-label="Shot Scope">10.62</td><td data-label="Arccos">10.08</td><td data-label="Arccos has">0.54 fewer</td></tr>
+<tr><th scope="row">12</th><td data-label="Shot Scope"><span>4.97<i class="star">*</i></span></td><td data-label="Arccos">5.58</td><td data-label="Arccos has">0.61 more</td></tr>
+<tr><th scope="row">15</th><td data-label="Shot Scope">3.78</td><td data-label="Arccos">4.90</td><td data-label="Arccos has">1.12 more</td></tr>
+<tr><th scope="row">18</th><td data-label="Shot Scope"><span>3.02<i class="star">*</i></span></td><td data-label="Arccos">4.00</td><td data-label="Arccos has">0.98 more</td></tr>
+<tr><th scope="row">20</th><td data-label="Shot Scope">2.52</td><td data-label="Arccos">3.60</td><td data-label="Arccos has">1.08 more</td></tr></tbody></table><!-- /slot:datasets -->
+        <p>Different golfers log rounds in each app, so neither number is wrong. This tool uses Shot Scope for the averages, because it has greens hit at six handicaps, from 0 to 25. The Arccos greens never change your strokes.</p>
+      </details>
+
+      <details class="fold" id="coach"><summary>How a coach uses it</summary>
+        <ul>
+          <li><b>After a lesson,</b> open "Use my own numbers" and type the student's greens hit, putts, up and down and average drive.</li>
+          <li><b>See what each part plays like.</b> A golfer who hits 18% of greens plays like a 17 there. The averages are 21% at a 15 handicap and 14% at a 20.</li>
+          <li><b>Pick the practice.</b> The table lists the four parts by the strokes each one gives back at the goal. Start with the top row. At the range, build a <a href="/practice-shuffler/">golf practice plan</a> that mixes clubs and flags.</li>
+          <li><b>Send it.</b> Copy link keeps every number you typed.</li>
+        </ul>
+      </details>
+
+      <details class="fold" id="sources"><summary>Where the numbers come from</summary>
+        <h3>The averages</h3>
+        <ul>
+          <li><b>Measured.</b> Shot Scope averages, as Golf Monthly printed them: every stat at 0, 10 and 20 (<a href="#s6">S6</a>), and at 5, 15 and 25 greens (<a href="#s7">S7</a>), putts (<a href="#s21">S21</a>), up and down (<a href="#s22">S22</a>), drives (<a href="#s23">S23</a>) and three-putts (<a href="#s24">S24</a>). Doubles are printed at 15 and 25 (<a href="#s25">S25</a>).</li>
+          <li><b>Interpolated.</b> Between two printed handicaps we draw a straight line.</li>
+          <li><b>Modeled above 25.</b> Shot Scope stops at 25. We carry the change from 20 to 25 on to 30. Greens shrink by the same ratio, 14% to 9% to about 5.8%. TheGrint counted 6% for golfers at 30 or more in 2013 (<a href="#s28">S28</a>).</li>
+          <li><b>Fairways stay at 45% above 20.</b> Shot Scope prints both 50% and 46% at a 25 handicap (<a href="#s26">S26</a>, <a href="#s27">S27</a>).</li>
+        </ul>
+        <h3>The strokes</h3>
+        <ul>
+          <li><b>One handicap stroke counts as one stroke a round.</b> A handicap gap and a scoring gap run close but differ, so every strokes number here is modeled. Arccos treats its own gap from 15 to 20 as 5 shots (<a href="#s1">S1</a>).</li>
+          <li><b>The split between the four parts</b> comes from Arccos, through Golf Monthly. At 12 and below it is approach 40%, off the tee 28%, around the green 16% and putting 16% (<a href="#s2">S2</a>). At 15 and above it is 38%, 26%, 16% and 20% (<a href="#s1">S1</a>). Between 12 and 15 we blend the two in a straight line. Arccos compared handicaps up to 20, and we keep its split above that.</li>
+          <li><b>"Plays like"</b> reads your number off the averages in the full table. Your strokes run from your goal up to that handicap.</li>
+          <li><b>Arccos greens</b> in "Two data sets, two answers" come from <a href="#s1">S1</a>, <a href="#s2">S2</a> and <a href="#s8">S8</a>.</li>
+        </ul>
+        <h3>What it leaves out</h3>
+        <ul>
+          <li><b>Penalties.</b> We found no count of penalty strokes by handicap. The table shows doubles or worse in their place.</li>
+          <li><b>Women.</b> We found no average stats by handicap for women.</li>
+          <li><b>Fairways, three-putts and doubles do not change the strokes.</b> Fairways move little with handicap: 50%, 48% and 45% at 0, 10 and 20 (<a href="#s6">S6</a>). Three-putts are a check on putting.</li>
+          <li><b>Broadie's split.</b> Between golfers who shoot 84 to 97 and golfers who shoot 70 to 83, Mark Broadie put 62% in the long game, 23% in the short game, 13% in putting and 3% in sand (<a href="#s11">S11</a>). He grouped golfers by score, and his long game holds both drives and approaches, so it does not fit these four parts.</li>
+          <li><b>Single shots.</b> No published table gives the strokes an amateur needs from each distance and lie, so the tool works from round averages.</li>
+        </ul>
+        <h3>Sources</h3>
+        <ul>
+          <li id="s1"><b>S1.</b> Golf Monthly, "Want to save 5 shots a round", Arccos data, 15 against 20 handicap, 2024. <a href="https://golfmonthly.com/features/want-to-save-5-shots-a-round-new-data-reveals-the-key-differences-between-15-and-20-handicappers">golfmonthly.com</a></li>
+          <li id="s2"><b>S2.</b> Golf Monthly, "12 handicap vs scratch", Arccos data, 2023. <a href="https://www.golfmonthly.com/features/12-handicap-vs-scratch-how-do-the-stats-compare">golfmonthly.com</a></li>
+          <li id="s6"><b>S6.</b> Golf Monthly, "Scratch vs 10 vs 20 handicap", Shot Scope data, 2025. <a href="https://www.golfmonthly.com/features/scratch-vs-10-vs-20-handicap-how-the-stats-compare">golfmonthly.com</a></li>
+          <li id="s7"><b>S7.</b> Golf Monthly, greens in regulation by handicap, Shot Scope 2026 data. <a href="https://www.golfmonthly.com/features/how-many-greens-in-regulation-5-10-and-15-handicap-golfers">golfmonthly.com</a></li>
+          <li id="s8"><b>S8.</b> Golf Monthly, "Scratch vs 18 handicap", Arccos data, 2023. <a href="https://www.golfmonthly.com/features/scratch-vs-18-handicap-how-the-stats-compare">golfmonthly.com</a></li>
+          <li id="s11"><b>S11.</b> Broadie (2008), "Assessing Golfer Performance Using Golfmetrics", Table 4. <a href="https://www.columbia.edu/~mnb2/broadie/Assets/broadie_wscg_v_200804.pdf">columbia.edu</a></li>
+          <li id="s21"><b>S21.</b> Golf Monthly, putts per round by handicap, Shot Scope data, 2025. Used at 5, 15 and 25. <a href="https://www.golfmonthly.com/features/how-many-putts-does-the-average-golfer-take-per-18-holes">golfmonthly.com</a></li>
+          <li id="s22"><b>S22.</b> Golf Monthly, short game by handicap, Shot Scope 2026 data. Used at 5, 15 and 25. <a href="https://www.golfmonthly.com/features/short-game-2026-amateur-data">golfmonthly.com</a></li>
+          <li id="s23"><b>S23.</b> Golf Monthly, driving distance by handicap, Shot Scope 2026 data. Used at 5, 15 and 25. <a href="https://www.golfmonthly.com/features/shot-scope-data-reveals-the-real-secret-to-lower-scores-in-womens-golf">golfmonthly.com</a></li>
+          <li id="s24"><b>S24.</b> Golf Monthly, three-putts by handicap, Shot Scope data, 2025. Used at 5, 15 and 25. <a href="https://www.golfmonthly.com/features/data-reveals-how-many-3-putts-amateur-golfers-make-per-round">golfmonthly.com</a></li>
+          <li id="s25"><b>S25.</b> Golf Monthly, 15 against 25 handicap, Shot Scope 2026 data. Doubles at 15 and 25. <a href="https://www.golfmonthly.com/features/3-key-differences-between-a-15-and-25-handicapper">golfmonthly.com</a></li>
+          <li id="s26"><b>S26.</b> Shot Scope, 25 handicap averages, updated 2025. Fairways 50%. Not scored. <a href="https://shotscope.com/blog/practice-green/game-improvement/reduce-your-handicap-25hcp/">shotscope.com</a></li>
+          <li id="s27"><b>S27.</b> Shot Scope, 50/50 scenarios. Fairways 46% at 25 handicap. Not scored. <a href="https://shotscope.com/blog/practice-green/stats-and-data/heads-or-tails-golfs-50-50-scenarios-that-define-your-scores/">shotscope.com</a></li>
+          <li id="s28"><b>S28.</b> TheGrint, greens in regulation by handicap, 2013. A check at 30, not an input. <a href="https://thegrint.com/range/2013/03/golf-tips-gir">thegrint.com</a></li>
+        </ul>
+        <p><a href="https://github.com/rathor21/dogleg-data/tree/main/analysis/007-strokes-benchmark">Source log, model and tests</a></p>
+      </details>
+
+    </div>
+    <div class="share needs-js">
+      <button class="btn is-green" type="button" data-copy="link">Copy link</button>
+      <button class="btn is-green" type="button" data-copy="cite">Copy citation</button>
+      <button class="btn is-plain" type="button" data-print>Print</button>
+    </div>
   </div>
-
-  <section class="card table-card" id="table" aria-labelledby="table-h">
-    <div class="card-head">
-      <h2 id="table-h">The benchmark stat line, 0 to 30</h2>
-    </div>
-    <p class="ctx" id="table-ctx"></p>
-    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="table-h">
-      <table class="bench" id="bench-table"></table>
-    </div>
-    <p class="source-line" id="table-note"></p>
-  </section>
-
-  <section class="card datasets" id="datasets" aria-labelledby="datasets-h">
-    <div class="card-head">
-      <h2 id="datasets-h">Two data sets, two answers</h2>
-    </div>
-    <p class="ctx" id="datasets-ctx"></p>
-    <div class="ds-grid">
-      <div class="ds-copy" id="ds-copy"></div>
-      <figure class="ds-fig">
-        <p class="legend" id="ds-legend"></p>
-        <div id="ds-svg"></div>
-        <figcaption class="source-line">Greens in regulation per round. Shot Scope per cent of 18 holes, times 18 (S6, S7). Arccos as published per round (S1, S2, S8).</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section class="card about" id="about" aria-labelledby="about-h">
-    <div class="card-head">
-      <h2 id="about-h">What this page answers</h2>
-    </div>
-    <div class="src-grid">
-      <div>
-        <h3>The question</h3>
-        <p>Which part of the game holds the most strokes between your handicap and the next level? Pick your handicap and a target. The page splits the gap across off the tee, approach, around the green and putting.</p>
-        <p>For a 20 aiming at 15, approach holds about 1.9 of the 5 strokes, from Arccos shares via Golf Monthly (<a href="#s1">S1</a>).</p>
-      </div>
-      <div>
-        <h3>How a coach uses it</h3>
-        <ul class="plain">
-          <li><b>After a lesson.</b> Type the student's greens in regulation, putts, up-and-down and driver distance. Blank boxes use the benchmark for the student's handicap.</li>
-          <li><b>Read the bars.</b> Each part plays like a handicap. 18% GIR plays like a 17 on the Shot Scope line, which has 21% at 15 and 14% at 20 (<a href="#s6">S6</a>, <a href="#s7">S7</a>).</li>
-          <li><b>Pick the practice.</b> The strokes list sorts the four parts by what each returns at the target. The top row says practice this first. At the range, build a <a href="/practice-shuffler/">golf practice plan</a> that mixes clubs and flags.</li>
-          <li><b>Share it.</b> Copy link keeps every number in the address.</li>
-        </ul>
-      </div>
-      <div>
-        <h3>Where each number comes from</h3>
-        <p>The table holds Shot Scope numbers at published handicaps, tagged with their S-number. A straight line joins them, tagged interp. Past 20 the line continues and every number says modeled. Strokes to the target and the "plays like" handicaps are modeled too. A "plays like" handicap is a benchmark match, and a strokes gained figure measures something else. The sources section lists every S-number and what the tool leaves out.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="card sources" id="sources" aria-labelledby="sources-h">
-    <div class="card-head">
-      <h2 id="sources-h">Sources and assumptions</h2>
-    </div>
-    <p class="ctx" id="sources-ctx"></p>
-    <div class="src-grid">
-      <div>
-        <h3>Assumptions</h3>
-        <ul class="plain">
-          <li><b>One handicap stroke counts as one stroke per round.</b> A handicap gap and a gap in scoring average run close but differ, so every strokes number here is an approximation. Arccos frames its own 15 to 20 gap as 5 shots the same way (<a href="#s1">S1</a>).</li>
-          <li><b>Shares of the gap.</b> Arccos data via Golf Monthly: scratch against 12 (<a href="#s2">S2</a>) at 12 and below, 15 against 20 (<a href="#s1">S1</a>) at 15 and above, a straight-line blend between 12 and 15. S1 holds flat past 20, modeled.</li>
-          <li><b>Above 20 every number is modeled.</b> No source gives a full stat line past 20. Each ladder continues its 10 to 20 line (GIR: 15 to 20) out to 30. The GIR line reaches 0% at 30 where the extension stops. It says nothing about 30 handicaps.</li>
-          <li><b>A category handicap is a benchmark match.</b> It is the handicap whose Shot Scope benchmark equals your number, read off the ladder in the table.</li>
-        </ul>
-      </div>
-      <div>
-        <h3>What the tool leaves out</h3>
-        <ul class="plain">
-          <li><b>No penalty data.</b> No source gives penalty strokes by handicap. Doubles or worse per round stands in on the table and is not scored.</li>
-          <li><b>No women's data.</b> No source in the log gives a women's stat line by handicap.</li>
-          <li><b>Fairways and doubles are shown, not scored.</b> Fairway % moves little with handicap: 50, 48 and 45% at 0, 10 and 20 (<a href="#s6">S6</a>). Three-putts sit beside putting as a cross-check.</li>
-          <li><b>Broadie's score bands, a third reading not used.</b> From golfers shooting 84 to 97 to those shooting 70 to 83, Broadie's split is long game 62%, short game 23%, putting 13%, sand 3% (<a href="#s11">S11</a>). Its bands are 18-hole scores, so they do not map to handicaps, and its long game merges driving and approach, so it cannot fill four categories.</li>
-          <li><b>No shot-by-shot model.</b> No published table gives amateur strokes to hole out by distance and lie, so the tool works from stat lines.</li>
-        </ul>
-      </div>
-      <div>
-        <h3>Measured, interpolated, modeled</h3>
-        <ul class="plain basis-list">
-          <li><span class="tag tag-measured">S6</span> <span class="tag tag-measured">S7</span> measured: a Shot Scope value at a published handicap.</li>
-          <li><span class="tag tag-interp">interp.</span> a straight line between two published handicaps.</li>
-          <li><span class="badge-modeled">modeled</span> the line continued past 20, the category handicaps and the strokes to the target.</li>
-        </ul>
-        <h3>Source list</h3>
-        <ol class="src-list">
-          <li id="s1"><b>S1</b> Golf Monthly, "Want to save 5 shots a round", Arccos data, 15 against 20 handicap, 2024. <a href="https://golfmonthly.com/features/want-to-save-5-shots-a-round-new-data-reveals-the-key-differences-between-15-and-20-handicappers">golfmonthly.com</a></li>
-          <li id="s2"><b>S2</b> Golf Monthly, "12 handicap vs scratch", Arccos data, 2023. <a href="https://www.golfmonthly.com/features/12-handicap-vs-scratch-how-do-the-stats-compare">golfmonthly.com</a></li>
-          <li id="s6"><b>S6</b> Golf Monthly, "Scratch vs 10 vs 20 handicap", Shot Scope data, 2025. <a href="https://www.golfmonthly.com/features/scratch-vs-10-vs-20-handicap-how-the-stats-compare">golfmonthly.com</a></li>
-          <li id="s7"><b>S7</b> Golf Monthly, greens in regulation at 5, 10 and 15, Shot Scope 2026 data. <a href="https://www.golfmonthly.com/features/how-many-greens-in-regulation-5-10-and-15-handicap-golfers">golfmonthly.com</a></li>
-          <li id="s8"><b>S8</b> Golf Monthly, "Scratch vs 18 handicap", Arccos data, 2023. <a href="https://www.golfmonthly.com/features/scratch-vs-18-handicap-how-the-stats-compare">golfmonthly.com</a></li>
-          <li id="s11"><b>S11</b> Broadie (2008), "Assessing Golfer Performance Using Golfmetrics", Table 4. <a href="https://www.columbia.edu/~mnb2/broadie/Assets/broadie_wscg_v_200804.pdf">columbia.edu</a></li>
-        </ol>
-      </div>
-    </div>
-  </section>
+</section>
 
 </main>
 
 <!-- prerender:start -->
 <!-- Generated by scripts/seo/prerender.mjs from this page's own model. Edit the script and rerun it; hand edits here are overwritten. -->
-<section class="card about answers" id="answers" aria-labelledby="answers-h">
-  <div class="card-head">
-    <h2 id="answers-h">Where do I lose strokes? Average stats by handicap</h2>
-  </div>
-  <p class="answers-lead">A 20 handicap aiming for 15 loses the most strokes on approach: about 1.9 of the 5 strokes (Arccos shares via Golf Monthly, modeled). From 15 to 10, approach leads again with about 2.0 of 5. A 15 handicap hits 21% of greens in regulation (Shot Scope, measured) and takes about 32.3 putts per round.</p>
-  <h3>Where the strokes go between handicap levels</h3>
+<section class="answers" id="answers" aria-labelledby="answers-h">
+  <h2 id="answers-h">Where do I lose strokes? Average stats by handicap</h2>
+  <p class="answers-lead">A 20 handicap aiming for 15 loses the most strokes on approach: about 1.9 of the 5. From 15 to 10, approach leads again with about 2.0 of 5. Both are estimates from Arccos data. A 15 handicap hits 21% of greens in regulation and takes about 32.1 putts a round, from Shot Scope averages.</p>
+  <h3>Where the strokes go between handicaps</h3>
   <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-split-cap">
-    <table class="bench answers-table">
-      <caption id="answers-split-cap">Strokes per round between two handicaps, split by part of the game. Modeled from Arccos shares via Golf Monthly.</caption>
-      <thead><tr><th scope="col" class="l">Handicap gap</th><th scope="col">Off the tee<span class="u">strokes</span></th><th scope="col">Approach<span class="u">strokes</span></th><th scope="col">Around the green<span class="u">strokes</span></th><th scope="col">Putting<span class="u">strokes</span></th><th scope="col">Biggest share<span class="u">category</span></th></tr></thead>
-      <tbody><tr><th scope="row" class="l">20 to 15</th><td><span class="v">1.3</span></td><td><span class="v">1.9</span></td><td><span class="v">0.8</span></td><td><span class="v">1.0</span></td><td><span class="v">Approach</span></td></tr><tr><th scope="row" class="l">15 to 10</th><td><span class="v">1.4</span></td><td><span class="v">2.0</span></td><td><span class="v">0.8</span></td><td><span class="v">0.9</span></td><td><span class="v">Approach</span></td></tr></tbody>
+    <table>
+<caption id="answers-split-cap">Strokes a round between two handicaps, by part of the game. An estimate from Arccos data, through Golf Monthly.</caption>
+<thead><tr><th scope="col">Handicap</th><th scope="col">Off the tee</th><th scope="col">Approach</th><th scope="col">Around the green</th><th scope="col">Putting</th><th scope="col">Biggest gap</th></tr></thead>
+<tbody><tr><th scope="row">20 to 15</th><td>1.3</td><td>1.9</td><td>0.8</td><td>1.0</td><td>Approach</td></tr>
+<tr><th scope="row">15 to 10</th><td>1.4</td><td>2.0</td><td>0.8</td><td>0.9</td><td>Approach</td></tr></tbody>
     </table>
   </div>
   <h3>Average stats by handicap</h3>
   <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-stats-cap">
-    <table class="bench answers-table">
-      <caption id="answers-stats-cap">The benchmark stat line at handicaps 0 to 30. Shot Scope via Golf Monthly, measured at published handicaps.</caption>
-      <thead><tr><th scope="col" class="l">Hcp</th><th scope="col">Greens in regulation<span class="u">%</span></th><th scope="col">Putts<span class="u">per round</span></th><th scope="col">Up-and-down<span class="u">%</span></th><th scope="col">Driver distance<span class="u">yd</span></th><th scope="col">Three-putts<span class="u">per round</span></th><th scope="col">Fairways hit<span class="u">%</span></th><th scope="col">Doubles or worse<span class="u">per round</span></th></tr></thead>
-      <tbody><tr class=""><th scope="row" class="l">0</th><td><span class="v">59.0</span><span class="m m-meas">S6</span></td><td><span class="v">29.9</span><span class="m m-meas">S6</span></td><td><span class="v">54.0</span><span class="m m-meas">S6</span></td><td><span class="v">285</span><span class="m m-meas">S6</span></td><td><span class="v">0.54</span><span class="m m-meas">S6</span></td><td><span class="v">50.0</span><span class="m m-meas">S6</span></td><td><span class="v">0.27</span><span class="m m-meas">S6</span></td></tr><tr class=""><th scope="row" class="l">5</th><td><span class="v">41.0</span><span class="m m-meas">S7</span></td><td><span class="v">30.5</span><span class="m m-interp">interp.</span></td><td><span class="v">46.5</span><span class="m m-interp">interp.</span></td><td><span class="v">272</span><span class="m m-interp">interp.</span></td><td><span class="v">0.90</span><span class="m m-interp">interp.</span></td><td><span class="v">49.0</span><span class="m m-interp">interp.</span></td><td><span class="v">1.57</span><span class="m m-interp">interp.</span></td></tr><tr class=""><th scope="row" class="l">10</th><td><span class="v">32.0</span><span class="m m-meas">S6</span></td><td><span class="v">31.2</span><span class="m m-meas">S6</span></td><td><span class="v">39.0</span><span class="m m-meas">S6</span></td><td><span class="v">259</span><span class="m m-meas">S6</span></td><td><span class="v">1.26</span><span class="m m-meas">S6</span></td><td><span class="v">48.0</span><span class="m m-meas">S6</span></td><td><span class="v">2.88</span><span class="m m-meas">S6</span></td></tr><tr class=""><th scope="row" class="l">15</th><td><span class="v">21.0</span><span class="m m-meas">S7</span></td><td><span class="v">32.3</span><span class="m m-interp">interp.</span></td><td><span class="v">35.0</span><span class="m m-interp">interp.</span></td><td><span class="v">242</span><span class="m m-interp">interp.</span></td><td><span class="v">1.80</span><span class="m m-interp">interp.</span></td><td><span class="v">46.5</span><span class="m m-interp">interp.</span></td><td><span class="v">4.77</span><span class="m m-interp">interp.</span></td></tr><tr class=""><th scope="row" class="l">20</th><td><span class="v">14.0</span><span class="m m-meas">S6</span></td><td><span class="v">33.4</span><span class="m m-meas">S6</span></td><td><span class="v">31.0</span><span class="m m-meas">S6</span></td><td><span class="v">225</span><span class="m m-meas">S6</span></td><td><span class="v">2.34</span><span class="m m-meas">S6</span></td><td><span class="v">45.0</span><span class="m m-meas">S6</span></td><td><span class="v">6.66</span><span class="m m-meas">S6</span></td></tr><tr class="mod"><th scope="row" class="l">25</th><td><span class="v">7.0</span><span class="m m-mod">modeled</span></td><td><span class="v">34.5</span><span class="m m-mod">modeled</span></td><td><span class="v">27.0</span><span class="m m-mod">modeled</span></td><td><span class="v">208</span><span class="m m-mod">modeled</span></td><td><span class="v">2.88</span><span class="m m-mod">modeled</span></td><td><span class="v">43.5</span><span class="m m-mod">modeled</span></td><td><span class="v">8.55</span><span class="m m-mod">modeled</span></td></tr><tr class="mod"><th scope="row" class="l">30</th><td><span class="v">0.0</span><span class="m m-mod">modeled</span></td><td><span class="v">35.6</span><span class="m m-mod">modeled</span></td><td><span class="v">23.0</span><span class="m m-mod">modeled</span></td><td><span class="v">191</span><span class="m m-mod">modeled</span></td><td><span class="v">3.42</span><span class="m m-mod">modeled</span></td><td><span class="v">42.0</span><span class="m m-mod">modeled</span></td><td><span class="v">10.44</span><span class="m m-mod">modeled</span></td></tr></tbody>
+    <table class="data is-long">
+<caption id="answers-stats-cap">Shot Scope averages, through Golf Monthly. The 30 row is an estimate, and so is any number with an asterisk. Putts, three-putts and doubles are per round.</caption>
+<thead><tr><th scope="col">Handicap</th><th scope="col">Greens hit</th><th scope="col">Putts</th><th scope="col">Up and down</th><th scope="col">Drive</th><th scope="col">Three-putts</th><th scope="col">Fairways</th><th scope="col">Doubles or worse</th></tr></thead>
+<tbody><tr><th scope="row">0</th><td>59%</td><td>29.9</td><td>54%</td><td>285 yd</td><td>0.5</td><td>50%</td><td>0.3</td></tr>
+<tr><th scope="row">5</th><td>41%</td><td>30.3</td><td>47%</td><td>261 yd</td><td>1.1</td><td><span>49%<i class="star">*</i></span></td><td><span>1.6<i class="star">*</i></span></td></tr>
+<tr><th scope="row">10</th><td>32%</td><td>31.2</td><td>39%</td><td>259 yd</td><td>1.3</td><td>48%</td><td>2.9</td></tr>
+<tr><th scope="row">15</th><td>21%</td><td>32.1</td><td>34%</td><td>236 yd</td><td>2.0</td><td><span>47%<i class="star">*</i></span></td><td>4.7</td></tr>
+<tr><th scope="row">20</th><td>14%</td><td>33.4</td><td>31%</td><td>225 yd</td><td>2.3</td><td>45%</td><td>6.7</td></tr>
+<tr><th scope="row">25</th><td>9%</td><td>34.3</td><td>25%</td><td>204 yd</td><td>2.3</td><td><span>45%<i class="star">*</i></span></td><td>9.2</td></tr>
+<tr><th scope="row">30 <small>estimate</small></th><td>6%</td><td>35.2</td><td>19%</td><td>183 yd</td><td>2.3</td><td>45%</td><td>11.7</td></tr></tbody>
     </table>
   </div>
-  <p class="source-line">Measured: Shot Scope values at published handicaps, tagged <a href="#s6">S6</a> (0, 10 and 20) or <a href="#s7">S7</a> (GIR at 5 and 15). Interp.: a straight line between two measured handicaps. Modeled: the line continued past 20, and every strokes split (Arccos shares, <a href="#s1">S1</a>, <a href="#s2">S2</a>). Three-putts are Shot Scope's per cent of holes times 18. A benchmark, not strokes gained. Use the tool above with your own numbers.</p>
+  <p class="source-line">Averages from Shot Scope, strokes from Arccos data. We count one handicap stroke as one stroke a round. <a href="#sources">Where the numbers come from</a> has every source and the limits. Type your own numbers <a href="#own">in the tool above</a>.</p>
 </section>
 <!-- prerender:end -->
 
-<footer class="foot">
-  <p class="signoff">Dogleg Data &middot; Play the percentages.</p>
-  <p>Charts are free to use with credit: <a href="/cite/">doglegdata.com/cite</a></p>
+<footer class="site-foot">
+  <div class="wrap">
+    <div>
+      <p>Free golf tools and research for handicaps 0 to 30. You can use any chart if you credit us.</p>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="../tools/">Tools</a>
+        <a href="../#research">Research</a>
+        <a href="../about/">About and method</a>
+        <a href="../cite/">Cite us</a>
+        <a href="https://x.com/DoglegData">X</a>
+        <a href="https://www.linkedin.com/in/sunnyrathor">LinkedIn</a>
+        <a href="mailto:sunny@doglegdata.com">Email</a>
+      </nav>
+      <p>&copy; 2026 Dogleg Data. Play the percentages.</p>
+    </div>
+    <img src="../assets/brand/mascot-run.png" width="344" height="175" alt="Dachshund mascot running">
+  </div>
 </footer>
 
-</div>
-
-<script>
-/* If the app does not start (a failed module import, an old browser), swap the loading text for the error. */
-(function(){
-  function fail(){
-    if (window.__sbReady) return;
-    var l=document.getElementById('app-loading'), e=document.getElementById('app-error');
-    if (l) l.hidden=true;
-    if (e) e.hidden=false;
-  }
-  window.addEventListener('error', function(ev){ if (ev && ev.filename && /strokes-benchmark/.test(ev.filename)) fail(); });
-  setTimeout(fail, 20000);
-})();
-</script>
-<script type="module" src="/strokes-benchmark/app.js"></script>
+<script type="module" src="app.js" onerror="document.getElementById('app-error').hidden = false"></script>
 </body>
 </html>

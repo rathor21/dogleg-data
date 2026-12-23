@@ -1,43 +1,35 @@
 <!DOCTYPE html>
 <!--
-Tool 016: what are my odds of a hole in one? Hole-in-one odds.
-Contract: analysis/016-hole-in-one/CONTRACT.md. Unlisted until promotion: no nav link, no sitemap entry, no tools hub card.
-
-Every number on this page comes from one of two places:
-- SOURCES.md (S-numbers), written into the markup below with its S-number beside it, or
-- the model: ace.js (browser port of analysis/016-hole-in-one/ace.py), rendered live by app.js through view.js.
-  analysis/016-hole-in-one/results/published.json holds every number the page prints on its default screen and on
-  each browser scenario; tests/parity.mjs checks view.js against it. The answers section after </main> is written
-  by scripts/seo/prerender.mjs from ace.js and checked against results/grid.csv.
-
-URL keys: y, h, s, n, m (see CONTRACT.md, "The page").
-Artist: the hero slot is #hero in the intro. Add class "has-art" and the <img> (art/hero-720.webp,
-art/hero-1376.webp), then the og:image and twitter:image tags, as site/make-putt does.
+Tool 016, the hole-in-one odds. Contract: analysis/016-hole-in-one/CONTRACT.md. Look: .impeccable.md.
+words.js writes the words, app.js wires the controls, ace.js is the model, catch.js draws the ground behind the hole.
+view.js holds the address keys and the numbers tests/parity.mjs checks. The picture is assets/js/pictures/scatter.js.
+The parts between "slot" comments and the search answers come from scripts/seo/prerender.mjs.
 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hole in one odds: what are the odds of a hole in one? · Dogleg Data</title>
 <!-- seo -->
 <meta name="description" content="What are the odds of a hole in one? From 150 yd, modeled: 1 in 14,800 for a 15 handicap, 1 in 1,810 on the PGA Tour. The famous 12,000 to 1 states no method.">
 <link rel="canonical" href="https://doglegdata.com/hole-in-one/">
-<meta name="theme-color" content="#F4EDE0">
-<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<meta name="theme-color" content="#0c5239">
+<link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Hole in one odds: what are the odds of a hole in one? · Dogleg Data">
 <meta property="og:description" content="What are the odds of a hole in one? From 150 yd, modeled: 1 in 14,800 for a 15 handicap, 1 in 1,810 on the PGA Tour. The famous 12,000 to 1 states no method.">
 <meta property="og:url" content="https://doglegdata.com/hole-in-one/">
 <meta property="og:site_name" content="Dogleg Data">
-<meta property="og:image" content="https://doglegdata.com/hole-in-one/art/hero-1376.webp">
-<meta property="og:image:width" content="1376">
-<meta property="og:image:height" content="584">
-<meta property="og:image:alt" content="Retro illustration of a quiet par-3 hole from the tee: a cream ball arcs on a dashed line over a blue pond toward a distant flagstick with a clay pennant, with trees, blue hills and a low sun beyond">
+<meta property="og:image" content="https://doglegdata.com/hole-in-one/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="What are your odds of a hole in one? A green from above with 100 tee shots around the hole. A 15 handicap makes 1 in 14,800 from 150 yards.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Hole in one odds: what are the odds of a hole in one? · Dogleg Data">
 <meta name="twitter:description" content="What are the odds of a hole in one? From 150 yd, modeled: 1 in 14,800 for a 15 handicap, 1 in 1,810 on the PGA Tour. The famous 12,000 to 1 states no method.">
-<meta name="twitter:image" content="https://doglegdata.com/hole-in-one/art/hero-1376.webp">
+<meta name="twitter:image" content="https://doglegdata.com/hole-in-one/share.png">
+<meta name="twitter:image:alt" content="What are your odds of a hole in one? A green from above with 100 tee shots around the hole. A 15 handicap makes 1 in 14,800 from 150 yards.">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -49,7 +41,7 @@ art/hero-1376.webp), then the og:image and twitter:image tags, as site/make-putt
       "url": "https://doglegdata.com/hole-in-one/",
       "applicationCategory": "Sports",
       "operatingSystem": "Any (web browser)",
-      "image": "https://doglegdata.com/hole-in-one/art/hero-1376.webp",
+      "image": "https://doglegdata.com/hole-in-one/share.png",
       "description": "What are my odds of a hole in one? Set a par-3 length, a handicap and a green speed and see the odds for one tee shot, modeled from Shot Scope par-3 misses by handicap and PGA Tour 2026 misses by distance, beside the registry and insurer claims, with a top-down pattern picture, a chart and ladder by length, and a coach card.",
       "publisher": {
         "@id": "https://doglegdata.com/#org"
@@ -61,8 +53,8 @@ art/hero-1376.webp), then the og:image and twitter:image tags, as site/make-putt
       "url": "https://doglegdata.com/hole-in-one/",
       "name": "Hole in one odds: what are the odds of a hole in one? \u00b7 Dogleg Data",
       "description": "What are the odds of a hole in one? From 150 yd, modeled: 1 in 14,800 for a 15 handicap, 1 in 1,810 on the PGA Tour. The famous 12,000 to 1 states no method.",
-      "abstract": "From 150 yd a 15 handicap makes about 1 ace in 14,800 tee shots, modeled from Shot Scope par-3 misses by handicap (S10). A PGA Tour player makes about 1 in 1,810, modeled from PGA Tour 2026 proximity (S7). The famous 12,000 to 1 for an average player (National Hole in One Registry, S1) comes with no method.",
-      "primaryImageOfPage": "https://doglegdata.com/hole-in-one/art/hero-1376.webp",
+      "abstract": "From 150 yards a 15 handicap makes about 1 ace in 14,800 tee shots, by our estimate from Shot Scope's average misses on par 3s. A PGA Tour player makes about 1 in 1,810, an estimate from the PGA Tour's 2026 numbers. The famous 12,000 to 1 for an average player comes from the National Hole in One Registry, which gives no method.",
+      "primaryImageOfPage": "https://doglegdata.com/hole-in-one/share.png",
       "mainEntity": {
         "@id": "https://doglegdata.com/hole-in-one/#tool"
       },
@@ -86,247 +78,230 @@ art/hero-1376.webp), then the og:image and twitter:image tags, as site/make-putt
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/hole-in-one/ace.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Gothic&amp;family=Libre+Franklin:wght@400;600;800&amp;display=swap">
+<link rel="stylesheet" href="../assets/css/dd.css">
+<style>
+/* The pictures are in assets/js/pictures/scatter.js and catch.js. */
+#picture-note { margin-bottom: 14px; }
+.answer .is-words { --size: clamp(54px, 6vw, 84px); }
+.answer .is-odds { --size: clamp(62px, 7.8vw, 110px); }
+.answer .facts b { font-size: 34px; }
+@media (max-width: 440px) {
+  .fold .data :where(th, td) { padding-inline: 8px 0; }
+  .fold .data :where(th:first-child) { padding-left: 0; min-width: 0; }
+  #ladder-table small { display: block; }
+  #claims td:nth-child(2) { white-space: normal; }
+}
+#rings, #catch { max-width: 560px; }
+#catch { margin-block: 14px; aspect-ratio: auto; }
+@media (min-width: 621px) and (max-width: 1100px) { .answer .facts b { font-size: 26px; } }
+@media (max-width: 620px) {
+  .answer.is-tight .is-odds { --size: min(92px, 23vw); }
+  .answer.is-tight .facts b { font-size: 28px; }
+}
+@media (max-width: 359px) { .answer.is-tight .facts b { font-size: 23px; } }
+@media (max-height: 480px) and (min-width: 621px) {
+  #controls { flex-wrap: nowrap; gap: 0 18px; }
+  #controls .control { flex-wrap: nowrap; }
+  #controls .dial { flex-basis: 110px; }
+  #controls .dial label small { display: none; }
+}
+</style>
 </head>
 <body>
-<a class="skip-link" href="#answer">Skip to the hole-in-one odds</a>
-<div class="wrap">
-
-<header class="page-head">
-  <div class="brand">
-    <svg class="mark" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dogleg Data mark">
-      <path d="M8 28 V14 Q8 8 14 8 H21" fill="none" stroke="#1C1B18" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="26" cy="8" r="3.5" fill="#C05A36"/>
-    </svg>
-    <span class="wordmark">Dogleg Data</span>
-    <span class="tagline">Play the percentages</span>
-    <a class="home-link" href="/">&larr; <span class="long">Dogleg Data </span>home</a>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="logo" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 28V14Q8 8 14 8H21" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/><circle cx="27" cy="8" r="3.8" fill="#f6b3c6"/></svg>Dogleg Data</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="../tools/">Tools</a>
+      <a href="../#research">Research</a>
+      <a href="../about/#method">Method</a>
+      <a href="../cite/">Cite us</a>
+    </nav>
   </div>
 </header>
 
-<div id="app-loading" class="state-msg" role="status">Loading the hole-in-one odds&hellip;</div>
-<div id="app-error" class="state-msg state-error" role="alert" hidden>Could not load the hole-in-one odds. Try refreshing the page.</div>
-<noscript><div class="state-msg state-error">The hole-in-one odds need JavaScript. Turn it on and reload.</div></noscript>
+<main id="main">
 
-<main id="app" class="layout" hidden>
-
-  <section class="intro" aria-labelledby="page-title">
-    <p class="kicker">Tool N&ordm; 016 &middot; Hole-in-one odds</p>
-    <h1 id="page-title">What are your odds of a hole in one?</h1>
-    <p class="always" id="always"><b>The famous 12,000 to 1 comes with no method.</b> <span class="always-src">National Hole in One Registry <span class="srcs">(<a class="sref" href="#s1">S1</a>)</span>. Our odds come from where tee shots finish.</span></p>
-    <!-- Hero art: inside the intro, beside the title at 700 px and up, hidden on a phone. Its height stays under the focal number's type. -->
-    <figure class="hero has-art" id="hero"><img src="art/hero-720.webp" srcset="art/hero-720.webp 720w, art/hero-1376.webp 1376w" sizes="(min-width:700px) 132px, 100vw" width="1376" height="584" decoding="async" alt="Retro illustration of a quiet par-3 hole from the tee: a cream ball arcs on a dashed line over a blue pond toward a distant flagstick with a clay pennant, with trees, blue hills and a low sun beyond"></figure>
-    <p class="lede">Set the hole length, your handicap and the green speed. The odds for one tee shot follow how far golfers at your handicap miss on par 3s.</p>
-  </section>
-
-  <section class="card answer" id="answer" aria-label="Your hole-in-one odds, your inputs and the published claims">
-    <div class="ans" aria-live="polite">
-      <p class="ans-kicker" id="ans-label"></p>
-      <p class="lead" id="lead"></p>
-      <p class="cautions" id="cautions"></p>
-      <p class="ans-main" id="ans-main"><span class="big" id="big"></span><span class="tour-side" id="tour-side"><span class="tour-k">PGA Tour 2026</span> <span class="tour-v" id="tour-v"></span></span></p>
-      <div class="misses" id="misses"></div>
-      <p class="ans-note" id="ans-note"></p>
-      <p class="years" id="years"><span class="tag tag-model" id="years-tag">MODELED</span> <span id="years-text"></span></p>
+<section class="band is-green is-top">
+  <div class="wrap">
+    <h1>What are your odds of a hole in one?</h1>
+    <div class="controls needs-js" id="controls">
+      <div class="control">My handicap <div class="step" id="hcp"></div></div>
+      <div class="dial" id="length"></div>
+      <div class="dial" id="par3s"></div>
+      <div class="dial" id="speed"></div>
     </div>
+  </div>
+</section>
 
-    <div class="inputs">
-      <div class="fld">
-        <label class="field-label" for="y-in">Length, <span id="y-unit">yd</span></label>
-        <div class="step">
-          <button type="button" class="step-b" id="y-dn" aria-label="Shorter hole">&minus;</button>
-          <input type="text" id="y-in" class="num-in" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="y-err">
-          <button type="button" class="step-b" id="y-up" aria-label="Longer hole">+</button>
+<section class="band is-rough" data-card>
+  <div class="wrap duo is-beside">
+    <div>
+      <div class="answer is-tight" id="answer" aria-live="polite"><!-- slot:answer --><div class="tile is-red is-words is-odds">1 in 14,800</div><p class="unit">for one tee shot from <span style="white-space:nowrap">150 yards</span> with a 15 handicap, an estimate</p><ul class="facts is-three"><li><b>247</b>years at 60 par 3s a year</li><li><b>75 ft</b>your average miss</li><li><b><span style="white-space:nowrap">1 in 1,810</span></b>for a Tour pro</li></ul><p>Shorter holes give you a better chance. Real odds are longer than this, because we leave out bounce and spin.</p><p class="source">Based on Shot Scope's average miss for your handicap.</p><!-- /slot:answer --></div>
+      <p class="msg is-error after" id="app-error" role="alert" hidden>The other odds did not load. These are for a 15 handicap from 150 yards. Reload the page to try again.</p>
+      <noscript><p class="msg after">These odds are for a 15 handicap from 150 yards. Turn on JavaScript to set your own. The tables below have more lengths and handicaps.</p></noscript>
+    </div>
+    <div>
+      <div class="picture" id="scatter"></div>
+      <p class="note" id="picture-note"><!-- slot:note -->100 of your tee shots from 150 yards, an estimate. The green is 30 yards across and to scale.<!-- /slot:note --></p>
+      <p class="btns needs-js"><a class="btn is-green" href="#claims">Check the 12,000 to 1 claim</a><a class="btn is-green" href="#ladder">See every length</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap duo is-side">
+    <div class="folds">
+
+      <details class="fold" id="claims"><summary>What about the famous 12,000 to 1?</summary>
+        <p>The National Hole in One Registry prints it with no method, no sample and no dates. So do the prize insurers with their own odds. We show them as claims and use none of them.</p>
+        <table class="data"><!-- slot:claims --><thead><tr><th scope="col">Who says it</th><th scope="col">For</th><th scope="col">Odds</th></tr></thead>
+<tbody><tr><th scope="row">Hole in One Registry (<a href="#s1">S1</a>)</th><td>Tour pro</td><td>3,000 to 1</td></tr>
+<tr><th scope="row">Hole in One Registry (<a href="#s1">S1</a>)</th><td>Low handicap</td><td>5,000 to 1</td></tr>
+<tr><th scope="row">Hole in One Registry (<a href="#s1">S1</a>)</th><td>Average player</td><td>12,000 to 1</td></tr>
+<tr><th scope="row">Prize insurer (<a href="#s2">S2</a>)</th><td>Tour pro</td><td>2,500 to 1</td></tr>
+<tr><th scope="row">Prize insurer (<a href="#s2">S2</a>)</th><td>Average player</td><td>12,500 to 1</td></tr></tbody><!-- /slot:claims --></table>
+        <h3>Aces the tours counted</h3>
+        <table class="data"><!-- slot:counts --><thead><tr><th scope="col">Tour</th><th scope="col">Season</th><th scope="col">Aces</th></tr></thead>
+<tbody><tr><th scope="row">PGA Tour (<a href="#s4">S4</a>)</th><td>1994 <small>most since 1983</small></td><td>44</td></tr>
+<tr><th scope="row">PGA Tour (<a href="#s6">S6</a>)</th><td>2025</td><td>25</td></tr>
+<tr><th scope="row">LPGA (<a href="#s5">S5</a>)</th><td>2025</td><td>22</td></tr>
+<tr><th scope="row">DP World Tour (<a href="#s6">S6</a>)</th><td>2025</td><td>31</td></tr></tbody><!-- /slot:counts --></table>
+      </details>
+
+      <details class="fold" id="ladder"><summary>See every length</summary>
+        <p id="ladder-note"><!-- slot:ladderNote -->One tee shot on a green at 10 on the stimp. Every number is an estimate. Under 125 yards we have no data, so your odds stay at the 125-yard number.<!-- /slot:ladderNote --></p>
+        <table class="data is-long" id="ladder-table"><!-- slot:ladder --><thead><tr><th scope="col">Hole</th><th scope="col">You, 15</th><th scope="col">Tour pros</th></tr></thead>
+<tbody><tr><th scope="row">100 yards</th><td>1 in 8,670</td><td>1 in 1,090</td></tr>
+<tr><th scope="row">125 yards</th><td>1 in 8,670</td><td>1 in 1,280</td></tr>
+<tr class="is-on"><th scope="row">150 yards <small>this hole</small></th><td>1 in 14,800</td><td>1 in 1,810</td></tr>
+<tr><th scope="row">175 yards</th><td>1 in 22,600</td><td>1 in 2,610</td></tr>
+<tr><th scope="row">200 yards</th><td>1 in 32,900</td><td>1 in 4,160</td></tr>
+<tr><th scope="row">225 yards</th><td>1 in 45,100</td><td>1 in 6,780</td></tr></tbody><!-- /slot:ladder --></table>
+        <h3>What a smaller miss does</h3>
+        <p id="tighter-text"><!-- slot:tighter -->Cut your average miss from 150 yards from 75 ft to 37 ft, as good as a scratch golfer, and your odds go from 1 in 14,800 to 1 in 3,650. The odds follow the area of the pattern: halve the miss and an ace is four times as likely.<!-- /slot:tighter --></p>
+      </details>
+
+      <details class="fold needs-js" id="chart"><summary>See the chart</summary>
+        <div class="figure">
+          <h3 class="figure-title" id="chart-title"></h3>
+          <div class="picture" id="odds-chart"></div>
+          <p class="source" id="chart-note"></p>
         </div>
-      </div>
-      <div class="fld">
-        <label class="field-label" for="h-in">Handicap</label>
-        <div class="step">
-          <button type="button" class="step-b" id="h-dn" aria-label="Lower handicap, 1 down">&minus;</button>
-          <input type="text" id="h-in" class="num-in" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="h-err">
-          <button type="button" class="step-b" id="h-up" aria-label="Higher handicap, 1 up">+</button>
-        </div>
-      </div>
-      <div class="fld">
-        <label class="field-label" for="s-in">Stimp, ft</label>
-        <div class="step">
-          <button type="button" class="step-b" id="s-dn" aria-label="Slower green, 1 ft down">&minus;</button>
-          <input type="text" id="s-in" class="num-in" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="s-err">
-          <button type="button" class="step-b" id="s-up" aria-label="Faster green, 1 ft up">+</button>
-        </div>
-      </div>
-      <div class="fld">
-        <label class="field-label" for="n-in">Par 3s a year</label>
-        <div class="step">
-          <button type="button" class="step-b" id="n-dn" aria-label="Fewer par 3s a year, 10 down">&minus;</button>
-          <input type="text" id="n-in" class="num-in" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="none" aria-describedby="n-err">
-          <button type="button" class="step-b" id="n-up" aria-label="More par 3s a year, 10 up">+</button>
-        </div>
-      </div>
-      <p class="err" id="y-err"></p><p class="err" id="h-err"></p><p class="err" id="s-err"></p><p class="err" id="n-err"></p>
-      <div class="share">
-        <div class="seg" role="group" aria-label="Units">
-          <button type="button" id="m-off" aria-pressed="true">yd, ft</button>
-          <button type="button" id="m-on" aria-pressed="false">metres</button>
-        </div>
-        <button type="button" class="btn" id="copy-btn">Copy link</button>
-        <span class="copy-msg" id="copy-msg" role="status"></span>
-      </div>
-    </div>
+      </details>
 
-    <div class="claims" id="claims">
-      <div class="cgrp">
-        <h3>Claims, no method stated</h3>
-        <div id="claims-list"></div>
-      </div>
-      <div class="cgrp">
-        <h3>Aces counted on tour</h3>
-        <div id="counts-list"></div>
-      </div>
-    </div>
-  </section>
+      <details class="fold needs-js" id="metric"><summary>Yards or meters</summary>
+        <div class="seg" id="units" role="group" aria-label="Units"><button type="button" data-unit="yd">Yards and feet</button><button type="button" data-unit="m">Meters</button></div>
+      </details>
 
-  <section class="card pattern" id="pattern" aria-labelledby="pattern-h">
-    <div class="card-head">
-      <h2 id="pattern-h">Your pattern on the green</h2>
-      <span class="tag tag-model">MODELED</span>
-    </div>
-    <p class="readout" id="pattern-readout"></p>
-    <div class="pattern-row">
-      <figure class="green-fig">
-        <div class="green" id="green"></div>
-        <ul class="legend" id="pattern-legend"></ul>
-      </figure>
-      <figure class="zoom-fig">
-        <div class="zoom" id="zoom"></div>
-        <figcaption class="zoom-cap" id="catch-text"></figcaption>
-      </figure>
-    </div>
-    <p class="source-line">Top-down, tee at the bottom, pin in the middle, to scale. A round pattern centred on the pin, its spread set by the mean miss. Misses: Shot Scope <span class="srcs">(<a class="sref" href="#s10">S10</a>)</span>, PGA Tour 2026 <span class="srcs">(<a class="sref" href="#s7">S7</a>)</span>. Catch zone <span class="srcs">(<a class="sref" href="#s12">S12</a>)</span>.</p>
-  </section>
+      <details class="fold" id="pattern"><summary>How we get the odds</summary>
+        <h3>Your pattern on the green</h3>
+        <p id="pattern-text"><!-- slot:patternText -->From 150 yards a 15 handicap misses the hole by 75 ft on average, by Shot Scope's count. We spread tee shots in a round pattern with that average.<!-- /slot:patternText --></p>
+        <div class="picture" id="rings"></div>
+        <h3>The ground that counts</h3>
+        <p id="catch-text"><!-- slot:catchText -->Then we ask how much ground a ball could stop on and still have rolled over the hole slow enough to drop. On a green at 10 on the stimp that is 1.50 square feet, about 15 times the size of the hole. The odds are the share of your shots that would stop there.<!-- /slot:catchText --></p>
+        <div class="picture" id="catch"></div>
+        <p class="source">The dark circle is the hole, 4&frac14; inches across. The pink is the ground behind it.</p>
+      </details>
 
-  <section class="card chart-card" id="chart" aria-labelledby="chart-h">
-    <div class="card-head">
-      <h2 id="chart-h">Odds from every length</h2>
-      <span class="tag tag-model">MODELED</span>
-    </div>
-    <p class="readout" id="chart-readout"></p>
-    <p class="axis-note">Tee shots per ace, log scale. Higher is harder.</p>
-    <div class="plot" id="plot"></div>
-    <ul class="legend" id="chart-legend"></ul>
-  </section>
+      <details class="fold" id="coach"><summary>For coaches: teach the size of the pattern</summary>
+        <p>One idea: the width of the pattern sets the odds. Set your student's handicap at the top, then go through these together. The odds are estimates.</p>
+        <ul id="coach-steps"><!-- slot:coach --><li><b>The pattern.</b> From 150 yards a 15 handicap misses by 75 ft on average. Half the tee shots stop inside 70 ft and 9 in 10 inside 128 ft.</li>
+<li><b>Halve the miss.</b> Cut 75 ft in half and an ace is four times as likely: 1 in 3,700 instead of 1 in 14,800.</li>
+<li><b>Short par 3s.</b> From 125 yards a 15 handicap makes 1 in 8,670, and from 200 yards 1 in 32,900. The pattern spreads out with length.</li>
+<li><b>Try it.</b> Set your student's handicap, then slide the length from 125 to 200 yards and watch the rings grow.</li><!-- /slot:coach --></ul>
+      </details>
 
-  <section class="card ladder" id="ladder" aria-labelledby="ladder-h">
-    <div class="card-head">
-      <h2 id="ladder-h">The length ladder</h2>
-      <span class="tag tag-ctx" id="ladder-tag"></span>
-    </div>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Hole-in-one odds by par-3 length, your handicap and Tour">
-      <table class="tbl ladder-tbl">
-        <thead><tr><th scope="col">Length</th><th scope="col" class="num mod-h"><span id="ladder-hcp-head"></span> <span class="u">MODELED</span></th><th scope="col" class="num">Tour <span class="u">MODELED</span></th></tr></thead>
-        <tbody id="ladder-body"></tbody>
-      </table>
-    </div>
-    <p class="source-line">Odds for one tee shot. Dashed row, held flat: under 125 yd the handicap odds keep the 125 yd value, and Tour&rsquo;s keep the 112.5 yd value. Tour&rsquo;s 100 to 125 yd band counts fairway shots, no par-3 tees <span class="srcs">(<a class="sref" href="#s7">S7</a>)</span>. Handicap: Shot Scope <span class="srcs">(<a class="sref" href="#s10">S10</a>)</span>.</p>
-  </section>
-
-  <section class="card tighter" id="tighter" aria-labelledby="tighter-h">
-    <div class="card-head">
-      <h2 id="tighter-h">What a tighter pattern buys</h2>
-      <span class="tag tag-model">MODELED</span>
-    </div>
-    <p class="tighter-text" id="tighter-text"></p>
-    <p class="source-line">The odds follow the area of the pattern: halve the mean miss and an ace becomes four times as likely.</p>
-  </section>
-
-  <section class="card coach" id="coach" aria-labelledby="coach-h">
-    <div class="card-head">
-      <h2 id="coach-h">With a student</h2>
-      <span class="tag tag-ctx">built from your numbers</span>
-    </div>
-    <p class="ctx">Teach one idea here: pattern width sets the odds. Enter the student&rsquo;s handicap at the top, then read the card together.</p>
-    <dl class="coach-card" id="coach-card"></dl>
-  </section>
-
-  <section class="card sources" id="sources" aria-labelledby="sources-h">
-    <div class="card-head">
-      <h2 id="sources-h">Sources and assumptions</h2>
-    </div>
-    <p class="ctx">No source measures ace odds by length and handicap, so every odds number on this page is MODELED.</p>
-    <div class="src-grid">
-      <div>
-        <h3>What the page assumes</h3>
-        <ul class="plain">
-          <li><b>A round pattern centred on the pin.</b> Tee shots stop in a round normal pattern around the pin, its spread set by the source&rsquo;s mean miss. No aim offset, no long-and-short stretch, no mishit tail: no source splits iron misses that way by handicap.</li>
-          <li><b>The catch area is an upper bound.</b> The page counts a ball that rolls into the cup on a level green with the flagstick out, and ignores bounce, spin and fly-ins <span class="srcs">(<a class="sref" href="#s12">S12</a>)</span>. A real tee shot lands bouncing with spin <span class="srcs">(<a class="sref" href="#s13">S13</a>)</span>, so real odds run longer.</li>
-          <li><b>Tour misses leave shots out.</b> PGA Tour proximity counts shots that end on or around the green <span class="srcs">(<a class="sref" href="#s7">S7</a>)</span>, so the Tour pattern reads tight and the Tour odds look better than a count of every shot would give. Its 100 to 125 yd band counts fairway shots, no par-3 tees.</li>
-          <li><b>Flat, then extended.</b> Each band&rsquo;s mean miss sits at the band midpoint, with straight lines between. Under 125 yd (Tour 112.5 yd) the odds stay flat at the first midpoint. Past 225 yd the last line runs on and the odds say &ldquo;past the data, extended&rdquo;. Outside 100 to 250 yd, and above 25 handicap, the page prints no number.</li>
-          <li><b>The famous odds are claims.</b> The registry <span class="srcs">(<a class="sref" href="#s1">S1</a>)</span> and the insurer <span class="srcs">(<a class="sref" href="#s2">S2</a>)</span> print odds with no method, sample or period. The page shows them as claims and fits nothing to them.</li>
-          <li><b>Density at the pin.</b> The page multiplies the pattern&rsquo;s density at the pin by the catch area. For the tightest Tour patterns this shortcut puts the chance a little above what a full sum over the catch zone gives.</li>
-          <li><b>Left out.</b> The one count of Tour par-3 attempts by length comes from a hobby page with a garbled table <span class="srcs">(<a class="sref" href="#s8">S8</a>)</span>. Shot Scope&rsquo;s all-lies table <span class="srcs">(<a class="sref" href="#s9">S9</a>)</span> is not par-3 tee shots. Neither feeds a number.</li>
+      <details class="fold" id="sources"><summary>Where the numbers come from</summary>
+        <p>We found no source that measures ace odds by length and handicap, so every odds number on this page is an estimate.</p>
+        <h3>What we assume</h3>
+        <ul>
+          <li><b>A round pattern centered on the hole.</b> Its size comes from the average miss. We add no aim off the flag, no extra spread long and short, and no mishits, because no source splits iron misses that way by handicap.</li>
+          <li><b>The best case.</b> We count a ball that rolls into the hole on a level green with the flagstick out (<a href="#s12">S12</a>). A real tee shot lands bouncing and spinning (<a href="#s13">S13</a>). We leave out bounce, spin and balls that fly in, so real odds are longer.</li>
+          <li><b>Tour pros look a little too good.</b> The PGA Tour's average miss counts shots that end on or near the green and leaves out the rest (<a href="#s7">S7</a>). Its 100 to 125 yard group is fairway shots, with no par-3 tees.</li>
+          <li><b>Between the groups.</b> Each group's average miss sits at the middle of its range, with straight lines between. Under 125 yards (112.5 for Tour pros) the odds stay flat. Past 225 yards we carry the last line on. Outside 100 to 250 yards we print nothing.</li>
+          <li><b>26 to 30 handicap.</b> Shot Scope stops at 25 (<a href="#s10">S10</a>). We carry its line from 20 to 25 on to 30, which puts the average miss from 175 yards at 136 ft.</li>
+          <li><b>One shortcut.</b> We multiply how thick the pattern is at the hole by the ground that counts. For the tightest Tour patterns that puts the chance a little too high.</li>
         </ul>
-      </div>
-      <div>
-        <h3>Source list</h3>
-        <ol class="src-list">
-          <li id="s1"><b>S1</b> National Hole in One Registry, Facts &amp; Feats. Claims, no method. <a href="https://www.nationalholeinoneregistry.com/facts-and-feats/">nationalholeinoneregistry.com</a></li>
-          <li id="s2"><b>S2</b> Prize insurer odds as quoted on Wikipedia, Hole in one. Claims, no method. <a href="https://en.wikipedia.org/wiki/Hole_in_one">wikipedia.org</a></li>
-          <li id="s3"><b>S3</b> Francis Scheid via Golf Digest. Method not seen, not used.</li>
-          <li id="s4"><b>S4</b> PGA TOUR Media Guide 2026, holes-in-one by season since 1983. <a href="https://pgatourmedia.pgatourhq.com/static-assets/page/files/mediaguides/2026%20Media%20Guide_07.20.pdf">pgatourhq.com</a></li>
-          <li id="s5"><b>S5</b> LPGA, the holes-in-one of the 2025 season. <a href="https://www.lpga.com/news/2025/look-back-at-the-22-holes-in-one-that-were-made-during-the-2025-lpga-tour-season">lpga.com</a></li>
-          <li id="s6"><b>S6</b> DP World Tour, 2025 Race to Dubai by the numbers; PGA Tour 2025 count from a media list. <a href="https://www.europeantour.com/dpworld-tour/news/articles/detail/2025-race-to-dubai-by-the-numbers/">europeantour.com</a></li>
-          <li id="s7"><b>S7</b> PGA Tour stats, proximity to the hole by distance, 2026 season. <a href="https://www.pgatour.com/stats/detail/338">pgatour.com</a></li>
-          <li id="s8"><b>S8</b> Golf Science Newsletter, Tour ace odds by yardage. Weak, not used.</li>
-          <li id="s9"><b>S9</b> Golf Monthly, approach proximity by handicap, Shot Scope data, all lies. Not used.</li>
-          <li id="s10"><b>S10</b> Golf Monthly, par-3 stats by handicap, Shot Scope data, 2025-05-02. <a href="https://golfmonthly.com/features/do-you-play-par-3s-better-than-the-average-amateur-golfer-compare-using-the-latest-2025-data">golfmonthly.com</a></li>
-          <li id="s11"><b>S11</b> USGA definitions, the hole 4&frac14; in across, read secondhand.</li>
-          <li id="s12"><b>S12</b> Our catch-area arithmetic from tool 012&rsquo;s capture speed and green slowdown by stimp. <a href="https://github.com/rathor21/dogleg-data/blob/main/analysis/012-putting-speed/SOURCES.md">012 sources</a></li>
-          <li id="s13"><b>S13</b> R. Penner, The run of a golf ball, Can. J. Phys., 2002: bounce and spin on landing. <a href="http://www.raypenner.com/golf-run.pdf">raypenner.com</a></li>
-        </ol>
-        <p class="source-line">Full source log: <a href="https://github.com/rathor21/dogleg-data/blob/main/analysis/016-hole-in-one/SOURCES.md">SOURCES.md</a></p>
-      </div>
+        <h3>What we left out</h3>
+        <ul>
+          <li>A count of Tour par-3 shots by length, from a hobby page with a garbled table (<a href="#s8">S8</a>).</li>
+          <li>Shot Scope's average miss from all lies (<a href="#s9">S9</a>), which is not par-3 tee shots.</li>
+        </ul>
+        <h3>Sources</h3>
+        <ul>
+          <li id="s1"><b>S1.</b> National Hole in One Registry, Facts &amp; Feats. Claims, no method. <a href="https://www.nationalholeinoneregistry.com/facts-and-feats/">nationalholeinoneregistry.com</a></li>
+          <li id="s2"><b>S2.</b> Prize insurer odds, as quoted on Wikipedia, Hole in one. Claims, no method. <a href="https://en.wikipedia.org/wiki/Hole_in_one">wikipedia.org</a></li>
+          <li id="s3"><b>S3.</b> Francis Scheid, through Golf Digest. We have not seen the method, so we do not use it.</li>
+          <li id="s4"><b>S4.</b> PGA TOUR Media Guide 2026, holes in one by season since 1983. <a href="https://pgatourmedia.pgatourhq.com/static-assets/page/files/mediaguides/2026%20Media%20Guide_07.20.pdf">pgatourhq.com</a></li>
+          <li id="s5"><b>S5.</b> LPGA, the holes in one of the 2025 season. <a href="https://www.lpga.com/news/2025/look-back-at-the-22-holes-in-one-that-were-made-during-the-2025-lpga-tour-season">lpga.com</a></li>
+          <li id="s6"><b>S6.</b> DP World Tour, 2025 Race to Dubai by the numbers. The PGA Tour's 2025 count is from a media list. <a href="https://www.europeantour.com/dpworld-tour/news/articles/detail/2025-race-to-dubai-by-the-numbers/">europeantour.com</a></li>
+          <li id="s7"><b>S7.</b> PGA Tour stats, proximity to the hole by distance, 2026 season. <a href="https://www.pgatour.com/stats/detail/338">pgatour.com</a></li>
+          <li id="s8"><b>S8.</b> Golf Science Newsletter, Tour ace odds by yardage. Weak, not used.</li>
+          <li id="s9"><b>S9.</b> Golf Monthly, approach proximity by handicap, Shot Scope data, all lies. Not used.</li>
+          <li id="s10"><b>S10.</b> Golf Monthly, par-3 stats by handicap, Shot Scope data, 2025-05-02. <a href="https://golfmonthly.com/features/do-you-play-par-3s-better-than-the-average-amateur-golfer-compare-using-the-latest-2025-data">golfmonthly.com</a></li>
+          <li id="s11"><b>S11.</b> USGA definitions, a hole 4&frac14; inches across, read secondhand.</li>
+          <li id="s12"><b>S12.</b> Our own arithmetic for the ground that counts, from the drop speed and green speed in our <a href="../putting-speed/">putting speed tool</a>. <a href="https://github.com/rathor21/dogleg-data/blob/main/analysis/012-putting-speed/SOURCES.md">Source log</a></li>
+          <li id="s13"><b>S13.</b> R. Penner, The run of a golf ball, Canadian Journal of Physics, 2002: bounce and spin on landing. <a href="http://www.raypenner.com/golf-run.pdf">raypenner.com</a></li>
+        </ul>
+        <p><a href="https://github.com/rathor21/dogleg-data/tree/main/analysis/016-hole-in-one">Source log, model and tests</a>. You can use our charts for free with credit. <a href="../cite/">How to cite us</a></p>
+      </details>
+
     </div>
-  </section>
+    <div class="share needs-js">
+      <button class="btn is-green" type="button" data-copy="link">Copy link</button>
+      <button class="btn is-green" type="button" data-copy="cite">Copy citation</button>
+      <button class="btn is-plain" type="button" data-print>Print</button>
+    </div>
+  </div>
+</section>
 
 </main>
 
 <!-- prerender:start -->
 <!-- Generated by scripts/seo/prerender.mjs from this page's own model. Edit the script and rerun it; hand edits here are overwritten. -->
-<section class="card answers" id="answers" aria-labelledby="answers-h">
+<section class="answers" id="answers" aria-labelledby="answers-h">
   <h2 id="answers-h">What are my odds of a hole in one?</h2>
-  <p class="answers-lead">From 150 yd a 15 handicap makes about 1 ace in 14,800 tee shots, modeled from Shot Scope par-3 misses by handicap (S10). A PGA Tour player makes about 1 in 1,810, modeled from PGA Tour 2026 proximity (S7). The famous 12,000 to 1 for an average player (National Hole in One Registry, S1) comes with no method.</p>
-  <p class="answers-cap" id="answers-cap">Odds of an ace with one tee shot at stimp 10, by par-3 length: 0 to 25 handicap from Shot Scope par-3 misses (S10) and PGA Tour from 2026 proximity (S7), both modeled. Under 125 yd the model holds the odds flat; past 225 yd it runs the last line on, past the data.</p>
+  <p class="answers-lead">From 150 yards a 15 handicap makes about 1 ace in 14,800 tee shots, by our estimate from Shot Scope's average misses on par 3s. A PGA Tour player makes about 1 in 1,810, an estimate from the PGA Tour's 2026 numbers. The famous 12,000 to 1 for an average player comes from the National Hole in One Registry, which gives no method.</p>
+  <h3>Hole-in-one odds by handicap and length</h3>
   <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
-    <table class="tbl answers-table">
-      <thead><tr><th scope="col">Length <span class="u">yd</span></th><th scope="col" class="num">0 hcp <span class="u">MODELED, S10</span></th><th scope="col" class="num">10 hcp <span class="u">MODELED, S10</span></th><th scope="col" class="num">15 hcp <span class="u">MODELED, S10</span></th><th scope="col" class="num">20 hcp <span class="u">MODELED, S10</span></th><th scope="col" class="num">25 hcp <span class="u">MODELED, S10</span></th><th scope="col" class="num">PGA Tour <span class="u">MODELED, S7</span></th></tr></thead>
-      <tbody><tr><th scope="row">100 <span class="u">held flat</span></th><td class="num">1 in 2,560</td><td class="num">1 in 6,150</td><td class="num">1 in 8,670</td><td class="num">1 in 10,900</td><td class="num">1 in 13,100</td><td class="num">1 in 1,090</td></tr><tr><th scope="row">125</th><td class="num">1 in 2,560</td><td class="num">1 in 6,150</td><td class="num">1 in 8,670</td><td class="num">1 in 10,900</td><td class="num">1 in 13,100</td><td class="num">1 in 1,280</td></tr><tr><th scope="row">150</th><td class="num">1 in 3,650</td><td class="num">1 in 9,290</td><td class="num">1 in 14,800</td><td class="num">1 in 17,900</td><td class="num">1 in 23,600</td><td class="num">1 in 1,810</td></tr><tr><th scope="row">175</th><td class="num">1 in 4,930</td><td class="num">1 in 13,100</td><td class="num">1 in 22,600</td><td class="num">1 in 26,700</td><td class="num">1 in 37,100</td><td class="num">1 in 2,610</td></tr><tr><th scope="row">200</th><td class="num">1 in 6,540</td><td class="num">1 in 17,500</td><td class="num">1 in 32,900</td><td class="num">1 in 50,400</td><td class="num">1 in 63,300</td><td class="num">1 in 4,160</td></tr><tr><th scope="row">225</th><td class="num">1 in 8,370</td><td class="num">1 in 22,600</td><td class="num">1 in 45,100</td><td class="num">1 in 81,700</td><td class="num">1 in 96,300</td><td class="num">1 in 6,780</td></tr><tr><th scope="row">250 <span class="u">extended</span></th><td class="num">1 in 10,400</td><td class="num">1 in 28,300</td><td class="num">1 in 59,200</td><td class="num">1 in 120,000</td><td class="num">1 in 136,000</td><td class="num">1 in 10,000</td></tr></tbody>
+    <table class="data is-long">
+<caption id="answers-cap">Odds of an ace with one tee shot on a green at 10 on the stimp. Every number is an estimate. We have no data under 125 yards or past 225, or for a 30 handicap, so those hold or carry on the last line.</caption>
+<thead><tr><th scope="col">Hole</th><th scope="col">Scratch</th><th scope="col">5 handicap</th><th scope="col">10 handicap</th><th scope="col">15 handicap</th><th scope="col">20 handicap</th><th scope="col">25 handicap</th><th scope="col">30 handicap</th><th scope="col">Tour pros</th></tr></thead>
+<tbody><tr><th scope="row">100 yards</th><td>1 in 2,560</td><td>1 in 4,060</td><td>1 in 6,150</td><td>1 in 8,670</td><td>1 in 10,900</td><td>1 in 13,100</td><td>1 in 15,400</td><td>1 in 1,090</td></tr>
+<tr><th scope="row">125 yards</th><td>1 in 2,560</td><td>1 in 4,060</td><td>1 in 6,150</td><td>1 in 8,670</td><td>1 in 10,900</td><td>1 in 13,100</td><td>1 in 15,400</td><td>1 in 1,280</td></tr>
+<tr><th scope="row">150 yards</th><td>1 in 3,650</td><td>1 in 5,770</td><td>1 in 9,290</td><td>1 in 14,800</td><td>1 in 17,900</td><td>1 in 23,600</td><td>1 in 30,000</td><td>1 in 1,810</td></tr>
+<tr><th scope="row">175 yards</th><td>1 in 4,930</td><td>1 in 7,780</td><td>1 in 13,100</td><td>1 in 22,600</td><td>1 in 26,700</td><td>1 in 37,100</td><td>1 in 49,300</td><td>1 in 2,610</td></tr>
+<tr><th scope="row">200 yards</th><td>1 in 6,540</td><td>1 in 12,200</td><td>1 in 17,500</td><td>1 in 32,900</td><td>1 in 50,400</td><td>1 in 63,300</td><td>1 in 77,600</td><td>1 in 4,160</td></tr>
+<tr><th scope="row">225 yards</th><td>1 in 8,370</td><td>1 in 17,500</td><td>1 in 22,600</td><td>1 in 45,100</td><td>1 in 81,700</td><td>1 in 96,300</td><td>1 in 112,000</td><td>1 in 6,780</td></tr>
+<tr><th scope="row">250 yards</th><td>1 in 10,400</td><td>1 in 23,800</td><td>1 in 28,300</td><td>1 in 59,200</td><td>1 in 120,000</td><td>1 in 136,000</td><td>1 in 153,000</td><td>1 in 10,000</td></tr></tbody>
     </table>
   </div>
-  <p class="source-line">Model: a round pattern of tee shots centred on the pin, its spread set by the mean miss, times the area where a rolling ball still drops <span class="srcs">(<a class="sref" href="#s12">S12</a>)</span>. That area is an upper bound: no bounce, spin or fly-in, so real odds run longer. Misses: Shot Scope <span class="srcs">(<a class="sref" href="#s10">S10</a>)</span>, PGA Tour 2026 <span class="srcs">(<a class="sref" href="#s7">S7</a>)</span>. Use the tool above for your own length, handicap and green speed.</p>
+  <p class="source-line">Average misses from Shot Scope, through Golf Monthly, and from the PGA Tour, 2026. Real odds are longer, because we leave out bounce and spin. <a href="#sources">Where the numbers come from</a> has every source and the limits. Set your own hole <a href="#main">in the tool above</a>.</p>
 </section>
 <!-- prerender:end -->
 
-<footer class="foot">
-  <p class="signoff">Dogleg Data &middot; Play the percentages.</p>
-  <p>Charts are free to use with credit: <a href="/cite/">doglegdata.com/cite</a></p>
+<footer class="site-foot">
+  <div class="wrap">
+    <div>
+      <p>Free golf tools and research for handicaps 0 to 30. You can use any chart if you credit us.</p>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="../tools/">Tools</a>
+        <a href="../#research">Research</a>
+        <a href="../about/">About and method</a>
+        <a href="../cite/">Cite us</a>
+        <a href="https://x.com/DoglegData">X</a>
+        <a href="https://www.linkedin.com/in/sunnyrathor">LinkedIn</a>
+        <a href="mailto:sunny@doglegdata.com">Email</a>
+      </nav>
+      <p>&copy; 2026 Dogleg Data. Play the percentages.</p>
+    </div>
+    <img src="../assets/brand/mascot-run.png" width="344" height="175" alt="Dachshund mascot running">
+  </div>
 </footer>
 
-</div>
-
-<script>
-/* If the app does not start (a failed module import, an old browser), swap the loading text for the error. */
-(function(){
-  function fail(){
-    if (window.__aceReady) return;
-    var l=document.getElementById('app-loading'), e=document.getElementById('app-error');
-    if (l) l.hidden=true;
-    if (e) e.hidden=false;
-  }
-  window.addEventListener('error', function(ev){ if (ev && ev.filename && /hole-in-one/.test(ev.filename)) fail(); });
-  setTimeout(fail, 20000);
-})();
-</script>
-<script type="module" src="/hole-in-one/app.js"></script>
+<script type="module" src="app.js" onerror="document.getElementById('app-error').hidden = false"></script>
 </body>
 </html>

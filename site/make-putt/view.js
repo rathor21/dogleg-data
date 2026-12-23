@@ -92,6 +92,8 @@ export function pageView(st) {
   const x = make(d, h);
   const revealed = st.v || st.g !== null;
   const state = x.state;
+  const est = x.basis === "modeled"; // past Arccos' last handicap: an estimate
+  const TOP = HCPS[HCPS.length - 1];
   const L = len(d);
   const a = art(h);
   const tp = fmt(x.tour_pct, 0);
@@ -105,10 +107,10 @@ export function pageView(st) {
     tour_text: `${tp}%`,
     hcp_text: hp ? `${hp}%` : "",
     ans_label: `${h} handicap from ${L}`,
-    caution: { model: "MODELED from Arccos bands", hcp_no_source: "No source covers handicaps above 20", past_data: `The handicap data stop at ${stop}` }[state],
+    caution: { model: est ? "ESTIMATE, past the Arccos data" : "MODELED from Arccos bands", hcp_no_source: "No source covers handicaps above 30", past_data: `The handicap data stop at ${stop}` }[state],
     note: {
-      model: "",
-      hcp_no_source: `Arccos prints bands for 0 to 20 handicap, so the page prints no number for ${a} ${h} handicap. Tour still shows.`,
+      model: est ? `No Arccos band covers ${a} ${h} handicap. The page widens the 20 handicap curve by how much Shot Scope's 3 to 6 ft make percent falls past 20.` : "",
+      hcp_no_source: `The putting data stop at 30 handicap, so the page prints no number for ${a} ${h} handicap. Tour still shows.`,
       past_data: `Past ${stop} the fitted curve runs at about half of what Arccos and Shot Scope print, so the page shows Tour alone.`,
     }[state],
     prompt: revealed ? "" : `Type a guess for ${a} ${h} handicap from ${L}, or tap Show me.`,
@@ -139,25 +141,25 @@ export function pageView(st) {
   const showHcp = revealed && h <= HCP_MODEL[1];
   v.curve_hcp = showHcp;
   v.readout = !revealed ? `At ${L}: Tour ${tp}%. Your handicap curve shows once you guess or tap Show me.`
-    : state === "model" ? `At ${L}: Tour ${tp}%, ${h} hcp ${hp}% (MODELED).`
+    : state === "model" ? `At ${L}: Tour ${tp}%, ${h} hcp ${hp}% (${est ? "ESTIMATE" : "MODELED"}).`
       : state === "past_data" ? `At ${L}: Tour ${tp}%. ${h} hcp: no data past ${stop}.`
         : `At ${L}: Tour ${tp}%. No source covers ${a} ${h} handicap.`;
-  const s6h = h <= HCP_MODEL[1] ? (HCPS.includes(h) ? [h] : [HCPS.filter((k) => k < h).pop(), HCPS.find((k) => k > h)]) : [];
+  const s6h = h <= TOP ? (HCPS.includes(h) ? [h] : [HCPS.filter((k) => k < h).pop(), HCPS.find((k) => k > h)]) : [];
   v.legend = {
     tour: "Tour, Broadie model (S1)",
-    hcp: showHcp ? `${h} hcp, MODELED, ${len(AMATEUR_FT[0])} to ${len(AMATEUR_FT[1])}` : "",
+    hcp: showHcp ? `${h} hcp, ${h <= TOP ? "MODELED" : "ESTIMATE"}, ${len(AMATEUR_FT[0])} to ${len(AMATEUR_FT[1])}` : "",
     s2: "PGA Tour 2026 bands (S2)",
-    s6: showHcp ? `Arccos ${s6h.join(" and ")} hcp bands (S6)` : "",
+    s6: showHcp && s6h.length ? `Arccos ${s6h.join(" and ")} hcp bands (S6)` : "",
   };
   v.s6_hcps = showHcp ? s6h : [];
   v.axis_unit = u;
 
   // the ladder
-  v.ladder_head = `${h} hcp, MODELED`;
+  v.ladder_head = `${h} hcp, ${h <= TOP ? "MODELED" : "ESTIMATE"}`;
   v.ladder_note = revealed ? "" : `The ${h} handicap column fills once you guess or tap Show me at the top.`;
   v.ladder = LADDER_FT.map((ft) => {
     const r = make(ft, h);
-    const cell = !revealed ? "" : r.state === "hcp_no_source" ? "no source above 20" : r.state === "past_data" ? `no data past ${len(14)}` : pct(r.hcp_pct);
+    const cell = !revealed ? "" : r.state === "hcp_no_source" ? "no source above 30" : r.state === "past_data" ? `no data past ${len(14)}` : pct(r.hcp_pct);
     return { ft, len_text: len(ft), tour_text: pct(r.tour_pct), hcp_text: cell, mine: Math.abs(ft - d) < 1e-9 };
   });
 
@@ -166,7 +168,7 @@ export function pageView(st) {
   v.half = [
     ...HALF_ROWS.map(([who, ft, src]) => ({ who, len_text: len1(ft), src, modeled: false })),
     { who: "Tour, this page's model", len_text: len1(halfFt()), src: "S1", modeled: true },
-    { who: `${h} handicap, this page's model`, len_text: hh === null ? "no source above 20" : len1(hh), src: "S6", modeled: true },
+    { who: `${h} handicap, this page's model`, len_text: hh === null ? "no source above 30" : len1(hh), src: "S6", modeled: true },
   ];
 
   // three-putts by first-putt band, Tour 2026
@@ -174,7 +176,7 @@ export function pageView(st) {
 
   // the drill card
   const reveal = !revealed ? "Tap Show me at the top, or type the student's guess there."
-    : state === "model" ? `${hp} of 100, MODELED from Arccos (S6). Tour: ${tp} of 100 (S1).`
+    : state === "model" ? `${hp} of 100, ${est ? "an estimate past Arccos (S6), from Shot Scope (S15, S16)" : "MODELED from Arccos (S6)"}. Tour: ${tp} of 100 (S1).`
       : state === "past_data" ? `The handicap data stop at ${stop}. Tour: ${tp} of 100 (S1).`
         : `No source covers ${a} ${h} handicap. Tour: ${tp} of 100 (S1).`;
   const lag = revealed && state === "model"
