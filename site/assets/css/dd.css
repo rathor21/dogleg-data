@@ -518,10 +518,36 @@ h2 + .text { margin-top: 20px; }
 .text :where(dt) { font-weight: 800; }
 .text dd + dt { margin-top: 14px; }
 
+/* The page of an article: byline, chart in the answer band, text on the left and a list of its parts on the right. */
+.byline { margin-top: 14px; font-weight: 600; }
+.chart-card { padding: 20px 22px 12px; background: #fff; color: var(--ink); border-radius: 6px; }
+.chart-card figcaption { margin-top: 10px; font-size: 15px; color: var(--soft); }
+.chart-unit { margin-bottom: 14px; font-size: 16px; font-weight: 600; }
+.chart svg .value { font-weight: 800; }
+.chart svg .digits.value { font-weight: 400; }
+.chart svg .soft { font-weight: 400; }
+.chart svg .halo { paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
+.panels { display: grid; grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr)); gap: 22px 28px; }
+.panels p { margin-bottom: 12px; font-size: 17px; line-height: 1.5; font-weight: 800; }
+.duo.is-side.is-article { gap: 40px 64px; }
+.side { position: sticky; top: 24px; display: grid; gap: 22px; }
+.toc a { display: block; padding: 10px 0; border-top: 1px solid var(--line); font-weight: 600; line-height: 1.3; text-decoration: none; }
+.toc a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.toc h2 { margin-bottom: 10px; font-size: 32px; color: var(--g); }
+.is-article section + section { margin-top: 56px; }
+.is-article .fold h3 { font-size: 24px; }
+.text + .folds { max-width: 66ch; margin-top: 24px; }
+.text .msg { font-weight: 400; }
+.text > ul.facts { display: flex; gap: 8px; margin-block: 22px; padding: 0; list-style: none; }
+.fold > dl { display: grid; gap: 6px; max-width: 66ch; overflow-wrap: anywhere; }
+.fold > dl dt { margin-top: 12px; font-weight: 800; }
+@media (max-width: 860px) { .side { position: static; } .side .toc { display: none; } }
+@media (max-width: 620px) { .chart-card { padding: 16px 14px 8px; } }
+
 /* ---------------------------------------------------------------- 12 figures and pictures */
 
 .figure { margin-block: 32px; }
-.figure :where(h3, .figure-title) { margin-bottom: 12px; font: 400 32px/1 var(--display); }
+.figure :where(h3, .figure-title), .chart-card :where(.figure-title) { margin-bottom: 12px; font: 400 32px/1 var(--display); }
 .figure figcaption, .source { margin-top: 10px; font-size: 15px; color: var(--soft); max-width: 72ch; }
 .band.is-rough .source { color: var(--gd); }
 .figure-links { display: flex; flex-wrap: wrap; gap: 0 18px; font-weight: 600; font-size: 16px; }
@@ -566,6 +592,10 @@ h2 + .text { margin-top: 20px; }
 .is-card .card-body > * { padding-block: 0; }
 .is-card .wrap { max-width: none; padding-inline: 48px; }
 .is-card .card-h1 { font-family: var(--display); line-height: .95; font-size: 68px; padding: 6px 48px 22px; background: var(--g); color: #fff; }
+/* An article's card: two lines of heading balance, and the links stay on the page. */
+.is-card:has(.chart-card, .hero-scene) .card-h1 { text-wrap: balance; }
+.is-card :is(.figure-links, .btns, .hero-legend, .hero-caption-row, .chart-card figcaption, .source a) { display: none; }
+.is-card .chart-card { padding-bottom: 18px; }
 .is-card :is(.controls, .dials, .step button, .see, .needs-js, .board-foot) { display: none; }
 
 /* ---------------------------------------------------------------- narrower screens */

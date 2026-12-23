@@ -229,9 +229,16 @@
       <ul><li>One point per line.</li><li>Bullets take the green.</li></ul>
       <blockquote>A quote or a paragraph to copy sits on pale rough.</blockquote>
     </div>
+    <!-- CHARTS. An article keeps its charts in site/<slug>/charts.js: a finding, a unit, a source and a draw() that returns SVG from
+         lines.js or bars.js. article-data.js beside it holds the numbers, written by scripts/seo/article-numbers.py from the analysis code.
+         scripts/seo/prerender.mjs puts each one in its slot in the page, and drawCharts() in assets/js/article.js redraws it at the reader's
+         width. scripts/seo/chart-images.mjs makes the images to download, in site/assets/img/ and site/assets/cite/, from the same draw().
+         The chart*.py files in analysis/ no longer make anything the site shows.
+         scripts/design/article-charts-check.mjs compares the numbers, the drawings and the pages.
+         The chart in the answer band goes in a .chart-card. site/tee-shot-distance/ is the example to copy. -->
     <figure class="figure">
       <h3>A 10 handicap needs 230 yards on a 360-yard par 4</h3>
-      <img src="../../site/assets/cite/002_chart5_quote_card_1280x720.png" width="1280" height="720" loading="lazy" alt="Sample chart: a 10 handicap on a 360-yard par 4 needs 230 yards off the tee">
+      <img src="../../site/assets/cite/002_chart5_quote_card_1280x720.png" width="1280" height="720" loading="lazy" alt="Sample chart: a 10 handicap needs 230 yards off the tee on a 360-yard par 4">
       <figcaption>Source: Shot Scope averages and the Dogleg Data model. The benchmark is an estimate.</figcaption>
       <p class="figure-links"><a href="#p-article">Link to this chart</a> <a href="#p-article">Full size</a></p>
     </figure>
