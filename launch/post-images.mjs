@@ -26,7 +26,7 @@ export const CARDS = {
   "009-01": ["shots-received/?i=15", "board", "18 shots", "for a 15.0 index in stroke play on this tee", [["18.6", "Course Handicap"], ["95%", "allowance"]], "From the Rules of Handicapping. Rating 73.1, slope 132, par 72."],
   "009-02": ["shots-received/?i=15&t2=69.8,121,72", null, "5 shots", "is what a 15.0 index gains or loses by picking a tee", [["18", "shots at 73.1 and 132"], ["13", "shots at 69.8 and 121"]], "From the Rules of Handicapping. Individual stroke play at 95%."],
   "009-03": ["shots-received/?i=-2.3", "board", "2 shots", "back to the course from a plus 2.3 index, on stroke indexes 18 and 17", [], "From the Rules of Handicapping. Stroke play at 95%."],
-  "009-04": ["shots-received/?i=15&f=fourball_match&o=24", null, "9 shots", "for a 24.0 index against a 15.0 in four-ball match play", [["17", "the 15.0 plays off"], ["26", "the 24.0 plays off"]], "From the Rules of Handicapping. Four-ball match play at 90%."],
+  "009-04": ["shots-received/?i=15&f=fourball_match&o=24", null, "9 shots", "for a 24.0 index against a 15.0 in four-ball match play", [["17", "Playing Handicap of the 15.0"], ["26", "Playing Handicap of the 24.0"]], "From the Rules of Handicapping. Four-ball match play at 90%."],
   "009-05": ["shots-received/?i=15", null, "18.6", "is the Course Handicap of a 15.0 index on this tee", [["+2.5", "for a 132 slope"], ["+1.1", "for a 73.1 rating"]], "From the Rules of Handicapping. Par 72."],
 
   "010-01": ["tee-height/?cs=95&u=1.3&t=1.3", "#tee-picture", "20", "players tested, and their usual tee height did not predict how far they drove it", [], "From an R&A and USGA test."],
@@ -51,7 +51,7 @@ export const CARDS = {
   "013-02": ["tee-picker/?d=225", "#hole", "4-iron", "left on a par 4 after a 225-yard drive from the 6,000-yard tees", [["6-iron", "what Longleaf plans for"]], "The par 4 is our estimate."],
   "013-03": ["tee-picker/?d=212", "#hole", "288 yd", "short of the chart: the nearest tees for a 212-yard drive", [["5,488 to 5,688", "the chart, between rows"], ["5,200", "the nearest set"]], "From the Tee It Forward chart and the USGA's suggested lengths."],
   "013-04": ["tee-picker/?d=225", null, "8,100 yd", "for a Tour player is the same test as 6,700 yards for an amateur", [], "From the 2011 Tee It Forward launch."],
-  "013-05": ["tee-picker/?d=225", null, "200.0 yd", "is the average drive of UK men with a 13 to 20 handicap", [["239.2 yd", "under a 6 handicap"], ["15%", "of distance comes from handicap"]], "Averages from the R&A."],
+  "013-05": ["tee-picker/?d=225", null, "200.0 yd", "is the average drive of UK men with a 13 to 20 handicap", [["239.2 yd", "under a 6 handicap"]], "Averages from the R&A."],
 
   "014-01": ["range-ball/?g=mid&c=165", "#range", "173 to 177", "yards with a premium ball, from a 165-yard mid iron on range balls", [], "From tests by Golf Monthly and GOLF.com."],
   "014-02": ["range-ball/?g=driver&c=254", "#range", "259 to 284", "yards with a premium ball, from a 254-yard drive on range balls", [["2.0%", "short in one test"], ["6.0%", "in another"], ["10.6%", "in a third"]], "From three published tests."],
@@ -90,7 +90,7 @@ export const CARDS = {
   "019-05": ["swing-tempo/?t=24-8", "#swing", null, "Hear a tour swing count", [], "Or type your own two times."],
 
   "020-01": ["drop-options/?h=15&r=150", "#hole", "0.16", "strokes better: go back to 175 in the fairway, and skip the lateral drop in the rough", [], DROP],
-  "020-02": ["drop-options/?h=15&s=bunker", "#hole", "5.46", "strokes to hole out if you drop outside the sand", [["4.29", "with a lateral drop in it"], ["2", "penalty strokes to get out"]], DROP],
+  "020-02": ["drop-options/?h=15&s=bunker", "#hole", "5.46", "strokes, 2 of them penalties, if you drop outside the sand", [["4.29", "lateral drop in the sand"]], DROP],
   "020-03": ["drop-options/?h=15&s=lost&e=1", "#hole", "0.20", "strokes better: go back to the tee, and skip the 2-stroke drop by the fairway", [], "An estimate for a 15 handicap. The drop needs Local Rule E-5."],
   "020-04": ["drop-options/?h=15&r=150", "#areas", null, "Drop from knee height", [], "If it rolls out twice, place it where the second drop hit the ground."],
   "020-05": ["drop-options/?h=15&r=150", "#hole", null, "Where should you drop?", [], "The Rules decide where you may drop. The model scores each spot."],
