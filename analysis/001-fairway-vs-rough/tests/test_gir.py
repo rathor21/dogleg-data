@@ -65,11 +65,12 @@ def test_proximity_inputs_match_the_source_log():
 
 
 def test_article_text_matches_the_results_file():
+    """The greens-hit chart and the sentences around it print the numbers in the results file."""
     with open(os.path.join(export.SITE, "fairway-vs-rough", "index.html"), encoding="utf-8") as f:
-        article = f.read()
+        article = " ".join(re.sub(r"<[^>]*>", " ", f.read()).split())
     c3 = export.read_results()["chart3"]
-    names = ["tour pro", "scratch", "10-handicap", "20-handicap", "30-handicap"]
-    pairs = ", ".join(f"{n} {f:.0f} and {r:.0f}" for n, f, r in zip(names, c3["fairway"], c3["rough_moderate"]))
-    assert pairs in article
-    assert f"a tour pro gives up {c3['gap'][0]:.0f} points of green-hitting chance and a 20-handicap gives up {c3['gap'][3]:.0f}" in article
+    names = ["Tour pro", "Scratch", "10 handicap", "20 handicap", "30 handicap"]
+    chart = " ".join(f"{n} {f:.0f}% Fairway {r:.0f}% Rough" for n, f, r in zip(names, c3["fairway"], c3["rough_moderate"]))
+    assert chart in article
+    assert f"a Tour pro gives up {c3['gap'][0]:.0f} points of green-hitting chance. A 20 handicap gives up {c3['gap'][3]:.0f}." in article
     assert f"The corrected figure is {c3['fairway'][3]:.0f}%" in article

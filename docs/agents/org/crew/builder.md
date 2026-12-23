@@ -18,7 +18,7 @@
 - At most 12 controls on the first screen. Show the inputs that change the answer most, four at most, as sliders or steppers at the top. Keep a button for each feature people come back for. Put the rest in a fold with a label that says what it holds.
 - No text under 14px at any width, inside pictures too.
 - Handicaps run 0 to 30 and the default is 15. `dd.js` holds the handicap control and remembers the reader's number. Each handicap gets a number or a plain sentence saying we have no data. A modeled number says "estimate" beside it.
-- The page's own CSS covers its picture. Colors, type, bands, tiles, controls, folds and tables come from `dd.css`. Never load `site.css`.
+- The page's own CSS covers its picture. Colors, type, bands, tiles, controls, folds and tables come from `dd.css`.
 - `node scripts/design/measure.mjs site /tmp/measure.json <page> --gate` exits 0 before you report.
 - Phone, tablet, and laptop widths with no console errors and no serious axe failures.
 - `node scripts/org/check.mjs <slug>` exits 0 before you report. It checks the text as the page prints it, so sentences built from names and numbers count.

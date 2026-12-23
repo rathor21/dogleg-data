@@ -2,7 +2,7 @@
 
 The evaluator's charter says a gate edit needs before-and-after judge scores and a comment on the Gate changelog issue. Nobody has posted this comment. Sunny approves it with the launch merge, and the evaluator posts it then.
 
-The judge has scored the three pilots. Each other tool gets its row when its redesign is done: score the live page with the old rubric, then the new page with the new one, one run each on the same judge model.
+The judge has scored every redesigned tool that has a suite, one run each on the same judge model. The first three were also scored live on their old rubrics. The other old pages were not, so their left column is blank. Small layout fixes followed the last run on most tools. Augusta 12, tee shot distance and fairway vs. rough have no suite, and the main session reviewed them by eye.
 
 ## Comment to post
 
@@ -47,6 +47,7 @@ Scores from before and after are on different claims, so a difference between th
 | Smash factor | | 0.948 |
 | Tee height | | 0.854 |
 | Weather carry | | 0.920 |
-| Each other tool, one row | | |
+| Shots received | | 0.875 |
+| Tee picker | | 0.906 |
 
 Holdout: the private scenarios were written against the old pages. The evaluator checks them against the new claims before the first gate run.

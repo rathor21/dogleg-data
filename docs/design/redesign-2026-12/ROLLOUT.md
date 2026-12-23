@@ -93,7 +93,7 @@ The guide is `.claude/skills/redesign-page/SKILL.md`. Two checks came out of the
 | 5. Practice and rules | Session shuffler, tempo trainer, drop options |
 | 6. Articles | Fairway vs. rough, tee shot distance, Augusta 12, ball flight laws |
 
-**Built on 2026-12-22.** Every tool and article has the new design except course handicap and tee picker, which are being built. Four builders worked side by side, each on one family of pictures. Judge scores are in [GATE_CHANGE.md](GATE_CHANGE.md).
+**Built on 2026-12-22.** Every tool and article has the new design. Four builders worked side by side, each on one family of pictures. Judge scores are in [GATE_CHANGE.md](GATE_CHANGE.md).
 
 Every page goes through the same loop in its own worktree:
 
