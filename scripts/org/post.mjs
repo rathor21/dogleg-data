@@ -30,7 +30,7 @@ export const BENCHMARKS = ["engineeringolf"];
 const QUEUE = new URL("../../docs/agents/post-queue.jsonl", import.meta.url);
 
 const NUMBER = /\d{1,3}(?:,\d{3})+(?:\.\d+)?(?!\d)|\d*\.\d+|\d+/g;
-const GOLF_TERM = /(?<![\d.,])\d{1,2}[- ](?:irons?|woods?|putt(?:s|ed)?|holes?|handicap(?:s|pers?)?)\b|\bpar[- ]\d{1,2}s?\b(?!%|[.,]\d)/gi;
+export const GOLF_TERM = /(?<![\d.,])\d{1,2}[- ](?:irons?|woods?|putt(?:s|ed)?|holes?|handicap(?:s|pers?)?)\b|\bpar[- ]\d{1,2}s?\b(?!%|[.,]\d)/gi;
 
 // Number words a draft could use to slip past NUMBER. "One" to "nine" stay out: "three-putt", "one of us".
 const NUMBER_WORD = /\b(?:ten|eleven|twelve|(?:thir|four|fif|six|seven|eigh|nine)teen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundreds?|thousands?|millions?|half|twice|double|triple|percent)\b/gi;
@@ -105,12 +105,16 @@ export function rankPosts(tweets, now = Date.now()) {
   };
 }
 
+export function readQueue() {
+  return readFileSync(QUEUE, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line));
+}
+
 function check(id, file) {
   const text = readFileSync(file, "utf8").trim();
   let problems;
   if (id === "riff") problems = riffProblems(text);
   else {
-    const entry = readFileSync(QUEUE, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)).find((e) => e.id === id);
+    const entry = readQueue().find((e) => e.id === id);
     if (!entry) throw new Error(`no queue entry ${id}`);
     problems = draftProblems(text, entry);
   }
@@ -118,28 +122,33 @@ function check(id, file) {
   return problems.length ? 1 : 0;
 }
 
+// One call to X's recent search. Never retried: each post read costs money.
+export function searchX(params) {
+  // curl, since the publisher's runs show the proxy attaching the token to curl's calls.
+  const url = `https://api.x.com/2/tweets/search/recent?${new URLSearchParams(params)}`;
+  const curl = spawnSync("curl", ["-sS", "-m", "60", "-w", "\n%{http_code}", "-H", "Authorization: Bearer proxy-attaches-the-token", url], { encoding: "utf8" });
+  if (curl.status !== 0) throw new Error(`could not reach X for "${params.query}": ${curl.stderr || curl.error?.message}`);
+  const [, body, status] = curl.stdout.match(/^([\s\S]*)\n(\d{3})$/);
+  if (status !== "200") throw new Error(`X answered ${status} for "${params.query}": ${body.slice(0, 300)}`);
+  try {
+    const answer = JSON.parse(body);
+    // X leaves out `data` when nothing matched, and says so in `meta`.
+    if (!answer.data && answer.meta.result_count !== 0) throw new Error("no data");
+    return answer;
+  } catch (error) {
+    throw new Error(`X answered 200 for "${params.query}", unreadable (${error.message}): ${body.slice(0, 300)}`);
+  }
+}
+
 function trends() {
-  const accounts = [];
-  for (const handle of BENCHMARKS) {
-    const query = new URLSearchParams({
+  const accounts = BENCHMARKS.map((handle) => {
+    const answer = searchX({
       query: `from:${handle} -is:retweet -is:reply`,
       max_results: "20",
       "tweet.fields": "created_at,public_metrics",
     });
-    // curl, since the publisher's runs show the proxy attaching the token to curl's calls.
-    const url = `https://api.x.com/2/tweets/search/recent?${query}`;
-    const curl = spawnSync("curl", ["-sS", "-m", "60", "-w", "\n%{http_code}", "-H", "Authorization: Bearer proxy-attaches-the-token", url], { encoding: "utf8" });
-    if (curl.status !== 0) throw new Error(`could not reach X for ${handle}: ${curl.stderr || curl.error?.message}`);
-    const [, body, status] = curl.stdout.match(/^([\s\S]*)\n(\d{3})$/);
-    if (status !== "200") throw new Error(`X answered ${status} for ${handle}: ${body.slice(0, 300)}`);
-    try {
-      const answer = JSON.parse(body);
-      // X leaves out `data` when nothing matched, and says so in `meta`.
-      accounts.push({ account: handle, ...rankPosts(answer.data ?? (answer.meta.result_count === 0 ? [] : null)) });
-    } catch (error) {
-      throw new Error(`X answered 200 for ${handle}, unreadable (${error.message}): ${body.slice(0, 300)}`);
-    }
-  }
+    return { account: handle, ...rankPosts(answer.data ?? []) };
+  });
   console.log(JSON.stringify(accounts, null, 2));
   return 0;
 }

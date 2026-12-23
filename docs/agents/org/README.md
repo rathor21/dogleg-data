@@ -2,7 +2,7 @@
 
 Three cloud scheduled tasks build and run doglegdata.com with no standing time from Sunny. This folder holds their charters. Each task reads this file and its own charter at the start of every run.
 
-The decisions behind every rule here live on the map, [Map: Dogleg Data agent org](https://github.com/rathor21/dogleg-data/issues/39). A charter that disagrees with a closed map ticket loses. Change a rule through a PR under the gate-edit rule: before-and-after evidence, and a line in [Gate changelog](https://github.com/rathor21/dogleg-data/issues/64) when it touches the gate.
+The decisions behind every rule here live on the map, [Map: Dogleg Data agent org](https://github.com/rathor21/dogleg-data/issues/39). A charter that disagrees with a closed map ticket loses. One change since: on 2026-12-23 Sunny added comments on posts by people who have not engaged us, which [issue 46](https://github.com/rathor21/dogleg-data/issues/46) had ruled out. Agents write them and a person sends them; the rest of issue 46 stands. Change a rule through a PR under the gate-edit rule: before-and-after evidence, and a line in [Gate changelog](https://github.com/rathor21/dogleg-data/issues/64) when it touches the gate.
 
 ## Who does what
 
@@ -10,7 +10,7 @@ The decisions behind every rule here live on the map, [Map: Dogleg Data agent or
 |---|---|---|---|---|
 | Conductor | [conductor.md](conductor.md) | Hourly, plus on each merge to main | Picks the top ready issue, plans, directs the build crew, opens PRs | Merges, posts to X, requests repo access |
 | Evaluator | [evaluator.md](evaluator.md) | On PRs to main, plus hourly | Done contracts, the holdout set, the gate, merges, the soak live check, promotion, reverts, audits, the gate changelog | Builds features |
-| Publisher | [publisher.md](publisher.md) | Three times a day | X posts and replies through the relay, post metrics, the Monday scoreboard, the backlog order, LinkedIn drafts for Sunny, playbook pruning | Edits site code |
+| Publisher | [publisher.md](publisher.md) | Three times a day | X posts and replies through the relay, comments for Sunny to send, post metrics, the Monday scoreboard, the backlog order, LinkedIn drafts for Sunny, playbook pruning | Edits site code |
 
 The conductor runs five subagents, one at a time, five at most per run. Their briefs sit in [crew/](crew/): researcher, builder, writer, artist, search specialist.
 
@@ -22,9 +22,9 @@ This table is the one place that names a model. A subagent's row is the `model` 
 |---|---|
 | Conductor, evaluator | Opus 5.6 |
 | Builder, artist | Opus 5.6 (`opus`) |
-| Researcher, writer, search specialist, scoreboard writer, post judge | Sonnet 5.5 (`sonnet`) |
+| Researcher, writer, search specialist, scoreboard writer, post judge, comment judge | Sonnet 5.5 (`sonnet`) |
 | Judge | Sonnet 5.5 (`sonnet`). Changing it is a gate edit: rescore shipped tools first. |
-| Publisher | Opus 5.6. It writes every X post. |
+| Publisher | Opus 5.6. It writes every X post and comment. |
 
 The three tasks' own models are set in their cloud task configs. Change the config and this table together.
 
@@ -40,13 +40,14 @@ The three tasks' own models are set in their cloud task configs. Change the conf
 | Usage ledger | [Usage ledger](https://github.com/rathor21/dogleg-data/issues/69), one comment per run | | Every task, at the end of each run |
 | Post queue | `docs/agents/post-queue.jsonl` on main, append only | | The writer, through the tool's PR |
 | Post log | [Post log](https://github.com/rathor21/dogleg-data/issues/70), one comment per post | | The publisher |
+| Comments to send | The open `org:control` issue with that title, body rewritten in place by `scripts/org/engage.mjs` | 5 waiting, 24 hours each | The publisher |
 
 No state file changes on main outside a PR. The ledger and the post log live in issues for that reason.
 
 ## Labels
 
 - One issue per tool moves through `stage:spec` → `stage:contract` → `stage:build` → `stage:review` → `stage:unlisted` → `stage:live`. Add the new stage label and remove the old one in the same edit.
-- `ready-for-agent`: backlog work any agent may take. `ready-for-human`: waits on Sunny (LinkedIn drafts, the Justin Kraft preview).
+- `ready-for-agent`: backlog work any agent may take. `ready-for-human`: waits on Sunny (LinkedIn drafts, comments to send, the Justin Kraft preview).
 - `shelved`: the tool missed the judge bar five times. The publisher's weekly review may bring it back.
 - `org:paused` on Org control stops every task. `org:control` marks the org's own issues.
 
@@ -81,7 +82,7 @@ Before each subagent or judge run, call `node scripts/org/usage.mjs`. A stop end
 - **Design.** `.impeccable.md` is the source of truth for every page: one question, one answer and one picture on the first screen, at most 12 controls there, no text under 14px, handicaps 0 to 30. Pages use the shared parts shown in `docs/design/parts.html`. Tools carry no generated art.
 - **Standing content rules.** Art of a real place must look like the real place: generate from scratch and fit the camera to the art. Justin Kraft's first-user role stays private. Benoit's data stays out.
 - **Prose** follows Sunny's stop-slop rules: no em dashes, no words ending in -ly used as adverbs, active voice, plain statements, no throat-clearing.
-- **Pings** go through the `PushNotification` tool, one line under 200 characters naming the issue to open. Only three events ping Sunny: a LinkedIn draft is ready, an automatic pause fired, and the Monday scoreboard.
+- **Pings** go through the `PushNotification` tool, one line under 200 characters naming the issue to open. Only four events ping Sunny: a LinkedIn draft is ready, comments are ready to send, an automatic pause fired, and the Monday scoreboard.
 - **One tool in flight.** A tool is in flight from `stage:spec` through `stage:review`. Once the evaluator merges it and moves it to `stage:unlisted`, the conductor starts the next tool while the 4-hour soak runs. A revert or failed soak check on a shipped tool jumps ahead of new work. Small fixes to shipped pages may run between stages.
 - **Budget.** Work starts only under 0.60 on both usage windows; in the 6 hours before the weekly reset, both caps rise to 0.90. Shed order near the cap: new build work, then hillclimb attempts, then routine posts. The evaluator's live checks and reverts stop last.
 
