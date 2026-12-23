@@ -43,6 +43,10 @@ Scores from before and after are on different claims, so a difference between th
 | Drop options | | 0.948 |
 | Practice shuffler | | 0.971 |
 | Swing tempo | | 0.823 |
+| Swing speed | | 0.948 |
+| Smash factor | | 0.948 |
+| Tee height | | 0.854 |
+| Weather carry | | 0.920 |
 | Each other tool, one row | | |
 
 Holdout: the private scenarios were written against the old pages. The evaluator checks them against the new claims before the first gate run.

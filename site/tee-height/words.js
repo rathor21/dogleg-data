@@ -46,7 +46,7 @@ export function words(tee, st) {
   function answer() {
     const facts = (...list) => `<ul class="facts">${list.map(([n, t]) => `<li><b>${n}</b>${t}</li>`).join("")}</ul>`;
     const warn = untested.length ? `<p><b>${untested.join(" and ")} ${untested.length > 1 ? "are" : "is"} outside the heights the tests cover,</b> ${range}.</p>` : "";
-    const source = `<p class="source">An estimate from our ball flight model and an R&amp;A and USGA test of tee heights.</p>`;
+    const source = `<p class="source">Height is from the ground to the bottom of the ball. An estimate from our flight model and an R&amp;A and USGA test.</p>`;
     if (v.equal) {
       return `<div class="tile is-red">${v.carry_usual_text}</div><p class="unit">${unit} of carry from a ${from} tee, an estimate</p>`
         + facts([v.total_usual_text, `${unit} with the roll, estimate`], [inch(US_OPEN.mean), "average tee, 2021 US Open"])
