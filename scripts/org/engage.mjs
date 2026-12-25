@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Finds X posts worth a comment, checks the comments the publisher wrote, and
-// puts them in front of Sunny with the reply filled in. Sunny taps send.
+// puts them in front of Sunny with a link that opens the reply. Sunny sends it.
 // No command here sends anything to X: X's API refuses a reply to someone who
 // did not mention or quote us first, and its rules ban automating the browser.
 //
@@ -86,13 +86,14 @@ export function rankCandidates(found, { topics, never }, now = Date.now()) {
       if (tweet.reply_settings && tweet.reply_settings !== "everyone") return false;
       return named || (tweet.public_metrics.impression_count ?? 0) >= MIN_TOPIC_VIEWS;
     })
-    .map(({ tweet, author, named }) => {
+    .map(({ tweet, author, named, followers }) => {
       const hours = Math.max((now - Date.parse(tweet.created_at)) / HOUR, 0.25);
       const m = tweet.public_metrics;
       return {
         target: tweet.id,
         author,
         named,
+        followers, // only for topic searches; a named person's count is not read
         posted_at: tweet.created_at,
         hours_old: Number(hours.toFixed(1)),
         views: m.impression_count ?? 0,
@@ -120,9 +121,12 @@ function scout(hours, withTopics) {
   if (withTopics) {
     for (const query of topicQueries(list)) {
       const fields = `${common["tweet.fields"]},author_id`;
-      const answer = searchX({ ...common, query, sort_order: "relevancy", "tweet.fields": fields, expansions: "author_id", "user.fields": "username" });
-      const names = new Map((answer.includes?.users ?? []).map((u) => [u.id, u.username]));
-      found.push(...(answer.data ?? []).map((tweet) => ({ tweet, author: names.get(tweet.author_id), named: false })));
+      const answer = searchX({ ...common, query, sort_order: "relevancy", "tweet.fields": fields, expansions: "author_id", "user.fields": "username,public_metrics" });
+      const users = new Map((answer.includes?.users ?? []).map((u) => [u.id, u]));
+      found.push(...(answer.data ?? []).map((tweet) => {
+        const user = users.get(tweet.author_id);
+        return { tweet, author: user?.username, followers: user?.public_metrics?.followers_count, named: false };
+      }));
     }
   }
   console.log(JSON.stringify(rankCandidates(found, list), null, 2));
@@ -183,19 +187,19 @@ export function mergeSlate(earlier, added, now = Date.now()) {
 
 const postUrl = (item) => `https://x.com/${item.author}/status/${item.target}`;
 
-// Opens X's composer with the text filled in. The person can edit it, and only they can send it.
+// Opens X's composer on the right post. Only the person can send. The text stays out of the
+// link: a cloud session's writes to GitHub came back with the longer links broken (issue 191).
 export function sendUrl(item) {
   if (item.kind === "repost") return postUrl(item);
-  const params = item.kind === "quote" ? { text: item.text, url: postUrl(item) } : { in_reply_to: item.target, text: item.text };
-  const query = Object.entries(params).map(([k, v]) => `${k}=${encodeURIComponent(v).replace(/[()']/g, (c) => `%${c.charCodeAt(0).toString(16)}`)}`);
-  return `https://x.com/intent/tweet?${query.join("&")}`;
+  const query = item.kind === "quote" ? `url=${encodeURIComponent(postUrl(item))}` : `in_reply_to=${item.target}`;
+  return `https://x.com/intent/tweet?${query}`;
 }
 
 const DATA = /<!-- slate (.*) -->/g;
 
 export function slateBody(items) {
   const lines = [
-    "Comments the publisher wrote for the Dogleg Data account. Switch X to it, open a link, read it, tap send. Edit anything you like. Skip any you don't: it drops off a day after the post went up.",
+    "Comments the publisher drafted for the Dogleg Data account. Switch X to it, read the post, copy the draft, open the reply, paste and send. Put it in your own words where you can: X hides replies it takes for machine-written. Skip any you don't like: it drops off a day after the post went up.",
     "",
   ];
   const waiting = items.filter(isWaiting);
@@ -203,8 +207,9 @@ export function slateBody(items) {
     const until = new Date(Date.parse(item.posted_at) + FRESH_HOURS * HOUR);
     const when = until.toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit" });
     lines.push(`### ${i + 1}. ${KINDS[item.kind]}: ${item.author}`, "", item.why.replaceAll("@", ""), "");
-    if (item.text) lines.push(...item.text.split("\n").map((l) => `> ${l}`), "");
-    const label = item.kind === "repost" ? "Open the post and tap repost" : "Open it in X, filled in";
+    // A code block: GitHub puts a copy button on it, and nothing in it turns into markup.
+    if (item.text) lines.push("~~~text", item.text.replaceAll("~~~", ""), "~~~", "");
+    const label = { repost: "Open the post and tap repost", quote: "Open the quote post in X" }[item.kind] ?? "Open the reply in X";
     lines.push(`**[${label}](${sendUrl(item)})** · [see the post](${postUrl(item)}) · good until ${when} New York`, "");
   });
   if (!waiting.length) lines.push("Nothing waiting.", "");
