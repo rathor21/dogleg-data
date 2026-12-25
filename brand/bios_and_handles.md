@@ -30,9 +30,17 @@ Verify availability at signup. If a preferred handle is taken, check whether the
 
 Profile fields: the website slot carries https://doglegdata.com. The avatar is the white mark with the pink dot on a green circle (`#0c5239`, `#f6b3c6`). The banner is a flat map of a dogleg hole on pale rough, with the mark, the name and the tagline set on top (`Gemini_Image_Prompts.md`, prompt C).
 
-### Pinned tweet
+### Pinned post
 
-Pin the Fairway vs. Rough launch thread on day one and leave it through phases 1 and 2. It carries the hero chart, the dashboard link, and the scramble-read invite, which makes it the whole brand in one artifact. Replace it only when something stronger exists: part 2, or a post a podcast has cited. Whenever the pin changes, confirm the new pin still ends with the invite ("Bring a real scramble read. I'll run it through the model."), since that line feeds the recurring format.
+Rewritten 2026-12-25 after the [reach audit](../docs/plans/2026-12-25-x-reach-audit.md). The account has no pinned post, so a golfer who taps the name from a comment finds nothing that says what it is. Sunny posts this by hand and pins it, since the relay cannot pin:
+
+> Most golf advice comes from people who play for a living.
+>
+> I check it against real data for handicaps 0 to 30. Every number has a source, and my estimates say so.
+>
+> Start with the putt your buddies never give you: https://doglegdata.com/make-putt/
+
+Replace it when a post of ours does better on its own.
 
 ---
 

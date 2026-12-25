@@ -33,7 +33,7 @@ Five shapes to try in the test slot, 2026-12-28 to 2027-01-24. [publisher.md](pu
 | One-line contrast | We fuss over the small thing and wing the big one | riff | Golfers will read a two-foot putt from both sides, then hit 3-wood over a lake on a hunch. |
 | Ban the easy answers | Rule out the obvious picks, raise the stakes, ask | riff | You can't say driver, putter or 7-iron.<br><br>One club has to save your bogey on the last. What are you pulling? |
 | Tiny moment | Skip the famous thrill and name the small one every golfer knows | riff | Forget the eagle. The best feeling in golf is finding your ball two steps past where everyone else was looking. |
-| Problem, then page | A problem from the course, then the page that settles it. Link entries only | 015-05 | Your buddy swears he never misses from 8 feet. Have him guess his number, then show him what Arccos has for his handicap.<br><br>https://doglegdata.com/make-putt/ |
+| Problem, then page | A problem from the course, then the page that settles it. Link entries only | 015-05 | Your buddy swears he never misses from 8 feet. Have him guess his number, then show him my model's number for his handicap.<br><br>https://doglegdata.com/make-putt/ |
 
 Every rule below holds. The question shapes count toward the one question a day. Each example may go out once, after the same check and judge as any draft. After that, never send a close copy.
 

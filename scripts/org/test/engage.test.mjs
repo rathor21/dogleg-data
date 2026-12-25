@@ -74,6 +74,11 @@ describe("rankCandidates", () => {
     assert.deepEqual(ids([{ tweet: quiet, author: "c", named: true }]), ["5"]);
   });
 
+  it("carries a stranger's follower count", () => {
+    const found = [{ tweet: tweet("1"), author: "a", followers: 812, named: false }];
+    assert.equal(rankCandidates(found, list, now)[0].followers, 812);
+  });
+
   it("reads a hyphen as a space", () => {
     assert.deepEqual(pagesFor("A Hole-In-One!", list.topics), ["016"]);
   });
@@ -126,11 +131,12 @@ describe("the issue", () => {
     assert.equal(readSlate(slateBody([item({ text })]))[0].text, text);
   });
 
-  it("fills in the reply, and points a quote and a repost at the post", () => {
+  it("opens the reply, and points a quote and a repost at the post", () => {
     const reply = new URL(sendUrl(item()));
     assert.equal(reply.searchParams.get("in_reply_to"), "2135435225899688312");
-    assert.equal(reply.searchParams.get("text"), item().text);
-    assert.doesNotMatch(sendUrl(item({ text: "a (b)" })), /[()]/); // a bracket would end the Markdown link
+    assert.equal(reply.searchParams.get("text"), null); // long links came back broken from GitHub
+    assert.ok(slateBody([item()]).includes(`~~~text\n${item().text}\n~~~`)); // the text sits in a block to copy
+    assert.equal(slateBody([item({ text: "a\n~~~\nb" })]).match(/^~~~/gm).length, 2); // no text can close its block
     assert.equal(new URL(sendUrl(item({ kind: "quote" }))).searchParams.get("url"), "https://x.com/adamyounggolf/status/2135435225899688312");
     assert.equal(sendUrl(item({ kind: "repost" })), "https://x.com/adamyounggolf/status/2135435225899688312");
   });
@@ -169,7 +175,7 @@ describe("an answer to someone who replied to us", () => {
     assert.ok(problems({ kind: "answer", entry: "none", text: "It's at doglegdata.com" }).some((p) => p.includes("link not in the entry")));
   });
 
-  it("fills in a reply and is logged as a comment", () => {
+  it("opens a reply and is logged as a comment", () => {
     assert.equal(new URL(sendUrl(reply)).searchParams.get("in_reply_to"), reply.target);
     assert.equal(matchSent([reply], [{ id: "14", referenced_tweets: [{ type: "replied_to", id: reply.target }] }])[0].kind, "comment");
   });
