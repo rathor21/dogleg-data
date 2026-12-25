@@ -50,3 +50,6 @@
 
 - The model and the URL take every whole handicap from 0 to 30. 26 to 30 are modeled (30: 160 yd fairway 3.94 strokes, 3.91 at 25).
 - The page still shows seven buttons. A link with `h=22` works and shows "22 handicap" with no button pressed. A handicap stepper belongs to the redesign.
+
+## Inbound links (conductor, 2026-12-25)
+- Added the links from `tee-shot-distance/` (end of "When does the safe club pay?", `?s=lost`) and `augusta-12/` (end of the April 14, 2019 chapter). `check.mjs` on both pages: exit 0.
