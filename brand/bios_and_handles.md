@@ -32,7 +32,7 @@ Profile fields: the website slot carries https://doglegdata.com. The avatar is t
 
 ### Pinned post
 
-Rewritten 2026-12-25 after the [reach audit](../docs/plans/2026-12-25-x-reach-audit.md). The account has no pinned post, so a golfer who taps the name from a comment finds nothing that says what it is. Sunny posts this by hand and pins it, since the relay cannot pin:
+Rewritten 2026-12-25 after the [reach audit](../docs/plans/2026-12-25-x-reach-audit.md). The pin today is a post about one tool, the ball flight simulator ([2106044342905229705](https://x.com/doglegdata/status/2106044342905229705), 2026-10-02). This one says what the whole account is, for a golfer who taps the name from a comment. Sunny posts it by hand and pins it in place of the old one, since the relay cannot pin:
 
 > Most golf advice comes from people who play for a living.
 >

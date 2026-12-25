@@ -6,7 +6,7 @@ The post's author sells X growth services, so each number below was checked in [
 
 ## Where we stand
 
-Read from public pages at 03:02 UTC: 1 follower, 58 following, no pinned post found. Twelve posts since 2026-12-21: 2 to 10 views each on the 11 with a count, median 4, no likes. Two comments: 74 views and 2 likes under Adam Young's post, 4 views under Cordie Walker's.
+Read from public pages at 03:02 UTC: 1 follower, 58 following. X's API, read by the evaluator at the gate, gives one pinned post: [2106044342905229705](https://x.com/doglegdata/status/2106044342905229705), the ball flight simulator, from 2026-10-02, 44 views. Twelve posts since 2026-12-21: 2 to 10 views each on the 11 with a count, median 4, no likes. Two comments: 74 views and 2 likes under Adam Young's post, 4 views under Cordie Walker's.
 
 ## The ten reasons
 
@@ -15,7 +15,7 @@ Read from public pages at 03:02 UTC: 1 follower, 58 following, no pinned post fo
 | 1 | Posts once or twice a day | No | 3 a day, about 4 to 5 hours apart | Posts leave For You after 48 hours. An author's second post in one feed keeps 63% of its score | Keep 3. More posts would muddy the shape test, and the relay stops at 3 |
 | 2 | Only replies | No | 12 posts, 2 comments | A reply to a stranger never enters For You. It shows in the thread | Comments introduce us. They do not replace posts |
 | 3 | Writes for likes | In part | 0 likes, so no sign either way | Like 0.7, reply 5, quote 7, send by DM 5, copy link 20. The post also says to chase saves; we found no weight for a bookmark | Ties go to the draft a golfer would send to a friend |
-| 4 | Forgets strangers | Yes | The first six posts read like page notes. No pinned post | A stranger's feed scores us at 75% | A pinned post, in `brand/bios_and_handles.md`. The voice page already fixed the rest |
+| 4 | Forgets strangers | Yes | The first six posts read like page notes. The pinned post covers one tool, not the account | A stranger's feed scores us at 75% | A new pinned post, in `brand/bios_and_handles.md`. The voice page already fixed the rest |
 | 5 | No mutuals | **Yes, the biggest one** | 1 follower. The ten people we watch are coaches and brands with their own crowds | A likely reply to an original post counts 5, or 20 when two people follow each other | One comment in three goes to an account under 5,000 followers. Sunny follows golfers who answer |
 | 6 | Wastes the first two hours | No | We post at 09:00, 13:00 and 18:00 New York | A post can get a lift for 2 hours if it is original, has under 200 feed views, and its author has 50,000 followers or fewer | Nothing yet. We qualify on every count |
 | 7 | Quotes what is viral | No | No quote posts | Posts that quote the same post or reuse the same image compete for one place | Keep drawing our own images |
