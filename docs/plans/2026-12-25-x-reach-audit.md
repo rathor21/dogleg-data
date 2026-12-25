@@ -23,6 +23,24 @@ Read from public pages at 03:02 UTC: 1 follower, 58 following. X's API, read by 
 | 9 | Drops good ideas | Yes | Each entry went out once, for 10 views at most | An old post is gone after 48 hours; a new one starts fresh | One second try a week, in `publisher.md` |
 | 10 | Hidden and does not know | **Not known** | Views this low on a verified account fit a label, or fit 1 follower | Labels drop a post for strangers. X shows them at x.com/i/jf/under_the_hood | Sunny opens that page. No agent can |
 
+### Where each number sits
+
+Paths are in [x-algorithm at 303c941](https://github.com/xai-org/x-algorithm/tree/303c941ad2758d42e51c1224782d25782e9dcdb6).
+
+| Rows | Number | File and name |
+|---|---|---|
+| 1, 9 | 48 hours | `home-mixer/params/config.rs`, `MAX_POST_AGE` |
+| 1 | 63% | `vm-ranker/params.rs`, `AuthorDiversityDecay` 0.5 and `AuthorDiversityFloor` 0.25, put together by `diversity_multiplier` in `xai-value-model/scoring.rs`: 0.75 x 0.5 + 0.25 = 0.625 |
+| 2 | Replies to strangers left out | `home-mixer/filters/oon_retweet_reply_filter.rs`, with `EnablePhoenixOonReplies` false in `home-mixer/params/param.rs` |
+| 3, 5 | 0.708, 5, 7, 5, 20 | `home-mixer/params/param.rs`: `FavoriteWeight`, `ReplyWeight`, `QuoteWeight`, `ShareViaDmWeight`, `ShareViaCopyLinkWeight` |
+| 4 | 75% | `vm-ranker/params.rs`, `OonWeightFactor` |
+| 5 | 20 for mutual follows | `ReplyWeight` 5 plus `BidirectionalFollowReplyWeightBoost` 15, `home-mixer/params/param.rs`. Original posts only: `docs/BIDIRECTIONAL_BOOST_CHANGE.md` |
+| 6 | 2 hours, 200 views, 50,000 followers | `home-mixer/params/param.rs`: `ColdStartMaxPostAgeSecs`, `ColdStartImpressionThreshold`, `ColdStartFollowerCap`. Originals only: `cold_start_base_eligible` in `home-mixer/scorers/author_cold_start.rs` |
+| 7 | One place for the same post or image | `vm-ranker/scoring/content_dedup.rs` |
+| 8 | No effect from a direct link | The comment above `FavoriteWeight`, `home-mixer/params/param.rs` |
+| 10 | Labels drop a post | `visibility-filtering/rules/levels.rs` |
+| Risk below | `llm_slop_post`, 30 days; `llm_slop_user`, 7 days | `abuse-enforcement-service/service-lib/rules/enforcement_post.yaml` and `enforcement_user.yaml`. What each label hides: `visibility-filtering/rules/levels.rs` |
+
 ## Posts that reached the most strangers
 
 The prompt asks for ten and what they share. We have one: the comment under Adam Young's post, 74 views. The 11 posts with a count had 46 between them. It was a joke about the exact thing he had said, with no number and no link. One comment is a lead, not a pattern, and the second comment got 4.
