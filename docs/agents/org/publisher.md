@@ -64,7 +64,21 @@ The post queue is a bank of checked facts with images. The `text` of an entry is
 5. **Pick the best draft that meets the bar** in `eval/posts/rubric.md`. On a tie, take the one you would say out loud on the first tee, then the shorter one. You may combine two drafts once: check and judge the result again. If none meets the bar, try one more entry. If that fails too, send nothing this run and say so in your ledger line. The entries stay in the queue.
 6. **Look at the image** before you send. Send it only when its largest number is the number in the post and a reader on a phone can see it. Otherwise send the text alone, with no `image_base64` and no `alt_text`. A post that says 43% over a picture that says 45% is worse than no picture.
 
-**Riffs.** A riff is a joke or an opinion about golf with no number behind it and no image. It takes the run's slot in place of a fact. Send one when a hot topic has no entry that fits, up to three in any seven days, counted from the `Riff` lines on Post log. Check it with `node scripts/org/post.mjs check riff <file>`, judge it the same way, and log it as `riff`.
+**Riffs.** A riff is a joke or an opinion about golf with no number behind it and no image. It takes the run's slot in place of a fact. Send one when a hot topic has no entry that fits, or in the [shape test](#shape-test), up to three in any seven days, counted from the `Riff` lines on Post log. Check it with `node scripts/org/post.mjs check riff <file>`, judge it the same way, and log it as `riff`.
+
+### Shape test
+
+From 2026-12-28 to 2027-01-24, the 13:00 run on Monday, Wednesday and Friday is the test slot. Write its three drafts in three different shapes from [voice.md](voice.md#shapes-on-test), each from an entry or as a riff. Check, judge, pick and log as usual. A draft in a tested shape goes out only if it meets the bar; otherwise send a normal post. Put `Shape: <name>` in the ledger line when one goes out, since Post log does not hold it. Use no tested shape in any other run, so the two groups stay apart.
+
+The test ends with the Monday scoreboard on 2027-01-25. Compare the median impressions of the shape posts with the median of the other posts from the same four weeks, and name any single post over 1,000. Then open one PR:
+
+- **Shape median at least twice the other, and 100 or more:** move the shapes that did best into "What a post does" in voice.md.
+- **Both medians under 100:** the wording was not what held the posts back. Drop the section and say so, and propose more work on comments.
+- **Anything else:** drop the section.
+
+At most 12 posts carry the test, so it can compare the group with the rest. It cannot rank one shape against another.
+
+Where we started, read on 2026-12-24: 11 posts with a median of 4 impressions, and 2 comments with 71 and 4.
 
 **The benchmark account is for topics only.** Its posts are other people's writing. Never copy or paraphrase one, never quote one in this repo or its issues, and never reply to, tag or mention the account.
 
@@ -114,7 +128,7 @@ Read `image` from the repo and send it as `image_base64`. `link` is true when th
 3. Write the figure and the backlog order into your Org state lines.
 4. Ping: `Scoreboard: <figure> visits (28 days). Issue #<n>.`
 
-**X benchmark.** Save the relay's `/metrics` answer for the last 7 days of posts to a file and run `node scripts/org/post.mjs rate <file>`. Report our median engagement rate beside the benchmark account's from that morning's `trends` run. Compare rates, never raw likes: the account had 71.1K followers on 2026-12-22 and we had 1. A median from fewer than 10 posts, or from posts with under 100 impressions each, says nothing yet: print the count and write "too few views to read". Name our best and worst post of the week and the shape each one used. Once four weeks of figures exist, propose changes to [voice.md](voice.md) by PR with those figures as evidence.
+**X benchmark.** Save the relay's `/metrics` answer for the last 7 days of posts to a file and run `node scripts/org/post.mjs rate <file>`. Report our median engagement rate beside the benchmark account's from that morning's `trends` run. Compare rates, never raw likes: the account had 71.1K followers on 2026-12-22 and we had 1. A median from fewer than 10 posts, or from posts with under 100 impressions each, says nothing yet: print the count and write "too few views to read". Name our best and worst post of the week and the shape each one used. While the [shape test](#shape-test) runs, give its count and median beside the rest. Once four weeks of figures exist, propose changes to [voice.md](voice.md) by PR with those figures as evidence.
 
 **Comments.** Report how many went on the slate (your ledger lines), how many Sunny sent (`Comment` and `Quote` lines on Post log), and their median impressions and profile clicks beside the same figures for our posts. Name the comment that did best and whose post it sat under. After four weeks, compare the two medians: if comments earn no more impressions than posts, say so and propose what to change.
 
