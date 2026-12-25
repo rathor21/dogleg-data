@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { alreadyLogged, claimComment, claimHolder, formatReading, isPaused, isStuck, lastVerdict, ledgerComment, postLogLine, waitingEntries } from "../org.mjs";
+import { alreadyLogged, claimComment, claimHolder, formatReading, fromOwner, isOurPr, isPaused, isStuck, lastVerdict, ledgerComment, postLogLine, waitingEntries } from "../org.mjs";
 
 describe("org steps", () => {
   it("sees the pause label", () => {
@@ -101,6 +101,31 @@ describe("stuck PRs", () => {
     assert.equal(isStuck(pr, now), true);
     assert.equal(isStuck({ ...pr, headRef: "tool/009-shots-received" }, now), false);
     assert.equal(isStuck({ ...pr, lastCommitAt: "2026-12-21T21:35:00Z" }, now), false);
+  });
+});
+
+describe("who wrote it", () => {
+  const now = Date.parse("2026-12-25T04:00:00Z");
+  const by = (login, id, body) => ({ login, id, body, created_at: "2026-12-25T03:50:00Z" });
+
+  it("ignores a stranger's claim, verdict and log line", () => {
+    const claims = [by("stranger", 1, claimComment("conductor", "x")), by("rathor21", 2, claimComment("conductor", "x"))];
+    assert.equal(claimHolder(fromOwner(claims), "conductor", now).id, 2);
+    assert.equal(lastVerdict(fromOwner([by("rathor21", 1, "Gate: pass"), by("stranger", 2, "Gate: FAIL")])), "pass");
+    const log = fromOwner([by("stranger", 1, postLogLine("005-01", "2135380240192970967", "", "t"))]);
+    assert.deepEqual(waitingEntries(["005-01"], log.map((c) => c.body)), ["005-01"]);
+  });
+
+  it("drops a comment with no author, and a look-alike login", () => {
+    assert.deepEqual(fromOwner([{ body: "x" }, by(null, 1, "x"), by("rathor21-bot", 2, "x")]), []);
+  });
+
+  it("takes only rathor21's PRs from a branch of this repo", () => {
+    assert.equal(isOurPr({ login: "rathor21", headRepo: "rathor21/dogleg-data" }), true);
+    assert.equal(isOurPr({ login: "stranger", headRepo: "stranger/dogleg-data" }), false);
+    assert.equal(isOurPr({ login: "rathor21", headRepo: "stranger/dogleg-data" }), false);
+    assert.equal(isOurPr({ login: "stranger", headRepo: "rathor21/dogleg-data" }), false);
+    assert.equal(isOurPr({ login: "rathor21", headRepo: null }), false); // a deleted fork
   });
 });
 

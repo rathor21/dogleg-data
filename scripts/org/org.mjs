@@ -17,6 +17,10 @@
 //       Lists open PRs to main whose last gate verdict is FAIL and whose
 //       branch has had no commit for STUCK_HOURS. Tool PRs are left out.
 //
+//   node scripts/org/org.mjs prs
+//       Lists the open PRs to main, oldest first, in two groups: "ours" may go
+//       through the gate, "outside" waits for Sunny.
+//
 //   node scripts/org/org.mjs postlog <entry id | reply | riff | comment | quote | repost> <X post id>
 //   node scripts/org/org.mjs postlog <entry id> skipped "<reason>"
 //       Writes one comment on "Post log" and reads it back. Safe to rerun: an
@@ -25,6 +29,9 @@
 //   node scripts/org/org.mjs queue
 //       Counts the X posts on main that are neither sent nor skipped, and says
 //       whether the queue has drained (DRAINED_AT or fewer). Exit 2: unread.
+//
+// The repo is public, so anyone can comment or open a PR. Every command here
+// reads only comments by OWNER, the account the agents write as.
 //
 // Agents: conductor, evaluator, publisher.
 
@@ -35,7 +42,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-export const REPO = "rathor21/dogleg-data";
+export const OWNER = "rathor21";
+export const REPO = `${OWNER}/dogleg-data`;
 export const CONTROL_ISSUE = 63;
 export const LEDGER_ISSUE = 69;
 export const POST_LOG_ISSUE = 70;
@@ -57,6 +65,37 @@ function run(command, args, options = {}) {
 
 export function isPaused(labels) {
   return labels.some((label) => (label.name ?? label) === PAUSE_LABEL);
+}
+
+export function fromOwner(comments) {
+  return comments.filter((c) => c.login === OWNER);
+}
+
+// Only a branch of this repo, in a PR the owner's account opened. A fork's
+// branch can change after the gate reads it, and a deleted fork has no repo.
+export function isOurPr({ login, headRepo }) {
+  return login === OWNER && headRepo === REPO;
+}
+
+// Every page of a list. `gh api --paginate` can stop after the first page in a cloud session.
+function readAll(route, jq) {
+  const all = [];
+  for (let page = 1; ; page++) {
+    const r = run("gh", ["api", `repos/${REPO}/${route}${route.includes("?") ? "&" : "?"}per_page=100&page=${page}`, "--jq", `[.[] | ${jq}]`]);
+    if (r.code !== 0) throw new Error(r.err || r.out);
+    const items = JSON.parse(r.out);
+    all.push(...items);
+    if (items.length < 100) return all;
+  }
+}
+
+function readComments(issue, since) {
+  const route = `issues/${issue}/comments${since ? `?since=${since}` : ""}`;
+  return fromOwner(readAll(route, "{id, body, created_at, html_url, login: .user.login}"));
+}
+
+function readOpenPrs() {
+  return readAll("pulls?state=open&base=main&sort=created&direction=asc", "{number, title, headRef: .head.ref, sha: .head.sha, login: .user.login, headRepo: .head.repo.full_name}");
 }
 
 function readPause() {
@@ -113,9 +152,11 @@ function editComment(id, body) {
 
 function readClaims(agent) {
   const since = new Date(Date.now() - CLAIM_MINUTES * 60_000).toISOString();
-  const list = run("gh", ["api", `repos/${REPO}/issues/${LEDGER_ISSUE}/comments?since=${since}&per_page=100`, "--jq", "[.[] | {id, body, created_at, html_url}]"]);
-  if (list.code !== 0) return { error: list.err || list.out };
-  return { holder: claimHolder(JSON.parse(list.out), agent) };
+  try {
+    return { holder: claimHolder(readComments(LEDGER_ISSUE, since), agent) };
+  } catch (error) {
+    return { error: error.message };
+  }
 }
 
 function takeClaim(agent, usage) {
@@ -196,14 +237,27 @@ function stuck() {
     return JSON.parse(r.out);
   };
   try {
-    const found = read("pulls?state=open&base=main&per_page=100", "[.[] | {number, title, headRef: .head.ref, sha: .head.sha}]")
+    const found = readOpenPrs()
+      .filter(isOurPr)
+      .map(({ number, title, headRef, sha }) => ({ number, title, headRef, sha }))
       .map((pr) => ({
         ...pr,
-        verdict: lastVerdict(read(`issues/${pr.number}/comments?per_page=100`, "[.[] | {body}]")),
+        verdict: lastVerdict(readComments(pr.number)),
         lastCommitAt: read(`commits/${pr.sha}`, "{at: .commit.committer.date}").at,
       }))
       .filter((pr) => isStuck(pr));
     console.log(JSON.stringify(found));
+    return 0;
+  } catch (error) {
+    console.error(`could not read the open PRs: ${error.message}`);
+    return 2;
+  }
+}
+
+function prs() {
+  try {
+    const open = readOpenPrs();
+    console.log(JSON.stringify({ ours: open.filter(isOurPr), outside: open.filter((pr) => !isOurPr(pr)) }));
     return 0;
   } catch (error) {
     console.error(`could not read the open PRs: ${error.message}`);
@@ -233,9 +287,11 @@ export function waitingEntries(ids, bodies) {
 }
 
 function readPostLog() {
-  const read = run("gh", ["api", `repos/${REPO}/issues/${POST_LOG_ISSUE}/comments?per_page=100`, "--paginate", "--jq", ".[].body | @json"]);
-  if (read.code !== 0) return { error: read.err || read.out };
-  return { bodies: read.out.split("\n").filter(Boolean).map((l) => JSON.parse(l)) };
+  try {
+    return { bodies: readComments(POST_LOG_ISSUE).map((c) => c.body) };
+  } catch (error) {
+    return { error: error.message };
+  }
 }
 
 function queue() {
@@ -278,6 +334,7 @@ function postlog(entry, xId, reason) {
 
 function main([command, agent, ...rest]) {
   if (command === "stuck") return stuck();
+  if (command === "prs") return prs();
   if (command === "queue") return queue();
   if (command === "postlog") return postlog(agent, rest[0], rest.slice(1).join(" ").trim());
   if (!AGENTS.has(agent)) {
@@ -289,7 +346,7 @@ function main([command, agent, ...rest]) {
     return preflight(agent, lane);
   }
   if (command === "ledger") return ledger(agent, rest.join(" ").trim() || "no summary given");
-  console.error("command must be preflight, ledger, postlog, queue or stuck");
+  console.error("command must be preflight, ledger, postlog, prs, queue or stuck");
   return 2;
 }
 
