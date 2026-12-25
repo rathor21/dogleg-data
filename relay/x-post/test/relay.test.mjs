@@ -29,6 +29,30 @@ describe("policy", () => {
     assert.deepEqual(findMentions("mail me at a@b"), []);
   });
 
+  it("finds links in other scripts and with full-width dots", () => {
+    const hosts = (text) => findLinks(text).map((l) => l.host);
+    assert.deepEqual(hosts("https://例え.com/x"), ["例え.com"]);
+    assert.deepEqual(hosts("https://пример.рф and münchen.de"), ["пример.рф", "münchen.de"]);
+    assert.deepEqual(hosts("evil。com, evil．com, evil｡com"), ["evil.com", "evil.com", "evil.com"]);
+    assert.deepEqual(hosts("xn--e1afmkfd.xn--p1ai"), ["xn--e1afmkfd.xn--p1ai"]);
+    assert.deepEqual(hosts("doglegdata。com"), ["doglegdata.com"]);
+  });
+
+  it("rejects a URL whose host it cannot read", () => {
+    for (const text of ["http://1.2.3.4/x", "http://localhost/x", "https://[::1]/", "https://me@doglegdata.com"]) {
+      assert.equal(checkText(text, RULES).ok, false, text);
+    }
+    assert.equal(checkText("doglegdata.com and http://1.2.3.4", RULES).ok, false);
+    assert.equal(checkText("https://doglegdata.com and https://doglegdata.com", RULES).ok, true);
+  });
+
+  it("counts full-width and RT mentions", () => {
+    assert.deepEqual(findMentions("＠a and @b"), ["a", "b"]);
+    assert.deepEqual(findMentions("RT@a rt:@b"), ["a", "b"]);
+    assert.deepEqual(findMentions("start@b"), []);
+    assert.match(checkText("hi ＠a ＠b", RULES).error, /mentions/);
+  });
+
   it("weighs a link as 23 and an emoji as 2", () => {
     assert.equal(weightedLength("ab https://doglegdata.com/a/very/long/path/to/a/tool"), 3 + 23);
     assert.equal(weightedLength("a⛳"), 2);

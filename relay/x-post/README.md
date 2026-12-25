@@ -21,6 +21,8 @@ The Worker also refuses text it posted in the last 7 days, text over 280 weighte
 
 A bare domain such as `doglegdata.com` counts as a link, since X turns it into one. A post that names the site without spending the link slot writes "Dogleg Data".
 
+Hosts in any script and full-width dots (`evil。com`) count as links too. The Worker refuses a URL whose host it cannot read, such as an IP address. A full-width `＠name` and `RT@name` count as mentions.
+
 The mention cap is a backstop. The rule "tags only to credit work" stays with the publisher's charter.
 
 ## Two addresses

@@ -8,10 +8,12 @@ export const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // X's limit for tweet_image.
 export const MAX_ALT_TEXT = 1000;
 
 // A link is an explicit http(s) URL or a bare domain. X auto-links bare
-// domains, so "doglegdata.com" in plain text counts as a link here too.
+// domains, so "doglegdata.com" in plain text counts as a link here too. Hosts
+// may use any script, and full-width dots count as dots.
 const LINK_PATTERN =
-  /(?:https?:\/\/)?((?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,})(?::\d+)?(?:\/[^\s]*)?/gi;
-const MENTION_PATTERN = /(?:^|[^a-z0-9_@])@([a-z0-9_]{1,15})\b/gi;
+  /(?:https?:\/\/)?((?:[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]*[\p{L}\p{M}\p{N}])?[.。．｡])+(?:xn--[a-z0-9-]+|\p{L}[\p{L}\p{M}]+))(?::\d+)?(?:\/[^\s]*)?/giu;
+// X reads the full-width ＠ as @, and "RT@name" as a mention.
+const MENTION_PATTERN = /(?:^|[^a-z0-9_@＠]|(?:^|[^a-z0-9_+~.-])rt:?)[@＠]([a-z0-9_]{1,15})\b/gi;
 
 export function parseList(value) {
   return String(value ?? "")
@@ -28,7 +30,7 @@ export function parseCap(value, fallback) {
 export function findLinks(text) {
   const links = [];
   for (const match of text.matchAll(LINK_PATTERN)) {
-    links.push({ raw: match[0], host: match[1].toLowerCase() });
+    links.push({ raw: match[0], host: match[1].replace(/[。．｡]/g, ".").toLowerCase() });
   }
   return links;
 }
@@ -65,6 +67,11 @@ export function checkText(text, { linkHosts, maxMentions }) {
   const foreign = links.find((link) => !linkHosts.includes(link.host));
   if (foreign) {
     return { ok: false, error: `link host "${foreign.host}" is not on the allowlist` };
+  }
+  // An IP address, "localhost" or a user name before the host leaves a scheme behind.
+  const unread = links.reduce((rest, link) => rest.replace(link.raw, " "), text);
+  if (/https?:\/\//i.test(unread)) {
+    return { ok: false, error: "the text holds a URL whose host the relay cannot read" };
   }
   const mentions = findMentions(text);
   if (mentions.length > maxMentions) {
