@@ -21,7 +21,7 @@ Read from public pages at 03:02 UTC: 1 follower, 58 following. X's API, read by 
 | 7 | Quotes what is viral | No | No quote posts | Posts that quote the same post or reuse the same image compete for one place | Keep drawing our own images |
 | 8 | Likes from a group chat | No | No likes | A like counts when X served the post in the feed. Opening it from a link has no effect on ranking | Do not ask friends to like a link |
 | 9 | Drops good ideas | Yes | Each entry went out once, for 10 views at most | An old post is gone after 48 hours; a new one starts fresh | One second try a week, in `publisher.md` |
-| 10 | Hidden and does not know | **Not known** | Views this low on a verified account fit a label, or fit 1 follower | Labels drop a post for strangers. X shows them at x.com/i/jf/under_the_hood | Sunny opens that page. No agent can |
+| 10 | Hidden and does not know | A label on the account looks unlikely | Comments sent on 2026-12-25 had 71, 50, 14 and 5 views by 21:27 UTC. That label would drop our replies from threads. Low views on our own posts fit 1 follower | Labels drop a post for strangers. X's report on them opens only for accounts a year old: ours on 2027-07-02 | Sunny tried the report on 2026-12-25 and it was closed. If comment views collapse, he searches `from:doglegdata` from another account |
 
 ### Where each number sits
 
