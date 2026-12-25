@@ -23,6 +23,27 @@ Each of these four may go out once, as written, when its entry comes up. After t
 
 Other shapes that work: a one-line opinion with no number, a question golfers disagree on, a rule of golf that should exist.
 
+## Shapes on test
+
+Five shapes to try in the test slot, 2026-12-28 to 2027-01-24. [publisher.md](publisher.md#shape-test) says when to send one and when the test ends.
+
+| Shape | How it goes | Entry | Example |
+|---|---|---|---|
+| Dumb question | A fact, then the habit that makes no sense beside it | 015-04 | Dumb question. Arccos has golfers at 15 handicap and up three-putting about 1 green in 5.<br><br>Why is the range full and the putting green empty? |
+| One-line contrast | We fuss over the small thing and wing the big one | riff | Golfers will read a two-foot putt from both sides, then hit 3-wood over a lake on a hunch. |
+| Ban the easy answers | Rule out the obvious picks, raise the stakes, ask | riff | You can't say driver, putter or 7-iron.<br><br>One club has to save your bogey on the last. What are you pulling? |
+| Tiny moment | Skip the famous thrill and name the small one every golfer knows | riff | Forget the eagle. The best feeling in golf is finding your ball two steps past where everyone else was looking. |
+| Problem, then page | A problem from the course, then the page that settles it. Link entries only | 015-05 | Your buddy swears he never misses from 8 feet. Have him guess his number, then show him what Arccos has for his handicap.<br><br>https://doglegdata.com/make-putt/ |
+
+Every rule below holds. The question shapes count toward the one question a day. Each example may go out once, after the same check and judge as any draft. After that, never send a close copy.
+
+The shapes come from [a list of 30](https://x.com/Denche2005/status/2135995892268449823), read on 2026-12-25: 80 posts that passed 100K views from accounts under 10K followers. The list holds winners only, so it cannot say how often a shape fails. The accounts named on it are for the most part about tech, and its author sells a growth guide. Treat it as ideas to test. Take the shape and never the words.
+
+Left out, so nobody proposes them again:
+
+- **They break a rule here:** the all-caps chant, "I'm leaking the system", the milestone brag, "I'm begging you", a rant about a named product, "your swing doesn't need X, it needs Y".
+- **They need video, and the relay sends images only:** the odd demo with a short clip, the bar chart race.
+
 ## Rules
 
 1. **Short.** Two or three short lines with a blank line before the turn. Under 200 characters is normal. If the fact needs three sentences of setup, pick another fact.
