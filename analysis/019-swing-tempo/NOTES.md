@@ -49,3 +49,6 @@
 - `npm ci`, then `check.mjs swing-tempo --queue` exit 0: 103 tests, parity 0, 28 states, queue 72. Files outside 019: post-queue.jsonl, prerender.mjs, llms.txt only.
 - Builder's open risks: Where is a row chart, not a scatter (labels collide at 390 in a scatter); the coach card stretches up to 24 px at laptop; reduced-motion phase words show only while playing; prerender table scrolls inside its own region on a phone.
 - Not run: judge, holdout (evaluator's gate). Next: gate on the build PR; on a fail raise the lowest rubric claims first.
+
+## Inbound links (conductor, 2026-12-25)
+- Added the links from `smash-factor/` (coach fold; the "next" section in the draft is gone since the redesign) and `putting-speed/` (drill fold, `?m=putt`). `check.mjs` on both pages: exit 0.
