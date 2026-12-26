@@ -76,7 +76,7 @@ The evaluator's pass comment lists follow-ups that did not block the merge. Whil
 
 Subagents hold no memory. Pass each one its brief from [crew/](crew/), the files it needs, and the decisions so far. Write down what comes back in `NOTES.md`. One at a time. Models: the table in [README.md](README.md#models).
 
-On your first run, confirm that a subagent holds no `mcp__claude-code-remote__add_repo` tool: ask it to list its tools and report. If it holds one, set `org:paused`, ping Sunny with the issue number, and end the run.
+On your first run, confirm that a subagent holds no `mcp__claude-code-remote__add_repo` tool: ask it to list its tools and report. If it holds one, set `org:paused`, ping Sunny with the full issue link, and end the run.
 
 ## Images
 
