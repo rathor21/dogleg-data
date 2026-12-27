@@ -11,7 +11,8 @@ From [X account identity and posting rules](https://github.com/rathor21/dogleg-d
 | Rule | Setting | Default |
 |---|---|---|
 | Posts per UTC day | `DAILY_POST_CAP` | 3 |
-| Link posts per UTC day | `DAILY_LINK_CAP` | 1 |
+| Replies per UTC day, to people who engaged first | `DAILY_REPLY_CAP` | 10 |
+| Posts and replies with a link per UTC day | `DAILY_LINK_CAP` | 1 |
 | Hosts a post may link to | `LINK_HOSTS` | doglegdata.com, www.doglegdata.com |
 | Mentions per post | `MAX_MENTIONS` | 1 |
 | Account the Worker posts from | `ALLOWED_USERNAME` | doglegdata |
@@ -63,7 +64,7 @@ Every route below needs `Authorization: Bearer <RELAY_TOKEN>`.
 { "in_reply_to": "2134450704039240062", "text": "Source: the 004 results CSV." }
 ```
 
-The Worker reads the target post from X and replies only when another account wrote it and it replies to, quotes or mentions @doglegdata. It replies once to each post and once to each person per UTC day. A reply counts toward the daily post cap, and a reply with a link counts toward the link cap. Replies take text only. A reply returns 201 with `id`, `url` and `in_reply_to`. In dry run the Worker checks the text and the caps, skips the call to X, and answers `"engagement": "unchecked"`.
+The Worker reads the target post from X and replies only when another account wrote it and it replies to, quotes or mentions @doglegdata. It replies once to each post and once to each person per UTC day. A reply counts toward its own daily cap and never costs a post. A reply with a link counts toward the link cap, which posts share. Replies take text only. A reply returns 201 with `id`, `url` and `in_reply_to`. In dry run the Worker checks the text and the caps, skips the call to X, and answers `"engagement": "unchecked"`.
 
 | Status | Meaning |
 |---|---|

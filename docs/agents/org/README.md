@@ -2,7 +2,7 @@
 
 Three cloud scheduled tasks build and run doglegdata.com with no standing time from Sunny. This folder holds their charters. Each task reads this file and its own charter at the start of every run.
 
-The decisions behind every rule here live on the map, [Map: Dogleg Data agent org](https://github.com/rathor21/dogleg-data/issues/39). A charter that disagrees with a closed map ticket loses. One change since: on 2026-12-23 Sunny added comments on posts by people who have not engaged us, which [issue 46](https://github.com/rathor21/dogleg-data/issues/46) had ruled out. Agents write them and a person sends them; the rest of issue 46 stands. Change a rule through a PR under the gate-edit rule: before-and-after evidence, and a line in [Gate changelog](https://github.com/rathor21/dogleg-data/issues/64) when it touches the gate.
+The decisions behind every rule here live on the map, [Map: Dogleg Data agent org](https://github.com/rathor21/dogleg-data/issues/39). A charter that disagrees with a closed map ticket loses. Two changes since. On 2026-12-23 Sunny added comments on posts by people who have not engaged us, which [issue 46](https://github.com/rathor21/dogleg-data/issues/46) had ruled out. Agents write them and a person sends them. On 2026-12-26 Sunny gave replies to people who engage first their own daily cap, apart from the 3 posts, and let them be a joke as well as a fact or a link. The rest of issue 46 stands. Change a rule through a PR under the gate-edit rule: before-and-after evidence, and a line in [Gate changelog](https://github.com/rathor21/dogleg-data/issues/64) when it touches the gate.
 
 ## Who does what
 
@@ -40,7 +40,7 @@ The three tasks' own models are set in their cloud task configs. Change the conf
 | Usage ledger | [Usage ledger](https://github.com/rathor21/dogleg-data/issues/69), one comment per run | | Every task, at the end of each run |
 | Post queue | `docs/agents/post-queue.jsonl` on main, append only | | The writer, through the tool's PR |
 | Post log | [Post log](https://github.com/rathor21/dogleg-data/issues/70), one comment per post | | The publisher |
-| Comments to send | The open `org:control` issue with that title, body rewritten in place by `scripts/org/engage.mjs` | 5 waiting, 24 hours each | The publisher |
+| Comments to send | The open `org:control` issue with that title, body rewritten in place by `scripts/org/engage.mjs` | 10 waiting, 24 hours each | The publisher |
 
 No state file changes on main outside a PR. The ledger and the post log live in issues for that reason.
 

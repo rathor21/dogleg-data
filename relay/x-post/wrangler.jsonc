@@ -15,6 +15,7 @@
   "vars": {
     "ALLOWED_USERNAME": "doglegdata",
     "DAILY_POST_CAP": "3",
+    "DAILY_REPLY_CAP": "10",
     "DAILY_LINK_CAP": "1",
     "MAX_MENTIONS": "1",
     "LINK_HOSTS": "doglegdata.com,www.doglegdata.com",

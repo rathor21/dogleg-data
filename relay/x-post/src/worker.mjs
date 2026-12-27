@@ -81,6 +81,7 @@ function config(env) {
   return {
     username: String(env.ALLOWED_USERNAME ?? "").toLowerCase(),
     postCap: parseCap(env.DAILY_POST_CAP, 3),
+    replyCap: parseCap(env.DAILY_REPLY_CAP, 10),
     linkCap: parseCap(env.DAILY_LINK_CAP, 1),
     maxMentions: parseCap(env.MAX_MENTIONS, 1),
     linkHosts: parseList(env.LINK_HOSTS),
@@ -272,7 +273,8 @@ function today() {
 }
 
 async function readCounts(env, day) {
-  return (await env.STATE.get(`count:${day}`, "json")) ?? { posts: 0, links: 0 };
+  // A count saved before replies had their own cap holds no `replies`.
+  return { posts: 0, replies: 0, links: 0, ...(await env.STATE.get(`count:${day}`, "json")) };
 }
 
 async function writeCounts(env, day, counts) {
@@ -289,7 +291,7 @@ async function health(env) {
     username: settings.username,
     dry_run: settings.dryRun,
     today: await readCounts(env, today()),
-    caps: { posts: settings.postCap, links: settings.linkCap, mentions: settings.maxMentions },
+    caps: { posts: settings.postCap, replies: settings.replyCap, links: settings.linkCap, mentions: settings.maxMentions },
     link_hosts: settings.linkHosts,
   });
 }
@@ -338,7 +340,7 @@ async function post(request, env) {
 
   const day = today();
   const counts = await readCounts(env, day);
-  const caps = checkCaps(counts, text.hasLink, settings);
+  const caps = checkCaps(counts, "posts", text.hasLink, settings);
   if (!caps.ok) return json(429, { error: caps.error });
 
   if (settings.dryRun) {
@@ -349,6 +351,7 @@ async function post(request, env) {
 
   // Reserve the slot before the call to X, and give it back if X refuses.
   const reserved = {
+    ...counts,
     posts: counts.posts + 1,
     links: counts.links + (text.hasLink ? 1 : 0),
   };
@@ -387,8 +390,8 @@ async function post(request, env) {
   }
 }
 
-// One reply per target post and per person per UTC day. Replies count toward
-// the daily post and link caps, since X counts them as posts.
+// One reply per target post and per person per UTC day. Replies have their own
+// daily cap and share the link cap with posts.
 async function replyTo(request, env) {
   const settings = config(env);
   const input = await readJson(request);
@@ -406,7 +409,7 @@ async function replyTo(request, env) {
 
   const day = today();
   const counts = await readCounts(env, day);
-  const caps = checkCaps(counts, text.hasLink, settings);
+  const caps = checkCaps(counts, "replies", text.hasLink, settings);
   if (!caps.ok) return json(429, { error: caps.error });
 
   if (settings.dryRun) {
@@ -442,7 +445,8 @@ async function replyTo(request, env) {
   }
 
   const reserved = {
-    posts: counts.posts + 1,
+    ...counts,
+    replies: counts.replies + 1,
     links: counts.links + (text.hasLink ? 1 : 0),
   };
   await writeCounts(env, day, reserved);

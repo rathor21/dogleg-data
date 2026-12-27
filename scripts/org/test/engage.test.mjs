@@ -149,7 +149,7 @@ describe("the issue", () => {
     const first = item();
     assert.deepEqual(mergeSlate([first], [item({ target: "2135435225899688313" })], now), [first]);
     assert.deepEqual(mergeSlate([item({ posted_at: hoursAgo(25) })], [], now), []);
-    const many = Array.from({ length: 7 }, (_, i) => item({ author: `golfer${i}`, posted_at: hoursAgo(i + 1) }));
+    const many = Array.from({ length: MAX_WAITING + 2 }, (_, i) => item({ author: `golfer${i}`, posted_at: hoursAgo(i + 1) }));
     assert.deepEqual(mergeSlate([], many, now).map((i) => i.author), many.slice(0, MAX_WAITING).map((i) => i.author));
   });
 
