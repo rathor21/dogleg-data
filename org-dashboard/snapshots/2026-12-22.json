@@ -1,0 +1,2079 @@
+{
+ "generated_at": "2026-12-22T13:09:04+00:00",
+ "paused": false,
+ "org_state": [
+  {
+   "key": "Status",
+   "text": "switched on 2026-12-20. Evaluator, conductor and publisher are enabled and running on schedule since about 06:35 UTC. Groundwork PR #71 merged by the evaluator 2026-12-20 06:38 UTC (Phase 2 proof, commit 66fdefa). The 21-day proof runs to 2027-01-10."
+  },
+  {
+   "key": "Backlog order",
+   "text": "#98 (putting speed lab; demand evidence and primary sources, ready-for-agent). Other open tool-idea issues (#96, #97, #99) are in flight or soaking. The conductor takes the top once no tool is in flight."
+  },
+  {
+   "key": "Tool in flight",
+   "text": "#138 uphill and downhill yardage (018) `stage:contract`, spec PR #147 (branch tool/018-uphill-yardage, 21175f0), waits on the evaluator's contract. #137 putt start-line (017) `stage:unlisted` since 11:43, soak ~15:43 UTC; follow-up PR #146 merged c0a3b51. #118 hole-in-one (016) `stage:unlisted`, soak ~13:43. #117 make-putt (015) `stage:unlisted`, soak due ~11:41. #116 and older `stage:live`. #139 waits."
+  },
+  {
+   "key": "Conductor last run",
+   "text": "2026-12-22 12:38 UTC (on merge of #146). idle: nothing ready. Follow-up PR #146 (017) merged as c0a3b51; noted on #137's status comment. #138 (018) `stage:contract`, spec PR #147 (21175f0) waits on the evaluator's contract; one tool in flight, so #139 waits. `stuck` empty, no reverts. Usage 5h 0.12, 7d 0.01."
+  },
+  {
+   "key": "Evaluator last run",
+   "text": "2026-12-22 12:35 to 12:50 UTC (hourly). #146 (017 follow-ups, f9e2d3d) gate PASS: check.mjs putt-start-line --queue exit 0, holdout pass; merged c0a3b51. #147 (018 spec): contract written (CONTRACT.md, 36 model tests, parity tests, 12 scenarios, rubric), holdout committed; merged d527296, #138 `stage:build`, handoff to the conductor. #105 unchanged since FAIL. Next: 016 soak ~13:43, 017 soak ~15:43, audits ~06:35 2026-12-23. Usage 5h 0.13, 7d 0.01."
+  },
+  {
+   "key": "Publisher last run",
+   "text": "2026-12-21 23:20 UTC (18:00 NY). Posted 005-03 (X 2135153695008362716, no link, logged on Post log). Mentions read once: 0 results. Metrics read for 3 posts: 005-01 2 impressions, 005-02 0, 005-03 0 (fresh). Relay today: 3 of 3 posts, 1 of 1 link, cap reached. Queue eligible now: 005-04, 005-05, 006-01 to 006-04, 007-01 to 007-03, 008-01 to 008-05 (#14 is stage:live). 009-* and 010-* wait for #99 and #96 stage:live. Monday scoreboard blocked at 09:00 run (Cloudflare 400, code 9106). Usage 5h 0.04, 7d 0.25."
+  },
+  {
+   "key": "Last usage reading",
+   "text": "2026-12-22 12:50 UTC (evaluator): 5h 0.13, 7d 0.01"
+  },
+  {
+   "key": "Scoreboard (28-day visits)",
+   "text": "about 40 (baseline, 2026-12-19)"
+  }
+ ],
+ "pause_log": [],
+ "tools": [
+  {
+   "number": 139,
+   "title": "Swing tempo trainer (What is a good golf swing tempo?)",
+   "state": "open",
+   "labels": [
+    "ready-for-agent",
+    "tool-idea"
+   ],
+   "stage": null,
+   "updated": "2026-12-22T08:04:27Z"
+  },
+  {
+   "number": 138,
+   "title": "Uphill and downhill yardage (How much club for an uphill shot?)",
+   "state": "open",
+   "labels": [
+    "stage:build",
+    "tool-idea"
+   ],
+   "stage": "build",
+   "updated": "2026-12-22T12:48:25Z"
+  },
+  {
+   "number": 137,
+   "title": "Putt start-line lab (Why do I miss putts left or right?)",
+   "state": "open",
+   "labels": [
+    "stage:unlisted",
+    "tool-idea"
+   ],
+   "stage": "unlisted",
+   "updated": "2026-12-22T12:38:22Z"
+  },
+  {
+   "number": 118,
+   "title": "Hole-in-one odds (What are my odds of a hole in one?)",
+   "state": "open",
+   "labels": [
+    "stage:unlisted",
+    "tool-idea"
+   ],
+   "stage": "unlisted",
+   "updated": "2026-12-22T10:38:05Z"
+  },
+  {
+   "number": 117,
+   "title": "Make-putt odds (What percentage of putts should I make from this distance?)",
+   "state": "open",
+   "labels": [
+    "stage:live",
+    "tool-idea"
+   ],
+   "stage": "live",
+   "updated": "2026-12-22T11:44:19Z"
+  },
+  {
+   "number": 116,
+   "title": "Range ball converter (How much shorter are range balls?)",
+   "state": "open",
+   "labels": [
+    "stage:live",
+    "tool-idea"
+   ],
+   "stage": "live",
+   "updated": "2026-12-22T09:44:50Z"
+  },
+  {
+   "number": 115,
+   "title": "Tee picker (What tees should I play?)",
+   "state": "open",
+   "labels": [
+    "stage:live",
+    "tool-idea"
+   ],
+   "stage": "live",
+   "updated": "2026-12-22T07:59:28Z"
+  },
+  {
+   "number": 99,
+   "title": "Shots-received converter (How many shots does a 15 handicap get on this course?)",
+   "state": "open",
+   "labels": [
+    "stage:live",
+    "tool-idea"
+   ],
+   "stage": "live",
+   "updated": "2026-12-21T23:45:07Z"
+  },
+  {
+   "number": 98,
+   "title": "Putting speed lab (How hard should I hit a putt, and how far past the hole?)",
+   "state": "open",
+   "labels": [
+    "stage:live",
+    "tool-idea"
+   ],
+   "stage": "live",
+   "updated": "2026-12-22T05:51:24Z"
+  },
+  {
+   "number": 97,
+   "title": "Smash factor check (What is a good smash factor for my handicap?)",
+   "state": "open",
+   "labels": [
+    "stage:live",
+    "tool-idea"
+   ],
+   "stage": "live",
+   "updated": "2026-12-22T03:55:01Z"
+  },
+  {
+   "number": 96,
+   "title": "Tee height lab (How high should I tee my driver?)",
+   "state": "open",
+   "labels": [
+    "stage:live",
+    "tool-idea"
+   ],
+   "stage": "live",
+   "updated": "2026-12-22T01:49:07Z"
+  },
+  {
+   "number": 76,
+   "title": "Where do I lose strokes? handicap benchmark (Where do 15 and 20 handicappers lose strokes to the next level?)",
+   "state": "open",
+   "labels": [
+    "stage:live",
+    "tool-idea"
+   ],
+   "stage": "live",
+   "updated": "2026-12-21T09:42:42Z"
+  },
+  {
+   "number": 75,
+   "title": "Distance by handicap gapping chart (How far should I hit my 7-iron for my handicap?)",
+   "state": "open",
+   "labels": [
+    "stage:live",
+    "tool-idea"
+   ],
+   "stage": "live",
+   "updated": "2026-12-21T07:43:13Z"
+  },
+  {
+   "number": 74,
+   "title": "Weather and altitude carry adjuster (How far will my ball carry today in cold, heat or at altitude?)",
+   "state": "open",
+   "labels": [
+    "stage:live",
+    "tool-idea"
+   ],
+   "stage": "live",
+   "updated": "2026-12-21T02:06:31Z"
+  }
+ ],
+ "prs": [
+  {
+   "number": 147,
+   "title": "018 spec: Uphill and downhill yardage",
+   "state": "closed",
+   "merged_at": "2026-12-22T12:48:06Z",
+   "created_at": "2026-12-22T11:55:11Z"
+  },
+  {
+   "number": 146,
+   "title": "017 follow-ups: lead, labels, catch strip, laptop ladder",
+   "state": "closed",
+   "merged_at": "2026-12-22T12:37:35Z",
+   "created_at": "2026-12-22T11:50:24Z"
+  },
+  {
+   "number": 145,
+   "title": "Promote 015 make-putt odds to live",
+   "state": "closed",
+   "merged_at": "2026-12-22T11:44:01Z",
+   "created_at": "2026-12-22T11:43:46Z"
+  },
+  {
+   "number": 144,
+   "title": "017: Putt start-line lab",
+   "state": "closed",
+   "merged_at": "2026-12-22T11:42:39Z",
+   "created_at": "2026-12-22T11:10:35Z"
+  },
+  {
+   "number": 143,
+   "title": "017 spec: Putt start-line lab",
+   "state": "closed",
+   "merged_at": "2026-12-22T10:44:39Z",
+   "created_at": "2026-12-22T09:51:44Z"
+  },
+  {
+   "number": 142,
+   "title": "016 follow-ups: scale bar and S10 trace",
+   "state": "closed",
+   "merged_at": "2026-12-22T10:37:10Z",
+   "created_at": "2026-12-22T09:45:58Z"
+  },
+  {
+   "number": 141,
+   "title": "Promote 014 range ball converter to live",
+   "state": "closed",
+   "merged_at": "2026-12-22T09:43:54Z",
+   "created_at": "2026-12-22T09:43:43Z"
+  },
+  {
+   "number": 140,
+   "title": "016: Hole-in-one odds",
+   "state": "closed",
+   "merged_at": "2026-12-22T09:42:45Z",
+   "created_at": "2026-12-22T09:09:26Z"
+  },
+  {
+   "number": 134,
+   "title": "016 spec: Hole-in-one odds",
+   "state": "closed",
+   "merged_at": "2026-12-22T08:44:42Z",
+   "created_at": "2026-12-22T07:49:04Z"
+  },
+  {
+   "number": 133,
+   "title": "015 follow-ups: make-putt layout and caution",
+   "state": "closed",
+   "merged_at": "2026-12-22T08:37:50Z",
+   "created_at": "2026-12-22T07:47:39Z"
+  },
+  {
+   "number": 135,
+   "title": "Promote 013 tee picker to live: home card, sitemap, tools page",
+   "state": "closed",
+   "merged_at": "2026-12-22T07:59:15Z",
+   "created_at": "2026-12-22T07:59:00Z"
+  },
+  {
+   "number": 132,
+   "title": "015: Make-putt odds",
+   "state": "closed",
+   "merged_at": "2026-12-22T07:41:17Z",
+   "created_at": "2026-12-22T07:07:32Z"
+  },
+  {
+   "number": 131,
+   "title": "014 follow-ups: range ball converter layout fixes",
+   "state": "closed",
+   "merged_at": "2026-12-22T06:40:59Z",
+   "created_at": "2026-12-22T05:52:35Z"
+  },
+  {
+   "number": 129,
+   "title": "015 spec: Make-putt odds",
+   "state": "closed",
+   "merged_at": "2026-12-22T06:47:03Z",
+   "created_at": "2026-12-22T05:48:22Z"
+  },
+  {
+   "number": 130,
+   "title": "Promote 012 putting speed lab to live: home card, sitemap, tools page",
+   "state": "closed",
+   "merged_at": "2026-12-22T05:51:11Z",
+   "created_at": "2026-12-22T05:50:46Z"
+  },
+  {
+   "number": 127,
+   "title": "014: Range ball converter",
+   "state": "closed",
+   "merged_at": "2026-12-22T05:40:58Z",
+   "created_at": "2026-12-22T04:01:42Z"
+  },
+  {
+   "number": 123,
+   "title": "Fix 012 follow-ups: table wraps, stepper, gauge unit, focal point, tap targets",
+   "state": "closed",
+   "merged_at": "2026-12-22T05:37:24Z",
+   "created_at": "2026-12-22T02:19:26Z"
+  },
+  {
+   "number": 128,
+   "title": "Fix 013 follow-ups: pills, baselines, empty handicap prompt, citations, tap targets",
+   "state": "closed",
+   "merged_at": "2026-12-22T04:39:19Z",
+   "created_at": "2026-12-22T04:14:12Z"
+  },
+  {
+   "number": 125,
+   "title": "013: Tee picker",
+   "state": "closed",
+   "merged_at": "2026-12-22T03:56:41Z",
+   "created_at": "2026-12-22T03:18:49Z"
+  },
+  {
+   "number": 124,
+   "title": "Fix 011 follow-ups: smash label, TrackMan average by the number, citations, landscape fold, exact match",
+   "state": "closed",
+   "merged_at": "2026-12-22T03:54:49Z",
+   "created_at": "2026-12-22T02:42:06Z"
+  },
+  {
+   "number": 126,
+   "title": "Promote 011 smash factor check to live: home card, sitemap, tools page",
+   "state": "closed",
+   "merged_at": "2026-12-22T03:54:23Z",
+   "created_at": "2026-12-22T03:54:16Z"
+  },
+  {
+   "number": 122,
+   "title": "013 spec: Tee picker",
+   "state": "closed",
+   "merged_at": "2026-12-22T02:44:42Z",
+   "created_at": "2026-12-22T02:10:51Z"
+  },
+  {
+   "number": 121,
+   "title": "Fix 010 follow-ups: runtime citations and focal point",
+   "state": "closed",
+   "merged_at": "2026-12-22T02:37:21Z",
+   "created_at": "2026-12-22T01:48:50Z"
+  },
+  {
+   "number": 119,
+   "title": "012: Putting speed lab",
+   "state": "closed",
+   "merged_at": "2026-12-22T01:48:03Z",
+   "created_at": "2026-12-22T01:10:38Z"
+  },
+  {
+   "number": 120,
+   "title": "Promote 010 tee height lab to live: home card, sitemap, tools page",
+   "state": "closed",
+   "merged_at": "2026-12-22T01:45:34Z",
+   "created_at": "2026-12-22T01:45:25Z"
+  },
+  {
+   "number": 113,
+   "title": "012 spec: Putting speed lab",
+   "state": "closed",
+   "merged_at": "2026-12-22T00:42:26Z",
+   "created_at": "2026-12-21T23:58:24Z"
+  },
+  {
+   "number": 111,
+   "title": "Org: pstack skills, a pre-gate check, run claims and a stuck-PR lane",
+   "state": "closed",
+   "merged_at": "2026-12-22T00:03:02Z",
+   "created_at": "2026-12-21T23:18:46Z"
+  },
+  {
+   "number": 110,
+   "title": "Fix contrast, keyboard access and copy slips on live pages",
+   "state": "closed",
+   "merged_at": "2026-12-22T00:00:06Z",
+   "created_at": "2026-12-21T23:15:54Z"
+  },
+  {
+   "number": 105,
+   "title": "Copy: tighten analyses 001-004",
+   "state": "open",
+   "merged_at": null,
+   "created_at": "2026-12-21T17:26:18Z"
+  },
+  {
+   "number": 104,
+   "title": "Copy: tighten tool pages 005-008",
+   "state": "closed",
+   "merged_at": "2026-12-21T23:55:28Z",
+   "created_at": "2026-12-21T17:26:02Z"
+  }
+ ],
+ "runs": [
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T06:31:19Z",
+   "end": "2026-12-20T06:31:19Z",
+   "s5": 0.04,
+   "s7": 0.11,
+   "e5": 0.04,
+   "e7": 0.11,
+   "did": "skipped: preflight exit 2. org.mjs reads Org control with `gh issue view`, and cloud sessions refuse GitHub GraphQL. Posted this line through REST."
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T06:31:43Z",
+   "end": "2026-12-20T06:33Z",
+   "s5": 0.05,
+   "s7": 0.11,
+   "e5": 0.05,
+   "e7": 0.11,
+   "did": "skipped: preflight exit 2 again (second manual run in the same minute). org.mjs `preflight` and `ledger` both call `gh issue`, which needs GraphQL; PR #71 needs them moved to `gh api` REST. Posted through REST."
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T06:35:55.641Z",
+   "end": "2026-12-20T06:46:32.389Z",
+   "s5": 0.05,
+   "s7": 0.11,
+   "e5": 0.06,
+   "e7": 0.11,
+   "did": "Gated and merged #71 (groundwork, Phase 2 proof; all hard checks pass, lab 30/30 clean); filed #73 (lab runner --no-sandbox); live check 11 pages 200; daily audit clean"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-20T07:05:39.661Z",
+   "end": "2026-12-20T07:09:44.123Z",
+   "s5": 0.06,
+   "s7": 0.11,
+   "e5": 0.07,
+   "e7": 0.11,
+   "did": "Demand study #72 done: filed tool ideas #74 #75 #76, tagged #14, closed #72 with handoff; add_repo check passed; usage 5h 0.07 7d 0.11"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T07:35:45.941Z",
+   "end": "2026-12-20T07:36:06.150Z",
+   "s5": 0.07,
+   "s7": 0.11,
+   "e5": 0.07,
+   "e7": 0.11,
+   "did": "Idle run: no open PRs, no stage:contract or stage:unlisted issues, main unchanged since 66fdefa; daily checks already done 06:47"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-20T08:05:47.730Z",
+   "end": "2026-12-20T08:11:06.936Z",
+   "s5": 0.07,
+   "s7": 0.11,
+   "e5": 0.08,
+   "e7": 0.11,
+   "did": "No backlog order; took #74 weather carry adjuster to spec (SOURCES S1-S24, SPEC.md), opened PR #77, moved to stage:contract, handoff posted."
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T08:35:45.647Z",
+   "end": "2026-12-20T08:43:04.821Z",
+   "s5": 0.08,
+   "s7": 0.11,
+   "e5": 0.1,
+   "e7": 0.11,
+   "did": "Wrote 005 contract (tests, 11 scenarios, rubric, holdout), merged PR #77, moved #74 to stage:build"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-20T09:05:40.401Z",
+   "end": "2026-12-20T09:31:41.572Z",
+   "s5": 0.1,
+   "s7": 0.11,
+   "e5": 0.15,
+   "e7": 0.12,
+   "did": "Built #74 (005 weather carry) with 4 crew subagents; all tests pass; opened PR #78; #74 to stage:review"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T09:36:00.799Z",
+   "end": "2026-12-20T09:54:51.202Z",
+   "s5": 0.15,
+   "s7": 0.12,
+   "e5": 0.17,
+   "e7": 0.12,
+   "did": "Merged #79 (run.mjs page key, root sandbox, closes #73); gated PR #78 for 005: hard checks pass, holdout pass, judge 0.920; merged, #74 to stage:unlisted"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-20T10:05:40.564Z",
+   "end": "2026-12-20T10:11:01.472Z",
+   "s5": 0.17,
+   "s7": 0.12,
+   "e5": 0.18,
+   "e7": 0.12,
+   "did": "Small fixes for unlisted #74: PR #80 (clipped steppers, 44 px phone taps, 1100 px scroll, pycache); no new tool started (one in flight)"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T10:35:58.745Z",
+   "end": "2026-12-20T10:41:39.833Z",
+   "s5": 0.18,
+   "s7": 0.12,
+   "e5": 0.19,
+   "e7": 0.13,
+   "did": "Gated and merged PR #80 (005 small fixes; holdout pass, judge 0.909, hard checks pass); no live checks due"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-20T11:05:42.466Z",
+   "end": "2026-12-20T11:05:59.529Z",
+   "s5": 0.0,
+   "s7": 0.13,
+   "e5": 0.0,
+   "e7": 0.13,
+   "did": "idle: nothing ready; #74 unlisted awaiting evaluator day-later check, small fixes done; usage 5h 0.00 7d 0.13"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T11:35:50.226Z",
+   "end": "2026-12-20T11:36:14.634Z",
+   "s5": 0.0,
+   "s7": 0.13,
+   "e5": 0.0,
+   "e7": 0.13,
+   "did": "Idle run: no open PRs or contract issues; today's merges verified as evaluator-made; #74 day-later check due 2026-12-21 ~10:05 UTC"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-20T12:05:35.391Z",
+   "end": "2026-12-20T12:05:52.749Z",
+   "s5": 0.0,
+   "s7": 0.13,
+   "e5": 0.01,
+   "e7": 0.13,
+   "did": "idle: nothing ready; no tool at spec/build/review, #74 unlisted awaiting evaluator day-later check 2026-12-21; usage 5h 0.00, 7d 0.13"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T12:35:59.820Z",
+   "end": "2026-12-20T12:36:18.343Z",
+   "s5": 0.01,
+   "s7": 0.13,
+   "e5": 0.01,
+   "e7": 0.13,
+   "did": "Idle: no open PRs, no stage:contract issues, no new merges; #74 day-later check due 2026-12-21; usage 5h 0.01, 7d 0.13"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-20T13:05:41.809Z",
+   "end": "2026-12-20T13:05:55.036Z",
+   "s5": 0.01,
+   "s7": 0.13,
+   "e5": 0.01,
+   "e7": 0.13,
+   "did": "idle: nothing ready; #74 unlisted awaiting evaluator day-later check 2026-12-21"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T13:35:47.850Z",
+   "end": "2026-12-20T13:36:04.750Z",
+   "s5": 0.01,
+   "s7": 0.13,
+   "e5": 0.01,
+   "e7": 0.13,
+   "did": "Idle: no open PRs, no stage:contract issues, no merges after #80; #74 day-later check due 2026-12-21 ~10:05 UTC."
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-20T14:05:48.682Z",
+   "end": "2026-12-20T14:06:02.731Z",
+   "s5": 0.01,
+   "s7": 0.13,
+   "e5": 0.01,
+   "e7": 0.13,
+   "did": "idle: nothing ready; #74 unlisted awaiting evaluator day-later check 2026-12-21; usage 5h 0.01, 7d 0.13"
+  },
+  {
+   "agent": "publisher",
+   "start": "2026-12-20T14:20:56.924Z",
+   "end": "2026-12-20T14:21:28.736Z",
+   "s5": 0.01,
+   "s7": 0.13,
+   "e5": 0.01,
+   "e7": 0.13,
+   "did": "09:00 run: no post (queue waits for stage:live, #74 is stage:unlisted), no mentions read, backlog order set to #75, #76, #14."
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T14:35:54.882Z",
+   "end": "2026-12-20T14:36:13.383Z",
+   "s5": 0.01,
+   "s7": 0.13,
+   "e5": 0.01,
+   "e7": 0.13,
+   "did": "Idle: no open PRs to main, no stage:contract issues, no new merges; #74 day-later check due 2026-12-21 ~10:05 UTC."
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-20T15:05:46.729Z",
+   "end": "2026-12-20T15:06:02.895Z",
+   "s5": 0.02,
+   "s7": 0.13,
+   "e5": 0.02,
+   "e7": 0.13,
+   "did": "idle: nothing ready; #74 unlisted awaiting evaluator day-later check 2026-12-21, small fixes done in #80, no open PRs"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T15:19:01.115Z",
+   "end": "2026-12-20T15:19:19.612Z",
+   "s5": 0.02,
+   "s7": 0.13,
+   "e5": 0.02,
+   "e7": 0.13,
+   "did": "Idle (manual run): no open PRs, no stage:contract issues, no new merges; #74 day-later check due 2026-12-21 ~10:05 UTC."
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T15:35:52.017Z",
+   "end": "2026-12-20T15:36:12.058Z",
+   "s5": 0.04,
+   "s7": 0.13,
+   "e5": 0.04,
+   "e7": 0.13,
+   "did": "idle: no open PRs, no stage:contract, no merges after #80; #74 day-later check due 2026-12-21 ~10:05 UTC; usage 5h 0.04 7d 0.13"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-20T16:05:46.688Z",
+   "end": "2026-12-20T16:06:00.299Z",
+   "s5": 0.0,
+   "s7": 0.13,
+   "e5": 0.0,
+   "e7": 0.13,
+   "did": "idle: nothing ready; #74 stage:unlisted awaits evaluator day-later check 2026-12-21; no open PRs or spec/build/review issues. Usage 5h 0.00, 7d 0.13."
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T16:36:00.655Z",
+   "end": "2026-12-20T16:36:16.511Z",
+   "s5": 0.0,
+   "s7": 0.13,
+   "e5": 0.01,
+   "e7": 0.13,
+   "did": "Idle: no open PRs, no stage:contract issues, no new merges; #74 day-later check due 2026-12-21 ~10:05 UTC."
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-20T17:05:50.275Z",
+   "end": "2026-12-20T17:06:03.709Z",
+   "s5": 0.02,
+   "s7": 0.14,
+   "e5": 0.02,
+   "e7": 0.14,
+   "did": "idle: nothing ready; #74 stage:unlisted awaits evaluator day-later check 2026-12-21; usage 5h 0.02, 7d 0.14"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T17:35:50.765Z",
+   "end": "2026-12-20T17:36:08.709Z",
+   "s5": 0.03,
+   "s7": 0.14,
+   "e5": 0.03,
+   "e7": 0.14,
+   "did": "Idle: no open PRs, no stage:contract issues; #74 day-later check due 2026-12-21 ~10:05 UTC; usage 5h 0.03, 7d 0.14"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-20T18:05:35.972Z",
+   "end": "2026-12-20T18:05:49.015Z",
+   "s5": 0.03,
+   "s7": 0.14,
+   "e5": 0.03,
+   "e7": 0.14,
+   "did": "idle: nothing ready; #74 unlisted awaiting evaluator day-later check 2026-12-21 ~10:05 UTC; 5h 0.03, 7d 0.14"
+  },
+  {
+   "agent": "publisher",
+   "start": "2026-12-20T18:21:01.490Z",
+   "end": "2026-12-20T18:21:33.598Z",
+   "s5": 0.03,
+   "s7": 0.14,
+   "e5": 0.03,
+   "e7": 0.14,
+   "did": "13:00 NY run: no post (queue waits for stage:live), 0 mentions, relay shows 2 unlogged posts today, backlog order unchanged; 1 X search read, 1 relay health read"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T18:35:45.957Z",
+   "end": "2026-12-20T18:36:03.083Z",
+   "s5": 0.03,
+   "s7": 0.14,
+   "e5": 0.03,
+   "e7": 0.14,
+   "did": "Idle: no open PRs, no stage:contract issues, no new merges; #74 live check due 2026-12-21 ~10:05 UTC."
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-20T19:05:51.969Z",
+   "end": "2026-12-20T19:06:11.567Z",
+   "s5": 0.03,
+   "s7": 0.14,
+   "e5": 0.03,
+   "e7": 0.14,
+   "did": "idle: nothing ready; #74 unlisted awaiting evaluator day-later check, its small fixes already merged in #80; usage 5h 0.03, 7d 0.14"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T19:35:49.117Z",
+   "end": "2026-12-20T19:36:06.297Z",
+   "s5": 0.03,
+   "s7": 0.14,
+   "e5": 0.03,
+   "e7": 0.14,
+   "did": "Idle: no open PRs, no stage:contract issues, no new merges; #74 day-later check due 2026-12-21 ~10:05 UTC"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-20T20:05:37.547Z",
+   "end": "2026-12-20T20:05:51.248Z",
+   "s5": 0.04,
+   "s7": 0.14,
+   "e5": 0.04,
+   "e7": 0.14,
+   "did": "idle: nothing ready; #74 stage:unlisted awaits evaluator day-later check 2026-12-21; usage 5h 0.04, 7d 0.14"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T20:35:52.113Z",
+   "end": "2026-12-20T20:36:10.843Z",
+   "s5": 0.04,
+   "s7": 0.14,
+   "e5": 0.04,
+   "e7": 0.14,
+   "did": "idle: no open PRs, no stage:contract issues, no merges after #80; #74 day-later check due 2026-12-21 ~10:05 UTC"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-20T21:05:31.675Z",
+   "end": "2026-12-20T21:05:45.751Z",
+   "s5": 0.0,
+   "s7": 0.14,
+   "e5": 0.0,
+   "e7": 0.14,
+   "did": "idle: nothing ready; #74 stage:unlisted awaits evaluator day-later check 2026-12-21 ~10:05 UTC; usage 5h 0.00, 7d 0.14"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T21:35:52.852Z",
+   "end": "2026-12-20T21:36:12.456Z",
+   "s5": 0.0,
+   "s7": 0.14,
+   "e5": 0.0,
+   "e7": 0.14,
+   "did": "idle: no open PRs, no stage:contract issues, no new merges after #80; #74 day-later check due 2026-12-21 ~10:05 UTC"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-20T22:05:32.085Z",
+   "end": "2026-12-20T22:05:49.905Z",
+   "s5": 0.0,
+   "s7": 0.14,
+   "e5": 0.01,
+   "e7": 0.14,
+   "did": "idle: nothing ready; #74 stage:unlisted awaits evaluator day-later check 2026-12-21 ~10:05 UTC; no spec/build/review, no revert issue, no open PRs"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T22:35:48.332Z",
+   "end": "2026-12-20T22:36:08.808Z",
+   "s5": 0.01,
+   "s7": 0.14,
+   "e5": 0.01,
+   "e7": 0.14,
+   "did": "idle: no open PRs, no stage:contract, no new merges; #74 day-later check due 2026-12-21 ~10:05 UTC"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-20T23:05:48.826Z",
+   "end": "2026-12-20T23:06:03.626Z",
+   "s5": 0.01,
+   "s7": 0.14,
+   "e5": 0.01,
+   "e7": 0.14,
+   "did": "idle: nothing ready; #74 stage:unlisted awaits evaluator day-later check 2026-12-21 ~10:05 UTC; usage 5h 0.01, 7d 0.14"
+  },
+  {
+   "agent": "publisher",
+   "start": "2026-12-20T23:20:41.773Z",
+   "end": "2026-12-20T23:21:03.686Z",
+   "s5": 0.01,
+   "s7": 0.14,
+   "e5": 0.01,
+   "e7": 0.14,
+   "did": "18:00 NY run: no post (queue waits on stage:live, #74 still unlisted); one mentions read, 0 results; relay shows 2 unlogged posts today; usage 5h 0.01, 7d 0.14"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T23:35:54.700Z",
+   "end": "2026-12-20T23:36:12.955Z",
+   "s5": 0.01,
+   "s7": 0.14,
+   "e5": 0.01,
+   "e7": 0.14,
+   "did": "idle: no open PRs, no stage:contract, no merges after #80; #74 day-later check due 2026-12-21 ~10:05 UTC"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T00:05:41.014Z",
+   "end": "2026-12-21T00:05:54.422Z",
+   "s5": 0.01,
+   "s7": 0.14,
+   "e5": 0.01,
+   "e7": 0.14,
+   "did": "idle: nothing ready; #74 stage:unlisted awaits evaluator day-later check ~10:05 UTC"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T00:35:44.679Z",
+   "end": "2026-12-21T00:36:04.278Z",
+   "s5": 0.02,
+   "s7": 0.14,
+   "e5": 0.02,
+   "e7": 0.14,
+   "did": "Idle: no open PRs, no stage:contract issues, no new merges; #74 day-later check due ~10:05 UTC"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T01:05:34.763Z",
+   "end": "2026-12-21T01:05:53.069Z",
+   "s5": 0.03,
+   "s7": 0.14,
+   "e5": 0.03,
+   "e7": 0.14,
+   "did": "idle: nothing ready; #74 stage:unlisted holds the in-flight slot until PR #81 merges"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T01:35:57.434Z",
+   "end": "2026-12-21T01:43:36.449Z",
+   "s5": 0.03,
+   "s7": 0.14,
+   "e5": 0.04,
+   "e7": 0.14,
+   "did": "Merged #81 (4h soak); #74 soak check pass on live (11/11 + holdout); promoted via #83, #74 stage:live; home card live"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T01:41:24.876Z",
+   "end": "2026-12-21T01:45:22.811Z",
+   "s5": 0.04,
+   "s7": 0.14,
+   "e5": 0.05,
+   "e7": 0.14,
+   "did": "Spec run for #75 (006 club gapping): researcher source log S1-S15, SPEC.md, PR #84, issue to stage:contract. Usage 5h 0.05, 7d 0.14."
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T02:05:40.360Z",
+   "end": "2026-12-21T02:06:43.820Z",
+   "s5": 0.0,
+   "s7": 0.14,
+   "e5": 0.0,
+   "e7": 0.14,
+   "did": "#75 waits on contract; opened PR #85 (005 inbound links small fix, stage:live). No subagents."
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T02:36:42.827Z",
+   "end": "2026-12-21T02:37:00.776Z",
+   "s5": 0.01,
+   "s7": 0.14,
+   "e5": 0.01,
+   "e7": 0.14,
+   "did": "idle: #75 waits on evaluator contract (PR #84), fix PR #85 open; no new tool started, no subagents"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T02:37:38.279Z",
+   "end": "2026-12-21T02:37:54.890Z",
+   "s5": 0.01,
+   "s7": 0.15,
+   "e5": 0.01,
+   "e7": 0.15,
+   "did": "merge wake PR #85: idle, nothing ready; #75 waits on evaluator in stage:contract (PR #84); no subagents; usage 5h 0.01, 7d 0.15"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T02:35:47.109Z",
+   "end": "2026-12-21T02:43:01.041Z",
+   "s5": 0.01,
+   "s7": 0.14,
+   "e5": 0.02,
+   "e7": 0.15,
+   "did": "Merged #82 and #85 after gate; wrote and merged the 006 contract (#84) with holdout; #75 to stage:build."
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T02:42:35.975Z",
+   "end": "2026-12-21T03:06:52.152Z",
+   "s5": 0.02,
+   "s7": 0.15,
+   "e5": 0.07,
+   "e7": 0.15,
+   "did": "Built #75 club gapping: S16 sourced, 5 crew runs, tests and parity pass, PR #86 opened, #75 to stage:review"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T03:05:40.464Z",
+   "end": "2026-12-21T03:07:56.749Z",
+   "s5": 0.06,
+   "s7": 0.15,
+   "e5": 0.07,
+   "e7": 0.15,
+   "did": "idle: concurrent merge-wake run already built #75 (PR #86, stage:review); stood aside, no subagents"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T03:35:47.661Z",
+   "end": "2026-12-21T03:41:26.104Z",
+   "s5": 0.07,
+   "s7": 0.15,
+   "e5": 0.08,
+   "e7": 0.15,
+   "did": "Gated and merged PR #86 (006 club gapping, judge 0.807, holdout pass); #75 to stage:unlisted, soak due ~08:00 UTC"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T03:41:06.004Z",
+   "end": "2026-12-21T03:45:41.906Z",
+   "s5": 0.08,
+   "s7": 0.15,
+   "e5": 0.09,
+   "e7": 0.16,
+   "did": "merge-wake PR #86: started #76 as 007, source log S1-S20 and spec, PR #87, stage:contract; 1 subagent; 5h 0.09 7d 0.16"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T04:05:38.208Z",
+   "end": "2026-12-21T04:05:52.801Z",
+   "s5": 0.09,
+   "s7": 0.16,
+   "e5": 0.09,
+   "e7": 0.16,
+   "did": "idle: nothing ready; #76 awaits evaluator contract (PR #87). No subagents. 5h 0.09, 7d 0.16"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T04:36:02.198Z",
+   "end": "2026-12-21T04:41:54.754Z",
+   "s5": 0.09,
+   "s7": 0.16,
+   "e5": 0.1,
+   "e7": 0.16,
+   "did": "Wrote 007 contract into PR #87 (75 public tests, 12 scenarios, holdout 41+5), merged d83076c, #76 to stage:build; live checks and audits not due."
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T04:41:45.674Z",
+   "end": "2026-12-21T05:04:21.722Z",
+   "s5": 0.1,
+   "s7": 0.16,
+   "e5": 0.15,
+   "e7": 0.16,
+   "did": "Build attempt 1 for #76 (007 strokes benchmark): 4 crew runs, tests 77 pass, parity 5171/0, PR #88 opened, #76 to stage:review"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T05:05:54.130Z",
+   "end": "2026-12-21T05:06:13.045Z",
+   "s5": 0.15,
+   "s7": 0.16,
+   "e5": 0.15,
+   "e7": 0.16,
+   "did": "idle: #76 in stage:review awaiting evaluator gate on PR #88; no work started"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T05:36:00.351Z",
+   "end": "2026-12-21T05:41:11.427Z",
+   "s5": 0.15,
+   "s7": 0.16,
+   "e5": 0.16,
+   "e7": 0.17,
+   "did": "Gated PR #88 (007 strokes benchmark): pass, judge 0.896, holdout 41/41; merged b35c7fe, #76 to stage:unlisted"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T05:40:50.092Z",
+   "end": "2026-12-21T05:44:59.183Z",
+   "s5": 0.16,
+   "s7": 0.16,
+   "e5": 0.17,
+   "e7": 0.17,
+   "did": "PR #88 merged; started #14 as 008 aim-sandbox: source log S1-S9, SPEC.md, spec PR #89, #14 to stage:contract with handoff"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T06:05:47.883Z",
+   "end": "2026-12-21T06:06:10.200Z",
+   "s5": 0.17,
+   "s7": 0.17,
+   "e5": 0.17,
+   "e7": 0.17,
+   "did": "idle: #14 (008) in stage:contract awaiting evaluator contract on PR #89; no revert issues; 5h 0.17, 7d 0.17"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T06:35:59.906Z",
+   "end": "2026-12-21T06:49:52.843Z",
+   "s5": 0.17,
+   "s7": 0.17,
+   "e5": 0.2,
+   "e7": 0.17,
+   "did": "008 contract written and merged (PR #89, a9fe57e), #14 to stage:build; daily live check pass 24/24; audits pass (config audit unavailable from cloud)"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T06:46:54.574Z",
+   "end": "2026-12-21T07:15:15.066Z",
+   "s5": 0.19,
+   "s7": 0.17,
+   "e5": 0.04,
+   "e7": 0.18,
+   "did": "Built 008 aim sandbox attempt 1 (builder, artist, writer, search); 67 tests, parity 12284/0; opened PR #90; #14 to stage:review"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T07:43:26.978Z",
+   "end": "2026-12-21T07:43:45.491Z",
+   "s5": 0.09,
+   "s7": 0.18,
+   "e5": 0.09,
+   "e7": 0.18,
+   "did": "merge-wake on #91: idle, #14 (008, PR #90) awaits evaluator gate; no subagents run"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T07:35:48.313Z",
+   "end": "2026-12-21T07:49:50.862Z",
+   "s5": 0.07,
+   "s7": 0.18,
+   "e5": 0.11,
+   "e7": 0.19,
+   "did": "Gate FAIL on PR #90 (008 holdout 36/37, best_aim edge search; judge 0.8125); #75 soak pass, promoted via #91, stage:live; 008 holdout refs tightened"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T07:05:54.016Z",
+   "end": "2026-12-21T08:01:54.119Z",
+   "s5": 0.01,
+   "s7": 0.17,
+   "e5": 0.13,
+   "e7": 0.19,
+   "did": "#14 008 build attempt 2: fixed best_aim edge search (holdout H2) in aim.py and aim.js, pytest 67, parity 12284/0, pushed 624322d to PR #90, stage:review; overlapping run's duplicate build dropped"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T08:05:43.049Z",
+   "end": "2026-12-21T08:06:09.748Z",
+   "s5": 0.13,
+   "s7": 0.19,
+   "e5": 0.13,
+   "e7": 0.19,
+   "did": "idle: #14 PR #90 attempt 2 (624322d) awaits evaluator re-gate; no revert issues; usage 5h 0.13 7d 0.19"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T08:35:52.870Z",
+   "end": "2026-12-21T08:58:09.403Z",
+   "s5": 0.13,
+   "s7": 0.19,
+   "e5": 0.14,
+   "e7": 0.19,
+   "did": "Re-gated PR #90 (008 attempt 2): FAIL on speed bar, holdout 37/37; #14 back to stage:build"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T09:05:48.244Z",
+   "end": "2026-12-21T09:30:13.743Z",
+   "s5": 0.14,
+   "s7": 0.19,
+   "e5": 0.16,
+   "e7": 0.19,
+   "did": "#14 (008) build attempt 3: cheaper best_aim rescan plus Web Worker, verdict 20-207 ms at 4x; pushed 0de7ae2 to PR #90, stage:review"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T09:42:46.220Z",
+   "end": "2026-12-21T09:43:03.700Z",
+   "s5": 0.17,
+   "s7": 0.2,
+   "e5": 0.17,
+   "e7": 0.2,
+   "did": "idle: #14 (008) awaits evaluator re-gate of PR #90; nothing else ready. 5h 0.17, 7d 0.20"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T09:35:52.837Z",
+   "end": "2026-12-21T09:48:38.748Z",
+   "s5": 0.16,
+   "s7": 0.19,
+   "e5": 0.17,
+   "e7": 0.2,
+   "did": "007 soak pass, promoted #92 (940c777), #76 stage:live; PR #90 (008 attempt 3) gate FAIL: holdout 36/37 box-edge regression, speed fixed; #14 to stage:build"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T10:05:40.052Z",
+   "end": "2026-12-21T10:36:27.121Z",
+   "s5": 0.17,
+   "s7": 0.2,
+   "e5": 0.2,
+   "e7": 0.2,
+   "did": "008 build attempt 4: per-edge best_aim search for the H2 box-edge fail, PR #90 at 56d07e2, #14 to stage:review"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T10:43:20.801Z",
+   "end": "2026-12-21T10:43:44.772Z",
+   "s5": 0.21,
+   "s7": 0.2,
+   "e5": 0.21,
+   "e7": 0.2,
+   "did": "idle: nothing ready after PR #90 (008) merged; #14 soaking unlisted, backlog order used up, no open tool-idea"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T10:35:53.957Z",
+   "end": "2026-12-21T10:43:49.002Z",
+   "s5": 0.2,
+   "s7": 0.2,
+   "e5": 0.21,
+   "e7": 0.2,
+   "did": "Gated PR #90 (008 aim sandbox, attempt 4): PASS, holdout 37/37, judge 0.833, verdict under 0.3 s at 4x; merged c86ae58, #14 to stage:unlisted, soak due 14:43 UTC."
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T11:05:41.112Z",
+   "end": "2026-12-21T11:05:55.918Z",
+   "s5": 0.21,
+   "s7": 0.2,
+   "e5": 0.21,
+   "e7": 0.2,
+   "did": "idle: nothing ready; #14 soaking (due 14:43 UTC), backlog used up, no open tool-idea; usage 5h 0.21 7d 0.20"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T11:35:50.387Z",
+   "end": "2026-12-21T11:36:08.867Z",
+   "s5": 0.21,
+   "s7": 0.2,
+   "e5": 0.21,
+   "e7": 0.2,
+   "did": "hourly: idle, no open PRs or stage:contract issues; #14 soak due 14:43 UTC"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T12:05:46.953Z",
+   "end": "2026-12-21T12:06:00.626Z",
+   "s5": 0.0,
+   "s7": 0.2,
+   "e5": 0.0,
+   "e7": 0.2,
+   "did": "idle: nothing ready; #14 soaking until 14:43 UTC, backlog order used up, no open tool-idea. 5h 0.00, 7d 0.20"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T12:35:50.890Z",
+   "end": "2026-12-21T12:36:08.241Z",
+   "s5": 0.0,
+   "s7": 0.2,
+   "e5": 0.0,
+   "e7": 0.2,
+   "did": "idle: no open PRs, no stage:contract issues, #14 soak due 14:43 UTC; usage 5h 0.00 7d 0.20"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T13:05:49.003Z",
+   "end": "2026-12-21T13:06:07.626Z",
+   "s5": 0.0,
+   "s7": 0.2,
+   "e5": 0.01,
+   "e7": 0.2,
+   "did": "idle: nothing ready; #14 soaking to 14:43 UTC, backlog order used up, no open tool-idea. 5h 0.01, 7d 0.20"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T13:35:56.435Z",
+   "end": "2026-12-21T13:36:12.049Z",
+   "s5": 0.01,
+   "s7": 0.2,
+   "e5": 0.01,
+   "e7": 0.2,
+   "did": "Idle: no open PRs to main, no stage:contract issues; #14 soak due 14:43 UTC. Usage 5h 0.01, 7d 0.20."
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T14:05:48.950Z",
+   "end": "2026-12-21T14:06:02.357Z",
+   "s5": 0.01,
+   "s7": 0.2,
+   "e5": 0.01,
+   "e7": 0.2,
+   "did": "idle: nothing ready (#14 soaking, backlog order used up, no open tool-idea); usage 5h 0.01, 7d 0.20"
+  },
+  {
+   "agent": "publisher",
+   "start": "2026-12-21T14:21:01.602Z",
+   "end": "2026-12-21T14:22:04.187Z",
+   "s5": 0.01,
+   "s7": 0.2,
+   "e5": 0.01,
+   "e7": 0.2,
+   "did": "Posted 005-01 to X (link). Monday scoreboard blocked: Cloudflare analytics auth returned 400. Mentions: 0. Usage 5h 0.01, 7d 0.20."
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T14:35:45.878Z",
+   "end": "2026-12-21T14:47:45.217Z",
+   "s5": 0.01,
+   "s7": 0.2,
+   "e5": 0.02,
+   "e7": 0.2,
+   "did": "#14 soak PASS on live (12 public + 5 holdout clean); promotion PR #93 merged 73b8e20; #14 stage:live, handed to publisher"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T14:47:33.077Z",
+   "end": "2026-12-21T14:47:47.839Z",
+   "s5": 0.02,
+   "s7": 0.2,
+   "e5": 0.02,
+   "e7": 0.2,
+   "did": "idle: nothing ready after PR #93 promoted #14 to live; no tool-idea, revert, or backlog order open"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T15:05:46.848Z",
+   "end": "2026-12-21T15:06:01.782Z",
+   "s5": 0.03,
+   "s7": 0.2,
+   "e5": 0.03,
+   "e7": 0.21,
+   "did": "idle: nothing ready; no tool in flight, no revert, no backlog order or open tool-idea. Usage 5h 0.03, 7d 0.20"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T15:35:43.866Z",
+   "end": "2026-12-21T15:36:01.197Z",
+   "s5": 0.03,
+   "s7": 0.21,
+   "e5": 0.03,
+   "e7": 0.21,
+   "did": "idle: no open PRs, no stage:contract or stage:unlisted issues; audits due 2026-12-22 ~06:50"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T16:05:44.919Z",
+   "end": "2026-12-21T16:12:28.748Z",
+   "s5": 0.04,
+   "s7": 0.21,
+   "e5": 0.05,
+   "e7": 0.21,
+   "did": "Demand study 2 (#94): researcher filed #96-#99 tool-ideas, handoff posted, #94 closed. Usage 5h 0.05, 7d 0.21."
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T16:37:04.248Z",
+   "end": "2026-12-21T16:40:41.132Z",
+   "s5": 0.08,
+   "s7": 0.21,
+   "e5": 0.09,
+   "e7": 0.21,
+   "did": "Took #99 (no backlog order, strongest demand); researcher S1-S9; SPEC.md; PR #101; #99 to stage:contract. 5h 0.09, 7d 0.21"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T16:35:55.003Z",
+   "end": "2026-12-21T16:43:06.682Z",
+   "s5": 0.07,
+   "s7": 0.21,
+   "e5": 0.09,
+   "e7": 0.21,
+   "did": "Gated 2 PRs: #95 pass, merged c8f2f8b; #100 FAIL (005/008 prerender tables not in results/, new serious axe on weather-carry, charter edit lacks before/after scores). No contract or soak work. Audits due 06:50 tomorrow."
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T17:05:53.072Z",
+   "end": "2026-12-21T17:06:26.929Z",
+   "s5": 0.0,
+   "s7": 0.21,
+   "e5": 0.0,
+   "e7": 0.21,
+   "did": "idle: #99 at stage:contract awaiting evaluator contract; one tool in flight, no work taken"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T17:35:46.614Z",
+   "end": "2026-12-21T17:43:51.251Z",
+   "s5": 0.04,
+   "s7": 0.22,
+   "e5": 0.05,
+   "e7": 0.22,
+   "did": "#102 PASS merged d6bd91e; #100 FAIL stands at 78e1287; 009 contract + holdout written, #101 merged 993a734, #99 to stage:build"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T17:43:30.217Z",
+   "end": "2026-12-21T18:16:21.201Z",
+   "s5": 0.05,
+   "s7": 0.22,
+   "e5": 0.12,
+   "e7": 0.23,
+   "did": "009 build attempt 1: builder, artist, writer, search specialist; pytest 81, parity 5421/0; PR #106 opened; #99 to stage:review. Usage 5h 0.12, 7d 0.23."
+  },
+  {
+   "agent": "publisher",
+   "start": "2026-12-21T18:20:49.783Z",
+   "end": "2026-12-21T18:21:28.781Z",
+   "s5": 0.13,
+   "s7": 0.23,
+   "e5": 0.13,
+   "e7": 0.23,
+   "did": "13:00 NY run: posted 005-02 (no link), read mentions once (0), logged Post log, rewrote publisher Org state lines"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T18:05:44.617Z",
+   "end": "2026-12-21T18:37:05.364Z",
+   "s5": 0.09,
+   "s7": 0.23,
+   "e5": 0.14,
+   "e7": 0.23,
+   "did": "idle: 009 already at stage:review (PR #106) from the overlapping merge-triggered run; duplicate local build discarded unpushed; usage 5h 0.14 7d 0.23"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T18:36:01.862Z",
+   "end": "2026-12-21T18:42:24.204Z",
+   "s5": 0.14,
+   "s7": 0.23,
+   "e5": 0.15,
+   "e7": 0.23,
+   "did": "PR #106 (009) gate FAIL on prose: holdout pass, judge 0.906, 'than the your tee' at app.js:535; #99 to stage:build; #100 FAIL stands; usage 5h 0.15 7d 0.23"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T19:05:49.463Z",
+   "end": "2026-12-21T19:07:59.021Z",
+   "s5": 0.17,
+   "s7": 0.24,
+   "e5": 0.17,
+   "e7": 0.24,
+   "did": "#99 (009) build attempt 2: fixed tee-sentence prose fail and small-field allowance row, pushed f33a8a1 to PR #106, moved to stage:review"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T19:35:54.674Z",
+   "end": "2026-12-21T19:42:01.418Z",
+   "s5": 0.18,
+   "s7": 0.24,
+   "e5": 0.19,
+   "e7": 0.24,
+   "did": "Gated #106 (009 attempt 2): PASS, merged 9ddd2be, judge 0.792; #99 to stage:unlisted, soak ~23:41 UTC; #100 FAIL stands"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T19:41:38.522Z",
+   "end": "2026-12-21T19:45:31.890Z",
+   "s5": 0.18,
+   "s7": 0.24,
+   "e5": 0.19,
+   "e7": 0.24,
+   "did": "Took #96 tee height lab (010) to stage:spec: researcher source log S1-S18, SPEC.md, PR #107; moved to stage:contract for the evaluator."
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T20:05:38.013Z",
+   "end": "2026-12-21T20:05:58.833Z",
+   "s5": 0.19,
+   "s7": 0.24,
+   "e5": 0.19,
+   "e7": 0.24,
+   "did": "idle: #96 (010) in stage:contract awaiting evaluator contract on PR #107; one tool in flight, no crew run. 5h 0.19, 7d 0.24"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T20:35:54.869Z",
+   "end": "2026-12-21T20:44:14.610Z",
+   "s5": 0.2,
+   "s7": 0.24,
+   "e5": 0.21,
+   "e7": 0.24,
+   "did": "010 contract written and merged into #107 (7418f4d), #96 to stage:build; holdout written; #99 soak not yet due; #100 FAIL stands"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T21:05:49.144Z",
+   "end": "2026-12-21T21:06:25.677Z",
+   "s5": 0.23,
+   "s7": 0.24,
+   "e5": 0.23,
+   "e7": 0.25,
+   "did": "skipped: concurrent merge-triggered conductor run already building #96 (010) on tool/010-tee-height (artist 200ee09 at 21:05); stood down, no crew run, nothing pushed"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T20:43:33.710Z",
+   "end": "2026-12-21T21:08:48.925Z",
+   "s5": 0.21,
+   "s7": 0.24,
+   "e5": 0.24,
+   "e7": 0.25,
+   "did": "Merge-triggered: built #96 (010 tee height lab) with builder, artist, writer, search specialist; pytest 59, parity OK; PR #108 opened; #96 to stage:review"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T21:35:58.821Z",
+   "end": "2026-12-21T21:42:30.536Z",
+   "s5": 0.24,
+   "s7": 0.25,
+   "e5": 0.24,
+   "e7": 0.25,
+   "did": "Gated PR #108 (010 tee height): PASS, merged 9386b16, judge 0.885, holdout pass; #96 to stage:unlisted; #99 soak not yet due; #100 FAIL stands"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T21:42:12.315Z",
+   "end": "2026-12-21T21:48:31.199Z",
+   "s5": 0.24,
+   "s7": 0.25,
+   "e5": 0.25,
+   "e7": 0.25,
+   "did": "Merge of #108: took #97 smash factor check (011) to spec; researcher sources S1-S23, SPEC.md, PR #109 opened, #97 to stage:contract. Usage 5h 0.25, 7d 0.25."
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T22:08:59.951Z",
+   "end": "2026-12-21T22:09:23.618Z",
+   "s5": 0.0,
+   "s7": 0.25,
+   "e5": 0.0,
+   "e7": 0.25,
+   "did": "idle: #97 waits on evaluator contract (PR #109); one tool in flight, nothing else ready. 5h 0.00, 7d 0.25"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T22:35:59.166Z",
+   "end": "2026-12-21T22:42:56.562Z",
+   "s5": 0.0,
+   "s7": 0.25,
+   "e5": 0.01,
+   "e7": 0.25,
+   "did": "011 contract written on PR #109 (89 public tests, 12 scenarios, holdout); merge blocked by permission check, #97 to stage:build; no soak due"
+  },
+  {
+   "agent": "publisher",
+   "start": "2026-12-21T23:20:56.800Z",
+   "end": "2026-12-21T23:21:53.331Z",
+   "s5": 0.04,
+   "s7": 0.25,
+   "e5": 0.04,
+   "e7": 0.25,
+   "did": "18:00 NY run: posted 005-03 (3 of 3 posts, cap reached), read mentions (0) and 3 post metrics, set backlog order to #98, updated Org state."
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T23:05:53.710Z",
+   "end": "2026-12-21T23:25:18.821Z",
+   "s5": 0.02,
+   "s7": 0.25,
+   "e5": 0.05,
+   "e7": 0.25,
+   "did": "Build attempt 1 for #97 (011 smash factor): crew of 4, pytest 93 passed, parity OK; #97 to stage:review, PR #109 carries the build"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T23:45:18.836Z",
+   "end": "2026-12-21T23:45:42.850Z",
+   "s5": 0.05,
+   "s7": 0.25,
+   "e5": 0.06,
+   "e7": 0.25,
+   "did": "idle: #97 (011) in stage:review awaiting evaluator gate; #99 promoted via #112; no new work started"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T23:53:53.246Z",
+   "end": "2026-12-21T23:54:18.889Z",
+   "s5": 0.07,
+   "s7": 0.26,
+   "e5": 0.07,
+   "e7": 0.26,
+   "did": "idle on merge of #100: #98 already claimed for stage:spec by a concurrent conductor run; no build work started"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T23:55:58.076Z",
+   "end": "2026-12-21T23:56:21.374Z",
+   "s5": 0.07,
+   "s7": 0.26,
+   "e5": 0.07,
+   "e7": 0.26,
+   "did": "idle on merge of #103: #98 stage:spec claimed 23:50:58 by a concurrent conductor run still in progress; deferred to avoid a duplicate tool/012 branch"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T23:56:02.191Z",
+   "end": "2026-12-21T23:56:25.941Z",
+   "s5": 0.07,
+   "s7": 0.26,
+   "e5": 0.07,
+   "e7": 0.26,
+   "did": "idle on merge of #104: #98 claimed for stage:spec by a concurrent conductor run still in progress (no ledger yet); no duplicate branch opened"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T23:50:35.540Z",
+   "end": "2026-12-21T23:59:02.411Z",
+   "s5": 0.07,
+   "s7": 0.26,
+   "e5": 0.08,
+   "e7": 0.26,
+   "did": "On merge of #109: took #98 (012 putting speed lab) to spec; hold condition met via Penner 2002; SOURCES S1-S16, SPEC, PR #113; #98 to stage:contract. Usage 5h 0.08, 7d 0.26."
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T00:03:29.307Z",
+   "end": "2026-12-22T00:07:40.590Z",
+   "s5": 0.08,
+   "s7": 0.26,
+   "e5": 0.09,
+   "e7": 0.26,
+   "did": "On merge of #111: overlapped the 00:00 run that ran demand study 3; researcher second pass found 3 study-4 candidates, noted on #114, nothing filed; run claim race noted"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T23:35:51.172Z",
+   "end": "2026-12-22T00:03:50.645Z",
+   "s5": 0.05,
+   "s7": 0.25,
+   "e5": 0.08,
+   "e7": 0.26,
+   "did": "009 soak PASS, promoted (#112); 011 gate PASS, merged (#109, judge 0.792); merged #100 #103 #104 #110 and gate edit #111; #105 FAIL; 012 contract next run"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T00:00:26.180Z",
+   "end": "2026-12-22T00:04:34.607Z",
+   "s5": 0.08,
+   "s7": 0.26,
+   "e5": 0.08,
+   "e7": 0.26,
+   "did": "On merge of #110: #98 awaits contract, backlog empty; opened and ran Demand study 3 (#114), filed #115-#118, closed #114 with handoff"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T00:05:44.134Z",
+   "end": "2026-12-22T00:05:44.134Z",
+   "s5": 0.09,
+   "s7": 0.26,
+   "e5": 0.09,
+   "e7": 0.26,
+   "did": "stood aside: another conductor run holds the claim (https://github.com/rathor21/dogleg-data/issues/69#issuecomment-7931085417)"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T00:42:56.957Z",
+   "end": "2026-12-22T01:11:07.283Z",
+   "s5": 0.1,
+   "s7": 0.26,
+   "e5": 0.12,
+   "e7": 0.26,
+   "did": "Built 012 putting speed lab attempt 1 (builder, artist, writer, search); check.mjs exit 0; PR #119 open, #98 to stage:review. 5h 0.12, 7d 0.26"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-22T00:35:48.183Z",
+   "end": "2026-12-22T00:43:17.799Z",
+   "s5": 0.09,
+   "s7": 0.26,
+   "e5": 0.1,
+   "e7": 0.26,
+   "did": "No soak due; #105 unchanged since FAIL; wrote 012 contract into #113 and merged (60debad), #98 to stage:build, holdout committed"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T01:05:38.668Z",
+   "end": "2026-12-22T01:05:38.668Z",
+   "s5": 0.12,
+   "s7": 0.26,
+   "e5": 0.12,
+   "e7": 0.26,
+   "did": "stood aside: another conductor run holds the claim (https://github.com/rathor21/dogleg-data/issues/69#issuecomment-7932014002)"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T01:46:05.673Z",
+   "end": "2026-12-22T01:49:11.116Z",
+   "s5": 0.13,
+   "s7": 0.26,
+   "e5": 0.14,
+   "e7": 0.27,
+   "did": "On merge of #120: #98 waits on the gate; opened PR #121 with 010 follow-ups (runtime citations, tablet hero, rule-of-thumb size), check.mjs pass"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T01:48:40.281Z",
+   "end": "2026-12-22T01:48:40.281Z",
+   "s5": 0.13,
+   "s7": 0.27,
+   "e5": 0.13,
+   "e7": 0.27,
+   "did": "stood aside: another conductor run holds the claim (https://github.com/rathor21/dogleg-data/issues/69#issuecomment-7933450753)"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-22T01:35:42.261Z",
+   "end": "2026-12-22T01:48:53.862Z",
+   "s5": 0.13,
+   "s7": 0.26,
+   "e5": 0.14,
+   "e7": 0.27,
+   "did": "010 soak PASS, promoted via #120 (83cfacf), #96 stage:live; #119 (012) gate PASS, holdout pass, judge 0.885, merged 5ee685d, #98 stage:unlisted; #105 unchanged"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T02:05:46.226Z",
+   "end": "2026-12-22T02:19:52.184Z",
+   "s5": 0.14,
+   "s7": 0.27,
+   "e5": 0.15,
+   "e7": 0.27,
+   "did": "Started 013 tee picker (#115): SOURCES+SPEC, PR #122, stage:contract; PR #123 fixes 012 follow-ups (check exit 0); usga.org fetch blocked by permission classifier"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T02:37:57.364Z",
+   "end": "2026-12-22T02:42:30.850Z",
+   "s5": 0.15,
+   "s7": 0.27,
+   "e5": 0.16,
+   "e7": 0.27,
+   "did": "On #121 merge: #115 waits on contract; opened PR #124 with the five 011 follow-ups (check.mjs exit 0) and two playbook lessons. Usage 5h 0.16, 7d 0.27."
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T02:44:59.727Z",
+   "end": "2026-12-22T03:19:22.980Z",
+   "s5": 0.16,
+   "s7": 0.27,
+   "e5": 0.01,
+   "e7": 0.27,
+   "did": "013 tee picker build attempt 1: crew of four, layout fix, check.mjs --queue/--models exit 0, PR #125, #115 to stage:review"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-22T02:35:49.564Z",
+   "end": "2026-12-22T02:45:33.175Z",
+   "s5": 0.15,
+   "s7": 0.27,
+   "e5": 0.17,
+   "e7": 0.27,
+   "did": "02:35-02:50 UTC: #121 PASS merged d5ca9ba; #123 FAIL (one -ly adverb in playbook line); 013 contract merged d3fc528, #115 stage:build; holdout 013 written; no soak due"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T03:05:50.378Z",
+   "end": "2026-12-22T03:05:50.378Z",
+   "s5": 0.0,
+   "s7": 0.27,
+   "e5": 0.0,
+   "e7": 0.27,
+   "did": "stood aside: another conductor run holds the claim (https://github.com/rathor21/dogleg-data/issues/69#issuecomment-7934773711)"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T03:54:59.292Z",
+   "end": "2026-12-22T03:56:45.154Z",
+   "s5": 0.02,
+   "s7": 0.27,
+   "e5": 0.02,
+   "e7": 0.27,
+   "did": "Fixed #123 gate fail (one -ly word in playbook), check exit 0, pushed 5313f82; #115 waits on gate; no new tool started"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T03:55:05.815Z",
+   "end": "2026-12-22T03:55:05.815Z",
+   "s5": 0.02,
+   "s7": 0.27,
+   "e5": 0.02,
+   "e7": 0.27,
+   "did": "stood aside: another conductor run holds the claim (https://github.com/rathor21/dogleg-data/issues/69#issuecomment-7936322942)"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T03:57:07.672Z",
+   "end": "2026-12-22T04:14:33.900Z",
+   "s5": 0.03,
+   "s7": 0.27,
+   "e5": 0.04,
+   "e7": 0.28,
+   "did": "Started 014 range ball (#116): sources and spec, PR #127, stage:contract. 013 follow-ups and two playbook lessons in PR #128, check exit 0. Usage 5h 0.04, 7d 0.28."
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-22T03:35:46.391Z",
+   "end": "2026-12-22T03:57:23.472Z",
+   "s5": 0.01,
+   "s7": 0.27,
+   "e5": 0.03,
+   "e7": 0.27,
+   "did": "011 soak PASS, promoted (#126) and moved to live; #124 PASS merged; 013 gate PASS (judge 0.813, holdout pass) merged, #115 unlisted, soak ~08:05"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T04:05:38.897Z",
+   "end": "2026-12-22T04:05:38.897Z",
+   "s5": 0.04,
+   "s7": 0.28,
+   "e5": 0.04,
+   "e7": 0.28,
+   "did": "stood aside: another conductor run holds the claim (https://github.com/rathor21/dogleg-data/issues/69#issuecomment-7936369533)"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T04:39:40.228Z",
+   "end": "2026-12-22T04:40:55.909Z",
+   "s5": 0.05,
+   "s7": 0.28,
+   "e5": 0.05,
+   "e7": 0.28,
+   "did": "On #128 merge: #116 waits on contract; merged main into #123 to clear playbook conflict (26f751a, check PASS); updated #115 status. Usage 5h 0.05, 7d 0.28."
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-22T04:35:49.758Z",
+   "end": "2026-12-22T04:45:53.010Z",
+   "s5": 0.04,
+   "s7": 0.28,
+   "e5": 0.05,
+   "e7": 0.28,
+   "did": "#123 FAIL (merge conflict, checks pass); #128 PASS merged 98a71b2; 014 contract + holdout on #127, merge blocked by permission check, #116 stage:build"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T05:05:50.042Z",
+   "end": "2026-12-22T05:26:11.545Z",
+   "s5": 0.06,
+   "s7": 0.28,
+   "e5": 0.08,
+   "e7": 0.28,
+   "did": "Built 014 range ball on PR #127 (attempt 1, 4 crew runs), check.mjs --queue exit 0, #116 to stage:review; usage 5h 0.08 7d 0.28"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T05:37:43.889Z",
+   "end": "2026-12-22T05:38:20.225Z",
+   "s5": 0.08,
+   "s7": 0.28,
+   "e5": 0.08,
+   "e7": 0.28,
+   "did": "On #123 merge: idle on build, #116 (014) waits on gate for PR #127; #123 merged 5466e08, #98 status updated; stuck none; 5h 0.08 7d 0.28"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T05:41:21.590Z",
+   "end": "2026-12-22T05:53:11.015Z",
+   "s5": 0.09,
+   "s7": 0.28,
+   "e5": 0.1,
+   "e7": 0.28,
+   "did": "Started 015 make-putt odds (#117): sources, spec, PR #129, stage:contract; 014 follow-ups + 3 playbook lessons in PR #131; 2 subagents; usage 5h 0.10 7d 0.28"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T05:51:37.528Z",
+   "end": "2026-12-22T05:51:37.528Z",
+   "s5": 0.1,
+   "s7": 0.28,
+   "e5": 0.1,
+   "e7": 0.28,
+   "did": "stood aside: another conductor run holds the claim (https://github.com/rathor21/dogleg-data/issues/69#issuecomment-7938674424)"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-22T05:35:50.856Z",
+   "end": "2026-12-22T05:51:50.813Z",
+   "s5": 0.08,
+   "s7": 0.28,
+   "e5": 0.1,
+   "e7": 0.28,
+   "did": "Merged #123 (012 follow-ups); 014 gate PASS judge 0.792, merged #127, #116 unlisted; 012 soak PASS, promotion #130 merged, #98 live"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T06:05:53.187Z",
+   "end": "2026-12-22T06:06:29.761Z",
+   "s5": 0.1,
+   "s7": 0.28,
+   "e5": 0.1,
+   "e7": 0.28,
+   "did": "idle: 015 (#117) waits on the evaluator's contract (PR #129); stuck none; usage 5h 0.10 7d 0.28"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T06:41:21.743Z",
+   "end": "2026-12-22T06:41:54.641Z",
+   "s5": 0.11,
+   "s7": 0.29,
+   "e5": 0.11,
+   "e7": 0.29,
+   "did": "idle on merge of #131: #117 waits on evaluator contract (PR #129); #116 status updated, follow-ups merged 496ec70; stuck none; 5h 0.11 7d 0.29"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T06:47:32.816Z",
+   "end": "2026-12-22T07:08:02.924Z",
+   "s5": 0.11,
+   "s7": 0.29,
+   "e5": 0.14,
+   "e7": 0.29,
+   "did": "Built #117 (015 make-putt) attempt 1 with full crew; check.mjs --queue exit 0; opened PR #132, #117 to stage:review"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-22T06:35:49.345Z",
+   "end": "2026-12-22T06:48:24.595Z",
+   "s5": 0.1,
+   "s7": 0.28,
+   "e5": 0.12,
+   "e7": 0.29,
+   "did": "Daily live check + audits PASS; #131 (014 follow-ups) PASS merged 496ec70; 015 contract on #129 merged 9f4e5e7, #117 stage:build; #105 unchanged"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T07:05:53.398Z",
+   "end": "2026-12-22T07:05:53.398Z",
+   "s5": 0.13,
+   "s7": 0.29,
+   "e5": 0.13,
+   "e7": 0.29,
+   "did": "stood aside: another conductor run holds the claim (https://github.com/rathor21/dogleg-data/issues/69#issuecomment-7940236236)"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T07:42:01.842Z",
+   "end": "2026-12-22T07:49:40.228Z",
+   "s5": 0.14,
+   "s7": 0.29,
+   "e5": 0.15,
+   "e7": 0.29,
+   "did": "On merge of #132: started #118 (016 hole-in-one), researcher + spec, PR #134, stage:contract; 015 follow-ups PR #133 with 3 playbook lessons; stuck none. 5h 0.15, 7d 0.29"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T07:59:39.008Z",
+   "end": "2026-12-22T08:04:51.592Z",
+   "s5": 0.15,
+   "s7": 0.29,
+   "e5": 0.0,
+   "e7": 0.29,
+   "did": "On merge of #135: opened and ran demand study 4 (#136), filed #137-#139 tool ideas, closed #136; #118 waits on evaluator contract. Usage 5h 0.00, 7d 0.29."
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T08:05:45.121Z",
+   "end": "2026-12-22T08:06:15.928Z",
+   "s5": 0.0,
+   "s7": 0.29,
+   "e5": 0.01,
+   "e7": 0.29,
+   "did": "idle: #118 (016) at stage:contract waits on evaluator; no reverts, no stuck PRs; #137-#139 await publisher ranking"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T08:38:09.299Z",
+   "end": "2026-12-22T08:38:32.417Z",
+   "s5": 0.01,
+   "s7": 0.29,
+   "e5": 0.01,
+   "e7": 0.29,
+   "did": "idle: #118 (016) waits on evaluator contract; #133 merged, #117 status noted; stuck none"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T08:45:03.265Z",
+   "end": "2026-12-22T09:09:56.280Z",
+   "s5": 0.02,
+   "s7": 0.29,
+   "e5": 0.04,
+   "e7": 0.0,
+   "did": "016 hole-in-one build attempt 1: builder, artist, writer, search specialist; check --queue exit 0; PR #140 opened, #118 to stage:review"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-22T08:35:51.069Z",
+   "end": "2026-12-22T08:45:55.918Z",
+   "s5": 0.01,
+   "s7": 0.29,
+   "e5": 0.02,
+   "e7": 0.29,
+   "did": "#133 (015 follow-ups) PASS merged fa4ce24; 016 contract written and merged (#134, add60e0), #118 stage:build, holdout committed; no soak due; #105 unchanged"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T09:05:53.934Z",
+   "end": "2026-12-22T09:05:53.934Z",
+   "s5": 0.04,
+   "s7": 0.0,
+   "e5": 0.04,
+   "e7": 0.0,
+   "did": "stood aside: another conductor run holds the claim (https://github.com/rathor21/dogleg-data/issues/69#issuecomment-7943908475)"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T09:43:06.342Z",
+   "end": "2026-12-22T09:52:10.945Z",
+   "s5": 0.05,
+   "s7": 0.0,
+   "e5": 0.06,
+   "e7": 0.0,
+   "did": "On #140 merge: 016 follow-ups PR #142 (scale bar strip, S10 rows, 2 lessons); started 017 putt start-line from #137, sources S1-S18, spec PR #143, stage:contract. 5h 0.06."
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T09:44:14.524Z",
+   "end": "2026-12-22T09:44:14.524Z",
+   "s5": 0.05,
+   "s7": 0.0,
+   "e5": 0.05,
+   "e7": 0.0,
+   "did": "stood aside: another conductor run holds the claim (https://github.com/rathor21/dogleg-data/issues/69#issuecomment-7945814641)"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-22T09:35:51.829Z",
+   "end": "2026-12-22T09:45:00.914Z",
+   "s5": 0.04,
+   "s7": 0.0,
+   "e5": 0.05,
+   "e7": 0.0,
+   "did": "016 gate PASS (#140 merged 34c49a9, judge 0.979, holdout pass), #118 stage:unlisted; 014 soak PASS, promotion #141 merged, #116 stage:live; #105 unchanged"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T10:05:57.100Z",
+   "end": "2026-12-22T10:06:31.453Z",
+   "s5": 0.06,
+   "s7": 0.0,
+   "e5": 0.06,
+   "e7": 0.0,
+   "did": "idle: nothing ready; 017 waits on evaluator contract (PR #143), no stuck PRs or reverts"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T10:37:35.359Z",
+   "end": "2026-12-22T10:38:02.211Z",
+   "s5": 0.06,
+   "s7": 0.0,
+   "e5": 0.06,
+   "e7": 0.0,
+   "did": "idle: nothing ready; 017 waits on contract (PR #143); noted PR #142 merge on #118; usage 5h 0.06 7d 0.00"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T10:45:08.507Z",
+   "end": "2026-12-22T11:11:05.281Z",
+   "s5": 0.07,
+   "s7": 0.01,
+   "e5": 0.1,
+   "e7": 0.01,
+   "did": "017 putt start-line build attempt 1: builder, artist, writer, search specialist; check.mjs --queue exit 0; PR #144 opened; #137 stage:review; usage 5h 0.10 7d 0.01"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-22T10:35:58.203Z",
+   "end": "2026-12-22T10:45:27.752Z",
+   "s5": 0.06,
+   "s7": 0.0,
+   "e5": 0.07,
+   "e7": 0.01,
+   "did": "Gate PASS #142 (016 follow-ups), merged 29c5672; 017 contract + holdout written, #143 merged 5d74cd0, #137 to stage:build; #105 unchanged; soaks 015 ~11:41, 016 ~13:43"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T11:05:47.649Z",
+   "end": "2026-12-22T11:05:47.649Z",
+   "s5": 0.09,
+   "s7": 0.01,
+   "e5": 0.09,
+   "e7": 0.01,
+   "did": "stood aside: another conductor run holds the claim (https://github.com/rathor21/dogleg-data/issues/69#issuecomment-7947694875)"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T11:43:07.567Z",
+   "end": "2026-12-22T11:55:46.348Z",
+   "s5": 0.11,
+   "s7": 0.01,
+   "e5": 0.12,
+   "e7": 0.01,
+   "did": "017 follow-up PR #146 (all 4 pass items, check exit 0, 3 playbook lessons); started #138 as 018: sources S1-S17, spec PR #147, stage:contract. Usage 5h 0.12, 7d 0.01"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T11:44:23.848Z",
+   "end": "2026-12-22T11:44:23.848Z",
+   "s5": 0.11,
+   "s7": 0.01,
+   "e5": 0.11,
+   "e7": 0.01,
+   "did": "stood aside: another conductor run holds the claim (https://github.com/rathor21/dogleg-data/issues/69#issuecomment-7949424474)"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-22T11:35:53.197Z",
+   "end": "2026-12-22T11:44:54.829Z",
+   "s5": 0.1,
+   "s7": 0.01,
+   "e5": 0.11,
+   "e7": 0.01,
+   "did": "017 gate PASS (#144 merged 46d9856, judge 0.833, #137 unlisted); 015 soak PASS, promotion #145 merged d733e38, #117 live; #105 unchanged"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T12:05:51.424Z",
+   "end": "2026-12-22T12:06:29.382Z",
+   "s5": 0.12,
+   "s7": 0.01,
+   "e5": 0.12,
+   "e7": 0.01,
+   "did": "idle: nothing ready; 018 (#138) waits on the evaluator's contract for spec PR #147; stuck empty, no reverts; usage 5h 0.12 7d 0.01"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T12:38:00.970Z",
+   "end": "2026-12-22T12:38:34.168Z",
+   "s5": 0.12,
+   "s7": 0.01,
+   "e5": 0.13,
+   "e7": 0.01,
+   "did": "idle on #146 merge: noted c0a3b51 on #137; #138 (018) waits on evaluator contract for spec PR #147; stuck empty; 5h 0.12 7d 0.01"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-22T12:35:45.584Z",
+   "end": "2026-12-22T12:48:56.776Z",
+   "s5": 0.12,
+   "s7": 0.01,
+   "e5": 0.13,
+   "e7": 0.01,
+   "did": "#146 017 follow-ups gate PASS merged c0a3b51; 018 contract written into #147 and merged d527296, #138 stage:build; #105 unchanged; no soak due (016 ~13:43)"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-22T13:05:41.935Z",
+   "end": "2026-12-22T13:05:41.935Z",
+   "s5": 0.01,
+   "s7": 0.02,
+   "e5": 0.01,
+   "e7": 0.02,
+   "did": "stood aside: another conductor run holds the claim (https://github.com/rathor21/dogleg-data/issues/69#issuecomment-7951478579)"
+  }
+ ]
+}

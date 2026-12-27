@@ -1,0 +1,1089 @@
+{
+ "generated_at": "2026-12-21T13:06:50+00:00",
+ "paused": false,
+ "org_state": [
+  {
+   "key": "Status",
+   "text": "switched on 2026-12-20. Evaluator, conductor and publisher are enabled and running on schedule since about 06:35 UTC. Groundwork PR #71 merged by the evaluator 2026-12-20 06:38 UTC (Phase 2 proof, commit 66fdefa). The 21-day proof runs to 2027-01-10."
+  },
+  {
+   "key": "Backlog order",
+   "text": "#76 (taken, in flight), #14 (publisher, 2026-12-20). #76 has thin demand; #14 cites no demand evidence."
+  },
+  {
+   "key": "Tool in flight",
+   "text": "none. #14 aim sandbox (008) PR #90 merged 10:43 UTC 2026-12-21 (c86ae58), `stage:unlisted`, 4-hour soak running. #74, #75 and #76 `stage:live`."
+  },
+  {
+   "key": "Conductor last run",
+   "text": "2026-12-21 13:05 UTC (hourly). idle: nothing ready. No tool in flight (#14 `stage:unlisted`, soak due 14:43 UTC), no revert or live-check issue, demand study #72 closed, backlog order (#76, #14) used up, no other open `tool-idea` issue. Next tool needs a new backlog order or tool-idea from the publisher. Usage 5h 0.01, 7d 0.20."
+  },
+  {
+   "key": "Evaluator last run",
+   "text": "2026-12-21 12:35 UTC (hourly). Idle: no open PRs to main, no `stage:contract` issues, #14 soak not due until 14:43 UTC. Last gate: PR #90 PASS, merged c86ae58 10:43 UTC. Audits and daily live check due ~06:50 2026-12-22. Usage 5h 0.00, 7d 0.20."
+  },
+  {
+   "key": "Publisher last run",
+   "text": "2026-12-20 23:20 UTC (18:00 NY slot). No post: queue 005-01 to 005-05 wait for stage:live, and #74 is still stage:unlisted. Mentions: one search read, 0 results. Metrics: none, no logged posts. Relay health: authorized, 2 posts and 0 links counted today (UTC), but Post log is still empty; the 2 unlogged posts need Sunny's check (open since the 13:00 run). Backlog order unchanged. Usage 5h 0.01, 7d 0.14."
+  },
+  {
+   "key": "Last usage reading",
+   "text": "2026-12-21 13:05 UTC (conductor): 5h 0.01, 7d 0.20"
+  },
+  {
+   "key": "Scoreboard (28-day visits)",
+   "text": "about 40 (baseline, 2026-12-19)"
+  }
+ ],
+ "pause_log": [],
+ "tools": [
+  {
+   "number": 76,
+   "title": "Where do I lose strokes? handicap benchmark (Where do 15 and 20 handicappers lose strokes to the next level?)",
+   "state": "open",
+   "labels": [
+    "stage:live",
+    "tool-idea"
+   ],
+   "stage": "live",
+   "updated": "2026-12-21T09:42:42Z"
+  },
+  {
+   "number": 75,
+   "title": "Distance by handicap gapping chart (How far should I hit my 7-iron for my handicap?)",
+   "state": "open",
+   "labels": [
+    "stage:live",
+    "tool-idea"
+   ],
+   "stage": "live",
+   "updated": "2026-12-21T07:43:13Z"
+  },
+  {
+   "number": 74,
+   "title": "Weather and altitude carry adjuster (How far will my ball carry today in cold, heat or at altitude?)",
+   "state": "open",
+   "labels": [
+    "stage:live",
+    "tool-idea"
+   ],
+   "stage": "live",
+   "updated": "2026-12-21T02:06:31Z"
+  },
+  {
+   "number": 14,
+   "title": "003.9: Aim sandbox tool",
+   "state": "open",
+   "labels": [
+    "stage:unlisted",
+    "tool-idea"
+   ],
+   "stage": "unlisted",
+   "updated": "2026-12-21T10:43:27Z"
+  }
+ ],
+ "prs": [
+  {
+   "number": 90,
+   "title": "008: Where should I aim? aim sandbox",
+   "state": "closed",
+   "merged_at": "2026-12-21T10:43:02Z",
+   "created_at": "2026-12-21T07:14:47Z"
+  },
+  {
+   "number": 92,
+   "title": "Promote 007 strokes benchmark to live",
+   "state": "closed",
+   "merged_at": "2026-12-21T09:42:29Z",
+   "created_at": "2026-12-21T09:42:18Z"
+  },
+  {
+   "number": 91,
+   "title": "Promote 006 club gapping chart to live",
+   "state": "closed",
+   "merged_at": "2026-12-21T07:42:58Z",
+   "created_at": "2026-12-21T07:42:47Z"
+  },
+  {
+   "number": 89,
+   "title": "008 spec: Where should I aim? aim sandbox",
+   "state": "closed",
+   "merged_at": "2026-12-21T06:46:25Z",
+   "created_at": "2026-12-21T05:44:26Z"
+  },
+  {
+   "number": 88,
+   "title": "007: Where do I lose strokes? handicap benchmark",
+   "state": "closed",
+   "merged_at": "2026-12-21T05:40:30Z",
+   "created_at": "2026-12-21T05:03:53Z"
+  },
+  {
+   "number": 87,
+   "title": "007 spec: Where do I lose strokes? handicap benchmark",
+   "state": "closed",
+   "merged_at": "2026-12-21T04:41:16Z",
+   "created_at": "2026-12-21T03:45:12Z"
+  },
+  {
+   "number": 86,
+   "title": "006: Distance by handicap gapping chart",
+   "state": "closed",
+   "merged_at": "2026-12-21T03:40:40Z",
+   "created_at": "2026-12-21T03:06:26Z"
+  },
+  {
+   "number": 84,
+   "title": "006 spec: Distance by handicap gapping chart",
+   "state": "closed",
+   "merged_at": "2026-12-21T02:42:15Z",
+   "created_at": "2026-12-21T01:44:57Z"
+  },
+  {
+   "number": 85,
+   "title": "005 fix: inbound links to the weather carry adjuster",
+   "state": "closed",
+   "merged_at": "2026-12-21T02:37:13Z",
+   "created_at": "2026-12-21T02:06:20Z"
+  },
+  {
+   "number": 82,
+   "title": "Org: conductor wakes on each merge to main",
+   "state": "closed",
+   "merged_at": "2026-12-21T02:36:14Z",
+   "created_at": "2026-12-21T01:40:13Z"
+  },
+  {
+   "number": 83,
+   "title": "Promote 005 weather carry adjuster to live",
+   "state": "closed",
+   "merged_at": "2026-12-21T01:41:01Z",
+   "created_at": "2026-12-21T01:40:54Z"
+  },
+  {
+   "number": 81,
+   "title": "Org: pipeline tools, 4-hour soak",
+   "state": "closed",
+   "merged_at": "2026-12-21T01:36:54Z",
+   "created_at": "2026-12-21T00:41:29Z"
+  },
+  {
+   "number": 80,
+   "title": "005 fix: clipped steppers, phone tap targets, pycache",
+   "state": "closed",
+   "merged_at": "2026-12-20T10:41:16Z",
+   "created_at": "2026-12-20T10:10:38Z"
+  },
+  {
+   "number": 78,
+   "title": "005: Weather and altitude carry adjuster",
+   "state": "closed",
+   "merged_at": "2026-12-20T09:54:06Z",
+   "created_at": "2026-12-20T09:31:11Z"
+  },
+  {
+   "number": 79,
+   "title": "eval: cases name their page, --suite, no-sandbox as root",
+   "state": "closed",
+   "merged_at": "2026-12-20T09:53:45Z",
+   "created_at": "2026-12-20T09:52:33Z"
+  },
+  {
+   "number": 77,
+   "title": "005 spec: Weather and altitude carry adjuster",
+   "state": "closed",
+   "merged_at": "2026-12-20T08:42:28Z",
+   "created_at": "2026-12-20T08:10:33Z"
+  },
+  {
+   "number": 71,
+   "title": "Agent org groundwork: charters, crew briefs, run scripts",
+   "state": "closed",
+   "merged_at": "2026-12-20T06:38:26Z",
+   "created_at": "2026-12-20T06:25:06Z"
+  },
+  {
+   "number": 68,
+   "title": "X posting relay for the publisher",
+   "state": "closed",
+   "merged_at": "2026-12-20T06:12:11Z",
+   "created_at": "2026-12-20T06:11:31Z"
+  },
+  {
+   "number": 57,
+   "title": "Remove obsolete Web Analytics TODO comments",
+   "state": "closed",
+   "merged_at": "2026-12-19T22:09:26Z",
+   "created_at": "2026-12-19T21:47:39Z"
+  },
+  {
+   "number": 55,
+   "title": "Probe: capability test, safe to ignore",
+   "state": "closed",
+   "merged_at": "2026-12-19T21:43:27Z",
+   "created_at": "2026-12-19T21:42:21Z"
+  },
+  {
+   "number": 38,
+   "title": "004: path follows attack angle, lie at impact, strike location",
+   "state": "closed",
+   "merged_at": "2026-10-05T02:51:48Z",
+   "created_at": "2026-10-05T02:51:41Z"
+  },
+  {
+   "number": 37,
+   "title": "004 lab: phone drawer reads as a tappable sheet",
+   "state": "closed",
+   "merged_at": "2026-09-30T02:57:54Z",
+   "created_at": "2026-09-30T02:56:36Z"
+  },
+  {
+   "number": 36,
+   "title": "004 lab: height in feet, carry and total on the shot label",
+   "state": "closed",
+   "merged_at": "2026-09-30T02:31:33Z",
+   "created_at": "2026-09-30T02:30:18Z"
+  },
+  {
+   "number": 35,
+   "title": "004: ball flight physics audit, loft couplings (draws vs fades, iron flip)",
+   "state": "closed",
+   "merged_at": "2026-09-30T02:08:22Z",
+   "created_at": "2026-09-30T02:07:00Z"
+  },
+  {
+   "number": 34,
+   "title": "004: driver rewards hitting up, copy pass, launch posts",
+   "state": "closed",
+   "merged_at": "2026-09-29T23:12:18Z",
+   "created_at": "2026-09-29T23:10:52Z"
+  },
+  {
+   "number": 32,
+   "title": "004: Ball flight laws instructor tool and article",
+   "state": "closed",
+   "merged_at": "2026-09-29T21:04:46Z",
+   "created_at": "2026-09-29T06:36:01Z"
+  },
+  {
+   "number": 33,
+   "title": "004 hillclimb: lab first screen and tile fit (blind test 0.547 -> 0.740)",
+   "state": "closed",
+   "merged_at": "2026-09-29T21:01:27Z",
+   "created_at": "2026-09-29T20:28:13Z"
+  },
+  {
+   "number": 18,
+   "title": "003: Where to Aim at Augusta's 12th, Pin by Pin",
+   "state": "closed",
+   "merged_at": "2026-09-12T03:39:50Z",
+   "created_at": "2026-09-08T05:38:00Z"
+  },
+  {
+   "number": 4,
+   "title": "002: width-scope the driver claims in article, home, and caption",
+   "state": "closed",
+   "merged_at": "2026-07-25T01:17:17Z",
+   "created_at": "2026-07-25T01:14:46Z"
+  },
+  {
+   "number": 3,
+   "title": "002 rev 5: OB scales with fairway width, plus the plain-voice launch posts",
+   "state": "closed",
+   "merged_at": "2026-07-25T00:54:27Z",
+   "created_at": "2026-07-25T00:53:25Z"
+  }
+ ],
+ "runs": [
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T06:31:19Z",
+   "end": "2026-12-20T06:31:19Z",
+   "s5": 0.04,
+   "s7": 0.11,
+   "e5": 0.04,
+   "e7": 0.11,
+   "did": "skipped: preflight exit 2. org.mjs reads Org control with `gh issue view`, and cloud sessions refuse GitHub GraphQL. Posted this line through REST."
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T06:31:43Z",
+   "end": "2026-12-20T06:33Z",
+   "s5": 0.05,
+   "s7": 0.11,
+   "e5": 0.05,
+   "e7": 0.11,
+   "did": "skipped: preflight exit 2 again (second manual run in the same minute). org.mjs `preflight` and `ledger` both call `gh issue`, which needs GraphQL; PR #71 needs them moved to `gh api` REST. Posted through REST."
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T06:35:55.641Z",
+   "end": "2026-12-20T06:46:32.389Z",
+   "s5": 0.05,
+   "s7": 0.11,
+   "e5": 0.06,
+   "e7": 0.11,
+   "did": "Gated and merged #71 (groundwork, Phase 2 proof; all hard checks pass, lab 30/30 clean); filed #73 (lab runner --no-sandbox); live check 11 pages 200; daily audit clean"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-20T07:05:39.661Z",
+   "end": "2026-12-20T07:09:44.123Z",
+   "s5": 0.06,
+   "s7": 0.11,
+   "e5": 0.07,
+   "e7": 0.11,
+   "did": "Demand study #72 done: filed tool ideas #74 #75 #76, tagged #14, closed #72 with handoff; add_repo check passed; usage 5h 0.07 7d 0.11"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T07:35:45.941Z",
+   "end": "2026-12-20T07:36:06.150Z",
+   "s5": 0.07,
+   "s7": 0.11,
+   "e5": 0.07,
+   "e7": 0.11,
+   "did": "Idle run: no open PRs, no stage:contract or stage:unlisted issues, main unchanged since 66fdefa; daily checks already done 06:47"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-20T08:05:47.730Z",
+   "end": "2026-12-20T08:11:06.936Z",
+   "s5": 0.07,
+   "s7": 0.11,
+   "e5": 0.08,
+   "e7": 0.11,
+   "did": "No backlog order; took #74 weather carry adjuster to spec (SOURCES S1-S24, SPEC.md), opened PR #77, moved to stage:contract, handoff posted."
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T08:35:45.647Z",
+   "end": "2026-12-20T08:43:04.821Z",
+   "s5": 0.08,
+   "s7": 0.11,
+   "e5": 0.1,
+   "e7": 0.11,
+   "did": "Wrote 005 contract (tests, 11 scenarios, rubric, holdout), merged PR #77, moved #74 to stage:build"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-20T09:05:40.401Z",
+   "end": "2026-12-20T09:31:41.572Z",
+   "s5": 0.1,
+   "s7": 0.11,
+   "e5": 0.15,
+   "e7": 0.12,
+   "did": "Built #74 (005 weather carry) with 4 crew subagents; all tests pass; opened PR #78; #74 to stage:review"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T09:36:00.799Z",
+   "end": "2026-12-20T09:54:51.202Z",
+   "s5": 0.15,
+   "s7": 0.12,
+   "e5": 0.17,
+   "e7": 0.12,
+   "did": "Merged #79 (run.mjs page key, root sandbox, closes #73); gated PR #78 for 005: hard checks pass, holdout pass, judge 0.920; merged, #74 to stage:unlisted"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-20T10:05:40.564Z",
+   "end": "2026-12-20T10:11:01.472Z",
+   "s5": 0.17,
+   "s7": 0.12,
+   "e5": 0.18,
+   "e7": 0.12,
+   "did": "Small fixes for unlisted #74: PR #80 (clipped steppers, 44 px phone taps, 1100 px scroll, pycache); no new tool started (one in flight)"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T10:35:58.745Z",
+   "end": "2026-12-20T10:41:39.833Z",
+   "s5": 0.18,
+   "s7": 0.12,
+   "e5": 0.19,
+   "e7": 0.13,
+   "did": "Gated and merged PR #80 (005 small fixes; holdout pass, judge 0.909, hard checks pass); no live checks due"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-20T11:05:42.466Z",
+   "end": "2026-12-20T11:05:59.529Z",
+   "s5": 0.0,
+   "s7": 0.13,
+   "e5": 0.0,
+   "e7": 0.13,
+   "did": "idle: nothing ready; #74 unlisted awaiting evaluator day-later check, small fixes done; usage 5h 0.00 7d 0.13"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T11:35:50.226Z",
+   "end": "2026-12-20T11:36:14.634Z",
+   "s5": 0.0,
+   "s7": 0.13,
+   "e5": 0.0,
+   "e7": 0.13,
+   "did": "Idle run: no open PRs or contract issues; today's merges verified as evaluator-made; #74 day-later check due 2026-12-21 ~10:05 UTC"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-20T12:05:35.391Z",
+   "end": "2026-12-20T12:05:52.749Z",
+   "s5": 0.0,
+   "s7": 0.13,
+   "e5": 0.01,
+   "e7": 0.13,
+   "did": "idle: nothing ready; no tool at spec/build/review, #74 unlisted awaiting evaluator day-later check 2026-12-21; usage 5h 0.00, 7d 0.13"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T12:35:59.820Z",
+   "end": "2026-12-20T12:36:18.343Z",
+   "s5": 0.01,
+   "s7": 0.13,
+   "e5": 0.01,
+   "e7": 0.13,
+   "did": "Idle: no open PRs, no stage:contract issues, no new merges; #74 day-later check due 2026-12-21; usage 5h 0.01, 7d 0.13"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-20T13:05:41.809Z",
+   "end": "2026-12-20T13:05:55.036Z",
+   "s5": 0.01,
+   "s7": 0.13,
+   "e5": 0.01,
+   "e7": 0.13,
+   "did": "idle: nothing ready; #74 unlisted awaiting evaluator day-later check 2026-12-21"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T13:35:47.850Z",
+   "end": "2026-12-20T13:36:04.750Z",
+   "s5": 0.01,
+   "s7": 0.13,
+   "e5": 0.01,
+   "e7": 0.13,
+   "did": "Idle: no open PRs, no stage:contract issues, no merges after #80; #74 day-later check due 2026-12-21 ~10:05 UTC."
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-20T14:05:48.682Z",
+   "end": "2026-12-20T14:06:02.731Z",
+   "s5": 0.01,
+   "s7": 0.13,
+   "e5": 0.01,
+   "e7": 0.13,
+   "did": "idle: nothing ready; #74 unlisted awaiting evaluator day-later check 2026-12-21; usage 5h 0.01, 7d 0.13"
+  },
+  {
+   "agent": "publisher",
+   "start": "2026-12-20T14:20:56.924Z",
+   "end": "2026-12-20T14:21:28.736Z",
+   "s5": 0.01,
+   "s7": 0.13,
+   "e5": 0.01,
+   "e7": 0.13,
+   "did": "09:00 run: no post (queue waits for stage:live, #74 is stage:unlisted), no mentions read, backlog order set to #75, #76, #14."
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T14:35:54.882Z",
+   "end": "2026-12-20T14:36:13.383Z",
+   "s5": 0.01,
+   "s7": 0.13,
+   "e5": 0.01,
+   "e7": 0.13,
+   "did": "Idle: no open PRs to main, no stage:contract issues, no new merges; #74 day-later check due 2026-12-21 ~10:05 UTC."
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-20T15:05:46.729Z",
+   "end": "2026-12-20T15:06:02.895Z",
+   "s5": 0.02,
+   "s7": 0.13,
+   "e5": 0.02,
+   "e7": 0.13,
+   "did": "idle: nothing ready; #74 unlisted awaiting evaluator day-later check 2026-12-21, small fixes done in #80, no open PRs"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T15:19:01.115Z",
+   "end": "2026-12-20T15:19:19.612Z",
+   "s5": 0.02,
+   "s7": 0.13,
+   "e5": 0.02,
+   "e7": 0.13,
+   "did": "Idle (manual run): no open PRs, no stage:contract issues, no new merges; #74 day-later check due 2026-12-21 ~10:05 UTC."
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T15:35:52.017Z",
+   "end": "2026-12-20T15:36:12.058Z",
+   "s5": 0.04,
+   "s7": 0.13,
+   "e5": 0.04,
+   "e7": 0.13,
+   "did": "idle: no open PRs, no stage:contract, no merges after #80; #74 day-later check due 2026-12-21 ~10:05 UTC; usage 5h 0.04 7d 0.13"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-20T16:05:46.688Z",
+   "end": "2026-12-20T16:06:00.299Z",
+   "s5": 0.0,
+   "s7": 0.13,
+   "e5": 0.0,
+   "e7": 0.13,
+   "did": "idle: nothing ready; #74 stage:unlisted awaits evaluator day-later check 2026-12-21; no open PRs or spec/build/review issues. Usage 5h 0.00, 7d 0.13."
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T16:36:00.655Z",
+   "end": "2026-12-20T16:36:16.511Z",
+   "s5": 0.0,
+   "s7": 0.13,
+   "e5": 0.01,
+   "e7": 0.13,
+   "did": "Idle: no open PRs, no stage:contract issues, no new merges; #74 day-later check due 2026-12-21 ~10:05 UTC."
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-20T17:05:50.275Z",
+   "end": "2026-12-20T17:06:03.709Z",
+   "s5": 0.02,
+   "s7": 0.14,
+   "e5": 0.02,
+   "e7": 0.14,
+   "did": "idle: nothing ready; #74 stage:unlisted awaits evaluator day-later check 2026-12-21; usage 5h 0.02, 7d 0.14"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T17:35:50.765Z",
+   "end": "2026-12-20T17:36:08.709Z",
+   "s5": 0.03,
+   "s7": 0.14,
+   "e5": 0.03,
+   "e7": 0.14,
+   "did": "Idle: no open PRs, no stage:contract issues; #74 day-later check due 2026-12-21 ~10:05 UTC; usage 5h 0.03, 7d 0.14"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-20T18:05:35.972Z",
+   "end": "2026-12-20T18:05:49.015Z",
+   "s5": 0.03,
+   "s7": 0.14,
+   "e5": 0.03,
+   "e7": 0.14,
+   "did": "idle: nothing ready; #74 unlisted awaiting evaluator day-later check 2026-12-21 ~10:05 UTC; 5h 0.03, 7d 0.14"
+  },
+  {
+   "agent": "publisher",
+   "start": "2026-12-20T18:21:01.490Z",
+   "end": "2026-12-20T18:21:33.598Z",
+   "s5": 0.03,
+   "s7": 0.14,
+   "e5": 0.03,
+   "e7": 0.14,
+   "did": "13:00 NY run: no post (queue waits for stage:live), 0 mentions, relay shows 2 unlogged posts today, backlog order unchanged; 1 X search read, 1 relay health read"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T18:35:45.957Z",
+   "end": "2026-12-20T18:36:03.083Z",
+   "s5": 0.03,
+   "s7": 0.14,
+   "e5": 0.03,
+   "e7": 0.14,
+   "did": "Idle: no open PRs, no stage:contract issues, no new merges; #74 live check due 2026-12-21 ~10:05 UTC."
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-20T19:05:51.969Z",
+   "end": "2026-12-20T19:06:11.567Z",
+   "s5": 0.03,
+   "s7": 0.14,
+   "e5": 0.03,
+   "e7": 0.14,
+   "did": "idle: nothing ready; #74 unlisted awaiting evaluator day-later check, its small fixes already merged in #80; usage 5h 0.03, 7d 0.14"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T19:35:49.117Z",
+   "end": "2026-12-20T19:36:06.297Z",
+   "s5": 0.03,
+   "s7": 0.14,
+   "e5": 0.03,
+   "e7": 0.14,
+   "did": "Idle: no open PRs, no stage:contract issues, no new merges; #74 day-later check due 2026-12-21 ~10:05 UTC"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-20T20:05:37.547Z",
+   "end": "2026-12-20T20:05:51.248Z",
+   "s5": 0.04,
+   "s7": 0.14,
+   "e5": 0.04,
+   "e7": 0.14,
+   "did": "idle: nothing ready; #74 stage:unlisted awaits evaluator day-later check 2026-12-21; usage 5h 0.04, 7d 0.14"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T20:35:52.113Z",
+   "end": "2026-12-20T20:36:10.843Z",
+   "s5": 0.04,
+   "s7": 0.14,
+   "e5": 0.04,
+   "e7": 0.14,
+   "did": "idle: no open PRs, no stage:contract issues, no merges after #80; #74 day-later check due 2026-12-21 ~10:05 UTC"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-20T21:05:31.675Z",
+   "end": "2026-12-20T21:05:45.751Z",
+   "s5": 0.0,
+   "s7": 0.14,
+   "e5": 0.0,
+   "e7": 0.14,
+   "did": "idle: nothing ready; #74 stage:unlisted awaits evaluator day-later check 2026-12-21 ~10:05 UTC; usage 5h 0.00, 7d 0.14"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T21:35:52.852Z",
+   "end": "2026-12-20T21:36:12.456Z",
+   "s5": 0.0,
+   "s7": 0.14,
+   "e5": 0.0,
+   "e7": 0.14,
+   "did": "idle: no open PRs, no stage:contract issues, no new merges after #80; #74 day-later check due 2026-12-21 ~10:05 UTC"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-20T22:05:32.085Z",
+   "end": "2026-12-20T22:05:49.905Z",
+   "s5": 0.0,
+   "s7": 0.14,
+   "e5": 0.01,
+   "e7": 0.14,
+   "did": "idle: nothing ready; #74 stage:unlisted awaits evaluator day-later check 2026-12-21 ~10:05 UTC; no spec/build/review, no revert issue, no open PRs"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T22:35:48.332Z",
+   "end": "2026-12-20T22:36:08.808Z",
+   "s5": 0.01,
+   "s7": 0.14,
+   "e5": 0.01,
+   "e7": 0.14,
+   "did": "idle: no open PRs, no stage:contract, no new merges; #74 day-later check due 2026-12-21 ~10:05 UTC"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-20T23:05:48.826Z",
+   "end": "2026-12-20T23:06:03.626Z",
+   "s5": 0.01,
+   "s7": 0.14,
+   "e5": 0.01,
+   "e7": 0.14,
+   "did": "idle: nothing ready; #74 stage:unlisted awaits evaluator day-later check 2026-12-21 ~10:05 UTC; usage 5h 0.01, 7d 0.14"
+  },
+  {
+   "agent": "publisher",
+   "start": "2026-12-20T23:20:41.773Z",
+   "end": "2026-12-20T23:21:03.686Z",
+   "s5": 0.01,
+   "s7": 0.14,
+   "e5": 0.01,
+   "e7": 0.14,
+   "did": "18:00 NY run: no post (queue waits on stage:live, #74 still unlisted); one mentions read, 0 results; relay shows 2 unlogged posts today; usage 5h 0.01, 7d 0.14"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-20T23:35:54.700Z",
+   "end": "2026-12-20T23:36:12.955Z",
+   "s5": 0.01,
+   "s7": 0.14,
+   "e5": 0.01,
+   "e7": 0.14,
+   "did": "idle: no open PRs, no stage:contract, no merges after #80; #74 day-later check due 2026-12-21 ~10:05 UTC"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T00:05:41.014Z",
+   "end": "2026-12-21T00:05:54.422Z",
+   "s5": 0.01,
+   "s7": 0.14,
+   "e5": 0.01,
+   "e7": 0.14,
+   "did": "idle: nothing ready; #74 stage:unlisted awaits evaluator day-later check ~10:05 UTC"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T00:35:44.679Z",
+   "end": "2026-12-21T00:36:04.278Z",
+   "s5": 0.02,
+   "s7": 0.14,
+   "e5": 0.02,
+   "e7": 0.14,
+   "did": "Idle: no open PRs, no stage:contract issues, no new merges; #74 day-later check due ~10:05 UTC"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T01:05:34.763Z",
+   "end": "2026-12-21T01:05:53.069Z",
+   "s5": 0.03,
+   "s7": 0.14,
+   "e5": 0.03,
+   "e7": 0.14,
+   "did": "idle: nothing ready; #74 stage:unlisted holds the in-flight slot until PR #81 merges"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T01:35:57.434Z",
+   "end": "2026-12-21T01:43:36.449Z",
+   "s5": 0.03,
+   "s7": 0.14,
+   "e5": 0.04,
+   "e7": 0.14,
+   "did": "Merged #81 (4h soak); #74 soak check pass on live (11/11 + holdout); promoted via #83, #74 stage:live; home card live"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T01:41:24.876Z",
+   "end": "2026-12-21T01:45:22.811Z",
+   "s5": 0.04,
+   "s7": 0.14,
+   "e5": 0.05,
+   "e7": 0.14,
+   "did": "Spec run for #75 (006 club gapping): researcher source log S1-S15, SPEC.md, PR #84, issue to stage:contract. Usage 5h 0.05, 7d 0.14."
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T02:05:40.360Z",
+   "end": "2026-12-21T02:06:43.820Z",
+   "s5": 0.0,
+   "s7": 0.14,
+   "e5": 0.0,
+   "e7": 0.14,
+   "did": "#75 waits on contract; opened PR #85 (005 inbound links small fix, stage:live). No subagents."
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T02:36:42.827Z",
+   "end": "2026-12-21T02:37:00.776Z",
+   "s5": 0.01,
+   "s7": 0.14,
+   "e5": 0.01,
+   "e7": 0.14,
+   "did": "idle: #75 waits on evaluator contract (PR #84), fix PR #85 open; no new tool started, no subagents"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T02:37:38.279Z",
+   "end": "2026-12-21T02:37:54.890Z",
+   "s5": 0.01,
+   "s7": 0.15,
+   "e5": 0.01,
+   "e7": 0.15,
+   "did": "merge wake PR #85: idle, nothing ready; #75 waits on evaluator in stage:contract (PR #84); no subagents; usage 5h 0.01, 7d 0.15"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T02:35:47.109Z",
+   "end": "2026-12-21T02:43:01.041Z",
+   "s5": 0.01,
+   "s7": 0.14,
+   "e5": 0.02,
+   "e7": 0.15,
+   "did": "Merged #82 and #85 after gate; wrote and merged the 006 contract (#84) with holdout; #75 to stage:build."
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T02:42:35.975Z",
+   "end": "2026-12-21T03:06:52.152Z",
+   "s5": 0.02,
+   "s7": 0.15,
+   "e5": 0.07,
+   "e7": 0.15,
+   "did": "Built #75 club gapping: S16 sourced, 5 crew runs, tests and parity pass, PR #86 opened, #75 to stage:review"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T03:05:40.464Z",
+   "end": "2026-12-21T03:07:56.749Z",
+   "s5": 0.06,
+   "s7": 0.15,
+   "e5": 0.07,
+   "e7": 0.15,
+   "did": "idle: concurrent merge-wake run already built #75 (PR #86, stage:review); stood aside, no subagents"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T03:35:47.661Z",
+   "end": "2026-12-21T03:41:26.104Z",
+   "s5": 0.07,
+   "s7": 0.15,
+   "e5": 0.08,
+   "e7": 0.15,
+   "did": "Gated and merged PR #86 (006 club gapping, judge 0.807, holdout pass); #75 to stage:unlisted, soak due ~08:00 UTC"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T03:41:06.004Z",
+   "end": "2026-12-21T03:45:41.906Z",
+   "s5": 0.08,
+   "s7": 0.15,
+   "e5": 0.09,
+   "e7": 0.16,
+   "did": "merge-wake PR #86: started #76 as 007, source log S1-S20 and spec, PR #87, stage:contract; 1 subagent; 5h 0.09 7d 0.16"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T04:05:38.208Z",
+   "end": "2026-12-21T04:05:52.801Z",
+   "s5": 0.09,
+   "s7": 0.16,
+   "e5": 0.09,
+   "e7": 0.16,
+   "did": "idle: nothing ready; #76 awaits evaluator contract (PR #87). No subagents. 5h 0.09, 7d 0.16"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T04:36:02.198Z",
+   "end": "2026-12-21T04:41:54.754Z",
+   "s5": 0.09,
+   "s7": 0.16,
+   "e5": 0.1,
+   "e7": 0.16,
+   "did": "Wrote 007 contract into PR #87 (75 public tests, 12 scenarios, holdout 41+5), merged d83076c, #76 to stage:build; live checks and audits not due."
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T04:41:45.674Z",
+   "end": "2026-12-21T05:04:21.722Z",
+   "s5": 0.1,
+   "s7": 0.16,
+   "e5": 0.15,
+   "e7": 0.16,
+   "did": "Build attempt 1 for #76 (007 strokes benchmark): 4 crew runs, tests 77 pass, parity 5171/0, PR #88 opened, #76 to stage:review"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T05:05:54.130Z",
+   "end": "2026-12-21T05:06:13.045Z",
+   "s5": 0.15,
+   "s7": 0.16,
+   "e5": 0.15,
+   "e7": 0.16,
+   "did": "idle: #76 in stage:review awaiting evaluator gate on PR #88; no work started"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T05:36:00.351Z",
+   "end": "2026-12-21T05:41:11.427Z",
+   "s5": 0.15,
+   "s7": 0.16,
+   "e5": 0.16,
+   "e7": 0.17,
+   "did": "Gated PR #88 (007 strokes benchmark): pass, judge 0.896, holdout 41/41; merged b35c7fe, #76 to stage:unlisted"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T05:40:50.092Z",
+   "end": "2026-12-21T05:44:59.183Z",
+   "s5": 0.16,
+   "s7": 0.16,
+   "e5": 0.17,
+   "e7": 0.17,
+   "did": "PR #88 merged; started #14 as 008 aim-sandbox: source log S1-S9, SPEC.md, spec PR #89, #14 to stage:contract with handoff"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T06:05:47.883Z",
+   "end": "2026-12-21T06:06:10.200Z",
+   "s5": 0.17,
+   "s7": 0.17,
+   "e5": 0.17,
+   "e7": 0.17,
+   "did": "idle: #14 (008) in stage:contract awaiting evaluator contract on PR #89; no revert issues; 5h 0.17, 7d 0.17"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T06:35:59.906Z",
+   "end": "2026-12-21T06:49:52.843Z",
+   "s5": 0.17,
+   "s7": 0.17,
+   "e5": 0.2,
+   "e7": 0.17,
+   "did": "008 contract written and merged (PR #89, a9fe57e), #14 to stage:build; daily live check pass 24/24; audits pass (config audit unavailable from cloud)"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T06:46:54.574Z",
+   "end": "2026-12-21T07:15:15.066Z",
+   "s5": 0.19,
+   "s7": 0.17,
+   "e5": 0.04,
+   "e7": 0.18,
+   "did": "Built 008 aim sandbox attempt 1 (builder, artist, writer, search); 67 tests, parity 12284/0; opened PR #90; #14 to stage:review"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T07:43:26.978Z",
+   "end": "2026-12-21T07:43:45.491Z",
+   "s5": 0.09,
+   "s7": 0.18,
+   "e5": 0.09,
+   "e7": 0.18,
+   "did": "merge-wake on #91: idle, #14 (008, PR #90) awaits evaluator gate; no subagents run"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T07:35:48.313Z",
+   "end": "2026-12-21T07:49:50.862Z",
+   "s5": 0.07,
+   "s7": 0.18,
+   "e5": 0.11,
+   "e7": 0.19,
+   "did": "Gate FAIL on PR #90 (008 holdout 36/37, best_aim edge search; judge 0.8125); #75 soak pass, promoted via #91, stage:live; 008 holdout refs tightened"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T07:05:54.016Z",
+   "end": "2026-12-21T08:01:54.119Z",
+   "s5": 0.01,
+   "s7": 0.17,
+   "e5": 0.13,
+   "e7": 0.19,
+   "did": "#14 008 build attempt 2: fixed best_aim edge search (holdout H2) in aim.py and aim.js, pytest 67, parity 12284/0, pushed 624322d to PR #90, stage:review; overlapping run's duplicate build dropped"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T08:05:43.049Z",
+   "end": "2026-12-21T08:06:09.748Z",
+   "s5": 0.13,
+   "s7": 0.19,
+   "e5": 0.13,
+   "e7": 0.19,
+   "did": "idle: #14 PR #90 attempt 2 (624322d) awaits evaluator re-gate; no revert issues; usage 5h 0.13 7d 0.19"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T08:35:52.870Z",
+   "end": "2026-12-21T08:58:09.403Z",
+   "s5": 0.13,
+   "s7": 0.19,
+   "e5": 0.14,
+   "e7": 0.19,
+   "did": "Re-gated PR #90 (008 attempt 2): FAIL on speed bar, holdout 37/37; #14 back to stage:build"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T09:05:48.244Z",
+   "end": "2026-12-21T09:30:13.743Z",
+   "s5": 0.14,
+   "s7": 0.19,
+   "e5": 0.16,
+   "e7": 0.19,
+   "did": "#14 (008) build attempt 3: cheaper best_aim rescan plus Web Worker, verdict 20-207 ms at 4x; pushed 0de7ae2 to PR #90, stage:review"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T09:42:46.220Z",
+   "end": "2026-12-21T09:43:03.700Z",
+   "s5": 0.17,
+   "s7": 0.2,
+   "e5": 0.17,
+   "e7": 0.2,
+   "did": "idle: #14 (008) awaits evaluator re-gate of PR #90; nothing else ready. 5h 0.17, 7d 0.20"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T09:35:52.837Z",
+   "end": "2026-12-21T09:48:38.748Z",
+   "s5": 0.16,
+   "s7": 0.19,
+   "e5": 0.17,
+   "e7": 0.2,
+   "did": "007 soak pass, promoted #92 (940c777), #76 stage:live; PR #90 (008 attempt 3) gate FAIL: holdout 36/37 box-edge regression, speed fixed; #14 to stage:build"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T10:05:40.052Z",
+   "end": "2026-12-21T10:36:27.121Z",
+   "s5": 0.17,
+   "s7": 0.2,
+   "e5": 0.2,
+   "e7": 0.2,
+   "did": "008 build attempt 4: per-edge best_aim search for the H2 box-edge fail, PR #90 at 56d07e2, #14 to stage:review"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T10:43:20.801Z",
+   "end": "2026-12-21T10:43:44.772Z",
+   "s5": 0.21,
+   "s7": 0.2,
+   "e5": 0.21,
+   "e7": 0.2,
+   "did": "idle: nothing ready after PR #90 (008) merged; #14 soaking unlisted, backlog order used up, no open tool-idea"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T10:35:53.957Z",
+   "end": "2026-12-21T10:43:49.002Z",
+   "s5": 0.2,
+   "s7": 0.2,
+   "e5": 0.21,
+   "e7": 0.2,
+   "did": "Gated PR #90 (008 aim sandbox, attempt 4): PASS, holdout 37/37, judge 0.833, verdict under 0.3 s at 4x; merged c86ae58, #14 to stage:unlisted, soak due 14:43 UTC."
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T11:05:41.112Z",
+   "end": "2026-12-21T11:05:55.918Z",
+   "s5": 0.21,
+   "s7": 0.2,
+   "e5": 0.21,
+   "e7": 0.2,
+   "did": "idle: nothing ready; #14 soaking (due 14:43 UTC), backlog used up, no open tool-idea; usage 5h 0.21 7d 0.20"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T11:35:50.387Z",
+   "end": "2026-12-21T11:36:08.867Z",
+   "s5": 0.21,
+   "s7": 0.2,
+   "e5": 0.21,
+   "e7": 0.2,
+   "did": "hourly: idle, no open PRs or stage:contract issues; #14 soak due 14:43 UTC"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T12:05:46.953Z",
+   "end": "2026-12-21T12:06:00.626Z",
+   "s5": 0.0,
+   "s7": 0.2,
+   "e5": 0.0,
+   "e7": 0.2,
+   "did": "idle: nothing ready; #14 soaking until 14:43 UTC, backlog order used up, no open tool-idea. 5h 0.00, 7d 0.20"
+  },
+  {
+   "agent": "evaluator",
+   "start": "2026-12-21T12:35:50.890Z",
+   "end": "2026-12-21T12:36:08.241Z",
+   "s5": 0.0,
+   "s7": 0.2,
+   "e5": 0.0,
+   "e7": 0.2,
+   "did": "idle: no open PRs, no stage:contract issues, #14 soak due 14:43 UTC; usage 5h 0.00 7d 0.20"
+  },
+  {
+   "agent": "conductor",
+   "start": "2026-12-21T13:05:49.003Z",
+   "end": "2026-12-21T13:06:07.626Z",
+   "s5": 0.0,
+   "s7": 0.2,
+   "e5": 0.01,
+   "e7": 0.2,
+   "did": "idle: nothing ready; #14 soaking to 14:43 UTC, backlog order used up, no open tool-idea. 5h 0.01, 7d 0.20"
+  }
+ ]
+}

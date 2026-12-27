@@ -1,0 +1,81 @@
+[
+  {
+    "file": "card_00_cover-straight.png",
+    "url": "c=driver&p=pga",
+    "actions": [],
+    "name": "Straight",
+    "finish": "finishes on line",
+    "text": "SHOT SHAPE\nStraight\nfinishes on line\n287 yd carry · 328 yd total\nStarts on the target line · no curve"
+  },
+  {
+    "file": "card_01_slice.png",
+    "url": "c=driver&p=amateur&s=94&a=-1.8&l=15.1&pa=-4&f=0",
+    "actions": [],
+    "name": "Slice",
+    "finish": "finishes 19 yd right",
+    "text": "SHOT SHAPE\nSlice\nfinishes 19 yd right\n205 yd carry · 221 yd total\nStarts 0.7° left · curves 21 yd right"
+  },
+  {
+    "file": "card_02_pull-hook.png",
+    "url": "c=7i&p=pga&pa=-2&f=-6",
+    "actions": [],
+    "name": "Pull hook",
+    "finish": "finishes 31 yd left",
+    "text": "SHOT SHAPE\nPull hook\nfinishes 31 yd left\n174 yd carry · 182 yd total\nStarts 4.9° left · curves 16 yd left"
+  },
+  {
+    "file": "card_03_draw.png",
+    "url": "c=driver&p=pga&pa=4&f=2.5",
+    "actions": [],
+    "name": "Draw",
+    "finish": "finishes 7 yd left",
+    "text": "SHOT SHAPE\nDraw\nfinishes 7 yd left\n281 yd carry · 335 yd total\nStarts 2.8° right · curves 20 yd left"
+  },
+  {
+    "file": "card_04_fade.png",
+    "url": "c=driver&p=pga&pa=-4&f=-2.5",
+    "actions": [],
+    "name": "Fade",
+    "finish": "finishes 6 yd right",
+    "text": "SHOT SHAPE\nFade\nfinishes 6 yd right\n288 yd carry · 319 yd total\nStarts 2.8° left · curves 20 yd right"
+  },
+  {
+    "file": "card_05_push-slice.png",
+    "url": "c=7i&p=pga&pa=2&f=8",
+    "actions": [],
+    "name": "Push slice",
+    "finish": "finishes 35 yd right",
+    "text": "SHOT SHAPE\nPush slice\nfinishes 35 yd right\n157 yd carry · 163 yd total\nStarts 6.3° right · curves 18 yd right"
+  },
+  {
+    "file": "card_06_compare.png",
+    "url": "c=driver&p=amateur&s=94&a=-1.8&l=15.1&m=c&pa=-4&f=0",
+    "actions": [
+      "pin",
+      "set:{\"path\":-2}"
+    ],
+    "name": "Fade",
+    "finish": "finishes 10 yd right",
+    "text": "SHOT SHAPE\nFade\nfinishes 10 yd right\n210 yd carry · 229 yd total\nStarts 0.3° left · curves 11 yd right"
+  },
+  {
+    "file": "card_07_nine-windows.png",
+    "url": "m=w&p=pga",
+    "actions": [
+      "flyAll"
+    ],
+    "name": "Fade",
+    "finish": "finishes on line",
+    "text": "SHOT SHAPE\nFade\nfinishes on line\n184 yd carry · 197 yd total\nStarts 2.9° left · curves 9.2 yd right"
+  },
+  {
+    "file": "card_08_phone.png",
+    "url": "c=driver&p=amateur&s=94&a=-1.8&l=15.1&pa=-4&f=0",
+    "actions": [
+      "openDrawer"
+    ],
+    "name": "Slice",
+    "finish": "finishes 19 yd right",
+    "text": ""
+  }
+]

@@ -1,0 +1,11 @@
+[
+  { "name": "cover-straight", "url": "c=driver&p=pga", "note": "PGA Tour driver on the lab's ideal delivery. The lab opens here. On-screen label: Straight." },
+  { "name": "slice", "url": "c=driver&p=amateur&s=94&a=-1.8&l=15.1&pa=-4&f=0", "note": "The article's coaching example: average amateur driver, path -4, face square. Label: Slice, finishes 19 yd right." },
+  { "name": "pull-hook", "url": "c=7i&p=pga&pa=-2&f=-6", "note": "Tour 7-iron, path -2, face -6 (article Chapter 2). Label: Pull hook." },
+  { "name": "draw", "url": "c=driver&p=pga&pa=4&f=2.5", "note": "Tour driver, path +4, face +2.5: starts right, works back. Label: Draw. A square face at path +4 reads Hook on the ideal delivery, so the face is opened here." },
+  { "name": "fade", "url": "c=driver&p=pga&pa=-4&f=-2.5", "note": "Mirror of the draw card. Label: Fade." },
+  { "name": "push-slice", "url": "c=7i&p=pga&pa=2&f=8", "note": "Tour 7-iron, path +2, face +8. Label: Push slice. (The article's face +6 reads Push fade in the lab.)" },
+  { "name": "compare", "url": "c=driver&p=amateur&s=94&a=-1.8&l=15.1&m=c&pa=-4&f=0", "actions": ["pin", "set:{\"path\":-2}"], "note": "Compare mode: the slice pinned as A, then the path moved from -4 to -2 (article Chapter 6). Curve 21.4 to 11.3 yd on screen." },
+  { "name": "nine-windows", "url": "m=w&p=pga", "actions": ["flyAll"], "note": "9 Windows mode after Fly all nine, all nine tracers on the range." },
+  { "name": "phone", "url": "c=driver&p=amateur&s=94&a=-1.8&l=15.1&pa=-4&f=0", "viewport": "phone", "actions": ["openDrawer"], "note": "The slice on a phone (390x844) with the Adjust shot drawer open, centred on a cream 4:5 card." }
+]

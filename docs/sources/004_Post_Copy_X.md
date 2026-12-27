@@ -1,130 +1,71 @@
-# X Thread: Analysis Nº 004 launch (from the Dogleg Data account)
+# X Post: Analysis Nº 004 (from the Dogleg Data account)
 
-Ship date is Sunny's call. The 001 and 002 mechanics put X a day after the LinkedIn post so the two do not split reach, so this thread follows LinkedIn Day 1 by a day unless Sunny says otherwise (003 went out ahead of its LinkedIn video at his call).
+Written 2026-10-02 to match the casual LinkedIn post in `004_Post_Copy_LinkedIn.md`. Ship date is Sunny's call; the 001 and 002 mechanics put X a day after LinkedIn, and 003 went the other way at his call. The earlier three-thread, numbers-first plan is in git history at commit 01d5034.
 
-**Posting notes:** Dogleg Data account, not the personal profile. Links go in the tweet body. The LinkedIn first-comment rule is for LinkedIn. No hashtags. No tags, and no instructor is named; consent for that is pending. A t.co link counts as 23 characters. Pin the launch thread after posting. If the 003 thread is still pinned, quote-post it once from this one so the pin hands off. The launch thread covers the driver hit-up finding and the iron flip. The face, path and loft thread and the LPGA thread go out as their own threads, a day or more after it.
-
-**Assets to capture (none exist yet):** the Day 1 hit-up and iron flip recording from `004_Post_Copy_LinkedIn.md`, cut to a short loop (X accepts MP4), for tweet 1 or tweet 7; Figure 3 (launch, spin and carry against attack angle, with the loft held and following) as a sized export for tweets 2 and 3; the Day 3 draw-versus-fade recording for follow-up tweet 2; Figure 2 (curve against face-to-path) for follow-up tweet 1; Figure 4 (driver launch and spin against three published charts) for the LPGA thread. Figures live on `https://doglegdata.com/ball-flight/`; `/cite` covers exports with credit.
-
-Numbers trace to `site/ball-flight/index.html` (Chapters 1 to 4 and 6) and `docs/sources/004_Caption.md`, refreshed at commit 5d65911. Full ledger in `004_Post_Copy_LinkedIn.md`. Model numbers carry "in my model" or "the model" wording; published numbers name TrackMan, PING or Foresight. The couplings are described as modeled assumptions. The sepia and humanizer passes both ran on this file, and the house rules check ran by script.
+**Posting notes:** Dogleg Data account (it reads the same from Sunny's personal account, with "I think I built" in place of "I think this is"). The link goes in the post body. No hashtags. A t.co link counts as 23 characters. Up to four images per post; the carousel PNGs in `launch/004-social/out/` are 4:5 and X shows them as a grid. Pin the post after it goes up, and if the 003 thread is still pinned, quote-post it once from this one so the pin hands off. The tags go in the first reply, which notifies everyone named without spending the main post's characters on handles or reading as a tag wall to everyone else. If Sunny would rather tag in the body, the variant below fits. The sepia and humanizer passes both ran on this file, and the house rules check ran by script.
 
 ---
 
-## Launch thread: hit-up and the iron flip
+## Main post (266 characters with the t.co count) [attach `card_01_slice.png`, `card_06_compare.png`, `card_07_nine-windows.png`, `card_08_phone.png`]
 
-**Tweet 1** (182 chars) [attach the hit-up recording, or Figure 3]
+I think this is the best ball flight simulator on the internet, and it's free.
 
-TrackMan's 2010 driver chart lists 266 yards of carry at 115 mph with a -5 attack angle and 295 at +5, with the loft rising alongside. Total distance gains 31 yards on the same rows.
-
-**Tweet 2** (210 chars) [attach Figure 3]
-
-Hold the loft still and the carry stops climbing. In my model a Tour driver at 12.7 degrees of dynamic loft carries 285 yards near +1, 281 at +5 and 266 at +10. The spin keeps falling as the attack angle rises.
-
-**Tweet 3** (221 chars)
-
-The lab's driver ideal is +5 attack with loft midway between the chart's carry and total optimizers. In my model the PGA driver at that ideal carries 287 yards and totals 328, against 282 and 313 for the average delivery.
-
-**Tweet 4** (143 chars)
-
-The ideal uses the chart's own strike in place of the Tour spin trim. Keep the trim and the PGA carry reads 283, 1 yard over the average's 282.
-
-**Tweet 5** (209 chars)
-
-Irons run the other way. In my model each degree of upward attack adds 1.4 degrees of loft to an iron. From -3.9 to +3 attack, the Tour 7-iron's carry falls from 172 yards to 157 and its total from 179 to 161.
-
-**Tweet 6** (208 chars)
-
-The 1.4 is a modeled slope: 1.0 from swing-arc geometry, the rest from Foresight's 7-iron chart. That chart at 90 mph loses 1.7 yards of carry per degree from -6 to +2. The model, scaled to 90 mph, loses 1.8.
-
-**Tweet 7** (277 chars with the t.co count) [attach the Day 1 recording if it did not lead the thread]
-
-The Ball flight lab uses the same model. Set a student's miss, pin the shot, and change the path from -4 to -2: an average-amateur slice drops from 21 yards of curve to 11. Copy the link and text it to the student.
-
-Lab: https://doglegdata.com/ball-flight/tool.html
-Article: https://doglegdata.com/ball-flight/
-
-Tweets 5 and 6 can go for a five-tweet thread; the iron flip then runs as a single tweet (below).
-
----
-
-## Follow-up thread: face, path and loft
-
-**Tweet 1** (204 chars) [attach Figure 2]
-
-Instructors teach two rules. In my model, 83 percent of a Tour driver's start line comes from the face, and face-to-path bends a driver 2.0 times as far as a 6-iron. TrackMan's published examples say 2.3.
-
-**Tweet 2** (196 chars) [attach the draw-versus-fade recording]
-
-Face-to-path also changes loft. In my model a Tour driver draw (path +4, face 0) carries 267 yards and totals 322. The mirror fade carries 273 and totals 293. The draw's extra distance is run-out.
-
-**Tweet 3** (246 chars)
-
-The shaft leans at the lie angle, so rolling the face closed takes loft off and rolling it open adds loft: 0.61 degree per degree of face-to-path for the driver, 0.51 for the 7-iron. Draws fly lower with less spin. Fades balloon and land shorter.
-
-**Tweet 4** (218 chars)
-
-TrackMan's own draw-versus-fade example has 4.5 degrees of loft between the two shots. Give the model that gap and its fade spins 1,065 rpm over the draw against TrackMan's 1,125, which checks direction and rough size.
-
-**Tweet 5** (255 chars)
-
-The 7-iron shows it too: draw 176 carry and 185 total, fade 164 and 170. A pull hook (path -2, face -6) carries 174 and totals 182, a push slice (path +2, face +6) 163 and 169.
-
-The coupling is a modeled assumption. A pure pull and a pure push stay equal.
-
----
-
-## Single-tweet alternatives
-
-**Hit-up** (238 chars with the t.co count)
-
-TrackMan's 2010 chart lists 266 yards of carry at 115 mph with a -5 attack angle and 295 at +5, with the loft rising alongside. In my model a Tour driver that holds 12.7 degrees of loft peaks at 285 yards near +1.
-
-https://doglegdata.com/ball-flight/
-
-**Iron flip** (232 chars with the t.co count)
-
-Hitting up gains a driver carry when the loft rises with it and costs a Tour 7-iron 15 yards, from -3.9 to +3 attack angle in my model. Turn the lab's Loft follows attack angle switch on and off to see both.
+Set face, path and attack angle, hit, and watch it fly. A label names the shot. Built so instructors can teach ball flight laws with something a student can see.
 
 https://doglegdata.com/ball-flight/tool.html
 
-**Draw versus fade** (208 chars with the t.co count)
+## Reply 1, the tags (160 characters)
 
-In my model a Tour driver draw carries 267 yards and totals 322, and the mirror fade carries 273 and totals 293. Face-to-path changes loft through the lie angle, a modeled assumption.
+Coaches whose read I'd value on this: @KraftyGolf_ @adamyounggolf @AndrewRiceGolf @Jacobs3D @SashoMacKenzie @cordie_golfwell
 
-https://doglegdata.com/ball-flight/
+What should it do that it doesn't?
 
-**Face and curve** (219 chars with the t.co count)
+## Reply 2, the article (154 characters with the t.co count)
 
-Instructors teach two rules. In my model, 83 percent of a Tour driver's start line comes from the face, and face-to-path bends a driver 2.0 times as far as a 6-iron. TrackMan's examples say 2.3.
+Every number comes from my flight model, fitted to TrackMan's published tables. The article says where I had to assume something:
 
 https://doglegdata.com/ball-flight/
 
 ---
 
-## LPGA launch thread (post as its own thread)
+## Variant with the tags in the body (273 characters with the t.co count)
 
-**Tweet 1** (221 chars) [attach Figure 4]
+I think this is the best ball flight simulator on the internet, and it's free. Built so instructors can teach ball flight laws with something a student can see.
 
-The LPGA Tour average driver launches at 12.6 degrees with a +2.8 attack angle. TrackMan's 2010 carry chart lists 14.2 for that delivery and PING's 2019 chart lists 14.8. LPGA players launch 1.6 to 2.2 degrees under both.
+@KraftyGolf_ @adamyounggolf @AndrewRiceGolf @Jacobs3D @SashoMacKenzie @cordie_golfwell
 
-**Tweet 2** (234 chars)
+https://doglegdata.com/ball-flight/tool.html
 
-TrackMan's total-distance chart in the same PDF lists 11.8 degrees, and LPGA players launch 0.8 degree above it. The average falls between the charts.
+---
 
-The charts date from 2010 and 2019 and the LPGA table from 2023, which mixes eras.
+## Who gets tagged, and why
+
+Handles checked by web search on 2026-10-02; confirm each profile once more before posting.
+
+- **@KraftyGolf_**, Justin Kraft. The bio names him Director of Instruction at Spring Hill and Golf Digest's number one teacher in Minnesota, which matches the Kraftygolf Studio coverage. Two other accounts carry his name (@justink22, @justin_kraft7); this is the one with the Spring Hill bio. Tagging him in public is a normal "have a look" and does not name him as the lab's first user. That stays private until he says otherwise, so the post never calls him a collaborator.
+- **@adamyounggolf**, Adam Young, coach and author of The Practice Manual, writes about skill learning and strike.
+- **@AndrewRiceGolf**, Andrew Rice, TrackMan Master and Golf Digest Top 50 teacher. His writing on D-plane and face-to-path is the kind of thing the lab animates.
+- **@Jacobs3D**, Michael Jacobs, Jacobs 3D, biomechanics and club delivery.
+- **@SashoMacKenzie**, Dr. Sasho MacKenzie, biomechanist, not an instructor, and a frequent critic of ball flight claims, which is the read the lab needs.
+- **@cordie_golfwell**, Cordie Walker, GolfWell podcast. His zero-path episode with Justin Kraft and Dr. Benoit started this piece (`docs/plans/2026-09-28-004-ball-flight-laws-design.md`), the same way the 002 tags earned theirs.
+
+Left off: Benoit (his data stays off limits and he has no part in this), and anyone from the 002 tag list (`@HackItOutGolf`, `@LouStagner`, `@4golfonline`, `@GregChalmersPGA`) since this release did not come from them. Add @4golfonline (Mark Crossfield) if Sunny wants a second instructor who posts ball flight content every day; the handle earned its credit on 002 and is already verified.
 
 ---
 
 ## Alt text
 
-**Hit-up recording or Figure 3:** Charts of Tour driver launch, spin and carry against attack angle from -5 to +10 degrees in the Dogleg Data model, with one line where the loft is held and one where it follows the attack angle, and TrackMan's 2010 chart values as dots. (Write to match the final capture.)
+**`card_01_slice.png`:** Screenshot of the Dogleg Data Ball flight lab: an average amateur driver with the path 4 degrees out-to-in and the face square, the tracer curving right over the range, labeled Slice, finishes 19 yd right, with the swing sliders and shot tiles beside it.
 
-**Iron flip in the recording:** Screen recording of the Ball flight lab: a Tour 7-iron with the loft following the attack angle, carry falling from 172 to 157 yards as the attack angle moves from -3.9 to +3 degrees. (Write to match the final capture.)
+**`card_06_compare.png`:** Screenshot of the lab's Compare mode: the slice pinned as A, the path moved to 2 degrees out-to-in as B, and a table showing the curve fall from 21.4 to 11.3 yards and the shot name change from Slice to Fade.
 
-**Draw-versus-fade recording:** Screen recording of the Ball flight lab in Compare mode: a Tour driver draw (path +4) carrying 267 yards and totaling 322, then the mirror fade (path -4) carrying 273 and totaling 293. (Write to match the final capture.)
+**`card_07_nine-windows.png`:** Screenshot of the lab's 9 Windows mode: all nine 7-iron tracers over the range, a three-by-three grid of high, mid and low draw, straight and fade windows, and the recipe for the low fade.
 
-**Lab recording or screenshot of the slice:** Screen recording of the Ball flight lab: an average-amateur driver shot with the path at -4 degrees curves 21 yards right, then curves 11 yards after the path moves to -2. (Write to match the final capture.)
+**`card_08_phone.png`:** Screenshot of the lab on a phone: the slice's tracer over the range above, and the Adjust shot drawer open below with club speed, attack angle, club path and face angle sliders.
 
-**Figure 2:** Line chart of curve in yards against face-to-path in degrees for Tour driver, 6-iron and pitching wedge in the Dogleg Data model, with TrackMan's eight published examples as dots.
+## Numbers used
 
-**Figure 4:** Driver launch angle and spin for the PGA Tour, LPGA Tour and average amateur, drawn against TrackMan's 2010 carry chart, PING's 2019 chart and TrackMan's total-distance chart, with the lab's ideal band shaded.
+- Curve 21.4 to 11.3 yd and the Slice to Fade change on the Compare card: on-screen values from `launch/004-social/out/labels.json` and the card, matching `004_Caption.md` keys `cx-curve` (21) and `cx-curve2` (11). Model.
+- Slice finishes 19 yd right: `cx-finish` (19). Model.
+- "Fitted to TrackMan's published tables": `docs/adr/0004-ball-flight-model.md`, `docs/sources/004_Source_Log.md`.
+- "Best ball flight simulator on the internet": Sunny's claim, stated as "I think".
