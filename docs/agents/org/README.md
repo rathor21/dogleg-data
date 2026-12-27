@@ -40,7 +40,7 @@ The three tasks' own models are set in their cloud task configs. Change the conf
 | Usage ledger | [Usage ledger](https://github.com/rathor21/dogleg-data/issues/69), one comment per run | | Every task, at the end of each run |
 | Post queue | `docs/agents/post-queue.jsonl` on main, append only | | The writer, through the tool's PR |
 | Post log | [Post log](https://github.com/rathor21/dogleg-data/issues/70), one comment per post | | The publisher |
-| Comments to send | The open `org:control` issue with that title, body rewritten in place by `scripts/org/engage.mjs` | 5 waiting, 24 hours each | The publisher |
+| Comments to send | The open `org:control` issue with that title, body rewritten in place by `scripts/org/engage.mjs` | 10 waiting, 24 hours each | The publisher |
 
 No state file changes on main outside a PR. The ledger and the post log live in issues for that reason.
 
