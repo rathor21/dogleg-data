@@ -114,12 +114,9 @@ export function checkAltText(altText) {
   return { ok: true };
 }
 
-// Returns { ok: true } or the cap the post or reply would break. `kind` is "posts" or "replies":
-// each has its own cap, so answering people never costs a post. They share the link cap.
-export function checkCaps(counts, kind, hasLink, { postCap, replyCap, linkCap }) {
-  const [cap, name] = kind === "replies" ? [replyCap, "reply"] : [postCap, "post"];
-  const { links } = counts;
-  if (counts[kind] >= cap) return { ok: false, error: `daily ${name} cap of ${cap} reached` };
+// Returns { ok: true } or the cap the post would break.
+export function checkCaps({ posts, links }, hasLink, { postCap, linkCap }) {
+  if (posts >= postCap) return { ok: false, error: `daily post cap of ${postCap} reached` };
   if (hasLink && links >= linkCap) {
     return { ok: false, error: `daily link-post cap of ${linkCap} reached` };
   }
