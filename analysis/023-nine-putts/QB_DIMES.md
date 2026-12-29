@@ -57,7 +57,7 @@ qbdimes.io
 |---|---|---|
 | View from behind the quarterback | View from behind the ball, on the real green | v1 |
 | The situation line | The hole: number, par, yards, where the green sits, with the map | v1 |
-| Read the safeties | Read the slope: dots that run downhill, contour lines, the green map | v1 |
+| Read the safeties | Read the slope: arrows that slide downhill, contour lines, the green map | v1 |
 | The read decides, not the thumb | The line shows where the ball would stop on flat ground. The player judges the slope | v1 |
 | A one-word verdict and one sentence | "Gimme", "start 2° more left". Strokes, not points: golf has a score already | v1 |
 | The perfect throw, drawn | The putt that goes in, drawn beside yours | v1 |
@@ -68,7 +68,7 @@ qbdimes.io
 | Yesterday's five | Yesterday's nine | v1 |
 | Five guided plays | Three practice putts: uphill, downhill, sidehill | v1 |
 | Streak looks | Ball and flag colors at 3, 7, 14 and 30 days | v1 |
-| Primetime: locked until the first game is done, fewer favors | The Major: the other nine, faster greens, no help, no gimmes | v1 |
+| Primetime: locked until the first game is done, fewer favors | The Major: the other nine, faster greens, the map but no grid, no gimmes | v1 |
 | You vs. everyone | Your rank today, and how many one-putted each green. **Needs a database** | v2, Sunny decides |
 | Played like C.J. Stroud | "Putted like" a Tour player. Real season stats exist, but nine putts are mostly luck, and it uses real names | v2, Sunny decides |
 | 1v1 live | No | |

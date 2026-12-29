@@ -40,9 +40,9 @@ So the game never gives the player a handicap. It shows a score, a comparison an
 3. **The view.** From behind the ball. The ground rises and falls as surveyed, drawn 2.5 times steeper so that a level shows on a phone, and the page says so. Contour lines every 10 cm. Bunkers, water and trees stand where they stand on the course.
 4. **The help**, in the regular game, each with its own button and remembered:
    - **Colors:** the green shaded by slope, pale green for flat through yellow to orange for steep, the same scale as the map. No red: red is the reader's line and the answer.
-   - **Grid:** a net laid on the ground, with beads that slide downhill along each line, faster where it is steeper. PGA TOUR 2K uses the same idea (S40).
+   - **Grid:** a faint net from the ball to just past the hole, with one small arrow in each square. Each arrow points down the average slope of its square and slides that way. All arrows keep the same beat. A steeper square has a bigger arrow and a longer slide, and a flat one has none. The idea is PGA TOUR 2K's (S40); its beads run along every line, and that read as noise when we tried it.
    - **Show the line:** the first half of a putt that goes in, once a round.
-   - The tile adds "Plays like 12 feet" when a rise or fall changes the pace by a foot or more.
+   - The tile adds "Plays like 12 feet" when a rise or fall changes the pace by a foot or more. The rule is about a foot for each inch at Stimp 10.
 5. **The putt.** Press anywhere, pull back, let go. A red line runs from the ball to a dot. On level ground the ball reaches the dot with a foot of roll to spare, so a dot on the hole is a good level putt. The thumb never covers the line. A pull under 10 px cancels. Keyboard: arrows aim and set the pace, Shift for bigger steps, Enter putts.
 6. **The roll.** In real time, never sped up, so the player sees the ball slow down. The camera follows the ball, and its zoom ends before the last quarter of the roll, so the zoom cannot hide the slowing.
 7. **In the hole.** The view cuts to the cup from half a meter out. The ball rolls the last stretch at half speed and drops below the rim.
@@ -60,7 +60,7 @@ The hard mode, our answer to Primetime in QB Dimes. It opens each day when the r
 
 - The course's other nine, on faster greens: Stimp 12 against 10.
 - Longer putts: 10, 20, 6, 30, 14, 8, 25, 12 and 40 feet.
-- No colors, no grid, no contour lines, no "plays like", no line to show, no slope on the map, and no correction after a miss. Light and shade are the read.
+- No colors, no grid, no contour lines, no "plays like", no line to show, and no correction after a miss. The green map stays, with its slope colors and arrows, so the read is map to ground.
 - No gimmes. Every ball goes in the hole.
 - Its own score, average and share text. The page says the handicap figure comes from greens of normal speed.
 - The name stands for no real event. No page names one.
@@ -148,7 +148,7 @@ The game launches the section. The build makes `site/games/index.html`, unlisted
 
 ## Design rules this needs
 
-`.impeccable.md` gains "The page of a game" in this PR. With reduced motion on, the beads stand still, the camera does not move, and the ball goes straight to its finish.
+`.impeccable.md` gains "The page of a game" in this PR. With reduced motion on, the arrows stand still, the camera does not move, and the ball goes straight to its finish.
 
 ## Done, as a player sees it
 
