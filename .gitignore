@@ -22,3 +22,6 @@ docs/design/redesign-2026-12/today-*.jpg
 
 # verify-dogleg-data runs (state and proof artifacts)
 .verify/
+
+# Nine Greens: raw USGS and OpenStreetMap answers
+analysis/023-nine-greens/greens/cache/
