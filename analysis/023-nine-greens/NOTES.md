@@ -19,5 +19,6 @@
   - One arrow of growing size could not be counted. One arrow for each 1% can.
   - A mode change must cancel a roll in progress, or the old putt finishes in the new round.
   - With reduced motion on, redraw on every pull. The prototype drew once and never showed the line.
+- 2026-12-29, spec: Sunny renamed the game from Nine Putts to Nine Greens, asked for the database behind "You vs. everyone", and asked for a new nine each day from one course or a mix. The score service is its own Worker because the site's build token lists no D1 permission (S42), so a database on the site's Worker could break the site's deploy.
 - The prototype is not in the repo.
 - This one runs in a cloud session Sunny started, on branch `claude/pensive-thompson-qis4b8`.

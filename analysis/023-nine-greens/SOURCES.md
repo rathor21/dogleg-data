@@ -1,4 +1,4 @@
-# 023 source log: Nine Putts and the games section
+# 023 source log: Nine Greens (first named Nine Putts) and the games section
 
 All pages read 2026-12-29. At most one quote per source, under 15 words. "Derived" lines are my arithmetic or inference, not a source claim.
 Reading note: (full text) means I fetched the file or page and read its text. (summary) means a small model read the page or search result for me. Treat (summary) figures as UNVERIFIED before they go on the site.
@@ -72,7 +72,7 @@ Reading note: (full text) means I fetched the file or page and read its text. (s
 ## Names
 
 - **S31** "The Daily Nine": an iOS app of that name and "The Daily Nine - Sudoku" (Apple search API, full data); a golf putting game by that name on EssentiallySports, https://www.essentiallysports.com/es-playzone/golf-daily-nine/ (search summary only; the page returned 404 when fetched). thedailynine.com and dailynine.com answer with empty pages. Close names: Daily 9, 9Daily Golf. **Do not use.**
-- **S32** "Nine Putts": no exact match found; a "9Putt" putting practice app exists (summary). "Out of 100": no golf product found. "Putt Like": no product of that exact name found; "Putt Like the Pros" is Tap It In's app tagline, and "putt like a kid" is a headcover search. Search only, no trademark check.
+- **S32** "Nine Putts": no exact match found; a "9Putt" putting practice app exists (summary). "Out of 100": no golf product found. "Putt Like": no product of that exact name found; "Putt Like the Pros" is Tap It In's app tagline, and "putt like a kid" is a headcover search. Search only, no trademark check. "Nine Greens" (added 2026-12-29, two searches, summary): no daily putting game of that name found. Back Nine Greens, a US installer of putting greens, says it dates from 1997: https://backninegreens.com/. A GitHub pull request describes a mini golf game for one to four players called Nine Greens: https://github.com/mcdearman/mira/pull/133.
 
 ## F. Physics for a simulation (beyond 012, 015, 017)
 
@@ -91,6 +91,7 @@ Reading note: (full text) means I fetched the file or page and read its text. (s
 
 - **S40** PGA TOUR 2K putting. Wikipedia's series page, edited 2026-11-21, lists PGA TOUR 2K25 (February 2025) as the latest release; a search found no 2K26. https://en.wikipedia.org/wiki/PGA_Tour_2K (full text). The rest is (summary), from search results, because 2K's pages refused the reader: the grid's beads move with the direction and amount of slope, and the grid turns yellow, then red, as it steepens (a 2K23 guide, https://pgatour.2k.com/2k23/up-your-game/how-to-putt/). "Putt preview" draws a line and can be set to 0, 3, 9, 18 or unlimited a round. Difficulty runs from Perfect Swing to Legend, and each level sets its own aids (https://www.operationsports.com/pga-tour-2k25-how-to-change-difficulty-explained). The putt preview counts and the difficulty levels are UNVERIFIED for 2K25. S41 confirms the beads and the colors for it.
 - **S41** "How to Putt in PGA Tour 2K25", Kilbride10, 14 minutes. https://www.youtube.com/watch?v=rMK561SnG84. Read by a second session from the transcript and about a dozen still frames, and logged on issue #206 (2026-12-29); this session did not see the video. The aim marker carries its distance and rise ("16 FT ▲1″"), with the distance to the hole in its own box. Green speed shows on every putt. The grid is in fixed 3-foot squares with the cup in the middle of one, its beads move, and its lines run green, yellow, orange, red as break grows. A preview draws the line. The player scores each grid line from ball to cup, adds them up and aims off by the total: 20 is the edge of the cup's square, 40 one square farther. Those numbers are the player's rule of thumb for 2K, so we use none of them.
+- **S42** Cloudflare limits, read 2026-12-29. D1 on the free plan: 5 million rows read and 100,000 rows written a day, reset at 00:00 UTC; past that, queries return errors. https://developers.cloudflare.com/d1/platform/pricing/. Workers on the free plan: 100,000 requests a day, and requests for static files are free. https://developers.cloudflare.com/workers/platform/pricing/. A rate limit binding counts over 10 or 60 seconds, per location, and is approximate. https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/. The token Workers Builds uses by default lists no D1 permission. https://developers.cloudflare.com/workers/ci-cd/builds/configuration/.
 
 ## Gaps
 - G1 No share rate (share of players who share) for any daily game from a primary source.
@@ -105,6 +106,7 @@ Reading note: (full text) means I fetched the file or page and read its text. (s
 - G10 The height error of USGS 1 m data across one green, from a USGS page. The two pages tried gave no readable text.
 - G11 Make rates by handicap past 14 ft rest on a chart read once by eye (015 S7).
 - G12 Three-putt rates by handicap from 14 ft in. None found in 015's log.
+- G13 Whether the rate limit binding is on Cloudflare's free plan. Its page does not say.
 
 ## Pages holding instructions
 None aimed at me. dledex's submit page offers a "set it up with your agent" option for site owners; I did not act on it.

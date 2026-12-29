@@ -1,4 +1,4 @@
-# QB Dimes teardown: what it does, and what Nine Putts takes from it
+# QB Dimes teardown: what it does, and what Nine Greens takes from it
 
 Sunny named qbdimes.io as the model on 2026-12-29. Read the same day: the home, how-to-play, FAQ, about and privacy pages, one full daily round played by script on a phone-size screen, the first lesson, the locker and the menu. We borrow ideas, never its code, art, words or names.
 
@@ -51,9 +51,9 @@ qbdimes.io
 - **More than one game** under one name, each with its own color.
 - **One thing they say outright:** "Most football games test your thumbs." Theirs tests what you see.
 
-## What Nine Putts takes
+## What Nine Greens takes
 
-| QB Dimes | Nine Putts | When |
+| QB Dimes | Nine Greens | When |
 |---|---|---|
 | View from behind the quarterback | View from behind the ball, on the real green | v1 |
 | The situation line | The hole: number, par, yards, where the green sits, with the map | v1 |
@@ -69,7 +69,7 @@ qbdimes.io
 | Five guided plays | Three practice putts: uphill, downhill, and a sidehill that teaches the count | v1 |
 | Streak looks | Ball and flag colors at 3, 7, 14 and 30 days | v1 |
 | Primetime: locked until the first game is done, fewer favors | The Major: the other nine, faster greens, the map but no grid, no gimmes | v1 |
-| You vs. everyone | Your rank today, and how many one-putted each green. **Needs a database** | v2, Sunny decides |
+| You vs. everyone | Your rank today, and how many of 100 one-putted each green, from a small database. No names | v1 |
 | Played like C.J. Stroud | "Putted like" a Tour player. Real season stats exist, but nine putts are mostly luck, and it uses real names | v2, Sunny decides |
 | 1v1 live | No | |
 
