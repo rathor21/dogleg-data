@@ -1034,7 +1034,7 @@ function nineGreens() {
   }
   const fifteen = Nine.LEVELS.find((l) => l[1] === "11-15");
   const answer =
-    `Putt nine real greens in Nine Greens, a free daily game, and your putts name the handicap you putted like: ${Nine.LEVELS[0][0]} or fewer is a Tour pro, ${fifteen[0]} is an 11 to 15 handicap and ${Nine.LEVELS.at(-2)[0] + 1} or more is past 30. ` +
+    `Putt nine real greens in Nine Greens, a free daily game, and your putts name the handicap you putted like: ${Nine.LEVELS[0][0]} putts or fewer is a Tour pro, ${fifteen[0]} is an 11 to 15 handicap and ${Nine.LEVELS.at(-2)[0] + 1} or more is past 30. ` +
     `The scale is ours, made for fun. From the same distances a real 15 handicap takes about ${putts("regular", 15)} putts, a scratch golfer ${putts("regular", 0)}, a 30 handicap ${putts("regular", 30)} and a Tour pro ${putts("regular", "tour")}, estimates from Arccos averages and PGA Tour shot data.`;
   const section = answersSection({
     title: NineView.QUESTION,
@@ -1047,7 +1047,7 @@ function nineGreens() {
       caption: `Every number is an estimate, for first putts of ${Nine.LENGTHS.regular.slice(0, -1).join(", ")} and ${Nine.LENGTHS.regular.at(-1)} feet. The Major has longer putts.`,
       html: NineView.byHandicap(),
     }],
-    source: `Estimates from Arccos averages and PGA Tour shot data. No source gives long three-putts past a 15 handicap, so 16 to 30 are likely low. <a href="#sources">Where the numbers come from</a> has every source and the limits. Play today's nine <a href="#main">in the game above</a>.`,
+    source: `Estimates from Arccos averages and PGA Tour shot data. No source gives long three-putts past a 15 handicap, so the figures for 16 to 30 are likely low. <a href="#sources">Where the numbers come from</a> has every source and the limits. Play today's nine <a href="#main">in the game above</a>.`,
   });
   const slots = {
     levels: NineView.levelTable(), gap: Nine.oneDecimal(Nine.expectedPutts("regular", 30) - Nine.expectedPutts("regular", 0)), "by-handicap": NineView.byHandicap(), "by-length": NineView.byLength(), count: NineView.countTable(count), "count-n": n0(tried),

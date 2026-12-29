@@ -26,7 +26,9 @@ export function showResult({ mode, day, course, round, missFt, tint, note, avera
 }
 
 export function drawStops(round, tint) {
-  const box = $("stops"), W = Math.round(box.clientWidth), H = Math.round(box.clientHeight);
+  const box = $("stops");
+  if (!box) return; // the share cards keep the score board and drop the rest
+  const W = Math.round(box.clientWidth), H = Math.round(box.clientHeight);
   if (W && H) box.innerHTML = stopsPicture(round.holes, W, H, tint);
 }
 
