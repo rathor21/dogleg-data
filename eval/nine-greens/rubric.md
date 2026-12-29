@@ -1,0 +1,52 @@
+# Nine Greens: judge rubric
+
+Read `eval/shared/design-claims.md` first. It holds the ground rules, the eight claims and the output format. This file adds what is specific to this game.
+
+The game asks "Can you outputt a 15 handicap?" The player putts nine real greens a day, seen from behind the ball, and compares the putts taken with what a golfer of a chosen handicap takes. Players use a phone with one thumb, readers a laptop.
+
+## The two first screens
+
+- **In play.** The answer is the putt to be hit: its length, with the rise or fall. The picture is the green, and it is the thing you play, so it is the largest element.
+- **After a round.** The answer is the red tile with the number of putts and the line that says who won. The picture shows where the first putts stopped.
+- **Inputs that matter:** the handicap to beat and the mode (regular, The Major, Practice).
+- **Source line:** one line crediting the U.S. Geological Survey for the slopes and OpenStreetMap for the shapes.
+- **One tap away:** how to play, the table by handicap, where the greens come from, the sources. On a phone, both full maps.
+
+## What the claims mean here
+
+### c1 answer_readable
+- In play, the length of the putt is the largest number outside the picture, with its unit. A white tile passes.
+- After a round, the red number is the largest on screen and the bold line under it names the winner.
+
+### c2 inputs_clear
+- The handicap to beat and the chosen mode are visible, and the chosen mode looks different from the others.
+
+### c3 numbers_visible
+- In play: the length, the rise or fall, the green speed and the hole number. After: the putts and what the chosen handicap takes.
+
+### c4 controls_reachable
+- In play the view itself is the control. One line of help says how to putt. The help buttons are thumb sized on a phone.
+- After a round, the share button is on the first screen.
+
+### c5 no_defects
+- Fail when the hole, the ball or the flag is hidden or cut off, when ground shows through ground, or when a map label sits on a line.
+- Slope arrows drawn on the green are part of the picture, not clutter.
+
+### c6 hierarchy
+- In play, the green leads and the length of the putt comes next. This is the one place a picture may outweigh the answer. Fail when maps, tiles or buttons compete with either.
+- After a round, the red tile leads.
+
+### c7 honest_framing
+- What a handicap or a Tour pro takes says "estimate" beside it or in the line under it.
+- Nothing says the game measures real putting or gives the player a handicap.
+- A round marked as an example says so on screen.
+- In The Major, the page says the handicap figure comes from greens of normal speed. It may sit one tap away while a round is in play.
+
+### c8 polish
+- The slope colors run from pale green through yellow to orange. No red on the green except the reader's line.
+- A red tile on the card for a one-putt does not compete with the answer: it is small and it marks the reader's own data.
+- "8 ft", "Stimp 10" and "16.7" stay on one line.
+
+## Not yours to grade
+
+Whether the slopes, the break or the expected putts are right is not yours to grade.
