@@ -2,7 +2,7 @@
 
 Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [SOURCES.md](SOURCES.md). The gate checks the build against this file, the public tests, the browser scenarios in `eval/nine-greens/cases.json`, the rubric beside them, and a holdout set the builder does not see. Where this file and the spec differ, this file wins.
 
-**Amended 2026-12-29, 22:45 UTC**, for two changes Sunny asked for. The round now ends on a level, not on a handicap to beat, and the page never says what a putt plays like. What moved:
+**Amended 2026-12-29**, for two changes Sunny asked for. The round now ends on a level, not on a handicap to beat, and the page never says what a putt plays like. What moved:
 
 - `level` is new. `result_line`, `share_text` and `state_from_url` changed. `verdict` and the `h` key are gone.
 - The page may say "You putted like a 12 handicap" about one round, under the rules in "The level" below.
