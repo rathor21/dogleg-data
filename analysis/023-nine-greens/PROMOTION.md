@@ -17,10 +17,10 @@ grep -rl 'tools/"' site --include=*.html | xargs perl -0pi -e 's{((?:\n[ \t]*)?)
 
 ## 2. Home page, `site/index.html`
 
-A new band above `<section class="band" id="tools">`. Pale rough, since the band above it is pink:
+A new band between the pink band and the featured ball flight lab, above `<section class="band is-rough is-tall" aria-labelledby="featured-h">`. White, since pink sits above it and pale rough below:
 
 ```html
-<section class="band is-rough" id="games">
+<section class="band" id="games">
   <div class="wrap">
     <h2>Today's game</h2>
     <ul class="rows">
