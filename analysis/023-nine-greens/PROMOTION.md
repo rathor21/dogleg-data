@@ -7,19 +7,20 @@ For the evaluator, after the soak check. Until then `site/nine-greens/` and `sit
 Put a Games link after Tools in the header and in the footer. The path before `tools/` stays as each page has it. From the repo root:
 
 ```bash
-grep -rl 'tools/"' site --include=*.html | xargs perl -0pi -e 's{(\n\s*)<a href="([^"]*)tools/"( aria-current="page")?>Tools</a>}{$&$1<a href="$2games/">Games</a>}g'
+grep -rl 'tools/"' site --include=*.html | xargs perl -0pi -e 's{((?:\n[ \t]*)?)<a href="([^"]*)tools/"( aria-current="page")?>Tools</a>}{$&$1<a href="$2games/">Games</a>}g'
 ```
 
-- 33 pages have the header. Check with `grep -rL 'games/">Games</a>' site --include=*.html`: only pages without a site header should be left.
+- All 33 pages under `site/` have the header and the footer, `ball-flight/tool.html` on one line each. `grep -rL 'games/">Games</a>' site --include=*.html` must print nothing, and `grep -rc 'games/">Games</a>' site --include=*.html` must print 2 for each page.
 - In `site/games/index.html`, add `aria-current="page"` to the header link.
-- `site/assets/css/dd.css`, "Method and Cite us move to the footer": a phone shows the first two header links. With Games second, Research drops off the phone header. Change `nth-child(n + 3)` to `nth-child(n + 4)` only if three links and the logo fit at 320 px. Measure first with `node scripts/design/width-check.mjs`. If they do not fit, leave the rule: the footer lists every link.
+- Phone header, checked on a copy of `site/` with Playwright, fonts loaded: **leave `nth-child(n + 3)` in `site/assets/css/dd.css` as it is.** With that rule the phone shows the logo, Tools and Games, and nothing scrolls sideways: at 390 px the logo ends at 163 and the links run from 254 to 370; at 320 px the logo ends at 157 and the links run from 194 to 306. Research leaves the phone header and stays in the footer.
+- Three links do not fit. With `nth-child(n + 4)`, Research ends at 383 px on a 390 px screen, past the 370 px edge of the column, and the page scrolls sideways at 360 px (383) and 320 px (369).
 
 ## 2. Home page, `site/index.html`
 
-A new band above `<section class="band" id="tools">`:
+A new band above `<section class="band" id="tools">`. Pale rough, since the band above it is pink:
 
 ```html
-<section class="band is-pink" id="games">
+<section class="band is-rough" id="games">
   <div class="wrap">
     <h2>Today's game</h2>
     <ul class="rows">
@@ -55,8 +56,13 @@ After the Tools line:
 - [Nine Greens](https://doglegdata.com/nine-greens/): What handicap do you putt like? A daily putting game on nine real greens, drawn from U.S. Geological Survey heights and OpenStreetMap shapes. Each round gets a level on a scale made for fun, from Tour pro to past a 30 handicap. The page also has the putts real golfers take from the same nine distances, estimates: 15.7 for a 0 handicap, 16.7 for a 15 and 17.2 for a 30, with sources.
 ```
 
-## 5. After the patch
+## 5. Tools page
 
+No change to `site/tools/`. It lists calculators, and the header and footer links from step 1 reach Games.
+
+## 6. After the patch
+
+- Set the `lastmod` of `https://doglegdata.com/` in the sitemap to the day of promotion, for the new home card.
 - `node scripts/design/check-all.mjs`, then look at the header at 320, 390, 820 and 1440 wide.
 - `node scripts/seo/share-cards.mjs nine-greens` if the first green on the calendar changed.
 - The rank line stays off until the score service is deployed (`workers/scores/README.md`). The game does not wait for it.

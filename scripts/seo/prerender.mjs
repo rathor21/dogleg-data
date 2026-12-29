@@ -1034,8 +1034,8 @@ function nineGreens() {
   }
   const fifteen = Nine.LEVELS.find((l) => l[1] === "11-15");
   const answer =
-    `Putt nine real greens in Nine Greens, a free daily game, and your putts name the handicap you putted like: ${Nine.LEVELS[0][0]} putts or fewer is a Tour pro, ${fifteen[0]} is an 11 to 15 handicap and ${Nine.LEVELS.at(-2)[0] + 1} or more is past 30. ` +
-    `The scale is ours, made for fun. From the same distances a real 15 handicap takes about ${putts("regular", 15)} putts, a scratch golfer ${putts("regular", 0)}, a 30 handicap ${putts("regular", 30)} and a Tour pro ${putts("regular", "tour")}, estimates from Arccos averages and PGA Tour shot data.`;
+    `Putt nine real greens in Nine Greens, a free daily game, and your putts name the handicap you putted like, on a scale we made for fun: ${Nine.LEVELS[0][0]} putts or fewer is a Tour pro, ${fifteen[0]} is an 11 to 15 handicap and ${Nine.LEVELS.at(-2)[0] + 1} or more is past 30. ` +
+    `From the same distances a real 15 handicap takes about ${putts("regular", 15)} putts, a scratch golfer ${putts("regular", 0)}, a 30 handicap ${putts("regular", 30)} and a Tour pro ${putts("regular", "tour")}, estimates from Arccos averages and PGA Tour shot data.`;
   const section = answersSection({
     title: NineView.QUESTION,
     lead: answer,
