@@ -21,11 +21,14 @@ A new band between the pink band and the featured ball flight lab, above `<secti
 
 ```html
 <section class="band" id="games">
-  <div class="wrap">
-    <h2>Today's game</h2>
-    <ul class="rows">
-      <li><div><h3><a href="nine-greens/">What handicap do you putt like?</a></h3><span class="name">Nine Greens</span></div><p>Putt nine real greens, the same nine for everyone, and find out what handicap you putted like. A new nine each day.</p></li>
-    </ul>
+  <div class="wrap duo is-beside">
+    <div>
+      <p><b>Today's game: Nine Greens</b></p>
+      <h2>What handicap do you putt like?</h2>
+      <p class="lead">Putt nine real greens and find out. A new nine each day, the same for everyone. Free, no sign-up.</p>
+      <p class="after"><a class="btn is-pink" href="nine-greens/">Play today's nine</a></p>
+    </div>
+    <a href="nine-greens/" tabindex="-1" aria-hidden="true"><img src="nine-greens/view.webp" width="1376" height="742" alt="" loading="lazy" style="display:block;width:100%;height:auto;border-radius:6px"></a>
   </div>
 </section>
 ```
