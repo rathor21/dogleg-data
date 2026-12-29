@@ -1,0 +1,270 @@
+[
+ {
+  "id": "phone-first-putt",
+  "page": "nine-greens/",
+  "tags": [
+   "phone",
+   "headline",
+   "play"
+  ],
+  "scenario": "A golfer taps a link in a group chat and lands on the first hole. No inputs are set.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "",
+  "focus": "The first putt, 8 ft, with its rise or fall and Stimp 10; the green seen from behind the ball with the hole and flag in view; today's course; handicap to beat 15; one line on how to putt. Both full maps one tap away."
+ },
+ {
+  "id": "phone-mid-round",
+  "page": "nine-greens/",
+  "tags": [
+   "phone",
+   "play"
+  ],
+  "scenario": "A golfer with a 15 handicap has played three holes and reads the long fourth putt.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "h=15&r=212",
+  "focus": "Hole 4, 25 ft, with its rise or fall and Stimp 10; the first three holes on the card read 2, 1, 2 with the one-putt in red; a label says this is an example round. Both full maps one tap away."
+ },
+ {
+  "id": "phone-result-beat",
+  "page": "nine-greens/",
+  "tags": [
+   "phone",
+   "headline",
+   "result"
+  ],
+  "scenario": "A golfer finishes and looks at the result against a 15 handicap.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "h=15&r=121221141",
+  "focus": "The red tile 15 with 'putts for nine holes' and a line that the player beat a 15 handicap; what a 15 handicap takes, 16.7, marked estimate; the share button; a label says this is an example round. The average and streak one tap away."
+ },
+ {
+  "id": "phone-result-lost",
+  "page": "nine-greens/",
+  "tags": [
+   "phone",
+   "result"
+  ],
+  "scenario": "A golfer with an 8 handicap takes too many putts.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "h=8&r=222232223",
+  "focus": "The red tile 20 with a line that an 8 handicap wins; what an 8 handicap takes, 16.3, marked estimate; the share button."
+ },
+ {
+  "id": "phone-result-tied",
+  "page": "nine-greens/",
+  "tags": [
+   "phone",
+   "result"
+  ],
+  "scenario": "A golfer ties a 15 handicap.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "h=15&r=222122222",
+  "focus": "The red tile 17 with a line that the player tied a 15 handicap; 16.7 marked estimate, so the tie reads as within half a putt."
+ },
+ {
+  "id": "phone-land-play",
+  "page": "nine-greens/",
+  "tags": [
+   "phone_land",
+   "play"
+  ],
+  "scenario": "A golfer turns the phone sideways on the second hole, with a 30 handicap to beat.",
+  "viewport": {
+   "w": 844,
+   "h": 390,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "h=30&r=2",
+  "focus": "Hole 2, 14 ft, with its rise or fall and Stimp 10; the green, the ball and the hole all on the first screen. Both full maps one tap away."
+ },
+ {
+  "id": "phone-practice",
+  "page": "nine-greens/",
+  "tags": [
+   "phone",
+   "practice"
+  ],
+  "scenario": "A new player opens Practice for the first uphill putt.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "m=practice",
+  "focus": "The coaching line that says how long the 8 ft putt plays and where to pull the dot; Practice marked as the chosen mode; a way back to the regular game."
+ },
+ {
+  "id": "phone-by-handicap",
+  "page": "nine-greens/",
+  "tags": [
+   "phone",
+   "table"
+  ],
+  "scenario": "A golfer opens the table of what each handicap takes.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "h=15",
+  "focus": "Expected putts by handicap from 0 to 30, with the reader's 15 at 16.7 marked and the word estimate at the top; a note that long three-putts past a 15 handicap have no source.",
+  "actions": [
+   "scrollTo:#by-handicap"
+  ]
+ },
+ {
+  "id": "tablet-play",
+  "page": "nine-greens/",
+  "tags": [
+   "tablet",
+   "play"
+  ],
+  "scenario": "A golfer on a tablet plays the fifth hole.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "h=15&r=2221",
+  "focus": "Hole 5, 10 ft, with its rise or fall and Stimp 10; the green from behind the ball; the slope colors and the grid. The maps on screen or one tap away."
+ },
+ {
+  "id": "tablet-result",
+  "page": "nine-greens/",
+  "tags": [
+   "tablet",
+   "result"
+  ],
+  "scenario": "A coach on a tablet looks at a finished round against a scratch golfer.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "h=0&r=222122122",
+  "focus": "The red tile 16 with a line that the player tied a 0 handicap or a scratch golfer; 15.7 marked estimate; the picture of where the first putts stopped."
+ },
+ {
+  "id": "tablet-greens",
+  "page": "nine-greens/",
+  "tags": [
+   "tablet",
+   "sources"
+  ],
+  "scenario": "A golfer who knows the course asks where the slopes come from.",
+  "viewport": {
+   "w": 820,
+   "h": 1180,
+   "dpr": 2,
+   "mobile": true
+  },
+  "url": "",
+  "focus": "The survey named, the 1 m steps, the drawing 2.5 times steeper, hole locations chosen by us, and 'Not connected with any golf course'.",
+  "actions": [
+   "scrollTo:#greens"
+  ]
+ },
+ {
+  "id": "laptop-first-visit",
+  "page": "nine-greens/",
+  "tags": [
+   "laptop",
+   "headline",
+   "play"
+  ],
+  "scenario": "A golfer at a desk opens the game with a scratch golfer to beat.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "h=0",
+  "focus": "The first putt, 8 ft, with its rise or fall and Stimp 10; both maps beside the view; the handicap to beat 0; one line on how to putt with a mouse or keys."
+ },
+ {
+  "id": "laptop-major",
+  "page": "nine-greens/",
+  "tags": [
+   "laptop",
+   "major",
+   "play"
+  ],
+  "scenario": "A golfer plays the second hole of The Major.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "m=major&h=15&r=2",
+  "focus": "20 ft with its rise or fall and Stimp 12; The Major marked as the chosen mode; no colors, grid or contour lines on the green; the green map with its slope colors beside the view. The note on normal green speed one tap away."
+ },
+ {
+  "id": "laptop-result",
+  "page": "nine-greens/",
+  "tags": [
+   "laptop",
+   "result"
+  ],
+  "scenario": "A reader looks at a finished round against a 30 handicap.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "h=30&r=121222232",
+  "focus": "The red tile 17 with a line that the player tied a 30 handicap; 17.2 for the handicap and 14.3 for a Tour pro, both marked estimate; one-putts 2 of 9; the picture of where the first putts stopped."
+ },
+ {
+  "id": "laptop-sources",
+  "page": "nine-greens/",
+  "tags": [
+   "laptop",
+   "sources"
+  ],
+  "scenario": "A skeptical reader opens the sources.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "",
+  "focus": "The sources for make rates and three-putts by plain name with S-numbers; the assumption of 2 three-putts in 100 from 14 ft in; what is not modeled.",
+  "actions": [
+   "scrollTo:#sources"
+  ]
+ }
+]

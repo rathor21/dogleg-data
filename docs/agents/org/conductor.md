@@ -37,6 +37,8 @@ If the `New tools` line in Org state says PAUSED, run `node scripts/org/org.mjs 
 
 Sunny sets the pause and can lift it early by editing the line. No agent sets it.
 
+The pause does not cover games, the issues labeled `game` (Sunny, 2026-12-29). Build a game Sunny asked for as item 1, through the same stages and the same gate.
+
 ## The stages you drive
 
 ### Demand study (first job of the org)
@@ -80,7 +82,7 @@ On your first run, confirm that a subagent holds no `mcp__claude-code-remote__ad
 
 ## Images
 
-Most tools need no generated image. For a real place, the mascot or a banner, the artist calls Gemini's image API with `curl` at `generativelanguage.googleapis.com`. The environment's proxy attaches the key; send any placeholder in the `x-goog-api-key` header and never look for the key.
+Gemini is for making images only; use Claude for everything else. Most tools need no generated image. For a real place, the mascot or a banner, the artist calls Gemini's image API with `curl` at `generativelanguage.googleapis.com`. The environment's proxy attaches the key; send any placeholder in the `x-goog-api-key` header and never look for the key.
 
 ## Handoffs you write
 

@@ -1,0 +1,111 @@
+"""023 done contract: the browser port agrees with Python, and results/ backs the page. Written by the evaluator."""
+
+import csv
+import json
+import os
+import shutil
+import subprocess
+
+import pytest
+
+import greens as g
+
+PKG = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+REPO = os.path.abspath(os.path.join(PKG, "..", ".."))
+SCRIPT = os.path.join(REPO, "site", "nine-greens", "tests", "parity.mjs")
+FIXTURE = os.path.join(REPO, "site", "nine-greens", "tests", "parity_fixture.json")
+RESULTS = os.path.join(PKG, "results")
+CASES = os.path.join(REPO, "eval", "nine-greens", "cases.json")
+SCORES = os.path.join(REPO, "workers", "scores", "test", "contract.test.mjs")
+
+
+def run(*args):
+    node = shutil.which("node")
+    assert node, "node is required"
+    r = subprocess.run([node, *args], cwd=REPO, capture_output=True, text=True, timeout=900)
+    assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-2000:]
+
+
+def test_js_matches_python():
+    assert os.path.exists(SCRIPT), SCRIPT
+    run(SCRIPT)
+
+
+def test_score_service():
+    run("--test", SCORES)
+
+
+def fixture():
+    with open(FIXTURE) as fh:
+        return json.load(fh)
+
+
+def same(a, b):
+    if isinstance(a, dict):
+        return set(a) == set(b) and all(same(a[k], b[k]) for k in a)
+    if isinstance(a, (list, tuple)):
+        return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
+    if isinstance(a, float) or isinstance(b, float):
+        return a == pytest.approx(b, abs=1e-9)
+    return a == b
+
+
+@pytest.mark.parametrize("fn,least", [
+    ("expected_putts", 64), ("result_line", 60), ("share_text", 20), ("rank_line", 20), ("arrows", 10),
+    ("side_value", 10), ("plays_like_ft", 20), ("dot_speed", 20), ("grade", 60), ("state_from_url", 60)])
+def test_fixture_is_fresh_and_wide(fn, least):
+    """Each row is {"args": [...], "result": ...}, the arguments in the Python order."""
+    rows = fixture()[fn]
+    assert len(rows) >= least
+    for x in rows:
+        assert same(x["result"], g.__dict__[fn](*x["args"])), x
+
+
+def test_fixture_rolls_on_shipped_ground():
+    """Each row is {"nine", "mode", "hole", "v", "result": {"holed", "end", "off_green", "lie"}}; hole counts 0 to 8."""
+    rows = fixture()["roll"]
+    assert len(rows) >= 100
+    assert {x["result"]["holed"] for x in rows} == {True, False}
+    assert any(x["result"]["off_green"] for x in rows) and {x["mode"] for x in rows} == {"regular", "major"}
+    nines = {}
+    for x in rows:
+        n = nines.setdefault(x["nine"], g.load_nine(os.path.join(REPO, "site", "nine-greens", "data", x["nine"] + ".json")))
+        p = dict(n["holes"][x["hole"]], **n["holes"][x["hole"]]["putts"][x["mode"]])
+        r = g.roll(p, p["ball"], x["v"], p["hole"], g.STIMP[x["mode"]])
+        assert same(x["result"], {k: r[k] for k in ("holed", "end", "off_green", "lie")}), x
+    assert len(nines) >= 5
+
+
+def rows(name):
+    with open(os.path.join(RESULTS, name)) as fh:
+        return list(csv.DictReader(fh))
+
+
+def test_results_expected():
+    r = {(x["mode"], x["who"]): float(x["putts"]) for x in rows("expected.csv")}
+    assert len(r) == 64
+    for (mode, who), v in r.items():
+        assert v == pytest.approx(g.expected_putts(mode, who if who == "tour" else int(who)), abs=5e-4)
+
+
+def test_results_count_beats_no_read():
+    """Random putts on the shipped greens at Stimp 10. Every number the page prints on the count comes from here."""
+    r = {(int(x["lo_ft"]), int(x["hi_ft"])): x for x in rows("count.csv")}
+    assert set(r) == {(4, 8), (8, 14), (14, 22), (22, 35)}
+    assert sum(int(x["putts"]) for x in r.values()) >= 500
+    for x in r.values():
+        assert int(x["putts"]) >= 80 and float(x["count_holed_pct"]) > float(x["straight_holed_pct"]), x
+
+
+def test_results_nines():
+    files = {f[:-5] for f in os.listdir(os.path.join(REPO, "site", "nine-greens", "data"))} - {"days", "practice"}
+    r = rows("nines.csv")
+    assert {x["nine"] for x in r} == files and all(x["looked_at_by"] and x["date"] and x["note"] for x in r)
+
+
+def test_published_covers_every_scenario():
+    with open(os.path.join(RESULTS, "published.json")) as fh:
+        pub = json.load(fh)
+    with open(CASES) as fh:
+        ids = [c["id"] for c in json.load(fh)]
+    assert not [i for i in ids if i not in pub.get("scenarios", {})]
