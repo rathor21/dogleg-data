@@ -1,6 +1,6 @@
 # 023 spec: Can you outputt a 15 handicap? Nine Putts, a daily game on real greens
 
-Issue #206. Source log: [SOURCES.md](SOURCES.md) (S1 to S40, G1 to G12, read 2026-12-29). The model for the loop: [QB_DIMES.md](QB_DIMES.md). This version replaces two drafts. Sunny asked for real greens, both maps and the QB Dimes loop, then for slope colors and a grid, a hard mode, stroke scoring with gimmes, a camera that follows the ball and a close-up of the cup. Model reuse: make rates from 015, friction and capture speed from 012. New code: the ground, the roll across it, the view and the course files.
+Issue #206. Source log: [SOURCES.md](SOURCES.md) (S1 to S41, G1 to G12, read 2026-12-29). The model for the loop: [QB_DIMES.md](QB_DIMES.md). This version replaces two drafts. Sunny asked for real greens, both maps and the QB Dimes loop, then for slope colors and a grid, a hard mode, stroke scoring with gimmes, a camera that follows the ball and a close-up of the cup, then for five ideas from a PGA TOUR 2K25 putting tutorial (S41). Model reuse: make rates from 015, friction and capture speed from 012. New code: the ground, the roll across it, the view and the course files.
 
 ## The question
 
@@ -34,25 +34,35 @@ So the game never gives the player a handicap. It shows a score, a comparison an
 ## How a round goes
 
 1. **The nine.** "Today: the front nine at Bethpage Black." Lengths by hole: 8, 14, 5, 25, 10, 4, 12, 35 and 6 feet. Seven sit inside the 14 feet our handicap averages reach (015). The two long ones cross the green's levels.
-2. **The hole.** A white tile gives the length and the rise or fall in inches. Two maps sit beside the green on a wide screen and under it on a phone, with a small green map in the corner of the view:
+2. **The hole.** A white tile gives the length and the rise or fall in inches. A second gives the green speed, on every putt in both modes: "Green speed: Stimp 10". Two maps sit beside the green on a wide screen and under it on a phone, with a small green map in the corner of the view:
    - **The green from above:** its real outline, slope in four steps from pale to orange, arrows downhill, the ball, the hole, and the bunkers and water around it.
    - **The hole from above:** tee at the bottom, green at the top, with fairway, bunkers, water and trees. A red ring marks the green. Below it: hole number, par and yards.
 3. **The view.** From behind the ball. The ground rises and falls as surveyed, drawn 2.5 times steeper so that a level shows on a phone, and the page says so. Contour lines every 10 cm. Bunkers, water and trees stand where they stand on the course.
 4. **The help**, in the regular game, each with its own button and remembered:
    - **Colors:** the green shaded by slope, pale green for flat through yellow to orange for steep, the same scale as the map. No red: red is the reader's line and the answer.
-   - **Grid:** a faint net from the ball to just past the hole, with one small arrow in each square. Each arrow points down the average slope of its square and slides that way. All arrows keep the same beat. A steeper square has a bigger arrow and a longer slide, and a flat one has none. The idea is PGA TOUR 2K's (S40); its beads run along every line, and that read as noise when we tried it.
+   - **Grid:** a faint net of 3-foot squares, always the same size, with the cup in the middle of one. The cup's square has a brighter edge. It runs from the ball to one square past the hole. Each square holds one arrow for every 1% of its average slope, up to four, all pointing downhill. The arrows slide a few inches and back on one shared beat. The column between ball and cup is the brightest, because that is the one to count. A square under half a percent has none. The idea is PGA TOUR 2K's (S40, S41). Its beads run along every line, and that read as noise when we tried it.
    - **Show the line:** the first half of a putt that goes in, once a round.
    - The tile adds "Plays like 12 feet" when a rise or fall changes the pace by a foot or more. The rule is about a foot for each inch at Stimp 10.
-5. **The putt.** Press anywhere, pull back, let go. A red line runs from the ball to a dot. On level ground the ball reaches the dot with a foot of roll to spare, so a dot on the hole is a good level putt. The thumb never covers the line. A pull under 10 px cancels. Keyboard: arrows aim and set the pace, Shift for bigger steps, Enter putts.
+5. **The putt.** Press anywhere, pull back, let go. A red line runs from the ball to a dot. The dot carries its own numbers, the distance and the rise or fall from the ball, and they change as the player pulls: "13 ft ▲2 in". The Major leaves them off. On level ground the ball reaches the dot with a foot of roll to spare, so a dot on the hole is a good level putt. The thumb never covers the line. A pull under 10 px cancels. Keyboard: arrows aim and set the pace, Shift for bigger steps, Enter putts.
 6. **The roll.** In real time, never sped up, so the player sees the ball slow down. The camera follows the ball, and its zoom ends before the last quarter of the roll, so the zoom cannot hide the slowing.
 7. **In the hole.** The view cuts to the cup from half a meter out. The ball rolls the last stretch at half speed and drops below the rim.
-8. **A miss.** The camera stops on the ball. One or two words ("Short", "Way by", "Missed"), then what would have gone in, drawn and in words ("start 2° more left").
+8. **A miss.** The camera stops on the ball. One or two words ("Short", "Way by", "Missed"), then the putt that goes in, drawn, and a grade for each half of the putt: "Pace: good. Aim: start 2° more left." or "Pace: short, pull to 12 ft. Aim: good." The pace advice uses the number on the dot. Aim is good when the start line, drawn out to the hole, is within the cup's radius of the putt that goes in. Pace is good when the ball reached the hole and carried no more than 1.5 feet, or 10%, past that putt's pace.
    - **Within 2 feet: a gimme.** One putt is added and the hole is done. A dashed ring marks 2 feet.
    - **Farther: putt again** from where the ball lies, with a new view and a new read, until it is in or a gimme.
    - **Off the green:** putt from the edge where it left. No penalty.
 9. **The card.** Nine white tiles along the top hold the putts on each hole. A one-putt is red.
 
-The first round of the day counts. After it: play today's again, or yesterday's nine, and neither counts. A reload returns to the same lie with the score so far. The first visit offers three practice putts, uphill, downhill and sidehill, with one line of coaching each, and a skip.
+The first round of the day counts. After it: play today's again, or yesterday's nine, and neither counts. A reload returns to the same lie with the score so far, and so does a trip to The Major or Practice.
+
+## Practice
+
+A third button beside Regular and The Major. A new player's first line of text points to it. Three putts at Stimp 10, on greens outside the regular nine, and nothing counts. Regular is one tap away at any time.
+
+1. **Uphill, 8 feet.** "Plays like 12 feet. Pull until the dot reads 12 ft."
+2. **Downhill, 8 feet.** The same, the other way.
+3. **Sidehill, 12 feet: the count.** A number on each square between ball and cup, the sum in words, and a ring where the count says to aim: "1 + 1 + 1 + 1 + 2 = 6, all to the right. Each is worth an inch and a half, so aim 9 inches left, at the ring."
+
+**The rule.** Count the arrows in the squares from ball to cup. A sideways arrow counts one, a diagonal one half, one that points along the line nothing. Aim an inch and a half to the high side for each. Three is about one cup. Twelve is the edge of the cup's square. The numbers come from our own roll, not from 2K; see "Reference values". A putt in Practice that follows the coaching must go in.
 
 ## The Major
 
@@ -60,7 +70,7 @@ The hard mode, our answer to Primetime in QB Dimes. It opens each day when the r
 
 - The course's other nine, on faster greens: Stimp 12 against 10.
 - Longer putts: 10, 20, 6, 30, 14, 8, 25, 12 and 40 feet.
-- No colors, no grid, no contour lines, no "plays like", no line to show, and no correction after a miss. The green map stays, with its slope colors and arrows, so the read is map to ground.
+- No colors, no grid, no contour lines, no numbers on the dot, no "plays like", no line to show, and no correction after a miss. The green map stays, with its slope colors and arrows, so the read is map to ground.
 - No gimmes. Every ball goes in the hole.
 - Its own score, average and share text. The page says the handicap figure comes from greens of normal speed.
 - The name stands for no real event. No page names one.
@@ -70,7 +80,7 @@ The hard mode, our answer to Primetime in QB Dimes. It opens each day when the r
 | Input | Range | Default |
 |---|---|---|
 | Handicap to beat | 0 to 30 | the remembered handicap, else 15 (`dd.js`). Changes the comparison, never the putts |
-| Mode | Regular, The Major | Regular |
+| Mode | Regular, The Major, Practice | Regular |
 | Colors, Grid | on, off | on, and remembered |
 | Aim and pace | the pull | |
 | Day | `d=YYYYMMDD`, from launch day to today | today, local date. Another day never counts |
@@ -119,6 +129,8 @@ Not modeled: grain, wind, green speed on the day.
 | Expected putts, The Major, 0 / 15 / 30 / Tour | 17.01 / 17.85 / 18.19 / 15.81 | the rule above |
 | Level putt | stops at v² / 2a, with a from 012 `decelLevel(10)` | 012 |
 | Break on a flat 2% side slope, 8 ft, 18 in past | about 10 in, first-order estimate | S35, derived |
+| The count, putts holed of 100 by length: 4 to 8, 8 to 14, 14 to 22, 22 to 35 ft | 73, 54, 28, 11 | our roll, 583 random putts on the 18 greens at Stimp 10, at the right pace |
+| The same putts, aimed straight at the cup | 32, 17, 5, 5 | the same run |
 | Capture speed at the center | 1.63 m/s | 012 S6, S7 |
 | Bethpage Black 1 to 9, rise across the green | 0.69 to 1.32 m, hole 8 2.99 m | S37, derived |
 
@@ -162,6 +174,7 @@ The game launches the section. The build makes `site/games/index.html`, unlisted
 ## Risks
 
 - **Difficulty.** Only simulated players have tried it.
+- **The count fades with length.** Past 14 feet the ball breaks more than an inch and a half for each arrow: 2 inches holds more putts from 22 feet out (24 of 100, not 11). One number is easier to remember, so the rule keeps it, and the page says long putts need a little more.
 - **Speed.** The view draws a few thousand patches of ground once per lie, then moves the picture. It must hold 30 frames a second on a mid-range phone. The cut to the cup redraws the ground, so it must not stall.
 - **A narrow scale.** Scratch and 30 sit 1.6 putts apart over nine greens, so luck decides most rounds. The section on claims covers it.
 - **Wrong ground.** A survey blurs small ridges and misreads edges beside sand and water. The rules in "The putts" keep the ball and hole away from edges; a person still looks at each nine.
@@ -174,4 +187,5 @@ The game launches the section. The build makes `site/games/index.html`, unlisted
 2. **Expected putts.** Accept the rule in "The model", with "estimate" beside the number, after a second read of the chart behind the long putts, or name a better one.
 3. **The course files.** What to pin: the rules in "The putts" checked on every nine shipped, or fixed values for one nine as well.
 4. **Judging a game.** The claims assume an answer on the first screen. In the middle of a round, my proposal is that the answer is the putt to be hit: its length and its rise or fall.
-5. **Reaching states for the judge.** Propose `r=` in the address, one digit of putts per hole, to open a part-played or finished round. Such a round never counts.
+5. **The count.** What to pin: that a putt in Practice goes in when the player follows the coaching, or the table of putts holed as well.
+6. **Reaching states for the judge.** Propose `r=` in the address, one digit of putts per hole, to open a part-played or finished round. Such a round never counts.

@@ -66,7 +66,7 @@ qbdimes.io
 | Share text with an identity line | Course, score, dots, handicap line | v1 |
 | Challenge a friend | A link to the same nine | v1 |
 | Yesterday's five | Yesterday's nine | v1 |
-| Five guided plays | Three practice putts: uphill, downhill, sidehill | v1 |
+| Five guided plays | Three practice putts: uphill, downhill, and a sidehill that teaches the count | v1 |
 | Streak looks | Ball and flag colors at 3, 7, 14 and 30 days | v1 |
 | Primetime: locked until the first game is done, fewer favors | The Major: the other nine, faster greens, the map but no grid, no gimmes | v1 |
 | You vs. everyone | Your rank today, and how many one-putted each green. **Needs a database** | v2, Sunny decides |

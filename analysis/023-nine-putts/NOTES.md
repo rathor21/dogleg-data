@@ -13,5 +13,11 @@
   - The roll played 1.35 times too fast, and the zoom grew as the ball slowed, which hid the slowing.
   - The ball moved in steps of 1/50 s with no blending between them.
 - A shape cut where it passes behind the camera must follow the ground along the cut. A straight cut through a dip hid the whole green in the cup view.
+- 2026-12-29, spec, five additions from issue #206 (a 2K25 tutorial, S41): numbers on the dot, green speed, 3-foot squares, a counting lesson, pace and aim graded apart. Lessons for the build:
+  - The count was fitted on 583 random putts across Bethpage Black's 18 greens, placed by the rules in "The putts", at Stimp 10 and the solver's pace. Counting exact sideways slope at 1.5 inches a point holds 66 of 100 inside 14 feet. Counting by eye (whole, half, nothing) holds 73 from 4 to 8 feet and 54 from 8 to 14.
+  - It works because a rolling ball loses speed at a steady rate, so each square of slope moves it about the same amount. The last square or two count for less.
+  - One arrow of growing size could not be counted. One arrow for each 1% can.
+  - A mode change must cancel a roll in progress, or the old putt finishes in the new round.
+  - With reduced motion on, redraw on every pull. The prototype drew once and never showed the line.
 - The prototype is not in the repo.
 - This one runs in a cloud session Sunny started, on branch `claude/pensive-thompson-qis4b8`.
