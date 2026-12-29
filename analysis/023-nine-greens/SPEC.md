@@ -1,16 +1,16 @@
-# 023 spec: Can you outputt a 15 handicap? Nine Greens, a daily game on real greens
+# 023 spec: What handicap do you putt like? Nine Greens, a daily game on real greens
 
-Issue #206. Source log: [SOURCES.md](SOURCES.md) (S1 to S42, G1 to G13, read 2026-12-29). The model for the loop: [QB_DIMES.md](QB_DIMES.md). This version replaces two drafts. Sunny asked for real greens, both maps and the QB Dimes loop, then for slope colors and a grid, a hard mode, stroke scoring with gimmes, a camera that follows the ball and a close-up of the cup, then for five ideas from a PGA TOUR 2K25 putting tutorial (S41). On 2026-12-29 Sunny also named the game, asked for a database behind "You vs. everyone", and asked for a different nine each day, from one course or from several. Model reuse: make rates from 015, friction and capture speed from 012. New code: the ground, the roll across it, the view and the course files.
+Issue #206. Source log: [SOURCES.md](SOURCES.md) (S1 to S42, G1 to G13, read 2026-12-29). The model for the loop: [QB_DIMES.md](QB_DIMES.md). This version replaces two drafts. Sunny asked for real greens, both maps and the QB Dimes loop, then for slope colors and a grid, a hard mode, stroke scoring with gimmes, a camera that follows the ball and a close-up of the cup, then for five ideas from a PGA TOUR 2K25 putting tutorial (S41). On 2026-12-29 Sunny also named the game, asked for a database behind "You vs. everyone", and asked for a different nine each day, from one course or from several. Model reuse: make rates from 015, friction and capture speed from 012. New code: the ground, the roll across it, the view and the course files. After the contract merged, Sunny changed the result: no handicap to beat, no plus and minus, and a final score that names the level the player putted at, with a funny name for each. The section "The level" holds it.
 
 ## The question
 
-"Can you outputt a 15 handicap?" The number is the reader's own handicap. Each day the player putts nine real greens, most days one nine of one course, played until the ball is in or close enough for a gimme, the same for everyone. The answer is the total number of putts, beside the number a golfer of that handicap takes from the same distances.
+"What handicap do you putt like?" The game asks for nothing and tells the player at the end. Each day the player putts nine real greens, most days one nine of one course, played until the ball is in or close enough for a gimme, the same for everyone. The answer is a level, from Tour pro through scratch and 1 to 30 to past 30, set by the putts taken on this round. See "The level".
 
 ## Why this game
 
 - **For.** Coffee Golf, a daily golf app, has 26,566 US ratings (S19). QB Dimes, a daily read-the-defense game three weeks old, showed 49,835 finished rounds on one day by its own counter (S39). Of the golf dailies checked, none compares the player with a real handicap (S21).
 - **Against.** Daily putting games are common (S13 to S16), and one already uses real greens and the same elevation data, one putt a day (S13). A launch alone brings little (S9).
-- **What sets this apart:** a whole nine of a course the player may know, seen from behind the ball, with both maps, and a result measured against their handicap.
+- **What sets this apart:** a whole nine of a course the player may know, seen from behind the ball, with both maps, and a result in the unit golfers brag in: a handicap.
 
 ## What the game must not claim
 
@@ -23,7 +23,7 @@ Drawing a true 15 handicap's rounds from the rates below 4,000 times, the middle
 | 20 | 10 to 25 |
 | 30 | 11 to 23 |
 
-So the game never gives the player a handicap. It shows a score, a comparison and an average. No line says it measures real putting. Hole locations are ours, not the course's, and the page says so. The slopes come from a survey with 1 m steps, so the page calls them an estimate.
+So the level belongs to the round and to the game. The page says "You putted like a 12 handicap at Bethpage Black", in the past tense, about this round. It says beside the result that the scale is ours, made for fun, and that luck decides a lot of one round. It never says it measures real putting or names the player's handicap. Hole locations are ours, not the course's, and the page says so. The slopes come from a survey with 1 m steps, so the page calls them an estimate.
 
 ## Who plays it, on what device
 
@@ -99,6 +99,27 @@ After a round that counts, the end screen adds one line and one number for each 
 
 **What Sunny does once.** Create the database and deploy the Worker from a computer signed in to Cloudflare. No cloud session holds that access. The game can go live before this is done, with no rank line.
 
+## The level
+
+The putts set the category. How close the first putts finished picks the number inside it.
+
+| Putts | Level | Name | Tagline |
+|---|---|---|---|
+| 13 or fewer | Tour pro | Tour Pro | Quit your job. Tell your boss we said so. |
+| 14 | Scratch | Scratch | Your friends have stopped betting you. |
+| 15 | 1 to 5 | The Stick | Nobody in your group offers you strokes. |
+| 16 | 6 to 10 | The Sandbagger | And that's the handicap you're telling people? |
+| 17 | 11 to 15 | The Weekend Warrior | Dangerous on Saturday. Missing by Sunday. |
+| 18 | 16 to 20 | The Bogey Machine | Reliable. In the worst way. |
+| 19 | 21 to 25 | The Hack | The putter says it was you. |
+| 20 | 26 to 30 | The Certified Hack | Somebody yelled fore. On a putt. |
+| 21 or more | 30+ | The Lawn Mower | You covered more grass than the greens crew. |
+
+- **The number.** Take the average distance from the hole of the first putts that missed. 1.4 feet or closer gives the best number of the five, 3.6 feet or farther the worst, in five equal steps between. With no missed first putt, or on an example round, take the middle number.
+- **The Major** adds one putt to every row: 14 or fewer is Tour pro, 22 or more is 30+.
+- **Why a scale of our own.** From these distances scratch and a 30 handicap sit 1.6 putts apart. We tried a scale straight from those figures on 900 rounds by simulated players of five skills: 80 of 100 came out as a Tour pro or past 30. On this scale each category gets 7 to 23 of 100. It meets the real figures in the middle, where a 15 handicap takes 16.7 putts, and stretches both ways from there. The fold shows both, side by side.
+- The names tease the round, never a person's body, age, sex or home. They stay clean enough to read aloud at a club.
+
 ## The Major
 
 The hard mode, our answer to Primetime in QB Dimes. It opens each day when the regular nine is done.
@@ -107,14 +128,13 @@ The hard mode, our answer to Primetime in QB Dimes. It opens each day when the r
 - Longer putts: 10, 20, 6, 30, 14, 8, 25, 12 and 40 feet.
 - No colors, no grid, no contour lines, no numbers on the dot, no "plays like", no line to show, and no correction after a miss. The green map stays, with its slope colors and arrows, so the read is map to ground.
 - No gimmes. Every ball goes in the hole.
-- Its own score, average and share text. The page says the handicap figure comes from greens of normal speed.
+- Its own score, average and share text. The level needs one putt more, since real golfers take about one more from these distances: a 15 handicap 17.8, not 16.7.
 - The name stands for no real event. No page names one.
 
 ## Inputs
 
 | Input | Range | Default |
 |---|---|---|
-| Handicap to beat | 0 to 30 | the remembered handicap, else 15 (`dd.js`). Changes the comparison, never the putts |
 | Mode | Regular, The Major, Practice | Regular |
 | Colors, Grid | on, off | on, and remembered |
 | Aim and pace | the pull | |
@@ -122,20 +142,20 @@ The hard mode, our answer to Primetime in QB Dimes. It opens each day when the r
 
 ## The result (the answer)
 
-- **Red tile:** `16`, with "putts for nine holes. You beat a 15 handicap at Bethpage Black." The other two: "A 15 handicap beats you at", "You tied a 15 handicap at". On a mix, "on today's mix" takes the place of the course. The tie covers half a putt either side. Fewer is better, and the sentence makes that plain.
-- **White tiles, three:** what the chosen handicap takes (16.7, estimate), what a Tour pro takes (14.3, estimate), one-putts (4 of 9).
+- **Red tile:** the level: `12`, or `Tour pro`, `Scratch`, `30+`. Beside it: "You putted like a 12 handicap at Bethpage Black.", then the name and the tagline: "The Weekend Warrior. Dangerous on Saturday. Missing by Sunday." On a mix, "on today's mix" takes the place of the course.
+- **White tiles, three:** putts (17), one-putts (3 of 9), and how far away the first putts that missed finished, on average (2.6 ft).
 - **The picture:** where the nine first putts stopped, around one hole, to scale.
 - **One line on the misses** with one link: more short than not, to putting speed; more past or wide, to the putt start-line lab. Needs four missed first putts.
-- **Your average and streak**, from rounds that counted: "16.2 putts over 12 rounds. A 15 handicap takes 16.7."
+- **Your average and streak**, from rounds that counted: "17.2 putts over 12 rounds. Best: a 4 handicap."
 - **Unlocks.** A streak of 3, 7, 14 and 30 days opens a ball and flag color. They never change the putt.
 - **Buttons:** share my score, challenge a friend (the link to that day's nine).
 
 Share text:
 
 ```
-Nine Greens at Bethpage Black: 16 putts
+Nine Greens at Bethpage Black: 17 putts
 🔴🟢🔴🟢🟢🔴🟢⚪🔴
-A 15 handicap takes 16.7. Your turn.
+I putted like a 12 handicap: The Weekend Warrior. Your turn.
 doglegdata.com/nine-greens/?d=20261229
 ```
 
@@ -173,12 +193,12 @@ Not modeled: grain, wind, green speed on the day.
 
 `site/nine-greens/`, unlisted until promotion.
 
-- **First screen, in play:** the question, today's course, the handicap control, the card and the whole view, at 390 x 844, 844 x 390, 820 x 1180 and 1440 x 900. Both maps sit beside the view from 860 px. On a phone the corner map is on the first screen, and a tap brings up both.
+- **First screen, in play:** the question, today's course, the card and the whole view, at 390 x 844, 844 x 390, 820 x 1180 and 1440 x 900. Both maps sit beside the view from 860 px. On a phone the corner map is on the first screen, and a tap brings up both.
 - **First screen, after a round:** the red tile, the bold line, the white tiles, the picture and the share button.
-- **Folds:** how to play; what each handicap takes from the nine distances; where the greens come from; where the numbers come from.
+- **Folds:** how to play; the level scale, beside what real golfers of each handicap take from the nine distances; where the greens come from; where the numbers come from.
 - **Credits on the page:** "Slopes: U.S. Geological Survey. Course shapes: © OpenStreetMap contributors", with a link to its license, and the course files offered under that license. "Not connected with any golf course."
 - **Without JavaScript:** the question, a plain sentence and the table of putts by handicap.
-- **At handicaps 0, 15 and 30:** 15.7, 16.7 and 17.2 putts.
+- **At handicaps 0, 15 and 30:** the fold prints what each takes: 15.7, 16.7 and 17.2 putts, estimates.
 
 ## Course names
 
@@ -203,7 +223,7 @@ The game launches the section. The build makes `site/games/index.html`, unlisted
 - I can see the level I have to putt up, and find myself on the green map.
 - When I miss, I know why, and I believe it. The ball slows down; it never dies.
 - When I make one, I watch it drop.
-- I know how I did against my handicap, and one tap sends it to my friend, who gets the same nine.
+- I know what handicap I putted like, I laugh at the name, and one tap sends it to my friend, who gets the same nine.
 - I come back tomorrow for a new course.
 
 ## Risks
@@ -219,7 +239,7 @@ The game launches the section. The build makes `site/games/index.html`, unlisted
 
 ## Open questions for the evaluator's contract
 
-1. **The tie.** Half a putt either side of the expected figure, or no tie.
+1. **The level** replaces the tie. Pin the table, the five steps, and the words "You putted like".
 2. **Expected putts.** Accept the rule in "The model", with "estimate" beside the number, after a second read of the chart behind the long putts, or name a better one.
 3. **The course files.** What to pin: the rules in "The putts" checked on every nine shipped, or fixed values for one nine as well.
 4. **Judging a game.** The claims assume an answer on the first screen. In the middle of a round, my proposal is that the answer is the putt to be hit: its length and its rise or fall.

@@ -32,3 +32,4 @@
 - Looking at drawings of every green caught two faults no test did. A canal cut at the edge of the download closed into a lake over all of Cog Hill, and the fix then removed Lake Michigan from Whistling Straits.
 - Ground more than 3 m off the green is stored to a centimeter, and sand under 100 square meters more than 60 m from the green is dropped from the map. That took the largest file from 246 KB to 128 KB.
 - A survey is older than the course in places. The page must say a green may have changed since it was flown.
+- 2026-12-29, Sunny changed the result during the build: the game asks for no handicap and names the level the round was putted at. `h=`, `verdict` and the running comparison go. The scale and the 900 simulated rounds behind it are in the spec, "The level". The evaluator amends the contract.
