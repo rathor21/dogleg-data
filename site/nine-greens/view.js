@@ -42,12 +42,11 @@ export function where({ mode, file, course, day, today }) {
 export function puttWords({ mode, ground, ball, cup, ft, label, number }) {
   const stimp = STIMP[mode] ?? STIMP.regular;
   const real = Math.hypot(cup[0] - ball[0], cup[1] - ball[1]) / FT, rise = (height(ground, ...cup) - height(ground, ...ball)) / IN;
-  const inches = halfUp(Math.abs(rise)), like = playsLikeFt(real, rise, stimp);
+  const inches = halfUp(Math.abs(rise));
   return {
     hole: `${mode === "practice" ? "Putt" : "Hole"} ${number}${label ? `, ${label}` : ""}`,
     length: `${ft ?? (real < 9.95 ? oneDecimal(real) : halfUp(real))} ft`,
     rise: inches ? `${rise > 0 ? "Uphill" : "Downhill"} ${inches} in` : "Level",
-    like: mode !== "major" && Math.abs(like - real) >= 1 ? `Plays like ${Math.max(1, halfUp(like))} feet` : "",
     speed: `Green speed: Stimp ${stimp}`,
   };
 }
@@ -74,8 +73,8 @@ export function coach({ k, ground, ball, cup }) {
   const like = Math.max(1, halfUp(playsLikeFt(ft, rise, STIMP.regular))), pull = `Pull until the dot reads ${like} ft`;
   const read = countRead(ground, ball, cup), n = Math.abs(read.count);
   if (k < 2 || !n) {
-    if (rise >= 1) return `Uphill. Each inch up costs about a foot of roll, so this one plays like ${like} feet. ${pull}.`;
-    if (rise <= -1) return `Downhill. Each inch down adds about a foot of roll, so this one plays like ${like} feet. ${pull}.`;
+    if (rise >= 1) return `Uphill. Each inch up costs about a foot of roll. ${pull}.`;
+    if (rise <= -1) return `Downhill. Each inch down adds about a foot of roll. ${pull}.`;
     return `Close to level. ${pull}.`;
   }
   const toward = Math.sign(read.count), terms = read.squares.slice().reverse().map((s) => s * toward);

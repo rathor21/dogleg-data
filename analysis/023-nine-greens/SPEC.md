@@ -42,7 +42,7 @@ So the level belongs to the round and to the game. The page says "You putted lik
    - **Colors:** the green shaded by slope, pale green for flat through yellow to orange for steep, the same scale as the map. No red: red is the reader's line and the answer.
    - **Grid:** a faint net of 3-foot squares, always the same size, with the cup in the middle of one. The cup's square has a brighter edge. It runs from the ball to one square past the hole. Each square holds one arrow for every 1% of its average slope, up to four, all pointing downhill. The arrows slide a few inches and back on one shared beat. The column between ball and cup is the brightest, because that is the one to count. A square under half a percent has none. The idea is PGA TOUR 2K's (S40, S41). Its beads run along every line, and that read as noise when we tried it.
    - **Show the line:** the first half of a putt that goes in, once a round.
-   - The tile adds "Plays like 12 feet" when a rise or fall changes the pace by a foot or more. The rule is about a foot for each inch at Stimp 10.
+   - The tile says "Uphill 3 in" or "Downhill 4 in" and never what the putt plays like. Judging the pace is the player's job (Sunny, 2026-12-29). How to play and Practice teach the rule: about a foot for each inch at Stimp 10.
 5. **The putt.** Press anywhere, pull back, let go. A red line runs from the ball to a dot. The dot carries its own numbers, the distance and the rise or fall from the ball, and they change as the player pulls: "13 ft ▲2 in". The Major leaves them off. On level ground the ball reaches the dot with a foot of roll to spare, so a dot on the hole is a good level putt. The thumb never covers the line. A pull under 10 px cancels. Keyboard: arrows aim and set the pace, Shift for bigger steps, Enter putts.
 6. **The roll.** In real time, never sped up, so the player sees the ball slow down. The camera follows the ball, and its zoom ends before the last quarter of the roll, so the zoom cannot hide the slowing.
 7. **In the hole.** The view cuts to the cup from half a meter out. The ball rolls the last stretch at half speed and drops below the rim.
@@ -58,7 +58,7 @@ The first round of the day counts. After it: play today's again, or yesterday's 
 
 A third button beside Regular and The Major. A new player's first line of text points to it. Three putts at Stimp 10, on greens outside the regular nine, and nothing counts. Regular is one tap away at any time.
 
-1. **Uphill, 8 feet.** "Plays like 12 feet. Pull until the dot reads 12 ft."
+1. **Uphill, 8 feet.** "Each inch up costs about a foot of roll. Pull until the dot reads 12 ft."
 2. **Downhill, 8 feet.** The same, the other way.
 3. **Sidehill, 12 feet: the count.** A number on each square between ball and cup, the sum in words, and a ring where the count says to aim: "1 + 1 + 1 + 1 + 2 = 6, all to the right. Each is worth an inch and a half, so aim 9 inches left, at the ring."
 
@@ -126,7 +126,7 @@ The hard mode, our answer to Primetime in QB Dimes. It opens each day when the r
 
 - The course's other nine (a second mix on Saturdays), on faster greens: Stimp 12 against 10.
 - Longer putts: 10, 20, 6, 30, 14, 8, 25, 12 and 40 feet.
-- No colors, no grid, no contour lines, no numbers on the dot, no "plays like", no line to show, and no correction after a miss. The green map stays, with its slope colors and arrows, so the read is map to ground.
+- No colors, no grid, no contour lines, no numbers on the dot, no line to show, and no correction after a miss. The green map stays, with its slope colors and arrows, so the read is map to ground.
 - No gimmes. Every ball goes in the hole.
 - Its own score, average and share text. The level needs one putt more, since real golfers take about one more from these distances: a 15 handicap 17.8, not 16.7.
 - The name stands for no real event. No page names one.

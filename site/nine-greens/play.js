@@ -125,7 +125,6 @@ function address() {
   $("hole-no").textContent = w.hole;
   $("length").textContent = w.length;
   $("rise").textContent = w.rise;
-  $("like").textContent = w.like;
   $("speed").textContent = w.speed;
   enter("aim");
   look();

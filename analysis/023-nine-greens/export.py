@@ -247,14 +247,12 @@ def rise_in(p):
 
 def putt_words(mode, p, ft, label, number):
     stimp = g.STIMP.get(mode, 10)
-    real = math.hypot(p["hole"][0] - p["ball"][0], p["hole"][1] - p["ball"][1]) / g.FT
     rise = rise_in(p)
-    inches, like = half_up(abs(rise)), g.plays_like_ft(real, rise, stimp)
+    inches = half_up(abs(rise))
     return {
         "hole": f"{'Putt' if mode == 'practice' else 'Hole'} {number}" + (f", {label}" if label else ""),
         "length": f"{ft} ft",
         "rise": f"{'Uphill' if rise > 0 else 'Downhill'} {inches} in" if inches else "Level",
-        "like": f"Plays like {max(1, half_up(like))} feet" if mode != "major" and abs(like - real) >= 1 else "",
         "speed": f"Green speed: Stimp {stimp}",
     }
 
@@ -263,7 +261,7 @@ def coach(k, p):
     """The first two practice putts. The words for the third come from count_read, which the fixture checks."""
     like = max(1, half_up(g.plays_like_ft(math.hypot(p["hole"][0] - p["ball"][0], p["hole"][1] - p["ball"][1]) / g.FT, rise_in(p), 10)))
     way = "Uphill. Each inch up costs" if k == 0 else "Downhill. Each inch down adds"
-    return f"{way} about a foot of roll, so this one plays like {like} feet. Pull until the dot reads {like} ft."
+    return f"{way} about a foot of roll. Pull until the dot reads {like} ft."
 
 
 def result(mode, scores, course):
