@@ -190,6 +190,20 @@
   </div>
 </section>
 
+<!-- The featured tool, on the home page and the tools page only. featured.js draws the picture into #featured-shot. -->
+<section class="band is-rough is-tall" id="p-featured">
+  <div class="wrap duo is-beside">
+    <div>
+      <p><b>Featured tool: Ball flight lab</b></p>
+      <h2>Why does your ball curve?</h2>
+      <p class="lead">One or two sentences on what the reader can do with it.</p>
+      <p class="after"><a class="btn is-green" href="#p-featured">Open the ball flight lab</a></p>
+      <p class="note after needs-js" id="featured-note">What the picture shows, and that its numbers are estimates.</p>
+    </div>
+    <div class="picture is-featured" id="featured-shot"></div>
+  </div>
+</section>
+
 <section class="band " id="p-links">
   <div class="wrap">
     <h2>Links in columns</h2>
@@ -298,6 +312,7 @@
   </div>
 </footer>
 
+<script type="module" src="../../site/assets/js/featured.js"></script>
 <script type="module">
 import { handicap, numberField, slider, stepper, setNumber, typedSlider } from "../../site/assets/js/dd.js";
 import { drawHole } from "../../site/assets/js/pictures/hole.js";
