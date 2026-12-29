@@ -600,6 +600,8 @@ h2 + .text { margin-top: 20px; }
 .picture svg { display: block; width: 100%; height: auto; margin-inline: auto; overflow: visible; }
 .picture:empty { aspect-ratio: 820 / 470; } /* holds the place until the script draws */
 @media (scripting: none) { .picture:empty { display: none; } }
+.picture.is-featured { height: 420px; aspect-ratio: auto; } /* the featured tool, on the home page and the tools page */
+@media (max-width: 860px) { .picture.is-featured { height: 340px; } }
 .picture svg text { font-family: var(--text); font-weight: 600; }
 .picture svg .digits { font-family: var(--display); font-weight: 400; }
 
