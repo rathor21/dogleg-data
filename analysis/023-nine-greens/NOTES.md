@@ -34,6 +34,7 @@
 - A survey is older than the course in places. The page must say a green may have changed since it was flown.
 - 2026-12-29, Sunny changed the result during the build: the game asks for no handicap and names the level the round was putted at. `h=`, `verdict` and the running comparison go. The scale and the 900 simulated rounds behind it are in the spec, "The level". The evaluator amends the contract.
 - 2026-12-29, page: a builder made the page, the export and the parity check. The conductor played it at four sizes and fixed four things: a long course name hid the flag on a Saturday mix, the levels table ran off a phone, "30-plus" broke across lines, and a focus ring framed the result.
-- A mode change or a reload during a roll cancels the putt as if it was never hit, as the contract says. A player can dodge a bad putt that way. Counting the stroke at release would close it; the evaluator decides.
+- A putt counts at release (contract, decision 15). `book()` in `play.js` writes down the stroke and where the ball will finish before it rolls, so a reload or a mode change cannot dodge a bad putt.
 - Every ground patch is painted solid from far to near, so a hump hides what is behind it. Skipping patches that face away, the prototype's way, left saw-toothed crests.
 - Rolls run near 47 frames a second at phone size with the processor slowed 4 times, in headless Chromium. No real phone has run this build.
+- 2026-12-29, attempt 1 complete. `check.mjs nine-greens --queue` exit 0: 307 tests, parity, 26 page states, the post queue. `measure.mjs --gate` exit 0 on both pages.

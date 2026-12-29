@@ -103,7 +103,7 @@ export async function sendRound(day, mode, scores) {
   const stop = new AbortController(), timer = setTimeout(() => stop.abort(), WAIT_MS);
   try {
     const res = await fetch(SCORES_URL, {
-      method: "POST", credentials: "omit", signal: stop.signal, headers: { "content-type": "application/json" },
+      method: "POST", credentials: "omit", keepalive: true, signal: stop.signal, headers: { "content-type": "application/json" },
       body: JSON.stringify({ day, mode, scores, code: randomCode() }),
     });
     return res.ok ? goodTotals(await res.json()) : null;

@@ -167,10 +167,28 @@ function right() {
   return answer;
 }
 
+/** The putt counts at release, before the ball rolls: a reload or a mode change comes back to where it left the round. */
+function book(r) {
+  const { ux, uy, L } = lineTo(), strokes = round.strokes + 1;
+  const lie = r.holed ? cup : r.lie, left = Math.hypot(lie[0] - cup[0], lie[1] - cup[1]);
+  const gimme = !r.holed && mode !== "major" && left <= GIMME_FT * FT, picked = !r.holed && !gimme && strokes >= MOST;
+  const y = r.holed ? 0 : (r.end[0] - ball[0]) * ux + (r.end[1] - ball[1]) * uy - L;
+  const stop = { holed: r.holed, x: (r.end[0] - cup[0]) * uy - (r.end[1] - cup[1]) * ux, y }, first = round.first ?? stop;
+  const down = r.holed || gimme || picked;
+  if (down) {
+    round.holes.push({ ...first, n: Math.min(MOST, strokes + (gimme ? 1 : 0)) });
+    Object.assign(round, { strokes: 0, ball: null, first: null });
+  } else Object.assign(round, { strokes, first, ball: lie });
+  const last = down && round.holes.length === count();
+  keep();
+  if (last) complete();
+  return { strokes, lie, left, gimme, picked, stop, down, last };
+}
+
 function hit({ a, m }) {
   const turn = ++run, v = dotSpeed(m / FT, stimp());
   const r = roll(hole, ball, [v * Math.cos(a), v * Math.sin(a)], cup, stimp());
-  const path = r.path.map((p) => [p[1], p[2]]), n = path.length - 1, putt = { r, path, a, m };
+  const path = r.path.map((p) => [p[1], p[2]]), n = path.length - 1, putt = { r, path, a, m, ...book(r) };
   cancelAnimationFrame(frame);
   enter("roll");
   aim = null;
@@ -213,14 +231,10 @@ function drop(putt, at, cut, turn) {
   step(performance.now());
 }
 
-/** The ball has stopped. Only now does the putt count. */
-function settle({ r, path, a, m }) {
-  const turn = run, { ux, uy, L } = lineTo(), strokes = round.strokes + 1;
+/** The ball has stopped: show what book() wrote down. */
+function settle({ r, path, a, m, strokes, lie, left, gimme, picked, stop, down, last }) {
+  const turn = run, { ux, uy, L } = lineTo(), ft = L / FT;
   const past = (p) => (p[0] - ball[0]) * ux + (p[1] - ball[1]) * uy - L;
-  const lie = r.holed ? cup : r.lie, left = Math.hypot(lie[0] - cup[0], lie[1] - cup[1]);
-  const gimme = !r.holed && mode !== "major" && left <= GIMME_FT * FT, picked = !r.holed && !gimme && strokes >= MOST;
-  const stop = { holed: r.holed, x: (r.end[0] - cup[0]) * uy - (r.end[1] - cup[1]) * ux, y: r.holed ? 0 : past(r.end) };
-  const first = round.first ?? stop, ft = L / FT;
   let said = "";
   const best = !r.holed && mode !== "major" ? right() : null;
   if (best) {
@@ -230,12 +244,7 @@ function settle({ r, path, a, m }) {
   enter("rest");
   call(V.call({ holed: r.holed, gimme, first: strokes === 1, short: stop.y < 0, left, ft }));
   scene.draw(r.holed && !still.matches ? undefined : { phase, at: r.end, trail: path, right: gimme ? null : best?.path, holed: r.holed, zoom: still.matches ? 1 : 1 + PACE_ZOOM, focus: r.end });
-  if (r.holed || gimme || picked) {
-    round.holes.push({ ...first, n: Math.min(MOST, strokes + (gimme ? 1 : 0)) });
-    Object.assign(round, { strokes: 0, ball: null, first: null });
-    const last = round.holes.length === count();
-    keep();
-    if (last) complete();
+  if (down) {
     card();
     say(V.afterHole({ mode, putts: round.holes[k].n, gimme, picked, left, grade: said, last }));
     $("next").textContent = !last ? (mode === "practice" ? "Next practice putt" : "Next hole") : mode === "practice" ? "Play today's nine" : "See my score";
@@ -244,8 +253,6 @@ function settle({ r, path, a, m }) {
     setTimeout(() => { if (turn === run) $("call").hidden = true; }, 1600);
     return;
   }
-  Object.assign(round, { strokes, first, ball: lie });
-  keep();
   card();
   const words = V.afterMiss({ left, offGreen: r.off_green, grade: said });
   say(words);
