@@ -51,7 +51,7 @@ def same(a, b):
 
 
 @pytest.mark.parametrize("fn,least", [
-    ("expected_putts", 64), ("result_line", 60), ("share_text", 20), ("rank_line", 20), ("arrows", 10),
+    ("expected_putts", 64), ("level", 200), ("result_line", 60), ("share_text", 20), ("rank_line", 20), ("arrows", 10),
     ("side_value", 10), ("plays_like_ft", 20), ("dot_speed", 20), ("grade", 60), ("state_from_url", 60)])
 def test_fixture_is_fresh_and_wide(fn, least):
     """Each row is {"args": [...], "result": ...}, the arguments in the Python order."""
@@ -86,6 +86,16 @@ def test_results_expected():
     assert len(r) == 64
     for (mode, who), v in r.items():
         assert v == pytest.approx(g.expected_putts(mode, who if who == "tour" else int(who)), abs=5e-4)
+
+
+def test_results_levels():
+    num = lambda s, to: to(s) if s else None
+    r = rows("levels.csv")
+    assert {(x["mode"], x["key"]) for x in r} == {(m, k) for m in g.LENGTHS for k in (
+        "tour", "scratch", "1-5", "6-10", "11-15", "16-20", "21-25", "26-30", "30+")}
+    for x in r:
+        v = g.level(x["mode"], int(x["putts"]), num(x["miss_ft"], float))
+        assert (v["key"], v["number"], v["name"]) == (x["key"], num(x["number"], int), x["name"]), x
 
 
 def test_results_count_beats_no_read():
