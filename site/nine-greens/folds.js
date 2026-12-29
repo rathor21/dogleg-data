@@ -1,0 +1,8 @@
+// The ball and flag colors a streak has opened, in the fold under the game.
+import { TINTS } from "./view.js";
+
+export function showTints(memory) {
+  const mine = memory.opened(), on = memory.tint();
+  document.getElementById("tints").innerHTML = TINTS.map((t) => `<button type="button" data-tint="${t.key}" aria-pressed="${t === on}"${mine.includes(t) ? "" : " disabled"}>` +
+    `<i style="background:${t.ball}"></i>${mine.includes(t) ? t.name : `${t.name}, after ${t.days} days in a row`}</button>`).join("");
+}

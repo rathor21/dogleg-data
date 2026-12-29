@@ -49,6 +49,21 @@ S11_HCP = (3, 8, 13)  # the middle of 1-5, 6-10, 11-15
 S11_THREE = ((25, (9.43, 15.08, 16.20)), (math.inf, (19.61, 25.59, 26.90)))  # percent, 015 S11
 SHORT_THREE = 2.0  # percent to 14 ft, assumed (G12)
 
+# The level a round was putted at: most putts, key, first handicap of the group, name, tagline. A scale of our own, for fun.
+LEVELS = (
+    (13, "tour", None, "Tour Pro", "Quit your job. Tell your boss we said so."),
+    (14, "scratch", 0, "Scratch", "Your friends have stopped betting you."),
+    (15, "1-5", 1, "The Stick", "Nobody in your group offers you strokes."),
+    (16, "6-10", 6, "The Sandbagger", "And that's the handicap you're telling people?"),
+    (17, "11-15", 11, "The Weekend Warrior", "Dangerous on Saturday. Missing by Sunday."),
+    (18, "16-20", 16, "The Bogey Machine", "Reliable. In the worst way."),
+    (19, "21-25", 21, "The Hack", "The putter says it was you."),
+    (20, "26-30", 26, "The Certified Hack", "Somebody yelled fore. On a putt."),
+    (math.inf, "30+", None, "The Lawn Mower", "You covered more grass than the greens crew."),
+)
+MAJOR_EXTRA = 1  # putts, since real golfers take about one more from The Major's distances
+MISS_BEST, MISS_SPAN = 1.4, 2.2  # feet: this close gives the best number of a group, this much farther the worst
+
 SITE = "doglegdata.com/nine-greens/"
 
 
@@ -72,7 +87,7 @@ def _half_up(x):
     return math.floor(x + 0.5)
 
 
-# ---------------------------------------------------------------- expected putts
+# ---------------------------------------------------------------- expected putts and the level
 
 def one_putt_pct(ft, who):
     _who(who)
@@ -107,37 +122,42 @@ def expected_putts(mode, who):
     return total
 
 
-def verdict(mode, hcp, putts):
-    d = putts - expected_putts(mode, hcp)
-    return "tied" if abs(d) <= 0.5 else "beat" if d < 0 else "lost"
+def level(mode, putts, miss_ft=None):
+    """The putts set the group. The average distance left by the first putts that missed picks the number inside it."""
+    n = putts - (MAJOR_EXTRA if _mode(mode) == "major" else 0)
+    key, first, name, tagline = next(r[1:] for r in LEVELS if n <= r[0])
+    number = first
+    if first:
+        step = 2 if miss_ft is None else max(0, min(4, math.floor(5 * (miss_ft - MISS_BEST) / MISS_SPAN)))
+        number = first + step
+    return {"key": key, "number": number, "name": name, "tagline": tagline}
 
 
 # ---------------------------------------------------------------- words
 
-def _a(n, capital=False):
-    w = "an" if n in (8, 11, 18) else "a"
-    return (w.capitalize() if capital else w) + f" {n} handicap"
+def _golfer(lv):
+    if lv["number"]:
+        n = lv["number"]
+        return f"{'an' if n in (8, 11, 18) else 'a'} {n} handicap"
+    return {"tour": "a Tour pro", "scratch": "a scratch golfer", "30+": "a 30-plus handicap"}[lv["key"]]
 
 
-def result_line(mode, hcp, putts, course=None):
+def result_line(mode, putts, miss_ft=None, course=None):
     where = f"at {course}." if course else "on today's mix."
-    v = verdict(mode, hcp, putts)
-    if v == "lost":
-        return f"{_a(hcp, True)} beats you {where}"
-    return f"You {v} {_a(hcp)} {where}"
+    return f"You putted like {_golfer(level(mode, putts, miss_ft))} {where}"
 
 
-def share_text(mode, hcp, scores, day, course=None):
+def share_text(mode, scores, day, miss_ft=None, course=None):
     name = "Nine Greens, The Major" if _mode(mode) == "major" else "Nine Greens"
     if course:
         where = f"{name} at {course}"
     else:
         where = f"{name} on the Saturday mix" if mode == "major" else f"{name}, the Saturday mix"
     dots = "".join("🔴" if s == 1 else "🟢" if s == 2 else "⚪" for s in scores)
-    n = f"{_half_up(expected_putts(mode, hcp) * 10) / 10:.1f}"
-    them = f"On greens of normal speed {_a(hcp)}" if mode == "major" else _a(hcp, True)
+    lv = level(mode, sum(scores), miss_ft)
+    nick = "" if lv["key"] in ("tour", "scratch") else f": {lv['name']}"
     link = f"{SITE}?d={day}" + ("&m=major" if mode == "major" else "")
-    return f"{where}: {sum(scores)} putts\n{dots}\n{them} takes about {n}. Your turn.\n{link}"
+    return f"{where}: {sum(scores)} putts\n{dots}\nI putted like {_golfer(lv)}{nick}. Your turn.\n{link}"
 
 
 def rank_line(putts, totals):
@@ -402,14 +422,12 @@ def state_from_url(qs, launch, today):
     got = {}
     for k, v in urllib.parse.parse_qsl(qs[1:] if qs[:1] == "?" else qs, keep_blank_values=True):
         got.setdefault(k, v)
-    s = {"d": today, "m": "regular", "h": None, "r": ""}
+    s = {"d": today, "m": "regular", "r": ""}
     d = got.get("d", "")
     if _date(d) and launch <= d <= today:
         s["d"] = d
     if got.get("m") in ("major", "practice"):
         s["m"] = got["m"]
-    if re.fullmatch(r"[0-9]{1,2}", got.get("h", "")) and int(got["h"]) <= 30:
-        s["h"] = int(got["h"])
     if s["m"] != "practice" and re.fullmatch(r"[1-9]{1,9}", got.get("r", "")):
         s["r"] = got["r"]
     return s

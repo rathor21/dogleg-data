@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<!--
+Game 023, Nine Greens. Contract: analysis/023-nine-greens/CONTRACT.md. Look: .impeccable.md, "The page of a game".
+play.js runs the round, view.js writes the words, scene.js, terrain.js and camera.js draw the view, maps.js the maps,
+greens.js is the model. The parts between "slot" comments and the search answers come from scripts/seo/prerender.mjs.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What handicap do you putt like? Nine Greens, a daily putting game · Dogleg Data</title>
+<!-- seo -->
+<meta name="description" content="A free daily putting game. Putt nine real greens from public courses, the same nine for everyone, and find out what handicap you putted like.">
+<link rel="canonical" href="https://doglegdata.com/nine-greens/">
+<meta name="theme-color" content="#0c5239">
+<link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="What handicap do you putt like? Nine Greens, a daily putting game · Dogleg Data">
+<meta property="og:description" content="A free daily putting game. Putt nine real greens from public courses, the same nine for everyone, and find out what handicap you putted like.">
+<meta property="og:url" content="https://doglegdata.com/nine-greens/">
+<meta property="og:site_name" content="Dogleg Data">
+<meta property="og:image" content="https://doglegdata.com/nine-greens/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="What handicap do you putt like? A putting green seen from behind the ball, colored by slope, with arrows running downhill to the flag.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="What handicap do you putt like? Nine Greens, a daily putting game · Dogleg Data">
+<meta name="twitter:description" content="A free daily putting game. Putt nine real greens from public courses, the same nine for everyone, and find out what handicap you putted like.">
+<meta name="twitter:image" content="https://doglegdata.com/nine-greens/share.png">
+<meta name="twitter:image:alt" content="What handicap do you putt like? A putting green seen from behind the ball, colored by slope, with arrows running downhill to the flag.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://doglegdata.com/nine-greens/#game",
+      "name": "Nine Greens",
+      "url": "https://doglegdata.com/nine-greens/",
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Any (web browser)",
+      "image": "https://doglegdata.com/nine-greens/share.png",
+      "description": "A daily putting game. The player putts nine greens drawn from U.S. Geological Survey heights and OpenStreetMap shapes, seen from behind the ball, and gives each round a level for fun, from Tour pro through a 1 to 30 handicap to past 30.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "publisher": {
+        "@id": "https://doglegdata.com/#org"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://doglegdata.com/nine-greens/#page",
+      "url": "https://doglegdata.com/nine-greens/",
+      "name": "What handicap do you putt like? Nine Greens, a daily putting game \u00b7 Dogleg Data",
+      "description": "A free daily putting game. Putt nine real greens from public courses, the same nine for everyone, and find out what handicap you putted like.",
+      "abstract": "Putt nine real greens in Nine Greens, a free daily game, and your putts name the handicap you putted like: 13 or fewer is a Tour pro, 17 is an 11 to 15 handicap and 21 or more is past 30. The scale is ours, made for fun. From the same distances a real 15 handicap takes about 16.7 putts, a scratch golfer 15.7, a 30 handicap 17.2 and a Tour pro 14.3, estimates from Arccos averages and PGA Tour shot data.",
+      "primaryImageOfPage": "https://doglegdata.com/nine-greens/share.png",
+      "mainEntity": {
+        "@id": "https://doglegdata.com/nine-greens/#game"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Dogleg Data",
+        "url": "https://doglegdata.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://doglegdata.com/#org",
+        "name": "Dogleg Data",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://doglegdata.com/assets/brand/avatar-512.png"
+        }
+      }
+    }
+  ]
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Gothic&amp;family=Libre+Franklin:wght@400;600;800&amp;display=swap">
+<link rel="stylesheet" href="../assets/css/dd.css">
+<link rel="stylesheet" href="nine.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="logo" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 28V14Q8 8 14 8H21" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/><circle cx="27" cy="8" r="3.8" fill="#f6b3c6"/></svg>Dogleg Data</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="../tools/">Tools</a>
+      <a href="../#research">Research</a>
+      <a href="../about/#method">Method</a>
+      <a href="../cite/">Cite us</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="band is-green is-top game" id="game" data-card>
+  <div class="wrap">
+    <h1 id="question">What handicap do you putt like?</h1>
+    <div class="today">
+      <p id="where">Putt nine real greens. The same nine for everyone, and a new nine each day.</p>
+      <p id="example" hidden>Example round. It does not count.</p>
+    </div>
+    <p class="needs-js" id="so-far" hidden></p>
+    <div class="seg needs-js" id="modes" role="group" aria-label="Game">
+      <button type="button" data-mode="regular" aria-pressed="true">Regular</button>
+      <button type="button" data-mode="major" aria-pressed="false">The Major</button>
+      <button type="button" data-mode="practice" aria-pressed="false">Practice</button>
+    </div>
+    <ol class="card needs-js" id="card" aria-label="Your putts on each hole"></ol>
+
+    <div class="stage needs-js" id="play">
+      <canvas id="view" tabindex="0" role="application" aria-label="The green from behind the ball. Left and right arrows aim, up and down set the distance, Enter putts." aria-describedby="say"></canvas>
+      <p class="chip" id="app-loading">Loading today's greens.</p>
+      <p class="chip" id="speed"></p>
+      <p class="chip" id="tag" aria-hidden="true" hidden></p>
+      <p id="call" aria-hidden="true" hidden></p>
+      <button type="button" id="mini"><canvas id="mini-map"></canvas><span>Maps</span></button>
+    </div>
+
+    <div class="needs-js" id="answer" tabindex="-1">
+      <p class="chip" id="putt"><span id="hole-no"></span><b id="length"></b><span id="rise"></span><span id="like"></span></p>
+      <div class="result" id="result" hidden>
+        <div class="score">
+          <div class="verdict">
+            <div class="big"><div class="tile is-red" id="level"></div><p class="unit" id="unit"></p></div>
+            <h2 id="nickname"></h2>
+            <p id="tagline"></p>
+          </div>
+          <ul class="facts is-three" id="facts"></ul>
+          <p id="fun">Our scale, made for fun. Luck decides a lot of one round.</p>
+          <div class="btns">
+            <button class="btn is-pink" type="button" id="share" data-copy="">Share my score</button>
+            <button class="btn is-plain" type="button" id="challenge" data-copy="">Challenge a friend</button>
+          </div>
+          <div class="rank" id="rank" hidden>
+            <p><b id="rank-line"></b> <span id="rank-more"></span></p>
+            <p id="stored">We store the nine scores and a random code.</p>
+            <label class="check"><input type="checkbox" data-leave-out> Leave my score out</label>
+          </div>
+          <p id="average"></p>
+          <p id="counted"></p>
+        </div>
+        <div class="seen">
+          <div class="picture" id="stops"></div>
+          <p id="misses"></p>
+          <div class="btns">
+            <button class="btn is-plain" type="button" id="onward">Play The Major</button>
+            <button class="btn is-plain" type="button" id="again">Play these again</button>
+            <a class="see" id="other-day" href="./">Play yesterday's nine</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="needs-js" id="say" role="status"></p>
+    <div class="act needs-js" id="act">
+      <div class="seg" id="tools" role="group" aria-label="Help on the green">
+        <button type="button" id="colors" aria-pressed="true">Colors</button>
+        <button type="button" id="grid" aria-pressed="true">Grid</button>
+        <button type="button" id="line">Show the line</button>
+      </div>
+      <button class="btn is-pink" type="button" id="next" hidden>Next hole</button>
+    </div>
+
+    <div class="maps needs-js" id="maps">
+      <figure><canvas id="green-map" role="img" aria-label="The green from above, colored by slope, with arrows running downhill, the ball and the hole."></canvas><figcaption>Arrows run downhill. Orange is steep.</figcaption></figure>
+      <figure><canvas id="hole-map" role="img" aria-label="The whole hole from above, tee at the bottom and green at the top."></canvas><figcaption id="hole-cap"></figcaption></figure>
+      <button class="btn is-pink" type="button" id="back">Back to the putt</button>
+    </div>
+
+    <p class="sr-only" id="aim-said" aria-live="polite"></p>
+    <p class="msg is-error needs-js" id="app-error" role="alert" hidden>The greens did not load. Reload the page, or try a newer browser.</p>
+    <noscript><p class="msg">The game needs JavaScript. Turn it on to putt. The levels and the table of putts by handicap below work without it.</p></noscript>
+    <p class="credit">Slopes: U.S. Geological Survey. Course shapes: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>. Not connected with any golf course.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap duo is-side">
+    <div class="folds">
+
+      <details class="fold" id="how"><summary>How to play</summary>
+        <h3>The putt</h3>
+        <ul>
+          <li><b>Pull back and let go.</b> Press anywhere on the green. A red line runs from the ball to a dot, and the dot shows its distance and its rise or fall from the ball.</li>
+          <li><b>Pace.</b> On level ground the ball reaches the dot with a foot to spare. Uphill, pull farther: about a foot for each inch of rise.</li>
+          <li><b>With a keyboard.</b> Left and right arrows aim, up and down set the distance, Shift takes bigger steps, Enter putts.</li>
+          <li><b>Two feet is a gimme.</b> Stop inside the dashed ring and one putt is added. From farther away you putt again. Nine putts is the most for one hole.</li>
+          <li><b>Show the line</b> draws the first half of a putt that goes in, once a round.</li>
+        </ul>
+        <h3>The count</h3>
+        <p>Each square of the grid is 3 feet wide and holds one arrow for every 1% of slope, up to four. Count the squares from ball to cup. A sideways arrow counts one, a diagonal one half, one along the line nothing. Aim an inch and a half to the high side for each. Long putts need a little more.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Putts that go in, by the count and without it">
+          <table class="data"><caption>Putts that go in, of 100, at the right pace. An estimate from <!-- slot:count-n -->2,400<!-- /slot:count-n --> random putts in this game.</caption><!-- slot:count --><thead><tr><th scope="col">Putt</th><th scope="col">Aimed by the count</th><th scope="col">Aimed at the cup</th></tr></thead>
+<tbody><tr><th scope="row">4 to 8 ft</th><td>68</td><td>28</td></tr>
+<tr><th scope="row">8 to 14 ft</th><td>56</td><td>15</td></tr>
+<tr><th scope="row">14 to 22 ft</th><td>30</td><td>7</td></tr>
+<tr><th scope="row">22 to 35 ft</th><td>12</td><td>5</td></tr></tbody><!-- /slot:count --></table>
+        </div>
+        <h3>The Major</h3>
+        <p>It opens when you finish the regular nine: the other nine greens, faster at Stimp 12, with longer putts. No colors, no grid, no numbers and no gimmes. The green map stays.</p>
+        <h3>What counts</h3>
+        <ul>
+          <li>Your first round of today's nine joins your average and your streak. Practice, a replay and another day's nine do not.</li>
+          <li>The level belongs to the round, on a scale we made for fun. It says nothing about your real putting, and luck decides a lot of one round.</li>
+        </ul>
+        <h3>You vs. everyone</h3>
+        <p>After a round that counts, the page sends the day, the game, your nine scores and a random code, and shows how you did against everyone who played. The code is new each day. We ask for no name and store no internet address. The rank counts rounds of this game, so it is no guide to real golf.</p>
+        <p class="needs-js"><label class="check"><input type="checkbox" data-leave-out> Leave my score out</label></p>
+      </details>
+
+      <details class="fold" id="by-handicap"><summary>The levels, and what real golfers take</summary>
+        <p>Your putts set the level. How far away your missed first putts stopped, on average, picks the number inside it: 1.4 feet or closer gives the best of the five, 3.6 feet or farther the worst. The Major allows one putt more at every level.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="The levels and the putts for each">
+          <table class="data is-long is-levels"><!-- slot:levels --><thead><tr><th scope="col">Level</th><th scope="col">Putts here</th><th scope="col">Real golfers, estimate</th></tr></thead>
+<tbody><tr><th scope="row">Tour pro</th><td>13 or fewer</td><td>14.3</td></tr>
+<tr><th scope="row">Scratch</th><td>14</td><td>15.7</td></tr>
+<tr><th scope="row">1 to 5<small>The Stick</small></th><td>15</td><td>15.7 to 16.0</td></tr>
+<tr><th scope="row">6 to 10<small>The Sandbagger</small></th><td>16</td><td>16.1 to 16.4</td></tr>
+<tr><th scope="row">11 to 15<small>The Weekend Warrior</small></th><td>17</td><td>16.5 to 16.7</td></tr>
+<tr><th scope="row">16 to 20<small>The Bogey Machine</small></th><td>18</td><td>16.7 to 16.9</td></tr>
+<tr><th scope="row">21 to 25<small>The Hack</small></th><td>19</td><td>16.9 to 17.1</td></tr>
+<tr><th scope="row">26 to 30<small>The Certified Hack</small></th><td>20</td><td>17.1 to 17.2</td></tr>
+<tr><th scope="row">30+<small>The Lawn Mower</small></th><td>21 or more</td><td>No data</td></tr></tbody><!-- /slot:levels --></table>
+        </div>
+        <p><b>Why our scale differs from real golf.</b> From these nine distances scratch and a 30 handicap sit about <!-- slot:gap -->1.5<!-- /slot:gap --> putts apart, an estimate. A scale that tight would call most rounds a Tour pro or past 30. Ours meets the real figures near a 15 handicap and gives each putt a level of its own.</p>
+        <h3>What real golfers take</h3>
+        <p><b>Every number here is an estimate,</b> from Arccos averages and PGA Tour shot data. No source prints three-putts from 20 feet and out past a 15 handicap, so the figures from 16 to 30 are likely low. The Major's figures come from greens of normal speed.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Putts for nine holes by handicap, an estimate">
+          <table class="data is-long is-tight-rows"><!-- slot:by-handicap --><thead><tr><th scope="col">Handicap</th><th scope="col">Regular nine</th><th scope="col">The Major</th></tr></thead>
+<tbody><tr><th scope="row">Tour pros</th><td>14.3</td><td>15.8</td></tr>
+<tr><th scope="row">0</th><td>15.7</td><td>17.0</td></tr>
+<tr><th scope="row">1</th><td>15.7</td><td>17.1</td></tr>
+<tr><th scope="row">2</th><td>15.8</td><td>17.1</td></tr>
+<tr><th scope="row">3</th><td>15.9</td><td>17.1</td></tr>
+<tr><th scope="row">4</th><td>15.9</td><td>17.2</td></tr>
+<tr><th scope="row">5</th><td>16.0</td><td>17.3</td></tr>
+<tr><th scope="row">6</th><td>16.1</td><td>17.4</td></tr>
+<tr><th scope="row">7</th><td>16.2</td><td>17.4</td></tr>
+<tr><th scope="row">8</th><td>16.3</td><td>17.5</td></tr>
+<tr><th scope="row">9</th><td>16.3</td><td>17.6</td></tr>
+<tr><th scope="row">10</th><td>16.4</td><td>17.6</td></tr>
+<tr><th scope="row">11</th><td>16.5</td><td>17.7</td></tr>
+<tr><th scope="row">12</th><td>16.5</td><td>17.7</td></tr>
+<tr><th scope="row">13</th><td>16.6</td><td>17.7</td></tr>
+<tr><th scope="row">14</th><td>16.7</td><td>17.8</td></tr>
+<tr><th scope="row">15</th><td>16.7</td><td>17.8</td></tr>
+<tr><th scope="row">16</th><td>16.7</td><td>17.8</td></tr>
+<tr><th scope="row">17</th><td>16.8</td><td>17.9</td></tr>
+<tr><th scope="row">18</th><td>16.8</td><td>17.9</td></tr>
+<tr><th scope="row">19</th><td>16.8</td><td>17.9</td></tr>
+<tr><th scope="row">20</th><td>16.9</td><td>17.9</td></tr>
+<tr><th scope="row">21</th><td>16.9</td><td>18.0</td></tr>
+<tr><th scope="row">22</th><td>17.0</td><td>18.0</td></tr>
+<tr><th scope="row">23</th><td>17.0</td><td>18.0</td></tr>
+<tr><th scope="row">24</th><td>17.1</td><td>18.0</td></tr>
+<tr><th scope="row">25</th><td>17.1</td><td>18.1</td></tr>
+<tr><th scope="row">26</th><td>17.1</td><td>18.1</td></tr>
+<tr><th scope="row">27</th><td>17.1</td><td>18.1</td></tr>
+<tr><th scope="row">28</th><td>17.2</td><td>18.1</td></tr>
+<tr><th scope="row">29</th><td>17.2</td><td>18.1</td></tr>
+<tr><th scope="row">30</th><td>17.2</td><td>18.1</td></tr></tbody><!-- /slot:by-handicap --></table>
+        </div>
+        <h3>From each distance, by handicap</h3>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Putts from each distance for a Tour pro and a 0, 15 and 30 handicap, an estimate">
+          <table class="data is-long is-compact"><!-- slot:by-length --><thead><tr><th scope="col">First putt</th><th scope="col">Tour</th><th scope="col">0</th><th scope="col">15</th><th scope="col">30</th></tr></thead>
+<tbody><tr><th scope="row">4 ft</th><td>1.13</td><td>1.32</td><td>1.53</td><td>1.64</td></tr>
+<tr><th scope="row">5 ft</th><td>1.24</td><td>1.45</td><td>1.63</td><td>1.73</td></tr>
+<tr><th scope="row">6 ft</th><td>1.34</td><td>1.54</td><td>1.70</td><td>1.78</td></tr>
+<tr><th scope="row">8 ft</th><td>1.50</td><td>1.67</td><td>1.79</td><td>1.85</td></tr>
+<tr><th scope="row">10 ft</th><td>1.61</td><td>1.75</td><td>1.85</td><td>1.89</td></tr>
+<tr><th scope="row">12 ft</th><td>1.69</td><td>1.81</td><td>1.89</td><td>1.92</td></tr>
+<tr><th scope="row">14 ft</th><td>1.75</td><td>1.85</td><td>1.91</td><td>1.94</td></tr>
+<tr><th scope="row">25 ft</th><td>1.98</td><td>2.14</td><td>2.21</td><td>2.21</td></tr>
+<tr><th scope="row">35 ft</th><td>2.03</td><td>2.14</td><td>2.21</td><td>2.21</td></tr></tbody><!-- /slot:by-length --></table>
+        </div>
+        <p class="source">Estimates. Past 14 feet every handicap up to 30 gets the same one-putt rate, because our source has one.</p>
+      </details>
+
+      <details class="fold" id="greens"><summary>Where the greens come from</summary>
+        <ul>
+          <li><b>The slopes are an estimate.</b> They come from the U.S. Geological Survey's 3D Elevation Program, a survey flown in 1 m steps, and we smooth them. A small ridge can go missing.</li>
+          <li><b>The ground is drawn 2.5 times steeper</b> than it is, so you can see a level on a phone. The ball rolls on the real slope.</li>
+          <li><b>We chose the hole locations.</b> The course did not. Each sits 3.5 m or more from the edge, on a slope of about 3% or less.</li>
+          <li><b>A green may have changed</b> since its survey was flown. The dates are below.</li>
+          <li><b>Course shapes</b> are © OpenStreetMap contributors, under the <a href="https://www.openstreetmap.org/copyright">Open Database License</a>. We offer <a href="https://github.com/rathor21/dogleg-data/tree/main/site/nine-greens/data">our course files</a> under the same license.</li>
+          <li><b>Not connected with any golf course.</b> We name each course so you know where you are putting.</li>
+        </ul>
+        <h3>The surveys</h3>
+        <table class="data is-stack"><!-- slot:surveys --><thead><tr><th scope="col">Course</th><th scope="col" class="l">Survey</th><th scope="col">Flown</th></tr></thead>
+<tbody><tr><th scope="row">Bethpage Black</th><td data-label="Survey" class="l">NY LongIsland A24</td><td data-label="Flown">April 16, 2024</td></tr>
+<tr><th scope="row">Cog Hill No. 4</th><td data-label="Survey" class="l">IL 4 County QL1 LiDAR 2016 B16</td><td data-label="Flown">July 5, 2017</td></tr>
+<tr><th scope="row">Memorial Park</th><td data-label="Survey" class="l">TX Houston B24</td><td data-label="Flown">January 31, 2025</td></tr>
+<tr><th scope="row">The Quarry</th><td data-label="Survey" class="l">TX Central B2 2017</td><td data-label="Flown">March 14, 2017</td></tr>
+<tr><th scope="row">Torrey Pines North</th><td data-label="Survey" class="l">CA SanDiegoCo D24</td><td data-label="Flown">January 12, 2024</td></tr>
+<tr><th scope="row">Torrey Pines South</th><td data-label="Survey" class="l">CA SanDiegoCo D24</td><td data-label="Flown">January 12, 2024</td></tr>
+<tr><th scope="row">TPC Harding Park</th><td data-label="Survey" class="l">CA SanFrancisco B23</td><td data-label="Flown">April 20, 2023</td></tr>
+<tr><th scope="row">TPC Scottsdale Stadium</th><td data-label="Survey" class="l">AZ MaricopaPinal 2020 B20</td><td data-label="Flown">December 18, 2021</td></tr>
+<tr><th scope="row">Whistling Straits</th><td data-label="Survey" class="l">WI Oshkosh 3Rivers 2018 D19</td><td data-label="Flown">May 21, 2019</td></tr></tbody><!-- /slot:surveys --></table>
+      </details>
+
+      <details class="fold needs-js" id="tint-fold"><summary>Ball and flag colors</summary>
+        <p>Play today's nine on days in a row to open a color. It never changes the putt.</p>
+        <div class="tints" id="tints" role="group" aria-label="Ball and flag colors"></div>
+      </details>
+
+      <details class="fold" id="sources"><summary>Where the numbers come from</summary>
+        <h3>What a real handicap takes</h3>
+        <ul>
+          <li><b>The sum.</b> For each of the nine distances: 2 putts, less the one-putt rate, plus the three-putt rate. No source prints a full table for amateurs, so the total is modeled.</li>
+          <li><b>One-putts to 14 feet</b> come from our <a href="../make-putt/">make-putt odds</a>, a model fitted to Arccos averages (<a href="#s6">S6</a>).</li>
+          <li><b>One-putts from 15 feet.</b> 12 of 100 to 24 feet and 6 of 100 from 25, for every handicap, from one chart we read by eye (<a href="#s7">S7</a>). Shot Scope averages 11.8 and 7.5 there (<a href="#s8">S8</a>). No golfer gets a better rate than from 14 feet.</li>
+          <li><b>Three-putts from 20 feet</b> come from Arccos for handicaps 1 to 5, 6 to 10 and 11 to 15 (<a href="#s11">S11</a>), with straight lines between them. It gives none past 15.</li>
+          <li><b>Three-putts from 14 feet in: 2 of 100,</b> an assumption. At 0 or 5 of 100 a 15 handicap's figure moves by a tenth or two.</li>
+          <li><b>Tour pros.</b> Mark Broadie's model of one-putts (<a href="#s1">S1</a>) and the PGA Tour's three-putts by distance (<a href="#s3">S3</a>).</li>
+        </ul>
+        <h3>The level</h3>
+        <ul>
+          <li><b>Our own scale.</b> One putt is worth a group of five handicaps. The Major allows one putt more, since real golfers take about one more from its distances. We set it with simulated rounds. No study stands behind it.</li>
+        </ul>
+        <h3>How the ball rolls</h3>
+        <ul>
+          <li><b>Friction and slope</b> follow our <a href="../putting-speed/">putting speed lab</a> and the physics in <a href="#s35">S35</a>. Green speed is Stimp 10, or 12 in The Major. Off the green, friction is three times as strong, our own choice.</li>
+          <li><b>In or out.</b> The ball drops when it crosses the hole slower than the hole can catch it: 1.63 m/s in the middle, less toward the edge (<a href="#s012">012 S7</a>).</li>
+          <li><b>Hole locations</b> stay near the USGA's limit of 3% at Stimp 10 (<a href="#s33">S33</a>).</li>
+        </ul>
+        <h3>What it leaves out</h3>
+        <ul><li>Grain, wind, and how fast the green was on any day.</li></ul>
+        <h3>Sources</h3>
+        <p>S1 to S11 keep their numbers from make-putt odds, and 012 S7 from the putting speed lab.</p>
+        <ul>
+          <li id="s1"><b>S1.</b> M. Broadie, Assessing Golfer Performance on the PGA TOUR, Interfaces 42(2), 2012. <a href="https://business.columbia.edu/sites/default/files-efs/pubfiles/4996/assessing_golfer_performance.full.pdf">columbia.edu</a></li>
+          <li id="s3"><b>S3.</b> PGA Tour stats, three-putt avoidance by first-putt band, 2026 season. <a href="https://www.pgatour.com/stats/detail/069">pgatour.com</a></li>
+          <li id="s6"><b>S6.</b> Arccos, Get Your Putter Rolling This Season, 2024-02-15. <a href="https://eu.arccosgolf.com/blogs/community/get-your-putter-rolling-this-season">arccosgolf.com</a></li>
+          <li id="s7"><b>S7.</b> Golf Monthly, Arccos data on amateur putting, 2024-10-12. Chart read by us. <a href="https://www.golfmonthly.com/features/amateur-golfers-make-less-than-40-percent-of-putts-from-this-crucial-length-arccos-data-reveals-stark-putting-truths">golfmonthly.com</a></li>
+          <li id="s8"><b>S8.</b> Shot Scope, putting make percentages by handicap, updated 2025-03-17. <a href="https://shotscope.com/blog/practice-green/stats-and-data/putting-make-percentages-by-handicap-how-do-you-compare/">shotscope.com</a></li>
+          <li id="s11"><b>S11.</b> Arccos, Pros vs. Joes: Analyzing 3-Putts, 2017-11-09. <a href="https://ca.arccosgolf.com/blogs/community/pros-vs-joes-analyzing-3-putts">arccosgolf.com</a></li>
+          <li id="s33"><b>S33.</b> USGA Green Section Record, green speeds, slopes and hole locations, July-August 2008. <a href="https://gsr.lib.msu.edu/2000s/2008/080721.pdf">msu.edu</a></li>
+          <li id="s35"><b>S35.</b> R. D. Grober, The Geometry of Putting on a Planar Surface, arXiv:1106.1698. <a href="https://arxiv.org/pdf/1106.1698">arxiv.org</a></li>
+          <li id="s37"><b>S37.</b> U.S. Geological Survey, 3D Elevation Program, 1 m bare-earth heights, read 2026-12-29. <a href="https://www.usgs.gov/3d-elevation-program">usgs.gov</a></li>
+          <li id="s38"><b>S38.</b> OpenStreetMap, course shapes, par and hole lines, read 2026-12-29. <a href="https://www.openstreetmap.org/copyright">openstreetmap.org</a></li>
+          <li id="s012"><b>012 S7.</b> Hogan and Antali, Mechanics of the golf lip out, R. Soc. Open Sci. 12:250907, 2025. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12585879/">pmc.ncbi.nlm.nih.gov</a></li>
+        </ul>
+        <p><a href="https://github.com/rathor21/dogleg-data/tree/main/analysis/023-nine-greens">Source log, model and tests</a></p>
+      </details>
+
+    </div>
+    <div class="share needs-js">
+      <button class="btn is-green" type="button" data-copy="link">Copy link</button>
+      <button class="btn is-green" type="button" data-copy="cite">Copy citation</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- prerender:start -->
+<!-- Generated by scripts/seo/prerender.mjs from this page's own model. Edit the script and rerun it; hand edits here are overwritten. -->
+<section class="answers" id="answers" aria-labelledby="answers-h">
+  <h2 id="answers-h">What handicap do you putt like?</h2>
+  <p class="answers-lead">Putt nine real greens in Nine Greens, a free daily game, and your putts name the handicap you putted like: 13 or fewer is a Tour pro, 17 is an 11 to 15 handicap and 21 or more is past 30. The scale is ours, made for fun. From the same distances a real 15 handicap takes about 16.7 putts, a scratch golfer 15.7, a 30 handicap 17.2 and a Tour pro 14.3, estimates from Arccos averages and PGA Tour shot data.</p>
+  <h3>The levels in Nine Greens</h3>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
+    <table class="data is-long">
+<caption id="answers-cap">Putts for nine greens, beside what real golfers of that level take from the same distances. The levels are ours, made for fun. The last column is an estimate.</caption>
+<thead><tr><th scope="col">Level</th><th scope="col">Putts here</th><th scope="col">Real golfers, estimate</th></tr></thead>
+<tbody><tr><th scope="row">Tour pro</th><td>13 or fewer</td><td>14.3</td></tr>
+<tr><th scope="row">Scratch</th><td>14</td><td>15.7</td></tr>
+<tr><th scope="row">1 to 5<small>The Stick</small></th><td>15</td><td>15.7 to 16.0</td></tr>
+<tr><th scope="row">6 to 10<small>The Sandbagger</small></th><td>16</td><td>16.1 to 16.4</td></tr>
+<tr><th scope="row">11 to 15<small>The Weekend Warrior</small></th><td>17</td><td>16.5 to 16.7</td></tr>
+<tr><th scope="row">16 to 20<small>The Bogey Machine</small></th><td>18</td><td>16.7 to 16.9</td></tr>
+<tr><th scope="row">21 to 25<small>The Hack</small></th><td>19</td><td>16.9 to 17.1</td></tr>
+<tr><th scope="row">26 to 30<small>The Certified Hack</small></th><td>20</td><td>17.1 to 17.2</td></tr>
+<tr><th scope="row">30+<small>The Lawn Mower</small></th><td>21 or more</td><td>No data</td></tr></tbody>
+    </table>
+  </div>
+  <h3>How many putts real golfers take, by handicap</h3>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-hcp-cap">
+    <table class="data is-long">
+<caption id="answers-hcp-cap">Every number is an estimate, for first putts of 8, 14, 5, 25, 10, 4, 12, 35 and 6 feet. The Major has longer putts.</caption>
+<thead><tr><th scope="col">Handicap</th><th scope="col">Regular nine</th><th scope="col">The Major</th></tr></thead>
+<tbody><tr><th scope="row">Tour pros</th><td>14.3</td><td>15.8</td></tr>
+<tr><th scope="row">0</th><td>15.7</td><td>17.0</td></tr>
+<tr><th scope="row">1</th><td>15.7</td><td>17.1</td></tr>
+<tr><th scope="row">2</th><td>15.8</td><td>17.1</td></tr>
+<tr><th scope="row">3</th><td>15.9</td><td>17.1</td></tr>
+<tr><th scope="row">4</th><td>15.9</td><td>17.2</td></tr>
+<tr><th scope="row">5</th><td>16.0</td><td>17.3</td></tr>
+<tr><th scope="row">6</th><td>16.1</td><td>17.4</td></tr>
+<tr><th scope="row">7</th><td>16.2</td><td>17.4</td></tr>
+<tr><th scope="row">8</th><td>16.3</td><td>17.5</td></tr>
+<tr><th scope="row">9</th><td>16.3</td><td>17.6</td></tr>
+<tr><th scope="row">10</th><td>16.4</td><td>17.6</td></tr>
+<tr><th scope="row">11</th><td>16.5</td><td>17.7</td></tr>
+<tr><th scope="row">12</th><td>16.5</td><td>17.7</td></tr>
+<tr><th scope="row">13</th><td>16.6</td><td>17.7</td></tr>
+<tr><th scope="row">14</th><td>16.7</td><td>17.8</td></tr>
+<tr><th scope="row">15</th><td>16.7</td><td>17.8</td></tr>
+<tr><th scope="row">16</th><td>16.7</td><td>17.8</td></tr>
+<tr><th scope="row">17</th><td>16.8</td><td>17.9</td></tr>
+<tr><th scope="row">18</th><td>16.8</td><td>17.9</td></tr>
+<tr><th scope="row">19</th><td>16.8</td><td>17.9</td></tr>
+<tr><th scope="row">20</th><td>16.9</td><td>17.9</td></tr>
+<tr><th scope="row">21</th><td>16.9</td><td>18.0</td></tr>
+<tr><th scope="row">22</th><td>17.0</td><td>18.0</td></tr>
+<tr><th scope="row">23</th><td>17.0</td><td>18.0</td></tr>
+<tr><th scope="row">24</th><td>17.1</td><td>18.0</td></tr>
+<tr><th scope="row">25</th><td>17.1</td><td>18.1</td></tr>
+<tr><th scope="row">26</th><td>17.1</td><td>18.1</td></tr>
+<tr><th scope="row">27</th><td>17.1</td><td>18.1</td></tr>
+<tr><th scope="row">28</th><td>17.2</td><td>18.1</td></tr>
+<tr><th scope="row">29</th><td>17.2</td><td>18.1</td></tr>
+<tr><th scope="row">30</th><td>17.2</td><td>18.1</td></tr></tbody>
+    </table>
+  </div>
+  <p class="source-line">Estimates from Arccos averages and PGA Tour shot data. No source gives long three-putts past a 15 handicap, so 16 to 30 are likely low. <a href="#sources">Where the numbers come from</a> has every source and the limits. Play today's nine <a href="#main">in the game above</a>.</p>
+</section>
+<!-- prerender:end -->
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div>
+      <p>Free golf tools and research for handicaps 0 to 30. You can use any chart if you credit us.</p>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="../tools/">Tools</a>
+        <a href="../#research">Research</a>
+        <a href="../about/">About and method</a>
+        <a href="../cite/">Cite us</a>
+        <a href="https://x.com/DoglegData">X</a>
+        <a href="https://www.linkedin.com/in/sunnyrathor">LinkedIn</a>
+        <a href="mailto:sunny@doglegdata.com">Email</a>
+      </nav>
+      <p>&copy; 2026 Dogleg Data. Play the percentages.</p>
+    </div>
+    <img src="../assets/brand/mascot-run.png" width="344" height="175" alt="Dachshund mascot running">
+  </div>
+</footer>
+
+<script type="module" src="play.js" onerror="document.getElementById('app-error').hidden = false; document.getElementById('app-loading').hidden = true"></script>
+</body>
+</html>

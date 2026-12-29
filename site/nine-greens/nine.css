@@ -1,0 +1,241 @@
+/* Nine Greens: the layout of the playing area and the parts on the view. Colors, type, tiles and buttons are dd.css.
+   Every part of the game is a child of one grid, so each screen shape only names where the parts go. */
+
+.band.game { padding-block: 12px 20px; }
+.game.is-major { background: var(--gd); }
+.game .wrap { display: grid; gap: 10px 12px; align-items: center; }
+#question { grid-area: ask; }
+.today { grid-area: day; }
+#so-far { grid-area: sum; justify-self: end; }
+#modes { grid-area: modes; }
+.card { grid-area: card; }
+.stage, #answer { grid-area: view; }
+#say { grid-area: say; }
+.act { grid-area: act; }
+.maps { grid-area: maps; }
+.credit { grid-area: credit; }
+#app-error, .game noscript { grid-column: 1 / -1; }
+.nw { white-space: nowrap; }
+.game:has(#example:not([hidden])) { --more: 24px; } /* the label takes a line, and the view gives it back */
+
+#question { font-size: 48px; }
+.today { font-size: 17px; line-height: 1.3; }
+#example { font-weight: 800; color: var(--pink); }
+#so-far { display: flex; gap: 10px; align-items: center; font-size: 17px; font-weight: 600; white-space: nowrap; }
+#so-far b { min-width: 1.5em; padding: 2px 8px 4px; border-radius: 3px; background: var(--tile); color: var(--ink); text-align: center; font: 400 38px/1 var(--display); }
+.game.is-major :is(.seg, .card, .verdict) { background: #04251a; }
+.game .seg { display: flex; flex-wrap: nowrap; }
+.game .seg button { flex: 1; min-height: 44px; padding: 4px 12px; font-size: 16px; white-space: nowrap; }
+.game .seg :is(.is-locked, [aria-disabled="true"]) { color: #b9cfc4; }
+
+/* The card: a tile for each hole, with the putts, the length and later how many one-putted it. */
+.card { display: grid; grid-template-columns: repeat(var(--n, 9), minmax(0, 1fr)); gap: 4px; padding: 4px; background: var(--gd); border-radius: 5px; min-height: 54px; }
+.card li { display: grid; align-content: center; justify-items: center; min-height: 46px; padding: 1px 0 2px; border-radius: 3px; background: var(--tile); color: var(--ink); font-size: 14px; font-weight: 600; line-height: 1.15; }
+.card b { min-height: 26px; font: 400 27px/26px var(--display); }
+.card i { width: 70%; border-top: 1px solid var(--line); font-style: normal; text-align: center; }
+.card .is-now { outline: 3px solid var(--pink); outline-offset: -1px; }
+.card .is-one b { color: var(--red); }
+
+/* The view. --view is its height, so the page holds its place before the script draws. */
+.stage { position: relative; height: var(--view); border-radius: 6px; overflow: hidden; background: #9fd4ea; }
+#view { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; }
+.stage[data-phase="load"] #view, .stage:not([data-phase]) #view { visibility: hidden; }
+#view:focus-visible { outline-offset: -4px; box-shadow: none; }
+.chip { position: absolute; padding: 5px 10px 6px; border-radius: 3px; background: var(--tile); color: var(--ink); font-size: 15px; font-weight: 600; line-height: 1.3; white-space: nowrap; pointer-events: none; }
+#speed { left: 8px; bottom: 8px; }
+#speed:empty { display: none; }
+#app-loading { left: 50%; top: 50%; translate: -50% -50%; }
+#tag { z-index: 1; left: 0; top: 0; padding: 3px 8px; background: var(--red); color: #fff; }
+#call { position: absolute; left: 50%; top: 74%; translate: -50% -50%; padding: 6px 18px 9px; border-radius: 3px; background: var(--red); color: #fff; font: 400 52px/1 var(--display); white-space: nowrap; pointer-events: none; }
+#mini { display: none; position: absolute; right: 8px; top: 8px; padding: 0; border: 3px solid var(--tile); border-radius: 5px; background: var(--tile); color: var(--ink); overflow: hidden; cursor: pointer; font: 600 14px/1.6 var(--text); }
+#mini canvas { display: block; width: 92px; height: 88px; }
+
+/* In play the answer is the putt to be hit, on a tile over the corner of the view. */
+.game:not(.is-over) #answer { position: relative; align-self: start; justify-self: start; pointer-events: none; }
+#putt { left: 8px; top: 8px; }
+#putt > * { display: block; }
+#putt > :empty { display: none; }
+#putt b { font: 400 46px/1 var(--display); }
+#answer:focus, #answer:focus-visible { outline: none; box-shadow: none; }
+
+#say { align-self: start; min-height: 4.05em; font-size: 17px; line-height: 1.35; text-wrap: pretty; }
+.act { align-self: start; min-height: 52px; } /* the row stays when its buttons come and go */
+.act .btn { width: 100%; }
+
+.maps { display: grid; gap: 8px; align-self: stretch; }
+.maps figure { display: grid; grid-template-rows: minmax(0, 1fr) auto; padding: 6px; border-radius: 5px; background: var(--tile); color: var(--ink); min-height: 0; }
+.maps canvas { display: block; width: 100%; height: 100%; border-radius: 3px; }
+.maps figcaption { padding: 5px 2px 0; font-size: 14px; font-weight: 600; line-height: 1.3; }
+#back { display: none; }
+.credit { font-size: 14px; line-height: 1.4; }
+
+/* After a round. The level, its name and the line under it sit on one dark board: the part people screenshot. */
+.result { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 40px; align-items: start; }
+.score, .seen { display: grid; gap: 14px; }
+.verdict { padding: 18px 20px 20px; border-radius: 8px; background: var(--gd); }
+.big { display: flex; gap: 18px; align-items: center; }
+#answer .big .tile { --size: 150px; flex: none; height: auto; min-width: 1.1em; margin: 0; padding: .02em .14em .05em; }
+#answer .big .tile.is-long { --size: 104px; padding-block: .06em .14em; }
+#answer .unit { font-size: 22px; font-weight: 800; line-height: 1.25; text-wrap: balance; }
+#nickname { margin-top: 16px; font-size: 76px; line-height: .92; color: var(--pink); }
+#answer .result #tagline { margin-top: 8px; font-size: 21px; font-weight: 600; line-height: 1.3; text-wrap: balance; }
+#answer .result #nickname[hidden] + #tagline { margin-top: 16px; font: 400 48px/1 var(--display); color: var(--pink); }
+#answer .facts { margin: 0; max-width: none; }
+#answer .facts li { font-size: 15px; }
+#answer .result p:not(.unit) { font-size: 17px; line-height: 1.4; }
+.rank { display: grid; gap: 4px; padding: 10px 14px; border-radius: 4px; background: var(--gd); }
+.is-major .rank { background: #04251a; }
+.rank b { font-weight: 800; }
+.check { display: inline-flex; gap: 8px; align-items: center; min-height: 32px; font-weight: 600; cursor: pointer; }
+.check input { width: 20px; height: 20px; margin: 0; }
+.game .check input { accent-color: var(--pink); }
+#stops { height: min(420px, 100svh - 400px); min-height: 230px; }
+#stops svg { height: 100%; }
+
+.data.is-long th small { display: block; font-weight: 400; white-space: nowrap; }
+.data th[scope="row"] { white-space: nowrap; }
+.data.is-tight-rows :where(th, td) { padding-block: 4px; }
+.tints { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 8px; }
+.tints button { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 14px; border: 2px solid var(--line); border-radius: 4px; background: #fff; color: var(--ink); font-weight: 600; text-align: left; cursor: pointer; }
+.tints button[aria-pressed="true"] { border-color: var(--g); box-shadow: inset 0 0 0 2px var(--g); }
+.tints button:disabled { color: var(--soft); cursor: default; }
+.tints i { flex: none; width: 24px; height: 24px; border: 2px solid var(--gd); border-radius: 50%; }
+
+/* ---------------------------------------------------------------- where the parts go */
+
+/* A laptop: the maps beside the view. */
+@media (min-width: 861px) and (min-height: 481px) {
+  .game .wrap {
+    --view: clamp(340px, 100svh - 378px - var(--more, 0px), 640px);
+    grid-template: "ask sum modes" "day sum modes" "card card card" "view view maps" "say act maps" "credit credit credit" / minmax(0, 1fr) auto 280px;
+  }
+  .game.is-over .wrap { grid-template: "ask sum modes" "day sum modes" "card card card" "view view view" "credit credit credit" / minmax(0, 1fr) auto 280px; }
+  #question { align-self: end; }
+  .today { align-self: start; margin-top: -8px; }
+  .act { width: 380px; }
+  .game #modes button { padding-inline: 4px; }
+  .maps { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); height: 0; min-height: 100%; }
+}
+
+@media (min-width: 861px) and (max-width: 1140px) and (min-height: 481px) {
+  .game .wrap { --view: clamp(320px, 100svh - 430px - var(--more, 0px), 640px); grid-template: "ask ask modes" "day sum modes" "card card card" "view view maps" "say say maps" "act act maps" "credit credit credit" / minmax(0, 1fr) auto 240px; }
+  .game.is-over .wrap { grid-template: "ask ask modes" "day sum modes" "card card card" "view view view" "credit credit credit" / minmax(0, 1fr) auto 240px; }
+  .act { width: auto; }
+  #say { min-height: 2.7em; }
+  .game #modes button { font-size: 15px; }
+}
+
+/* A tablet: the maps side by side under the view. */
+@media (min-width: 621px) and (max-width: 860px) and (min-height: 481px) {
+  .game .wrap {
+    --view: clamp(340px, 100svh - 718px - var(--more, 0px), 640px);
+    grid-template: "ask ask" "day day" "modes sum" "card card" "view view" "say act" "maps maps" "credit credit" / minmax(0, 1fr) auto;
+  }
+  .game.is-over .wrap { grid-template: "ask ask" "day day" "modes modes" "card card" "view view" "credit credit" / minmax(0, 1fr) auto; }
+  .act { width: 350px; }
+  .maps { grid-template-columns: 1fr 1fr; height: 300px; }
+}
+
+@media (max-width: 860px) { .result { grid-template-columns: minmax(0, 1fr); } }
+
+/* A phone: one column, and the maps one tap away. */
+@media (max-width: 620px) {
+  .site-head .wrap { padding-block: 2px; }
+  .band.game { padding-block: 0 16px; }
+  .game .wrap {
+    --view: clamp(300px, 100svh - 462px - var(--more, 0px), 480px);
+    gap: 7px 10px;
+    grid-template: "ask ask" "day sum" "modes modes" "card card" "view view" "say say" "act act" "credit credit" "maps maps" / minmax(0, 1fr) auto;
+  }
+  #question { font-size: clamp(30px, 10.2vw, 46px); white-space: nowrap; }
+  .today { font-size: 15px; line-height: 1.25; }
+  .game .seg button { font-size: 15px; padding-inline: 6px; }
+  .card { gap: 3px; min-height: 52px; }
+  .card li { min-height: 44px; }
+  #mini { display: block; }
+  #back { display: grid; }
+  #say { min-height: 4.05em; font-size: 16px; }
+  .is-major #say { min-height: 2.7em; }
+  .data :is(th, td):not(:first-child) { padding-inline: 8px 0; }
+  .maps { grid-template-rows: 330px 330px auto; scroll-margin-top: 8px; }
+  .result { gap: 12px; }
+  .score, .seen { gap: 10px; }
+  .verdict { padding: 14px 14px 16px; }
+  .big { gap: 14px; }
+  #answer .big .tile { --size: 112px; }
+  #answer .big .tile.is-long { --size: 74px; }
+  #answer .unit { font-size: 19px; }
+  #nickname { margin-top: 12px; font-size: clamp(44px, 15.2vw, 60px); }
+  #answer .result #tagline { margin-top: 6px; font-size: 18px; }
+  #answer .result #nickname[hidden] + #tagline { font-size: 40px; }
+  #answer .facts li { font-size: 14px; }
+  #answer .result p:not(.unit) { font-size: 16px; line-height: 1.35; }
+  .score .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .score .btn { padding-inline: 8px; font-size: 16px; }
+  #stops { height: 230px; }
+}
+
+/* On a small view a long course name wraps, so the flag stays clear. */
+@media (max-width: 620px), (max-height: 480px) { #putt > :first-child { width: max-content; max-width: 142px; white-space: normal; } }
+
+/* A phone held sideways: the view on the left, the rest beside it. */
+@media (max-height: 480px) and (min-width: 621px) {
+  .site-head .wrap { padding-block: 0; }
+  .site-head .logo { padding-block: 4px; font-size: 26px; }
+  .site-nav a { padding-block: 4px; }
+  .band.game { padding-block: 0 10px; }
+  .game .wrap {
+    --view: max(270px, 100svh - 56px);
+    gap: 5px 12px;
+    grid-template: "view ask ask" "view day sum" "view modes modes" "view card card" "view act act" "view say say" 1fr "maps maps maps" "credit credit credit" / minmax(0, 1fr) minmax(0, 168px) 140px;
+  }
+  .game.is-over .wrap { grid-template: "ask modes modes" "day card card" "view view view" "credit credit credit" / minmax(0, 1fr) 280px 160px; }
+  .game #question { font-size: 32px; }
+  .today { font-size: 14px; line-height: 1.2; }
+  .game .seg button { min-height: 40px; padding-inline: 4px; font-size: 14px; }
+  .card { gap: 2px; padding: 3px; min-height: 44px; }
+  .card li { min-height: 38px; }
+  .card b { min-height: 20px; font: 400 21px/20px var(--display); }
+  #putt b { font-size: 38px; }
+  #mini { display: block; }
+  #back { display: grid; grid-column: 1 / -1; }
+  #say { min-height: 0; font-size: 15px; line-height: 1.3; }
+  .act { min-height: 48px; }
+  .act .btn { min-height: 48px; }
+  .maps { grid-template: 300px auto / 1fr 1fr; scroll-margin-top: 8px; }
+  .result { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 10px 20px; }
+  .score, .seen { gap: 6px; }
+  .score .btns { order: 1; }
+  .score > :is(#fun, .rank, #average, #counted) { order: 2; }
+  .verdict { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 14px; align-items: center; padding: 6px 14px; }
+  .big { display: contents; }
+  #answer .big .tile { --size: 100px; grid-row: 1 / 4; }
+  #answer .big .tile.is-long { --size: 60px; }
+  #answer .unit { font-size: 16px; }
+  #nickname { margin-top: 6px; font-size: 38px; }
+  #answer .result #nickname[hidden] + #tagline { margin-top: 6px; font-size: 26px; }
+  #answer .result #tagline { margin-top: 2px; font-size: 16px; }
+  #answer .facts b { margin: 0; font-size: 26px; }
+  #answer .facts li { padding-block: 3px 5px; font-size: 14px; }
+  #answer .result p:not(.unit) { font-size: 15px; line-height: 1.3; }
+  #answer .btn { min-height: 44px; padding-block: 6px; }
+}
+
+/* The smallest phones, either way up: a smaller tile, and the small map in the lower corner, so the flag stays clear. */
+@media (max-width: 359px), (max-height: 480px) and (min-width: 621px) and (max-width: 760px) {
+  #putt, #speed { padding: 4px 7px 5px; font-size: 14px; line-height: 1.25; }
+  #putt b { font-size: 34px; }
+  #mini { top: auto; bottom: 8px; }
+  #mini canvas { width: 72px; height: 66px; }
+}
+@media (max-height: 480px) and (min-width: 621px) and (max-width: 760px) {
+  .game.is-over .wrap { grid-template: "ask modes modes" "day modes modes" "card card card" "view view view" "credit credit credit" / minmax(0, 1fr) 140px 160px; }
+}
+
+@media (prefers-reduced-motion: reduce) { #view { cursor: default; } }
+
+/* The share image: the question, the view and the putt. */
+.is-card .game .wrap { --view: 456px; gap: 14px; grid-template: "ask" "view" / 1fr; }
+.is-card #question { font-size: 76px; }
+.is-card .game :is(.stage, #answer) { display: block; }
+.is-card :is(.today, #so-far, #modes, .card, #say, .act, .maps, .credit, #mini) { display: none; }

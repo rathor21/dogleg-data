@@ -1,0 +1,71 @@
+// Parity check for game 023: greens.js and view.js against analysis/023-nine-greens (greens.py, export.py).
+//
+//   node site/nine-greens/tests/parity.mjs
+//
+// Replays parity_fixture.json at 1e-9, on the course files the page loads, and checks that view.js prints the texts
+// in results/published.json for every browser scenario. Exits 1 on any difference.
+
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import * as G from "../greens.js";
+import { byHandicap, byLength, levelTable, screen } from "../view.js";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const json = (...p) => JSON.parse(readFileSync(join(HERE, ...p), "utf8"));
+const TOLERANCE = 1e-9;
+const FUNCTIONS = {
+  expected_putts: G.expectedPutts, level: G.level, result_line: G.resultLine, share_text: G.shareText, rank_line: G.rankLine, arrows: G.arrows,
+  side_value: G.sideValue, plays_like_ft: G.playsLikeFt, dot_speed: G.dotSpeed, grade: G.grade, state_from_url: G.stateFromUrl, day_entry: G.dayEntry,
+};
+const fixture = json("parity_fixture.json"), published = json("..", "..", "..", "analysis", "023-nine-greens", "results", "published.json");
+
+let checks = 0, worst = 0;
+const wrong = [];
+function same(where, got, want) {
+  if (want !== null && typeof want === "object") {
+    const [a, b] = [got, want].map((v) => JSON.stringify(Object.keys(v ?? {}).sort()));
+    if (a !== b) return wrong.push(`${where}: keys ${a}, expected ${b}`);
+    for (const k of Object.keys(want)) same(`${where}.${k}`, got[k], want[k]);
+    return;
+  }
+  checks++;
+  if (typeof want === "number" && typeof got === "number") {
+    const off = Math.abs(got - want);
+    worst = Math.max(worst, off);
+    if (off <= TOLERANCE) return;
+  } else if (got === want) return;
+  wrong.push(`${where}: got ${JSON.stringify(got)}, expected ${JSON.stringify(want)}`);
+}
+
+for (const [name, fn] of Object.entries(FUNCTIONS)) fixture[name].forEach((r, i) => same(`${name}[${i}]`, fn(...r.args), r.result));
+
+const nines = new Map();
+async function nine(name) {
+  if (!nines.has(name)) nines.set(name, await G.decodeNine(json("..", "data", `${name}.json`)));
+  return nines.get(name);
+}
+for (const r of [...fixture.roll, ...fixture.read]) {
+  const h = (await nine(r.nine)).holes[r.hole], { ball, hole } = h.putts[r.mode], where = `${r.nine} ${r.mode} ${r.hole + 1}`, stimp = G.STIMP[r.mode];
+  if (r.v) {
+    const { holed, end, off_green, lie } = G.roll(h, ball, r.v, hole, stimp);
+    same(`roll ${where}`, { holed, end, off_green, lie }, r.result);
+  } else {
+    same(`solve ${where}`, G.solve(h, ball, hole, stimp), r.solve);
+    same(`count ${where}`, G.countRead(h, ball, hole), r.count_read);
+  }
+}
+
+const calendar = json("..", "data", "days.json"), { launch } = published;
+for (const [id, { query, today, screen: want }] of [...Object.entries(published.scenarios), ...published.extra.map((x) => [`?${x.query}`, x])]) {
+  same(`screen ${id}`, screen({ query, launch, today, calendar, nine: await nine(want.file) }), want);
+}
+checks++;
+if (/NaN|undefined|Infinity|null/.test(byHandicap() + byLength() + levelTable())) wrong.push("tables: a code value");
+
+console.log(`${checks} checks, largest difference ${worst.toExponential(2)}`);
+if (wrong.length) {
+  console.log(`FAIL: ${wrong.length} differences\n  ${wrong.slice(0, 30).join("\n  ")}`);
+  process.exit(1);
+}
+console.log("parity OK");

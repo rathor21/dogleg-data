@@ -1,0 +1,333 @@
+// The moving view: the net with its arrows, the reader's line, the ball, the cup and the flag, over the still picture
+// of the ground. play.js says what to show with show(), then calls draw() for each frame.
+import { FT, GIMME_FT, IN, RH, SQUARE, arrows, height, squareSlope } from "./greens.js";
+import { STEEPER, behindBall, canSee, onGround, overCup, project } from "./camera.js";
+import { inside } from "./course.js";
+import { paintGround } from "./terrain.js";
+import { tagText } from "./view.js";
+
+const BALL = 0.0213; // radius, m
+const RED = "#c8141e", PINK = "#f6b3c6", DARK = "#073a28", TILE = "#fbfbf6";
+const MOST_DPR = 2; // more pixels than this cost frames on a phone and show no more
+const SIDE = 3; // columns of the net on each side of the line
+const FADE = [1, 0.5, 0.28, 0.18]; // the column between ball and cup is the one to count, so it is the brightest
+
+export function createScene(canvas, tag) {
+  const c = canvas.getContext("2d");
+  let W = 0, H = 0, dpr = 1, look = null, cam = null, still = null, net = null, frame = null;
+  let flat = new WeakMap(); // a path on the ground to its points on screen, for this camera
+
+  function rebuild() {
+    const { hole, ball, cup, major, plain, toward } = look;
+    cam = toward ? overCup(hole, cup, toward, W, H) : behindBall(hole, ball, cup, W, H);
+    still = paintGround(hole, cam, { scale: dpr > 1 ? 2.5 : 1.8, plain: plain || major, bare: major });
+    net = toward || major ? null : layNet();
+    flat = new WeakMap();
+  }
+
+  /** Reads the size of the canvas on the page. True when it changed. */
+  function measure() {
+    const w = canvas.clientWidth, h = canvas.clientHeight, r = Math.min(MOST_DPR, devicePixelRatio || 1);
+    if (!w || !h || (w === W && h === H && r === dpr)) return false;
+    [W, H, dpr] = [w, h, r];
+    canvas.width = Math.round(w * r);
+    canvas.height = Math.round(h * r);
+    return true;
+  }
+
+  // ---------------------------------------------------------------- the net
+
+  const at = (along, right) => [look.ball[0] + cam.ux * along + cam.uy * right, look.ball[1] + cam.uy * along - cam.ux * right];
+
+  /** 3-foot squares with the cup in the middle of one, and an arrow for every 1% of slope in each. */
+  function layNet() {
+    const { hole, ball } = look, half = SQUARE / 2, lines = [], home = [], marks = [], rows = [];
+    for (let a = cam.L + SQUARE; a + half > -0.4; a -= SQUARE) rows.push(a);
+    const side = (p, q, to) => {
+      for (let k = 0; k < 3; k++) {
+        const [u, v] = [k / 3, (k + 1) / 3].map((t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
+        if (![u, v].every((s) => inside(hole.outline, ...s) && canSee(cam, ...s))) continue;
+        const x = onGround(cam, ...u), y = onGround(cam, ...v);
+        if (x && y) to.push(x, y);
+      }
+    };
+    for (const a of rows) for (let b = -SIDE; b <= SIDE; b++) {
+      const r = b * SQUARE, [nl, nr, fr, fl] = [[a - half, r - half], [a - half, r + half], [a + half, r + half], [a + half, r - half]].map((p) => at(...p));
+      side(fl, fr, lines);
+      side(nl, fl, lines);
+      if (b === SIDE) side(nr, fr, lines);
+      if (a === rows[rows.length - 1]) side(nl, nr, lines);
+      if (a === cam.L && !b) [[nl, nr], [nr, fr], [fr, fl], [fl, nl]].forEach((s) => side(...s, home));
+      const mid = at(a, r);
+      if (!inside(hole.outline, ...mid) || !canSee(cam, ...mid)) continue;
+      const [gx, gy] = squareSlope(hole, ball, cam.ux, cam.uy, a, r), m = Math.hypot(gx, gy), n = arrows(100 * m);
+      if (n) marks.push({ mid, down: [-gx / m, -gy / m], n, strong: FADE[Math.abs(b)] });
+    }
+    return { lines, home, marks };
+  }
+
+  const segments = (pairs) => {
+    c.beginPath();
+    for (let k = 0; k < pairs.length; k += 2) {
+      c.moveTo(pairs[k][0], pairs[k][1]);
+      c.lineTo(pairs[k + 1][0], pairs[k + 1][1]);
+    }
+    c.stroke();
+  };
+
+  /** Every arrow slides a hand's width downhill and back to its place, all on one beat. `beat` runs 0 to 1. */
+  function drawNet(beat) {
+    c.strokeStyle = "rgba(255,255,255,.28)";
+    c.lineWidth = 1;
+    segments(net.lines);
+    c.strokeStyle = "rgba(255,255,255,.75)";
+    c.lineWidth = 2;
+    segments(net.home);
+    const moving = beat !== null, p = moving ? beat : 0.5, glow = moving ? 0.35 + 0.65 * Math.sin(p * Math.PI) : 1;
+    const gap = 0.17, size = 0.115;
+    c.strokeStyle = "#fff";
+    c.lineCap = c.lineJoin = "round";
+    for (const { mid, down: [dx, dy], n, strong } of net.marks) {
+      c.globalAlpha = glow * strong;
+      c.beginPath();
+      for (let j = 0; j < n; j++) {
+        const s = (j - (n - 1) / 2) * gap + (p - 0.5) * 0.14 + size / 2, x = mid[0] + dx * s, y = mid[1] + dy * s;
+        const [l, tip, r] = [[-dx - dy * 1.3, -dy + dx * 1.3], [0, 0], [-dx + dy * 1.3, -dy - dx * 1.3]].map((q) => onGround(cam, x + q[0] * size, y + q[1] * size));
+        if (!l || !tip || !r) continue;
+        c.lineWidth = Math.max(1.3, Math.min(3, cam.k / tip[2] * 0.03));
+        c.moveTo(l[0], l[1]);
+        c.lineTo(tip[0], tip[1]);
+        c.lineTo(r[0], r[1]);
+      }
+      c.stroke();
+    }
+    c.globalAlpha = 1;
+  }
+
+  // ---------------------------------------------------------------- lines and marks on the ground
+
+  function onScreen(points) {
+    if (!flat.has(points)) flat.set(points, points.map((p) => onGround(cam, p[0], p[1])));
+    return flat.get(points);
+  }
+
+  function line(points, color, width, zoom, dash = [], upTo = points.length) {
+    const s = onScreen(points);
+    let started = false;
+    c.beginPath();
+    for (let k = 0; k < upTo; k++) {
+      if (!s[k]) continue;
+      if (started) c.lineTo(s[k][0], s[k][1]);
+      else c.moveTo(s[k][0], s[k][1]);
+      started = true;
+    }
+    c.strokeStyle = color;
+    c.lineWidth = width / zoom;
+    c.setLineDash(dash.map((v) => v / zoom));
+    c.lineCap = c.lineJoin = "round";
+    c.stroke();
+    c.setLineDash([]);
+  }
+
+  function gimmeRing(zoom) {
+    const ring = Array.from({ length: 41 }, (_, k) => [look.cup[0] + GIMME_FT * FT * Math.cos(k * Math.PI / 20), look.cup[1] + GIMME_FT * FT * Math.sin(k * Math.PI / 20)]);
+    line(ring, "rgba(255,255,255,.85)", 1.6, zoom, [5, 5]);
+  }
+
+  /** Practice: the count on each square, and a ring where it says to aim. */
+  function drawLesson({ squares, aim_in }) {
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.font = '800 15px "Libre Franklin", sans-serif';
+    squares.forEach((n, k) => {
+      const s = onGround(cam, ...at(cam.L - k * SQUARE, -SQUARE * 0.62));
+      if (!s) return;
+      disc(s[0], s[1], 12, TILE);
+      c.fillStyle = DARK;
+      c.fillText(String(Math.abs(n)).replace("0.5", "½").replace(".5", "½"), s[0], s[1] + 1);
+    });
+    const s = onGround(cam, ...at(cam.L, -aim_in * IN));
+    if (!s) return;
+    for (const [color, width] of [[DARK, 6], [PINK, 3]]) {
+      c.strokeStyle = color;
+      c.lineWidth = width;
+      c.beginPath();
+      c.arc(s[0], s[1], 11, 0, 7);
+      c.stroke();
+    }
+  }
+
+  function disc(x, y, r, color) {
+    c.fillStyle = color;
+    c.beginPath();
+    c.arc(x, y, r, 0, 7);
+    c.fill();
+  }
+
+  /** The red line from the ball to the dot. The dot's own numbers sit beside it, away from the cup. */
+  function drawAim({ a, m }, ball, cupAt) {
+    const end = [ball[0] + Math.cos(a) * m, ball[1] + Math.sin(a) * m];
+    line(Array.from({ length: 25 }, (_, k) => [ball[0] + (end[0] - ball[0]) * k / 24, ball[1] + (end[1] - ball[1]) * k / 24]), RED, 5, 1);
+    const s = onGround(cam, ...end);
+    if (!s) return;
+    disc(s[0], s[1], 7, RED);
+    c.strokeStyle = "#fff";
+    c.lineWidth = 2;
+    c.stroke();
+    if (look.major) return;
+    tag.hidden = false;
+    tag.textContent = tagText(m / FT, (height(look.hole, ...end) - height(look.hole, ...ball)) / IN);
+    const w = tag.offsetWidth, left = s[0] < cupAt[0] ? s[0] - w - 14 > 4 : s[0] + w + 14 > W - 4;
+    const x = Math.max(4, Math.min(W - w - 4, left ? s[0] - w - 14 : s[0] + 14)), y = Math.max(4, Math.min(H - 32, s[1] - 14));
+    tag.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
+  }
+
+  function drawFlag(x, y, scale, faint) {
+    const tall = Math.max(62, Math.min(120, scale * 1.5)), cup = Math.max(4.5, RH * scale);
+    c.fillStyle = "#06291d";
+    c.beginPath();
+    c.ellipse(x, y, cup, cup * 0.5, 0, 0, 7);
+    c.fill();
+    c.strokeStyle = "#fff";
+    c.lineWidth = 1.3;
+    c.stroke();
+    c.globalAlpha = faint ? 0.25 : 1;
+    for (const [color, width] of [[DARK, 4.6], [TILE, 3]]) {
+      c.strokeStyle = color;
+      c.lineWidth = width;
+      c.beginPath();
+      c.moveTo(x, y);
+      c.lineTo(x, y - tall);
+      c.stroke();
+    }
+    c.fillStyle = look.tint.flag;
+    c.strokeStyle = DARK;
+    c.lineWidth = 1.2;
+    c.beginPath();
+    c.moveTo(x + 1, y - tall);
+    c.lineTo(x + 32, y - tall + 11);
+    c.lineTo(x + 1, y - tall + 22);
+    c.closePath();
+    c.fill();
+    c.stroke();
+    c.globalAlpha = 1;
+  }
+
+  function drawBall([x, y], zoom) {
+    const s = onGround(cam, x, y);
+    if (!s) return;
+    const r = Math.max(4.5 / Math.sqrt(zoom), BALL * cam.k / s[2] * 1.5);
+    c.fillStyle = "rgba(3,40,30,.35)";
+    c.beginPath();
+    c.ellipse(s[0] + r * 0.5, s[1] + r * 0.1, r * 1.1, r * 0.5, 0, 0, 7);
+    c.fill();
+    disc(s[0], s[1] - r * 0.7, r, look.tint.ball);
+    c.strokeStyle = DARK;
+    c.lineWidth = 1.4 / zoom;
+    c.stroke();
+  }
+
+  // ---------------------------------------------------------------- the cup, close up
+
+  function shadedBall(x, y, r) {
+    disc(x, y, r, look.tint.ball);
+    const s = c.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.2, x, y, r);
+    s.addColorStop(0, "rgba(255,255,255,0)");
+    s.addColorStop(1, "rgba(7,58,40,.42)");
+    c.fillStyle = s;
+    c.fill();
+  }
+
+  /** `drop` is null while the ball rolls, then 0 to 1 as it falls below the rim. */
+  function drawCup(ball, drop) {
+    const [hx, hy] = look.cup, z = height(look.hole, hx, hy) * STEEPER, P = (x, y) => project(cam, hx + x, hy + y, z, 0.1);
+    const middle = P(0, 0), scale = cam.k / middle[2], ring = new Path2D();
+    for (let k = 0; k <= 40; k++) {
+      const s = P(RH * Math.cos(k * Math.PI / 20), -RH * Math.sin(k * Math.PI / 20)); // clockwise on screen, as rect() below runs
+      if (k) ring.lineTo(s[0], s[1]);
+      else ring.moveTo(s[0], s[1]);
+    }
+    ring.closePath();
+    const top = P(cam.ux * RH, cam.uy * RH)[1], foot = P(-cam.ux * RH, -cam.uy * RH)[1], deep = foot - top;
+    const wall = c.createLinearGradient(0, top, 0, foot);
+    for (const [t, color] of [[0, "#4a3a28"], [0.16, "#4a3a28"], [0.17, "#f4f4ec"], [0.62, "#c3c8be"], [1, "#26332c"]]) wall.addColorStop(t, color);
+    c.fillStyle = wall;
+    c.fill(ring);
+    if (drop === null) {
+      const s = onGround(cam, ...ball);
+      if (s) {
+        const r = BALL * cam.k / s[2];
+        c.fillStyle = "rgba(3,40,30,.35)";
+        c.beginPath();
+        c.ellipse(s[0] + r * 0.4, s[1], r * 1.1, r * 0.5, 0, 0, 7);
+        c.fill();
+        shadedBall(s[0], s[1] - r * 0.8, r);
+      }
+    } else {
+      // Below the rim the front edge hides the ball: draw it inside the cup or above its middle.
+      const r = BALL * scale, clip = new Path2D(ring);
+      clip.rect(0, 0, W, (top + foot) / 2);
+      c.save();
+      c.clip(clip);
+      shadedBall(middle[0], (top + foot) / 2 - r * 0.8 * (1 - drop) + deep * 0.95 * drop * drop, r * (1 - 0.12 * drop));
+      if (drop > 0.35) {
+        c.fillStyle = `rgba(20,30,25,${(drop - 0.35) * 0.55})`;
+        c.fill(ring);
+      }
+      c.restore();
+    }
+    c.strokeStyle = "rgba(255,255,255,.9)";
+    c.lineWidth = 2;
+    c.stroke(ring);
+  }
+
+  // ---------------------------------------------------------------- one frame
+
+  /**
+   * f: { phase: "aim" | "roll" | "rest" | "cup", at, holed, aim, peek, lesson, grid, beat, trail, upTo, right, zoom, focus, drop }
+   * Points are meters on the ground. The camera zooms by `zoom` toward `focus` and never moves its eye.
+   */
+  function draw(f = frame) {
+    if (!cam || !f) return;
+    frame = f;
+    const zoom = f.zoom ?? 1, cup = onGround(cam, ...look.cup, 0, 0.1);
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (f.phase !== "aim" || !f.aim || look.major) tag.hidden = true;
+    if (zoom > 1) {
+      const to = onGround(cam, ...(f.focus ?? look.cup)) ?? cup, pull = Math.min(1, (zoom - 1) / 0.6);
+      const keep = (v, size, goal) => Math.max(size - (size - v) * zoom, Math.min(v * zoom, v + (goal - v) * pull));
+      c.translate(keep(to[0], W, W / 2), keep(to[1], H, H * 0.52));
+      c.scale(zoom, zoom);
+      c.translate(-to[0], -to[1]);
+    }
+    c.drawImage(still, 0, 0, W, H);
+    if (f.phase === "cup") return drawCup(f.at, f.drop);
+    if (!look.major && f.phase !== "rest") gimmeRing(zoom);
+    if (f.phase === "aim" && f.grid && net) drawNet(f.beat);
+    if (f.phase === "aim" && f.lesson) drawLesson(f.lesson);
+    if (f.phase === "aim" && f.peek) line(f.peek, PINK, 5, zoom);
+    if (f.right) line(f.right, PINK, 4, zoom, [3, 8]);
+    if (f.trail) line(f.trail, "#fff", 4, zoom, [], f.upTo);
+    if (f.phase === "aim" && f.aim) drawAim(f.aim, f.at, cup);
+    drawFlag(cup[0], cup[1], cam.k / cup[2], zoom > 1.25);
+    if (!f.holed) drawBall(f.at, zoom);
+  }
+
+  return {
+    get cam() { return cam; },
+    get height() { return H; },
+    /** { hole, ball, cup, major, plain, tint, toward }. `toward` cuts to the cup, looking that way. */
+    show(next) {
+      look = next;
+      measure();
+      rebuild();
+    },
+    resize() {
+      if (!look || !measure()) return false;
+      rebuild();
+      draw();
+      return true;
+    },
+    draw,
+  };
+}
