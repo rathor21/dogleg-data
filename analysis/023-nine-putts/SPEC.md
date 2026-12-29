@@ -1,139 +1,177 @@
-# 023 spec: Can you outputt a 15 handicap? Nine Putts, a daily game
+# 023 spec: Can you outputt a 15 handicap? Nine Putts, a daily game on real greens
 
-Issue #206. Source log: [SOURCES.md](SOURCES.md) (S1 to S36, G1 to G9, read 2026-12-29). Model reuse: make rates from 015, the roll and the capture speed from 012. New code: the roll on a side slope and the nine putts of the day.
+Issue #206. Source log: [SOURCES.md](SOURCES.md) (S1 to S40, G1 to G12, read 2026-12-29). The model for the loop: [QB_DIMES.md](QB_DIMES.md). This version replaces two drafts. Sunny asked for real greens, both maps and the QB Dimes loop, then for slope colors and a grid, a hard mode, stroke scoring with gimmes, a camera that follows the ball and a close-up of the cup. Model reuse: make rates from 015, friction and capture speed from 012. New code: the ground, the roll across it, the view and the course files.
 
 ## The question
 
-"Can you outputt a 15 handicap?" The number is the reader's own handicap. The player putts nine putts from 3 to 14 feet, the same nine for everyone that day. The answer is the number that went in, beside the number a golfer of that handicap makes from the same nine distances.
+"Can you outputt a 15 handicap?" The number is the reader's own handicap. Each day the player putts one nine of a real course: nine greens, played until the ball is in or close enough for a gimme, the same for everyone. The answer is the total number of putts, beside the number a golfer of that handicap takes from the same distances.
 
 ## Why this game
 
-- **For.** Coffee Golf, a daily golf app, has 26,566 US ratings (S19). Putt.day, a daily drag-to-putt game, got 320 points on Show HN, against a median of 2 for daily games (S9, S10). Of the golf dailies checked, none compares the player with a real handicap (S21), and that comparison is what this site knows.
-- **Against.** Daily putting games are common (S13 to S16). No source shows that a launch, a share grid or a challenge link brings new players to a small game (S9, G1, G2). The comparison is the one thing that sets this one apart, so it sits in the heading.
-- **Not built.** A daily quiz on golf odds is open ground, with no sign that people play one; it is the candidate for game two. A daily par 3 exists already (S17).
+- **For.** Coffee Golf, a daily golf app, has 26,566 US ratings (S19). QB Dimes, a daily read-the-defense game three weeks old, showed 49,835 finished rounds on one day by its own counter (S39). Of the golf dailies checked, none compares the player with a real handicap (S21).
+- **Against.** Daily putting games are common (S13 to S16), and one already uses real greens and the same elevation data, one putt a day (S13). A launch alone brings little (S9).
+- **What sets this apart:** a whole nine of a course the player may know, seen from behind the ball, with both maps, and a result measured against their handicap.
 
 ## What the game must not claim
 
-One round of nine cannot tell a scratch golfer from a 20 (S28). Drawing a true 15 handicap's rounds from the 015 rates 4,000 times, the middle 80% of readings ran:
+Drawing a true 15 handicap's rounds from the rates below 4,000 times, the middle 80% read as:
 
 | Rounds | Reads as a handicap from |
 |---|---|
 | 1 | 0 to past 30 |
-| 5 | 5 to past 30 |
-| 10 | 9 to 25 |
-| 20 | 12 to 22 |
+| 10 | 8 to past 30 |
+| 20 | 10 to 25 |
+| 30 | 11 to 23 |
 
-So a round's result is a count and a comparison, never "you putt like a 7". Pulling back on a screen is not a putting stroke, so no line says the game measures the player's real putting. A reading in handicap terms waits for ten daily rounds and prints with its range.
+So the game never gives the player a handicap. It shows a score, a comparison and an average. No line says it measures real putting. Hole locations are ours, not the course's, and the page says so. The slopes come from a survey with 1 m steps, so the page calls them an estimate.
 
 ## Who plays it, on what device
 
-- A golfer on a phone who tapped a link in a group chat: one thumb, about a minute, no sign-up.
+- A golfer on a phone who tapped a link in a group chat: one thumb, about two minutes, no sign-up.
+- A golfer who has played the course and wants to see its greens.
 - A golfer at a desk with a mouse, or with a keyboard alone.
-- Someone who comes back the next day and wants to see their average move.
 
 ## How a round goes
 
-1. **The nine.** Lengths 3, 4, 5, 6, 7, 8, 10, 12 and 14 feet, in that order. All sit inside the 14 feet our handicap averages reach (015). The date sets the slopes, through a seeded generator.
-2. **The read.** Arrows on the green point downhill, longer for steeper. A white tile gives the length, the way it breaks and uphill or downhill, in words.
-3. **The putt.** Press anywhere on the green, pull back, let go. The line starts at the ball, so the thumb never covers it (a complaint about Putt.day, S10). On flat ground a pull of a third of the putt rolls the ball that far. A pull under 8 px cancels.
-   Keyboard: arrow keys turn the line and change the pace, Shift for bigger steps, Enter putts.
-4. **The roll.** The ball rolls and the view moves in when it gets near the hole. After a miss, a dashed line shows a putt that goes in, with a line of text: how far away it finished, short or past, and how many of 100 the chosen handicap makes from there.
-5. **The card.** Nine white tiles along the top fill as the round goes: a green dot for in, a dash for out.
-6. **The result.** See below.
+1. **The nine.** "Today: the front nine at Bethpage Black." Lengths by hole: 8, 14, 5, 25, 10, 4, 12, 35 and 6 feet. Seven sit inside the 14 feet our handicap averages reach (015). The two long ones cross the green's levels.
+2. **The hole.** A white tile gives the length and the rise or fall in inches. Two maps sit beside the green on a wide screen and under it on a phone, with a small green map in the corner of the view:
+   - **The green from above:** its real outline, slope in four steps from pale to orange, arrows downhill, the ball, the hole, and the bunkers and water around it.
+   - **The hole from above:** tee at the bottom, green at the top, with fairway, bunkers, water and trees. A red ring marks the green. Below it: hole number, par and yards.
+3. **The view.** From behind the ball. The ground rises and falls as surveyed, drawn 2.5 times steeper so that a level shows on a phone, and the page says so. Contour lines every 10 cm. Bunkers, water and trees stand where they stand on the course.
+4. **The help**, in the regular game, each with its own button and remembered:
+   - **Colors:** the green shaded by slope, pale green for flat through yellow to orange for steep, the same scale as the map. No red: red is the reader's line and the answer.
+   - **Grid:** a net laid on the ground, with beads that slide downhill along each line, faster where it is steeper. PGA TOUR 2K uses the same idea (S40).
+   - **Show the line:** the first half of a putt that goes in, once a round.
+   - The tile adds "Plays like 12 feet" when a rise or fall changes the pace by a foot or more.
+5. **The putt.** Press anywhere, pull back, let go. A red line runs from the ball to a dot. On level ground the ball reaches the dot with a foot of roll to spare, so a dot on the hole is a good level putt. The thumb never covers the line. A pull under 10 px cancels. Keyboard: arrows aim and set the pace, Shift for bigger steps, Enter putts.
+6. **The roll.** In real time, never sped up, so the player sees the ball slow down. The camera follows the ball, and its zoom ends before the last quarter of the roll, so the zoom cannot hide the slowing.
+7. **In the hole.** The view cuts to the cup from half a meter out. The ball rolls the last stretch at half speed and drops below the rim.
+8. **A miss.** The camera stops on the ball. One or two words ("Short", "Way by", "Missed"), then what would have gone in, drawn and in words ("start 2° more left").
+   - **Within 2 feet: a gimme.** One putt is added and the hole is done. A dashed ring marks 2 feet.
+   - **Farther: putt again** from where the ball lies, with a new view and a new read, until it is in or a gimme.
+   - **Off the green:** putt from the edge where it left. No penalty.
+9. **The card.** Nine white tiles along the top hold the putts on each hole. A one-putt is red.
 
-The first round of the day counts. After it, "Play another nine" deals a random nine that does not count, and says so. A reload in the middle of a round returns to the same putt with the score so far.
+The first round of the day counts. After it: play today's again, or yesterday's nine, and neither counts. A reload returns to the same lie with the score so far. The first visit offers three practice putts, uphill, downhill and sidehill, with one line of coaching each, and a skip.
+
+## The Major
+
+The hard mode, our answer to Primetime in QB Dimes. It opens each day when the regular nine is done.
+
+- The course's other nine, on faster greens: Stimp 12 against 10.
+- Longer putts: 10, 20, 6, 30, 14, 8, 25, 12 and 40 feet.
+- No colors, no grid, no contour lines, no "plays like", no line to show, no slope on the map, and no correction after a miss. Light and shade are the read.
+- No gimmes. Every ball goes in the hole.
+- Its own score, average and share text. The page says the handicap figure comes from greens of normal speed.
+- The name stands for no real event. No page names one.
 
 ## Inputs
 
-| Input | Range | Default | Notes |
-|---|---|---|---|
-| Handicap to beat | 0 to 30 | the remembered handicap, else 15 | `dd.js`. Changing it changes the comparison, never the putts |
-| Aim and pace | the pull | | |
-| Day | `d=YYYYMMDD`, from 20261229 to today | today, local date | A shared link opens that day's nine. Another day does not count toward the average |
-| Practice nine | `n=<seed>` | | Does not count |
+| Input | Range | Default |
+|---|---|---|
+| Handicap to beat | 0 to 30 | the remembered handicap, else 15 (`dd.js`). Changes the comparison, never the putts |
+| Mode | Regular, The Major | Regular |
+| Colors, Grid | on, off | on, and remembered |
+| Aim and pace | the pull | |
+| Day | `d=YYYYMMDD`, from launch day to today | today, local date. Another day never counts |
 
 ## The result (the answer)
 
-- **Red tile:** `4 of 9`. The bold line: "You beat a 15 handicap." / "A 15 handicap beats you today." / "You tied a 15 handicap." The tie covers half a putt either side.
-- **White tiles, three:** what the chosen handicap makes (2.8, estimate), what a Tour pro makes (5.3, estimate), and how many misses came up short.
-- **The picture:** all nine finishes around one hole, each miss where it stopped, to scale. One Putt.day commenter praised its share image for showing where the putts finished (S10).
-- **One line on what to work on**, from the misses, with one link: more short than not, to putting speed; more past or wide, to the putt start-line lab; no pattern, to make-putt odds. Needs four misses. It speaks of the round, not the player's golf.
-- **Your average**, from daily rounds only, the last 20: from round one, a plain average ("3.2 a round over 4 rounds"). From round ten, "about a 10 handicap in this game", with the range beside it.
-- **Buttons:** share my score, play another nine.
+- **Red tile:** `16`, with "putts for nine holes. You beat a 15 handicap at Bethpage Black." The other two: "A 15 handicap beats you at", "You tied a 15 handicap at". The tie covers half a putt either side. Fewer is better, and the sentence makes that plain.
+- **White tiles, three:** what the chosen handicap takes (16.7, estimate), what a Tour pro takes (14.3, estimate), one-putts (4 of 9).
+- **The picture:** where the nine first putts stopped, around one hole, to scale.
+- **One line on the misses** with one link: more short than not, to putting speed; more past or wide, to the putt start-line lab. Needs four missed first putts.
+- **Your average and streak**, from rounds that counted: "16.2 putts over 12 rounds. A 15 handicap takes 16.7."
+- **Unlocks.** A streak of 3, 7, 14 and 30 days opens a ball and flag color. They never change the putt.
+- **Buttons:** share my score, challenge a friend (the link to that day's nine).
 
-Share text, with the link to that day's nine:
+Share text:
 
 ```
-Nine Putts, Dec 29: 4 of 9
-🟢🟢⚪🟢⚪⚪🟢⚪⚪
-A 15 handicap makes 2.8.
+Nine Putts at Bethpage Black: 16 putts
+🔴🟢🔴🟢🟢🔴🟢⚪🔴
+A 15 handicap takes 16.7. Your turn.
 doglegdata.com/nine-putts/?d=20261229
 ```
 
-The phone's share sheet opens where the browser has one, and the text is copied elsewhere.
+Red is one putt, green two, white three or more.
 
 ## The model
 
-1. **Make rates.** `make(ft, hcp)` from 015, unchanged. Expected makes are the sum over the nine lengths.
-2. **The day.** A seeded generator (mulberry32, whole-number steps, same in Python and JS). For each putt: a side slope of 0.5 to 2.5%, left or right, and a slope along the line of -1.5 to 1.5%. The two together stay under 3%, the point where the USGA calls a hole location too steep at Stimp 10 (S33). The spread inside that limit is a design choice: no source gives a measured one (G7).
-3. **The roll.** Stimp 10. Friction and gravity on a rolling ball, with the 5/7 factor (012, S35), on a flat tilted plane, which is a fair reading of a green within 10 to 15 feet of the hole (S35). Fixed time steps.
-4. **In or out.** The ball drops when its path crosses the hole no faster than the capture speed at that offset (012 `captureSpeed`).
-5. **The line that goes in.** Solved for a pace that would roll about 18 inches past. It exists for every putt the generator can deal.
-6. **The average as a handicap.** The lowest whole handicap whose expected makes are at or under the average. Past the 30 handicap figure it says "past 30, where our data stops". Above the scratch figure it says "better than scratch".
+1. **The course files.** `analysis/023-nine-putts/greens/` holds a script that builds one nine: the hole lines and shapes from OpenStreetMap (S38), the heights from USGS (S37), smoothed by about 1 m, on a 0.5 m grid in whole millimeters. It writes `site/nine-putts/data/<course>-<front|back>.json`, 150 KB or less, loaded one nine at a time. The raw answers from both services are not committed; the script records where and when it read them.
+2. **Courses.** Launch with at least ten nines from courses open to the public, so no nine repeats within ten days. Each needs a recent 1 m survey, nine mapped greens and mapped bunkers. A person looks at each nine before it ships. Bethpage Black's front nine is proven.
+3. **The putts.** Chosen by the script, not in the browser. The hole sits 3.5 m or more from the edge, with no slope over 3.1% within about 3 feet, near the USGA's limit of 3% at Stimp 10 (S33). The ball sits 1.5 m or more from the edge. No slope over 6% lies on the line. The nine mix uphill, downhill and sidehill. Every first putt must have a line that goes in. For The Major: 2.6% near the hole and 4.5% on the line, since a ball on a steeper slope at Stimp 12 may not stop.
+4. **The roll.** Stimp 10, or 12 in The Major. Friction and gravity on a rolling ball with the 5/7 factor (012, S35), on the local slope, in fixed time steps. Off the green, three times the friction, a design choice.
+5. **In or out.** The ball drops when its path crosses the hole no faster than the capture speed at that offset (012 `captureSpeed`).
+6. **Expected putts.** For each distance: 2, less the one-putt rate, plus the three-putt rate. No source prints a full table for amateurs, so this is an estimate.
+   - One-putt rates: 015's `make` up to 14 feet. Past that, 12 of 100 from 15 to 24 feet and 6 of 100 from 25, for every handicap, from one chart read by eye (015 S7, G11).
+   - Three-putt rates: Arccos by handicap from 20 to 25 feet and from 25 feet out (015 S11). From 14 feet in, 2 of 100, an assumption (G12): at 0 or 5 of 100 the 15 handicap figure moves from 16.7 to 16.6 or 16.9.
+   - Tour: 015's curve and the PGA Tour's three-putt rates by distance (015 S3).
 
-Not modeled: grain, wind, a second putt, skill at a real stroke.
+Not modeled: grain, wind, green speed on the day.
 
 ## Reference values
 
 | Figure | Value | Source |
 |---|---|---|
-| Expected makes, 0 / 5 / 10 / 15 / 20 / 25 / 30 | 3.99 / 3.58 / 3.21 / 2.75 / 2.52 / 2.16 / 2.08 | 015 `make`, summed over the nine |
-| Expected makes, Tour | 5.28 | 015 `make` |
-| 15 handicap from 8 feet | 23 of 100 | 015 |
-| Break, 8 ft, Stimp 10, 2% side slope, 18 in past | about 10 in, first-order estimate | S35, derived |
+| Expected putts, regular, 0 / 5 / 10 / 15 / 20 / 25 / 30 | 15.67 / 16.02 / 16.37 / 16.73 / 16.93 / 17.18 / 17.24 | the rule above |
+| Expected putts, regular, Tour | 14.29 | the rule above |
+| Expected putts, The Major, 0 / 15 / 30 / Tour | 17.01 / 17.85 / 18.19 / 15.81 | the rule above |
 | Level putt | stops at v² / 2a, with a from 012 `decelLevel(10)` | 012 |
+| Break on a flat 2% side slope, 8 ft, 18 in past | about 10 in, first-order estimate | S35, derived |
 | Capture speed at the center | 1.63 m/s | 012 S6, S7 |
-
-Source spread to state in the fold: a 15 handicap near 8 feet runs from 24 to 40 of 100, depending on the source (S27). We use Arccos, as the make-putt page does.
+| Bethpage Black 1 to 9, rise across the green | 0.69 to 1.32 m, hole 8 2.99 m | S37, derived |
 
 ## Page outline
 
 `site/nine-putts/`, unlisted until promotion.
 
-- **First screen, before and during a round:** the question, the handicap control, the card, the green, one line of help. The green is the picture. The whole green and the ball fit at 390 x 844, 844 x 390, 820 x 1180 and 1440 x 900 with no scrolling.
-- **First screen, after a round:** the red tile, the bold line, the three white tiles, the picture of the nine finishes and the share button.
-- **Folds:** how to play; what each handicap makes from the nine distances (0, 5, 10, 15, 20, 25, 30 and Tour); how the game handicap works, with the table above; where the numbers come from.
-- **Without JavaScript:** the question, a plain sentence, and the table of makes.
-- **At handicaps 0, 15 and 30:** 4.0, 2.8 and 2.1 of 9.
+- **First screen, in play:** the question, today's course, the handicap control, the card and the whole view, at 390 x 844, 844 x 390, 820 x 1180 and 1440 x 900. Both maps sit beside the view from 860 px. On a phone the corner map is on the first screen, and a tap brings up both.
+- **First screen, after a round:** the red tile, the bold line, the white tiles, the picture and the share button.
+- **Folds:** how to play; what each handicap takes from the nine distances; where the greens come from; where the numbers come from.
+- **Credits on the page:** "Slopes: U.S. Geological Survey. Course shapes: © OpenStreetMap contributors", with a link to its license, and the course files offered under that license. "Not connected with any golf course."
+- **Without JavaScript:** the question, a plain sentence and the table of putts by handicap.
+- **At handicaps 0, 15 and 30:** 15.7, 16.7 and 17.2 putts.
+
+## Course names
+
+The page names the course in plain text, as ADR 0001 does for Augusta: no logos, no photos, no claim of a link. Start with public courses. A course that objects comes out of the list, and its nine is replaced.
 
 ## A Games section
 
-The game launches the section. The build makes `site/games/index.html`, unlisted, in the pattern of `site/tools/index.html`: a heading, one line, and one entry per game with its picture. At promotion the evaluator lists both pages: a "Games" link after "Tools" in the header of every page, a card on the home page, sitemap entries and lines in `site/llms.txt`. The build prepares that as a script or a patch in `NOTES.md`, so promotion is one step. Each putting tool (012, 015, 017) links to the game.
+The game launches the section. The build makes `site/games/index.html`, unlisted, in the pattern of `site/tools/index.html`. At promotion the evaluator lists both: a "Games" link after "Tools" in every header, a card on the home page, sitemap entries and lines in `site/llms.txt`. The build prepares that as one patch in `NOTES.md`. Each putting tool (012, 015, 017) links to the game.
 
-Out of scope: accounts, a leaderboard, a count of how others did. The site holds no database, and nothing leaves the player's browser.
+## Later, and not in this contract
+
+- **You vs. everyone:** your rank today and how many one-putted each green. It needs a small database on Cloudflare and a line on privacy. Sunny decides.
+- **"You putted like" a Tour player.** Sunny decides.
 
 ## Design rules this needs
 
-`.impeccable.md` was written for tools. This PR adds a short section, "The page of a game", with three allowances: the picture may sit above the answer until a round ends, the ball and the view may move while a putt rolls, and a game takes a round's result as its answer. Everything else in that file holds, reduced motion included: with it on, the ball goes straight to its finish.
+`.impeccable.md` gains "The page of a game" in this PR. With reduced motion on, the beads stand still, the camera does not move, and the ball goes straight to its finish.
 
 ## Done, as a player sees it
 
-- I open the link on my phone, and I am putting without reading anything but one line.
-- My friend and I get the same nine.
-- I know at the end how I did against my handicap, and one tap sends it to my friend.
-- I come back tomorrow and there is a new nine, and my average is still there.
-- A miss looks like a miss: the ball never seems to roll over the hole and stay out with no reason.
+- I am putting within ten seconds of tapping the link.
+- I can see the level I have to putt up, and find myself on the green map.
+- When I miss, I know why, and I believe it. The ball slows down; it never dies.
+- When I make one, I watch it drop.
+- I know how I did against my handicap, and one tap sends it to my friend, who gets the same nine.
+- I come back tomorrow for a new course.
 
 ## Risks
 
-- **Difficulty.** Tested with simulated players only: aim off by 1.5 degrees and pace by 7% makes 3.9 of 9; 2.5 degrees and 10% makes 2.4. Nobody has measured how steady a thumb is here. The pull-to-roll ratio is one constant, so it can change after real players try it.
-- **Luck at a small number.** Covered by "What the game must not claim".
-- **The name.** "Nine Putts" had no exact match; a practice app called 9Putt exists (S32). No trademark search was run (G9).
+- **Difficulty.** Only simulated players have tried it.
+- **Speed.** The view draws a few thousand patches of ground once per lie, then moves the picture. It must hold 30 frames a second on a mid-range phone. The cut to the cup redraws the ground, so it must not stall.
+- **A narrow scale.** Scratch and 30 sit 1.6 putts apart over nine greens, so luck decides most rounds. The section on claims covers it.
+- **Wrong ground.** A survey blurs small ridges and misreads edges beside sand and water. The rules in "The putts" keep the ball and hole away from edges; a person still looks at each nine.
+- **The nearest rival** uses the same heights (S13). We use the public data, not its files.
+- **The name.** With stroke scoring a round takes about 17 putts, so "Nine Putts" may mislead. "Nine Greens" is the other candidate, unchecked. No exact match for "Nine Putts"; a practice app called 9Putt exists (S32). No trademark search was run (G9).
 
 ## Open questions for the evaluator's contract
 
-1. **The game handicap.** Ten rounds before it shows, with a range, or never. Ten gives a wide range (9 to 25 for a true 15).
-2. **The tie.** Half a putt either side of the expected figure, or no tie.
-3. **The generator.** Pin it with fixed days in the tests, or test the rules (lengths, slope limits, same day gives same nine) and let parity pin the values.
-4. **Judging a game.** The eight claims assume an answer on the first screen. Say in the rubric what the answer is on a screen in the middle of a round: the putt to be hit, with its length, is my proposal.
-5. **Reaching states for the judge.** Propose `r=` in the address, one letter per putt (`i` in, `s` short, `p` past, `w` wide), to open a finished or part-played round. Such a round never counts.
+1. **The tie.** Half a putt either side of the expected figure, or no tie.
+2. **Expected putts.** Accept the rule in "The model", with "estimate" beside the number, after a second read of the chart behind the long putts, or name a better one.
+3. **The course files.** What to pin: the rules in "The putts" checked on every nine shipped, or fixed values for one nine as well.
+4. **Judging a game.** The claims assume an answer on the first screen. In the middle of a round, my proposal is that the answer is the putt to be hit: its length and its rise or fall.
+5. **Reaching states for the judge.** Propose `r=` in the address, one digit of putts per hole, to open a part-played or finished round. Such a round never counts.

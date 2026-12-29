@@ -10,6 +10,7 @@ Reading note: (full text) means I fetched the file or page and read its text. (s
 - **Make rates by handicap disagree a lot** (S27). Any "out of 100" answer must name its source and band. No per-foot amateur data exists (015).
 - **The misjudgment evidence is anecdotal** for Tour numbers, and the one study of golfers' own putting found them fairly well calibrated (S23, S24).
 - **"The Daily Nine" is taken** (S31).
+- **Real greens work.** USGS heights and OpenStreetMap shapes cover a full nine (S37, S38). OpenStreetMap's license binds the course files we ship.
 - r/golf and r/WebGames rules were not read (G5).
 
 ## A. What brings new visitors
@@ -81,6 +82,15 @@ Reading note: (full text) means I fetched the file or page and read its text. (s
   Derived, first order only (ignores the friction vector turning): 8 ft, Stimp 10, 2% pure side slope, pace 18 in past: a = 0.55 m/s^2, time to hole 1.95 s, side acceleration 0.14 m/s^2, break about 0.27 m (10 in); 1% about 5 in. Integrate numerically in the build.
 - **S36** Make rates past 14 ft by handicap: nothing new beyond 015 S7, S8, S9. MyGolfSpy refused (403) and Shot Scope served a verification wall today.
 
+## H. Real greens (added 2026-12-29)
+
+- **S37** USGS 3D Elevation Program, bare-earth elevation service, read for nine greens of Bethpage Black at 0.5 m steps. The 1 m product there is "USGS 1 Meter 18 x62y452 NY_LongIsland_A24", dated 2026-08-19 in the catalog. https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer and https://tnmaccess.nationalmap.gov/api/v1/products (full data).
+  Derived after about 1.1 m of smoothing: rise from the lowest to the highest point 0.69 to 1.32 m on holes 1 to 7 and 9, and 2.99 m on hole 8; median slope 2.4 to 5.5%; 19 to 60% of each green under 3%. The raw steps are 1 m, so a small ridge is lost, and edges by a bunker or a pond read too steep.
+- **S38** OpenStreetMap: hole lines with par and number, greens, bunkers, fairways, tees, woods and water for Bethpage. Some fairways are stored as relations. https://api.openstreetmap.org/api/0.6/map (full data). License: ODbL, with credit, and a database made from it carries the same license. https://www.openstreetmap.org/copyright (full text). The API is for light use; bulk reads go to planet extracts. https://operations.osmfoundation.org/policies/api/ (full text).
+- **S39** QB Dimes, the model for the game's loop: [QB_DIMES.md](QB_DIMES.md). https://qbdimes.io/ (full text and one round played).
+
+- **S40** PGA TOUR 2K putting. Wikipedia's series page, edited 2026-11-21, lists PGA TOUR 2K25 (February 2025) as the latest release; a search found no 2K26. https://en.wikipedia.org/wiki/PGA_Tour_2K (full text). The rest is (summary), from search results, because 2K's pages refused the reader: the grid's beads move with the direction and amount of slope, and the grid turns yellow, then red, as it steepens (a 2K23 guide, https://pgatour.2k.com/2k23/up-your-game/how-to-putt/). "Putt preview" draws a line and can be set to 0, 3, 9, 18 or unlimited a round. Difficulty runs from Perfect Swing to Legend, and each level sets its own aids (https://www.operationsports.com/pga-tour-2k25-how-to-change-difficulty-explained). UNVERIFIED for 2K25.
+
 ## Gaps
 - G1 No share rate (share of players who share) for any daily game from a primary source.
 - G2 No measured effect for identity results, challenge links, or link against no link.
@@ -91,6 +101,9 @@ Reading note: (full text) means I fetched the file or page and read its text. (s
 - G7 No measured distribution of slope at hole locations.
 - G8 No survey of amateurs' guesses of make rates, their own handicap group's or the Tour's, with an n.
 - G9 No trademark database check on any name.
+- G10 The height error of USGS 1 m data across one green, from a USGS page. The two pages tried gave no readable text.
+- G11 Make rates by handicap past 14 ft rest on a chart read once by eye (015 S7).
+- G12 Three-putt rates by handicap from 14 ft in. None found in 015's log.
 
 ## Pages holding instructions
 None aimed at me. dledex's submit page offers a "set it up with your agent" option for site owners; I did not act on it.
