@@ -82,7 +82,7 @@ On your first run, confirm that a subagent holds no `mcp__claude-code-remote__ad
 
 ## Images
 
-Most tools need no generated image. For a real place, the mascot or a banner, the artist calls Gemini's image API with `curl` at `generativelanguage.googleapis.com`. The environment's proxy attaches the key; send any placeholder in the `x-goog-api-key` header and never look for the key.
+Gemini is for making images only; use Claude for everything else. Most tools need no generated image. For a real place, the mascot or a banner, the artist calls Gemini's image API with `curl` at `generativelanguage.googleapis.com`. The environment's proxy attaches the key; send any placeholder in the `x-goog-api-key` header and never look for the key.
 
 ## Handoffs you write
 
