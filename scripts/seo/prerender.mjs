@@ -70,6 +70,8 @@ import { readState as heightState, words as heightWords } from "../../site/tee-h
 import * as Shuffle from "../../site/practice-shuffler/shuffler.js";
 import { pageView as shuffleView } from "../../site/practice-shuffler/view.js";
 import { words as shuffleWords } from "../../site/practice-shuffler/words.js";
+import * as Nine from "../../site/nine-greens/greens.js";
+import * as NineView from "../../site/nine-greens/view.js";
 import { createTeeShot, dataIn as teeShotData } from "../../site/tee-shot-distance/teeshot.js";
 import { DEFAULTS as TEE_SHOT_START, createView as createTeeShotView } from "../../site/tee-shot-distance/view.js";
 import { createWorth, dataIn as worthData } from "../../site/fairway-vs-rough/worth.js";
@@ -1012,6 +1014,48 @@ function fairwayWorth() {
   return { file, section, slots: { answer: v.answer(), verdict: v.scramble(), greens: v.greens(), "greens-table": v.greensTable(), table: v.table() }, answer, anchor: afterMain };
 }
 
+// ---------------------------------------------------------------- 023 Nine Greens, a game
+
+function nineGreens() {
+  const results = (name) => {
+    const [head, ...lines] = readFileSync(join(SITE, "..", "analysis", "023-nine-greens", "results", name), "utf8").trim().split(/\r?\n/).map((l) => l.split(","));
+    return lines.map((l) => Object.fromEntries(head.map((k, i) => [k, l[i]])));
+  };
+  const putts = (mode, who) => Nine.oneDecimal(Nine.expectedPutts(mode, who));
+  for (const r of results("expected.csv")) mustMatch(`nine-greens ${r.mode} ${r.who}`, putts(r.mode, r.who === "tour" ? "tour" : Number(r.who)), Nine.oneDecimal(Number(r.putts)));
+  const count = results("count.csv"), tried = count.reduce((n, r) => n + Number(r.putts), 0);
+  // Each course once, from the files the game loads.
+  const files = [...new Set(readJson("nine-greens/data/days.json").days.flatMap((d) => [d.regular, d.major]))];
+  const surveys = new Map(files.flatMap((f) => readJson(`nine-greens/data/${f}.json`).surveys).map((s) => [s.course, s]));
+  // The levels on the page are the ones export.py wrote.
+  for (const r of results("levels.csv")) {
+    const lv = Nine.level(r.mode, Number(r.putts), r.miss_ft === "" ? null : Number(r.miss_ft));
+    mustMatch(`nine-greens level ${r.mode} ${r.putts} ${r.miss_ft}`, [lv.key, lv.number ?? "", lv.name].join(), [r.key, r.number, r.name].join());
+  }
+  const fifteen = Nine.LEVELS.find((l) => l[1] === "11-15");
+  const answer =
+    `Putt nine real greens in Nine Greens, a free daily game, and your putts name the handicap you putted like, on a scale we made for fun: ${Nine.LEVELS[0][0]} putts or fewer is a Tour pro, ${fifteen[0]} is an 11 to 15 handicap and ${Nine.LEVELS.at(-2)[0] + 1} or more is past 30. ` +
+    `From the same distances a real 15 handicap takes about ${putts("regular", 15)} putts, a scratch golfer ${putts("regular", 0)}, a 30 handicap ${putts("regular", 30)} and a Tour pro ${putts("regular", "tour")}, estimates from Arccos averages and PGA Tour shot data.`;
+  const section = answersSection({
+    title: NineView.QUESTION,
+    lead: answer,
+    tables: [{
+      id: "answers-cap", long: true, title: "The levels in Nine Greens", caption: "Putts for nine greens, beside what real golfers of that level take from the same distances. The levels are ours, made for fun. The last column is an estimate.",
+      html: NineView.levelTable(),
+    }, {
+      id: "answers-hcp-cap", long: true, title: "How many putts real golfers take, by handicap",
+      caption: `Every number is an estimate, for first putts of ${Nine.LENGTHS.regular.slice(0, -1).join(", ")} and ${Nine.LENGTHS.regular.at(-1)} feet. The Major has longer putts.`,
+      html: NineView.byHandicap(),
+    }],
+    source: `Estimates from Arccos averages and PGA Tour shot data. No source gives long three-putts past a 15 handicap, so the figures for 16 to 30 are likely low. <a href="#sources">Where the numbers come from</a> has every source and the limits. Play today's nine <a href="#main">in the game above</a>.`,
+  });
+  const slots = {
+    levels: NineView.levelTable(), gap: Nine.oneDecimal(Nine.expectedPutts("regular", 30) - Nine.expectedPutts("regular", 0)), "by-handicap": NineView.byHandicap(), "by-length": NineView.byLength(), count: NineView.countTable(count), "count-n": n0(tried),
+    surveys: NineView.surveyTable([...surveys.values()].sort((a, b) => a.course.localeCompare(b.course))),
+  };
+  return { file: "nine-greens/index.html", section, slots, answer, anchor: afterMain };
+}
+
 // ---------------------------------------------------------------- page writing
 
 // Anchors return the index just past where the block goes on the first run.
@@ -1068,7 +1112,7 @@ function writeAbstract(html, answer) {
 }
 
 const model = flightModel();
-const pages = [clubGapping(model), weatherCarry(model), strokesBenchmark(), aimSandbox(), augustaAim(), puttingSpeed(), shotsReceived(), teePicker(), rangeBall(model), makePutt(), holeInOne(), puttStartLine(), uphillYardage(model), swingTempo(), dropOptions(), swingSpeed(), practiceShuffler(), teeShot(), fairwayWorth()];
+const pages = [clubGapping(model), weatherCarry(model), strokesBenchmark(), aimSandbox(), augustaAim(), puttingSpeed(), shotsReceived(), teePicker(), rangeBall(model), makePutt(), holeInOne(), puttStartLine(), uphillYardage(model), swingTempo(), dropOptions(), swingSpeed(), practiceShuffler(), nineGreens(), teeShot(), fairwayWorth()];
 pages.push(smashFactor(model), teeHeight(model));
 for (const p of pages) {
   if (/\u2014/.test(p.section + Object.values(p.slots ?? {}).join(""))) throw new Error(`${p.file}: em dash in generated text`);

@@ -37,13 +37,14 @@ const alt = ([, picture, big, line, facts, source], about) => [big ? `${big} ${l
   .filter(Boolean).map((s) => s.trim().replace(/([^.?!])$/, "$1.")).join(" ");
 
 // Runs in the page: keeps the picture and builds the card around it.
-function compose({ picture, big, line, facts, source }) {
-  const host = picture === "board" ? document.querySelector(".board")?.closest(".picture, .stage, div:has(> .board)") ?? document.querySelector(".board") : picture && document.querySelector(picture);
+function compose({ picture, big, line, facts, source, photo }) {
+  let host = picture === "board" ? document.querySelector(".board")?.closest(".picture, .stage, div:has(> .board)") ?? document.querySelector(".board") : picture && document.querySelector(picture);
   if (picture && !host) return { problem: `no picture ${picture}` };
   const svg = host?.querySelector("svg");
-  const about = svg?.getAttribute("aria-label") ?? (picture === "board" ? "a scorecard with the shots on each hole." : "");
+  const about = photo?.about ?? svg?.getAttribute("aria-label") ?? (picture === "board" ? "a scorecard with the shots on each hole." : "");
   const logo = document.querySelector(".logo").cloneNode(true);
   const el = (tag, cls, ...kids) => { const n = Object.assign(document.createElement(tag), { className: cls }); n.append(...kids); return n; };
+  if (photo) { host = el("div", ""); host.append(Object.assign(new Image(), { src: `data:image/png;base64,${photo.data}`, alt: "" })); }
   const card = el("div", `post-card${host ? "" : " is-plain"}${big ? "" : " is-question"}`);
   const words = el("div", "post-words");
   if (big) words.append(el("div", "tile is-red", big));
@@ -66,7 +67,7 @@ function fit() {
   for (let size = card.classList.contains("is-plain") ? 280 : 210; tile && size > 60; size -= 4) { tile.style.setProperty("--size", `${size}px`); if (tile.offsetWidth <= most && words.scrollHeight <= card.clientHeight - 56) break; }
   const svg = document.querySelector(".post-picture svg");
   const small = svg ? Math.min(99, ...[...svg.querySelectorAll("text")].filter((t) => t.textContent.trim()).map((t) => t.getBoundingClientRect().height).filter(Boolean)) : 99;
-  const box = svg?.getBoundingClientRect();
+  const box = (svg ?? document.querySelector(".post-picture img"))?.getBoundingClientRect();
   return { blank: Boolean(document.querySelector(".post-picture")) && !document.querySelector(".post-picture .board") && !(box?.width > 100 && box.height > 60), over: words.scrollHeight > card.clientHeight - 40 || words.scrollWidth > words.clientWidth + 1, small };
 }
 const CSS = `
@@ -88,7 +89,15 @@ const CSS = `
   .post-source { margin: 22px 0 0; max-width: none; font: 400 22px/1.3 var(--text); }
   .post-picture { min-width: 0; }
   .post-host { width: 100%; height: auto; max-height: 540px; margin: 0; }
-  .post-host svg { display: block; width: 100%; height: auto; max-height: 540px; }`;
+  .post-host svg { display: block; width: 100%; height: auto; max-height: 540px; }
+  .post-host img { display: block; width: 100%; border-radius: 8px; }`;
+
+/** A game draws on a canvas, and its score board is type on a panel. Neither has an svg to keep, so take a photo. */
+async function photograph(page, picture) {
+  const host = picture && picture !== "board" && await page.$(picture);
+  if (!host || !(await host.evaluate((n) => n.matches("[data-photo]")))) return null;
+  return { data: await host.screenshot({ encoding: "base64" }), about: await host.evaluate((n) => n.dataset.photo) };
+}
 
 const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: true, args: process.getuid?.() === 0 ? ["--no-sandbox"] : [] });
 let failed = 0;
@@ -110,7 +119,7 @@ await Promise.all([1, 2, 3].map(async () => {
     const inPost = numbers(entry.e.text);
     for (const n of numbers(big ?? "")) if (!inPost.has(n)) say(`the main number ${n} is not in the post`);
     for (const n of numbers([big ?? "", line, ...facts.map((f) => f[0])].join(" "))) if (!inPage.has(n)) say(`${n} is not on ${path}${inPost.has(n) ? ", only in the post" : ""}`);
-    const made = await page.evaluate(compose, { picture, big, line, facts, source });
+    const made = await page.evaluate(compose, { picture, big, line, facts, source, photo: await photograph(page, picture) });
     if (made.problem) { say(made.problem); continue; }
     await page.addStyleTag({ content: CSS });
     await page.setViewport({ width: 1200, height: 675 });

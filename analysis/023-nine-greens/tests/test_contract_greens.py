@@ -82,37 +82,81 @@ def test_bad_mode():
         g.expected_putts("practice", 15)
 
 
-@pytest.mark.parametrize("mode,hcp,putts,want", [
-    ("regular", 15, 16, "beat"), ("regular", 15, 17, "tied"), ("regular", 15, 18, "lost"),
-    ("regular", 0, 15, "beat"), ("regular", 0, 16, "tied"), ("regular", 0, 17, "lost"),
-    ("major", 15, 17, "beat"), ("major", 15, 18, "tied"), ("major", 15, 19, "lost")])
-def test_verdict(mode, hcp, putts, want):
-    assert g.verdict(mode, hcp, putts) == want
+LEVELS = [
+    (13, "tour", None, "Tour Pro", "Quit your job. Tell your boss we said so."),
+    (14, "scratch", 0, "Scratch", "Your friends have stopped betting you."),
+    (15, "1-5", 3, "The Stick", "Nobody in your group offers you strokes."),
+    (16, "6-10", 8, "The Sandbagger", "And that's the handicap you're telling people?"),
+    (17, "11-15", 13, "The Weekend Warrior", "Dangerous on Saturday. Missing by Sunday."),
+    (18, "16-20", 18, "The Bogey Machine", "Reliable. In the worst way."),
+    (19, "21-25", 23, "The Hack", "The putter says it was you."),
+    (20, "26-30", 28, "The Certified Hack", "Somebody yelled fore. On a putt."),
+    (21, "30+", None, "The Lawn Mower", "You covered more grass than the greens crew.")]
 
 
-@pytest.mark.parametrize("hcp,putts,course,want", [
-    (15, 16, "Bethpage Black", "You beat a 15 handicap at Bethpage Black."),
-    (15, 17, "Bethpage Black", "You tied a 15 handicap at Bethpage Black."),
-    (15, 19, "Bethpage Black", "A 15 handicap beats you at Bethpage Black."),
-    (8, 12, None, "You beat an 8 handicap on today's mix."),
-    (11, 20, None, "An 11 handicap beats you on today's mix."),
-    (18, 12, "Bethpage Black", "You beat an 18 handicap at Bethpage Black.")])
-def test_result_line(hcp, putts, course, want):
-    assert g.result_line("regular", hcp, putts, course) == want
+@pytest.mark.parametrize("putts,key,number,name,tagline", LEVELS)
+def test_level_and_its_middle_number(putts, key, number, name, tagline):
+    want = {"key": key, "number": number, "name": name, "tagline": tagline}
+    assert g.level("regular", putts) == want == g.level("major", putts + 1)
+
+
+def test_level_ends():
+    assert g.level("regular", 9)["key"] == g.level("major", 9)["key"] == g.level("major", 14)["key"] == "tour"
+    assert g.level("regular", 81)["key"] == g.level("major", 22)["key"] == "30+"
+    with pytest.raises(ValueError):
+        g.level("practice", 16)
+
+
+# Each value sits well inside its fifth of 1.4 to 3.6 ft, so rounding in the last digit cannot move it.
+@pytest.mark.parametrize("miss_ft,step", [
+    (0.1, 0), (1.3, 0), (1.6, 0), (1.8, 0), (1.9, 1), (2.2, 1), (2.35, 2), (2.65, 2), (2.8, 3), (3.1, 3), (3.2, 4), (3.5, 4), (3.7, 4), (30, 4)])
+@pytest.mark.parametrize("putts,best", [(15, 1), (16, 6), (17, 11), (18, 16), (19, 21), (20, 26)])
+def test_level_number_follows_the_misses(putts, best, miss_ft, step):
+    assert g.level("regular", putts, miss_ft)["number"] == g.level("major", putts + 1, miss_ft)["number"] == best + step
+
+
+@pytest.mark.parametrize("miss_ft", [None, 0.2, 9])
+def test_misses_never_move_the_level(miss_ft):
+    for putts, key, number, name, _ in LEVELS:
+        v = g.level("regular", putts, miss_ft)
+        assert (v["key"], v["name"]) == (key, name)
+        if not number:  # Tour, scratch and 30+ hold no number to pick
+            assert v["number"] == number
+
+
+@pytest.mark.parametrize("mode,putts,miss_ft,course,want", [
+    ("regular", 17, 2.0, "Bethpage Black", "You putted like a 12 handicap at Bethpage Black."),
+    ("regular", 17, 1.0, "Bethpage Black", "You putted like an 11 handicap at Bethpage Black."),
+    ("regular", 16, None, None, "You putted like an 8 handicap on today's mix."),
+    ("major", 19, None, "Bethpage Black", "You putted like an 18 handicap at Bethpage Black."),
+    ("regular", 15, 1.0, None, "You putted like a 1 handicap on today's mix."),
+    ("regular", 12, None, None, "You putted like a Tour pro on today's mix."),
+    ("regular", 14, 3.0, "Bethpage Black", "You putted like a scratch golfer at Bethpage Black."),
+    ("major", 25, 2.0, "Bethpage Black", "You putted like a 30-plus handicap at Bethpage Black.")])
+def test_result_line(mode, putts, miss_ft, course, want):
+    assert g.result_line(mode, putts, miss_ft, course) == want
 
 
 def test_share_text():
-    s = [1, 2, 1, 2, 2, 1, 2, 4, 1]
-    assert g.share_text("regular", 15, s, "20261229", "Bethpage Black") == (
-        "Nine Greens at Bethpage Black: 16 putts\n🔴🟢🔴🟢🟢🔴🟢⚪🔴\n"
-        "A 15 handicap takes about 16.7. Your turn.\ndoglegdata.com/nine-greens/?d=20261229")
-    assert g.share_text("regular", 8, s, "20270102").split("\n")[::2] == [
-        "Nine Greens, the Saturday mix: 16 putts", "An 8 handicap takes about 16.3. Your turn."]
-    major = g.share_text("major", 15, [2] * 9, "20261229", "Bethpage Black").split("\n")
-    assert major == [
+    s = [1, 2, 1, 2, 2, 1, 2, 4, 2]
+    assert g.share_text("regular", s, "20261229", 2.0, "Bethpage Black") == (
+        "Nine Greens at Bethpage Black: 17 putts\n🔴🟢🔴🟢🟢🔴🟢⚪🟢\n"
+        "I putted like a 12 handicap: The Weekend Warrior. Your turn.\ndoglegdata.com/nine-greens/?d=20261229")
+    assert g.share_text("regular", s[:8] + [1], "20270102").split("\n")[::2] == [
+        "Nine Greens, the Saturday mix: 16 putts", "I putted like an 8 handicap: The Sandbagger. Your turn."]
+    assert g.share_text("major", [2] * 9, "20261229", None, "Bethpage Black").split("\n") == [
         "Nine Greens, The Major at Bethpage Black: 18 putts", "🟢" * 9,
-        "On greens of normal speed a 15 handicap takes about 17.8. Your turn.",
+        "I putted like a 13 handicap: The Weekend Warrior. Your turn.",
         "doglegdata.com/nine-greens/?d=20261229&m=major"]
+    assert g.share_text("major", [2] * 9, "20270102").split("\n")[0] == "Nine Greens, The Major on the Saturday mix: 18 putts"
+
+
+@pytest.mark.parametrize("scores,line", [
+    ([1] * 9, "I putted like a Tour pro. Your turn."),
+    ([1] * 4 + [2] * 5, "I putted like a scratch golfer. Your turn."),
+    ([3] * 9, "I putted like a 30-plus handicap: The Lawn Mower. Your turn.")])
+def test_share_text_at_the_ends(scores, line):
+    assert g.share_text("regular", scores, "20261230", None, "Bethpage Black").split("\n")[2] == line
 
 
 @pytest.mark.parametrize("putts,totals,want", [
@@ -293,10 +337,10 @@ def test_day_entry_before_launch():
     ("", {}), ("d=20270101", {"d": "20270101"}), ("d=20261230", {"d": "20261230"}),
     ("d=20261229", {}), ("d=20270111", {}), ("d=20270230", {}), ("d=2027011", {}), ("d=tomorrow", {}),
     ("m=major", {"m": "major"}), ("m=practice", {"m": "practice"}), ("m=MAJOR", {}),
-    ("h=0", {"h": 0}), ("h=30", {"h": 30}), ("h=31", {}), ("h=-1", {}), ("h=4.5", {}), ("h=", {}),
+    ("h=0", {}), ("h=30", {}), ("h=", {}),
     ("r=212", {"r": "212"}), ("r=121221141", {"r": "121221141"}), ("r=1212211412", {}), ("r=102", {}), ("r=1a", {}),
-    ("m=practice&r=12", {"m": "practice"}), ("m=major&r=%31%32&h=8", {"m": "major", "r": "12", "h": 8}),
-    ("d=20270101&d=20270102", {"d": "20270101"}), ("r=+1", {}), ("x=1&h=12", {"h": 12})])
+    ("m=practice&r=12", {"m": "practice"}), ("m=major&r=%31%32&h=8", {"m": "major", "r": "12"}),
+    ("d=20270101&d=20270102", {"d": "20270101"}), ("r=+1", {}), ("x=1&h=12&r=2", {"r": "2"})])
 def test_state_from_url(qs, want):
-    base = {"d": "20270110", "m": "regular", "h": None, "r": ""}
+    base = {"d": "20270110", "m": "regular", "r": ""}
     assert g.state_from_url(qs, "20261230", "20270110") == dict(base, **want)

@@ -2,27 +2,27 @@
 
 Read `eval/shared/design-claims.md` first. It holds the ground rules, the eight claims and the output format. This file adds what is specific to this game.
 
-The game asks "Can you outputt a 15 handicap?" The player putts nine real greens a day, seen from behind the ball, and compares the putts taken with what a golfer of a chosen handicap takes. Players use a phone with one thumb, readers a laptop.
+The game asks "What handicap do you putt like?" The player putts nine real greens a day, seen from behind the ball, and the round ends on a level: Tour pro, scratch, a handicap from 1 to 30, or 30+. Each level has a nickname and a tagline. The scale is the site's own, made for fun. Players use a phone with one thumb, readers a laptop.
 
 ## The two first screens
 
 - **In play.** The answer is the putt to be hit: its length, with the rise or fall. The picture is the green, and it is the thing you play, so it is the largest element.
-- **After a round.** The answer is the red tile with the number of putts and the line that says who won. The picture shows where the first putts stopped.
-- **Inputs that matter:** the handicap to beat and the mode (regular, The Major, Practice).
+- **After a round.** The answer is the red tile with the level and the line that says it in words. The picture shows where the first putts stopped.
+- **Inputs that matter:** the mode (regular, The Major, Practice). The game asks for no handicap, so a missing one is never a fault.
 - **Source line:** one line crediting the U.S. Geological Survey for the slopes and OpenStreetMap for the shapes.
-- **One tap away:** how to play, the table by handicap, where the greens come from, the sources. On a phone, both full maps.
+- **One tap away:** how to play, the levels and what real golfers take, where the greens come from, the sources. On a phone, both full maps.
 
 ## What the claims mean here
 
 ### c1 answer_readable
 - In play, the length of the putt is the largest number outside the picture, with its unit. A white tile passes.
-- After a round, the red number is the largest on screen and the bold line under it names the winner.
+- After a round, the level in the red tile (a number, or "Tour pro", "Scratch", "30+") is the largest text on screen, and the line with it says "You putted like".
 
 ### c2 inputs_clear
-- The handicap to beat and the chosen mode are visible, and the chosen mode looks different from the others.
+- The three modes are visible, and the chosen one looks different from the others.
 
 ### c3 numbers_visible
-- In play: the length, the rise or fall, the green speed and the hole number. After: the putts and what the chosen handicap takes.
+- In play: the length, the rise or fall, the green speed and the hole number. After: the level, the putts, the one-putts and how far away the missed first putts stopped.
 
 ### c4 controls_reachable
 - In play the view itself is the control. One line of help says how to putt. The help buttons are thumb sized on a phone.
@@ -37,16 +37,18 @@ The game asks "Can you outputt a 15 handicap?" The player putts nine real greens
 - After a round, the red tile leads.
 
 ### c7 honest_framing
-- What a handicap or a Tour pro takes says "estimate" beside it or in the line under it.
-- Nothing says the game measures real putting or gives the player a handicap.
+- What a real golfer takes says "estimate" beside it, over it or in the line under it.
+- After a round, a line in sight says the scale is made for fun and that luck decides a lot of one round.
+- "You putted like a 12 handicap" passes, since it speaks of this round. Fail a line that says the game measures real putting or tells players what their handicap is.
 - A round marked as an example says so on screen.
-- In The Major, the page says the handicap figure comes from greens of normal speed. It may sit one tap away while a round is in play.
+- That The Major's figures for real golfers come from greens of normal speed may sit one tap away.
 
 ### c8 polish
 - The slope colors run from pale green through yellow to orange. No red on the green except the reader's line.
 - A red tile on the card for a one-putt does not compete with the answer: it is small and it marks the reader's own data.
-- "8 ft", "Stimp 10" and "16.7" stay on one line.
+- "8 ft", "Stimp 10", "2.5 ft" and "30-plus" stay on one line.
+- The nickname and the tagline read as one joke under the answer, quieter than the level.
 
 ## Not yours to grade
 
-Whether the slopes, the break or the expected putts are right is not yours to grade.
+Whether the slopes, the break, the level or the expected putts are right is not yours to grade. Nor is the taste of the jokes.
