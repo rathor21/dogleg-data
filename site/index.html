@@ -120,6 +120,19 @@
   </div>
 </section>
 
+<section class="band is-rough is-tall" aria-labelledby="featured-h">
+  <div class="wrap duo is-beside">
+    <div>
+      <p><b>Featured tool: Ball flight lab</b></p>
+      <h2 id="featured-h">Why does your ball curve?</h2>
+      <p class="lead">Set the path, face, attack angle and club speed, and watch the shot fly. Compare two shots, or see nine shot shapes at once.</p>
+      <p class="after"><a class="btn is-green" href="ball-flight/tool.html">Open the ball flight lab</a></p>
+      <p class="note after needs-js" id="featured-note">The picture shows an average amateur's driver with the path 4 degrees left and the face square. The numbers are estimates from our model, fitted to TrackMan averages.</p>
+    </div>
+    <div class="picture is-featured" id="featured-shot"></div>
+  </div>
+</section>
+
 <section class="band" id="tools">
   <div class="wrap">
     <h2>Tools</h2>
@@ -192,8 +205,8 @@
     <h2>How we make the numbers</h2>
     <p class="lead">We name the source of each number and label the estimates. A team of AI agents builds and tests the tools, and all the code is public. <a href="about/#agents">See how the agents work</a>.</p>
     <ol class="parts">
-      <li><h3>Source log</h3><p>We write down where each input came from. The repo has <span data-count="logs">22</span> logs.</p></li>
-      <li><h3>Python model</h3><p>We build and test each tool in Python first. The repo has <span data-count="tests">985</span> tests.</p></li>
+      <li><h3>Source log</h3><p>We write down where each input came from. The repo has <span data-count="logs">23</span> logs.</p></li>
+      <li><h3>Python model</h3><p>We build and test each tool in Python first. The repo has <span data-count="tests">1,032</span> tests.</p></li>
       <li><h3>Browser version</h3><p>We rewrite the model in JavaScript so it runs on your phone.</p></li>
       <li><h3>Parity check</h3><p><span data-count="parity">21</span> test suites compare the two versions and fail if the answers differ.</p></li>
     </ol>
@@ -239,6 +252,7 @@
 <script type="module">
 import { handicap, flip } from "./assets/js/dd.js";
 import { start } from "./assets/js/home.js";
+import "./assets/js/featured.js";
 start({ handicap, flip }).catch(() => {
   document.getElementById("board-note").textContent = "The numbers for other handicaps did not load. These are for a 15. Reload the page to try again.";
 });
