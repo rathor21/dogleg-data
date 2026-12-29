@@ -56,7 +56,7 @@ def tiles(slug, box, depth=0):
     raise SystemExit(f"{slug}: OpenStreetMap did not answer")
 
 
-def rings(parts):
+def rings(parts, force=False):
     """Join a relation's outer ways end to end."""
     parts = [list(p) for p in parts if len(p) > 1]
     while parts:
@@ -70,10 +70,11 @@ def rings(parts):
                     parts.remove(p)
                     joined = True
                     break
-        yield a
+        if force or a[0] == a[-1]:  # a piece that leaves the download is no shape: closed by force, a canal became a lake
+            yield a
 
 
-def shapes(paths):
+def shapes(paths, close=None):
     nodes, ways, found = {}, {}, {}
     roots = [ET.parse(p).getroot() for p in paths]
     for r in roots:
@@ -86,7 +87,7 @@ def shapes(paths):
     for r in roots:
         for e in r.iter("relation"):
             outer = [ways[m.get("ref")] for m in e.iter("member") if m.get("role") != "inner" and m.get("ref") in ways]
-            found["relation/" + e.get("id")] = (tags(e), list(rings(outer)))
+            found["relation/" + e.get("id")] = (tags(e), list(rings(outer, e.get("id") == close)))
     return found
 
 
@@ -206,7 +207,7 @@ def read(slug):
     c = COURSES[slug]
     lat, lon = c["at"]
     w, h = c.get("size", (0.0155, 0.0125))
-    found = shapes(tiles(slug, (lon - w, lat - h, lon + w, lat + h)))
+    found = shapes(tiles(slug, (lon - w, lat - h, lon + w, lat + h)), c.get("close"))
     holes = pick_holes(c, found)
     greens = [r[0] for t, r in found.values() if t.get("golf") == "green" and r and len(r[0]) > 4]
     end = holes[1][1][-1]

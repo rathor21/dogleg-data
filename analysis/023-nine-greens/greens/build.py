@@ -28,7 +28,7 @@ KIND = {"regular": "up side down side up down side up side".split(), "major": "s
 RULES = {"regular": (3.099, 5.999), "major": (2.599, 4.499)}  # percent at the hole, on the line
 EDGE = (3.505, 1.505)  # m from the hole and from the ball to the edge
 TRIES, ENOUGH = 24000, 14
-WEEKS = 10  # 60 single-course days, so ten courses take turns and the calendar can start again
+WEEKS = 9  # 54 single-course days, so nine courses take turns and the calendar can start again
 MIXES = 5
 
 

@@ -26,9 +26,9 @@
 ## Build, attempt 1
 
 - 2026-12-29. The conductor session wrote `greens.py`, `site/nine-greens/greens.js` and the course script; a builder wrote `workers/scores/`.
-- Ten courses qualify, one more than the contract needs. Tried and dropped, with reasons, in `greens/courses.py`: Chambers Bay, George Wright, Presidio, Rancho Park (no fair putt on some greens), the Irish course at Whistling Straits (file over 150 KB), Bethpage Red (no survey answer). No rule was loosened.
+- Nine courses qualify, the number the contract needs, with none to spare. Tried and dropped, with reasons, in `greens/courses.py`: Chambers Bay, George Wright, Presidio, Rancho Park (no fair putt on some greens), the Irish course at Whistling Straits (file over 150 KB), Bethpage Red (no survey answer), Harbour Town (greens rebuilt in 2025, after the survey). No rule was loosened.
 - Pinehurst No. 2, Pebble Beach, TPC Sawgrass, Erin Hills and Bandon Dunes have no 1 m survey in the USGS catalog. Pasatiempo and Bay Hill were left out by hand: the first rebuilt its greens after the survey, the second sells tee times to its guests.
 - The USGS catalog lists some surveys its image service hands out as an empty picture (Cog Hill, 2022). The script takes the newest one that answers and keeps its name and date.
-- Ten courses over six days a week fill ten weeks, so the calendar runs 70 days. Sixty-three would bring a course back after five days at the repeat.
+- Looking at drawings of every green caught two faults no test did. A canal cut at the edge of the download closed into a lake over all of Cog Hill, and the fix then removed Lake Michigan from Whistling Straits.
 - Ground more than 3 m off the green is stored to a centimeter, and sand under 100 square meters more than 60 m from the green is dropped from the map. That took the largest file from 246 KB to 128 KB.
 - A survey is older than the course in places. The page must say a green may have changed since it was flown.
