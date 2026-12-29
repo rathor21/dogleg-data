@@ -45,6 +45,9 @@ Any agent proposes a lesson through a PR. The evaluator merges it or rejects it;
 - When a source does not say what the contract says it does, drop the claim and tell the evaluator; the label "our reading" does not repair it. Tool 022 tied a blocked-to-mixed switch to S18's 70%, which S18 gives as a practice level. ([PR 171](https://github.com/rathor21/dogleg-data/pull/171))
 - A correction to page copy also covers the images shot from it. Tool 022's queued scorecard image still printed the wrong 70% line. ([PR 171](https://github.com/rathor21/dogleg-data/pull/171))
 - One number per screen gets display size. Tool 022's 0.63 and 0.23 competed with the settings beside them at laptop width and cost c6 one case. ([PR 171](https://github.com/rathor21/dogleg-data/pull/171))
+- Draw every data file and look at it before the page exists. Game 023's 34 course tests passed while a cut-off canal covered all of Cog Hill in water, and the fix then removed Lake Michigan. ([PR 209](https://github.com/rathor21/dogleg-data/pull/209))
+- Check that a source is newer than the thing it describes. Harbour Town rebuilt its greens after its elevation survey, and only a search for the course's own news showed it. ([PR 209](https://github.com/rathor21/dogleg-data/pull/209))
+- When a score compares players, save the outcome the moment the player commits. Game 023 saved a putt once the ball stopped, so a reload in the roll erased a bad one. ([PR 209](https://github.com/rathor21/dogleg-data/pull/209))
 
 ## Posting
 

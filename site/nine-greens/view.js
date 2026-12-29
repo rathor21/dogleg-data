@@ -60,7 +60,7 @@ export function tagText(ft, riseIn) {
 /** The line of help before a first putt. */
 export function tip({ mode, k, keys, practiced }) {
   const how = keys ? "Drag back anywhere on the green and let go, or use the arrow keys and Enter." : "Pull back anywhere on the green, then let go.";
-  if (mode === "major") return k ? "Read the slope from the map and the ground." : `${how} No grid, no numbers, no gimmes. Read the map.`;
+  if (mode === "major") return k ? "Pull back and let go. Read the slope from the map and the ground." : `${how} No grid, no numbers, no gimmes. Read the map.`;
   if (!k) return `${how} On level ground the ball reaches the red dot with a foot to spare. ${practiced ? "Aim for the slope." : "New here? Try Practice."}`;
   return "Count the sideways arrows from ball to cup, diagonal ones as half. Aim an inch and a half to the high side for each.";
 }
