@@ -1,6 +1,6 @@
 // Every sentence and number the page prints. No page access, so play.js, scripts/seo/prerender.mjs and
 // tests/parity.mjs all print the same words. analysis/023-nine-greens/export.py mirrors screen().
-import { FT, IN, LENGTHS, LEVELS, STIMP, countRead, dayEntry, expectedPutts, golfer, height, level, oneDecimal, onePuttPct, playsLikeFt, resultLine, stateFromUrl, threePuttPct } from "./greens.js";
+import { FT, IN, LENGTHS, LEVELS, RH, STIMP, breakIn, countIn, countRead, dayEntry, expectedPutts, golfer, height, level, oneDecimal, onePuttPct, playsLikeFt, resultLine, sideWord, solve, stateFromUrl, threePuttPct } from "./greens.js";
 
 const halfUp = (x) => Math.floor(x + 0.5);
 const sum = (xs) => xs.reduce((a, b) => a + b, 0);
@@ -38,6 +38,12 @@ export function where({ mode, file, course, day, today }) {
   return `${now ? "Today" : dayWords(day)}: the ${nine} at ${course}.`;
 }
 
+/** A putt with no rise can still break a foot or two, so "Level" alone would mislead. The Major keeps the side to itself. */
+function levelWords(mode, ground, ball, cup, stimp) {
+  const v = solve(ground, ball, cup, stimp), way = v && sideWord(breakIn(ball, cup, v));
+  return !way ? "Level" : mode === "major" ? "Level, with break" : `Level, breaks ${way}`;
+}
+
 /** The putt to be hit. `ft` is the card's length for a first putt, null from any later lie. */
 export function puttWords({ mode, ground, ball, cup, ft, label, number }) {
   const stimp = STIMP[mode] ?? STIMP.regular;
@@ -46,7 +52,7 @@ export function puttWords({ mode, ground, ball, cup, ft, label, number }) {
   return {
     hole: `${mode === "practice" ? "Putt" : "Hole"} ${number}${label ? `, ${label}` : ""}`,
     length: `${ft ?? (real < 9.95 ? oneDecimal(real) : halfUp(real))} ft`,
-    rise: inches ? `${rise > 0 ? "Uphill" : "Downhill"} ${inches} in` : "Level",
+    rise: inches ? `${rise > 0 ? "Uphill" : "Downhill"} ${inches} in` : levelWords(mode, ground, ball, cup, stimp),
     speed: `Green speed: Stimp ${stimp}`,
   };
 }
@@ -57,12 +63,14 @@ export function tagText(ft, riseIn) {
   return `${ft < 9.95 ? oneDecimal(ft) : halfUp(ft)} ft${inches ? ` ${riseIn > 0 ? "▲" : "▼"}${inches} in` : ", level"}`;
 }
 
-/** The line of help before a first putt. */
-export function tip({ mode, k, keys, practiced }) {
+const INCHES = { 1: "an inch", 1.5: "an inch and a half", 2.5: "two and a half inches" }; // countIn(), in words
+
+/** The line of help before a first putt. `ft` is the length on the card. */
+export function tip({ mode, k, ft, keys, practiced }) {
   const how = keys ? "Drag back anywhere on the green and let go, or use the arrow keys and Enter." : "Pull back anywhere on the green, then let go.";
   if (mode === "major") return k ? "Pull back and let go. Read the slope from the map and the ground." : `${how} No grid, no numbers, no gimmes. Read the map.`;
   if (!k) return `${how} On level ground the ball reaches the red dot with a foot to spare. ${practiced ? "Aim for the slope." : "New here? Try Practice."}`;
-  return "Count the sideways arrows from ball to cup, diagonal ones as half. Aim an inch and a half to the high side for each.";
+  return `Count the sideways arrows from ball to cup, diagonal ones as half. From ${ft} feet, aim ${INCHES[countIn(ft)]} to the high side for each.`;
 }
 
 const half = (n) => String(n).replace("0.5", "½").replace(".5", "½");
@@ -80,7 +88,7 @@ export function coach({ k, ground, ball, cup }) {
   const toward = Math.sign(read.count), terms = read.squares.slice().reverse().map((s) => s * toward);
   const total = terms.map((s, i) => (i ? `${s < 0 ? "−" : "+"} ` : s < 0 ? "−" : "") + half(Math.abs(s))).join(" ");
   const way = toward > 0 ? ["right", "left"] : ["left", "right"], all = terms.every((s) => s >= 0) ? "all to the" : "to the";
-  return `Count the arrows from ball to cup: ${total} = ${half(n)}, ${all} ${way[0]}. Each is worth an inch and a half, so aim ${half(Math.abs(read.aim_in))} inches ${way[1]}, at the ring. ${pull}.`;
+  return `Count the arrows from ball to cup: ${total} = ${half(n)}, ${all} ${way[0]}. From ${halfUp(ft)} feet each is worth ${INCHES[countIn(ft)]}, so aim ${half(Math.abs(read.aim_in))} inches ${way[1]}, at the ring. ${pull}.`;
 }
 
 export function away(m) {
@@ -88,24 +96,40 @@ export function away(m) {
   return inches < 24 ? count(inches, "inch").replace("inchs", "inches") : `${Math.floor(inches / 12)} ft ${inches % 12} in`;
 }
 
+/** "low" when the ball went by on the side the ground falls to, "high" on the other. `aimIn` is where the putt that goes in starts. Null for a straight putt, a short one, or one that ran over the hole. */
+export function missSide(path, ball, cup, aimIn) {
+  const dx = cup[0] - ball[0], dy = cup[1] - ball[1], d = Math.hypot(dx, dy), way = sideWord(aimIn);
+  const by = path.find((p) => ((p[0] - cup[0]) * dx + (p[1] - cup[1]) * dy) / d >= 0);
+  if (!way || !by) return null;
+  const right = ((by[0] - cup[0]) * dy - (by[1] - cup[1]) * dx) / d;
+  return Math.abs(right) < RH ? null : right > 0 === (way === "right") ? "low" : "high";
+}
+
 /** The word over the view when a ball stops. */
-export function call({ holed, gimme, first, short, left, ft }) {
+export function call({ holed, gimme, first, short, left, ft, side }) {
   if (holed) return first && ft >= 20 ? "Bomb!" : "In the hole";
   if (gimme) return "Gimme";
   if (short) return left > 5 * FT ? "Way short" : "Short";
-  return left > 6 * FT ? "Way by" : "Missed";
+  return left > 6 * FT ? "Way by" : side ? `Missed ${side}` : "Missed";
 }
 
 /** Pace and aim, each against the putt that goes in. */
 const graded = (grade) => (grade === "Pace: good. Aim: good." ? `${grade} It slid by the edge.` : grade);
 
-export function afterMiss({ left, offGreen, grade }) {
-  return `${away(left)} away. ${offGreen ? "Off the green, so you putt from the edge. " : ""}${grade ? `${graded(grade)} ` : ""}Putt again.`;
+const missed = (side, left) => `${side ? `Missed ${side}, ` : ""}${away(left)} away`;
+
+export function afterMiss({ left, offGreen, grade, side }) {
+  return `${missed(side, left)}. ${offGreen ? "Off the green, so you putt from the edge. " : ""}${grade ? `${graded(grade)} ` : ""}Putt again.`;
+}
+
+/** Over the next putt: the advice was for the last one, and this one is shorter. */
+export function fromHere({ grade, ft }) {
+  return `${grade ? `Your last putt. ${graded(grade)} ` : ""}From here, aim ${INCHES[countIn(ft)]} to the high side for each arrow.`;
 }
 
 /** After a hole: how it went and nothing else. The putts so far have their own place. */
-export function afterHole({ mode, putts, gimme, picked, left, grade, last }) {
-  const said = `${putts === 1 ? "One putt." : `${putts} putts.`}${gimme ? ` ${away(left)} away, picked up.` : ""}${grade ? ` ${graded(grade)}` : ""}`;
+export function afterHole({ mode, putts, gimme, picked, left, grade, last, side }) {
+  const said = `${putts === 1 ? "One putt." : `${putts} putts.`}${gimme ? ` ${missed(side, left)}, picked up.` : ""}${grade ? ` ${graded(grade)}` : ""}`;
   if (picked) return `${said} Nine is the most for one hole.`;
   return mode === "practice" && last ? `${said} That is the whole read: count, aim, then pace.` : said;
 }
@@ -146,9 +170,13 @@ export function exampleStops(scores) {
 /** One line on the misses, from four missed first putts up. */
 export function missLine(stops) {
   const missed = stops.filter((s) => !s.holed), short = missed.filter((s) => s.y < 0).length, long = missed.length - short;
+  const low = missed.filter((s) => s.side === "low").length, high = missed.filter((s) => s.side === "high").length;
   if (missed.length < 4 || short === long) return "";
   if (short > long) return `${short} of your ${missed.length} missed first putts came up short. <a href="../putting-speed/">See how hard to hit a putt</a>`;
-  return `${long} of your ${missed.length} missed first putts went past or wide. <a href="../putt-start-line/">See why putts miss left or right</a>`;
+  const lab = '<a href="../putt-start-line/">See why putts miss left or right</a>';
+  if (low > high && 2 * low >= long) return `${low} of your ${missed.length} missed first putts missed low. They broke more than you aimed for, so aim farther to the high side. ${lab}`;
+  if (high > low && 2 * high >= long) return `${high} of your ${missed.length} missed first putts missed high. They broke less than you aimed for, so aim closer to the hole. ${lab}`;
+  return `${long} of your ${missed.length} missed first putts went past or wide. ${lab}`;
 }
 
 /** One number for a level, so the best one can be kept: -1 for a Tour pro, 0 for scratch, 1 to 30, 31 past that. */

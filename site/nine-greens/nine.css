@@ -179,6 +179,7 @@
 
 /* On a small view a long course name wraps, so the flag stays clear. */
 @media (max-width: 620px), (max-height: 480px) { #putt > :first-child { width: max-content; max-width: 142px; white-space: normal; } }
+@media (max-width: 350px) { #rise { width: max-content; max-width: 104px; white-space: normal; } } /* "Level, breaks right" would cover the flag */
 
 /* A phone held sideways: the view on the left, the rest beside it. */
 @media (max-height: 480px) and (min-width: 621px) {

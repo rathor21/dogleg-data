@@ -6,6 +6,7 @@ Run it again after any change to greens.py or to site/nine-greens/data/. It writ
   results/expected.csv    expected putts by mode, for handicaps 0 to 30 and the Tour
   results/levels.csv      the level for each number of putts, by mode and by how far the first putts missed
   results/count.csv       random putts on the shipped greens at Stimp 10, holed by the count and holed aimed at the cup
+  results/daily.csv       the same for the first putts of every regular nine, hole by hole, at the pace Practice teaches
   results/published.json  what the page prints for each browser scenario in eval/nine-greens/cases.json, on launch day
   site/nine-greens/tests/parity_fixture.json   rows that tests/parity.mjs replays against greens.js
 
@@ -141,6 +142,24 @@ def count_rows(pool):
     return [(lo, hi, n, f"{100 * c / n:.2f}", f"{100 * s / n:.2f}") for (lo, hi), (n, c, s) in total.items()]
 
 
+def daily_part(name):
+    """The nine first putts of a regular nine, each at the pace Practice teaches: the dot reads the length plus the rise, in feet."""
+    nine, out = g.load_nine(path(name)), []
+    for k, ft in enumerate(g.LENGTHS["regular"]):
+        p = putt(nine, k, "regular")
+        ball, cup = p["ball"], p["hole"]
+        real = math.hypot(cup[0] - ball[0], cup[1] - ball[1]) / g.FT
+        speed = g.dot_speed(max(1, g.plays_like_ft(real, rise_in(p), 10)), 10)
+        out.append((k + 1, ft, aimed(p, ball, cup, speed, g.count_read(p, ball, cup)["aim_in"]), aimed(p, ball, cup, speed, 0)))
+    return out
+
+
+def daily_rows(pool, days):
+    names = sorted({d["regular"] for d in days})
+    holes = zip(*pool.map(daily_part, names))
+    return [(h[0][0], h[0][1], len(h), sum(x[2] for x in h), sum(x[3] for x in h)) for h in holes]
+
+
 # ---------------------------------------------------------------- the parity fixture
 
 MISSES = (None, 0, 1.4, 1.84, 2, 2.28, 2.5, 2.72, 3, 3.16, 3.6, 9)  # feet, on and around the steps
@@ -202,6 +221,9 @@ def fixture(pool, days):
         "share_text": rows("share_text", [(m, card(), "20270115", ft, c) for m in modes for ft in (None, 0.8, 1.9, 2.4, 3.1, 5) for c in courses for _ in range(3)]),
         "level": rows("level", [(m, n, ft) for m in modes for n in range(9, 26) for ft in (*MISSES, *(rnd.uniform(0, 5) for _ in range(4)))]),
         "rank_line": rows("rank_line", [(rnd.randint(12, 23), totals(n)) for n in range(0, 12) for _ in range(3)] + [(9, {"20": 500}), (30, {"20": 500}), (16, {"16": 50})]),
+        "count_in": rows("count_in", [(x / 4,) for x in range(4, 180)]),
+        "break_in": rows("break_in", [((turn(), turn()), (turn(), turn()), (turn(), turn())) for _ in range(40)]),
+        "side_word": rows("side_word", [(x / 4,) for x in range(-20, 21)]),
         "arrows": rows("arrows", [(x / 20,) for x in range(0, 120)]),
         "side_value": rows("side_value", [(x / 2,) for x in range(0, 181)]),
         "plays_like_ft": rows("plays_like_ft", [(rnd.uniform(2, 40), rnd.uniform(-20, 20), s) for s in (10, 12) for _ in range(20)]),
@@ -245,6 +267,11 @@ def rise_in(p):
     return (g.height(p, *p["hole"]) - g.height(p, *p["ball"])) / g.IN
 
 
+def level_words(mode, p, stimp):
+    way = g.side_word(g.break_in(p["ball"], p["hole"], g.solve(p, p["ball"], p["hole"], stimp)))
+    return "Level" if way is None else "Level, with break" if mode == "major" else f"Level, breaks {way}"
+
+
 def putt_words(mode, p, ft, label, number):
     stimp = g.STIMP.get(mode, 10)
     rise = rise_in(p)
@@ -252,7 +279,7 @@ def putt_words(mode, p, ft, label, number):
     return {
         "hole": f"{'Putt' if mode == 'practice' else 'Hole'} {number}" + (f", {label}" if label else ""),
         "length": f"{ft} ft",
-        "rise": f"{'Uphill' if rise > 0 else 'Downhill'} {inches} in" if inches else "Level",
+        "rise": f"{'Uphill' if rise > 0 else 'Downhill'} {inches} in" if inches else level_words(mode, p, stimp),
         "speed": f"Green speed: Stimp {stimp}",
     }
 
@@ -313,6 +340,7 @@ def main():
     with ProcessPoolExecutor() as pool:
         write_json(os.path.join(SITE, "tests", "parity_fixture.json"), fixture(pool, calendar["days"]))
         write_csv("count.csv", ("lo_ft", "hi_ft", "putts", "count_holed_pct", "straight_holed_pct"), count_rows(pool))
+        write_csv("daily.csv", ("hole", "ft", "putts", "count_holed", "straight_holed"), daily_rows(pool, calendar["days"]))
 
 
 if __name__ == "__main__":

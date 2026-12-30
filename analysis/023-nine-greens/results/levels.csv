@@ -47,102 +47,102 @@ regular,12,3,tour,,Tour Pro
 regular,12,3.16,tour,,Tour Pro
 regular,12,3.6,tour,,Tour Pro
 regular,12,9,tour,,Tour Pro
-regular,13,,tour,,Tour Pro
-regular,13,0,tour,,Tour Pro
-regular,13,1.4,tour,,Tour Pro
-regular,13,1.84,tour,,Tour Pro
-regular,13,2,tour,,Tour Pro
-regular,13,2.28,tour,,Tour Pro
-regular,13,2.5,tour,,Tour Pro
-regular,13,2.72,tour,,Tour Pro
-regular,13,3,tour,,Tour Pro
-regular,13,3.16,tour,,Tour Pro
-regular,13,3.6,tour,,Tour Pro
-regular,13,9,tour,,Tour Pro
-regular,14,,scratch,0,Scratch
-regular,14,0,scratch,0,Scratch
-regular,14,1.4,scratch,0,Scratch
-regular,14,1.84,scratch,0,Scratch
-regular,14,2,scratch,0,Scratch
-regular,14,2.28,scratch,0,Scratch
-regular,14,2.5,scratch,0,Scratch
-regular,14,2.72,scratch,0,Scratch
-regular,14,3,scratch,0,Scratch
-regular,14,3.16,scratch,0,Scratch
-regular,14,3.6,scratch,0,Scratch
-regular,14,9,scratch,0,Scratch
-regular,15,,1-5,3,The Stick
-regular,15,0,1-5,1,The Stick
-regular,15,1.4,1-5,1,The Stick
-regular,15,1.84,1-5,2,The Stick
-regular,15,2,1-5,2,The Stick
-regular,15,2.28,1-5,2,The Stick
-regular,15,2.5,1-5,3,The Stick
-regular,15,2.72,1-5,4,The Stick
-regular,15,3,1-5,4,The Stick
-regular,15,3.16,1-5,5,The Stick
-regular,15,3.6,1-5,5,The Stick
-regular,15,9,1-5,5,The Stick
-regular,16,,6-10,8,The Sandbagger
-regular,16,0,6-10,6,The Sandbagger
-regular,16,1.4,6-10,6,The Sandbagger
-regular,16,1.84,6-10,7,The Sandbagger
-regular,16,2,6-10,7,The Sandbagger
-regular,16,2.28,6-10,7,The Sandbagger
-regular,16,2.5,6-10,8,The Sandbagger
-regular,16,2.72,6-10,9,The Sandbagger
-regular,16,3,6-10,9,The Sandbagger
-regular,16,3.16,6-10,10,The Sandbagger
-regular,16,3.6,6-10,10,The Sandbagger
-regular,16,9,6-10,10,The Sandbagger
-regular,17,,11-15,13,The Weekend Warrior
-regular,17,0,11-15,11,The Weekend Warrior
-regular,17,1.4,11-15,11,The Weekend Warrior
-regular,17,1.84,11-15,12,The Weekend Warrior
-regular,17,2,11-15,12,The Weekend Warrior
-regular,17,2.28,11-15,12,The Weekend Warrior
-regular,17,2.5,11-15,13,The Weekend Warrior
-regular,17,2.72,11-15,14,The Weekend Warrior
-regular,17,3,11-15,14,The Weekend Warrior
-regular,17,3.16,11-15,15,The Weekend Warrior
-regular,17,3.6,11-15,15,The Weekend Warrior
-regular,17,9,11-15,15,The Weekend Warrior
-regular,18,,16-20,18,The Bogey Machine
-regular,18,0,16-20,16,The Bogey Machine
-regular,18,1.4,16-20,16,The Bogey Machine
-regular,18,1.84,16-20,17,The Bogey Machine
-regular,18,2,16-20,17,The Bogey Machine
-regular,18,2.28,16-20,17,The Bogey Machine
-regular,18,2.5,16-20,18,The Bogey Machine
-regular,18,2.72,16-20,19,The Bogey Machine
-regular,18,3,16-20,19,The Bogey Machine
-regular,18,3.16,16-20,20,The Bogey Machine
-regular,18,3.6,16-20,20,The Bogey Machine
-regular,18,9,16-20,20,The Bogey Machine
-regular,19,,21-25,23,The Hack
-regular,19,0,21-25,21,The Hack
-regular,19,1.4,21-25,21,The Hack
-regular,19,1.84,21-25,22,The Hack
-regular,19,2,21-25,22,The Hack
-regular,19,2.28,21-25,22,The Hack
-regular,19,2.5,21-25,23,The Hack
-regular,19,2.72,21-25,24,The Hack
-regular,19,3,21-25,24,The Hack
-regular,19,3.16,21-25,25,The Hack
-regular,19,3.6,21-25,25,The Hack
-regular,19,9,21-25,25,The Hack
-regular,20,,26-30,28,The Certified Hack
-regular,20,0,26-30,26,The Certified Hack
-regular,20,1.4,26-30,26,The Certified Hack
-regular,20,1.84,26-30,27,The Certified Hack
-regular,20,2,26-30,27,The Certified Hack
-regular,20,2.28,26-30,27,The Certified Hack
-regular,20,2.5,26-30,28,The Certified Hack
-regular,20,2.72,26-30,29,The Certified Hack
-regular,20,3,26-30,29,The Certified Hack
-regular,20,3.16,26-30,30,The Certified Hack
-regular,20,3.6,26-30,30,The Certified Hack
-regular,20,9,26-30,30,The Certified Hack
+regular,13,,scratch,0,Scratch
+regular,13,0,scratch,0,Scratch
+regular,13,1.4,scratch,0,Scratch
+regular,13,1.84,scratch,0,Scratch
+regular,13,2,scratch,0,Scratch
+regular,13,2.28,scratch,0,Scratch
+regular,13,2.5,scratch,0,Scratch
+regular,13,2.72,scratch,0,Scratch
+regular,13,3,scratch,0,Scratch
+regular,13,3.16,scratch,0,Scratch
+regular,13,3.6,scratch,0,Scratch
+regular,13,9,scratch,0,Scratch
+regular,14,,1-5,3,The Stick
+regular,14,0,1-5,1,The Stick
+regular,14,1.4,1-5,1,The Stick
+regular,14,1.84,1-5,2,The Stick
+regular,14,2,1-5,2,The Stick
+regular,14,2.28,1-5,2,The Stick
+regular,14,2.5,1-5,3,The Stick
+regular,14,2.72,1-5,4,The Stick
+regular,14,3,1-5,4,The Stick
+regular,14,3.16,1-5,5,The Stick
+regular,14,3.6,1-5,5,The Stick
+regular,14,9,1-5,5,The Stick
+regular,15,,6-10,8,The Sandbagger
+regular,15,0,6-10,6,The Sandbagger
+regular,15,1.4,6-10,6,The Sandbagger
+regular,15,1.84,6-10,7,The Sandbagger
+regular,15,2,6-10,7,The Sandbagger
+regular,15,2.28,6-10,7,The Sandbagger
+regular,15,2.5,6-10,8,The Sandbagger
+regular,15,2.72,6-10,9,The Sandbagger
+regular,15,3,6-10,9,The Sandbagger
+regular,15,3.16,6-10,10,The Sandbagger
+regular,15,3.6,6-10,10,The Sandbagger
+regular,15,9,6-10,10,The Sandbagger
+regular,16,,11-15,13,The Weekend Warrior
+regular,16,0,11-15,11,The Weekend Warrior
+regular,16,1.4,11-15,11,The Weekend Warrior
+regular,16,1.84,11-15,12,The Weekend Warrior
+regular,16,2,11-15,12,The Weekend Warrior
+regular,16,2.28,11-15,12,The Weekend Warrior
+regular,16,2.5,11-15,13,The Weekend Warrior
+regular,16,2.72,11-15,14,The Weekend Warrior
+regular,16,3,11-15,14,The Weekend Warrior
+regular,16,3.16,11-15,15,The Weekend Warrior
+regular,16,3.6,11-15,15,The Weekend Warrior
+regular,16,9,11-15,15,The Weekend Warrior
+regular,17,,16-20,18,The Bogey Machine
+regular,17,0,16-20,16,The Bogey Machine
+regular,17,1.4,16-20,16,The Bogey Machine
+regular,17,1.84,16-20,17,The Bogey Machine
+regular,17,2,16-20,17,The Bogey Machine
+regular,17,2.28,16-20,17,The Bogey Machine
+regular,17,2.5,16-20,18,The Bogey Machine
+regular,17,2.72,16-20,19,The Bogey Machine
+regular,17,3,16-20,19,The Bogey Machine
+regular,17,3.16,16-20,20,The Bogey Machine
+regular,17,3.6,16-20,20,The Bogey Machine
+regular,17,9,16-20,20,The Bogey Machine
+regular,18,,21-25,23,The Hack
+regular,18,0,21-25,21,The Hack
+regular,18,1.4,21-25,21,The Hack
+regular,18,1.84,21-25,22,The Hack
+regular,18,2,21-25,22,The Hack
+regular,18,2.28,21-25,22,The Hack
+regular,18,2.5,21-25,23,The Hack
+regular,18,2.72,21-25,24,The Hack
+regular,18,3,21-25,24,The Hack
+regular,18,3.16,21-25,25,The Hack
+regular,18,3.6,21-25,25,The Hack
+regular,18,9,21-25,25,The Hack
+regular,19,,26-30,28,The Certified Hack
+regular,19,0,26-30,26,The Certified Hack
+regular,19,1.4,26-30,26,The Certified Hack
+regular,19,1.84,26-30,27,The Certified Hack
+regular,19,2,26-30,27,The Certified Hack
+regular,19,2.28,26-30,27,The Certified Hack
+regular,19,2.5,26-30,28,The Certified Hack
+regular,19,2.72,26-30,29,The Certified Hack
+regular,19,3,26-30,29,The Certified Hack
+regular,19,3.16,26-30,30,The Certified Hack
+regular,19,3.6,26-30,30,The Certified Hack
+regular,19,9,26-30,30,The Certified Hack
+regular,20,,30+,,The Lawn Mower
+regular,20,0,30+,,The Lawn Mower
+regular,20,1.4,30+,,The Lawn Mower
+regular,20,1.84,30+,,The Lawn Mower
+regular,20,2,30+,,The Lawn Mower
+regular,20,2.28,30+,,The Lawn Mower
+regular,20,2.5,30+,,The Lawn Mower
+regular,20,2.72,30+,,The Lawn Mower
+regular,20,3,30+,,The Lawn Mower
+regular,20,3.16,30+,,The Lawn Mower
+regular,20,3.6,30+,,The Lawn Mower
+regular,20,9,30+,,The Lawn Mower
 regular,21,,30+,,The Lawn Mower
 regular,21,0,30+,,The Lawn Mower
 regular,21,1.4,30+,,The Lawn Mower

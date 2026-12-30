@@ -58,7 +58,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
       "url": "https://doglegdata.com/nine-greens/",
       "name": "What handicap do you putt like? Nine Greens, a daily golf putting game \u00b7 Dogleg Data",
       "description": "Nine Greens is a free golf putting game online. Putt on real greens, a new nine each day, no sign-up, and find out what handicap you putted like.",
-      "abstract": "Putt nine real greens in Nine Greens, a free daily game, and your putts name the handicap you putted like, on a scale we made for fun: 13 putts or fewer is a Tour pro, 17 is an 11 to 15 handicap and 21 or more is past 30. From the same distances a real 15 handicap takes about 16.7 putts, a scratch golfer 15.7, a 30 handicap 17.2 and a Tour pro 14.3, estimates from Arccos averages and PGA Tour shot data.",
+      "abstract": "Putt nine real greens in Nine Greens, a free daily game, and your putts name the handicap you putted like, on a scale we made for fun: 12 putts or fewer is a Tour pro, 16 is an 11 to 15 handicap and 20 or more is past 30. From the same distances a real 15 handicap takes about 16.7 putts, a scratch golfer 15.7, a 30 handicap 17.2 and a Tour pro 14.3, estimates from Arccos averages and PGA Tour shot data.",
       "primaryImageOfPage": "https://doglegdata.com/nine-greens/share.png",
       "mainEntity": {
         "@id": "https://doglegdata.com/nine-greens/#game"
@@ -197,16 +197,18 @@ greens.js is the model. The parts between "slot" comments and the search answers
           <li><b>With a keyboard.</b> Left and right arrows aim, up and down set the distance, Shift takes bigger steps, Enter putts.</li>
           <li><b>Two feet is a gimme.</b> Stop inside the dashed ring and one putt is added. From farther away you putt again. Nine putts is the most for one hole.</li>
           <li><b>Show the line</b> draws the first half of a putt that goes in, once a round.</li>
+          <li><b>After a miss</b> the pink dots show a putt that goes in. The words say how far off your pace and aim were, in feet and in inches at the hole. Missed low means it broke away below the hole, so play more break. Missed high means the reverse.</li>
         </ul>
         <h3>The count</h3>
-        <p>Each square of the grid is 3 feet wide and holds one arrow for every 1% of slope, up to four. Count the squares from ball to cup. A sideways arrow counts one and a diagonal one counts half. An arrow along your line counts nothing. Aim an inch and a half to the high side for each. Long putts need a little more.</p>
+        <p>Each square of the grid is 3 feet wide and holds one arrow for every 1% of slope, up to four. Count the squares from ball to cup. A sideways arrow counts one and a diagonal one counts half. An arrow along your line counts nothing. Then aim to the high side for each arrow: an inch inside 8 feet, an inch and a half from 8 to 14, and two and a half inches past that. A longer putt breaks more for the same slope.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Putts that go in, by the count and without it">
           <table class="data"><caption>Putts that go in, of 100, at the right pace. An estimate from <!-- slot:count-n -->2,400<!-- /slot:count-n --> random putts in this game.</caption><!-- slot:count --><thead><tr><th scope="col">Putt</th><th scope="col">Aimed by the count</th><th scope="col">Aimed at the cup</th></tr></thead>
-<tbody><tr><th scope="row">4 to 8 ft</th><td>68</td><td>28</td></tr>
+<tbody><tr><th scope="row">4 to 8 ft</th><td>81</td><td>28</td></tr>
 <tr><th scope="row">8 to 14 ft</th><td>56</td><td>15</td></tr>
 <tr><th scope="row">14 to 22 ft</th><td>30</td><td>7</td></tr>
-<tr><th scope="row">22 to 35 ft</th><td>12</td><td>5</td></tr></tbody><!-- /slot:count --></table>
+<tr><th scope="row">22 to 35 ft</th><td>24</td><td>5</td></tr></tbody><!-- /slot:count --></table>
         </div>
+        <p>Of the <!-- slot:daily-n -->207<!-- /slot:daily-n --> first putts in the regular nines, the count holes <!-- slot:daily-count -->102<!-- /slot:daily-count --> at the right pace. Aimed at the cup, <!-- slot:daily-straight -->15<!-- /slot:daily-straight --> go in.</p>
         <h3>The Major</h3>
         <p>It opens when you finish the regular nine: nine more greens, faster at Stimp 12, with longer putts. No colors, no grid, no numbers and no gimmes. The green map stays.</p>
         <h3>What counts</h3>
@@ -220,18 +222,18 @@ greens.js is the model. The parts between "slot" comments and the search answers
       </details>
 
       <details class="fold" id="by-handicap"><summary>The levels, and what real golfers take</summary>
-        <p>Your putts set the level. How far away your missed first putts stopped, on average, picks the number inside it: 1.4 feet or closer gives the lowest handicap in the level, 3.6 feet or farther the highest. The Major allows one putt more at every level.</p>
+        <p>Your putts set the level. How far away your missed first putts stopped, on average, picks the number inside it: 1.4 feet or closer gives the lowest handicap in the level, 3.6 feet or farther the highest. The Major allows two putts more at every level.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="The levels and the putts for each">
           <table class="data is-long is-levels"><!-- slot:levels --><thead><tr><th scope="col">Level</th><th scope="col">Putts here</th><th scope="col">Real golfers, estimate</th></tr></thead>
-<tbody><tr><th scope="row">Tour pro</th><td>13 or fewer</td><td>14.3</td></tr>
-<tr><th scope="row">Scratch</th><td>14</td><td>15.7</td></tr>
-<tr><th scope="row">1 to 5<small>The Stick</small></th><td>15</td><td>15.7 to 16.0</td></tr>
-<tr><th scope="row">6 to 10<small>The Sandbagger</small></th><td>16</td><td>16.1 to 16.4</td></tr>
-<tr><th scope="row">11 to 15<small>The Weekend Warrior</small></th><td>17</td><td>16.5 to 16.7</td></tr>
-<tr><th scope="row">16 to 20<small>The Bogey Machine</small></th><td>18</td><td>16.7 to 16.9</td></tr>
-<tr><th scope="row">21 to 25<small>The Hack</small></th><td>19</td><td>16.9 to 17.1</td></tr>
-<tr><th scope="row">26 to 30<small>The Certified Hack</small></th><td>20</td><td>17.1 to 17.2</td></tr>
-<tr><th scope="row">30+<small>The Lawn Mower</small></th><td>21 or more</td><td>No data</td></tr></tbody><!-- /slot:levels --></table>
+<tbody><tr><th scope="row">Tour pro</th><td>12 or fewer</td><td>14.3</td></tr>
+<tr><th scope="row">Scratch</th><td>13</td><td>15.7</td></tr>
+<tr><th scope="row">1 to 5<small>The Stick</small></th><td>14</td><td>15.7 to 16.0</td></tr>
+<tr><th scope="row">6 to 10<small>The Sandbagger</small></th><td>15</td><td>16.1 to 16.4</td></tr>
+<tr><th scope="row">11 to 15<small>The Weekend Warrior</small></th><td>16</td><td>16.5 to 16.7</td></tr>
+<tr><th scope="row">16 to 20<small>The Bogey Machine</small></th><td>17</td><td>16.7 to 16.9</td></tr>
+<tr><th scope="row">21 to 25<small>The Hack</small></th><td>18</td><td>16.9 to 17.1</td></tr>
+<tr><th scope="row">26 to 30<small>The Certified Hack</small></th><td>19</td><td>17.1 to 17.2</td></tr>
+<tr><th scope="row">30+<small>The Lawn Mower</small></th><td>20 or more</td><td>No data</td></tr></tbody><!-- /slot:levels --></table>
         </div>
         <p><b>Why our scale differs from real golf.</b> From these nine distances scratch and a 30 handicap sit about <!-- slot:gap -->1.5<!-- /slot:gap --> putts apart, an estimate. Ours meets the real figures near a 15 handicap and gives each putt a level of its own.</p>
         <h3>What real golfers take</h3>
@@ -326,7 +328,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
         </ul>
         <h3>The level</h3>
         <ul>
-          <li><b>Our own scale.</b> One putt is worth a group of five handicaps. The Major allows one putt more, since real golfers take about one more from its distances. We made it for fun, and no study stands behind it.</li>
+          <li><b>Our own scale.</b> One putt is worth a group of five handicaps. The Major allows two putts more, since real golfers take about one more from its distances and it has no grid to count. We made it for fun, and no study stands behind it.</li>
         </ul>
         <h3>How the ball rolls</h3>
         <ul>
@@ -368,21 +370,21 @@ greens.js is the model. The parts between "slot" comments and the search answers
 <!-- Generated by scripts/seo/prerender.mjs from this page's own model. Edit the script and rerun it; hand edits here are overwritten. -->
 <section class="answers" id="answers" aria-labelledby="answers-h">
   <h2 id="answers-h">What handicap do you putt like?</h2>
-  <p class="answers-lead">Putt nine real greens in Nine Greens, a free daily game, and your putts name the handicap you putted like, on a scale we made for fun: 13 putts or fewer is a Tour pro, 17 is an 11 to 15 handicap and 21 or more is past 30. From the same distances a real 15 handicap takes about 16.7 putts, a scratch golfer 15.7, a 30 handicap 17.2 and a Tour pro 14.3, estimates from Arccos averages and PGA Tour shot data.</p>
+  <p class="answers-lead">Putt nine real greens in Nine Greens, a free daily game, and your putts name the handicap you putted like, on a scale we made for fun: 12 putts or fewer is a Tour pro, 16 is an 11 to 15 handicap and 20 or more is past 30. From the same distances a real 15 handicap takes about 16.7 putts, a scratch golfer 15.7, a 30 handicap 17.2 and a Tour pro 14.3, estimates from Arccos averages and PGA Tour shot data.</p>
   <h3>The levels in Nine Greens</h3>
   <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
     <table class="data is-long">
 <caption id="answers-cap">Putts for nine greens, beside what real golfers of that level take from the same distances. The levels are ours, made for fun. The last column is an estimate.</caption>
 <thead><tr><th scope="col">Level</th><th scope="col">Putts here</th><th scope="col">Real golfers, estimate</th></tr></thead>
-<tbody><tr><th scope="row">Tour pro</th><td>13 or fewer</td><td>14.3</td></tr>
-<tr><th scope="row">Scratch</th><td>14</td><td>15.7</td></tr>
-<tr><th scope="row">1 to 5<small>The Stick</small></th><td>15</td><td>15.7 to 16.0</td></tr>
-<tr><th scope="row">6 to 10<small>The Sandbagger</small></th><td>16</td><td>16.1 to 16.4</td></tr>
-<tr><th scope="row">11 to 15<small>The Weekend Warrior</small></th><td>17</td><td>16.5 to 16.7</td></tr>
-<tr><th scope="row">16 to 20<small>The Bogey Machine</small></th><td>18</td><td>16.7 to 16.9</td></tr>
-<tr><th scope="row">21 to 25<small>The Hack</small></th><td>19</td><td>16.9 to 17.1</td></tr>
-<tr><th scope="row">26 to 30<small>The Certified Hack</small></th><td>20</td><td>17.1 to 17.2</td></tr>
-<tr><th scope="row">30+<small>The Lawn Mower</small></th><td>21 or more</td><td>No data</td></tr></tbody>
+<tbody><tr><th scope="row">Tour pro</th><td>12 or fewer</td><td>14.3</td></tr>
+<tr><th scope="row">Scratch</th><td>13</td><td>15.7</td></tr>
+<tr><th scope="row">1 to 5<small>The Stick</small></th><td>14</td><td>15.7 to 16.0</td></tr>
+<tr><th scope="row">6 to 10<small>The Sandbagger</small></th><td>15</td><td>16.1 to 16.4</td></tr>
+<tr><th scope="row">11 to 15<small>The Weekend Warrior</small></th><td>16</td><td>16.5 to 16.7</td></tr>
+<tr><th scope="row">16 to 20<small>The Bogey Machine</small></th><td>17</td><td>16.7 to 16.9</td></tr>
+<tr><th scope="row">21 to 25<small>The Hack</small></th><td>18</td><td>16.9 to 17.1</td></tr>
+<tr><th scope="row">26 to 30<small>The Certified Hack</small></th><td>19</td><td>17.1 to 17.2</td></tr>
+<tr><th scope="row">30+<small>The Lawn Mower</small></th><td>20 or more</td><td>No data</td></tr></tbody>
     </table>
   </div>
   <h3>How many putts real golfers take, by handicap</h3>

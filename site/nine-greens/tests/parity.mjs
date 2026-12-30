@@ -9,13 +9,14 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as G from "../greens.js";
-import { byHandicap, byLength, levelTable, screen } from "../view.js";
+import { byHandicap, byLength, levelTable, missLine, missSide, screen } from "../view.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const json = (...p) => JSON.parse(readFileSync(join(HERE, ...p), "utf8"));
 const TOLERANCE = 1e-9;
 const FUNCTIONS = {
   expected_putts: G.expectedPutts, level: G.level, result_line: G.resultLine, share_text: G.shareText, rank_line: G.rankLine, arrows: G.arrows,
+  count_in: G.countIn, break_in: G.breakIn, side_word: G.sideWord,
   side_value: G.sideValue, plays_like_ft: G.playsLikeFt, dot_speed: G.dotSpeed, grade: G.grade, state_from_url: G.stateFromUrl, day_entry: G.dayEntry,
 };
 const fixture = json("parity_fixture.json"), published = json("..", "..", "..", "analysis", "023-nine-greens", "results", "published.json");
@@ -62,6 +63,21 @@ for (const [id, { query, today, screen: want }] of [...Object.entries(published.
 }
 checks++;
 if (/NaN|undefined|Infinity|null/.test(byHandicap() + byLength() + levelTable())) wrong.push("tables: a code value");
+
+// The words on a miss. The ball rolls 8 ft along x, so y is left of the line, and a putt that has to start left breaks right.
+const by = (y) => [[0, 0], [1.2, y / 2], [2.5, y]], CUP = [8 * G.FT, 0], side = (y, aimIn) => missSide(by(y), [0, 0], CUP, aimIn);
+same("low: past on the right, breaks right", side(-0.2, 9), "low");
+same("high: past on the left, breaks right", side(0.2, 9), "high");
+same("low: past on the left, breaks left", side(0.2, -9), "low");
+same("no side: a straight putt", side(0.2, 1), null);
+same("no side: over the hole", side(0.02, 9), null);
+same("no side: short", missSide([[0, 0], [2, 0.2]], [0, 0], CUP, 9), null);
+const stops = (...sides) => sides.map((s) => ({ holed: false, x: 0.5, y: s === "short" ? -0.5 : 0.5, side: s })), line = (...sides) => missLine(stops(...sides)).split(" <a")[0];
+same("line: low", line("low", "low", "low", "high", "short"), "3 of your 5 missed first putts missed low. They broke more than you aimed for, so aim farther to the high side.");
+same("line: high", line("high", "high", "high", null), "3 of your 4 missed first putts missed high. They broke less than you aimed for, so aim closer to the hole.");
+same("line: no side leads", line("low", null, null, null, "high"), "5 of your 5 missed first putts went past or wide.");
+same("line: short", line("short", "short", "short", "low"), "3 of your 4 missed first putts came up short.");
+same("line: too few", line("low", "low", "low"), "");
 
 console.log(`${checks} checks, largest difference ${worst.toExponential(2)}`);
 if (wrong.length) {

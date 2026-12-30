@@ -38,3 +38,23 @@
 - Every ground patch is painted solid from far to near, so a hump hides what is behind it. Skipping patches that face away, the prototype's way, left saw-toothed crests.
 - Rolls run near 47 frames a second at phone size with the processor slowed 4 times, in headless Chromium. No real phone has run this build.
 - 2026-12-29, attempt 1 complete. `check.mjs nine-greens --queue` exit 0: 307 tests, parity, 26 page states, the post queue. `measure.mjs --gate` exit 0 on both pages.
+
+## The read fixes
+
+- 2026-12-29. A [design review](https://github.com/rathor21/dogleg-data/issues/206#issuecomment-8204892397) found three faults in what the game teaches, and Sunny held promotion until they are fixed. A local session built them. `node analysis/023-nine-greens/tune.mjs count` and `levels` print the figures below. All of them come from simulated players.
+- **The count.** The old rule gave every arrow 1.5 inches. A ball that rolls longer breaks more on the same slope, so it aimed too wide from 4 to 6 feet and too narrow from 14 feet out. An arrow is now worth 1 inch under 8 feet, 1.5 to 14 and 2.5 past that, and the line of help prints the number for the putt.
+
+  | Holed by the count, right pace | Before | After |
+  |---|---|---|
+  | The 207 regular first putts | 54 | 102 |
+  | Four courses the rule was not picked on, 3 to 8 ft, of 100 | 76 | 82 |
+  | The same, 8 to 14.5 ft | 57 | 57 |
+  | The same, 14.5 to 24 ft | 22 | 31 |
+  | The same, 24 to 37 ft | 9 | 21 |
+
+- Past 14 feet, 2 inches holds more random putts from 15 to 24 feet (36 of 100, not 31) and fewer of the daily ones from 25 and 35 (4 of 46, not 11). The daily card has no first putt from 15 to 24, so 2.5 stays. An extra half inch downhill gained 3 daily putts of 207, too few to teach a fourth number.
+- **The levels.** The better count takes the simulated player who follows it from 16.4 putts to 14.9 with a 3 px thumb, and from 17.5 to 16.8 with a 6 px thumb. A player who ignores the break stays at 18.9. The regular scale moved down one putt, so the 3 px player still reads 6 to 10. The Major's rows did not move. The thumb sizes are guesses: set the scale again once real golfers have played.
+- **A miss.** Aim advice is in inches at the hole, the unit the count teaches. The putt that goes in is drawn after a gimme. "Missed low" and "Missed high" name the side, and the line under the result counts them. The Major shows none of this until the round is over.
+- **"Level".** It came from the rise alone, and by the review's count 53 of the 64 regular first putts that carried it break more than a cup's width. It now names the side.
+- Finding the putt that goes in takes 3 ms on a laptop, 22 ms at worst. The page does it when a level putt comes up and after a miss, never during a roll.
+- The contract, its tests and four scenarios change with this. They sit in a commit of their own, as a proposal: the evaluator owns them.

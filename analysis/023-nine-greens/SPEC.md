@@ -42,12 +42,12 @@ So the level belongs to the round and to the game. The page says "You putted lik
    - **Colors:** the green shaded by slope, pale green for flat through yellow to orange for steep, the same scale as the map. No red: red is the reader's line and the answer.
    - **Grid:** a faint net of 3-foot squares, always the same size, with the cup in the middle of one. The cup's square has a brighter edge. It runs from the ball to one square past the hole. Each square holds one arrow for every 1% of its average slope, up to four, all pointing downhill. The arrows slide a few inches and back on one shared beat. The column between ball and cup is the brightest, because that is the one to count. A square under half a percent has none. The idea is PGA TOUR 2K's (S40, S41). Its beads run along every line, and that read as noise when we tried it.
    - **Show the line:** the first half of a putt that goes in, once a round.
-   - The tile says "Uphill 3 in" or "Downhill 4 in" and never what the putt plays like. Judging the pace is the player's job (Sunny, 2026-12-29). How to play and Practice teach the rule: about a foot for each inch at Stimp 10.
+   - The tile says "Uphill 3 in", "Downhill 4 in" or "Level", and a level putt that breaks says which way: "Level, breaks right". The Major says "Level, with break". The tile never says what the putt plays like. Judging the pace is the player's job (Sunny, 2026-12-29). How to play and Practice teach the rule: about a foot for each inch at Stimp 10.
 5. **The putt.** Press anywhere, pull back, let go. A red line runs from the ball to a dot. The dot carries its own numbers, the distance and the rise or fall from the ball, and they change as the player pulls: "13 ft ▲2 in". The Major leaves them off. On level ground the ball reaches the dot with a foot of roll to spare, so a dot on the hole is a good level putt. The thumb never covers the line. A pull under 10 px cancels. Keyboard: arrows aim and set the pace, Shift for bigger steps, Enter putts.
 6. **The roll.** In real time, never sped up, so the player sees the ball slow down. The camera follows the ball, and its zoom ends before the last quarter of the roll, so the zoom cannot hide the slowing.
 7. **In the hole.** The view cuts to the cup from half a meter out. The ball rolls the last stretch at half speed and drops below the rim.
-8. **A miss.** The camera stops on the ball. One or two words ("Short", "Way by", "Missed"), then the putt that goes in, drawn, and a grade for each half of the putt: "Pace: good. Aim: start 2° more left." or "Pace: short, pull to 12 ft. Aim: good." The pace advice uses the number on the dot. Aim is good when the start line, drawn out to the hole, is within the cup's radius of the putt that goes in. Pace is good when the ball reached the hole and carried no more than 1.5 feet, or 10%, past that putt's pace.
-   - **Within 2 feet: a gimme.** One putt is added and the hole is done. A dashed ring marks 2 feet.
+8. **A miss.** The camera stops on the ball. One or two words ("Short", "Way by", "Missed low", "Missed high"), then the putt that goes in, drawn, and a grade for each half of the putt: "Pace: good. Aim: 4 in more left." or "Pace: short, pull to 12 ft. Aim: good." The pace advice uses the number on the dot and the aim advice uses inches at the hole, the unit the count teaches. Low is the side the putt breaks to. Over the next putt the advice starts with "Your last putt." Aim is good when the start line, drawn out to the hole, is within the cup's radius of the putt that goes in. Pace is good when the ball reached the hole and carried no more than 1.5 feet, or 10%, past that putt's pace.
+   - **Within 2 feet: a gimme.** One putt is added and the hole is done. The putt that goes in is drawn here too. A dashed ring marks 2 feet.
    - **Farther: putt again** from where the ball lies, with a new view and a new read, until it is in or a gimme.
    - **Off the green:** putt from the edge where it left. No penalty.
 9. **The card.** Nine white tiles along the top hold the putts on each hole. A one-putt is red.
@@ -60,9 +60,9 @@ A third button beside Regular and The Major. A new player's first line of text p
 
 1. **Uphill, 8 feet.** "Each inch up costs about a foot of roll. Pull until the dot reads 12 ft."
 2. **Downhill, 8 feet.** The same, the other way.
-3. **Sidehill, 12 feet: the count.** A number on each square between ball and cup, the sum in words, and a ring where the count says to aim: "1 + 1 + 1 + 1 + 2 = 6, all to the right. Each is worth an inch and a half, so aim 9 inches left, at the ring."
+3. **Sidehill, 12 feet: the count.** A number on each square between ball and cup, the sum in words, and a ring where the count says to aim: "1 + 1 + 1 + 1 + 2 = 6, all to the right. From 12 feet each is worth an inch and a half, so aim 9 inches left, at the ring."
 
-**The rule.** Count the arrows in the squares from ball to cup. A sideways arrow counts one, a diagonal one half, one that points along the line nothing. Aim an inch and a half to the high side for each. Three is about one cup. Twelve is the edge of the cup's square. The numbers come from our own roll, not from 2K; see "Reference values". A putt in Practice that follows the coaching must go in.
+**The rule.** Count the arrows in the squares from ball to cup. A sideways arrow counts one, a diagonal one half, one that points along the line nothing. Aim to the high side for each: an inch inside 8 feet, an inch and a half from 8 to 14, two and a half inches past that. The line of help over each putt gives the number for its length. The numbers come from our own roll, not from 2K; see "Reference values". A putt in Practice that follows the coaching must go in.
 
 ## Which nine, and when
 
@@ -105,19 +105,19 @@ The putts set the category. How close the first putts finished picks the number 
 
 | Putts | Level | Name | Tagline |
 |---|---|---|---|
-| 13 or fewer | Tour pro | Tour Pro | Quit your job. Tell your boss we said so. |
-| 14 | Scratch | Scratch | Your friends have stopped betting you. |
-| 15 | 1 to 5 | The Stick | Nobody in your group offers you strokes. |
-| 16 | 6 to 10 | The Sandbagger | And that's the handicap you're telling people? |
-| 17 | 11 to 15 | The Weekend Warrior | Dangerous on Saturday. Missing by Sunday. |
-| 18 | 16 to 20 | The Bogey Machine | Reliable. In the worst way. |
-| 19 | 21 to 25 | The Hack | The putter says it was you. |
-| 20 | 26 to 30 | The Certified Hack | Somebody yelled fore. On a putt. |
-| 21 or more | 30+ | The Lawn Mower | You covered more grass than the greens crew. |
+| 12 or fewer | Tour pro | Tour Pro | Quit your job. Tell your boss we said so. |
+| 13 | Scratch | Scratch | Your friends have stopped betting you. |
+| 14 | 1 to 5 | The Stick | Nobody in your group offers you strokes. |
+| 15 | 6 to 10 | The Sandbagger | And that's the handicap you're telling people? |
+| 16 | 11 to 15 | The Weekend Warrior | Dangerous on Saturday. Missing by Sunday. |
+| 17 | 16 to 20 | The Bogey Machine | Reliable. In the worst way. |
+| 18 | 21 to 25 | The Hack | The putter says it was you. |
+| 19 | 26 to 30 | The Certified Hack | Somebody yelled fore. On a putt. |
+| 20 or more | 30+ | The Lawn Mower | You covered more grass than the greens crew. |
 
 - **The number.** Take the average distance from the hole of the first putts that missed. 1.4 feet or closer gives the best number of the five, 3.6 feet or farther the worst, in five equal steps between. With no missed first putt, or on an example round, take the middle number.
-- **The Major** adds one putt to every row: 14 or fewer is Tour pro, 22 or more is 30+.
-- **Why a scale of our own.** From these distances scratch and a 30 handicap sit 1.6 putts apart. We tried a scale straight from those figures on 900 rounds by simulated players of five skills: 80 of 100 came out as a Tour pro or past 30. On this scale each category gets 7 to 23 of 100. It meets the real figures in the middle, where a 15 handicap takes 16.7 putts, and stretches both ways from there. The fold shows both, side by side.
+- **The Major** adds two putts to every row, one for its longer putts and one because it has no grid to count: 14 or fewer is Tour pro, 22 or more is 30+.
+- **Why a scale of our own.** From these distances scratch and a 30 handicap sit 1.6 putts apart. We tried a scale straight from those figures on 900 rounds by simulated players of five skills: 80 of 100 came out as a Tour pro or past 30. On this scale, one putt higher and with the first count, each category got 7 to 23 of 100. The better count takes about a putt and a half off a player who follows it, so the scale moved down one putt (`NOTES.md`, "The read fixes"). It meets the real figures in the middle, where a 15 handicap takes 16.7 putts, and stretches both ways from there. The fold shows both, side by side.
 - The names tease the round, never a person's body, age, sex or home. They stay clean enough to read aloud at a club.
 
 ## The Major
@@ -128,7 +128,7 @@ The hard mode, our answer to Primetime in QB Dimes. It opens each day when the r
 - Longer putts: 10, 20, 6, 30, 14, 8, 25, 12 and 40 feet.
 - No colors, no grid, no contour lines, no numbers on the dot, no line to show, and no correction after a miss. The green map stays, with its slope colors and arrows, so the read is map to ground.
 - No gimmes. Every ball goes in the hole.
-- Its own score, average and share text. The level needs one putt more, since real golfers take about one more from these distances: a 15 handicap 17.8, not 16.7.
+- Its own score, average and share text. The level needs two putts more. Real golfers take about one more from these distances: a 15 handicap 17.8, not 16.7.
 - The name stands for no real event. No page names one.
 
 ## Inputs
@@ -143,9 +143,9 @@ The hard mode, our answer to Primetime in QB Dimes. It opens each day when the r
 ## The result (the answer)
 
 - **Red tile:** the level: `12`, or `Tour pro`, `Scratch`, `30+`. Beside it: "You putted like a 12 handicap at Bethpage Black.", then the name and the tagline: "The Weekend Warrior. Dangerous on Saturday. Missing by Sunday." On a mix, "on today's mix" takes the place of the course.
-- **White tiles, three:** putts (17), one-putts (3 of 9), and how far away the first putts that missed finished, on average (2.6 ft).
+- **White tiles, three:** putts (16), one-putts (3 of 9), and how far away the first putts that missed finished, on average (2.6 ft).
 - **The picture:** where the nine first putts stopped, around one hole, to scale.
-- **One line on the misses** with one link: more short than not, to putting speed; more past or wide, to the putt start-line lab. Needs four missed first putts.
+- **One line on the misses** with one link: more short than not, to putting speed; more low or high, with which way to change the aim, or more past or wide, to the putt start-line lab. Needs four missed first putts.
 - **Your average and streak**, from rounds that counted: "17.2 putts over 12 rounds. Best: a 4 handicap."
 - **Unlocks.** A streak of 3, 7, 14 and 30 days opens a ball and flag color. They never change the putt.
 - **Buttons:** share my score, challenge a friend (the link to that day's nine).
@@ -153,7 +153,7 @@ The hard mode, our answer to Primetime in QB Dimes. It opens each day when the r
 Share text:
 
 ```
-Nine Greens at Bethpage Black: 17 putts
+Nine Greens at Bethpage Black: 16 putts
 🔴🟢🔴🟢🟢🔴🟢⚪🔴
 I putted like a 12 handicap: The Weekend Warrior. Your turn.
 doglegdata.com/nine-greens/?d=20261229
@@ -184,8 +184,9 @@ Not modeled: grain, wind, green speed on the day.
 | Expected putts, The Major, 0 / 15 / 30 / Tour | 17.01 / 17.85 / 18.19 / 15.81 | the rule above |
 | Level putt | stops at v² / 2a, with a from 012 `decelLevel(10)` | 012 |
 | Break on a flat 2% side slope, 8 ft, 18 in past | about 10 in, first-order estimate | S35, derived |
-| The count, putts holed of 100 by length: 4 to 8, 8 to 14, 14 to 22, 22 to 35 ft | 73, 54, 28, 11 | our roll, 583 random putts on the 18 greens at Stimp 10, at the right pace |
-| The same putts, aimed straight at the cup | 32, 17, 5, 5 | the same run |
+| The count, putts holed of 100 by length: 4 to 8, 8 to 14, 14 to 22, 22 to 35 ft | 81, 56, 30, 24 | `results/count.csv`, 2,400 random putts on the shipped greens at Stimp 10, at the right pace |
+| The same putts, aimed straight at the cup | 28, 15, 7, 5 | the same run |
+| The count on the 207 regular first putts | 102 holed, 15 aimed at the cup | `results/daily.csv`, at the pace Practice teaches |
 | Capture speed at the center | 1.63 m/s | 012 S6, S7 |
 | Bethpage Black 1 to 9, rise across the green | 0.69 to 1.32 m, hole 8 2.99 m | S37, derived |
 
@@ -229,7 +230,7 @@ The game launches the section. The build makes `site/games/index.html`, unlisted
 ## Risks
 
 - **Difficulty.** Only simulated players have tried it.
-- **The count fades with length.** Past 14 feet the ball breaks more than an inch and a half for each arrow: 2 inches holds more putts from 22 feet out (24 of 100, not 11). One number is easier to remember, so the rule keeps it, and the page says long putts need a little more.
+- **The count fades with length.** An arrow is worth more on a longer putt, so the rule has three numbers and the game prints the one to use. Even so it holds 11 of the 46 daily putts from 25 and 35 feet.
 - **Speed.** The view draws a few thousand patches of ground once per lie, then moves the picture. It must hold 30 frames a second on a mid-range phone. The cut to the cup redraws the ground, so it must not stall.
 - **A narrow scale.** Scratch and 30 sit 1.6 putts apart over nine greens, so luck decides most rounds. The section on claims covers it.
 - **Wrong ground.** A survey blurs small ridges and misreads edges beside sand and water. The rules in "The putts" keep the ball and hole away from edges; a person still looks at each nine.

@@ -7,13 +7,15 @@ export { FT, IN, RH };
 export const LENGTHS = { regular: [8, 14, 5, 25, 10, 4, 12, 35, 6], major: [10, 20, 6, 30, 14, 8, 25, 12, 40] };
 export const STIMP = { regular: 10, major: 12 };
 export const GIMME_FT = 2;
-export const COUNT_IN = 1.5;
+export const COUNT_IN = 1.5; // inches of aim for each sideways arrow, on a putt of 8 to 14 ft
+const COUNT_STEPS = [[7.95, 1], [14.5, COUNT_IN], [Infinity, 2.5]]; // below this many feet, inches an arrow: a longer putt breaks more
 export const SQUARE = 3 * FT;
 export const DT = 1 / 200;
 
 const KG = 5 / 7 * G;
 const CUP_IN = 2.125;
 const PAST_FT = 1;
+const WILD_DEG = 45; // past this, the advice gives no inches
 const SOLVE_PAST = 18 * IN;
 const OFF_GREEN = 3;
 const MAX_STEPS = 12000;
@@ -23,17 +25,17 @@ const S11_THREE = [[25, [9.43, 15.08, 16.2]], [Infinity, [19.61, 25.59, 26.9]]];
 const SHORT_THREE = 2;
 // The level a round was putted at: most putts, key, first handicap of the group, name, tagline. A scale of our own, for fun.
 export const LEVELS = [
-  [13, "tour", null, "Tour Pro", "Quit your job. Tell your boss we said so."],
-  [14, "scratch", 0, "Scratch", "Your friends have stopped betting you."],
-  [15, "1-5", 1, "The Stick", "Nobody in your group offers you strokes."],
-  [16, "6-10", 6, "The Sandbagger", "And that's the handicap you're telling people?"],
-  [17, "11-15", 11, "The Weekend Warrior", "Dangerous on Saturday. Missing by Sunday."],
-  [18, "16-20", 16, "The Bogey Machine", "Reliable. In the worst way."],
-  [19, "21-25", 21, "The Hack", "The putter says it was you."],
-  [20, "26-30", 26, "The Certified Hack", "Somebody yelled fore. On a putt."],
+  [12, "tour", null, "Tour Pro", "Quit your job. Tell your boss we said so."],
+  [13, "scratch", 0, "Scratch", "Your friends have stopped betting you."],
+  [14, "1-5", 1, "The Stick", "Nobody in your group offers you strokes."],
+  [15, "6-10", 6, "The Sandbagger", "And that's the handicap you're telling people?"],
+  [16, "11-15", 11, "The Weekend Warrior", "Dangerous on Saturday. Missing by Sunday."],
+  [17, "16-20", 16, "The Bogey Machine", "Reliable. In the worst way."],
+  [18, "21-25", 21, "The Hack", "The putter says it was you."],
+  [19, "26-30", 26, "The Certified Hack", "Somebody yelled fore. On a putt."],
   [Infinity, "30+", null, "The Lawn Mower", "You covered more grass than the greens crew."],
 ];
-const MAJOR_EXTRA = 1; // putts, since real golfers take about one more from The Major's distances
+const MAJOR_EXTRA = 2; // putts: real golfers take about one more from The Major's distances, and it has no grid to count
 const MISS_BEST = 1.4, MISS_SPAN = 2.2; // feet: this close gives the best number of a group, this much farther the worst
 const SITE = "doglegdata.com/nine-greens/";
 
@@ -118,6 +120,7 @@ export const sideValue = (deg) => (deg < 22.5 ? 0 : deg < 67.5 ? 0.5 : 1);
 export const playsLikeFt = (ft, riseIn, stimp) => ft + riseIn * KG * IN / decelLevel(stimp) / FT;
 export const dotSpeed = (dotFt, stimp) => Math.sqrt(2 * decelLevel(stimp) * (dotFt + PAST_FT) * FT);
 
+/** Pace and aim, each against the putt that goes in. Degrees count up to the left. The words give inches at the hole. */
 export function grade(holeFt, pullFt, pullDeg, rightFt, rightDeg, reached) {
   const pull = `pull to ${halfUp(rightFt)} ft`;
   let pace = "good", said = "good", aim = "good", turn = "good";
@@ -128,11 +131,10 @@ export function grade(holeFt, pullFt, pullDeg, rightFt, rightDeg, reached) {
     pace = "long";
     said = `long, ${pull}`;
   }
-  const d = rightDeg - pullDeg;
-  if (Math.tan(Math.abs(d) * Math.PI / 180) * holeFt * 12 >= CUP_IN) {
+  const d = rightDeg - pullDeg, off = Math.abs(d) < WILD_DEG ? Math.tan(Math.abs(d) * Math.PI / 180) * holeFt * 12 : Infinity; // inches, at the hole
+  if (off >= CUP_IN) {
     aim = d > 0 ? "left" : "right";
-    const whole = halfUp(Math.abs(d));
-    turn = `start ${whole ? `${whole}°` : "a touch"} more ${aim}`;
+    turn = `${off === Infinity ? "far" : `${halfUp(off)} in`} more ${aim}`;
   }
   return { pace, aim, text: `Pace: ${said}. Aim: ${turn}.` };
 }
@@ -282,6 +284,18 @@ export function squareSlope(ground, ball, ux, uy, along, right) {
   return [gx, gy];
 }
 
+/** Inches of aim for each sideways arrow, on a putt this long. */
+export const countIn = (ft) => COUNT_STEPS.find(([below]) => ft < below)[1];
+
+/** Inches left of the hole that the start line `v` points at. Minus is right of it. */
+export function breakIn(ball, hole, v) {
+  const dx = hole[0] - ball[0], dy = hole[1] - ball[1], turn = Math.atan2(dx * v[1] - dy * v[0], dx * v[0] + dy * v[1]);
+  return hyp(dx, dy) * Math.tan(turn) / IN;
+}
+
+/** Which way a putt breaks when it has to start `aimIn` inches left of the hole. Null when the line stays inside the hole. */
+export const sideWord = (aimIn) => (Math.abs(aimIn) < CUP_IN ? null : aimIn > 0 ? "right" : "left");
+
 /** The lesson: arrows in the squares from the cup's back to the ball's. Plus means aim left. */
 export function countRead(ground, ball, hole) {
   const dx = hole[0] - ball[0], dy = hole[1] - ball[1], d = hyp(dx, dy), ux = dx / d, uy = dy / d;
@@ -293,7 +307,7 @@ export function countRead(ground, ball, hole) {
     squares.push(across > 0 || s === 0 ? s : -s);
   }
   const count = squares.reduce((a, b) => a + b, 0);
-  return { squares, count, aim_in: count * COUNT_IN };
+  return { squares, count, aim_in: count * countIn(d / FT) };
 }
 
 // ---------------------------------------------------------------- the day and the address
