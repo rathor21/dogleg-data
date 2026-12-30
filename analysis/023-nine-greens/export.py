@@ -10,7 +10,7 @@ Run it again after any change to greens.py or to site/nine-greens/data/. It writ
   results/published.json  what the page prints for each browser scenario in eval/nine-greens/cases.json, on launch day
   site/nine-greens/tests/parity_fixture.json   rows that tests/parity.mjs replays against greens.js
 
-Deterministic: fixed seeds, sorted keys, floats as Python repr. Under a minute on four cores.
+Deterministic: fixed seeds, sorted keys, floats as Python repr. Under a minute on two processes.
 """
 
 import csv
@@ -20,6 +20,7 @@ import math
 import os
 import random
 from concurrent.futures import ProcessPoolExecutor
+from datetime import datetime
 
 import greens as g
 
@@ -42,7 +43,17 @@ def path(name):
 
 
 def nine_names():
-    return sorted(os.path.basename(p)[:-5] for p in glob.glob(path("*")) if os.path.basename(p) not in ("days.json", "practice.json"))
+    """The nines with nine holes: not the practice file, the calendar or a famous putt."""
+    names = (os.path.basename(p)[:-5] for p in glob.glob(path("*")))
+    return sorted(n for n in names if n not in ("days", "practice") and not n.startswith("famous"))
+
+
+def famous_putts():
+    """The rows of famous.json by id. Empty until the file is there."""
+    if not os.path.exists(path("famous")):
+        return {}
+    with open(path("famous")) as fh:
+        return {p["id"]: p for p in json.load(fh)["putts"]}
 
 
 def putt(nine, k, mode):
@@ -162,10 +173,11 @@ def daily_rows(pool, days):
 
 # ---------------------------------------------------------------- the parity fixture
 
-MISSES = (None, 0, 1.4, 1.84, 2, 2.28, 2.5, 2.72, 3, 3.16, 3.6, 9)  # feet, on and around the steps
+MISSES = (None, 0, 0.9, 1, 1.14, 1.32, 1.5, 1.68, 1.86, 2.1, 2.5, 9)  # feet, over the stretch that moves the number and past it
 
 
 def level_rows():
+    """Without a famous putt on hole 9."""
     out = []
     for m in ("regular", "major"):
         for n in range(9, 26):
@@ -207,22 +219,42 @@ def fixture(pool, days):
     rnd = random.Random("parity")
     modes, courses = ("regular", "major"), ("Bethpage Black", None)
     launch = days[0]["date"]
-    keys = {"d": ["20270115", launch, "20260101", "20270230", "2027011", "abc", ""], "m": ["major", "practice", "regular", "MAJOR", ""],
-            "h": ["15", ""], "r": ["2", "212", "121221141", "1212211411", "10", "0", "a", ""]}
-    states = [("", launch, "20270120"), ("?r=212", launch, "20270120"), ("r=%31%32&m=m%61jor", launch, "20270120"), ("r=4&r=9&d=20270101&d=20270102", launch, "20270120"), ("m=practice&r=212", launch, launch)]
+    keys = {"d": ["20270115", launch, "20260101", "20270230", "2027011", "abc", ""], "m": ["major", "practice", "famous", "regular", "MAJOR", ""],
+            "h": ["15", ""], "r": ["2", "212", "121221141", "1212211411", "10", "0", "a", ""],
+            "c": ["121221141", "111111111", "12122114", "1212211411", "120221141", "12122114a", ""]}
+    states = [("", launch, "20270120"), ("?r=212", launch, "20270120"), ("r=%31%32&m=m%61jor", launch, "20270120"), ("r=4&r=9&d=20270101&d=20270102", launch, "20270120"), ("m=practice&r=212", launch, launch),
+              ("m=famous&r=2", launch, launch), ("m=famous&c=121221141", launch, launch), ("m=famous&c=2", launch, launch), ("c=2", launch, launch), ("m=practice&c=121221141", launch, launch), ("c=%31%3221221141&c=111111111&m=major", launch, launch)]
     states += [(f"{k}={v}", launch, "20270120") for k, vs in keys.items() for v in vs]
     states += [("&".join(f"{k}={rnd.choice(vs)}" for k, vs in keys.items()), launch, rnd.choice(("20270120", launch))) for _ in range(60)]
     totals = lambda n: {str(rnd.randint(11, 24)): rnd.randint(1, 60) for _ in range(n)}
     card = lambda: [rnd.choice((1, 1, 2, 2, 2, 3, 4)) for _ in range(9)]
     turn = lambda: rnd.uniform(-12, 12)
+    spaun = {"player": "J.J. Spaun", "event": "U.S. Open", "year": 2025, "ft": 64}
+    shifts = (0, g.famous_shift(64), g.famous_shift(3), g.famous_shift(18))
+    shared = [(m, card(), "20270115", ft, c, sh, who, top, None) for m in modes for ft in (None, 0.8, 1.2, 1.6, 2, 5) for c in courses
+              for sh, who, top in ((0, None, None), (0, "Justin Rose", 1), (shifts[1], None, 25), (shifts[2], "Justin Rose", 26))]
+    shared += [("famous", [n], "20270115", None, None, 0, None, top, spaun) for n in (1, 2, 5) for top in (None, 12)]
+    ranked = [(rnd.randint(12, 23), totals(n)) for n in range(0, 12) for _ in range(6)] + [(9, {"20": 500}), (30, {"20": 500}), (16, {"16": 50})]
+    starts = []  # start lines within 60 degrees of the hole: past that the inches run off to infinity
+    for _ in range(40):
+        ball, hole, a = (turn(), turn()), (turn(), turn()), rnd.uniform(-math.pi / 3, math.pi / 3)
+        dx, dy = hole[0] - ball[0], hole[1] - ball[1]
+        starts.append((ball, hole, (dx * math.cos(a) - dy * math.sin(a), dx * math.sin(a) + dy * math.cos(a))))
     out = {
         "expected_putts": rows("expected_putts", [(m, w) for m in modes for w in WHO]),
-        "result_line": rows("result_line", [(m, n, ft, c) for m in modes for n in range(12, 24) for ft in (None, 1, 2.3, 4) for c in courses]),
-        "share_text": rows("share_text", [(m, card(), "20270115", ft, c) for m in modes for ft in (None, 0.8, 1.9, 2.4, 3.1, 5) for c in courses for _ in range(3)]),
-        "level": rows("level", [(m, n, ft) for m in modes for n in range(9, 26) for ft in (*MISSES, *(rnd.uniform(0, 5) for _ in range(4)))]),
-        "rank_line": rows("rank_line", [(rnd.randint(12, 23), totals(n)) for n in range(0, 12) for _ in range(3)] + [(9, {"20": 500}), (30, {"20": 500}), (16, {"16": 50})]),
+        "result_line": rows("result_line", [(m, n, ft, c, sh) for m in modes for n in range(9, 24) for ft in (None, 1, 1.7, 4) for c in courses for sh in shifts[:2]]),
+        "share_text": rows("share_text", shared),
+        "level": rows("level", [(m, n, ft, sh) for m in modes for n in range(9, 26) for sh in shifts for ft in (*MISSES, *(rnd.uniform(0, 5) for _ in range(4)))]),
+        "famous_shift": rows("famous_shift", [(ft,) for ft in (2, 3, 4.5, 6, 8, 12, 14, 14.5, 18, 24, 25, 45, 64, 100)]),
+        "band_putts": rows("band_putts", [(m,) for m in modes]),
+        "tile": rows("tile", [(n,) for n in (None, *range(-10, 31))]),
+        "golfer": rows("golfer", [({"number": n},) for n in (None, *range(-10, 31))]),
+        "famous_line": rows("famous_line", [(n, "J.J. Spaun", took) for n in (1, 2, 3, 9) for took in (1, 2)]),
+        "share_link": rows("share_link", [(m, "20270115", card()) for m in modes for _ in range(3)] + [("famous", "20270115", [n]) for n in (1, 4)]),
+        "rank_line": rows("rank_line", ranked),
+        "top_share": rows("top_share", ranked),
         "count_in": rows("count_in", [(x / 4,) for x in range(4, 180)]),
-        "break_in": rows("break_in", [((turn(), turn()), (turn(), turn()), (turn(), turn())) for _ in range(40)]),
+        "break_in": rows("break_in", starts),
         "side_word": rows("side_word", [(x / 4,) for x in range(-20, 21)]),
         "arrows": rows("arrows", [(x / 20,) for x in range(0, 120)]),
         "side_value": rows("side_value", [(x / 2,) for x in range(0, 181)]),
@@ -241,26 +273,31 @@ def fixture(pool, days):
 # ---------------------------------------------------------------- the words on the page, mirrored from view.js screen()
 
 MONTHS = "January February March April May June July August September October November December".split()
+WEEKDAYS = "Monday Tuesday Wednesday Thursday Friday Saturday Sunday".split()
 
 
 def half_up(x):
     return math.floor(x + 0.5)
 
 
-def one(x):
-    return f"{half_up(x * 10) / 10:.1f}"
-
-
-def where(mode, file, course, day, today):
+def status(mode, course, day, today, friend, example):
+    """What the round on screen is worth. The checks open the page as a new player, so no round of today stands."""
+    if example:
+        return "Example round. It does not count."
     if mode == "practice":
-        return "Practice: three putts that teach the read. Nothing counts."
-    nine, now, date = "back nine" if file.endswith("-back") else "front nine", day == today, f"{MONTHS[int(day[4:6]) - 1]} {int(day[6:])}"
-    if mode == "major":
-        when = "The Major" if now else f"The Major, {date}"
-        return f"{when}: the {nine} at {course}. Fast greens, no gimmes." if course else f"{when}: nine more greens from nine courses. Fast, no gimmes."
-    if not course:
-        return f"{'Today, the Saturday mix' if now else f'{date}, a Saturday mix'}: nine greens from nine courses."
-    return f"{'Today' if now else date}: the {nine} at {course}."
+        return "<b>Practice.</b> Three lessons. Nothing counts."
+    dare = f"<b>{friend}</b> " if friend else ""
+    date = datetime.strptime(day, "%Y%m%d")
+    ago = (datetime.strptime(today, "%Y%m%d") - date).days
+    if ago > 0:
+        when = "yesterday" if ago == 1 else WEEKDAYS[date.weekday()] if ago < 7 else f"{MONTHS[date.month - 1]} {date.day}"
+        link = "./" if mode == "regular" else f"./?m={mode}"
+        return f"{dare}This {'putt' if mode == 'famous' else 'nine'} is from {when}, so it does not count. <a href=\"{link}\">Play today's</a>"
+    if friend:
+        return f"{dare}<b>This one counts.</b>"
+    what = {"famous": "One famous putt, one try a day.", "major": "The Major: fast greens, no gimmes."}.get(mode) or (
+        "The same nine for everyone." if course else "The Saturday mix: nine courses.")
+    return f"<b>This one counts.</b> {what}"
 
 
 def rise_in(p):
@@ -272,12 +309,11 @@ def level_words(mode, p, stimp):
     return "Level" if way is None else "Level, with break" if mode == "major" else f"Level, breaks {way}"
 
 
-def putt_words(mode, p, ft, label, number):
+def putt_words(mode, p, ft):
     stimp = g.STIMP.get(mode, 10)
     rise = rise_in(p)
     inches = half_up(abs(rise))
     return {
-        "hole": f"{'Putt' if mode == 'practice' else 'Hole'} {number}" + (f", {label}" if label else ""),
         "length": f"{ft} ft",
         "rise": f"{'Uphill' if rise > 0 else 'Downhill'} {inches} in" if inches else level_words(mode, p, stimp),
         "speed": f"Green speed: Stimp {stimp}",
@@ -291,41 +327,49 @@ def coach(k, p):
     return f"{way} about a foot of roll. Pull until the dot reads {like} ft."
 
 
-def result(mode, scores, course):
-    lv = g.level(mode, sum(scores))
-    tile = str(lv["number"]) if lv["number"] else {"tour": "Tour pro", "scratch": "Scratch", "30+": "30+"}[lv["key"]]
-    return {"tile": tile, "line": g.result_line(mode, sum(scores), None, course), "name": lv["name"], "tagline": lv["tagline"],
-            "putts": str(sum(scores)), "ones": f"{scores.count(1)} of 9"}
+def result(mode, scores, course, last, famous):
+    putts = sum(scores)
+    if famous:
+        return {"tile": str(putts), "line": g.famous_line(putts, famous["player"]), "name": "", "tagline": "", "number": None, "putts": str(putts), "ones": ""}
+    shift = g.famous_shift(last["ft"]) if last else 0
+    lv = g.level(mode, putts, None, shift)
+    return {"tile": g.tile(lv["number"]), "line": g.result_line(mode, putts, None, course, shift), "name": lv["name"], "tagline": lv["tagline"],
+            "number": lv["number"], "putts": str(putts), "ones": f"{scores.count(1)} of 9"}
 
 
-def screen(query, launch, today, calendar, nines):
+def screen(query, launch, today, calendar, nines, rows):
     s = g.state_from_url(query, launch, today)
     entry = g.day_entry(calendar, s["d"])
     mode, scores = s["m"], [int(c) for c in s["r"]]
-    practice = mode == "practice"
-    file = "practice" if practice else entry[mode]
-    out = {"file": file, "where": where(mode, file, entry["course"], s["d"], today),
-           "example": "Example round. It does not count." if scores else "", "card": scores}
-    if len(scores) == 9:
-        return dict(out, result=result(mode, scores, entry["course"]))
+    famous = rows[entry["famous"]] if mode == "famous" else None  # Famous putts: the one putt
+    last = rows[entry["ninth"]] if mode == "regular" else None  # the regular nine: the putt on its last hole
+    file = "practice" if mode == "practice" else f"famous-{famous['id']}" if famous else entry[mode]
+    out = {"file": file, "card": scores, "status": status(mode, entry["course"], s["d"], today, "friend" if s["c"] else "", bool(scores))}
     k = len(scores)
-    p = putt(nines[file], k, "regular" if practice else mode)
-    ft = (8, 8, 12)[k] if practice else g.LENGTHS[mode][k]
-    label = "" if entry["course"] or practice else p["course"]
-    return dict(out, putt=putt_words(mode, p, ft, label, k + 1 if practice else p["number"]), coach=coach(k, p) if practice else "")
+    if k == (1 if famous else 9):
+        return dict(out, result=result(mode, scores, entry["course"], last, famous))
+    here = famous or (last if k == 8 else None)
+    nine = nines(f"famous-{here['id']}" if here else file)
+    p = putt(nine, 0 if here else k, "major" if mode == "major" else "regular")
+    ft = here["ft"] if here else (8, 8, 12)[k] if mode == "practice" else g.LENGTHS[mode][k]
+    number = k + 1 if mode == "practice" else nines(file)["holes"][8]["number"] if last and here else p["number"]
+    sign = {"word": "Putt" if mode == "practice" else "Hole", "number": str(number), "course": here["course"] if here else p["course"]}
+    return dict(out, sign=sign, putt=putt_words(mode, p, ft), coach=coach(k, p) if mode == "practice" else "")
 
 
 def published(calendar):
-    """Launch day for every scenario, then a Saturday, another day and a few addresses the scenarios leave out."""
+    """Launch day for every scenario, then a Saturday, other days and a few addresses the scenarios leave out."""
     days = calendar["days"]
     launch, saturday = days[0]["date"], next(d["date"] for d in days if d["course"] is None)
-    entry = {d["date"]: d for d in days}
-    nines = {n: g.load_nine(path(n)) for n in {"practice", *(entry[d][m] for d in (launch, saturday) for m in ("regular", "major"))}}
+    back = next(d["date"] for d in days if d["regular"].endswith("-back") and d["ninth"] == "spaun-2025")  # the famous putt stands in for an 18th hole
+    loaded, rows = {}, famous_putts()
+    nines = lambda name: loaded.get(name) or loaded.setdefault(name, g.load_nine(path(name)))
     with open(CASES) as fh:
         cases = json.load(fh)
-    show = lambda query, today: {"query": query, "today": today, "screen": screen(query, launch, today, calendar, nines)}
-    extra = [(q, saturday) for q in ("", "r=21222", "m=major&r=2", "r=121222232", f"d={launch}", f"d={launch}&m=major&r=222222222", "m=practice&h=40",
-                                       "r=111111111", "r=222211111", "r=322222222", "r=332222222")]
+    show = lambda query, today: {"query": query, "today": today, "screen": screen(query, launch, today, calendar, nines, rows)}
+    extra = [(q, saturday) for q in ("", "r=21222", "r=21222212", "m=major&r=2", "r=121222232", f"d={launch}", f"d={launch}&c=121221241", "c=121221241", f"d={launch}&m=major&r=222222222",
+                                       "m=practice&h=40", "m=famous", "m=famous&r=1", "m=famous&r=3", f"d={launch}&m=famous", "r=111111111", "r=222211111", "r=322222222", "r=332222222")]
+    extra += [("r=21222222", back), ("r=222222222", back), (f"d={launch}", back)]
     return {"launch": launch, "scenarios": {c["id"]: show(c["url"], launch) for c in cases}, "extra": [show(*x) for x in extra]}
 
 
@@ -337,7 +381,7 @@ def main():
     write_csv("expected.csv", ("mode", "who", "putts"), [(m, w, f"{g.expected_putts(m, w):.4f}") for m in ("regular", "major") for w in WHO])
     write_csv("levels.csv", ("mode", "putts", "miss_ft", "key", "number", "name"), level_rows())
     write_json(os.path.join(RESULTS, "published.json"), published(calendar))
-    with ProcessPoolExecutor() as pool:
+    with ProcessPoolExecutor(2) as pool:
         write_json(os.path.join(SITE, "tests", "parity_fixture.json"), fixture(pool, calendar["days"]))
         write_csv("count.csv", ("lo_ft", "hi_ft", "putts", "count_holed_pct", "straight_holed_pct"), count_rows(pool))
         write_csv("daily.csv", ("hole", "ft", "putts", "count_holed", "straight_holed"), daily_rows(pool, calendar["days"]))
