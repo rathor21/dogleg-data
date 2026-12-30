@@ -299,7 +299,7 @@ html:has(.map-box[open]) { overflow: hidden; }
   #answer .big .tile.is-long { --size: 56px; }
   #answer .unit { font-size: 17px; }
 }
-@media (max-width: 350px) { #rise { width: max-content; max-width: 104px; white-space: normal; } } /* "Level, breaks right" would cover the flag */
+@media (max-width: 350px) { #rise { width: max-content; max-width: 104px; white-space: normal; } } /* "Level with the cup" would cover the flag */
 
 /* The maps side by side on any phone held sideways. */
 @media (max-height: 480px) {

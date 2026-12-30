@@ -306,18 +306,13 @@ def rise_in(p):
     return (g.height(p, *p["hole"]) - g.height(p, *p["ball"])) / g.IN
 
 
-def level_words(mode, p, stimp):
-    way = g.side_word(g.break_in(p["ball"], p["hole"], g.solve(p, p["ball"], p["hole"], stimp)))
-    return "Level" if way is None else "Level, with break" if mode == "major" else f"Level, breaks {way}"
-
-
 def putt_words(mode, p, ft):
     stimp = g.STIMP.get(mode, 10)
     rise = rise_in(p)
     inches = half_up(abs(rise))
     return {
         "length": f"{ft} ft",
-        "rise": f"{'Uphill' if rise > 0 else 'Downhill'} {inches} in" if inches else level_words(mode, p, stimp),
+        "rise": f"{'Uphill' if rise > 0 else 'Downhill'} {inches} in" if inches else "Level with the cup",
         "speed": f"Green speed: Stimp {stimp}",
     }
 

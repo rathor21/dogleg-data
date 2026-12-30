@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as G from "../greens.js";
-import { byHandicap, byLength, countTable, levelTable, missLine, missSide, screen } from "../view.js";
+import { byHandicap, byLength, countTable, fromHere, levelTable, missLine, missSide, screen, tip } from "../view.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const json = (...p) => JSON.parse(readFileSync(join(HERE, ...p), "utf8"));
@@ -102,6 +102,10 @@ same("line: high", line("high", "high", "high", null), "3 of your 4 missed first
 same("line: no side leads", line("low", null, null, null, "high"), "5 of your 5 missed first putts went past or wide.");
 same("line: short", line("short", "short", "short", "low"), "3 of your 4 missed first putts came up short.");
 same("line: too few", line("low", "low", "low"), "");
+
+// Sunny, 2026-12-30: working out where to aim is the game, so no help over a putt names a side or an aim.
+const helps = ["regular", "major", "famous"].flatMap((mode) => [0, 1].flatMap((k) => [true, false].map((fresh) => tip({ mode, k, keys: false, fresh, famous: mode === "famous" ? [...rows.values()][0] : null }))));
+for (const text of [...helps, fromHere("")]) same(`no aim in "${text}"`, /\b(left|right|straight|aim|inch(es)?)\b/i.test(text), false);
 
 console.log(`${checks} checks, largest difference ${worst.toExponential(2)}`);
 if (wrong.length) {

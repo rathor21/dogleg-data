@@ -143,3 +143,11 @@ The first drafts and attempt 1 are cut to their lessons. The full text is in thi
 - 2026-12-30, conductor. Held sideways, a phone now shows the source line beside the green, from the second putt on. It used to start under the first screen. The rows above it are `min-content`: with `auto` rows Chromium stretched the last one by the height of the help line and pushed the games down.
 - Left as it is: the row of games stays under the green on a phone held sideways, as `.impeccable.md` says, and the first putt of a round keeps its source line below, since How to play fills that space.
 - The story over a famous putt sits on a darker ground, so the flagpole no longer shows through the words. The alt text of 023-01, 023-04 and 023-05 names only what all three pictures show.
+
+## The aim is the player's to find
+
+- 2026-12-30. Sunny: "in the game we shouldnt be giving away where to aim ... the fun is to figure out where to aim". The help line said "This one is straight. Aim at the cup." or gave inches for each arrow, and the tile said "Level, breaks right". Both are gone from today's nine and the famous putts. The line now says the arrows point downhill, and the tile gives the height alone: "Level with the cup".
+- This undoes two of "The read fixes" above: the line of help that prints the number for the putt, and the side on a level putt. "Level" alone misled because it read as "no break". "Level with the cup" can only mean height.
+- Practice still coaches the aim, since it is a lesson and nothing counts.
+- The level scale was set with simulated players who follow the count. Without the number on screen, real scores may run higher. Check the scale against the first real rounds.
+- `node scripts/org/check.mjs nine-greens`: 57 data files match, parity OK, 427 tests passed, the page in 102 states. `nine-greens-check.mjs`: 139 states, 0 problems. `measure.mjs --gate` passed. Full rounds by phone and by keyboard ended in PASS, and the coached putts in Practice still go in.
