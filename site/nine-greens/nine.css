@@ -75,7 +75,7 @@
 
 /* The story before a famous putt, over the view until the player takes it on. The numbers of the putt wait under it. */
 .game:has(#tale:not([hidden])) :is(#putt, #speed, #mini) { visibility: hidden; }
-.tale { z-index: 2; align-self: stretch; display: grid; align-content: center; justify-items: start; gap: 10px; padding: 20px 24px; border-radius: 6px; background: rgba(7, 58, 40, .88); overflow: auto; }
+.tale { z-index: 2; align-self: stretch; display: grid; align-content: center; justify-items: start; gap: 10px; padding: 20px 24px; border-radius: 6px; background: rgba(7, 58, 40, .96); overflow: auto; }
 .tale h2 { font-size: 64px; }
 .tale small { display: block; font-size: .56em; color: var(--pink); }
 .tale p { max-width: 56ch; line-height: 1.4; }
@@ -316,11 +316,12 @@ html:has(.map-box[open]) { overflow: hidden; }
   .game .wrap {
     --view: max(270px, 100svh - 60px);
     gap: 5px 12px;
-    grid-template: "view status" "view sign" "view card" "view act" "view say" 1fr "modes modes" "credit credit" / minmax(0, 1fr) minmax(0, 330px);
+    grid-template: "view status" min-content "view sign" min-content "view card" min-content "view act" min-content "view say" min-content "view credit" 1fr "modes modes" / minmax(0, 1fr) minmax(0, 330px);
   }
   .game.is-fresh .wrap { grid-template: "view ask" "view status" "view sign" "view card" "view say" "view first" 1fr "modes modes" "credit credit" / minmax(0, 1fr) minmax(0, 330px); }
   .game.is-over .wrap { grid-template: "view" "modes" "credit" / minmax(0, 1fr); }
   .game:not(.is-fresh) #question { position: absolute; inset-inline: 0; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .game:not(.is-fresh, .is-over) .credit { align-self: end; } /* the source line sits in the free space beside the view */
   .is-fresh .act { display: none; }
   #first { grid-area: first; font-size: 15px; }
   .game #question { font-size: 32px; }
