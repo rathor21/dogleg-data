@@ -308,7 +308,7 @@ input[type="range"]::-moz-range-thumb { width: var(--knob); height: var(--knob);
   cursor: pointer;
   touch-action: manipulation;
 }
-.step button:hover { background: #000; }
+@media (hover: hover) { .step button:hover { background: #000; } } /* a tap would leave the hover color on a touch screen */
 .step button[aria-disabled="true"] { opacity: .45; cursor: default; }
 .step input { width: 76px; height: 64px; padding: 0; border: 0; text-align: center; }
 .step.is-wide input { width: 124px; }
@@ -423,7 +423,7 @@ input[type="range"]::-moz-range-thumb { width: var(--knob); height: var(--knob);
   position: relative;
 }
 .seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.seg :where(button, label):where(:hover) { background: #000; } /* :where keeps this weaker than the "on" style below */
+@media (hover: hover) { .seg :where(button, label):where(:hover) { background: #000; } } /* :where keeps this weaker than the "on" style below */
 .seg :where(button[aria-pressed="true"], button[aria-selected="true"], label:has(:checked)) { background: var(--tile); color: var(--ink); }
 .seg label:has(:focus-visible) { outline: 3px solid var(--pink); outline-offset: 2px; }
 
@@ -443,13 +443,15 @@ input[type="range"]::-moz-range-thumb { width: var(--knob); height: var(--knob);
   text-decoration: none;
   cursor: pointer;
 }
-.btn:hover { background: #a10f17; }
 .btn.is-green { background: var(--g); }
-.btn.is-green:hover { background: var(--gd); }
 .btn.is-pink { background: var(--pink); color: var(--gd); }
-.btn.is-pink:hover { background: #ffc9d8; }
 .btn.is-plain { background: #fff; color: var(--g); box-shadow: inset 0 0 0 2px var(--g); }
-.btn.is-plain:hover { background: var(--rough); }
+@media (hover: hover) {
+  .btn:hover { background: #a10f17; }
+  .btn.is-green:hover { background: var(--gd); }
+  .btn.is-pink:hover { background: #ffc9d8; }
+  .btn.is-plain:hover { background: var(--rough); }
+}
 .signup { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; }
 @media (max-width: 520px) { .signup { grid-template-columns: minmax(0, 1fr); } }
 .btns { display: flex; flex-wrap: wrap; gap: 12px; }

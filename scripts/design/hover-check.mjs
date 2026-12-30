@@ -13,6 +13,8 @@ const PAGES = process.argv.slice(2).length ? process.argv.slice(2) : [
   "index.html", "tools/index.html", "about/index.html", "cite/index.html", "strokes-benchmark/index.html", "make-putt/index.html",
   "ball-flight/tool.html", "ball-flight/tool.html?m=w", "ball-flight/tool.html?m=c", "ball-flight/tool.html?v=range",
 ];
+// dd.css shows hover colors only where the device can hover. Headless Chrome on a machine with no mouse says it cannot.
+const MOUSE = "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4";
 const TARGETS = "button, .btn, .seg label, summary, .site-nav a, .site-foot a";
 
 // Runs in the page: contrast of an element's text on the first solid background behind it.
@@ -33,13 +35,14 @@ const server = http.createServer((req, res) => {
   try { const body = readFileSync(file); res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream" }).end(body); } catch { res.writeHead(404).end(); }
 });
 await new Promise((done) => server.listen(0, "127.0.0.1", done));
-const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: true, args: process.getuid?.() === 0 ? ["--no-sandbox"] : [] });
+const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: true, args: [MOUSE, ...(process.getuid?.() === 0 ? ["--no-sandbox"] : [])] });
 const problems = [];
 let count = 0;
 await Promise.all(PAGES.map(async (path) => {
   const page = await (await browser.createBrowserContext()).newPage();
   await page.setViewport({ width: 1440, height: 900 });
   await page.goto(`http://127.0.0.1:${server.address().port}/${path}`, { waitUntil: "networkidle0" });
+  if (!(await page.evaluate(() => matchMedia("(hover: hover)").matches))) problems.push(`${path}: Chrome reports no mouse, so no hover color was tested`);
   await page.addStyleTag({ content: "* { transition: none !important; }" });
   await page.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; }));
   for (const el of await page.$$(TARGETS)) {
