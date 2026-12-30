@@ -5,7 +5,7 @@ Golf numbers for handicaps 0 to 30 (github.com/rathor21/dogleg-data): numbered d
 ## Existing reference docs
 
 - **Design rules**: `.impeccable.md` is the source of truth for color, type, page parts and limits. Read it before any change to `site/`. The approved mockup is `docs/design/redesign-2026-12/combo.html`, and [ADR 0005](docs/adr/0005-scoreboard-design.md) says why the look changed.
-- **Shared parts**: `site/assets/css/dd.css`, `site/assets/js/dd.js` and `site/assets/js/pictures/`. `docs/design/parts.html` shows every part with the markup to copy. Nothing new loads `site/assets/css/site.css`.
+- **Shared parts**: `site/assets/css/dd.css`, `site/assets/js/dd.js` and `site/assets/js/pictures/`. `docs/design/parts.html` shows every part with the markup to copy.
 - **Handicaps**: every tool gives handicaps 0 to 30 a number or a plain sentence saying we have no data. The default is 15.
 - **Gemini is for making images only** (Sunny, 2026-12-29). Use Claude for everything else: tests, experiments, research, writing, reading video. The Gemini key runs on prepaid credit, and one text test emptied it.
 - **Brand spec**: `Dogleg_Data_Brand_Spec.md` for the logo, voice, social images and sponsor rules. `Gemini_Image_Prompts.md` for generated art.
