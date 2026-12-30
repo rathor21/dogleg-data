@@ -1040,16 +1040,16 @@ function nineGreens() {
   const tops = (ft) => JSON.stringify([15, 16, 17, 18].map((n) => Nine.level("regular", n, ft).number));
   mustMatch("nine-greens 0.9 ft", tops(0.9), tops(0));
   mustMatch("nine-greens 2.1 ft", tops(2.1), tops(20));
-  const need = new Map(Nine.bandPutts("regular").map((b) => [b.key, b]));
+  const need = NineView.levelPutts(famous);
   const answer =
     `Putt nine real greens in Nine Greens, a free daily game, and your round gets a handicap on a scale made for fun: ${need.get("tour").most} putts can read like a Tour pro, ${need.get("scratch").fewest} like a scratch golfer, ${need.get("11-15").most} like a 15 handicap and ${need.get("30+").fewest + 1} is past 30. ` +
-    `From the same distances a real 15 handicap takes about ${putts("regular", 15)} putts, a scratch golfer ${putts("regular", 0)}, a 30 handicap ${putts("regular", 30)} and a Tour pro ${putts("regular", "tour")}, estimates from Arccos averages and PGA Tour shot data.`;
+    `From eight of those distances and a 6-footer, a real 15 handicap takes about ${putts("regular", 15)} putts, a scratch golfer ${putts("regular", 0)}, a 30 handicap ${putts("regular", 30)} and a Tour pro ${putts("regular", "tour")}, estimates from Arccos averages and PGA Tour shot data.`;
   const section = answersSection({
     title: NineView.QUESTION,
     lead: answer,
     tables: [{
-      id: "answers-cap", long: true, title: "The levels in Nine Greens", caption: "Putts for nine greens, beside what real golfers of that level take from the same distances. The levels are made for fun. A plus handicap is better than 0. The last column is an estimate.",
-      html: NineView.levelTable(),
+      id: "answers-cap", long: true, title: "The levels in Nine Greens", caption: "Putts for nine greens, beside what real golfers of that level take from eight of those distances and a 6-footer. The levels are made for fun. A plus handicap is better than 0. The last column is an estimate.",
+      html: NineView.levelTable(famous),
     }, {
       id: "answers-hcp-cap", long: true, title: "How many putts real golfers take, by handicap",
       caption: `Every number is an estimate, for first putts of ${Nine.LENGTHS.regular.slice(0, -1).join(", ")} and ${Nine.LENGTHS.regular.at(-1)} feet. The Major has longer putts.`,
@@ -1058,7 +1058,7 @@ function nineGreens() {
     source: `Estimates from Arccos averages and PGA Tour shot data. No source gives long three-putts past a 15 handicap, so the figures for 16 to 30 are likely low. <a href="#sources">Where the numbers come from</a> has every source and the limits. Play today's nine <a href="#main">in the game above</a>.`,
   });
   const slots = {
-    levels: NineView.levelTable(), gap: Nine.oneDecimal(Nine.expectedPutts("regular", 30) - Nine.expectedPutts("regular", 15)), "by-handicap": NineView.byHandicap(), "by-length": NineView.byLength(), count: NineView.countTable(count), "count-n": n0(tried),
+    levels: NineView.levelTable(famous), gap: Nine.oneDecimal(Nine.expectedPutts("regular", 30) - Nine.expectedPutts("regular", 15)), "by-handicap": NineView.byHandicap(), "by-length": NineView.byLength(), count: NineView.countTable(count), "count-n": n0(tried),
     "daily-n": n0(inAll("putts")), "daily-count": n0(inAll("count_holed")), "daily-straight": n0(inAll("straight_holed")),
     surveys: NineView.surveyTable([...surveys.values()].sort((a, b) => a.course.localeCompare(b.course))),
     golfers: NineView.golferTable(NineGolfers), "famous-putts": NineView.famousList(famous, new Map([...flown].map(([id, s]) => [id, s.flown]))),
@@ -1125,6 +1125,8 @@ const model = flightModel();
 const pages = [clubGapping(model), weatherCarry(model), strokesBenchmark(), aimSandbox(), augustaAim(), puttingSpeed(), shotsReceived(), teePicker(), rangeBall(model), makePutt(), holeInOne(), puttStartLine(), uphillYardage(model), swingTempo(), dropOptions(), swingSpeed(), practiceShuffler(), nineGreens(), teeShot(), fairwayWorth()];
 pages.push(smashFactor(model), teeHeight(model));
 for (const p of pages) {
+  const code = strip([p.section, p.answer, ...Object.values(p.slots ?? {})].join(" ")).match(/.{0,60}\b(NaN|undefined|Infinity)\b.{0,20}/);
+  if (code) throw new Error(`${p.file}: a code value in generated text: ${code[0]}`);
   if (/\u2014/.test(p.section + Object.values(p.slots ?? {}).join(""))) throw new Error(`${p.file}: em dash in generated text`);
   const path = join(SITE, p.file);
   const before = readFileSync(path, "utf8");

@@ -1,11 +1,12 @@
 // A player's record: the numbers, the chart, the month, the collections and the badges, all worked out from one list of
 // counted rounds. No page access. The panels are HTML for a white background and need record.css.
 // An entry is { d: "20261230", m: "regular" | "major" | "famous", s: [1, 2, ...], h: 12 }. h is -10 to 30, 31 past that, null when unknown.
+// `sent: true` marks one the score service has.
 // `before` holds what the first release kept as totals only: { regular: { rounds, putts, best }, major, streak: { last, days, best } }.
 import { FT, LENGTHS, dayEntry, dayNumber, oneDecimal, tile as levelName } from "./greens.js";
 
 export const HOLES = { regular: 9, major: 9, famous: 1 };
-const GAMES = { regular: "Regular", major: "The Major", famous: "Famous putt" };
+const GAMES = { regular: "Today's nine", major: "The Major", famous: "Famous putt" };
 const CHART_ROUNDS = 30;
 const LONGEST_FT = Math.max(...LENGTHS.regular), LONGEST = LENGTHS.regular.indexOf(LONGEST_FT);
 
@@ -37,7 +38,7 @@ export const missFeet = (stops) => mean(stops.filter((s) => !s.holed).map((s) =>
 function good(e) {
   if (e === null || typeof e !== "object" || typeof e.d !== "string" || dayNumber(e.d) === null || !Object.hasOwn(HOLES, e.m)) return null;
   if (!Array.isArray(e.s) || e.s.length !== HOLES[e.m] || !e.s.every((n) => Number.isInteger(n) && n >= 1 && n <= 9)) return null;
-  return { d: e.d, m: e.m, s: [...e.s], h: e.m !== "famous" && Number.isInteger(e.h) && e.h >= -10 && e.h <= 31 ? e.h : null };
+  return { d: e.d, m: e.m, s: [...e.s], h: e.m !== "famous" && Number.isInteger(e.h) && e.h >= -10 && e.h <= 31 ? e.h : null, ...(e.sent === true && { sent: true }) };
 }
 
 /** The entries that make sense, oldest first, the first one standing for each day and mode. */
@@ -51,7 +52,7 @@ export function readList(list) {
 export function mergeHistory(local, serverRows) {
   const ours = readList(local), had = new Map(ours.map((e) => [e.d + e.m, e]));
   const theirs = (Array.isArray(serverRows) ? serverRows : []).filter((r) => Array.isArray(r) && typeof r[2] === "string")
-    .map(([d, m, digits]) => ({ d, m, s: [...digits].map(Number), h: had.get(`${d}${m}`)?.s.join("") === digits ? had.get(`${d}${m}`).h : null }));
+    .map(([d, m, digits]) => ({ d, m, s: [...digits].map(Number), h: had.get(`${d}${m}`)?.s.join("") === digits ? had.get(`${d}${m}`).h : null, sent: true }));
   return readList([...theirs, ...ours]);
 }
 
@@ -77,7 +78,7 @@ function streaks(days, today) {
 const span = (last, days) => Array.from({ length: days }, (_, i) => dayNumber(last) - days + 1 + i);
 const least = (xs) => (xs.length ? Math.min(...xs) : null);
 
-/** Rounds, average, one-putts, three-putts and streaks are the regular nine's. The best level is from either nine. Null where there is nothing to say. */
+/** Rounds, average, one-putts, three-putts and streaks are from "Today's nine". The best level is from either nine. Null where there is nothing to say. */
 export function stats(list, today, before = null) {
   const all = readList(list), of = (mode) => all.filter((e) => e.m === mode);
   const regular = of("regular"), major = of("major"), holes = regular.flatMap((e) => e.s), old = before?.streak;
@@ -135,10 +136,10 @@ export function badges(list, { calendar = null, before = null } = {}) {
   const rounds = readList(list), regular = rounds.filter((e) => e.m === "regular"), nines = rounds.filter((e) => e.m !== "famous");
   const n = regular.length + (before?.regular?.rounds ?? 0), { have, of } = collections(rounds, calendar, null).courses;
   return [
-    ["first-tee", "First Tee Jitters", "Finish a regular nine that counts.", n, 1],
-    ["regular", "The Regular", "Play 10 regular nines. The starter knows your name.", n, 10],
-    ["season-ticket", "Season Ticket", "Play 50 regular nines. They gave you a locker.", n, 50],
-    ["fixture", "Part of the Furniture", "Play 100 regular nines. The crew mows around you.", n, 100],
+    ["first-tee", "First Tee Jitters", "Finish today's nine for a score that counts.", n, 1],
+    ["regular", "The Regular", "Play today's nine on 10 days. The starter knows your name.", n, 10],
+    ["season-ticket", "Season Ticket", "Play today's nine on 50 days. They gave you a locker.", n, 50],
+    ["fixture", "Part of the Furniture", "Play today's nine on 100 days. The crew mows around you.", n, 100],
     ["road-trip", "Road Trip", "Play three of the courses.", have, of && 3],
     ["well-traveled", "Well Traveled", "Play every course. No lost luggage.", have, of],
     ["snake-charmer", "Snake Charmer", `Hole the ${LONGEST_FT}-footer in one putt.`, regular.filter((e) => e.s[LONGEST] === 1).length, 1],
@@ -182,13 +183,13 @@ function chart(regular) {
   const side = (i) => (X(i) < 25 ? " is-start" : X(i) > 75 ? " is-end" : "");
   const recent = mean(all.slice(-5)), before = mean(all.slice(-10, -5));
   const title = rounds.length < 10 ? `Your best so far: ${count(low, "putt")}` : `Your last 5 rounds averaged ${oneDecimal(recent)} putts. The 5 before: ${oneDecimal(before)}.`;
-  const alt = `Putts in your last ${rounds.length} regular rounds, from ${all[0]} on ${dayWords(rounds[0].d)} to ${all[last]} on ${dayWords(rounds[last].d)}. Best: ${low} on ${dayWords(rounds[at].d)}.`;
+  const alt = `Putts in your last ${rounds.length} rounds, from ${all[0]} on ${dayWords(rounds[0].d)} to ${all[last]} on ${dayWords(rounds[last].d)}. Best: ${low} on ${dayWords(rounds[at].d)}.`;
   const tip = (e, i) => `<span class="record-hit" style="left:${X(i)}%"><i style="bottom:${Y(all[i])}%"></i><span class="record-tip${side(i)}">${dayWords(e.d)}: ${count(all[i], "putt")}${e.h === null ? "" : `, level ${levelTile(e.h)}`}</span></span>`;
   const mark = (i, kind, text) => `<i class="record-dot ${kind}" style="left:${X(i)}%;bottom:${Y(all[i])}%"></i><b class="record-name ${kind}${side(i)}" style="left:${X(i)}%;bottom:${Y(all[i])}%">${text}</b>`;
   const row = (e) => `<tr><th scope="row">${say(e.d, { month: "short", day: "numeric", year: "numeric" })}</th><td>${putts(e)}</td><td>${levelTile(e.h) || "Not kept"}</td></tr>`;
   return `<figure class="record-chart">
 <h3>${title}</h3>
-<p class="record-unit">Putts on the regular nine, last ${count(rounds.length, "round")}. Fewer is better.</p>
+<p class="record-unit">Putts on today's nine, last ${count(rounds.length, "round")}. Fewer is better.</p>
 <div class="record-plot" role="img" aria-label="${alt}" style="--n:${last}">
 ${ticks(lo, hi).map((t) => `<span class="record-line" style="bottom:${Y(t)}%"><span>${t}</span></span>`).join("")}
 <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${all.map((v, i) => `${X(i)},${+(100 - Y(v)).toFixed(2)}`).join(" ")}" vector-effect="non-scaling-stroke"/></svg>
@@ -236,7 +237,7 @@ export function streakLine(list, today, before) {
 export function recordPanel(list, today, month, before) {
   const s = stats(list, today, before), regular = readList(list).filter((e) => e.m === "regular");
   const more = [s.streak > 1 ? "One missed day in any seven does not end a streak." : "", !s.holes ? "" : s.threePutts ? `${s.threePutts} of your ${s.holes} holes took three putts or more.` : `No three-putts in ${s.holes} holes.`, s.majors ? `The Major: ${count(s.majors, "round")}, ${oneDecimal(s.majorAverage)} putts on average.` : ""].filter(Boolean).join(" ");
-  const top = s.rounds ? `${tiles(s)}<p class="note">${more}</p>` : '<p class="msg">Your first regular nine starts the record. One a day counts.</p>';
+  const top = s.rounds ? `${tiles(s)}<p class="note">${more}</p>` : `<p class="msg">Finish today's nine to start your record. One a day counts.</p>`;
   return `<section class="record" aria-labelledby="record-title"><h2 id="record-title">Your record</h2>${top}<div class="record-duo">${regular.length ? `<div>${chart(regular)}</div>` : ""}${monthPanel(list, today, month)}</div></section>`;
 }
 

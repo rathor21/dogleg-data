@@ -87,7 +87,7 @@ test("an empty list gives a plain sentence and no made-up numbers", () => {
   const s = stats([], "20261230");
   assert.deepEqual([s.rounds, s.average, s.best, s.onePutts, s.streak, s.longest, s.threePutts], [0, null, null, null, 0, 0, 0]);
   const html = recordPanel([], "20261230") + collectionPanel([], calendar(), famous) + badgePanel(badges([], { calendar: calendar() }));
-  assert.match(html, /starts the record/);
+  assert.match(html, /to start your record/);
   assert.doesNotMatch(html, /NaN|Infinity|undefined|null/);
   assert.ok(badges([], { calendar: calendar() }).every((b) => !b.earned && b.have === 0));
 });
@@ -185,7 +185,7 @@ test("the month shows a missed day as a plain date", () => {
   const cells = html.match(/<td class[^]*?<\/td>/g);
   assert.equal(cells.length, 31);
   assert.equal(cells[1], '<td class=""><span class="record-day">2</span></td>');
-  assert.match(cells[2], /Regular, 18 putts\. Famous putt, 1 putt/);
+  assert.match(cells[2], /Today's nine, 18 putts\. Famous putt, 1 putt/);
   assert.match(html, /2 days played/);
 });
 

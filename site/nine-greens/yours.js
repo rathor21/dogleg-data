@@ -23,11 +23,16 @@ export function showYours(memory, { calendar, famous, today }) {
 
 const rounds = (n) => `${n} round${n === 1 ? "" : "s"}`;
 
+let asking = null; // one call at a time: a second one would delete a round played since
+
 /** Asks the service to delete this player's rounds. How many went, or null when it did not answer. */
-export async function forget(memory) {
-  const gone = await forgetScores(memory.player());
-  if (gone !== null) memory.forgotten();
-  return gone;
+export function forget(memory) {
+  asking ??= forgetScores(memory.player()).then((gone) => {
+    asking = null;
+    if (gone !== null) memory.forgotten();
+    return gone;
+  });
+  return asking;
 }
 
 /** "Delete my scores" asks once more, deletes, and says what it did. `changed` runs once this browser is clear. */

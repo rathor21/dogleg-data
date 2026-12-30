@@ -24,9 +24,14 @@ async function post(path, body) {
   }
 }
 
+const flying = new Set(); // rounds on their way
+
 /** Sends a round. `rank` holds the day's totals, this round among them. `yours` is the round that stands: an earlier one wins over this one. */
 export async function sendRound({ d, m, s }, player) {
-  const got = await post("/round", { day: d, mode: m, scores: s, player }), rank = goodTotals(got, HOLES[m]);
+  const call = post("/round", { day: d, mode: m, scores: s, player });
+  flying.add(call);
+  const got = await call, rank = goodTotals(got, HOLES[m]);
+  flying.delete(call);
   const card = (c) => Array.isArray(c) && c.length === HOLES[m] && c.every((n) => Number.isInteger(n) && n >= 1 && n <= 9);
   if (!rank || typeof got.counted !== "boolean" || !card(got.yours) || !Array.isArray(got.history)) return null;
   if (got.counted) { // the service adds a new round to its totals within a minute, so this answer lacks it
@@ -38,8 +43,9 @@ export async function sendRound({ d, m, s }, player) {
   return { rank, yours: got.yours, history: got.history };
 }
 
-/** How many rounds the service deleted, or null when it did not answer. */
+/** How many rounds the service deleted, or null when it did not answer. It waits for the rounds on their way: one that lands after it would stay. */
 export async function forgetScores(player) {
+  await Promise.all(flying);
   const got = await post("/forget", { player });
   return Number.isInteger(got?.forgotten) && got.forgotten >= 0 ? got.forgotten : null;
 }

@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as G from "../greens.js";
-import { byHandicap, byLength, levelTable, missLine, missSide, screen } from "../view.js";
+import { byHandicap, byLength, countTable, levelTable, missLine, missSide, screen } from "../view.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const json = (...p) => JSON.parse(readFileSync(join(HERE, ...p), "utf8"));
@@ -71,11 +71,13 @@ for (const [id, { query, today, screen: want }] of [...Object.entries(published.
   same(`screen ${id}`, screen({ query, launch, today, calendar, rows, nine: await played(want.file, today, query) }), want);
 }
 checks++;
-for (const table of [byHandicap, byLength, levelTable]) {
+const count = readFileSync(join(HERE, "..", "..", "..", "analysis", "023-nine-greens", "results", "count.csv"), "utf8").trim().split("\n").map((l) => l.split(","));
+const countRows = count.slice(1).map((r) => Object.fromEntries(count[0].map((k, i) => [k, r[i]])));
+for (const [name, table] of Object.entries({ byHandicap, byLength, levelTable: () => levelTable([...rows.values()]), countTable: () => countTable(countRows) })) {
   try {
-    if (/NaN|undefined|Infinity|null/.test(table())) wrong.push(`${table.name}: a code value`);
+    if (/NaN|undefined|Infinity|null/.test(table())) wrong.push(`${name}: a code value`);
   } catch (e) {
-    wrong.push(`${table.name}: ${e.message}`);
+    wrong.push(`${name}: ${e.message}`);
   }
 }
 

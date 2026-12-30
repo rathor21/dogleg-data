@@ -40,3 +40,19 @@ export function showCard({ mode, nine, round, k, ones = null }) {
     return `<li class="${now ? "is-now" : ""}${n === 1 ? " is-one" : ""}"><span class="sr-only">${words}</span><b aria-hidden="true">${n ?? (now ? "·".repeat(round.strokes) : "")}</b><span aria-hidden="true">${ft}′</span>${ones ? `<i aria-hidden="true">${ones[i]}</i>` : ""}</li>`;
   }).join("");
 }
+
+const BURST_MS = 900;
+
+/** One short burst over the view, in the color of the flag. */
+export function burst(color) {
+  const box = document.createElement("div");
+  box.className = "burst";
+  box.ariaHidden = "true";
+  for (let k = 0; k < 24; k++) {
+    const bit = box.appendChild(document.createElement("i")), a = k * Math.PI / 12, far = 70 + 45 * (k % 3), x = Math.cos(a) * far * 1.4, y = Math.sin(a) * far;
+    bit.style.background = color;
+    bit.animate([{ transform: "none", opacity: 1 }, { opacity: 1, offset: 0.6 }, { transform: `translate(${x}px,${y + 30}px) rotate(${k * 50}deg)`, opacity: 0 }], { duration: BURST_MS, easing: "cubic-bezier(.1,.7,.3,1)", fill: "forwards" });
+  }
+  $("play").append(box);
+  setTimeout(() => box.remove(), BURST_MS);
+}

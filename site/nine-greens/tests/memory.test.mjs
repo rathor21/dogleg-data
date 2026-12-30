@@ -26,6 +26,7 @@ const entry = (d, s = S, m = "regular", h = 8) => ({ d, m, s, h });
 const hole = (n) => (n === 1 ? { holed: true, x: 0, y: 0, n } : { holed: false, x: 0.3, y: 0.4, n });
 /** A round as the first release wrote it. */
 const oldRound = (s, more = {}) => ({ holes: s.map(hole), strokes: 0, ball: null, first: null, lineUsed: false, again: false, rank: null, ...more });
+const answerWith = (history, yours) => ({ history, yours, rank: { rounds: 60, totals: { 18: 60 }, one_putts: [1, 1, 1, 1, 1, 1, 1, 1, 1] } });
 const oldMemory = (more) => ({ rounds: {}, done: {}, average: { regular: { rounds: 0, putts: 0, best: 31 }, major: { rounds: 0, putts: 0, best: 31 } }, streak: { last: null, days: 0, best: 0 }, colors: true, grid: true, practiced: false, leaveOut: false, tint: "white", ...more });
 
 test("the first round of a day counts, and it is there after a reload", () => {
@@ -200,10 +201,99 @@ test("the server's rounds join the list, and its score stands where the two diff
   const m = openMemory();
   m.finish(entry("20270105"), true);
   m.finish(entry("20270106"), true);
-  m.merge([["20270106", "regular", "222222222"], ["20270105", "regular", S.join("")], ["20270101", "major", "222222222"], ["bad", 1]]);
+  m.keepRound("20270106", "regular", { ...freshRound(), holes: S.map(hole), shot: { id: null, ft: 6 } });
+  m.merge(answerWith([["20270106", "regular", "222222222"], ["20270105", "regular", S.join("")], ["20270101", "major", "222222222"], ["bad", 1]], [2, 2, 2, 2, 2, 2, 2, 2, 2]), entry("20270106"));
   const back = openMemory();
   assert.deepEqual(back.list.map((e) => [e.d, e.m, sum(e.s), e.h]), [["20270101", "major", 18, null], ["20270105", "regular", 16, 8], ["20270106", "regular", 18, null]]);
   assert.equal(back.done("20270106", "regular"), 18);
+  assert.equal(back.round("20270106", "regular"), null); // the round that lost is a replay now, whatever is on screen
+  assert.equal(back.round("20270106", "regular", true).again, true);
+});
+
+// ---------------------------------------------------------------- two tabs, and the back button's old copy of a page
+
+test("a tab that opened first never writes over what a second one finished", () => {
+  const first = openMemory(), second = openMemory();
+  second.finish(entry("20270105"), true);
+  const id = second.player();
+  first.set({ grid: false });
+  const back = openMemory();
+  assert.deepEqual(back.list, [entry("20270105")]);
+  assert.deepEqual([back.player(), back.settings.grid], [id, false]);
+  first.keepRound("20270105", "major", { ...freshRound(), holes: [hole(2)] });
+  assert.equal(openMemory().list.length, 1);
+  assert.equal(first.player(), id);
+});
+
+test("scores deleted in one tab stay deleted when the other one saves", () => {
+  store({ ...oldMemory(), list: [entry("20270104"), entry("20270105")], player: "a-random-id-of-24-chars_" });
+  const first = openMemory(), second = openMemory();
+  second.clear();
+  second.forgotten();
+  first.set({ tint: "white" });
+  assert.deepEqual([openMemory().list, openMemory().settings.player], [[], null]);
+});
+
+test("the settings object stays the same one when the memory is read again", () => {
+  const first = openMemory(), settings = first.settings;
+  openMemory().set({ colors: false });
+  first.refresh();
+  assert.equal(settings.colors, false);
+  assert.equal(first.settings, settings);
+});
+
+test("a round finished in two tabs: the first stands, hole by hole too", () => {
+  const [one, two] = [openMemory(), openMemory()], other = [2, 2, 2, 2, 2, 2, 2, 2, 2], round = (s, again) => ({ ...freshRound(again), holes: s.map(hole), shot: { id: null, ft: 6 } });
+  assert.equal(one.finish(entry("20270105"), true), true);
+  one.keepRound("20270105", "regular", round(S));
+  assert.equal(two.finish(entry("20270105", other), true), false);
+  two.keepRound("20270105", "regular", round(other, true));
+  const back = openMemory();
+  assert.deepEqual([back.round("20270105", "regular"), back.round("20270105", "regular", true)].map((r) => sum(r.holes.map((h) => h.n))), [16, 18]);
+});
+
+test("storage that fills up in mid-round loses nothing the page holds, and shares again once there is room", () => {
+  const m = openMemory();
+  m.finish(entry("20270104"), true);
+  broken = "full";
+  m.finish(entry("20270105"), true);
+  m.set({ grid: false });
+  assert.equal(m.list.length, 2);
+  broken = "";
+  m.set({ grid: true });
+  assert.equal(openMemory().list.length, 2);
+});
+
+test("an old nine under way outlives a change of settings", () => {
+  const m = openMemory();
+  for (const d of ["20270103", "20270104", "20270105"]) m.finish(entry(d), true);
+  m.keepRound("20270102", "regular", { ...freshRound(), holes: [hole(2)] });
+  m.set({ grid: false });
+  const back = openMemory();
+  back.openDay("20270102");
+  back.set({ colors: false });
+  assert.equal(openMemory().round("20270102", "regular").holes.length, 1);
+});
+
+test("an answer that comes after the scores were deleted brings nothing back", () => {
+  const m = openMemory(), rows = [["20270105", "regular", S.join("")], ["20270104", "regular", S.join("")]];
+  m.finish(entry("20270105"), true);
+  m.clear();
+  m.merge(answerWith(rows, S), entry("20270105"));
+  assert.deepEqual(openMemory().list, []);
+  m.forgotten();
+  m.merge(answerWith(rows, S), entry("20270105"));
+  assert.deepEqual(openMemory().list, []);
+});
+
+test("a round waits to be sent until the service has answered for it", () => {
+  const m = openMemory();
+  m.finish(entry("20270104"), true);
+  m.finish(entry("20270105"), true);
+  assert.deepEqual(m.unsent(["20270104", "20270105"]).map((e) => e.d), ["20270104", "20270105"]);
+  m.merge(answerWith([["20270105", "regular", S.join("")]], S), entry("20270105"));
+  assert.deepEqual(openMemory().unsent(["20270104", "20270105"]).map((e) => e.d), ["20270104"]);
+  assert.deepEqual(openMemory().unsent(["20270103"]), []);
 });
 
 test("the player's id is made once and kept", () => {
@@ -231,9 +321,9 @@ test("deleting clears every score, keeps the settings, and keeps the id until th
 test("what is saved reads back the same", () => {
   store(oldMemory({ done: { "20270110:regular": 16 }, rounds: { "20270110:regular": oldRound(S) }, average: { regular: { rounds: 9, putts: 150, best: 3 }, major: { rounds: 0, putts: 0, best: 31 } }, streak: { last: "20270110", days: 4, best: 6 } }));
   const m = openMemory();
-  m.save();
+  m.set({});
   const once = stored();
-  openMemory().save();
+  openMemory().set({});
   assert.deepEqual(stored(), once);
   assert.deepEqual(readMemory(once).before, m.before);
   assert.equal(stats(readMemory(once).list, "20270110", readMemory(once).before).rounds, 9);
@@ -305,4 +395,18 @@ test("deleting says how many rounds went, or null", async () => {
   assert.deepEqual([calls[0].url, calls[0].body], ["https://scores.doglegdata.com/forget", { player: ID }]);
   network(ok({}));
   assert.equal(await forgetScores(ID), null);
+});
+
+test("deleting waits for a round on its way, which would land after it and stay", async () => {
+  let land;
+  const calls = network(() => new Promise((done) => { land = () => done({ ok: true, json: async () => ({ ...answer, forgotten: 1 }) }); }));
+  const sent = sendRound(entry("20270105"), ID), gone = forgetScores(ID);
+  await new Promise((go) => setTimeout(go, 5));
+  assert.deepEqual(calls.map((c) => new URL(c.url).pathname), ["/round"]);
+  land();
+  await sent;
+  await new Promise((go) => setTimeout(go, 5));
+  assert.deepEqual(calls.map((c) => new URL(c.url).pathname), ["/round", "/forget"]);
+  land();
+  assert.equal(await gone, 1);
 });

@@ -2,13 +2,13 @@
 
 Read `eval/shared/design-claims.md` first. It holds the ground rules, the eight claims and the output format. This file adds what is specific to this game.
 
-The game asks "What handicap do you putt like?" The player putts nine real greens a day, seen from behind the ball, and the round ends on a level: a plus handicap to +10, scratch, a handicap from 1 to 30, or 30+. Each level has a nickname and a tagline, and beside it the page names a known golfer near that handicap. The last hole is a putt from golf history, and Famous putts plays one of those a day. The scale is made for fun. Players use a phone with one thumb, readers a laptop.
+The game asks "What handicap do you putt like?" The player putts nine real greens a day, seen from behind the ball, and the round ends on a level: a plus handicap to +10, scratch, a handicap from 1 to 30, or 30+. Each level has a nickname and a tagline, and beside it the page names a known golfer near that handicap, or past 30 the closest on its list. The last hole is a putt from golf history, and Famous putts plays one of those a day. The scale is made for fun. Players use a phone with one thumb, readers a laptop.
 
 ## The two first screens
 
 - **In play.** The answer is the putt to be hit: its length, with the rise or fall. The picture is the green, and it is the thing you play, so it is the largest element.
 - **After a round.** The answer is the red tile with the level and the line that says it in words. The picture shows where the first putts stopped.
-- **Inputs that matter:** the game (Regular, Famous putt, The Major, Practice). On a phone the four sit under the view. The game asks for no handicap, so a missing one is never a fault.
+- **Inputs that matter:** the game (Today's nine, Famous putt, The Major, Practice; a phone drops "putt"). On a phone the four sit under the view. The game asks for no handicap, so a missing one is never a fault.
 - **Source line:** one line crediting the U.S. Geological Survey for the slopes and OpenStreetMap for the shapes.
 - **One tap away:** the count, the levels and what real golfers take, the golfers and the famous putts with their sources, where the greens come from, what the page keeps, the sources. On a phone, both full maps.
 
@@ -22,10 +22,10 @@ The game asks "What handicap do you putt like?" The player putts nine real green
 - The four games are visible, and the chosen one looks different from the others.
 
 ### c3 numbers_visible
-- In play: the hole number, the course, its city and state, the length, the rise or fall, and the green speed. A new player's first hole leaves the green speed and the arrows for later. After: the level, the putts, the one-putts and how far away the missed first putts stopped.
+- In play: the hole number, the course, its city and state, the length, the rise or fall, and the green speed. A new player's first putt leaves the green speed and the arrows for later. After: the level, the putts, the one-putts and how far away the missed first putts stopped.
 
 ### c4 controls_reachable
-- In play the view itself is the control. One line of help says how to putt. The help buttons are thumb sized on a phone.
+- In play the view itself is the control. One line of help says how to putt, and from the second hole on which way to aim and how far for each arrow. While the player pulls, the dot says how far to the side of the cup the line points. The help buttons are thumb sized on a phone.
 - After a round, the share button is on the first screen.
 
 ### c5 no_defects

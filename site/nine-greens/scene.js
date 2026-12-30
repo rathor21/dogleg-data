@@ -4,7 +4,7 @@ import { FT, GIMME_FT, IN, RH, SQUARE, arrows, breakIn, height, squareSlope } fr
 import { STEEPER, behindBall, canSee, onGround, overCup, project } from "./camera.js";
 import { inside } from "./course.js";
 import { paintGround } from "./terrain.js";
-import { tagText, tooLong } from "./view.js";
+import { tagText } from "./view.js";
 
 const BALL = 0.0213; // radius, m
 const RED = "#c8141e", PINK = "#f6b3c6", DARK = "#073a28", TILE = "#fbfbf6";
@@ -15,6 +15,7 @@ const FADE = [1, 0.5, 0.28, 0.18]; // the column between ball and cup is the one
 export function createScene(canvas, tag) {
   const c = canvas.getContext("2d");
   let W = 0, H = 0, dpr = 1, look = null, cam = null, still = null, net = null, frame = null;
+  let tagSpot = null; // where the dot's numbers sit: left, right, under or over it
   let flat = new WeakMap(); // a path on the ground to its points on screen, for this camera
 
   function rebuild() {
@@ -164,7 +165,7 @@ export function createScene(canvas, tag) {
     c.fill();
   }
 
-  /** The red line from the ball to the dot. The dot's own numbers sit beside it, away from the cup. */
+  /** The red line from the ball to the dot, with the dot's own numbers. */
   function drawAim({ a, m }, ball, cupAt) {
     const end = [ball[0] + Math.cos(a) * m, ball[1] + Math.sin(a) * m];
     line(Array.from({ length: 25 }, (_, k) => [ball[0] + (end[0] - ball[0]) * k / 24, ball[1] + (end[1] - ball[1]) * k / 24]), RED, 5, 1);
@@ -176,15 +177,27 @@ export function createScene(canvas, tag) {
     c.stroke();
     if (look.major) return;
     tag.hidden = false;
-    const off = tooLong(cam.L / FT) ? breakIn(ball, look.cup, [Math.cos(a), Math.sin(a)]) : null;
-    tag.textContent = tagText(m / FT, (height(look.hole, ...end) - height(look.hole, ...ball)) / IN, off);
-    const w = tag.offsetWidth, left = s[0] < cupAt[0] ? s[0] - w - 14 > 4 : s[0] + w + 14 > W - 4;
-    const x = Math.max(4, Math.min(W - w - 4, left ? s[0] - w - 14 : s[0] + 14)), y = Math.max(4, Math.min(H - 32, s[1] - 14));
-    tag.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
+    const ahead = Math.cos(a) * cam.ux + Math.sin(a) * cam.uy > 0.5; // past 60 degrees the inches run off
+    tagText(m / FT, (height(look.hole, ...end) - height(look.hole, ...ball)) / IN, ahead ? breakIn(ball, look.cup, [Math.cos(a), Math.sin(a)]) : null).forEach((text, k) => { tag.children[k].textContent = text; });
+    placeTag(s, cupAt);
   }
 
+  /** Beside the dot, clear of the dot and the cup, and off the flag where there is room. It keeps its side until that side is taken. */
+  function placeTag([x, y], [cx, cy, depth]) {
+    const w = tag.offsetWidth, h = tag.offsetHeight, tall = flagHeight(cam.k / depth), hold = (v, size, all) => Math.max(4, Math.min(all - size - 4, v));
+    const spots = [[x - w - 16, y - h / 2], [x + 16, y - h / 2], [x - w / 2, y + 16], [x - w / 2, y - h - 16]].map(([l, t]) => [hold(l, w, W), hold(t, h, H)]);
+    const over = ([l, t], [x0, y0, x1, y1]) => Math.max(0, Math.min(l + w, x1) - Math.max(l, x0)) * Math.max(0, Math.min(t + h, y1) - Math.max(t, y0));
+    const cost = (at) => 100 * (over(at, [cx - 14, cy - 10, cx + 14, cy + 10]) + over(at, [x - 9, y - 9, x + 9, y + 9])) + over(at, [cx - 3, cy - tall, cx + 34, cy]);
+    const costs = spots.map(cost), least = Math.min(...costs);
+    tagSpot ??= x < cx ? 0 : 1;
+    if (costs[tagSpot] > least) tagSpot = costs.indexOf(least);
+    tag.style.transform = `translate(${spots[tagSpot].map(Math.round).join("px,")}px)`;
+  }
+
+  const flagHeight = (scale) => Math.max(62, Math.min(120, scale * 1.5));
+
   function drawFlag(x, y, scale, faint) {
-    const tall = Math.max(62, Math.min(120, scale * 1.5)), cup = Math.max(4.5, RH * scale);
+    const tall = flagHeight(scale), cup = Math.max(4.5, RH * scale);
     c.fillStyle = "#06291d";
     c.beginPath();
     c.ellipse(x, y, cup, cup * 0.5, 0, 0, 7);
@@ -293,7 +306,7 @@ export function createScene(canvas, tag) {
     frame = f;
     const zoom = f.zoom ?? 1, cup = onGround(cam, ...look.cup, 0, 0.1);
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (f.phase !== "aim" || !f.aim || look.major) tag.hidden = true;
+    if (f.phase !== "aim" || !f.aim || look.major) [tag.hidden, tagSpot] = [true, null];
     if (zoom > 1) {
       const to = onGround(cam, ...(f.focus ?? look.cup)) ?? cup, pull = Math.min(1, (zoom - 1) / 0.6);
       const keep = (v, size, goal) => Math.max(size - (size - v) * zoom, Math.min(v * zoom, v + (goal - v) * pull));

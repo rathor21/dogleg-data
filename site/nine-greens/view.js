@@ -1,6 +1,6 @@
 // Every sentence and number the page prints. No page access, so play.js, scripts/seo/prerender.mjs and
 // tests/parity.mjs all print the same words. analysis/023-nine-greens/export.py mirrors screen().
-import { FT, IN, LENGTHS, LEVELS, RH, STIMP, bandPutts, breakIn, countIn, countRead, dayEntry, dayNumber, expectedPutts, famousLine, famousShift, height, level, oneDecimal, onePuttPct, playsLikeFt, resultLine, sideWord, solve, stateFromUrl, threePuttPct, tile } from "./greens.js";
+import { FT, IN, LENGTHS, LEVELS, RH, STIMP, breakIn, countIn, countRead, dayEntry, dayNumber, expectedPutts, famousLine, famousShift, height, level, oneDecimal, onePuttPct, playsLikeFt, resultLine, sideWord, solve, stateFromUrl, threePuttPct, tile } from "./greens.js";
 import { missFeet } from "./record.js";
 
 const halfUp = (x) => Math.floor(x + 0.5);
@@ -29,7 +29,7 @@ export function status({ mode, course, day, today, standing = null, friend = "",
     const ago = dayNumber(today) - dayNumber(day), when = ago === 1 ? "yesterday" : ago < 7 ? WEEKDAYS[dayNumber(day) % 7] : dayWords(day);
     return `${dare}This ${famous ? "putt" : "nine"} is from ${when}, so it does not count. <a href="./${mode === "regular" ? "" : `?m=${mode}`}">Play today's</a>`;
   }
-  if (standing !== null) return `${dare}<b>${famous ? "Free try" : "Practice round"}.</b> Today's score is in: ${famous ? count(standing, "putt") : standing}.`;
+  if (standing !== null) return `${dare}<b>Replay.</b> Today's score is in: ${famous ? count(standing, "putt") : standing}.`;
   const what = famous ? "One famous putt, one try a day." : mode === "major" ? "The Major: fast greens, no gimmes." : course ? "The same nine for everyone." : "The Saturday mix: nine courses.";
   return `${dare}<b>This one counts.</b>${friend ? "" : ` ${what}`}`;
 }
@@ -59,21 +59,32 @@ export function puttWords({ mode, ground, ball, cup, ft }) {
 }
 
 const TOO_LONG_FT = 50; // past this nobody counts 20 rows of arrows, and the count falls short of the break
-export const tooLong = (ft) => ft > TOO_LONG_FT;
 
-/** The dot's own numbers: how far from the ball, and how far up or down. On the longest putts `leftIn` adds how far left of the cup the line points. */
-export function tagText(ft, riseIn, leftIn = null) {
-  const inches = halfUp(Math.abs(riseIn)), off = leftIn === null ? 0 : halfUp(Math.abs(leftIn) / 12);
-  return `${ft < 9.95 ? oneDecimal(ft) : halfUp(ft)} ft${inches ? ` ${riseIn > 0 ? "▲" : "▼"}${inches} in` : ", level"}${off ? `, ${off} ft ${leftIn > 0 ? "left" : "right"}` : ""}`;
+/** Inches to the side in words a player can use: "9 in left", "3 ft right". */
+const sideText = (leftIn) => {
+  const off = Math.abs(leftIn), way = leftIn > 0 ? "left" : "right";
+  return halfUp(off) ? `${off < 23.5 ? `${halfUp(off)} in` : `${halfUp(off / 12)} ft`} ${way}` : "at the cup";
+};
+
+/** The dot's own numbers: how far to the side of the cup the line points, then how far the dot is from the ball and how far up or down. `leftIn` is null for a line that points away from the cup. */
+export function tagText(ft, riseIn, leftIn) {
+  const inches = halfUp(Math.abs(riseIn));
+  return [leftIn === null ? "away" : sideText(leftIn), `${ft < 9.95 ? oneDecimal(ft) : halfUp(ft)} ft${inches ? ` ${riseIn > 0 ? "▲" : "▼"}${inches} in` : ", level"}`];
 }
 
 const INCHES = { 1: "an inch", 1.5: "an inch and a half", 2.5: "two and a half inches" }; // countIn(), in words
 
 const HOW = (keys) => (keys ? "Drag back anywhere on the green and let go, or use the arrow keys and Enter." : "Pull back anywhere on the green, then let go.");
-const byCount = (ft) => `Count the sideways arrows from ball to cup, diagonal ones as half. From ${ft} feet, aim ${INCHES[countIn(ft)]} to the high side for each.`;
 
-/** A caddie's read, for a putt too long to count. `aimIn` is how far left of the cup the putt that goes in starts. */
-const caddie = (aimIn) => `This one breaks far to the ${aimIn > 0 ? "right" : "left"}. Start it about ${halfUp(Math.abs(aimIn) / 12)} feet ${aimIn > 0 ? "left" : "right"} of the cup.`;
+/** One line that names the way to aim. `count` is countRead's, and `aimIn` how far left of the cup the putt that goes in starts, null when none does.
+ *  The count is the lesson, so it leads wherever it points the right way. */
+export function readLine({ ft, count, aimIn }) {
+  const way = aimIn === null ? Math.sign(count) : sideWord(aimIn) === null ? 0 : Math.sign(aimIn), [to, from] = way > 0 ? ["left", "right"] : ["right", "left"];
+  if (!way) return "This one is straight. Aim at the cup.";
+  if (ft > TOO_LONG_FT && aimIn !== null) return `This one breaks far to the ${from}. Start it about ${halfUp(Math.abs(aimIn) / 12)} feet ${to} of the cup.`;
+  if (Math.sign(count) === way) return `The arrows push it ${from}. Aim ${INCHES[countIn(ft)]} ${to} of the cup for each one.`;
+  return `This one turns a little ${from}. Aim ${halfUp(Math.abs(aimIn))} inches ${to} of the cup.`;
+}
 
 /** Where the line points, for a player who cannot see it. */
 export function aimSaid({ a, m }, ball, cup) {
@@ -82,16 +93,17 @@ export function aimSaid({ a, m }, ball, cup) {
   return `${(m / FT).toFixed(1)} ft, ${at}`;
 }
 
-export const majorWhy = (now) => `The Major opens when you finish ${now ? "today's" : "that day's"} regular nine.`;
+export const majorWhy = (now) => `The Major opens when you finish ${now ? "today's nine" : "that day's nine"}.`;
+export const notOpen = (mode) => `Your friend's ${mode === "famous" ? "putt" : "nine"} is not open here yet. This is today's.`;
+export const noSuchDay = (mode) => `That link names no day we have, so this is today's ${mode === "famous" ? "putt" : "nine"}.`;
+/** After midnight, for a player who comes back to a round left halfway. */
+export const leftOver = (mode, yesterday) => `A new day, a new ${mode === "famous" ? "putt" : "nine"}. <a href="?d=${yesterday}${mode === "regular" ? "" : `&m=${mode}`}">Finish yesterday's</a> for fun.`;
 
-/** The line of help before a first putt. `ft` is the length on the card. A new player gets one idea a hole: the pull, the arrows, the count. */
-export function tip({ mode, k, ft, keys, fresh = false, famous = null, aimIn = null }) {
-  if (famous && aimIn !== null) return `${fresh ? `${HOW(keys)} ` : ""}${caddie(aimIn)}`;
-  if (famous) return `<b>${famous.player}, ${famous.year} ${famous.event}.</b> ${ft} feet for ${famous.for}. ${fresh ? HOW(keys) : `Aim ${INCHES[countIn(ft)]} to the high side for each sideways arrow.`}`;
+/** The line of help before a first putt. `read` is readLine's. A new player starts with the pull alone. */
+export function tip({ mode, k, keys, fresh = false, famous = null, read = "" }) {
   if (mode === "major") return k ? "Pull back and let go. Read the slope from the map and the ground." : `${HOW(keys)} No grid, no numbers, no gimmes. Read the map.`;
-  if (!k) return fresh ? HOW(keys) : "On level ground the ball reaches the red dot with a foot to spare. Uphill, pull farther. Aim to the high side.";
-  if (k === 1 && fresh) return "The arrows run downhill, and so does your ball. Aim to the high side of the cup: more arrows, more room.";
-  return byCount(ft);
+  if (famous) return `${fresh ? HOW(keys) : `<b>${famous.player}, ${famous.year} ${famous.event}.</b>`} ${read}`;
+  return fresh ? HOW(keys) : read;
 }
 
 /** The story before a famous putt. */
@@ -102,8 +114,12 @@ export function tale(row, { mode }) {
   };
 }
 
-/** "Spaun" for J.J. Spaun, "Love" for Davis Love III. */
-const surname = (name) => name.replace(/,? (Jr\.?|Sr\.?|I{2,3}|IV)$/, "").split(" ").pop();
+const UNCLEAR = ["Green", "Pak", "Rose", "Scott", "Vu"]; // alone, these read as a word, a first name or nobody
+/** "Spaun" for J.J. Spaun, "Love" for Davis Love III, and all of Hannah Green. */
+const surname = (name) => {
+  const last = name.replace(/,? (Jr\.?|Sr\.?|I{2,3}|IV)$/, "").split(" ").pop();
+  return UNCLEAR.includes(last) ? name : last;
+};
 /** What the golfer did beside what the player did. Every putt in famous.json went in. */
 export const beside = (row, putts) => `${surname(row.player)} holed it. ${putts === 1 ? "So did you" : `You took ${putts}`}.`;
 
@@ -156,14 +172,12 @@ export function afterMiss({ left, offGreen, grade, side }) {
   return `${missed(side, left)}. ${offGreen ? "Off the green, so you putt from the edge. " : ""}${grade ? `${graded(grade)} ` : ""}Putt again.`;
 }
 
-/** Over the next putt: the advice was for the last one, and this one is shorter. */
-export function fromHere({ grade, ft }) {
-  return `${grade ? `Your last putt. ${graded(grade)} ` : ""}From here, aim ${INCHES[countIn(ft)]} to the high side for each arrow.`;
-}
+/** Over the next putt: how the last one went, then the way to aim from here. */
+export const fromHere = ({ grade, read }) => `${grade ? `Your last putt. ${graded(grade)} ` : ""}${read}`;
 
 /** After a hole: how it went and nothing else. The putts so far have their own place. */
-export function afterHole({ mode, putts, gimme, picked, left, grade, last, side, famous = null }) {
-  const said = `${famous ? `<b>${beside(famous, putts)}</b>` : putts === 1 ? "One putt." : `${putts} putts.`}${gimme ? ` ${missed(side, left)}, picked up.` : ""}${grade ? ` ${graded(grade)}` : ""}`;
+export function afterHole({ mode, putts, gimme, picked, grade, last, famous = null }) {
+  const said = `${famous ? `<b>${beside(famous, putts)}</b>` : putts === 1 ? "One putt." : `${putts} putts.`}${gimme ? " Gimme: inside 2 feet, so we add one putt." : ""}${grade ? ` ${graded(grade)}` : ""}`;
   if (picked) return `${said} Nine is the most for one hole.`;
   return mode === "practice" && last ? `${said} That is the whole read: count, aim, then pace.` : said;
 }
@@ -220,7 +234,7 @@ export const badgeLine = (badges) => `New ${badges.length > 1 ? "badges" : "badg
 export function notCounted({ mode, day, today, standing, kept }) {
   const nine = mode === "famous" ? "putt" : "nine";
   if (day !== today) return `Only today's ${nine} counts, so this ${mode === "famous" ? "try" : "round"} does not.`;
-  return standing === null ? "" : `${mode === "famous" ? "A free try" : "A practice round"} does not count. Today's score was already in: ${count(standing, "putt")}.${kept ? ` <a href="./${mode === "regular" ? "" : `?m=${mode}`}">See that round</a>` : ""}`;
+  return standing === null ? "" : `A replay does not count. Today's score was already in: ${count(standing, "putt")}.${kept ? ` <a href="./${mode === "regular" ? "" : `?m=${mode}`}">See that round</a>` : ""}`;
 }
 
 export const roundsLine = (n) => `${n.toLocaleString("en-US")} rounds so far.`;
@@ -234,9 +248,18 @@ const range = (a, b) => (a === b ? a : `${a} to ${b}`);
 
 const LEVEL_NAME = { scratch: "Scratch", "30+": "30+" };
 
-/** The scale, beside what real golfers of each level take from the same nine distances. */
-export function levelTable() {
-  const putts = new Map(bandPutts("regular").map((b) => [b.key, b]));
+const MISSES = Array.from({ length: 31 }, (_, i) => i / 10); // feet a missed first putt can leave, past both ends of what moves a level
+
+/** The putts that give each level, over every famous putt that can end the nine and any misses: key -> { fewest, most }. */
+export function levelPutts(famous) {
+  const got = new Map(LEVELS.map(([, , key]) => [key, []])), shifts = [...new Set(famous.map((p) => famousShift(p.ft)))];
+  for (let n = 9; n <= 40; n++) for (const key of new Set(shifts.flatMap((shift) => MISSES.map((ft) => level("regular", n, ft, shift).key)))) got.get(key).push(n);
+  return new Map([...got].map(([key, ns]) => [key, { fewest: ns[0], most: ns.at(-1) }]));
+}
+
+/** The scale, beside what real golfers of each level take from our first eight distances and a 6-footer. `famous` holds the putts of famous.json. */
+export function levelTable(famous) {
+  const putts = levelPutts(famous);
   const row = ([best, worst, key, name], i) => {
     const { fewest, most } = putts.get(key), need = !i ? `${most} or fewer` : worst === null ? `${fewest} or more` : range(fewest, most);
     const who = key === "tour" ? ["tour"] : best !== null && best >= 0 ? [best, worst] : null;
@@ -250,10 +273,10 @@ export function levelTable() {
 /** Expected putts for the Tour and every handicap from 0 to 30. */
 export function byHandicap() {
   const row = (name, who) => `<tr><th scope="row">${name}</th>${td(oneDecimal(expectedPutts("regular", who)))}${td(oneDecimal(expectedPutts("major", who)))}</tr>`;
-  return `<thead><tr><th scope="col">Handicap</th><th scope="col">Regular nine</th><th scope="col">The Major</th></tr></thead>\n<tbody>${[row("Tour pros", "tour"), ...Array.from({ length: 31 }, (_, h) => row(h, h))].join("\n")}</tbody>`;
+  return `<thead><tr><th scope="col">Handicap</th><th scope="col">Today's nine</th><th scope="col">The Major</th></tr></thead>\n<tbody>${[row("Tour pros", "tour"), ...Array.from({ length: 31 }, (_, h) => row(h, h))].join("\n")}</tbody>`;
 }
 
-/** Putts from each distance of the regular nine, for four golfers. */
+/** Putts from each distance of today's nine, for four golfers. */
 export function byLength() {
   const who = ["tour", 0, 15, 30], putts = (ft, w) => (2 - onePuttPct(ft, w) / 100 + threePuttPct(ft, w) / 100).toFixed(2);
   const rows = [...LENGTHS.regular].sort((a, b) => a - b).map((ft) => `<tr><th scope="row">${ft} ft</th>${who.map((w) => td(putts(ft, w))).join("")}</tr>`);
@@ -262,7 +285,7 @@ export function byLength() {
 
 /** The rows of results/count.csv. prerender.mjs writes them into the page. */
 export function countTable(rows) {
-  const line = (r) => `<tr><th scope="row">${r.lo_ft} to ${r.hi_ft} ft</th>${td(halfUp(Number(r.byCountholed_pct)))}${td(halfUp(Number(r.straight_holed_pct)))}</tr>`;
+  const line = (r) => `<tr><th scope="row">${r.lo_ft} to ${r.hi_ft} ft</th>${td(halfUp(Number(r.count_holed_pct)))}${td(halfUp(Number(r.straight_holed_pct)))}</tr>`;
   return `<thead><tr><th scope="col">Putt</th><th scope="col">Aimed by the count</th><th scope="col">Aimed at the cup</th></tr></thead>\n<tbody>${rows.map(line).join("\n")}</tbody>`;
 }
 

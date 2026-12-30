@@ -15,7 +15,7 @@
    "mobile": true
   },
   "url": "",
-  "focus": "The first putt, 8 ft, with its rise or fall; the green seen from behind the ball with the hole and flag in view and no arrows yet; the sign with hole 1, the course and its city and state; 'This one counts'; one line on how to putt. The other three games under the view. Both full maps one tap away. The arrows, the count and the green speed come from the second hole on."
+  "focus": "The first putt, 8 ft, with its rise or fall; the green seen from behind the ball with the hole and flag in view and no arrows yet; the sign with hole 1, the course and its city and state; 'This one counts'; one line on how to putt, and under it two links for a first visit, to three practice putts and to How to play. The other three games under the view. Both full maps one tap away. The arrows, the count and the green speed come from the second hole on."
  },
  {
   "id": "phone-mid-round",
@@ -67,7 +67,7 @@
    "mobile": true
   },
   "url": "d=20261230&r=333322222",
-  "focus": "The red tile 30+ with 'You putted like a 30-plus handicap', The Lawn Mower and its tagline; a plain sentence that no golfer on the list is past 30; 22 putts and no one-putts; the made-for-fun line; the share button."
+  "focus": "The red tile 30+ with 'You putted like a 30-plus handicap', The Lawn Mower and its tagline; apart from the joke, 'Closest on our list' and a golfer's name; 22 putts and no one-putts; the made-for-fun line; the share button."
  },
  {
   "id": "phone-result-fourteen",
@@ -118,7 +118,7 @@
    "mobile": true
   },
   "url": "m=practice",
-  "focus": "The 8 ft putt marked uphill with its rise; the coaching line that says where to pull the dot and why; a line that nothing counts; Practice marked as the chosen game under the view, with a way back to the regular one."
+  "focus": "The 8 ft putt marked uphill with its rise; the coaching line that says where to pull the dot and why; a line that nothing counts; Practice marked as the chosen game under the view, with a way back to today's nine."
  },
  {
   "id": "phone-by-handicap",
@@ -135,7 +135,7 @@
    "mobile": true
   },
   "url": "",
-  "focus": "What a plus handicap is; the scale of levels with the putts each one needs, beside what real golfers take, marked estimate: 11 to 15 is The Weekend Warrior at 16 to 17 putts, and real golfers there take 16.5 to 16.7. Where the scale follows real golfers and where it stretches, then the table for every handicap from 0 to 30, a scroll further down.",
+  "focus": "What a plus handicap is; the scale of levels with the putts each one needs, beside what real golfers take, marked estimate: 1 to 5 and 6 to 10 take 16 to 17 putts, 11 to 15 is The Weekend Warrior at 16 to 17, and real golfers there take 16.5 to 16.7. Where the scale follows real golfers and where it stretches, then the table for every handicap from 0 to 30, a scroll further down.",
   "actions": [
    "scrollTo:#by-handicap"
   ]
@@ -189,7 +189,7 @@
    "mobile": true
   },
   "url": "",
-  "focus": "The survey named, the 1 m steps, the drawing 2.5 times steeper, hole locations chosen by us, the famous putts set from reports, and 'Not connected with any golf course'.",
+  "focus": "The survey named, the height for every meter, the drawing 2.5 times steeper, hole locations chosen by us, the famous putts set from reports, and 'Not connected with any golf course'.",
   "actions": [
    "scrollTo:#greens"
   ]

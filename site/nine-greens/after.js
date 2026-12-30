@@ -1,7 +1,7 @@
 // The screen after a round: the red tile, the golfer, the numbers, sharing, and how the round did against a friend and against everyone.
 import { dayEntry, rankLine, shareText, topShare } from "./greens.js";
 import { stopsPicture } from "./maps.js";
-import { NOBODY, matchLine, playedLike } from "./people.js";
+import { likeLine, matchLine, playedLike } from "./people.js";
 import { PLACES } from "./places.js";
 import { TINTS, badges, missFeet, newBadges, stats, streakLine } from "./record.js";
 import { crowd, duel, rarest, tomorrowLine } from "./versus.js";
@@ -35,8 +35,8 @@ export function showResult({ mode, day, course, nine, round, example, standing, 
     fill("like-how", famous.story);
   } else {
     const person = golferFor(r.number, day, mode, scores);
-    fill("like-name", person ? `You putted like ${person.name}.` : "");
-    fill("like-how", person ? `${person.known_for ? `<b>${person.known_for}.</b> ` : ""}${matchLine(person)}` : NOBODY);
+    fill("like-name", likeLine(r.number, person));
+    fill("like-how", `${person.known_for ? `<b>${person.known_for}.</b> ` : ""}${matchLine(person)}`);
   }
   $("fun").hidden = Boolean(famous);
   $("facts").innerHTML = famous ? V.famousFacts(famous) : V.facts({ ...r, left: missFeet(round.holes) });
@@ -52,7 +52,7 @@ export function showResult({ mode, day, course, nine, round, example, standing, 
   const level = V.result({ mode, scores: sent.scores, missFt: sent.missFt, course, shift: nine.shift, famous }).number;
   const person = famous ? null : golferFor(level, day, mode, sent.scores);
   $("share").textContent = standing ? `Share today's score: ${sum(sent.scores)}` : "Share my score";
-  const text = (top) => shareText(mode, sent.scores, day, sent.missFt, course, nine.shift, person?.name ?? null, top, famous);
+  const text = (top) => shareText(mode, sent.scores, day, sent.missFt, course, nine.shift, person?.name ?? null, top, nine.famous);
   $("share").dataset.copy = text(standing || !round.rank ? null : topShare(sum(scores), round.rank.totals));
 }
 
@@ -62,10 +62,10 @@ export function drawStops(round, tint) {
 }
 
 /**
- * How the round did today, from the score service. While the answer is on its way its line keeps its place. Without an answer nothing shows.
+ * How the round did today, from the score service. `sent` is true once this browser has sent it a round. While the answer is on its way its line keeps its place. Without an answer nothing shows.
  * Returns how many of 100 one-putted each hole, for the card, or null.
  */
-export function showField(round, { waiting, leaveOut }) {
+export function showField(round, { waiting, leaveOut, sent }) {
   const rank = round.again ? null : round.rank, scores = round.holes.map((h) => h.n), putts = sum(scores), enough = Boolean(rank) && rank.rounds >= ENOUGH;
   const one = scores.length === 1, share = enough ? rank.one_putts.map((n) => Math.min(100, Math.round(100 * n / rank.rounds))) : null;
   let line = "";
@@ -78,7 +78,7 @@ export function showField(round, { waiting, leaveOut }) {
   fill("crowd", enough ? crowd(rank.totals, putts) : "");
   fill("rank-more", enough ? `${V.roundsLine(rank.rounds)}${one ? "" : ` ${V.ONES_NOTE}`}` : "");
   $("sent").hidden = !rank && !leaveOut;
-  $("stored").textContent = leaveOut ? "Your scores stay in this browser." : "We keep your putts under a random id. No name.";
+  $("stored").textContent = leaveOut ? (sent ? "We send no more rounds. The ones we have stay until you press Delete my scores." : "Your scores stay in this browser.") : "We keep your putts under a random id. No name.";
   return one ? null : share;
 }
 
@@ -110,8 +110,8 @@ export function showNext({ memory, calendar, rows, mode, day, today, example, ne
   $("onward").dataset.mode = now && next ? next : "";
   if (next) [$("onward").textContent, $("onward").href] = GAMES[next];
   $("again").hidden = example;
-  $("again").textContent = mode === "famous" ? "Try it again, for fun" : "Play these again, for fun";
-  $("again").className = mode === "famous" ? "btn is-plain" : "as-link"; // free tries are half the fun of a famous putt
+  $("again").textContent = mode === "famous" ? "Replay it, for fun" : "Replay these, for fun";
+  $("again").className = mode === "famous" ? "btn is-plain" : "as-link"; // replays are half the fun of a famous putt
 }
 
 /** A phone opens its share sheet. Everywhere else dd.js copies the text. */

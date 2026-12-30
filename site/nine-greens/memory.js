@@ -1,6 +1,7 @@
 // What the browser remembers: one list of the rounds that counted, the rounds under way, the player's id and the settings.
 // record.js works out the streak, the average, the badges and the ball colors from the list, so none of them is stored.
 // Storage may be blocked, full or damaged. Then the game plays on and forgets.
+// Two tabs share the storage, and the back button shows a page as it was, so each change reads first and then writes.
 import { LENGTHS, dayNumber, level } from "./greens.js";
 import { HOLES, TINTS, mergeHistory, missFeet, readList, stats } from "./record.js";
 
@@ -13,6 +14,7 @@ const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v)
 const isPoint = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
 const whole = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
 const sum = (xs) => xs.reduce((a, b) => a + b, 0);
+const digits = (scores) => scores.join("");
 const scoresOf = (round) => round.holes.map((h) => h.n);
 
 /** `shot` is the famous putt in the round, { id, ft }, from its first stroke on. The id is null when the nine's own 9th hole was played.
@@ -82,24 +84,36 @@ function carryOver(old, rounds, done) {
   return { list: readList(list), before: goodBefore(before) };
 }
 
+/** A replay has a place of its own. So has a finished round when another one stands for its day, from a second tab or another browser.
+ *  A replay that is there already stays, since it may be under way. */
+function setAside(m) {
+  const lost = ([d, mode], r) => {
+    const stands = m.list.find((e) => e.d === d && e.m === mode);
+    return stands && r.holes.length === HOLES[mode] && digits(scoresOf(r)) !== digits(stands.s);
+  };
+  for (const [k, r] of Object.entries(m.rounds)) if (!k.endsWith(":again") && (r.again || lost(k.split(":"), r))) {
+    m.rounds[`${k}:again`] ??= { ...r, again: true };
+    delete m.rounds[k];
+  }
+  return m;
+}
+
 /** Memory from what was stored, which may be anything. Also reads the first release's. today.js uses it too. */
 export function readMemory(raw) {
   const m = isObject(raw) ? raw : {}, rounds = slots(m.rounds, goodRound), done = slots(m.done, (v, mode) => (whole(v, HOLES[mode], HOLES[mode] * MOST) ? v : null));
   const kept = "list" in m ? { list: readList(m.list), before: goodBefore(m.before) } : carryOver(m, rounds, done);
-  // A replay used to take the place of the round that counted. It has a place of its own now.
-  for (const [k, r] of Object.entries(rounds)) if (r.again && !k.endsWith(":again")) {
-    rounds[`${k}:again`] ??= r;
-    delete rounds[k];
-  }
-  return {
+  return setAside({
     ...kept, rounds, done, player: /^[\w-]{16,64}$/.test(m.player) ? m.player : null, forget: m.forget === true,
     colors: m.colors !== false, grid: m.grid !== false, practiced: m.practiced === true, leaveOut: m.leaveOut === true,
     tint: TINTS.some((t) => t.key === m.tint) ? m.tint : "white",
-  };
+  });
 }
 
+/** What the storage holds: null for nothing or damage, undefined when it is blocked. */
 function stored() {
-  try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } // blocked or damaged
+  let text;
+  try { text = localStorage.getItem(KEY); } catch { return undefined; }
+  try { return JSON.parse(text); } catch { return null; }
 }
 
 const newId = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))).replaceAll("+", "-").replaceAll("/", "_");
@@ -108,65 +122,74 @@ const newId = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8
 
 export function openMemory() {
   const m = readMemory(stored());
+  let shared = true; // false while the storage takes nothing, so what the page holds is all there is
+  let open = null; // the day being played
   const key = (day, mode, again = false) => `${day}:${mode}${again ? ":again" : ""}`;
-  /** Writes it all down. The last days stay hole by hole, and so does the day being played. */
-  const save = (day = null) => {
-    const days = [...new Set([...Object.keys(m.rounds), ...Object.keys(m.done)].map((k) => k.slice(0, 8)))].sort(), old = days.slice(0, -DAYS_KEPT).filter((d) => d !== day);
+  /** Takes in what another tab wrote. `settings` stays the same object. */
+  const refresh = () => {
+    const now = shared ? stored() : undefined;
+    if (now !== undefined) Object.assign(m, readMemory(now));
+  };
+  /** Every write goes through here. The last days stay hole by hole, and so does the day being played. */
+  const change = (fn) => {
+    refresh();
+    const got = fn();
+    const days = [...new Set([...Object.keys(m.rounds), ...Object.keys(m.done)].map((k) => k.slice(0, 8)))].sort(), old = days.slice(0, -DAYS_KEPT).filter((d) => d !== open);
     for (const box of [m.rounds, m.done]) for (const k of Object.keys(box)) if (old.includes(k.slice(0, 8))) delete box[k];
-    try { localStorage.setItem(KEY, JSON.stringify(m)); } catch { /* blocked or full: the game goes on */ }
+    try {
+      localStorage.setItem(KEY, JSON.stringify(m));
+      shared = true;
+    } catch { shared = false; } // blocked or full: the game goes on
+    return got;
   };
   /** The round that counts for a day, or null. */
   const standing = (day, mode) => m.list.find((e) => e.d === day && e.m === mode) ?? null;
+  /** Putts of the round that stands for that day and mode, or of the first one finished on another day's nine. Null before that. */
+  const done = (day, mode) => (standing(day, mode) ? sum(standing(day, mode).s) : m.done[key(day, mode)] ?? null);
   const longest = () => stats(m.list, "", m.before).longest;
   return {
-    settings: m, save, standing,
+    settings: m, standing, done, refresh,
     get list() { return m.list; },
     get before() { return m.before; },
     stats: (today) => stats(m.list, today, m.before),
+    /** The day on the page, whose rounds are kept however old it is. */
+    openDay(day) { open = day; },
+    set: (settings) => change(() => { Object.assign(m, settings); }),
     round: (day, mode, again = false) => m.rounds[key(day, mode, again)] ?? null,
     keepRound(day, mode, round) {
-      m.rounds[key(day, mode, round.again)] = round;
-      save(day);
+      open = day;
+      change(() => { m.rounds[key(day, mode, round.again)] = round; });
     },
-    /** Another round stands for the day, so this one goes to the replay's place. */
-    move(day, mode, round) {
-      delete m.rounds[key(day, mode)];
-      round.again = true;
-      this.keepRound(day, mode, round);
-    },
-    /** Putts of the round that stands for that day and mode, or of the first one finished on another day's nine. Null before that. */
-    done: (day, mode) => (standing(day, mode) ? sum(standing(day, mode).s) : m.done[key(day, mode)] ?? null),
     /** Writes down a finished round. True when it is the one that counts. `counts` is false for a nine from another day. */
     finish(entry, counts) {
-      m.list = readList([...readMemory(stored()).list, ...m.list]); // a second tab may have finished first
-      if (this.done(entry.d, entry.m) !== null) return save(entry.d), false;
-      m.done[key(entry.d, entry.m)] = sum(entry.s);
-      if (counts) m.list = readList([...m.list, entry]);
-      save(entry.d);
-      return counts;
+      open = entry.d;
+      return change(() => {
+        if (done(entry.d, entry.m) !== null) return false; // a second tab finished first
+        m.done[key(entry.d, entry.m)] = sum(entry.s);
+        if (!counts) return false;
+        m.list = readList([...m.list, entry]);
+        if (!m.leaveOut) m.player ??= newId(); // in the same write as the round, or a second tab that sees the round makes an id of its own
+        return true;
+      });
     },
-    /** Takes in the server's rounds. Its score stands where the two differ. */
-    merge(history) {
-      m.list = mergeHistory(m.list, history);
-      save();
+    /** The rounds of these days that the service has not answered for. */
+    unsent: (days) => m.list.filter((e) => !e.sent && days.includes(e.d)),
+    /** Takes in the service's answer to `entry`: this player's rounds, whose scores stand where the two differ, and the day's totals.
+     *  Does nothing once the player has deleted the entry. */
+    merge({ history, yours, rank }, entry) {
+      change(() => {
+        if (m.forget || !standing(entry.d, entry.m)) return;
+        m.list = mergeHistory(m.list, [[entry.d, entry.m, digits(yours)], ...history]);
+        setAside(m);
+        const round = m.rounds[key(entry.d, entry.m)];
+        if (round) round.rank = rank;
+      });
     },
-    /** The random id that joins this player's days. Made when the first round is sent. */
-    player() {
-      if (!m.player) {
-        m.player = newId();
-        save();
-      }
-      return m.player;
-    },
+    /** The random id that joins this player's days. Made with the first round that goes out. */
+    player: () => m.player ?? change(() => (m.player ??= newId())),
     /** Drops every score from this browser. The settings stay, and so does the id until the server has deleted its rounds too. */
-    clear() {
-      Object.assign(m, { list: [], before: null, rounds: {}, done: {}, forget: true });
-      save();
-    },
-    forgotten() {
-      Object.assign(m, { player: null, forget: false });
-      save();
-    },
+    clear: () => change(() => { Object.assign(m, { list: [], before: null, rounds: {}, done: {}, forget: true }); }),
+    forgotten: () => change(() => { Object.assign(m, { player: null, forget: false }); }),
     opened: () => TINTS.filter((t) => t.days <= longest()),
     tint: () => TINTS.find((t) => t.key === m.tint && t.days <= longest()) ?? TINTS[0],
   };

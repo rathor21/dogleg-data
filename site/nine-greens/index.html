@@ -8,7 +8,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>What handicap do you putt like? Nine Greens, a daily golf putting game · Dogleg Data</title>
+<title>Nine Greens: a free daily golf putting game · Dogleg Data</title>
 <!-- seo -->
 <meta name="description" content="Putt nine real greens a day in Nine Greens, a free golf game. End on a famous putt, get a handicap for your round, and see which golfer you putted like.">
 <link rel="canonical" href="https://doglegdata.com/nine-greens/">
@@ -16,7 +16,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
 <link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
 <meta property="og:type" content="website">
-<meta property="og:title" content="What handicap do you putt like? Nine Greens, a daily golf putting game · Dogleg Data">
+<meta property="og:title" content="Nine Greens: a free daily golf putting game · Dogleg Data">
 <meta property="og:description" content="Putt nine real greens a day in Nine Greens, a free golf game. End on a famous putt, get a handicap for your round, and see which golfer you putted like.">
 <meta property="og:url" content="https://doglegdata.com/nine-greens/">
 <meta property="og:site_name" content="Dogleg Data">
@@ -25,7 +25,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="What handicap do you putt like? A putting green seen from behind the ball, colored by slope, with arrows running downhill to the flag.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="What handicap do you putt like? Nine Greens, a daily golf putting game · Dogleg Data">
+<meta name="twitter:title" content="Nine Greens: a free daily golf putting game · Dogleg Data">
 <meta name="twitter:description" content="Putt nine real greens a day in Nine Greens, a free golf game. End on a famous putt, get a handicap for your round, and see which golfer you putted like.">
 <meta name="twitter:image" content="https://doglegdata.com/nine-greens/share.png">
 <meta name="twitter:image:alt" content="What handicap do you putt like? A putting green seen from behind the ball, colored by slope, with arrows running downhill to the flag.">
@@ -56,9 +56,9 @@ greens.js is the model. The parts between "slot" comments and the search answers
       "@type": "WebPage",
       "@id": "https://doglegdata.com/nine-greens/#page",
       "url": "https://doglegdata.com/nine-greens/",
-      "name": "What handicap do you putt like? Nine Greens, a daily golf putting game \u00b7 Dogleg Data",
+      "name": "Nine Greens: a free daily golf putting game \u00b7 Dogleg Data",
       "description": "Putt nine real greens a day in Nine Greens, a free golf game. End on a famous putt, get a handicap for your round, and see which golfer you putted like.",
-      "abstract": "Putt nine real greens in Nine Greens, a free daily game, and your round gets a handicap on a scale made for fun: 15 putts can read like a Tour pro, 16 like a scratch golfer, 17 like a 15 handicap and 21 is past 30. From the same distances a real 15 handicap takes about 16.7 putts, a scratch golfer 15.7, a 30 handicap 17.2 and a Tour pro 14.3, estimates from Arccos averages and PGA Tour shot data.",
+      "abstract": "Putt nine real greens in Nine Greens, a free daily game, and your round gets a handicap on a scale made for fun: 15 putts can read like a Tour pro, 16 like a scratch golfer, 17 like a 15 handicap and 21 is past 30. From eight of those distances and a 6-footer, a real 15 handicap takes about 16.7 putts, a scratch golfer 15.7, a 30 handicap 17.2 and a Tour pro 14.3, estimates from Arccos averages and PGA Tour shot data.",
       "primaryImageOfPage": "https://doglegdata.com/nine-greens/share.png",
       "mainEntity": {
         "@id": "https://doglegdata.com/nine-greens/#game"
@@ -110,9 +110,9 @@ greens.js is the model. The parts between "slot" comments and the search answers
     <h1 id="question">What handicap do you putt like?</h1>
     <p id="status">Putt nine real greens. The same nine for everyone, and a new nine each day.</p>
     <div class="seg needs-js" id="modes" role="group" aria-label="Game">
-      <button type="button" data-mode="regular" aria-pressed="true">Regular</button>
+      <button type="button" data-mode="regular" aria-pressed="true">Today's nine</button>
       <button type="button" data-mode="famous" aria-pressed="false"><span>Famous<span class="wide"> putt</span></span></button>
-      <button type="button" data-mode="major" aria-pressed="false">The Major</button>
+      <button type="button" data-mode="major" aria-pressed="false"><span><span class="the">The </span>Major</span></button>
       <button type="button" data-mode="practice" aria-pressed="false">Practice</button>
     </div>
     <div class="tee needs-js" id="sign" role="group" aria-label="Where you are putting">
@@ -126,7 +126,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
       <canvas id="view" tabindex="0" role="application" aria-label="The green from behind the ball. Left and right arrows aim, up and down set the distance, Enter putts." aria-describedby="say"></canvas>
       <p class="chip" id="app-loading">Loading today's greens.</p>
       <p class="chip" id="speed"></p>
-      <p class="chip" id="tag" aria-hidden="true" hidden></p>
+      <p class="chip" id="tag" aria-hidden="true" hidden><b></b><span></span></p>
       <p id="call" aria-hidden="true" hidden></p>
       <button type="button" id="mini"><canvas id="mini-map"></canvas><span>Maps</span></button>
     </div>
@@ -148,11 +148,11 @@ greens.js is the model. The parts between "slot" comments and the search answers
             <h2 id="nickname"></h2>
             <p id="tagline"></p>
           </div>
+          <p id="fun">Our scale, made for fun. Luck decides a lot of one round.</p>
           <div class="like">
             <h2 id="like-name"></h2>
             <p id="like-how"></p>
           </div>
-          <p id="fun">Our scale, made for fun. Luck decides a lot of one round.</p>
           <ul class="facts is-three" id="facts"></ul>
           <p id="rank-line" hidden></p>
           <button class="btn is-pink" type="button" id="share" data-copy="">Share my score</button>
@@ -165,7 +165,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
             <p id="opened" hidden></p>
             <div class="btns">
               <a class="btn is-plain" id="onward" href="./">Play the famous putt</a>
-              <button class="as-link" type="button" id="again">Play these again, for fun</button>
+              <button class="as-link" type="button" id="again">Replay these, for fun</button>
             </div>
           </div>
           <div id="duel"></div>
@@ -186,6 +186,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
     </div>
 
     <p class="needs-js" id="say" role="status"></p>
+    <p class="needs-js" id="first" hidden>First time? <a id="try-practice" href="?m=practice">Try 3 practice putts</a> · <a href="#how">How to play</a></p>
     <div class="act needs-js" id="act">
       <div class="seg" id="tools" role="group" aria-label="Help on the green">
         <button type="button" id="colors" aria-pressed="true">Colors</button>
@@ -239,7 +240,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
           <li><b>Saturday:</b> nine greens from nine courses.</li>
           <li><b>The 9th hole:</b> always a famous putt, on the green where it happened.</li>
         </ul>
-        <p>One round a day counts for each game: the regular nine, the famous putt and The Major. After that, play as often as you like for practice.</p>
+        <p>One round a day counts for each game: today's nine, the famous putt and The Major. After that, replay them as often as you like. A replay does not count.</p>
       </div>
     </div>
     <table class="data needs-js">
@@ -257,24 +258,24 @@ greens.js is the model. The parts between "slot" comments and the search answers
       <details class="fold" id="reading"><summary>Read a green: the count, the pace and the help</summary>
         <h3>The putt</h3>
         <ul>
-          <li><b>Pace.</b> On level ground the ball reaches the dot with a foot to spare. Uphill, pull farther: about a foot for each inch of rise. Downhill, pull that much less. The dot shows its distance and its rise or fall from the ball.</li>
+          <li><b>Pace.</b> On level ground the ball reaches the dot with a foot to spare. Uphill, pull farther: about a foot for each inch of rise. Downhill, pull that much less. The dot shows its distance and its rise or fall from the ball, and how far to the side of the cup you aim.</li>
           <li><b>With a keyboard.</b> Left and right arrows aim, up and down set the distance, Shift takes bigger steps, Enter putts.</li>
           <li><b>Two feet is a gimme.</b> Stop inside the dashed ring and one putt is added. From farther away you putt again. Nine putts is the most for one hole.</li>
           <li><b>Show the line</b> draws the first half of a putt that goes in, once a round.</li>
           <li><b>After a miss</b> the pink dots show a putt that goes in. The words say how far off your pace and aim were, in feet and in inches at the hole. Missed low means it broke away below the hole, so play more break. Missed high means the reverse.</li>
         </ul>
         <h3>The count</h3>
-        <p>Each square of the grid is 3 feet wide and holds one arrow for every 1% of slope, up to four. Count the squares from ball to cup. A sideways arrow counts one and a diagonal one counts half. An arrow along your line counts nothing. Then aim to the high side for each arrow: an inch inside 8 feet, an inch and a half from 8 to 14, and two and a half inches past that. A longer putt breaks more for the same slope. Practice walks you through it on three putts.</p>
+        <p>Each square of the grid is 3 feet wide and holds one arrow for every 1% of slope, up to four. Count the squares from ball to cup. A sideways arrow counts one and a diagonal one counts half. An arrow along your line counts nothing. Then aim to the high side of the cup for each arrow: an inch inside 8 feet, an inch and a half from 8 to 14, and two and a half inches past that. A longer putt breaks more for the same slope. Practice walks you through it on three putts.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Putts that go in, by the count and without it">
           <table class="data"><caption>Putts that go in, of 100, at the right pace. An estimate from <!-- slot:count-n -->2,400<!-- /slot:count-n --> random putts in this game.</caption><!-- slot:count --><thead><tr><th scope="col">Putt</th><th scope="col">Aimed by the count</th><th scope="col">Aimed at the cup</th></tr></thead>
-<tbody><tr><th scope="row">4 to 8 ft</th><td>NaN</td><td>28</td></tr>
-<tr><th scope="row">8 to 14 ft</th><td>NaN</td><td>15</td></tr>
-<tr><th scope="row">14 to 22 ft</th><td>NaN</td><td>7</td></tr>
-<tr><th scope="row">22 to 35 ft</th><td>NaN</td><td>5</td></tr></tbody><!-- /slot:count --></table>
+<tbody><tr><th scope="row">4 to 8 ft</th><td>81</td><td>28</td></tr>
+<tr><th scope="row">8 to 14 ft</th><td>56</td><td>15</td></tr>
+<tr><th scope="row">14 to 22 ft</th><td>30</td><td>7</td></tr>
+<tr><th scope="row">22 to 35 ft</th><td>24</td><td>5</td></tr></tbody><!-- /slot:count --></table>
         </div>
-        <p>Of the <!-- slot:daily-n -->207<!-- /slot:daily-n --> first putts in the regular nines, the count holes <!-- slot:daily-count -->102<!-- /slot:daily-count --> at the right pace. Aimed at the cup, <!-- slot:daily-straight -->15<!-- /slot:daily-straight --> go in.</p>
+        <p>Of the <!-- slot:daily-n -->184<!-- /slot:daily-n --> first putts on holes 1 to 8 of our nines, the count holes <!-- slot:daily-count -->85<!-- /slot:daily-count --> at the right pace. Aimed at the cup, <!-- slot:daily-straight -->15<!-- /slot:daily-straight --> go in.</p>
         <h3>The Major</h3>
-        <p>It opens when you finish the regular nine: nine more greens, faster at Stimp 12, with longer putts. No colors, no grid, no numbers and no gimmes. The green map stays.</p>
+        <p>It opens when you finish today's nine: nine more greens, faster at Stimp 12, with longer putts. No colors, no grid, no numbers on the dot and no gimmes. The green map stays.</p>
         <h3>Famous putts</h3>
         <p>One putt from golf history each day, from the length and the green it was on. Your first try counts, and you may try it again as often as you like. It is played until the ball is in or within 2 feet, and it gives no handicap.</p>
       </details>
@@ -284,25 +285,25 @@ greens.js is the model. The parts between "slot" comments and the search answers
           <li><b>What counts.</b> Your first round of today's nine joins your record. Practice, a replay and another day's nine do not. A putt counts when you let go, so closing the page does not take it back.</li>
           <li><b>The level</b> is for this one round, on a scale we made for fun. It says nothing about your real putting, and luck decides a lot of one round.</li>
           <li><b>The golfer</b> is matched on handicap, not on putting stats. The same level names another golfer on another day.</li>
-          <li><b>The streak</b> counts the days you play the regular nine. One missed day in any seven does not end it.</li>
-          <li><b>The rank</b> compares today's rounds of this game, so it is no guide to real golf. It starts at 50 rounds a day, and we show it to the better half of the field. Everyone else gets their rarest one-putt.</li>
-          <li><b>A friend's link</b> holds the day and the putts on each hole, nothing else.</li>
+          <li><b>The streak</b> counts the days you play today's nine. One missed day in any seven does not end it.</li>
+          <li><b>The rank</b> compares today's rounds of this game, so it is no guide to real golf. It starts at 50 rounds a day, and we show it to the better half of the field. Rounds with the same putts share a rank. Everyone else gets their rarest one-putt, or the day's average.</li>
+          <li><b>A friend's link</b> holds the day, the game and the putts on each hole, nothing else.</li>
         </ul>
       </details>
 
       <details class="fold" id="privacy"><summary>What we keep, and how to delete it</summary>
         <ul>
-          <li><b>What we send.</b> After a round that counts, the page sends the day, the game, your putts on each hole and a random id. The id joins your days, so we can keep your record. It sends the same round once more when you open today's card again, to bring your rank up to date. We ask for no name and no email, and our database holds no internet address.</li>
+          <li><b>What we send.</b> After a round that counts, the page sends the day, the game, your putts on each hole and a random id. The id joins your days, so we can keep your record. It sends the same round again each time you open today's card, to bring your rank up to date. A round that found no signal goes out the next time you are here, until the day after. We ask for no name and no email, and our database holds no internet address.</li>
           <li><b>What our host logs.</b> Cloudflare runs the score service. It logs each call with its internet address and browser, for 7 days at most. Those logs hold no scores and no id.</li>
-          <li><b>Where the id lives.</b> In this browser, and in a cookie from scores.doglegdata.com that lasts longer than browser storage. We use it for this game only.</li>
-          <li><b>Leave my score out</b> keeps your rounds in this browser. The page then sends nothing, so there is no log of it.</li>
-          <li><b>Delete my scores</b> takes your rounds out of this browser and out of our database. The day's totals keep the count, with nothing that points to you. The logs and the database's backup copies are not deleted by it. They run out within 7 days.</li>
+          <li><b>Where the id lives.</b> In this browser, and in a cookie from scores.doglegdata.com that lasts 400 days after your last round. Safari can clear the browser's copy after 7 days without a visit. We use the id for this game only.</li>
+          <li><b>Leave my score out</b> keeps new rounds in this browser. Rounds we already have stay until you delete them. Untick it, and your rounds from today and yesterday go out.</li>
+          <li><b>Delete my scores</b> takes your rounds out of this browser and out of our database. The day's totals keep the count, with nothing that points to you. The logs and the database's backup copies are not deleted by it. They run out within 7 days. Deleting sends us your id, and our host logs that call.</li>
         </ul>
         <div class="needs-js keep-out">
           <p><label class="check"><input type="checkbox" data-leave-out> Leave my score out</label></p>
           <button class="btn is-plain" type="button" id="forget">Delete my scores</button>
           <div id="forget-ask" role="group" aria-label="Delete my scores" hidden>
-            <p><b>Delete every round, here and on our server?</b> Your streak, badges and colors go with them. Nobody can bring them back.</p>
+            <p><b>Delete every round, here and on our server?</b> Your streak, badges and colors go with them. You cannot get them back.</p>
             <div class="btns">
               <button class="btn" type="button" id="forget-yes">Delete them</button>
               <button class="btn is-plain" type="button" id="forget-no">Keep them</button>
@@ -319,22 +320,22 @@ greens.js is the model. The parts between "slot" comments and the search answers
           <table class="data is-long is-levels"><!-- slot:levels --><thead><tr><th scope="col">Level</th><th scope="col">Putts here</th><th scope="col">Real golfers, estimate</th></tr></thead>
 <tbody><tr><th scope="row">+10 to +8<small>The Cheat Code</small></th><td>12 or fewer</td><td>No data</td></tr>
 <tr><th scope="row">+7 to +4<small>Tour Pro</small></th><td>12 to 15</td><td>14.3</td></tr>
-<tr><th scope="row">+3 to +1<small>The Ringer</small></th><td>15</td><td>No data</td></tr>
+<tr><th scope="row">+3 to +1<small>The Ringer</small></th><td>15 to 16</td><td>No data</td></tr>
 <tr><th scope="row">Scratch</th><td>16</td><td>15.7</td></tr>
-<tr><th scope="row">1 to 5<small>The Stick</small></th><td>16</td><td>15.7 to 16.0</td></tr>
-<tr><th scope="row">6 to 10<small>The Sandbagger</small></th><td>16</td><td>16.1 to 16.4</td></tr>
+<tr><th scope="row">1 to 5<small>The Stick</small></th><td>16 to 17</td><td>15.7 to 16.0</td></tr>
+<tr><th scope="row">6 to 10<small>The Sandbagger</small></th><td>16 to 17</td><td>16.1 to 16.4</td></tr>
 <tr><th scope="row">11 to 15<small>The Weekend Warrior</small></th><td>16 to 17</td><td>16.5 to 16.7</td></tr>
 <tr><th scope="row">16 to 20<small>The Bogey Machine</small></th><td>17 to 18</td><td>16.7 to 16.9</td></tr>
 <tr><th scope="row">21 to 25<small>The Hack</small></th><td>18 to 19</td><td>16.9 to 17.1</td></tr>
 <tr><th scope="row">26 to 30<small>The Certified Hack</small></th><td>19 to 20</td><td>17.1 to 17.2</td></tr>
 <tr><th scope="row">30+<small>The Lawn Mower</small></th><td>20 or more</td><td>No data</td></tr></tbody><!-- /slot:levels --></table>
         </div>
-        <p><b>Where it follows real golf.</b> From a Tour pro to a 15 handicap the scale uses the putts real golfers take from these nine distances, an estimate.</p>
-        <p><b>Where it stretches.</b> Past 15 real golfers sit too close together to tell apart: a 30 handicap takes only <!-- slot:gap -->0.5<!-- /slot:gap --> putts more than a 15. So we spread those levels out, one group for each putt. Below a Tour pro the scale is ours too. We made it for fun.</p>
+        <p><b>Where it follows real golf.</b> From a Tour pro to a 15 handicap the scale uses the putts real golfers take from our first eight distances and a 6-footer, an estimate. We then adjust for the famous putt.</p>
+        <p><b>Where it stretches.</b> Past 15 real golfers sit too close together to tell apart: a 30 handicap takes only <!-- slot:gap -->0.5<!-- /slot:gap --> putts more than a 15. So we spread those levels out, one group for each putt. Better than a Tour pro, the scale is ours too. We made it for fun.</p>
         <h3>What real golfers take</h3>
         <p><b>Every number here is an estimate,</b> from Arccos averages and PGA Tour shot data. No source prints three-putts from 20 feet and out past a 15 handicap, so the figures from 16 to 30 are likely low. The Major's figures come from greens of normal speed.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Putts for nine holes by handicap, an estimate">
-          <table class="data is-long is-tight-rows"><!-- slot:by-handicap --><thead><tr><th scope="col">Handicap</th><th scope="col">Regular nine</th><th scope="col">The Major</th></tr></thead>
+          <table class="data is-long is-tight-rows"><!-- slot:by-handicap --><thead><tr><th scope="col">Handicap</th><th scope="col">Today's nine</th><th scope="col">The Major</th></tr></thead>
 <tbody><tr><th scope="row">Tour pros</th><td>14.3</td><td>15.8</td></tr>
 <tr><th scope="row">0</th><td>15.7</td><td>17.0</td></tr>
 <tr><th scope="row">1</th><td>15.7</td><td>17.1</td></tr>
@@ -381,12 +382,12 @@ greens.js is the model. The parts between "slot" comments and the search answers
 <tr><th scope="row">25 ft</th><td>1.98</td><td>2.14</td><td>2.21</td><td>2.21</td></tr>
 <tr><th scope="row">35 ft</th><td>2.03</td><td>2.14</td><td>2.21</td><td>2.21</td></tr></tbody><!-- /slot:by-length --></table>
         </div>
-        <p class="source">Estimates. Past 14 feet every handicap up to 30 gets the same one-putt rate, because our source has one.</p>
+        <p class="source">Estimates. From 25 feet every handicap up to 30 gets the same one-putt rate, because our source has one.</p>
       </details>
 
       <details class="fold" id="greens"><summary>Where the greens come from</summary>
         <ul>
-          <li><b>The slopes are an estimate.</b> They come from the U.S. Geological Survey's 3D Elevation Program, a survey flown in 1 m steps, and we smooth them. A small ridge can go missing.</li>
+          <li><b>The slopes are an estimate.</b> They come from the U.S. Geological Survey's 3D Elevation Program, a survey with a height for every meter, and we smooth them. A small ridge can go missing.</li>
           <li><b>The ground is drawn 2.5 times steeper</b> than it is, so a slope shows on a phone. The ball rolls on the real slope.</li>
           <li><b>We chose the hole locations.</b> The course did not. Each sits 3.5 m or more from the edge, on a slope of about 3% or less. For a famous putt we set the ball and the hole from reports.</li>
           <li><b>A green may have changed</b> since its survey was flown. The dates are below.</li>
@@ -439,7 +440,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
 
       <details class="fold" id="golfers"><summary>The golfers you can putt like</summary>
         <p>We match your level to a golfer with a handicap near it. The match says nothing about how that golfer putts. Handicaps change every week, so read each one with its date. Not connected with any player.</p>
-        <p>Tour pros carry no official handicap. Theirs is an estimate: Golf Monthly's where it printed one, else ours, which takes +5.4 for the average PGA Tour pro (<a href="#s43">S43</a>) and adds the strokes DataGolf has the player better than that.</p>
+        <p>Tour pros carry no official handicap. Theirs is an estimate from Golf Monthly or Handicap Tracker where one printed it, else ours. Ours takes +5.4 for the average PGA Tour pro (<a href="#s43">S43</a>) and adds the strokes DataGolf has the player better than that.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Golfers and their handicaps">
           <table class="data is-long is-golfers"><!-- slot:golfers --><thead><tr><th scope="col">Golfer</th><th scope="col">Handicap, and who says so</th></tr></thead>
 <tbody><tr><th scope="row">Scottie Scheffler</th><td>about +9.2<small><a href="https://www.golfmonthly.com/features/which-pga-tour-player-had-lowest-handicap-index-2026">Golf Monthly</a>, Nov 2026</small></td></tr>
@@ -480,84 +481,84 @@ greens.js is the model. The parts between "slot" comments and the search answers
 <tr><th scope="row">Zach Johnson</th><td>about +5.5<small><a href="https://datagolf.com/datagolf-rankings">Ours, from DataGolf</a>, Dec 2026</small></td></tr>
 <tr><th scope="row">Dustin Johnson</th><td>about +5.4<small><a href="https://datagolf.com/datagolf-rankings">Ours, from DataGolf</a>, Dec 2026</small></td></tr>
 <tr><th scope="row">Joel Dahmen</th><td>about +5.4<small><a href="https://datagolf.com/datagolf-rankings">Ours, from DataGolf</a>, Dec 2026</small></td></tr>
-<tr><th scope="row">Micah Morris<small>golf YouTuber</small></th><td>+5.1<small><a href="https://handicap-tracker.com/players/micah-morris">Handicap Tracker</a>, Dec 2026</small></td></tr>
+<tr><th scope="row">Micah Morris<small>Golf YouTuber</small></th><td>+5.1<small><a href="https://handicap-tracker.com/players/micah-morris">Handicap Tracker</a>, Dec 2026</small></td></tr>
 <tr><th scope="row">Webb Simpson</th><td>about +5.1<small><a href="https://datagolf.com/datagolf-rankings">Ours, from DataGolf</a>, Dec 2026</small></td></tr>
 <tr><th scope="row">Bubba Watson</th><td>about +5<small><a href="https://datagolf.com/datagolf-rankings">Ours, from DataGolf</a>, Dec 2026</small></td></tr>
 <tr><th scope="row">Matt Kuchar</th><td>about +5<small><a href="https://datagolf.com/datagolf-rankings">Ours, from DataGolf</a>, Dec 2026</small></td></tr>
 <tr><th scope="row">George Bryan<small>Bryan Bros Golf</small></th><td>+4.5<small><a href="https://handicap-tracker.com/players/george-bryan">Handicap Tracker</a>, Dec 2026</small></td></tr>
-<tr><th scope="row">Kyle Berkshire<small>long drive champion</small></th><td>+4.2<small><a href="https://handicap-tracker.com/players/kyle-berkshire">Handicap Tracker</a>, Dec 2026</small></td></tr>
+<tr><th scope="row">Kyle Berkshire<small>Long drive champion</small></th><td>+4.2<small><a href="https://handicap-tracker.com/players/kyle-berkshire">Handicap Tracker</a>, Dec 2026</small></td></tr>
 <tr><th scope="row">Luke Kwon<small>Luke Kwon Golf</small></th><td>+3.9<small><a href="https://handicap-tracker.com/players/luke-kwon">Handicap Tracker</a>, Dec 2026</small></td></tr>
-<tr><th scope="row">Mark Crossfield<small>golf YouTuber</small></th><td>+3.6<small><a href="https://handicap-tracker.com/players/mark-crossfield">Handicap Tracker</a>, Dec 2026</small></td></tr>
+<tr><th scope="row">Mark Crossfield<small>Golf YouTuber</small></th><td>+3.6<small><a href="https://handicap-tracker.com/players/mark-crossfield">Handicap Tracker</a>, Dec 2026</small></td></tr>
 <tr><th scope="row">Taco<small>Taco Golf on YouTube</small></th><td>+3.4<small><a href="https://handicap-tracker.com/players/taco">Handicap Tracker</a>, Dec 2026</small></td></tr>
 <tr><th scope="row">Grant Horvat<small>Grant Horvat Golf</small></th><td>+3.3<small><a href="https://handicap-tracker.com/players/grant-horvat">Handicap Tracker</a>, Dec 2026</small></td></tr>
 <tr><th scope="row">Peter Finch<small>Peter Finch Golf</small></th><td>+2.9<small><a href="https://handicap-tracker.com/players/peter-finch">Handicap Tracker</a>, Dec 2026</small></td></tr>
 <tr><th scope="row">Cole Lantz<small>Madjack from BustaJack Golf</small></th><td>+2.7<small><a href="https://handicap-tracker.com/players/cole-lantz">Handicap Tracker</a>, Dec 2026</small></td></tr>
 <tr><th scope="row">Big John<small>Big John Golf on YouTube</small></th><td>+2.5<small><a href="https://handicap-tracker.com/players/big-john">Handicap Tracker</a>, Dec 2026</small></td></tr>
 <tr><th scope="row">Rick Shiels<small>Rick Shiels Golf</small></th><td>+2.5<small><a href="https://handicap-tracker.com/players/rick-shiels">Handicap Tracker</a>, Dec 2026</small></td></tr>
-<tr><th scope="row">Claire Hogle<small>golf YouTuber</small></th><td>+2.1<small><a href="https://handicap-tracker.com/players/claire-hogle">Handicap Tracker</a>, Dec 2026</small></td></tr>
-<tr><th scope="row">Martin Borgmeier<small>long drive champion</small></th><td>+2.1<small><a href="https://handicap-tracker.com/players/martin-borgmeier">Handicap Tracker</a>, Dec 2026</small></td></tr>
+<tr><th scope="row">Claire Hogle<small>Golf YouTuber</small></th><td>+2.1<small><a href="https://handicap-tracker.com/players/claire-hogle">Handicap Tracker</a>, Dec 2026</small></td></tr>
+<tr><th scope="row">Martin Borgmeier<small>Long drive champion</small></th><td>+2.1<small><a href="https://handicap-tracker.com/players/martin-borgmeier">Handicap Tracker</a>, Dec 2026</small></td></tr>
 <tr><th scope="row">Mason Nutt<small>Busta from BustaJack Golf</small></th><td>+2<small><a href="https://handicap-tracker.com/players/mason-nutt">Handicap Tracker</a>, Dec 2026</small></td></tr>
 <tr><th scope="row">Matt Fisher<small>MrShortGame on YouTube</small></th><td>+1.9<small><a href="https://handicap-tracker.com/players/matt-fisher">Handicap Tracker</a>, Dec 2026</small></td></tr>
-<tr><th scope="row">Paige Spiranac<small>golf influencer</small></th><td>+1.9<small><a href="https://handicap-tracker.com/players/paige-spiranac">Handicap Tracker</a>, Dec 2026</small></td></tr>
-<tr><th scope="row">Roger Steele<small>golf creator</small></th><td>+1.5<small><a href="https://handicap-tracker.com/players/roger-steele">Handicap Tracker</a>, Dec 2026</small></td></tr>
+<tr><th scope="row">Paige Spiranac<small>Golf influencer</small></th><td>+1.9<small><a href="https://handicap-tracker.com/players/paige-spiranac">Handicap Tracker</a>, Dec 2026</small></td></tr>
+<tr><th scope="row">Roger Steele<small>Golf creator</small></th><td>+1.5<small><a href="https://handicap-tracker.com/players/roger-steele">Handicap Tracker</a>, Dec 2026</small></td></tr>
 <tr><th scope="row">Seb Carmichael-Brown<small>Seb On Golf, Big Wedge Golf</small></th><td>+1.3<small><a href="https://handicap-tracker.com/players/seb-carmichael-brown">Handicap Tracker</a>, Dec 2026</small></td></tr>
-<tr><th scope="row">Alex Elliott<small>golf coach on YouTube</small></th><td>+0.2<small><a href="https://handicap-tracker.com/players/alex-elliott">Handicap Tracker</a>, Dec 2026</small></td></tr>
-<tr><th scope="row">Jake Adams<small>comedy, Country Club Adjacent</small></th><td>0.3<small><a href="https://handicap-tracker.com/players/jake-adams">Handicap Tracker</a>, Dec 2026</small></td></tr>
+<tr><th scope="row">Alex Elliott<small>Golf coach on YouTube</small></th><td>+0.2<small><a href="https://handicap-tracker.com/players/alex-elliott">Handicap Tracker</a>, Dec 2026</small></td></tr>
+<tr><th scope="row">Jake Adams<small>Comedy, Country Club Adjacent</small></th><td>0.3<small><a href="https://handicap-tracker.com/players/jake-adams">Handicap Tracker</a>, Dec 2026</small></td></tr>
 <tr><th scope="row">Fat Perez<small>Bob Does Sports</small></th><td>0.4<small><a href="https://handicap-tracker.com/players/fat-perez">Handicap Tracker</a>, Dec 2026</small></td></tr>
-<tr><th scope="row">Hailey Ostrom<small>golf YouTuber</small></th><td>0.8<small><a href="https://handicap-tracker.com/players/hailey-ostrom">Handicap Tracker</a>, Dec 2026</small></td></tr>
+<tr><th scope="row">Hailey Ostrom<small>Golf YouTuber</small></th><td>0.8<small><a href="https://handicap-tracker.com/players/hailey-ostrom">Handicap Tracker</a>, Dec 2026</small></td></tr>
 <tr><th scope="row">Bobby Ray<small>2026 Internet Invitational winner</small></th><td>about 2<small><a href="https://handicap-tracker.com/players/bobby-ray">Handicap Tracker</a>, Dec 2026</small></td></tr>
-<tr><th scope="row">Andrew Santino<small>comedy</small></th><td>about 2.1<small><a href="https://handicap-tracker.com/players/andrew-santino">Handicap Tracker</a>, Dec 2026</small></td></tr>
-<tr><th scope="row">Ryan Whitney<small>hockey, Spittin' Chiclets</small></th><td>about 2.1<small><a href="https://handicap-tracker.com/players/ryan-whitney">Handicap Tracker</a>, Dec 2026</small></td></tr>
-<tr><th scope="row">Tisha Alyn<small>golf trick shots</small></th><td>about 3<small><a href="https://handicap-tracker.com/players/tisha-alyn">Handicap Tracker</a>, Dec 2026</small></td></tr>
+<tr><th scope="row">Andrew Santino<small>Comedy</small></th><td>about 2.1<small><a href="https://handicap-tracker.com/players/andrew-santino">Handicap Tracker</a>, Dec 2026</small></td></tr>
+<tr><th scope="row">Ryan Whitney<small>Hockey, Spittin' Chiclets</small></th><td>about 2.1<small><a href="https://handicap-tracker.com/players/ryan-whitney">Handicap Tracker</a>, Dec 2026</small></td></tr>
+<tr><th scope="row">Tisha Alyn<small>Golf trick shots</small></th><td>about 3<small><a href="https://handicap-tracker.com/players/tisha-alyn">Handicap Tracker</a>, Dec 2026</small></td></tr>
 <tr><th scope="row">Tom Holland<small>Spider-Man</small></th><td>3<small><a href="https://www.nationalclubgolfer.com/club/features/celebrity-golf-handicaps/">National Club Golfer</a>, Sep 2026</small></td></tr>
 <tr><th scope="row">Josh Allen<small>NFL quarterback</small></th><td>3.8<small><a href="https://fantasynerds.com/news/story/2026/09/10/nfl-quarterbacks-golf-handicaps-revealed-allen-stafford-lead-the-pack-1619483">The USGA</a>, Sep 2026</small></td></tr>
-<tr><th scope="row">Keith Yandle<small>hockey, Spittin' Chiclets</small></th><td>about 3.8<small><a href="https://handicap-tracker.com/players/keith-yandle">Handicap Tracker</a>, Dec 2026</small></td></tr>
+<tr><th scope="row">Keith Yandle<small>Hockey, Spittin' Chiclets</small></th><td>about 3.8<small><a href="https://handicap-tracker.com/players/keith-yandle">Handicap Tracker</a>, Dec 2026</small></td></tr>
 <tr><th scope="row">Riggs<small>Barstool's Fore Play Golf</small></th><td>4.1<small><a href="https://handicap-tracker.com/players/riggs">Handicap Tracker</a>, Dec 2026</small></td></tr>
 <tr><th scope="row">Erik Anders Lang<small>Random Golf Club</small></th><td>4.2<small><a href="https://handicap-tracker.com/players/erik-anders-lang">Handicap Tracker</a>, Dec 2026</small></td></tr>
 <tr><th scope="row">Tyler Toney<small>Dude Perfect</small></th><td>about 4.6<small><a href="https://handicap-tracker.com/players/tyler-toney">Handicap Tracker</a>, Dec 2026</small></td></tr>
 <tr><th scope="row">Patrick Mahomes<small>NFL quarterback</small></th><td>4.7<small><a href="https://fantasynerds.com/news/story/2026/09/10/nfl-quarterbacks-golf-handicaps-revealed-allen-stafford-lead-the-pack-1619483">The USGA</a>, Sep 2026</small></td></tr>
 <tr><th scope="row">Frankie Borrelli<small>Barstool's Fore Play Golf</small></th><td>5.3<small><a href="https://handicap-tracker.com/players/frankie-borrelli">Handicap Tracker</a>, Dec 2026</small></td></tr>
 <tr><th scope="row">Francis Ellis<small>Barstool comedy</small></th><td>6.7<small><a href="https://handicap-tracker.com/players/francis-ellis">Handicap Tracker</a>, Dec 2026</small></td></tr>
-<tr><th scope="row">Aaron Chewning<small>golf comedy, St. André Golf</small></th><td>6.8<small><a href="https://handicap-tracker.com/players/aaron-chewning">Handicap Tracker</a>, Dec 2026</small></td></tr>
-<tr><th scope="row">Nadeshot<small>founder of 100 Thieves</small></th><td>7<small><a href="https://golfmonthly.com/news/seven-handicap-youtube-star-defies-odds-to-complete-hole-in-one-challenge">Golf Monthly</a>, Oct 2023</small></td></tr>
+<tr><th scope="row">Aaron Chewning<small>Golf comedy, St. André Golf</small></th><td>6.8<small><a href="https://handicap-tracker.com/players/aaron-chewning">Handicap Tracker</a>, Dec 2026</small></td></tr>
+<tr><th scope="row">Nadeshot<small>Founder of 100 Thieves</small></th><td>7<small><a href="https://golfmonthly.com/news/seven-handicap-youtube-star-defies-odds-to-complete-hole-in-one-challenge">Golf Monthly</a>, Oct 2023</small></td></tr>
 <tr><th scope="row">Josh Richards<small>TikTok star</small></th><td>about 8<small><a href="https://handicap-tracker.com/players/josh-richards">Handicap Tracker</a>, Dec 2026</small></td></tr>
 <tr><th scope="row">Colin Jost<small>Saturday Night Live</small></th><td>8.1<small><a href="https://golf.com/news/snl-star-ryder-cup-broadcast-colin-jost/">GOLF.com</a>, Sep 2025</small></td></tr>
-<tr><th scope="row">D'Angelo Russell<small>basketball, Backyard Golf</small></th><td>8.9<small><a href="https://handicap-tracker.com/players/dangelo-russell">Handicap Tracker</a>, Dec 2026</small></td></tr>
-<tr><th scope="row">Paul Bissonnette<small>hockey, Spittin' Chiclets</small></th><td>about 10<small><a href="https://handicap-tracker.com/players/biz">Handicap Tracker</a>, Dec 2026</small></td></tr>
+<tr><th scope="row">D'Angelo Russell<small>Basketball, Backyard Golf</small></th><td>8.9<small><a href="https://handicap-tracker.com/players/dangelo-russell">Handicap Tracker</a>, Dec 2026</small></td></tr>
+<tr><th scope="row">Paul Bissonnette<small>Hockey, Spittin' Chiclets</small></th><td>about 10<small><a href="https://handicap-tracker.com/players/biz">Handicap Tracker</a>, Dec 2026</small></td></tr>
 <tr><th scope="row">Travis Kelce<small>NFL tight end</small></th><td>10<small><a href="https://golf.com/news/celebrity-handicaps-2026-att-pebble-beach-pro-am/">GOLF.com</a>, Feb 2026</small></td></tr>
-<tr><th scope="row">Robby Berger<small>the Bob in Bob Does Sports</small></th><td>10.3<small><a href="https://handicap-tracker.com/players/bobby-fairways">Handicap Tracker</a>, Dec 2026</small></td></tr>
+<tr><th scope="row">Robby Berger<small>The Bob in Bob Does Sports</small></th><td>10.3<small><a href="https://handicap-tracker.com/players/bobby-fairways">Handicap Tracker</a>, Dec 2026</small></td></tr>
 <tr><th scope="row">Joey Cold Cuts<small>Bob Does Sports</small></th><td>10.6<small><a href="https://handicap-tracker.com/players/joey-cold-cuts">Handicap Tracker</a>, Dec 2026</small></td></tr>
 <tr><th scope="row">Baker Mayfield<small>NFL quarterback</small></th><td>11.8<small><a href="https://fantasynerds.com/news/story/2026/09/10/nfl-quarterbacks-golf-handicaps-revealed-allen-stafford-lead-the-pack-1619483">The USGA</a>, Sep 2026</small></td></tr>
-<tr><th scope="row">W2S<small>one of the Sidemen</small></th><td>12.8<small><a href="https://handicap-tracker.com/players/harry">Handicap Tracker</a>, Dec 2026</small></td></tr>
+<tr><th scope="row">W2S<small>One of the Sidemen</small></th><td>12.8<small><a href="https://handicap-tracker.com/players/harry">Handicap Tracker</a>, Dec 2026</small></td></tr>
 <tr><th scope="row">Calfreezy<small>YouTuber, Big Wedge Golf</small></th><td>13.1<small><a href="https://handicap-tracker.com/players/calfreezy">Handicap Tracker</a>, Dec 2026</small></td></tr>
 <tr><th scope="row">Kirk Cousins<small>NFL quarterback</small></th><td>13.1<small><a href="https://fantasynerds.com/news/story/2026/09/10/nfl-quarterbacks-golf-handicaps-revealed-allen-stafford-lead-the-pack-1619483">The USGA</a>, Sep 2026</small></td></tr>
 <tr><th scope="row">Trent Ryan<small>Barstool's Fore Play Golf</small></th><td>14.6<small><a href="https://handicap-tracker.com/players/trent-ryan">Handicap Tracker</a>, Dec 2026</small></td></tr>
 <tr><th scope="row">Caitlin Clark<small>WNBA star</small></th><td>16<small><a href="https://golfmonthly.com/news/im-just-the-average-golfer-caitlin-clark-reveals-golf-handicap-and-hilarious-goal-for-lpga-pro-am">Own word</a>, Nov 2024</small></td></tr>
-<tr><th scope="row">PFT Commenter<small>the Pardon My Take podcast</small></th><td>about 17<small><a href="https://handicap-tracker.com/players/pft-commenter">Handicap Tracker</a>, Dec 2026</small></td></tr>
+<tr><th scope="row">PFT Commenter<small>The Pardon My Take podcast</small></th><td>about 17<small><a href="https://handicap-tracker.com/players/pft-commenter">Handicap Tracker</a>, Dec 2026</small></td></tr>
 <tr><th scope="row">The Miz<small>WWE wrestler</small></th><td>18<small><a href="https://golf.com/lifestyle/2023-american-century-championship-celebrity-handicaps/">GOLF.com</a>, Jul 2023</small></td></tr>
-<tr><th scope="row">Dylan Dreyer<small>the Today show</small></th><td>20<small><a href="https://golf.com/lifestyle/2023-american-century-championship-celebrity-handicaps/">GOLF.com</a>, Jul 2023</small></td></tr>
+<tr><th scope="row">Dylan Dreyer<small>The Today show</small></th><td>20<small><a href="https://golf.com/lifestyle/2023-american-century-championship-celebrity-handicaps/">GOLF.com</a>, Jul 2023</small></td></tr>
 <tr><th scope="row">Jersey Jerry<small>Barstool Sports</small></th><td>20.9<small><a href="https://handicap-tracker.com/players/jersey-jerry">Handicap Tracker</a>, Dec 2026</small></td></tr>
-<tr><th scope="row">Catherine Zeta-Jones<small>actor</small></th><td>22<small><a href="https://www.nationalclubgolfer.com/club/features/celebrity-golf-handicaps/">National Club Golfer</a>, Sep 2026</small></td></tr>
+<tr><th scope="row">Catherine Zeta-Jones<small>Actor</small></th><td>22<small><a href="https://www.nationalclubgolfer.com/club/features/celebrity-golf-handicaps/">National Club Golfer</a>, Sep 2026</small></td></tr>
 <tr><th scope="row">LeBron James<small>NBA star</small></th><td>22<small><a href="https://www.complex.com/sports/a/markelibert/lebron-james-youtube-golf-channel-2016-cavs">Own word</a>, Aug 2026</small></td></tr>
 <tr><th scope="row">Callux<small>YouTuber, Big Wedge Golf</small></th><td>22.5<small><a href="https://handicap-tracker.com/players/callux">Handicap Tracker</a>, Dec 2026</small></td></tr>
 <tr><th scope="row">Randolph<small>YouTuber, Big Wedge Golf</small></th><td>25.1<small><a href="https://handicap-tracker.com/players/randy">Handicap Tracker</a>, Dec 2026</small></td></tr>
-<tr><th scope="row">Miniminter<small>one of the Sidemen</small></th><td>26.5<small><a href="https://handicap-tracker.com/players/simon">Handicap Tracker</a>, Dec 2026</small></td></tr>
-<tr><th scope="row">The Duke<small>the Bob Does Sports regular</small></th><td>about 28<small><a href="https://handicap-tracker.com/players/the-duke">Handicap Tracker</a>, Dec 2026</small></td></tr>
-<tr><th scope="row">Zerkaa<small>one of the Sidemen</small></th><td>30.3<small><a href="https://handicap-tracker.com/players/josh">Handicap Tracker</a>, Dec 2026</small></td></tr></tbody><!-- /slot:golfers --></table>
+<tr><th scope="row">Miniminter<small>One of the Sidemen</small></th><td>26.5<small><a href="https://handicap-tracker.com/players/simon">Handicap Tracker</a>, Dec 2026</small></td></tr>
+<tr><th scope="row">The Duke<small>The Bob Does Sports regular</small></th><td>about 28<small><a href="https://handicap-tracker.com/players/the-duke">Handicap Tracker</a>, Dec 2026</small></td></tr>
+<tr><th scope="row">Zerkaa<small>One of the Sidemen</small></th><td>30.3<small><a href="https://handicap-tracker.com/players/josh">Handicap Tracker</a>, Dec 2026</small></td></tr></tbody><!-- /slot:golfers --></table>
         </div>
       </details>
 
       <details class="fold needs-js" id="tint-fold"><summary>Ball and flag colors</summary>
-        <p>A streak on the regular nine opens a color. It stays yours after the streak ends, and it never changes the putt.</p>
+        <p>A streak on today's nine opens a color. It stays yours after the streak ends, and it never changes the putt.</p>
         <div class="tints" id="tints" role="group" aria-label="Ball and flag colors"></div>
       </details>
 
       <details class="fold" id="sources"><summary>Where the numbers come from</summary>
         <h3>What a real handicap takes</h3>
         <ul>
-          <li><b>The sum.</b> For each of the nine distances: 2 putts, less the one-putt rate, plus the three-putt rate. No source prints a full table for amateurs, so the total is modeled.</li>
+          <li><b>The sum.</b> For each of our first eight distances and a 6-footer: 2 putts, less the one-putt rate, plus the three-putt rate. No source prints a full table for amateurs, so the total is modeled.</li>
           <li><b>One-putts to 14 feet</b> come from our <a href="../make-putt/">make-putt odds</a>, a model fitted to Arccos averages (<a href="#s6">S6</a>).</li>
-          <li><b>One-putts from 15 feet.</b> 12 of 100 to 24 feet and 6 of 100 from 25, for every handicap, from one chart we read by eye (<a href="#s7">S7</a>). Shot Scope averages 11.8 and 7.5 there (<a href="#s8">S8</a>). No golfer gets a better rate from there than from 14 feet.</li>
+          <li><b>One-putts from 15 feet.</b> 12 of 100 up to 24 feet, and 6 of 100 from 25 for every handicap up to 30, from one chart we read by eye (<a href="#s7">S7</a>). Shot Scope averages 11.8 and 7.5 there (<a href="#s8">S8</a>). No golfer gets a better rate from 15 to 24 feet than from 14, so the higher handicaps stay under 12.</li>
           <li><b>Three-putts from 20 feet</b> come from Arccos for handicaps 1 to 5, 6 to 10 and 11 to 15 (<a href="#s11">S11</a>), with straight lines between them. It gives none past 15.</li>
           <li><b>Three-putts from 14 feet in: 2 of 100,</b> an assumption. At 0 or 5 of 100 a 15 handicap's figure moves by a tenth or two.</li>
           <li><b>Tour pros.</b> Mark Broadie's model of one-putts (<a href="#s1">S1</a>) and the PGA Tour's three-putts by distance (<a href="#s3">S3</a>).</li>
@@ -565,7 +566,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
         <h3>The level</h3>
         <ul>
           <li><b>From a Tour pro to a 15 handicap</b> the points of the scale are the putts above. A Tour pro stands at +5.4, one analyst's estimate for rounds from 2016 to 2020 (<a href="#s43">S43</a>). Handicap covers the whole game, so tying it to putts is ours.</li>
-          <li><b>Past 15, and below a Tour pro,</b> the scale is ours, made for fun. No study stands behind it. The Major allows two putts more, since real golfers take about one more from its distances and it has no grid to count.</li>
+          <li><b>Past 15, and better than a Tour pro,</b> the scale is ours, made for fun. No study stands behind it. The Major allows two putts more, since real golfers take about one more from its distances and it has no grid to count.</li>
         </ul>
         <h3>How the ball rolls</h3>
         <ul>
@@ -609,18 +610,18 @@ greens.js is the model. The parts between "slot" comments and the search answers
 <!-- Generated by scripts/seo/prerender.mjs from this page's own model. Edit the script and rerun it; hand edits here are overwritten. -->
 <section class="answers" id="answers" aria-labelledby="answers-h">
   <h2 id="answers-h">What handicap do you putt like?</h2>
-  <p class="answers-lead">Putt nine real greens in Nine Greens, a free daily game, and your round gets a handicap on a scale made for fun: 15 putts can read like a Tour pro, 16 like a scratch golfer, 17 like a 15 handicap and 21 is past 30. From the same distances a real 15 handicap takes about 16.7 putts, a scratch golfer 15.7, a 30 handicap 17.2 and a Tour pro 14.3, estimates from Arccos averages and PGA Tour shot data.</p>
+  <p class="answers-lead">Putt nine real greens in Nine Greens, a free daily game, and your round gets a handicap on a scale made for fun: 15 putts can read like a Tour pro, 16 like a scratch golfer, 17 like a 15 handicap and 21 is past 30. From eight of those distances and a 6-footer, a real 15 handicap takes about 16.7 putts, a scratch golfer 15.7, a 30 handicap 17.2 and a Tour pro 14.3, estimates from Arccos averages and PGA Tour shot data.</p>
   <h3>The levels in Nine Greens</h3>
   <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
     <table class="data is-long">
-<caption id="answers-cap">Putts for nine greens, beside what real golfers of that level take from the same distances. The levels are made for fun. A plus handicap is better than 0. The last column is an estimate.</caption>
+<caption id="answers-cap">Putts for nine greens, beside what real golfers of that level take from eight of those distances and a 6-footer. The levels are made for fun. A plus handicap is better than 0. The last column is an estimate.</caption>
 <thead><tr><th scope="col">Level</th><th scope="col">Putts here</th><th scope="col">Real golfers, estimate</th></tr></thead>
 <tbody><tr><th scope="row">+10 to +8<small>The Cheat Code</small></th><td>12 or fewer</td><td>No data</td></tr>
 <tr><th scope="row">+7 to +4<small>Tour Pro</small></th><td>12 to 15</td><td>14.3</td></tr>
-<tr><th scope="row">+3 to +1<small>The Ringer</small></th><td>15</td><td>No data</td></tr>
+<tr><th scope="row">+3 to +1<small>The Ringer</small></th><td>15 to 16</td><td>No data</td></tr>
 <tr><th scope="row">Scratch</th><td>16</td><td>15.7</td></tr>
-<tr><th scope="row">1 to 5<small>The Stick</small></th><td>16</td><td>15.7 to 16.0</td></tr>
-<tr><th scope="row">6 to 10<small>The Sandbagger</small></th><td>16</td><td>16.1 to 16.4</td></tr>
+<tr><th scope="row">1 to 5<small>The Stick</small></th><td>16 to 17</td><td>15.7 to 16.0</td></tr>
+<tr><th scope="row">6 to 10<small>The Sandbagger</small></th><td>16 to 17</td><td>16.1 to 16.4</td></tr>
 <tr><th scope="row">11 to 15<small>The Weekend Warrior</small></th><td>16 to 17</td><td>16.5 to 16.7</td></tr>
 <tr><th scope="row">16 to 20<small>The Bogey Machine</small></th><td>17 to 18</td><td>16.7 to 16.9</td></tr>
 <tr><th scope="row">21 to 25<small>The Hack</small></th><td>18 to 19</td><td>16.9 to 17.1</td></tr>
@@ -632,7 +633,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
   <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-hcp-cap">
     <table class="data is-long">
 <caption id="answers-hcp-cap">Every number is an estimate, for first putts of 8, 14, 5, 25, 10, 4, 12, 35 and 6 feet. The Major has longer putts.</caption>
-<thead><tr><th scope="col">Handicap</th><th scope="col">Regular nine</th><th scope="col">The Major</th></tr></thead>
+<thead><tr><th scope="col">Handicap</th><th scope="col">Today's nine</th><th scope="col">The Major</th></tr></thead>
 <tbody><tr><th scope="row">Tour pros</th><td>14.3</td><td>15.8</td></tr>
 <tr><th scope="row">0</th><td>15.7</td><td>17.0</td></tr>
 <tr><th scope="row">1</th><td>15.7</td><td>17.1</td></tr>
