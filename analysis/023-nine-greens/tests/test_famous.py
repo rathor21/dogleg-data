@@ -73,7 +73,8 @@ def test_a_ball_can_lie_there(p):
 
 # How far left of the hole the line starts, in feet at the hole, against what reports say. FAMOUS.md has both numbers.
 BREAKS = {"spaun-2025": (5, 12), "woods-2008": (-0.3, -0.05), "leonard-1999": (4, 5), "nicklaus-1986": (-0.7, -0.1), "mickelson-2004": (-2, -0.3),
-          "scott-2013": (0.7, 1), "kaymer-2012": (-0.18, 0), "rahm-2021": (5.5, 6.5), "schauffele-2024": (-0.4, 0)}
+          "scott-2013": (0.7, 1), "kaymer-2012": (-0.18, 0), "rahm-2021": (5.5, 6.5), "schauffele-2024": (-0.4, 0),
+          "vu-2023": (-1.5, -0.3), "pak-1998": (-0.15, 0.15)}
 
 
 @pytest.mark.parametrize("i", BREAKS)

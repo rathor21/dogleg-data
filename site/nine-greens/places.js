@@ -1,6 +1,6 @@
 // Where each course in the calendar is, and one fact about it. Keys are the names the course files print.
 export const PLACES = {
-  "Bethpage Black": { city: "Farmingdale, New York", fact: "A sign at the first tee warns that only highly skilled golfers should play it.", source: "https://golf.com/news/features/bethpage-black-sign-mysterious-history-iconic-warning-sign/" },
+  "Bethpage Black": { city: "Farmingdale, New York", fact: "A sign at the first tee warns that the course is for skilled golfers only.", source: "https://golf.com/news/features/bethpage-black-sign-mysterious-history-iconic-warning-sign/" },
   "Torrey Pines South": { city: "San Diego, California", fact: "Tiger Woods won the 2008 U.S. Open here, and Jon Rahm won it here in 2021.", source: "https://en.wikipedia.org/wiki/Torrey_Pines_Golf_Course" },
   "TPC Harding Park": { city: "San Francisco, California", fact: "Collin Morikawa won the 2020 PGA Championship here, on a course the city owns.", source: "https://en.wikipedia.org/wiki/TPC_Harding_Park" },
   "Memorial Park": { city: "Houston, Texas", fact: "The city owns it, the PGA Tour plays the Houston Open on it, and Brooks Koepka helped redesign it.", source: "https://thegolfnewsnet.com/ryan_ballengee/2019/11/07/houstons-memorial-park-golf-course-re-opens-after-doak-koepka-renovation-131509/" },
@@ -16,5 +16,5 @@ export const PLACES = {
   "Valhalla": { city: "Louisville, Kentucky", fact: "Tiger Woods won the 2000 PGA Championship here in a playoff.", source: "https://en.wikipedia.org/wiki/Valhalla_Golf_Club" },
   "Blackwolf Run": { city: "Kohler, Wisconsin", fact: "It has hosted two U.S. Women's Opens, in 1998 and 2012.", source: "https://en.wikipedia.org/wiki/Blackwolf_Run" },
   "Hazeltine National": { city: "Chaska, Minnesota", fact: "Y.E. Yang beat Tiger Woods here to win the 2009 PGA Championship.", source: "https://www.startribune.com/major-events-at-hazeltine-national/395035351/" },
-  "Carlton Woods": { city: "The Woodlands, Texas", fact: "The Chevron Championship, a women's major, moved here in 2023 after 51 years in California.", source: "https://www.thechevronchampionship.com/news/the-chevron-championship-embarks-on-new-era-at-the-club-at-carlton-woods" },
+  "Carlton Woods": { city: "The Woodlands, Texas", fact: "The Chevron Championship, a women's major, was played here from 2023 to 2025.", source: "https://www.rte.ie/sport/golf/2026/0107/1551984-chevron-championship-major-moves-course" },
 };

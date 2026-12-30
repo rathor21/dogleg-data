@@ -28,7 +28,9 @@ Nineteen putts on 13 courses. No report gives an exact spot for a ball or a hole
 | Scott 2013, 12 ft | L to R, at least two cups (8.5 in) | L to R, 9 in |
 | Kaymer 2012, 6 ft | uphill, inside the right edge | 1 in right of center, 1 in uphill |
 | Rahm 2021, 25 ft | L to R, about 6 ft | L to R, 6.2 ft |
-| Morikawa, Lowry, Pak, Reed, Scheffler, Green, Kaymer 2010, Vu, Kupcho | nothing found | 1 in to 4.4 ft, `placed` says we chose |
+| Vu 2023, 14 ft | right to left, into the left corner of the cup ([Irish Times](https://www.irishtimes.com/sport/golf/2023/04/24/lilia-vu-wins-first-major-title-at-chevron-championship)) | R to L, 9 in, 5 in downhill |
+| Pak 1998, 18 ft | straight and uphill ([Mail & Guardian](https://mg.co.za/news/south-africa/1998-08-14-leader-of-the-pak/)) | straight, 5 in uphill |
+| Morikawa, Lowry, Reed, Scheffler, Green, Kaymer 2010, Kupcho | nothing found | 1 in to 4.4 ft, `placed` says we chose |
 
 **Spaun.** The far left ball, the crest and the drop to the right side of the green all fit one shelf-to-shelf line. The first spot we built started 17.5 ft left, from a 9% slope where no ball would stop. A second search tried every spot with 64 ft, a climb, a crest in the middle and a lie under 6.5%: 1,105 putts. The least aim among them is 11.1 ft. We took 11.5 ft, with a flatter hole. Lines that start 9 to 10 ft left exist, but they climb almost all the way and have no crest near the middle. "At least 5 feet" is a floor, and another report calls it "heavily-breaking", so 11.5 does not go against them. Reports disagree on the slope: AOL says it climbed, one Substack says downhill. Ours rises 2 in, then drops 10.
 
@@ -61,8 +63,12 @@ Nineteen putts on 13 courses. No report gives an exact spot for a ball or a hole
 
 ## Where reports disagree on length
 
-Nicklaus 11 to 18 ft (18 used), Lowry 6 or 7 (6), Reed 20 to 35 (20), Kaymer 2012 5 to 7 (6), Vu 10 or 15 (10), Green 4 to 5.5 (5), Kupcho 20 or 30 (20), Rahm 2021 20 to 25 (25), Mickelson 15 or 18 (18). Spaun's was 64 ft 5 in. We print and play 64.
+Nicklaus 11 to 18 ft (18 used), Lowry 6 or 7 (6), Reed 18 to 35 (20), Rose 35 to 50 (35), Pak 16 to 20 (18), Kaymer 2012 5 to 7 (6), Vu 10 to 15 (14, the one report that also gives the break), Green 4 to 5.5 (5), Kupcho 20 or 30 (20), Rahm 2021 20 to 25 (25), Mickelson 15 or 18 (18). Spaun's was 64 ft 5 in. We print and play 64.
 
 ## Calendar
 
 `ninth` runs down the list from Spaun on 2026-12-31. `famous` starts half a turn later and never names a putt that is a `ninth` that day or in the next seven. Checked across the point where the 63 days start again: a putt returns as `ninth` after 12 days at the soonest and as `famous` after 8.
+
+## After the fact check
+
+2026-12-30. A second reader found reports that went against two of our breaks. Vu's putt broke to the right at 10 ft, and Pak's broke 1.8 ft. Both have new spots that match the reports. The reader also changed the text for Spaun, Rose, Reed, Pak, Vu and Lowry. Those words are in `greens/famous.py` now, because `famous.json` is built from it.
