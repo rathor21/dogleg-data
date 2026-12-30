@@ -28,6 +28,9 @@ const read = (css) => need(c("read", "--css", css));
 const look = (css) => { const out = c("read", "--css", css); return out.failed === undefined ? out : null; };
 const total = (text) => (text.match(/, (\d) putts?$/gm) ?? []).reduce((a, w) => a + Number(w.match(/\d/)[0]), 0);
 
+/** Putts on the holes that are down. One famous putt has no card, so there it is the count on the sign, once the hole is over. */
+const onCard = () => { const card = look("#card"); return card !== null ? total(card) : look("#next") ? Number(read("#so-far")) : 0; };
+
 /** Pull for the length, a foot more for each inch up and a foot less for each inch down. Aim where the help says when it gives feet, else on the high side by half an inch a foot. */
 function putt() {
   const words = read("#answer"), ft = Number(words.match(/([\d.]+) ft/)[1]);
@@ -70,7 +73,7 @@ function hear() {
 
 hear();
 if (!puttUp()) { console.error("FAIL no putt is up. Open /nine-greens/ or press Next hole first"); process.exit(1); }
-let strokes = (look("#card")?.match(/·/g) ?? []).length, sum = total(read("#card")), last = "";
+let strokes = (look("#card")?.match(/·/g) ?? []).length, sum = onCard(), last = "";
 // The view is a canvas with no text, so a hit reads as "" and a miss as null.
 const onView = () => look("#view:focus") !== null;
 if (hands === "keys") {
@@ -88,7 +91,7 @@ for (let played = 0; played < most && !/^See /.test(last); played++) {
     down = settled();
     if (!down && read("#so-far, #card") === before) { console.error(`FAIL ${hole}: that putt was not counted`); process.exit(1); }
   }
-  const said = read("#say"), mine = strokes + (/Gimme:/.test(said) ? 1 : 0), card = total(read("#card")) - sum;
+  const said = read("#say"), mine = strokes + (/Gimme:/.test(said) ? 1 : 0), card = onCard() - sum;
   if (shots) need(c("shot", "--name", `${shots}-${hole.replace(/\W+/g, "-").toLowerCase()}`, "--now"));
   if (card !== mine) faults.push(`${hole}: I took ${mine}, the card says ${card}`);
   console.log(`${hole}: ${from.join(", ")}. ${said}`);
