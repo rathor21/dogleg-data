@@ -137,3 +137,9 @@ The first drafts and attempt 1 are cut to their lessons. The full text is in thi
   - **The square past the cup** no longer draws arrows in the middle column. They sat behind the flagpole, and the count never took them.
   - **The white box round the cup was missing on 113 of the 274 regular putts.** `layNet()` asked `a === cam.L` after adding a square and taking it off again, which does not always give `L` back. `netRows` counts squares from the cup instead. The first version of this fix had the same fault and passed its test, because the test used `cam.L` itself. The pictures showed it. The test now uses the page's own rows, and it fails with either fault put back.
   - Post images 01, 04 and 05 are drawn again. All three showed the old camera.
+
+## After the gate on PR #235
+
+- 2026-12-30, conductor. Held sideways, a phone now shows the source line beside the green, from the second putt on. It used to start under the first screen. The rows above it are `min-content`: with `auto` rows Chromium stretched the last one by the height of the help line and pushed the games down.
+- Left as it is: the row of games stays under the green on a phone held sideways, as `.impeccable.md` says, and the first putt of a round keeps its source line below, since How to play fills that space.
+- The story over a famous putt sits on a darker ground, so the flagpole no longer shows through the words. The alt text of 023-01, 023-04 and 023-05 names only what all three pictures show.
