@@ -1,6 +1,6 @@
 # Analytics plan: what we count, and what each number decides
 
-**Asked by:** Sunny, 2026-12-30. **Status:** the Worker went live on 2026-12-30. The pages send counts once PR 217 is merged. **Setup steps:** [workers/tally/README.md](../../workers/tally/README.md)
+**Asked by:** Sunny, 2026-12-30. **Status:** the Worker went live on 2026-12-30. The pages have sent counts since [PR 217](https://github.com/rathor21/dogleg-data/pull/217) merged that day. **Setup steps:** [workers/tally/README.md](../../workers/tally/README.md)
 
 ## The question
 
@@ -92,9 +92,9 @@ Before any ad runs, the site needs more than this plan adds:
 
 ## Routine
 
-1. **Mondays:** the publisher runs `node scripts/tally/report.mjs` and puts it in the scoreboard issue. It needs a Cloudflare API token with D1 Read and Account Analytics Read. The token there now is refused.
+1. **Mondays:** the publisher runs `node scripts/tally/report.mjs` and puts it in the scoreboard issue, by [its charter](../agents/org/publisher.md#monday-scoreboard-0900-run). It needs a Cloudflare API token with D1 Read and Account Analytics Read. The token there now is refused.
 2. **Each reading names one change** to make, by the table above, or says there is too little data.
-3. **Four weeks after deploy:** compare the tally's visits with Cloudflare's. A gap larger than Cloudflare's own error means one of them is wrong.
+3. **On the scoreboard of 2027-02-01**, the first with 28 full days: compare the tally's visits with Cloudflare's. A gap larger than Cloudflare's own error means one of them is wrong.
 4. **At 1,000 visits a month:** make the media kit.
 
 ## Left out
