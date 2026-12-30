@@ -109,6 +109,7 @@ function tee(notice = "") {
   layout(false);
   address();
   const words = mode === "practice" ? V.coach({ k, ground: hole, ball, cup })
+    : mode === "regular" && round.strokes ? V.fromHere({ ft: lineTo().L / FT })
     : V.tip({ mode, k, ft: lengths()[k], keys: matchMedia("(pointer: fine)").matches, practiced: set.practiced || set.average.regular.rounds > 0 });
   say(notice ? `${notice} ${words}` : words);
   drawHole();

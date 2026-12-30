@@ -120,7 +120,7 @@
 @media (min-width: 861px) and (max-width: 1140px) and (min-height: 481px) {
   .game .wrap { --view: clamp(320px, 100svh - 430px - var(--more, 0px), 640px); grid-template: "ask ask modes" "day sum modes" "card card card" "view view maps" "say say say" "act act act" "credit credit credit" / minmax(0, 1fr) auto 240px; }
   .game.is-over .wrap { grid-template: "ask ask modes" "day sum modes" "card card card" "view view view" "credit credit credit" / minmax(0, 1fr) auto 240px; }
-  .act { width: auto; }
+  .act { width: auto; justify-self: stretch; }
   #say { min-height: 2.7em; }
   .game #modes button { font-size: 15px; }
 }

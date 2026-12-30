@@ -58,3 +58,11 @@
 - **"Level".** It came from the rise alone, and by the review's count 53 of the 64 regular first putts that carried it break more than a cup's width. It now names the side.
 - Finding the putt that goes in takes 3 ms on a laptop, 22 ms at worst. The page does it when a level putt comes up and after a miss, never during a roll.
 - The contract, its tests and four scenarios change with this. They sit in a commit of their own, as a proposal: the evaluator owns them.
+
+## The gate on PR #211
+
+- 2026-12-30. [Two faults](https://github.com/rathor21/dogleg-data/pull/211#issuecomment-8206425845). **Arrows:** `drawGreenMap` told the small map from the full one by its size, under 150 px, so a full map on a short laptop screen lost its arrows. The caller now says which map it is. Two more changes came from looking at the maps: arrows are no longer clipped at the green's edge, so each keeps its head, and a map under 150 px uses the smaller ball and flag.
+- **Help line:** `tee()` always gave the first putt's length. After a reload or a mode change on a later putt it now prints the same "From here" line as in play, with the length from where the ball lies.
+- "Next hole" fills its row again between 861 and 1140 px.
+- Checked by script: 10 to 51 arrows on all nine holes, both modes, at 1024 x 768, 1280 x 720 and 1366 x 768, Bethpage Black only. Help line read at 3, 5.1, 10 and 20 feet after a reload, and at the last three after a mode change. `check.mjs nine-greens --queue` exit 0: 327 tests, parity, 26 page states, 97 queue entries. `measure.mjs --gate` exit 0.
+- Not done: a reload in mid-roll still loses the "missed low" or "missed high" mark for that putt. The gate called it optional.

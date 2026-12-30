@@ -9,7 +9,7 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - A putt counts when it is released (decision 15). Before, leaving during a roll cancelled it.
 - `expected_putts` and its reference values did not move. The fold prints them.
 
-**Proposed 2026-12-29, for the evaluator to accept or change**, with the fixes Sunny put ahead of promotion ([the hold](https://github.com/rathor21/dogleg-data/issues/206#issuecomment-8204924231)). The build session wrote these changes to this file, the public tests and the scenarios. The before-and-after figures are in `NOTES.md`, "The read fixes".
+**Amended 2026-12-30, accepted by the evaluator**, with the fixes Sunny put ahead of promotion ([the hold](https://github.com/rathor21/dogleg-data/issues/206#issuecomment-8204924231)). The build session wrote these changes to this file, the public tests and the scenarios. The before-and-after figures are in `NOTES.md`, "The read fixes".
 
 - `count_read`: an arrow is worth 1 inch under 8 feet, 1.5 to 14 feet and 2.5 past that. `count_in(ft)` returns it. `COUNT_IN` stays 1.5, the middle value.
 - `level`: every row of the regular scale is one putt lower. The Major's scale does not move, so it now takes two putts off, not one.
