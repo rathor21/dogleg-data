@@ -239,6 +239,20 @@ describe("worker", () => {
     assert.equal(calls.length, 0);
   });
 
+  it("hands traffic to its reader, and keeps the relay token to itself", async () => {
+    const env = makeEnv(), asked = [];
+    env.TALLY = { fetch: async (...args) => (asked.push(args), Response.json({ visits: 130 })) };
+    const path = "/traffic/report?days=28&end=2027-01-04";
+    assert.equal((await send(env, path, { token: "wrong" })).status, 401);
+    assert.equal((await send(env, path, { method: "POST", body: {} })).status, 404);
+    assert.equal(asked.length, 0);
+    assert.deepEqual(await (await send(env, path)).json(), { visits: 130 });
+    const seen = new Request(...asked[0]);
+    assert.equal(new URL(seen.url).pathname + new URL(seen.url).search, path);
+    assert.equal(seen.headers.get("authorization"), null);
+    assert.equal(calls.length, 0);
+  });
+
   it("posts text with an image and alt text", async () => {
     const env = makeEnv();
     const response = await send(env, "/post", {

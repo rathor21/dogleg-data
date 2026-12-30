@@ -5,8 +5,9 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 
+import { gather, windows } from "../../../workers/tally/src/questions.mjs";
 import { d1 } from "../../../workers/tally/test/d1.mjs";
-import { format, gather, windows } from "../report.mjs";
+import { format } from "../report.mjs";
 
 const END = new Date("2027-01-29T09:00:00Z"); // reports on 2027-01-01 to 2027-01-28
 

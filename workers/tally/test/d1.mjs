@@ -10,7 +10,7 @@ export function d1() {
   return {
     db,
     writes: 0, // rows written, as D1 bills them
-    prepare: (sql) => ({ bind: (...args) => ({ sql, args }) }),
+    prepare: (sql) => ({ bind: (...args) => ({ sql, args, all: async () => ({ results: db.prepare(sql).all(...args) }) }) }),
     async batch(list) {
       db.exec("BEGIN");
       try {

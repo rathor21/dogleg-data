@@ -9,6 +9,8 @@
 //   POST /post            relay token   { text, image_base64?, alt_text? }
 //   POST /reply           relay token   { in_reply_to, text }
 //   GET  /metrics?ids=    relay token   owner metrics for the account's posts
+//   GET  /traffic/visits  relay token   the site's visits, read by workers/tally/
+//   GET  /traffic/report  relay token   the counter's report, read by workers/tally/
 //   GET  /oauth/start     setup token   one-time browser authorization
 //   GET  /oauth/callback  state param   X redirects here
 
@@ -47,6 +49,10 @@ export default {
       }
       if (url.pathname === "/metrics" && request.method === "GET") {
         return (await rejectUnlessToken(request, env.RELAY_TOKEN)) ?? (await metrics(url, env));
+      }
+      if (url.pathname.startsWith("/traffic/") && request.method === "GET") {
+        // The address alone goes on, so the relay token stays here.
+        return (await rejectUnlessToken(request, env.RELAY_TOKEN)) ?? (await env.TALLY.fetch(url.href));
       }
       if (url.pathname === "/oauth/start" && request.method === "GET") {
         return await oauthStart(url, env);
