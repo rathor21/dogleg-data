@@ -118,7 +118,7 @@ scripts/seo/prerender.mjs.
 .picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin-bottom: 8px; }
 .picks .btn { padding-inline: 8px; font-weight: 600; }
 .picks .btn[aria-pressed="true"] { background: var(--g); color: #fff; }
-.picks .btn[aria-pressed="true"]:hover { background: var(--gd); }
+@media (hover: hover) { .picks .btn[aria-pressed="true"]:hover { background: var(--gd); } }
 .restore { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 14px; }
 /* The research: the effect, its source and range, then what it means. */
 .fold > .res { gap: 0; max-width: none; margin-bottom: 18px; }

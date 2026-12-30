@@ -40,7 +40,7 @@
 .record-head { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; text-align: center; }
 .record-head h3 { grid-column: 2; }
 .record-head button { width: 44px; height: 44px; padding: 0 0 5px; border: 0; border-radius: 4px; background: var(--g); color: #fff; font-size: 30px; font-weight: 600; line-height: 1; cursor: pointer; }
-.record-head button:hover { background: var(--gd); }
+@media (hover: hover) { .record-head button:hover { background: var(--gd); } }
 .record-month table { width: 100%; margin-top: 8px; table-layout: fixed; border-collapse: separate; border-spacing: 3px; }
 .record-month th { padding: 2px 0; font-size: 14px; font-weight: 600; }
 .record-month td { position: relative; height: 56px; padding: 3px 5px; border-radius: 3px; vertical-align: top; font-size: 14px; line-height: 1.1; color: var(--soft); }

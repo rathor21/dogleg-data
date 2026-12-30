@@ -1,11 +1,11 @@
 ---
 name: verify-dogleg-data
-description: Drives the Dogleg Data static site (site/) in headless Chrome the way a visitor does and saves proof. Use after changing anything under site/, such as the ball flight lab, aim sandbox, tee shot calculator, fairway-vs-rough page, any other calculator or the article pages, or when asked to prove a site change works.
+description: Drives the Dogleg Data static site (site/) in headless Chrome the way a visitor does and saves proof. Use after changing anything under site/, such as the ball flight lab, aim sandbox, tee shot calculator, fairway-vs-rough page, any other calculator, the Nine Greens putting game or the article pages, or when asked to prove a site change works.
 ---
 
 # Verify Dogleg Data
 
-The surface is the static site in `site/`: article pages plus interactive tools. Four tools have full recipes. The other 18 have one row each: open, change an input, open an old link, and check the phone's first screen. There is no build step, login, database or seed data. `control.mjs` in this folder serves the checkout, owns a Chrome with a throwaway profile, and performs one user action per command.
+The surface is the static site in `site/`: article pages plus interactive tools. Four tools and the Nine Greens game have full recipes. The other 18 tools have one row each: open, change an input, open an old link, and check the phone's first screen. There is no build step, login, database or seed data. `control.mjs` in this folder serves the checkout, owns a Chrome with a throwaway profile, and performs one user action per command.
 
 Run everything from the repo root:
 
@@ -52,11 +52,25 @@ $C events
 - `open` waits for the network to go quiet and clears the event log.
 - `set` presses arrow keys on sliders, types in steppers and number boxes, picks select options by value or text, and takes `on` or `off` for checkboxes.
 - `expect` polls visible text for 10 s and exits 1 on a miss. Use it in place of sleeps. `--on-screen` counts only what fits the window with no scroll.
+- `drag` presses on an element, pulls and lets go. `--by 0,120` is in px, `--by 0,22%` is in hundredths of the element's height, and `--shot <n>` takes a picture before the release.
+- `clipboard` prints what a copy button copied.
+- In a phone run `click` taps and `drag` uses a finger. On desktop both use the mouse.
 - `click` takes `--role` and `--name` (exact accessible name) or `--css`. The URL it prints can lag, because the lab rewrites its URL after a short delay. Assert URLs with `expect --url`.
+
+## Play the game
+
+After any change to `site/nine-greens/`, or to `dd.css` or `dd.js` which it loads, play a whole round as a visitor would. Do not stop at a page that loads.
+
+```bash
+$C open /nine-greens/
+.claude/skills/verify-dogleg-data/play-nine.mjs --shots mouse
+```
+
+It pulls, reads the page's words, putts out all nine holes and exits 1 if the page's count or level differs from its own. Play one by mouse, one in a phone run and one with `--with keys`, then the paths in [nine-greens.md](features/nine-greens.md) that the change could touch.
 
 ## Evidence
 
-Proof goes to `.verify/<run-id>/evidence/`, which git ignores. `transcript.log` records the commands and their output. Add `$C shot --name <n>` (`--full` for the whole page; it waits for animations to settle) and `$C snapshot --name <n>` for the accessibility tree.
+Proof goes to `.verify/<run-id>/evidence/`, which git ignores. `transcript.log` records the commands and their output. Add `$C shot --name <n>` (`--full` for the whole page; it waits for animations to settle, and `--now` skips the wait) and `$C snapshot --name <n>` for the accessibility tree.
 
 A proof needs all of these:
 

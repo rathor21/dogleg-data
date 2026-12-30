@@ -1,7 +1,7 @@
 // Nine Greens: the round. Holds what is being played, moves it from putt to putt and tells the other files what to show.
 // view.js writes the words, scene.js draws the view, rolling.js a putt on its way, maps.js the maps, board.js the sign and the card,
 // after.js the result, yours.js the record. pull.js reads the player, memory.js remembers and service.js talks to the score service.
-import "../assets/js/dd.js";
+import { tally } from "../assets/js/dd.js";
 import { FT, GIMME_FT, STIMP, breakIn, countRead, dayEntry, dayNumber, dotSpeed, grade, roll, solve, stateFromUrl } from "./greens.js";
 import { drawStops, showField, showNext, showResult, tick } from "./after.js";
 import { burst, showCard, showSign, showTale } from "./board.js";
@@ -215,6 +215,10 @@ function book(r, path) {
   const stop = { holed: r.holed, x: (r.end[0] - cup[0]) * uy - (r.end[1] - cup[1]) * ux, y, side }, first = round.first ?? stop;
   const down = r.holed || gimme || picked;
   if (hole.famous || (mode === "regular" && k === 8)) round.shot = { id: hole.famous?.id ?? null, ft: nine.lengths[k] };
+  // tally() counts how far a round got, never the score.
+  const kind = mode === "practice" || mode === "famous" ? mode : round.again ? "again" : day !== today ? "past" : mode, counts = !examples[mode] && !set.leaveOut;
+  if (counts && strokes === 1 && !round.holes.length) tally("game", `${kind} start`);
+  if (counts && down) tally("game", `${kind} ${round.holes.length + 1}`);
   if (down) {
     round.holes.push({ ...first, n: Math.min(MOST, strokes + (gimme ? 1 : 0)) });
     Object.assign(round, { strokes: 0, ball: null, first: null });

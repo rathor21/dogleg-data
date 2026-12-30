@@ -59,9 +59,12 @@
  *                                        To switch units, empty el and call typedSlider() again.
  *
  * COPY BUTTONS, wired on every page that loads this file
- *   <button data-copy="link">            copies the address with the reader's inputs in it
+ *   <button data-copy="link">            copies the address with the reader's inputs in it, without campaign tags
  *   <button data-copy="cite">            copies: Dogleg Data, "<h1>", doglegdata.com/<page>/
  *   <button data-copy="any other text">  copies that text
+ *
+ * COUNTING, wired on every page that loads this file
+ *   tally(event, detail)                 counts something only the page knows about. See tally.js.
  *
  * Storage may be blocked. Every page still works, and forgets the handicap.
  */
@@ -71,6 +74,11 @@ export const HCP_MIN = 0;
 export const HCP_MAX = 30;
 export const HCP_DEFAULT = 15;
 const SITE = "https://doglegdata.com";
+
+// tally.js loads on its own: a page still works, and starts as fast, when a blocker or a bad connection stops that file.
+globalThis.ddOpened = location.href; // it wants the address before a tool rewrites it
+const counter = import("./tally.js").catch(() => null);
+export const tally = async (event, detail) => (await counter)?.tally(event, detail);
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const round = (v, decimals) => Number(v.toFixed(decimals));
@@ -357,8 +365,13 @@ export function typedSlider(el, { value, min, max, step = 1, decimals = 0, trim 
 // ---------------------------------------------------------------- copy buttons
 
 const pagePath = () => location.pathname.replace(/index\.html$/, "");
+/** The reader's inputs as the address has them, without the tags that say how this reader got here. */
+const inputs = () => {
+  const kept = location.search.slice(1).split("&").filter((pair) => !/^(utm_[^=]*|tally)(=|$)/.test(pair)).join("&");
+  return kept && `?${kept}`;
+};
 const COPY = {
-  link: () => SITE + pagePath() + location.search,
+  link: () => SITE + pagePath() + inputs(),
   cite: () => `Dogleg Data, "${document.querySelector("h1").innerText.replace(/\s+/g, " ").trim()}", ${SITE.replace("https://", "")}${pagePath()}`,
 };
 
