@@ -9,7 +9,12 @@
     { "handle": "Jacobs3D", "name": "Michael Jacobs", "why": "Studies how the club moves. Fits the ball flight lab." },
     { "handle": "AndrewRiceGolf", "name": "Andrew Rice", "why": "Coach who writes about face, path and wedges. No posts seen in December 2026." },
     { "handle": "SashoMacKenzie", "name": "Sasho MacKenzie", "why": "Biomechanist who tests swing speed claims. No posts seen in December 2026." },
-    { "handle": "MyGolfSpy", "name": "MyGolfSpy", "why": "Published tests our pages cite." }
+    { "handle": "MyGolfSpy", "name": "MyGolfSpy", "why": "Published tests our pages cite." },
+    { "handle": "practicalgolf", "name": "Jon Sherman", "why": "Writes about strategy and practice for amateurs. Added 2026-12-30 for reach: 95K followers on 2026-12-27." },
+    { "handle": "GolfDigest", "name": "Golf Digest", "why": "Instruction for amateurs. Added 2026-12-30 for reach: 1.2M followers on 2026-12-27." },
+    { "handle": "GolfWRX", "name": "GolfWRX", "why": "Equipment news and forum questions. Added 2026-12-30 for reach: 100K followers on 2026-12-27." },
+    { "handle": "TrackManGolf", "name": "Trackman Golf", "why": "Source of our swing speed and smash numbers. Added 2026-12-30 for reach: 41K followers on 2026-12-27." },
+    { "handle": "ArccosGolf", "name": "Arccos Golf", "why": "Source of our putting numbers. Added 2026-12-30 for reach: 27K followers on 2026-12-27." }
   ],
   "never": ["engineeringolf", "doglegdata"],
   "topics": [
