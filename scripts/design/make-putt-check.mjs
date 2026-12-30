@@ -4,10 +4,11 @@
 //
 // Feet and meters, at 390 and 1440 wide, plus one pass at 320, 640 and 820. It fails if a number differs from
 // makeputt.js, if the page shows a code value or a blank, or if a tile is clipped, touches another tile or
-// covers the flag or the ball. It also opens each kind of old link. Takes about half a minute.
+// covers the flag or the ball. It also opens each kind of old link. Takes about a minute on 4 cores.
 
 import { readFileSync } from "node:fs";
 import http from "node:http";
+import { availableParallelism } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer-core";
@@ -137,26 +138,32 @@ const LINKS = [
   ["?d=7.25&h=20&m=1&v=1", { big: "23%", length: "2.2" }], ["?d=8&h=35&v=1", { big: "17%", note: "asked for a 35 handicap" }],
   ["?d=abc&h=wood&v=1", { big: "23%" }], ["?d=8&h=15&v=1#sources", { big: "23%", fold: "sources" }],
 ];
-async function links() {
-  await Promise.all(LINKS.map(async ([q, want]) => {
-    const page = await open(390, q);
-    const got = await page.evaluate(() => ({ big: document.querySelector("#answer .tile")?.textContent, text: document.getElementById("answer").textContent, open: document.getElementById("guess").open, length: document.querySelector("#length input").value, address: location.search, note: document.getElementById("too-high").textContent, folds: [...document.querySelectorAll("details[open]")].map((d) => d.id) }));
-    states++;
-    const say = (what) => problems.push(`link ${q || "with nothing set"}: ${what}, got ${JSON.stringify(got)}`);
-    if (got.big !== want.big) say(`the big tile should be ${want.big}`);
-    if (want.says && !got.text.includes(want.says)) say(`should say "${want.says}"`);
-    if (Boolean(want.open) !== got.open) say("the guess fold is wrong");
-    if (want.length && got.length !== want.length) say(`the length should be ${want.length}`);
-    if (want.address && got.address !== want.address) say(`the address should be ${want.address}`);
-    if (want.note && !got.note.includes(want.note)) say("no word about the handicap");
-    if (want.fold && !got.folds.includes(want.fold)) say("the fold is closed");
-    if (got.big === "?" && /\d+%/.test(await page.evaluate(() => [...document.querySelectorAll("#green .digits")].map((t) => t.textContent).join()))) say("the picture gives the answer away");
-    await page.close();
-  }));
-}
+const links = LINKS.map(([q, want]) => async () => {
+  const page = await open(390, q);
+  const got = await page.evaluate(() => ({ big: document.querySelector("#answer .tile")?.textContent, text: document.getElementById("answer").textContent, open: document.getElementById("guess").open, length: document.querySelector("#length input").value, address: location.search, note: document.getElementById("too-high").textContent, folds: [...document.querySelectorAll("details[open]")].map((d) => d.id) }));
+  states++;
+  const say = (what) => problems.push(`link ${q || "with nothing set"}: ${what}, got ${JSON.stringify(got)}`);
+  if (got.big !== want.big) say(`the big tile should be ${want.big}`);
+  if (want.says && !got.text.includes(want.says)) say(`should say "${want.says}"`);
+  if (Boolean(want.open) !== got.open) say("the guess fold is wrong");
+  if (want.length && got.length !== want.length) say(`the length should be ${want.length}`);
+  if (want.address && got.address !== want.address) say(`the address should be ${want.address}`);
+  if (want.note && !got.note.includes(want.note)) say("no word about the handicap");
+  if (want.fold && !got.folds.includes(want.fold)) say("the fold is closed");
+  if (got.big === "?" && /\d+%/.test(await page.evaluate(() => [...document.querySelectorAll("#green .digits")].map((t) => t.textContent).join()))) say("the picture gives the answer away");
+  await page.close();
+});
 
 const third = [0, 1, 2].map((k) => Array.from({ length: 31 }, (_, h) => h).filter((h) => h % 3 === k));
-await Promise.all([links(), ...[390, 1440].flatMap((w) => ["ft", "m"].flatMap((u) => third.map((hs) => run(w, u, hs)))), ...[320, 640, 820].flatMap((w) => ["ft", "m"].map((u) => run(w, u, [0, 30], true))), ...[390, 1440].map((w) => run(w, "ft", [0, 8, 15, 20, 30], true))]);
+const jobs = [
+  ...[390, 1440].flatMap((w) => ["ft", "m"].flatMap((u) => third.map((hs) => () => run(w, u, hs)))),
+  ...[320, 640, 820].flatMap((w) => ["ft", "m"].map((u) => () => run(w, u, [0, 30], true))),
+  ...[390, 1440].map((w) => () => run(w, "ft", [0, 8, 15, 20, 30], true)),
+  ...links,
+];
+// Half as many pages as cores. With all of them open at once on 4 cores, a page timed out before it loaded.
+const workers = Math.max(2, Math.floor(availableParallelism() / 2));
+await Promise.all(Array.from({ length: workers }, async () => { while (jobs.length) await jobs.shift()(); }));
 await browser.close();
 server.close();
 server.closeAllConnections();
