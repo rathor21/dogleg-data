@@ -6,7 +6,7 @@ This directory is the maintained source for verifying what a visitor can do on t
 
 - `C=.claude/skills/verify-dogleg-data/control.mjs`, run from the repo root.
 - `$C launch` printed `READY` and `$C doctor` exits 0.
-- Start each recipe with its own `open`. The site stores nothing on a server. It remembers the reader's handicap in localStorage (`dd-hcp`), so one page's handicap carries to the next. Put `h=` in the address, or launch again, when a recipe needs a set one. Each launch starts with an empty profile, and a 15 handicap.
+- Start each recipe with its own `open`. The site stores nothing on a server. It remembers the reader's handicap in localStorage (`dd-hcp`), so one page's handicap carries to the next. Nine Greens remembers its rounds (`dd-nine-greens`). Put `h=` in the address, or launch again, when a recipe needs a set one. Each launch starts with an empty profile, and a 15 handicap.
 - Never drive an instance this run did not start.
 
 ## Driving conventions
@@ -40,5 +40,6 @@ Run these beside the recipes. Each opens its own Chrome, so run one at a time on
 - [Aim sandbox](./aim-sandbox.md) covers aiming at Augusta's 12th by handicap, pin and wind.
 - [Tee shot calculator](./tee-shot-calculator.md) covers the drive you need and the driver-or-backup verdict.
 - [Fairway vs rough page](./fairway-vs-rough-dashboard.md) covers what the fairway is worth, the scramble call and greens hit.
+- [Nine Greens](./nine-greens.md) covers the daily putting game: a putt, a full round, Practice, The Major, reloads and sharing. Play it after every change to it.
 - [Newer tools](./newer-tools.md) covers the other 18 calculators, one row each.
 - [Reading and getting around](./reading-and-navigation.md) covers articles, links between pages and the 404 page.
