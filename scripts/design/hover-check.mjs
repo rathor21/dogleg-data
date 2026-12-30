@@ -33,13 +33,16 @@ const server = http.createServer((req, res) => {
   try { const body = readFileSync(file); res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream" }).end(body); } catch { res.writeHead(404).end(); }
 });
 await new Promise((done) => server.listen(0, "127.0.0.1", done));
-const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: true, args: process.getuid?.() === 0 ? ["--no-sandbox"] : [] });
+const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: true,
+  // Without a mouse plugged in, as on a server, Chrome skips the (hover: hover) styles this file is here to test.
+  args: ["--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4", ...(process.getuid?.() === 0 ? ["--no-sandbox"] : [])] });
 const problems = [];
 let count = 0;
 await Promise.all(PAGES.map(async (path) => {
   const page = await (await browser.createBrowserContext()).newPage();
   await page.setViewport({ width: 1440, height: 900 });
   await page.goto(`http://127.0.0.1:${server.address().port}/${path}`, { waitUntil: "networkidle0" });
+  if (!(await page.evaluate(() => matchMedia("(hover: hover)").matches))) { problems.push(`${path}: this Chrome reports no mouse, so no hover color was tested`); return; }
   await page.addStyleTag({ content: "* { transition: none !important; }" });
   await page.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; }));
   for (const el of await page.$$(TARGETS)) {

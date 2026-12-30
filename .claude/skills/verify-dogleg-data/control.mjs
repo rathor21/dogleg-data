@@ -109,7 +109,9 @@ async function daemon(id, viewport, SITE) {
   if (!executablePath) die("no Chrome found. Set CHROME_PATH.");
   const browser = await puppeteer.launch({ executablePath, headless: true, userDataDir: profile,
     // The signup forms post to the live Buttondown list. A verification run must never subscribe anyone.
-    args: ["--host-resolver-rules=MAP buttondown.com ~NOTFOUND, MAP *.buttondown.com ~NOTFOUND"], defaultViewport: VIEWPORTS[viewport] });
+    args: ["--host-resolver-rules=MAP buttondown.com ~NOTFOUND, MAP *.buttondown.com ~NOTFOUND",
+      // A server has no mouse plugged in, so tell a desktop run it has one: hover colors and keyboard tips depend on it.
+      ...(viewport === "desktop" ? ["--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4"] : [])], defaultViewport: VIEWPORTS[viewport] });
   await browser.defaultBrowserContext().overridePermissions(url, ["clipboard-read", "clipboard-write"]);
   page = (await browser.pages())[0];
   page.on("pageerror", (e) => log({ type: "pageerror", text: String(e) }));
