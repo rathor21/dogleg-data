@@ -72,6 +72,13 @@ same("low: past on the left, breaks left", side(0.2, -9), "low");
 same("no side: a straight putt", side(0.2, 1), null);
 same("no side: over the hole", side(0.02, 9), null);
 same("no side: short", missSide([[0, 0], [2, 0.2]], [0, 0], CUP, 9), null);
+// The same misses on putts that run in every direction, from a ball away from the middle of the green. Real putts run every way.
+for (let deg = 5; deg < 360; deg += 10) {
+  const c = Math.cos((deg * Math.PI) / 180), s = Math.sin((deg * Math.PI) / 180), turn = ([x, y]) => [4 + x * c - y * s, -7 + x * s + y * c];
+  const calls = [[-0.2, 9, "low"], [0.2, 9, "high"], [0.2, -9, "low"], [-0.2, -9, "high"], [0.02, 9, null], [0.2, 1, null]];
+  for (const [y, aimIn, want] of calls) same(`turned ${deg} degrees, ${y} m left, aim ${aimIn} in`, missSide(by(y).map(turn), turn([0, 0]), turn(CUP), aimIn), want);
+  same(`turned ${deg} degrees, short`, missSide([[0, 0], [2, 0.2]].map(turn), turn([0, 0]), turn(CUP), 9), null);
+}
 const stops = (...sides) => sides.map((s) => ({ holed: false, x: 0.5, y: s === "short" ? -0.5 : 0.5, side: s })), line = (...sides) => missLine(stops(...sides)).split(" <a")[0];
 same("line: low", line("low", "low", "low", "high", "short"), "3 of your 5 missed first putts missed low. They broke more than you aimed for, so aim farther to the high side.");
 same("line: high", line("high", "high", "high", null), "3 of your 4 missed first putts missed high. They broke less than you aimed for, so aim closer to the hole.");
