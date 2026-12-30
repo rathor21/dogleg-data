@@ -102,7 +102,7 @@ export const leftOver = (mode, yesterday) => `A new day, a new ${mode === "famou
 /** The line of help before a first putt. `read` is readLine's. A new player starts with the pull alone. */
 export function tip({ mode, k, keys, fresh = false, famous = null, read = "" }) {
   if (mode === "major") return k ? "Pull back and let go. Read the slope from the map and the ground." : `${HOW(keys)} No grid, no numbers, no gimmes. Read the map.`;
-  if (famous) return `${fresh ? HOW(keys) : `<b>${famous.player}, ${famous.year} ${famous.event}.</b>`} ${read}`;
+  if (famous) return `${fresh ? HOW(keys) : `<b>${famous.player}<span class="wide">, ${famous.year} ${famous.event}</span>.</b>`} ${read}`;
   return fresh ? HOW(keys) : read;
 }
 
