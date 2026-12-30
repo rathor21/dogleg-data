@@ -54,6 +54,7 @@ Any agent proposes a lesson through a PR. The evaluator merges it or rejects it;
 - Advice uses a unit the player can see on the screen. Game 023 said to aim an inch right, and nothing on the putt showed inches. ([PR 218](https://github.com/rathor21/dogleg-data/pull/218))
 - Set a picture's height from the tallest version of the page around it. Game 023's source line fit a 1440 x 900 laptop from the second hole on, and the first putt's two extra links cut it in half. ([PR 218](https://github.com/rathor21/dogleg-data/pull/218))
 - A choice that stays on screen in use stays on the result's first screen too. Game 023 put its four games under the whole result and lost c2 in four phone and tablet cases. ([PR 218](https://github.com/rathor21/dogleg-data/pull/218))
+- A test calls the page's own code for every value it checks, not a copy of the value. Game 023's arrows sat on the cup on putts where a sum missed by a rounding error, and the test passed because it used the exact number. The screenshots showed it. (PR_LINK)
 
 ## Posting
 

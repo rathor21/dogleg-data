@@ -13,6 +13,40 @@ const MOST_DPR = 2; // more pixels than this cost frames on a phone and show no 
 const SIDE = 3; // columns of the net on each side of the line
 const FADE = [1, 0.5, 0.28, 0.18]; // the column between ball and cup is the one to count, so it is the brightest
 
+const GAP = 0.17, SIZE = 0.115, SLIDE = 0.14; // meters: from one arrow to the next, half an arrow's length, and how far it slides
+const CLEAR = 0.34; // from the middle of the cup to the row of arrows beside it
+
+/** The point `along` meters toward the cup and `right` meters off the line. */
+const onLine = (ball, cam, along, right) => [ball[0] + cam.ux * along + cam.uy * right, ball[1] + cam.uy * along - cam.ux * right];
+
+/** How far along the line each row of squares sits, from the one past the cup to the one at the ball. The cup's row is exactly `L`: adding a square and taking it off again is not. */
+export function netRows(L) {
+  const rows = [];
+  for (let k = -1; L - k * SQUARE + SQUARE / 2 > -0.4; k++) rows.push(L - k * SQUARE);
+  return rows;
+}
+
+/** The arrows of one square, or null on ground too flat for one. The cup's own go beside it, in front or to the right, so the hole stays in sight. */
+export function squareArrows(hole, ball, cam, a, r) {
+  const [gx, gy] = squareSlope(hole, ball, cam.ux, cam.uy, a, r), m = Math.hypot(gx, gy), n = arrows(100 * m);
+  if (!n) return null;
+  const down = [-gx / m, -gy / m], mid = onLine(ball, cam, a, r);
+  if (a === cam.L && !r) {
+    const side = [-down[1], down[0]], front = -(side[0] * cam.ux + side[1] * cam.uy), right = side[0] * cam.uy - side[1] * cam.ux;
+    const way = front + 0.4 * right < 0 ? -CLEAR : CLEAR;
+    const room = SQUARE / 2 - ((n - 1) * GAP + SLIDE) / 2 - SIZE / 2; // downhill, as far as the square goes: the ring to aim at is on the high side
+    mid[0] += side[0] * way + down[0] * room;
+    mid[1] += side[1] * way + down[1] * room;
+  }
+  return { mid, down, n };
+}
+
+/** Each arrow of a square as three points on the ground: a wing, the tip, the other wing. `p` is the place in the slide, 0 to 1. */
+export const arrowShapes = ({ mid, down: [dx, dy], n }, p) => Array.from({ length: n }, (_, j) => {
+  const s = (j - (n - 1) / 2) * GAP + (p - 0.5) * SLIDE + SIZE / 2, x = mid[0] + dx * s, y = mid[1] + dy * s;
+  return [[-dx - dy * 1.3, -dy + dx * 1.3], [0, 0], [-dx + dy * 1.3, -dy - dx * 1.3]].map((q) => [x + q[0] * SIZE, y + q[1] * SIZE]);
+});
+
 export function createScene(canvas, tag) {
   const c = canvas.getContext("2d");
   let W = 0, H = 0, dpr = 1, look = null, cam = null, still = null, net = null, frame = null;
@@ -39,12 +73,11 @@ export function createScene(canvas, tag) {
 
   // ---------------------------------------------------------------- the net
 
-  const at = (along, right) => [look.ball[0] + cam.ux * along + cam.uy * right, look.ball[1] + cam.uy * along - cam.ux * right];
+  const at = (along, right) => onLine(look.ball, cam, along, right);
 
   /** 3-foot squares with the cup in the middle of one, and an arrow for every 1% of slope in each. */
   function layNet() {
-    const { hole, ball } = look, half = SQUARE / 2, lines = [], home = [], marks = [], rows = [];
-    for (let a = cam.L + SQUARE; a + half > -0.4; a -= SQUARE) rows.push(a);
+    const { hole, ball } = look, half = SQUARE / 2, lines = [], home = [], marks = [], rows = netRows(cam.L);
     const side = (p, q, to) => {
       for (let k = 0; k < 3; k++) {
         const [u, v] = [k / 3, (k + 1) / 3].map((t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
@@ -62,8 +95,9 @@ export function createScene(canvas, tag) {
       if (a === cam.L && !b) [[nl, nr], [nr, fr], [fr, fl], [fl, nl]].forEach((s) => side(...s, home));
       const mid = at(a, r);
       if (!inside(hole.outline, ...mid) || !canSee(cam, ...mid)) continue;
-      const [gx, gy] = squareSlope(hole, ball, cam.ux, cam.uy, a, r), m = Math.hypot(gx, gy), n = arrows(100 * m);
-      if (n) marks.push({ mid, down: [-gx / m, -gy / m], n, strong: FADE[Math.abs(b)] });
+      if (a > cam.L && !b) continue; // behind the flagpole, and past the last square to count
+      const mark = squareArrows(hole, ball, cam, a, r);
+      if (mark) marks.push({ ...mark, strong: FADE[Math.abs(b)] });
     }
     return { lines, home, marks };
   }
@@ -86,15 +120,13 @@ export function createScene(canvas, tag) {
     c.lineWidth = 2;
     segments(net.home);
     const moving = beat !== null, p = moving ? beat : 0.5, glow = moving ? 0.35 + 0.65 * Math.sin(p * Math.PI) : 1;
-    const gap = 0.17, size = 0.115;
     c.strokeStyle = "#fff";
     c.lineCap = c.lineJoin = "round";
-    for (const { mid, down: [dx, dy], n, strong } of net.marks) {
-      c.globalAlpha = glow * strong;
+    for (const mark of net.marks) {
+      c.globalAlpha = glow * mark.strong;
       c.beginPath();
-      for (let j = 0; j < n; j++) {
-        const s = (j - (n - 1) / 2) * gap + (p - 0.5) * 0.14 + size / 2, x = mid[0] + dx * s, y = mid[1] + dy * s;
-        const [l, tip, r] = [[-dx - dy * 1.3, -dy + dx * 1.3], [0, 0], [-dx + dy * 1.3, -dy - dx * 1.3]].map((q) => onGround(cam, x + q[0] * size, y + q[1] * size));
+      for (const shape of arrowShapes(mark, p)) {
+        const [l, tip, r] = shape.map((q) => onGround(cam, ...q));
         if (!l || !tip || !r) continue;
         c.lineWidth = Math.max(1.3, Math.min(3, cam.k / tip[2] * 0.03));
         c.moveTo(l[0], l[1]);

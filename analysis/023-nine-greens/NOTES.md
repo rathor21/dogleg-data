@@ -1,43 +1,20 @@
 # 023 build notes
 
-- 2026-12-29, spec, first draft. Researcher (Sonnet) wrote S1 to S36. No fetched page held instructions aimed at an AI. It favored a quiz on golf odds; the conductor kept the putting game and took its two warnings: no handicap from one round, and no thumb over the line.
-- 2026-12-29, spec, second draft. Sunny asked for real greens, both maps and the QB Dimes loop. The conductor wrote QB_DIMES.md and S37 to S39.
-- A throwaway prototype put nine putts on the front nine of Bethpage Black with real heights. Lessons for the build:
-  - Fairways can be OpenStreetMap relations. Reading ways alone left holes 1, 8 and 9 bare.
-  - Skip patches of ground that face away from the camera, or a hump shows the far side through it.
-  - Hole 8's outline runs onto the bank of the pond, so its edge reads 15%. The edge rules matter there.
-  - Sand behind a hump needs a depth check. The prototype draws it over the hump on hole 2.
-  - The nine as plain JSON is 730 KB. Heights stored as steps and packed come to about 120 KB.
-- 2026-12-29, spec, third draft, after Sunny played the prototype. "Everything goes short" and "the momentum just stops" had three causes, none in the roll itself, which matched v² / 2a:
-  - The dot marked where the ball stops dead, so a putt aimed at the hole arrived with nothing left. It now carries a foot past.
-  - The roll played 1.35 times too fast, and the zoom grew as the ball slowed, which hid the slowing.
-  - The ball moved in steps of 1/50 s with no blending between them.
-- A shape cut where it passes behind the camera must follow the ground along the cut. A straight cut through a dip hid the whole green in the cup view.
-- 2026-12-29, spec, five additions from issue #206 (a 2K25 tutorial, S41): numbers on the dot, green speed, 3-foot squares, a counting lesson, pace and aim graded apart. Lessons for the build:
-  - The count was fitted on 583 random putts across Bethpage Black's 18 greens, placed by the rules in "The putts", at Stimp 10 and the solver's pace. Counting exact sideways slope at 1.5 inches a point holds 66 of 100 inside 14 feet. Counting by eye (whole, half, nothing) holds 73 from 4 to 8 feet and 54 from 8 to 14.
-  - It works because a rolling ball loses speed at a steady rate, so each square of slope moves it about the same amount. The last square or two count for less.
-  - One arrow of growing size could not be counted. One arrow for each 1% can.
-  - A mode change must cancel a roll in progress, or the old putt finishes in the new round.
-  - With reduced motion on, redraw on every pull. The prototype drew once and never showed the line.
-- 2026-12-29, spec: Sunny renamed the game from Nine Putts to Nine Greens, asked for the database behind "You vs. everyone", and asked for a new nine each day from one course or a mix. The score service is its own Worker because the site's build token lists no D1 permission (S42), so a database on the site's Worker could break the site's deploy.
-- The prototype is not in the repo.
-- This one runs in a cloud session Sunny started, on branch `claude/pensive-thompson-qis4b8`.
+The first drafts and attempt 1 are cut to their lessons. The full text is in this file's history, at `817ae75`.
 
-## Build, attempt 1
+## The spec and attempt 1 (2026-12-29)
 
-- 2026-12-29. The conductor session wrote `greens.py`, `site/nine-greens/greens.js` and the course script; a builder wrote `workers/scores/`.
-- Nine courses qualify, the number the contract needs, with none to spare. Tried and dropped, with reasons, in `greens/courses.py`: Chambers Bay, George Wright, Presidio, Rancho Park (no fair putt on some greens), the Irish course at Whistling Straits (file over 150 KB), Bethpage Red (no survey answer), Harbour Town (greens rebuilt in 2025, after the survey). No rule was loosened.
-- Pinehurst No. 2, Pebble Beach, TPC Sawgrass, Erin Hills and Bandon Dunes have no 1 m survey in the USGS catalog. Pasatiempo and Bay Hill were left out by hand: the first rebuilt its greens after the survey, the second sells tee times to its guests.
-- The USGS catalog lists some surveys its image service hands out as an empty picture (Cog Hill, 2022). The script takes the newest one that answers and keeps its name and date.
-- Looking at drawings of every green caught two faults no test did. A canal cut at the edge of the download closed into a lake over all of Cog Hill, and the fix then removed Lake Michigan from Whistling Straits.
-- Ground more than 3 m off the green is stored to a centimeter, and sand under 100 square meters more than 60 m from the green is dropped from the map. That took the largest file from 246 KB to 128 KB.
-- A survey is older than the course in places. The page must say a green may have changed since it was flown.
-- 2026-12-29, Sunny changed the result during the build: the game asks for no handicap and names the level the round was putted at. `h=`, `verdict` and the running comparison go. The scale and the 900 simulated rounds behind it are in the spec, "The level". The evaluator amends the contract.
-- 2026-12-29, page: a builder made the page, the export and the parity check. The conductor played it at four sizes and fixed four things: a long course name hid the flag on a Saturday mix, the levels table ran off a phone, "30-plus" broke across lines, and a focus ring framed the result.
-- A putt counts at release (contract, decision 15). `book()` in `play.js` writes down the stroke and where the ball will finish before it rolls, so a reload or a mode change cannot dodge a bad putt.
-- Every ground patch is painted solid from far to near, so a hump hides what is behind it. Skipping patches that face away, the prototype's way, left saw-toothed crests.
-- Rolls run near 47 frames a second at phone size with the processor slowed 4 times, in headless Chromium. No real phone has run this build.
-- 2026-12-29, attempt 1 complete. `check.mjs nine-greens --queue` exit 0: 307 tests, parity, 26 page states, the post queue. `measure.mjs --gate` exit 0 on both pages.
+- Sunny asked for real greens, both maps, the QB Dimes loop (QB_DIMES.md), a new nine each day and a database behind the rank. The conductor turned down the researcher's quiz on golf odds and kept its two warnings: no handicap from one round, no thumb over the line.
+- **Data.** Fairways can be OpenStreetMap relations. The USGS catalog lists some surveys its image service hands out empty, so the script takes the newest that answers. A survey can be older than the green. Nine courses qualify, with none to spare; the ones dropped and why are in `greens/courses.py`. No rule was loosened.
+- **Drawings beat tests.** Looking at every green caught a canal that flooded Cog Hill, and a fix that removed Lake Michigan.
+- **The view.** Paint ground solid from far to near, so a hump hides what is behind it. A shape cut behind the camera follows the ground along the cut.
+- **The roll** felt short because the dot marked where the ball stops dead, the roll played 1.35 times too fast, and the zoom hid the slowing. The physics was right.
+- **The arrows.** One arrow for each 1% can be counted; one arrow of growing size cannot. Each square moves the ball about the same amount, since it loses speed at a steady rate.
+- A mode change cancels a roll in progress. With reduced motion on, redraw on every pull.
+- The score service is its own Worker: the site's build token lists no D1 permission (S42), so a database there could break the site's deploy.
+- A putt counts at release (contract, decision 15): `book()` in `play.js` saves the stroke before the ball rolls.
+- Sunny dropped the handicap question during the build: the game names the level the round was putted at.
+- Rolls run near 47 frames a second at phone size with the processor slowed 4 times, in headless Chromium.
 
 ## The read fixes
 
@@ -59,25 +36,12 @@
 - Finding the putt that goes in takes 3 ms on a laptop, 22 ms at worst. The page does it when a level putt comes up and after a miss, never during a roll.
 - The contract, its tests and four scenarios change with this. They sit in a commit of their own, as a proposal: the evaluator owns them.
 
-## The gate on PR #211
+## The gate on PR #211, and after (2026-12-30)
 
-- 2026-12-30. [Two faults](https://github.com/rathor21/dogleg-data/pull/211#issuecomment-8206425845). **Arrows:** `drawGreenMap` told the small map from the full one by its size, under 150 px, so a full map on a short laptop screen lost its arrows. The caller now says which map it is. Two more changes came from looking at the maps: arrows are no longer clipped at the green's edge, so each keeps its head, and a map under 150 px uses the smaller ball and flag.
-- **Help line:** `tee()` always gave the first putt's length. After a reload or a mode change on a later putt it now prints the same "From here" line as in play, with the length from where the ball lies.
-- "Next hole" fills its row again between 861 and 1140 px.
-- Checked by script: 10 to 51 arrows on all nine holes, both modes, at 1024 x 768, 1280 x 720 and 1366 x 768, Bethpage Black only. Help line read at 3, 5.1, 10 and 20 feet after a reload, and at the last three after a mode change. `check.mjs nine-greens --queue` exit 0: 327 tests, parity, 26 page states, 97 queue entries. `measure.mjs --gate` exit 0.
-- Left for a later PR: a reload in mid-roll lost the "missed low" or "missed high" mark for that putt. The gate called it optional.
-
-## After the pass on PR #211
-
-- 2026-12-30. The mark for a missed first putt was worked out in `settle()`, when the ball stopped, so a reload or a mode change in mid-roll lost it. `book()` now works it out at release and saves it with the stroke.
-- Checked by script at 390 px on one day's nine: 15 putts on holes 2, 4, 7 and 9 of the regular round and hole 4 of The Major. Each was played through, reloaded in mid-roll, and left for Practice in mid-roll. 14 earned a mark, and all 14 kept it both ways. Main lost all 14 on a reload.
-- Finding the putt that goes in now runs at release, before the first frame of the roll. It takes 3 ms on a laptop, 22 ms at worst, by the earlier measurement. Not timed again.
-- `check.mjs nine-greens --queue` exit 0: 327 tests, parity, 26 page states, 97 queue entries. `measure.mjs nine-greens/ --gate` exit 0.
-
-## Checks added (2026-12-30)
-
-- `parity.mjs` tests `missSide` on putts in 36 directions, from a ball away from the middle of the green. Until now every test putt ran along x, so a bug that swapped `cup[0]` for `cup[1]` passed.
-- `check.mjs nine-greens` counts the arrows on the green map in the pixels, on all nine holes of both modes at 1024 x 768, 1280 x 720 and 1366 x 768. The 252 greens in the calendar draw 5 to 26 at 1024 x 768. The page that failed the gate on PR #211 draws none. Fewer than 3 fails.
+- `drawGreenMap` told the small map from the full one by its size, so a full map on a short laptop lost its arrows. The caller now says which it is. `check.mjs` counts the arrows in the pixels at three sizes; fewer than 3 fails.
+- The help line gave the first putt's length on a later putt after a reload. It now uses the length from where the ball lies.
+- The "missed low" or "missed high" mark was worked out when the ball stopped, so a reload in mid-roll lost it. `book()` works it out at release. 14 of 14 marks survive a reload; main lost all 14.
+- `parity.mjs` tests `missSide` on putts in 36 directions: every test putt used to run along x, so a swap of x and y passed.
 - `export.py` does not write `results/nines.csv`, which is kept by hand, though `CONTRACT.md` lists it under the export.
 
 ## Score sending held, then turned on (2026-12-30, issue 220)
@@ -153,7 +117,7 @@
 - The pull is the same: 22% of the view still reaches the cup at any length. The levels and the scores do not move.
 - `tests/camera.test.mjs` holds it at four sizes on all 526 putts: a longer putt looks longer, and the ball, the hole and the flag are in the picture. It fails on the old camera, where an 18 footer looked shorter than a 15 footer. Like the other `.test.mjs` files here, `check.mjs` does not run it.
 - For each of the 526 putts, the line that goes in stays inside the view at 350 x 398, 280 x 224, 434 x 330 and 860 x 516.
-- `share.png` and `view.webp` are drawn again from the same hole. The first post image, `launch/023-social/01.png`, still shows the old view.
+- `share.png` and `view.webp` are drawn again from the same hole.
 
 ## After Sunny played it on a phone
 
@@ -165,3 +129,11 @@
   - **Three more.** A lock marks The Major while it is shut, where only a paler grey did. "Show the line, 1 left" says it is one a round before the tap that spends it. A tap on the green goes to the next hole after a putt is down. It waits 0.7 seconds, and it never ends the round: in review a double tap on the last hole opened the share sheet.
 - `scripts/design/nine-greens-check.mjs` checks all of it but the lock and the label. It failed on the old page.
 - **No disclaimers.** Sunny asked for the result to be said straight, since it is a game and should be as cheeky as the X posts. "Our scale, made for fun. Luck decides a lot of one round." and "Matched on handicap, not putting stats." are gone, and so is "made for fun" on every page. The golfer's line reads "Plays off about +9.2, says Golf Monthly." The folds still say how the scale works and where each number comes from. This replaces the contract's line on the caution beside the result.
+
+## The arrows at the cup
+
+- 2026-12-30, conductor. The follow-ups from the gate on PR #233, where four of the five c5 misses were arrows over the cup.
+  - **The cup's own square.** The net puts the cup in the middle of a square, so that square's arrows ran across the hole. They now sit 0.34 m to the side of it, in front or to the right, and toward the low side, so the practice ring on the high side does not cover them. `countRead` does not change, and the same number of arrows shows.
+  - **The square past the cup** no longer draws arrows in the middle column. They sat behind the flagpole, and the count never took them.
+  - **The white box round the cup was missing on 113 of the 274 regular putts.** `layNet()` asked `a === cam.L` after adding a square and taking it off again, which does not always give `L` back. `netRows` counts squares from the cup instead. The first version of this fix had the same fault and passed its test, because the test used `cam.L` itself. The pictures showed it. The test now uses the page's own rows, and it fails with either fault put back.
+  - Post images 01, 04 and 05 are drawn again. All three showed the old camera.
