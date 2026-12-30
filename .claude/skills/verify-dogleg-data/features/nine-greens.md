@@ -15,7 +15,7 @@ A daily putting game. A visitor pulls back from the ball, lets go, putts nine re
 
 ## How to get to it (user POV)
 
-- `Play the putting game` on the home page. `Play today's nine` on `/games/` and `/tools/`.
+- `Play the putting game` on the home page and `/tools/`. `Play today's nine` on `/games/`.
 - `Games` in the header and footer of every page.
 - The links on `/make-putt/`, `/putt-start-line/` and `/putting-speed/`.
 - A friend's link with `?d=` and `&c=` in it.

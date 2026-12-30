@@ -471,10 +471,10 @@ input[type="range"]::-moz-range-thumb { width: var(--knob); height: var(--knob);
 .btn.is-plain { background: #fff; color: var(--g); box-shadow: inset 0 0 0 2px var(--g); }
 .btn.is-big { min-height: 68px; padding: 10px 36px 12px; font: 400 36px/1 var(--display); }
 @media (max-width: 620px) { .btn.is-big { width: 100%; } }
-@media (max-width: 900px) { .home-h1 + .is-game .btn.is-big { width: 100%; padding-inline: 12px; } }
+@media (max-width: 900px) { .is-game.is-beside .btn.is-big { width: 100%; padding-inline: 12px; } }
 @media (hover: hover) {
   .btn:hover { background: #a10f17; }
-  .btn.is-green:hover { background: var(--gd); }
+  .btn.is-green:hover, .shot:hover .btn.is-green { background: var(--gd); }
   .btn.is-pink:hover, .shot:hover .btn.is-pink { background: #ffc9d8; }
   .btn.is-plain:hover { background: var(--rough); }
 }
