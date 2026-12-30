@@ -53,11 +53,14 @@ function putt() {
 function settled() {
   for (const end = Date.now() + 30000; Date.now() < end;) {
     if (look("#next")) return true;
-    if (look('#play[data-phase="aim"]')) return false;
+    if (puttUp()) return false;
   }
   console.error("FAIL the ball never settled");
   process.exit(1);
 }
+
+/** The green may have no words on it, as on a new player's first hole. Then a hit reads as "" and a miss as null. */
+const puttUp = () => look('#play[data-phase="aim"]') !== null;
 
 /** A famous putt tells its story first. */
 function hear() {
@@ -66,7 +69,7 @@ function hear() {
 }
 
 hear();
-if (!look('#play[data-phase="aim"]')) { console.error("FAIL no putt is up. Open /nine-greens/ or press Next hole first"); process.exit(1); }
+if (!puttUp()) { console.error("FAIL no putt is up. Open /nine-greens/ or press Next hole first"); process.exit(1); }
 let strokes = (look("#card")?.match(/·/g) ?? []).length, sum = total(read("#card")), last = "";
 // The view is a canvas with no text, so a hit reads as "" and a miss as null.
 const onView = () => look("#view:focus") !== null;
