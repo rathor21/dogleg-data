@@ -1024,6 +1024,7 @@ function nineGreens() {
   const putts = (mode, who) => Nine.oneDecimal(Nine.expectedPutts(mode, who));
   for (const r of results("expected.csv")) mustMatch(`nine-greens ${r.mode} ${r.who}`, putts(r.mode, r.who === "tour" ? "tour" : Number(r.who)), Nine.oneDecimal(Number(r.putts)));
   const count = results("count.csv"), tried = count.reduce((n, r) => n + Number(r.putts), 0);
+  const daily = results("daily.csv"), inAll = (key) => daily.reduce((n, r) => n + Number(r[key]), 0);
   // Each course once, from the files the game loads.
   const files = [...new Set(readJson("nine-greens/data/days.json").days.flatMap((d) => [d.regular, d.major]))];
   const surveys = new Map(files.flatMap((f) => readJson(`nine-greens/data/${f}.json`).surveys).map((s) => [s.course, s]));
@@ -1051,6 +1052,7 @@ function nineGreens() {
   });
   const slots = {
     levels: NineView.levelTable(), gap: Nine.oneDecimal(Nine.expectedPutts("regular", 30) - Nine.expectedPutts("regular", 0)), "by-handicap": NineView.byHandicap(), "by-length": NineView.byLength(), count: NineView.countTable(count), "count-n": n0(tried),
+    "daily-n": n0(inAll("putts")), "daily-count": n0(inAll("count_holed")), "daily-straight": n0(inAll("straight_holed")),
     surveys: NineView.surveyTable([...surveys.values()].sort((a, b) => a.course.localeCompare(b.course))),
   };
   return { file: "nine-greens/index.html", section, slots, answer, anchor: afterMain };

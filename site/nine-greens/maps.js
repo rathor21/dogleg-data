@@ -20,9 +20,9 @@ const trace = (c, points, P) => {
   points.forEach((p, k) => (k ? c.lineTo(...P(...p)) : c.moveTo(...P(...p))));
 };
 
-/** The green, turned so the putt runs up the map. Colors for slope, arrows downhill. */
-function drawGreenMap(canvas, W, H, { hole, ball, cup, tint }) {
-  const c = sheet(canvas, W, H, "#a9d59c"), small = Math.min(W, H) < 150;
+/** The green, turned so the putt runs up the map. Colors for slope, arrows downhill. The small one has no room for arrows. */
+function drawGreenMap(canvas, W, H, { hole, ball, cup, tint }, small = false) {
+  const c = sheet(canvas, W, H, "#a9d59c");
   const turn = Math.atan2(cup[0] - ball[0], cup[1] - ball[1]), cos = Math.cos(turn), sin = Math.sin(turn);
   const spin = (x, y) => [x * cos - y * sin, x * sin + y * cos];
   // The green fills the map, whatever its shape.
@@ -47,9 +47,9 @@ function drawGreenMap(canvas, W, H, { hole, ball, cup, tint }) {
     c.fillStyle = STEPS.find(([top]) => pct < top)[1];
     c.fillRect(a - step * k * 0.75, b - step * k * 0.75, step * k * 1.5, step * k * 1.5);
   }
-  if (!small) downhill(c, hole, P, R, Math.max(2.6, 17 / k));
   c.restore();
-  const A = P(...ball), B = P(...cup), pole = small ? 13 : 18, flag = small ? 9 : 13;
+  if (!small) downhill(c, hole, P, R, Math.max(2.6, 17 / k)); // not clipped: an arrow at the edge keeps its head
+  const A = P(...ball), B = P(...cup), tight = Math.min(W, H) < 150, pole = tight ? 13 : 18, flag = tight ? 9 : 13; // a short map keeps its arrows clear
   c.strokeStyle = DARK;
   c.lineWidth = 2;
   c.setLineDash([3, 3]);
@@ -60,7 +60,7 @@ function drawGreenMap(canvas, W, H, { hole, ball, cup, tint }) {
   c.setLineDash([]);
   c.fillStyle = tint.ball;
   c.beginPath();
-  c.arc(...A, small ? 4 : 5.5, 0, 7);
+  c.arc(...A, tight ? 4 : 5.5, 0, 7);
   c.fill();
   c.stroke();
   c.beginPath();
@@ -137,7 +137,7 @@ let waiting = 0;
 /** Both maps and the small one, one at a time once the view is up, so a new hole never waits for them. */
 export function drawMaps(putt) {
   clearTimeout(waiting);
-  const left = [["mini-map", drawGreenMap], ["green-map", drawGreenMap], ["hole-map", drawHoleMap]];
+  const left = [["mini-map", (...a) => drawGreenMap(...a, true)], ["green-map", drawGreenMap], ["hole-map", drawHoleMap]];
   const next = () => {
     const [id, draw] = left.shift(), c = document.getElementById(id);
     if (c.clientWidth && c.clientHeight) draw(c, c.clientWidth, c.clientHeight, putt);

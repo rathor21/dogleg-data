@@ -107,20 +107,20 @@
 @media (min-width: 861px) and (min-height: 481px) {
   .game .wrap {
     --view: clamp(340px, 100svh - 378px - var(--more, 0px), 640px);
-    grid-template: "ask sum modes" "day sum modes" "card card card" "view view maps" "say act maps" "credit credit credit" / minmax(0, 1fr) auto 280px;
+    grid-template: "ask sum modes" "day sum modes" "card card card" "view view maps" "say act act" "credit credit credit" / minmax(0, 1fr) auto 280px;
   }
   .game.is-over .wrap { grid-template: "ask sum modes" "day sum modes" "card card card" "view view view" "credit credit credit" / minmax(0, 1fr) auto 280px; }
   #question { align-self: end; }
   .today { align-self: start; margin-top: -8px; }
-  .act { width: 380px; }
+  .act { width: 380px; justify-self: end; }
   .game #modes button { padding-inline: 4px; }
   .maps { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); height: 0; min-height: 100%; }
 }
 
 @media (min-width: 861px) and (max-width: 1140px) and (min-height: 481px) {
-  .game .wrap { --view: clamp(320px, 100svh - 430px - var(--more, 0px), 640px); grid-template: "ask ask modes" "day sum modes" "card card card" "view view maps" "say say maps" "act act maps" "credit credit credit" / minmax(0, 1fr) auto 240px; }
+  .game .wrap { --view: clamp(320px, 100svh - 430px - var(--more, 0px), 640px); grid-template: "ask ask modes" "day sum modes" "card card card" "view view maps" "say say say" "act act act" "credit credit credit" / minmax(0, 1fr) auto 240px; }
   .game.is-over .wrap { grid-template: "ask ask modes" "day sum modes" "card card card" "view view view" "credit credit credit" / minmax(0, 1fr) auto 240px; }
-  .act { width: auto; }
+  .act { width: auto; justify-self: stretch; }
   #say { min-height: 2.7em; }
   .game #modes button { font-size: 15px; }
 }
@@ -149,6 +149,8 @@
   }
   #question { font-size: clamp(30px, 10.2vw, 46px); white-space: nowrap; }
   .today { font-size: 15px; line-height: 1.25; }
+  #so-far { gap: 7px; font-size: 15px; }
+  #so-far b { padding: 1px 7px 3px; font-size: 26px; }
   .game .seg button { font-size: 15px; padding-inline: 6px; }
   .card { gap: 3px; min-height: 52px; }
   .card li { min-height: 44px; }
@@ -177,6 +179,7 @@
 
 /* On a small view a long course name wraps, so the flag stays clear. */
 @media (max-width: 620px), (max-height: 480px) { #putt > :first-child { width: max-content; max-width: 142px; white-space: normal; } }
+@media (max-width: 350px) { #rise { width: max-content; max-width: 104px; white-space: normal; } } /* "Level, breaks right" would cover the flag */
 
 /* A phone held sideways: the view on the left, the rest beside it. */
 @media (max-height: 480px) and (min-width: 621px) {
@@ -185,9 +188,9 @@
   .site-nav a { padding-block: 4px; }
   .band.game { padding-block: 0 10px; }
   .game .wrap {
-    --view: max(270px, 100svh - 56px);
+    --view: max(270px, 100svh - 78px);
     gap: 5px 12px;
-    grid-template: "view ask ask" "view day sum" "view modes modes" "view card card" "view act act" "view say say" 1fr "maps maps maps" "credit credit credit" / minmax(0, 1fr) minmax(0, 168px) 140px;
+    grid-template: "view ask ask" "view day sum" "view modes modes" "view card card" "view act act" "view say say" 1fr "credit credit credit" "maps maps maps" / minmax(0, 1fr) minmax(0, 168px) 140px;
   }
   .game.is-over .wrap { grid-template: "ask modes modes" "day card card" "view view view" "credit credit credit" / minmax(0, 1fr) 280px 160px; }
   .game #question { font-size: 32px; }

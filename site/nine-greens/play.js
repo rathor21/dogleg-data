@@ -1,7 +1,7 @@
 // Nine Greens: the round. Holds what is being played, moves it from putt to putt and tells the other files what to show.
 // view.js writes the words, scene.js draws the view, maps.js the maps, pull.js reads the player, memory.js remembers.
 import "../assets/js/dd.js";
-import { DT, FT, GIMME_FT, LENGTHS, STIMP, countRead, dayEntry, dayNumber, dotSpeed, grade, roll, solve, stateFromUrl } from "./greens.js";
+import { DT, FT, GIMME_FT, LENGTHS, STIMP, breakIn, countRead, dayEntry, dayNumber, dotSpeed, grade, roll, solve, stateFromUrl } from "./greens.js";
 import { drawStops, showRank, showResult } from "./after.js";
 import { loadJson, loadNine } from "./course.js";
 import { showTints } from "./folds.js";
@@ -109,7 +109,8 @@ function tee(notice = "") {
   layout(false);
   address();
   const words = mode === "practice" ? V.coach({ k, ground: hole, ball, cup })
-    : V.tip({ mode, k, keys: matchMedia("(pointer: fine)").matches, practiced: set.practiced || set.average.regular.rounds > 0 });
+    : mode === "regular" && round.strokes ? V.fromHere({ ft: lineTo().L / FT })
+    : V.tip({ mode, k, ft: lengths()[k], keys: matchMedia("(pointer: fine)").matches, practiced: set.practiced || set.average.regular.rounds > 0 });
   say(notice ? `${notice} ${words}` : words);
   drawHole();
 }
@@ -236,17 +237,21 @@ function settle({ r, path, a, m, strokes, lie, left, gimme, picked, stop, down, 
   const turn = run, { ux, uy, L } = lineTo(), ft = L / FT;
   const past = (p) => (p[0] - ball[0]) * ux + (p[1] - ball[1]) * uy - L;
   let said = "";
-  const best = !r.holed && mode !== "major" ? right() : null;
-  if (best) {
+  const best = r.holed ? null : right(), side = best && V.missSide(path, ball, cup, breakIn(ball, cup, best.v)), helped = best && mode !== "major";
+  if (side && strokes === 1) {
+    (down ? round.holes[k] : round.first).side = side; // for the line on the misses, after the round
+    keep();
+  }
+  if (helped) {
     const deg = a * 180 / Math.PI, turnTo = deg + ((best.deg - deg + 540) % 360 + 360) % 360 - 180;
     said = grade(ft, m / FT, deg, best.ft, turnTo, path.some((p) => past(p) >= 0)).text;
   }
   enter("rest");
-  call(V.call({ holed: r.holed, gimme, first: strokes === 1, short: stop.y < 0, left, ft }));
-  scene.draw(r.holed && !still.matches ? undefined : { phase, at: r.end, trail: path, right: gimme ? null : best?.path, holed: r.holed, zoom: still.matches ? 1 : 1 + PACE_ZOOM, focus: r.end });
+  call(V.call({ holed: r.holed, gimme, first: strokes === 1, short: stop.y < 0, left, ft, side: helped && side }));
+  scene.draw(r.holed && !still.matches ? undefined : { phase, at: r.end, trail: path, right: helped ? best.path : null, holed: r.holed, zoom: still.matches ? 1 : 1 + PACE_ZOOM, focus: r.end });
   if (down) {
     card();
-    say(V.afterHole({ mode, putts: round.holes[k].n, gimme, picked, left, grade: said, last }));
+    say(V.afterHole({ mode, putts: round.holes[k].n, gimme, picked, left, grade: said, last, side: helped && side }));
     $("next").textContent = !last ? (mode === "practice" ? "Next practice putt" : "Next hole") : mode === "practice" ? "Play today's nine" : "See my score";
     $("next").hidden = false;
     $("next").focus({ preventScroll: true });
@@ -254,12 +259,13 @@ function settle({ r, path, a, m, strokes, lie, left, gimme, picked, stop, down, 
     return;
   }
   card();
-  const words = V.afterMiss({ left, offGreen: r.off_green, grade: said });
+  const words = V.afterMiss({ left, offGreen: r.off_green, grade: said, side: helped && side });
   say(words);
   setTimeout(() => {
     if (turn !== run) return;
     ball = lie;
     address();
+    if (mode !== "major") say(V.fromHere({ grade: said, ft: left / FT }));
   }, still.matches ? 1200 : 2100);
 }
 
@@ -377,8 +383,8 @@ const hands = listen($("view"), {
 
 /** For a reader who cannot see the line. */
 function keySaid({ a, m }) {
-  const { ux, uy } = lineTo(), deg = Math.round((Math.atan2(Math.sin(a - Math.atan2(uy, ux)), Math.cos(a - Math.atan2(uy, ux)))) * 1800 / Math.PI) / 10;
-  return `${(m / FT).toFixed(1)} ft, ${deg ? `${Math.abs(deg)} degrees ${deg > 0 ? "left" : "right"}` : "at the cup"}`;
+  const { ux, uy } = lineTo(), way = [Math.cos(a), Math.sin(a)], off = Math.round(breakIn(ball, cup, way)), ahead = way[0] * ux + way[1] * uy > 0.5;
+  return `${(m / FT).toFixed(1)} ft, ${!ahead ? "well away from the cup" : off ? `${Math.abs(off)} in ${off > 0 ? "left" : "right"} of the cup` : "at the cup"}`;
 }
 
 $("modes").addEventListener("click", (e) => {

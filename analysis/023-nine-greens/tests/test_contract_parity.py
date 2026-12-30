@@ -52,7 +52,7 @@ def same(a, b):
 
 @pytest.mark.parametrize("fn,least", [
     ("expected_putts", 64), ("level", 200), ("result_line", 60), ("share_text", 20), ("rank_line", 20), ("arrows", 10),
-    ("side_value", 10), ("plays_like_ft", 20), ("dot_speed", 20), ("grade", 60), ("state_from_url", 60)])
+    ("side_value", 10), ("plays_like_ft", 20), ("dot_speed", 20), ("grade", 60), ("count_in", 40), ("break_in", 20), ("side_word", 20), ("state_from_url", 60)])
 def test_fixture_is_fresh_and_wide(fn, least):
     """Each row is {"args": [...], "result": ...}, the arguments in the Python order."""
     rows = fixture()[fn]
@@ -105,6 +105,14 @@ def test_results_count_beats_no_read():
     assert sum(int(x["putts"]) for x in r.values()) >= 500
     for x in r.values():
         assert int(x["putts"]) >= 80 and float(x["count_holed_pct"]) > float(x["straight_holed_pct"]), x
+
+
+def test_results_daily():
+    """Every first putt of the regular nines. A player who follows the count beats one who aims at the cup on each hole that breaks."""
+    r = rows("daily.csv")
+    assert [(int(x["hole"]), int(x["ft"])) for x in r] == list(enumerate(g.LENGTHS["regular"], 1))
+    assert all(int(x["count_holed"]) >= int(x["straight_holed"]) for x in r)
+    assert sum(int(x["count_holed"]) for x in r) >= 0.45 * sum(int(x["putts"]) for x in r)
 
 
 def test_results_nines():

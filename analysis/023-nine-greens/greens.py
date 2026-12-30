@@ -31,13 +31,15 @@ import putt  # noqa: E402
 LENGTHS = {"regular": (8, 14, 5, 25, 10, 4, 12, 35, 6), "major": (10, 20, 6, 30, 14, 8, 25, 12, 40)}
 STIMP = {"regular": 10, "major": 12}
 GIMME_FT = 2
-COUNT_IN = 1.5
+COUNT_IN = 1.5  # inches of aim for each sideways arrow, on a putt of 8 to 14 ft
 
 FT, IN, RH = putt.FT, putt.IN, putt.RH
 KG = 5 / 7 * putt.G
 CUP_IN = 2.125  # hole radius, in (015 S1)
+COUNT_STEPS = ((7.95, 1.0), (14.5, COUNT_IN), (math.inf, 2.5))  # below this many feet, inches an arrow: a longer putt breaks more
 PAST_FT = 1  # the dot carries this far past
 SQUARE = 3 * FT
+WILD_DEG = 45  # past this, the advice gives no inches
 SOLVE_PAST = 18 * IN  # the putt we call right would finish 18 in past an open hole
 OFF_GREEN = 3  # times the friction, a design choice
 
@@ -51,17 +53,17 @@ SHORT_THREE = 2.0  # percent to 14 ft, assumed (G12)
 
 # The level a round was putted at: most putts, key, first handicap of the group, name, tagline. A scale of our own, for fun.
 LEVELS = (
-    (13, "tour", None, "Tour Pro", "Quit your job. Tell your boss we said so."),
-    (14, "scratch", 0, "Scratch", "Your friends have stopped betting you."),
-    (15, "1-5", 1, "The Stick", "Nobody in your group offers you strokes."),
-    (16, "6-10", 6, "The Sandbagger", "And that's the handicap you're telling people?"),
-    (17, "11-15", 11, "The Weekend Warrior", "Dangerous on Saturday. Missing by Sunday."),
-    (18, "16-20", 16, "The Bogey Machine", "Reliable. In the worst way."),
-    (19, "21-25", 21, "The Hack", "The putter says it was you."),
-    (20, "26-30", 26, "The Certified Hack", "Somebody yelled fore. On a putt."),
+    (12, "tour", None, "Tour Pro", "Quit your job. Tell your boss we said so."),
+    (13, "scratch", 0, "Scratch", "Your friends have stopped betting you."),
+    (14, "1-5", 1, "The Stick", "Nobody in your group offers you strokes."),
+    (15, "6-10", 6, "The Sandbagger", "And that's the handicap you're telling people?"),
+    (16, "11-15", 11, "The Weekend Warrior", "Dangerous on Saturday. Missing by Sunday."),
+    (17, "16-20", 16, "The Bogey Machine", "Reliable. In the worst way."),
+    (18, "21-25", 21, "The Hack", "The putter says it was you."),
+    (19, "26-30", 26, "The Certified Hack", "Somebody yelled fore. On a putt."),
     (math.inf, "30+", None, "The Lawn Mower", "You covered more grass than the greens crew."),
 )
-MAJOR_EXTRA = 1  # putts, since real golfers take about one more from The Major's distances
+MAJOR_EXTRA = 2  # putts: real golfers take about one more from The Major's distances, and it has no grid to count
 MISS_BEST, MISS_SPAN = 1.4, 2.2  # feet: this close gives the best number of a group, this much farther the worst
 
 SITE = "doglegdata.com/nine-greens/"
@@ -189,7 +191,7 @@ def dot_speed(dot_ft, stimp):
 
 
 def grade(hole_ft, pull_ft, pull_deg, right_ft, right_deg, reached):
-    """Pace and aim apart, each against the putt that goes in. Degrees count up to the left."""
+    """Pace and aim apart, each against the putt that goes in. Degrees count up to the left. The words give inches at the hole."""
     pull = f"pull to {_half_up(right_ft)} ft"
     if not reached and pull_ft < right_ft:
         pace = "short"
@@ -199,12 +201,12 @@ def grade(hole_ft, pull_ft, pull_deg, right_ft, right_deg, reached):
     else:
         pace = said = "good"
     d = right_deg - pull_deg
-    if math.tan(math.radians(abs(d))) * hole_ft * 12 < CUP_IN:
+    off = math.tan(math.radians(abs(d))) * hole_ft * 12 if abs(d) < WILD_DEG else math.inf  # inches, at the hole
+    if off < CUP_IN:
         aim = turn = "good"
     else:
         aim = "left" if d > 0 else "right"
-        whole = _half_up(abs(d))
-        turn = f"start {f'{whole}°' if whole else 'a touch'} more {aim}"
+        turn = f"{'far' if off == math.inf else f'{_half_up(off)} in'} more {aim}"
     return {"pace": pace, "aim": aim, "text": f"Pace: {said}. Aim: {turn}."}
 
 
@@ -371,6 +373,24 @@ def solve(ground, ball, hole, stimp):
     return best[2] * math.cos(best[1]), best[2] * math.sin(best[1])
 
 
+def count_in(ft):
+    """Inches of aim for each sideways arrow, on a putt this long."""
+    return next(inches for below, inches in COUNT_STEPS if ft < below)
+
+
+def break_in(ball, hole, v):
+    """Inches left of the hole that the start line `v` points at. Minus is right of it."""
+    dx, dy = hole[0] - ball[0], hole[1] - ball[1]
+    d = _hyp(dx, dy)
+    turn = math.atan2(dx * v[1] - dy * v[0], dx * v[0] + dy * v[1])
+    return d * math.tan(turn) / IN
+
+
+def side_word(aim_in):
+    """Which way a putt breaks when it has to start `aim_in` inches left of the hole. None when the line stays inside the hole."""
+    return None if abs(aim_in) < CUP_IN else "right" if aim_in > 0 else "left"
+
+
 def count_read(ground, ball, hole):
     """The lesson: arrows in the 3-foot squares from the cup's back to the ball's. Plus means aim left."""
     dx, dy = hole[0] - ball[0], hole[1] - ball[1]
@@ -387,7 +407,7 @@ def count_read(ground, ball, hole):
         squares.append(s if across > 0 or s == 0 else -s)
         c -= SQUARE
     count = sum(squares)
-    return {"squares": squares, "count": count, "aim_in": count * COUNT_IN}
+    return {"squares": squares, "count": count, "aim_in": count * count_in(d / FT)}
 
 
 def square_slope(ground, ball, ux, uy, along, right):

@@ -49,8 +49,8 @@
    "dpr": 3,
    "mobile": true
   },
-  "url": "r=121221141",
-  "focus": "The red tile 3 with 'You putted like a 3 handicap', The Stick and its tagline; 15 putts and 4 one-putts of 9; the line that the scale is made for fun and luck decides a lot of one round; the share button; a label says this is an example round. The average and streak one tap away."
+  "url": "r=121121141",
+  "focus": "The red tile 3 with 'You putted like a 3 handicap', The Stick and its tagline; 14 putts and 5 one-putts of 9; the line that the scale is made for fun and luck decides a lot of one round; the share button; a label says this is an example round. The average and streak one tap away."
  },
  {
   "id": "phone-result-high",
@@ -83,8 +83,8 @@
    "dpr": 3,
    "mobile": true
   },
-  "url": "r=222122122",
-  "focus": "The red tile 8 with 'You putted like an 8 handicap', The Sandbagger and its tagline; 16 putts and 2 one-putts of 9; the made-for-fun line."
+  "url": "r=222121122",
+  "focus": "The red tile 8 with 'You putted like an 8 handicap', The Sandbagger and its tagline; 15 putts and 3 one-putts of 9; the made-for-fun line."
  },
  {
   "id": "phone-land-play",
@@ -135,7 +135,7 @@
    "mobile": true
   },
   "url": "",
-  "focus": "The scale of levels with the putts each one needs, beside what real golfers take, marked estimate; 11 to 15 is The Weekend Warrior at 17 putts, and real golfers there take 16.5 to 16.7. The table for every handicap from 0 to 30 and the note on three-putts past a 15 handicap a scroll further down.",
+  "focus": "The scale of levels with the putts each one needs, beside what real golfers take, marked estimate; 11 to 15 is The Weekend Warrior at 16 putts, and real golfers there take 16.5 to 16.7. The table for every handicap from 0 to 30 and the note on three-putts past a 15 handicap a scroll further down.",
   "actions": [
    "scrollTo:#by-handicap"
   ]
@@ -171,8 +171,8 @@
    "dpr": 2,
    "mobile": true
   },
-  "url": "r=121122122",
-  "focus": "The red tile Scratch with 'You putted like a scratch golfer' and its tagline; 14 putts and 4 one-putts of 9; the made-for-fun line; the picture of where the first putts stopped."
+  "url": "r=121121122",
+  "focus": "The red tile Scratch with 'You putted like a scratch golfer' and its tagline; 13 putts and 5 one-putts of 9; the made-for-fun line; the picture of where the first putts stopped."
  },
  {
   "id": "tablet-greens",
@@ -244,8 +244,8 @@
    "dpr": 1,
    "mobile": false
   },
-  "url": "r=121222232",
-  "focus": "The red tile 13 with 'You putted like a 13 handicap', The Weekend Warrior and its tagline; 17 putts, 2 one-putts of 9 and the average miss; the made-for-fun line; the picture of where the first putts stopped."
+  "url": "r=121222222",
+  "focus": "The red tile 13 with 'You putted like a 13 handicap', The Weekend Warrior and its tagline; 16 putts, 2 one-putts of 9 and the average miss; the made-for-fun line; the picture of where the first putts stopped."
  },
  {
   "id": "laptop-sources",
