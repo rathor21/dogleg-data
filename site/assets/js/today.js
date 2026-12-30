@@ -17,7 +17,7 @@ const later = (day, n) => new Date(+day.slice(0, 4), day.slice(4, 6) - 1, +day.s
 
 function putt(famous, id) {
   const p = famous?.putts?.find((x) => x.id === id);
-  return p ? { who: `${p.player}, ${p.ft} ft`, at: `${p.year} ${p.event}, ${p.course}`, story: p.story } : {};
+  return p ? { who: `${p.player}, ${p.ft}\u00a0ft`, at: `${p.year} ${p.event}, ${p.course}`, story: p.story } : {};
 }
 
 const where = (entry, places) => (entry.course ? { course: entry.course, city: places?.[entry.course]?.city } : MIXED);
