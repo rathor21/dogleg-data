@@ -22,6 +22,8 @@ It never stores an address, a browser name, an id, a handicap, a score or anythi
 
 ## Setup (once)
 
+Done on 2026-12-30, steps 1 to 3. The steps stay here for a rebuild.
+
 Run these from `workers/tally/`, signed in to Cloudflare. Put the Worker live before the site change that sends to it.
 
 1. Create the database, then paste its id into `wrangler.jsonc` and commit it. The id is not a secret.

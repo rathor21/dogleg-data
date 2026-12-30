@@ -20,7 +20,7 @@
       "binding": "DB",
       "database_name": "dogleg-tally",
       // The id that `npx wrangler d1 create dogleg-tally` prints. scripts/tally/report.mjs reads it from here.
-      "database_id": "PASTE_THE_DATABASE_ID_HERE"
+      "database_id": "995dc883-b316-4c3e-87cb-80380f4a6059"
     }
   ],
   // Sixty calls a minute from one address, counted in each Cloudflare location.

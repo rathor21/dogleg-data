@@ -1,6 +1,6 @@
 # Analytics plan: what we count, and what each number decides
 
-**Asked by:** Sunny, 2026-12-30. **Status:** built, not deployed. **Setup steps:** [workers/tally/README.md](../../workers/tally/README.md)
+**Asked by:** Sunny, 2026-12-30. **Status:** the Worker went live on 2026-12-30. The pages send counts once PR 217 is merged. **Setup steps:** [workers/tally/README.md](../../workers/tally/README.md)
 
 ## The question
 
