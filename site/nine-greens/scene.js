@@ -1,10 +1,10 @@
 // The moving view: the net with its arrows, the reader's line, the ball, the cup and the flag, over the still picture
 // of the ground. play.js says what to show with show(), then calls draw() for each frame.
-import { FT, GIMME_FT, IN, RH, SQUARE, arrows, height, squareSlope } from "./greens.js";
+import { FT, GIMME_FT, IN, RH, SQUARE, arrows, breakIn, height, squareSlope } from "./greens.js";
 import { STEEPER, behindBall, canSee, onGround, overCup, project } from "./camera.js";
 import { inside } from "./course.js";
 import { paintGround } from "./terrain.js";
-import { tagText } from "./view.js";
+import { tagText, tooLong } from "./view.js";
 
 const BALL = 0.0213; // radius, m
 const RED = "#c8141e", PINK = "#f6b3c6", DARK = "#073a28", TILE = "#fbfbf6";
@@ -176,7 +176,8 @@ export function createScene(canvas, tag) {
     c.stroke();
     if (look.major) return;
     tag.hidden = false;
-    tag.textContent = tagText(m / FT, (height(look.hole, ...end) - height(look.hole, ...ball)) / IN);
+    const off = tooLong(cam.L / FT) ? breakIn(ball, look.cup, [Math.cos(a), Math.sin(a)]) : null;
+    tag.textContent = tagText(m / FT, (height(look.hole, ...end) - height(look.hole, ...ball)) / IN, off);
     const w = tag.offsetWidth, left = s[0] < cupAt[0] ? s[0] - w - 14 > 4 : s[0] + w + 14 > W - 4;
     const x = Math.max(4, Math.min(W - w - 4, left ? s[0] - w - 14 : s[0] + 14)), y = Math.max(4, Math.min(H - 32, s[1] - 14));
     tag.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;

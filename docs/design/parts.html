@@ -28,6 +28,7 @@
   <div class="wrap">
     <a class="logo" href="../../site/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 28V14Q8 8 14 8H21" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/><circle cx="27" cy="8" r="3.8" fill="#f6b3c6"/></svg>Dogleg Data</a>
     <nav class="site-nav" aria-label="Primary">
+      <a href="../../site/games/">Games</a>
       <a href="../../site/tools/">Tools</a>
       <a href="../../site/#research">Research</a>
       <a href="../../site/about/#method">Method</a>
@@ -119,6 +120,25 @@
           </tbody></table>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="band is-hero" id="p-game">
+  <!-- THE GAME: the line about today, the sign and the big button on the left, a still from the game on the right. today.js fills
+       each data-today, so write words that are true on any day. .btn.is-big is for the one button a page is about. The still is
+       also a link: hide it from the keyboard and from screen readers, since the button goes to the same place. The parts on the
+       game's own page (the sign at the tee, the card, the duel, the record) are in site/nine-greens/nine.css and record.css. -->
+  <div class="wrap duo is-beside is-game">
+    <div>
+      <h2>What handicap do you putt like?</h2>
+      <p class="lead" data-today="status">Putt nine real greens and find out.</p>
+      <dl class="sign">
+        <div><dt>Today's course</dt><dd><b data-today="course">Bethpage Black</b><span data-today="city">Farmingdale, New York</span></dd></div>
+        <div><dt>The 9th hole</dt><dd><b data-today="ninth">J.J. Spaun, 64 ft</b><span data-today="ninth-at">2025 U.S. Open, Oakmont</span></dd></div>
+      </dl>
+      <p><a class="btn is-green is-big" href="#p-game" data-today="play">Play today's nine</a></p>
+    </div>
+    <a class="shot" href="#p-game" tabindex="-1" aria-hidden="true"><img src="../../site/nine-greens/view.webp" width="1376" height="742" alt=""></a>
   </div>
 </section>
 
@@ -298,6 +318,7 @@
     <div>
       <p>Free golf tools and research for handicaps 0 to 30. You can use any chart if you credit us.</p>
       <nav class="foot-links" aria-label="Footer">
+        <a href="../../site/games/">Games</a>
         <a href="../../site/tools/">Tools</a>
         <a href="../../site/#research">Research</a>
         <a href="../../site/about/">About and method</a>

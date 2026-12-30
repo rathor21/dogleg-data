@@ -1,45 +1,117 @@
-// The screen after a round: the red tile, the numbers beside it, the picture, sharing, and "You vs. everyone".
-import { rankLine, shareText } from "./greens.js";
+// The screen after a round: the red tile, the golfer, the numbers, sharing, and how the round did against a friend and against everyone.
+import { dayEntry, rankLine, shareText, topShare } from "./greens.js";
 import { stopsPicture } from "./maps.js";
+import { NOBODY, matchLine, playedLike } from "./people.js";
+import { PLACES } from "./places.js";
+import { TINTS, badges, missFeet, newBadges, stats, streakLine } from "./record.js";
+import { crowd, duel, rarest, tomorrowLine } from "./versus.js";
 import * as V from "./view.js";
 
 const $ = (id) => document.getElementById(id);
-const SITE = "https://doglegdata.com/nine-greens/";
+const ENOUGH = 50; // rounds before the day's numbers say something
+const sum = (xs) => xs.reduce((a, b) => a + b, 0);
+const fill = (id, html) => {
+  $(id).innerHTML = html;
+  $(id).hidden = !html;
+};
 
-/** round: the finished round. missFt: how far its first putts missed, null on an example. note: a line on what counted. */
-export function showResult({ mode, day, course, round, missFt, tint, note, average, opened }) {
-  const scores = round.holes.map((h) => h.n), r = V.result({ mode, scores, missFt, course });
+/** The golfer for a level on a day. The scores are in the seed, so the same round names the same golfer. */
+const golferFor = (number, day, mode, scores) => playedLike(number, `${day}${mode}${scores.join("")}`);
+
+/**
+ * The part that stands as soon as the last putt drops.
+ * round: the finished round. nine: what loadGame gave. standing: the entry that counts when this round does not, else null. friend: a friend's card or "".
+ */
+export function showResult({ mode, day, course, nine, round, example, standing, note, friend, tint }) {
+  const scores = round.holes.map((h) => h.n), famous = mode === "famous" ? nine.famous : null, missFt = example ? null : missFeet(round.holes);
+  const r = V.result({ mode, scores, missFt, course, shift: nine.shift, famous });
   $("level").textContent = r.tile;
   $("level").classList.toggle("is-long", r.tile.length > 3);
-  $("unit").innerHTML = V.keep(r.line);
-  $("nickname").textContent = r.name;
-  $("nickname").hidden = r.name.toLowerCase() === r.tile.toLowerCase(); // "Tour pro" on the tile says it, so the tagline takes the big type
-  $("tagline").textContent = r.tagline;
-  $("facts").innerHTML = V.facts({ ...r, left: V.missFeet(round.holes) });
-  $("misses").innerHTML = V.missLine(round.holes);
-  $("average").innerHTML = V.keep([opened ? V.unlockLine(opened) : "", average].filter(Boolean).join(" "));
-  $("counted").textContent = note;
-  for (const id of ["misses", "average", "counted"]) $(id).hidden = !$(id).textContent;
-  $("share").dataset.copy = shareText(mode, scores, day, missFt, course);
-  $("challenge").dataset.copy = `${SITE}?d=${day}${mode === "major" ? "&m=major" : ""}`;
+  fill("unit", famous ? r.line.replace(famous.player, '<span class="nw">$&</span>') : V.keep(r.line));
+  fill("nickname", r.name.toLowerCase() === r.tile.toLowerCase() ? "" : r.name); // "Scratch" on the tile says it, so the tagline takes the big type
+  fill("tagline", r.tagline);
+  if (famous) {
+    fill("like-name", `${famous.player}, ${famous.year} ${famous.event}`);
+    fill("like-how", famous.story);
+  } else {
+    const person = golferFor(r.number, day, mode, scores);
+    fill("like-name", person ? `You putted like ${person.name}.` : "");
+    fill("like-how", person ? `${person.known_for ? `<b>${person.known_for}.</b> ` : ""}${matchLine(person)}` : NOBODY);
+  }
+  $("fun").hidden = Boolean(famous);
+  $("facts").innerHTML = famous ? V.famousFacts(famous) : V.facts({ ...r, left: missFeet(round.holes) });
+  fill("misses", famous ? "" : V.missLine(round.holes));
+  fill("counted", V.keep(note));
+  const match = friend && duel(standing?.s ?? scores, friend); // the round that counts meets the friend's
+  fill("duel-line", match ? `${match.line}.` : "");
+  fill("duel", match?.html ?? "");
+  $("stops-box").hidden = Boolean(famous);
   drawStops(round, tint);
+  // A round that does not count never goes out as today's score.
+  const sent = standing ? { scores: standing.s, missFt: standing.missFt } : { scores, missFt };
+  const level = V.result({ mode, scores: sent.scores, missFt: sent.missFt, course, shift: nine.shift, famous }).number;
+  const person = famous ? null : golferFor(level, day, mode, sent.scores);
+  $("share").textContent = standing ? `Share today's score: ${sum(sent.scores)}` : "Share my score";
+  const text = (top) => shareText(mode, sent.scores, day, sent.missFt, course, nine.shift, person?.name ?? null, top, famous);
+  $("share").dataset.copy = text(standing || !round.rank ? null : topShare(sum(scores), round.rank.totals));
 }
 
 export function drawStops(round, tint) {
-  const box = $("stops");
-  if (!box) return; // the share cards keep the score board and drop the rest
-  const W = Math.round(box.clientWidth), H = Math.round(box.clientHeight);
+  const box = $("stops"), W = Math.round(box.clientWidth), H = Math.round(box.clientHeight);
   if (W && H) box.innerHTML = stopsPicture(round.holes, W, H, tint);
 }
 
-/** The rank, once the score service has answered. Without an answer the page stays as it is. */
-export function showRank(round, leaveOut) {
-  const { rank, holes } = round, enough = rank && rank.rounds >= 50;
-  $("rank").hidden = !rank && !leaveOut;
-  $("rank-line").textContent = rank ? rankLine(holes.reduce((a, h) => a + h.n, 0), rank.totals) + (enough ? "." : "") : "Your score stays in this browser.";
-  $("rank-more").textContent = enough ? `${V.roundsLine(rank.rounds)} ${V.ONES_NOTE}` : "";
-  $("stored").hidden = !rank;
-  return enough ? rank.one_putts.map((n) => Math.min(100, Math.round(100 * n / rank.rounds))) : null;
+/**
+ * How the round did today, from the score service. While the answer is on its way its line keeps its place. Without an answer nothing shows.
+ * Returns how many of 100 one-putted each hole, for the card, or null.
+ */
+export function showField(round, { waiting, leaveOut }) {
+  const rank = round.again ? null : round.rank, scores = round.holes.map((h) => h.n), putts = sum(scores), enough = Boolean(rank) && rank.rounds >= ENOUGH;
+  const one = scores.length === 1, share = enough ? rank.one_putts.map((n) => Math.min(100, Math.round(100 * n / rank.rounds))) : null;
+  let line = "";
+  if (rank && !enough) line = rankLine(putts, rank.totals);
+  else if (enough && one) line = scores[0] === 1 ? rarest(scores, rank.rounds, rank.one_putts, rank.totals) : `${share[0]} of 100 holed it in one today.`;
+  else if (enough) line = rankLine(putts, rank.totals)?.concat(".") ?? rarest(scores, rank.rounds, rank.one_putts, rank.totals);
+  fill("rank-line", line);
+  $("rank-line").classList.toggle("is-waiting", waiting && !line);
+  if (waiting && !line) $("rank-line").hidden = false;
+  fill("crowd", enough ? crowd(rank.totals, putts) : "");
+  fill("rank-more", enough ? `${V.roundsLine(rank.rounds)}${one ? "" : ` ${V.ONES_NOTE}`}` : "");
+  $("sent").hidden = !rank && !leaveOut;
+  $("stored").textContent = leaveOut ? "Your scores stay in this browser." : "We keep your putts under a random id. No name.";
+  return one ? null : share;
+}
+
+const dayOf = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+
+/** Tomorrow's course, or tomorrow's famous putt, and the time left. Past midnight the new one is the news. */
+export function tick({ calendar, rows, today, mode }) {
+  const now = new Date(), next = dayEntry(calendar, dayOf(new Date(+today.slice(0, 4), today.slice(4, 6) - 1, +today.slice(6) + 1)));
+  const putt = mode === "famous" ? rows.get(next?.famous) : null, what = putt ? { course: `${putt.player}, ${putt.year} ${putt.event}` } : next;
+  $("tomorrow").innerHTML = dayOf(now) > today ? `The new ${putt ? "putt" : "nine"} is open. <a href="./${putt ? "?m=famous" : ""}">Play it</a>` : V.keep(tomorrowLine(what, putt ? "" : PLACES[next?.course], now));
+}
+
+// In the order they are offered.
+const GAMES = { regular: ["Play today's nine", "./"], famous: ["Play the famous putt", "?m=famous"], major: ["Play The Major", "?m=major"] };
+
+/** What comes next: tomorrow's course, the streak, what the round opened, and the first of today's games that has no score yet.
+ *  `news` is false while the service may still send older rounds, which could have earned the badges before. */
+export function showNext({ memory, calendar, rows, mode, day, today, example, news }) {
+  const now = day === today && !example, { list, before } = memory;
+  if (now) tick({ calendar, rows, today, mode });
+  $("tomorrow").hidden = !now;
+  fill("streak", now ? V.keep(streakLine(list, today, before)) : "");
+  const [had, has] = [list.filter((e) => e.d !== day || e.m !== mode), list].map((l) => ({ badges: badges(l, { calendar, before }), days: stats(l, today, before).longest }));
+  const tint = TINTS.findLast((t) => t.days > had.days && t.days <= has.days), won = newBadges(had.badges, has.badges);
+  fill("opened", news && now ? [won.length ? V.badgeLine(won) : "", tint ? V.unlockLine(tint) : ""].filter(Boolean).map((l) => `<span>${l}</span>`).join("") : "");
+  const open = { regular: true, famous: rows.has(dayEntry(calendar, today)?.famous), major: memory.done(today, "regular") !== null };
+  const next = now ? Object.keys(GAMES).find((m) => m !== mode && open[m] && memory.done(today, m) === null) : "regular";
+  $("onward").hidden = !next;
+  $("onward").dataset.mode = now && next ? next : "";
+  if (next) [$("onward").textContent, $("onward").href] = GAMES[next];
+  $("again").hidden = example;
+  $("again").textContent = mode === "famous" ? "Try it again, for fun" : "Play these again, for fun";
+  $("again").className = mode === "famous" ? "btn is-plain" : "as-link"; // free tries are half the fun of a famous putt
 }
 
 /** A phone opens its share sheet. Everywhere else dd.js copies the text. */
