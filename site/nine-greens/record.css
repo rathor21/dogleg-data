@@ -1,0 +1,110 @@
+/* Nine Greens: the record, the collections, the badges, everyone's putts and the duel. Colors, type, tiles and folds are dd.css.
+   .record expects a white band. .crowd and .duel bring a white card, so they sit on any band. */
+
+/* ---------------------------------------------------------------- the record, on white */
+
+.record { color: var(--ink); }
+.record > * + * { margin-top: 18px; }
+.record h3 { font-size: 30px; line-height: 1; color: var(--g); }
+.record-duo { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px 56px; align-items: start; }
+.record-duo > :only-child { max-width: 520px; }
+.record-facts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: 940px; }
+.record-facts li { min-width: 0; padding-inline: 10px 6px; }
+
+/* One line over 30 rounds. --side is the room for the axis on the left, --end for the last number on the right. */
+.record-chart { --side: 30px; --end: 34px; }
+.record-unit { margin-top: 8px; font-size: 16px; line-height: 1.35; }
+.record-plot { position: relative; height: 240px; margin: 12px var(--end) 0 var(--side); }
+.record-line { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
+.record-line > span { position: absolute; right: calc(100% + 8px); top: 0; translate: 0 -50%; font-size: 14px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.record-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.record-plot polyline { fill: none; stroke: var(--you); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.record-dot { position: absolute; width: 12px; height: 12px; translate: -50% 50%; border: 2px solid #fff; border-radius: 50%; background: var(--you); }
+.record-dot.is-best { width: 18px; height: 18px; border: 4px solid var(--you); background: #fff; }
+.record-name { position: absolute; font-size: 15px; font-weight: 800; line-height: 1; white-space: nowrap; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; }
+.record-name.is-best { translate: -50% calc(100% + 13px); }
+.record-name.is-best.is-start { translate: -8px calc(100% + 13px); }
+.record-name.is-best.is-end { translate: calc(-100% + 8px) calc(100% + 13px); }
+.record-name.is-last { translate: 11px 50%; }
+.record-hit { position: absolute; inset-block: 0; width: clamp(8px, 100% / var(--n), 40px); translate: -50% 0; }
+.record-hit i { position: absolute; left: 50%; width: 12px; height: 12px; translate: -50% 50%; border: 2px solid #fff; border-radius: 50%; background: var(--ink); visibility: hidden; }
+.record-tip, .crowd-tip { position: absolute; z-index: 1; left: 50%; bottom: 100%; translate: -50% 0; padding: 6px 10px; border-radius: 3px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 600; line-height: 1.2; white-space: nowrap; pointer-events: none; visibility: hidden; }
+:is(.record-tip, .crowd-tip).is-start { left: 0; translate: none; }
+:is(.record-tip, .crowd-tip).is-end { left: auto; right: 0; translate: none; }
+.record-hit:hover :is(i, .record-tip), .crowd li:hover .crowd-tip { visibility: visible; }
+.record-ends { display: flex; justify-content: space-between; margin: 10px var(--end) 0 var(--side); font-size: 14px; font-weight: 600; }
+.record-table { margin-top: 14px; border-bottom: 1px solid var(--line); }
+
+/* A month. A played day is a filled square with its putts. Any other day is a plain date. */
+.record-month { max-width: 520px; }
+.record-head { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; text-align: center; }
+.record-head h3 { grid-column: 2; }
+.record-head button { width: 44px; height: 44px; padding: 0 0 5px; border: 0; border-radius: 4px; background: var(--g); color: #fff; font-size: 30px; font-weight: 600; line-height: 1; cursor: pointer; }
+.record-head button:hover { background: var(--gd); }
+.record-month table { width: 100%; margin-top: 8px; table-layout: fixed; border-collapse: separate; border-spacing: 3px; }
+.record-month th { padding: 2px 0; font-size: 14px; font-weight: 600; }
+.record-month td { position: relative; height: 56px; padding: 3px 5px; border-radius: 3px; vertical-align: top; font-size: 14px; line-height: 1.1; color: var(--soft); }
+.record-month td b { display: block; text-align: center; font: 400 30px/1 var(--display); color: var(--ink); }
+.record-month .is-played { background: var(--rough); color: var(--gd); }
+.record-month .is-today { box-shadow: inset 0 0 0 2px var(--g); }
+.record-month .is-today .record-day { font-weight: 800; color: var(--ink); }
+.record-month td svg { position: absolute; right: 5px; top: 4px; width: 10px; height: 12px; }
+.record-month p { margin-top: 8px; font-size: 16px; line-height: 1.4; }
+.record-month p svg { width: 11px; height: 13px; margin: 0 2px -1px 4px; }
+
+/* Badges, courses and famous putts: ruled rows. */
+.record-tally { margin-top: 4px; font-size: 17px; font-weight: 600; }
+.record-tally b { font: 400 44px/1 var(--display); }
+.record-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 0 56px; }
+.fold > .record-list { gap: 0; max-width: none; }
+.record-list li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 11px 0; border-top: 1px solid var(--line); }
+.record-list svg { width: 28px; height: 28px; }
+.record-list b { display: block; font-weight: 800; line-height: 1.25; }
+.record-list div span { display: block; font-size: 15px; line-height: 1.35; }
+.record-list em { font-style: normal; font-size: 15px; font-weight: 600; white-space: nowrap; }
+
+/* ---------------------------------------------------------------- everyone's putts, and a friend's card: a white card on any band */
+
+.crowd, .duel { padding: 16px 18px; border-radius: 6px; background: #fff; color: var(--ink); min-width: 0; }
+.crowd h3, .duel h3 { font-size: 32px; line-height: 1; }
+.crowd p, .duel p { max-width: none; margin-top: 6px; font-size: 16px; line-height: 1.35; }
+.crowd ol { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin-top: 34px; }
+.crowd li { min-width: 0; }
+.crowd-bar { position: relative; display: grid; align-items: end; justify-items: center; height: 130px; padding-inline: 1px; border-bottom: 1px solid var(--soft); }
+.crowd-bar i { width: 100%; max-width: 24px; border-radius: 4px 4px 0 0; background: var(--grn); }
+.crowd .is-you .crowd-bar i { position: relative; background: var(--red); }
+/* The name stands over the plot with a thin line down to the bar, so a taller neighbor never runs into it. */
+.crowd .is-you .crowd-bar::before { content: ""; position: absolute; top: -5px; bottom: 0; left: calc(50% - .5px); border-left: 1px solid var(--ink); }
+.crowd-bar b { position: absolute; bottom: calc(100% + 7px); left: 50%; translate: -50% 0; font-size: 16px; font-weight: 800; line-height: 1; white-space: nowrap; }
+.crowd-bar b.is-start { left: 0; translate: none; }
+.crowd-bar b.is-end { left: auto; right: 0; translate: none; }
+.crowd-putts { display: flex; justify-content: center; height: 20px; margin-top: 5px; font-size: 14px; font-weight: 600; line-height: 20px; }
+.crowd .is-you .crowd-putts { font-weight: 800; }
+.crowd .crowd-unit { margin-top: 2px; font-size: 14px; }
+
+.duel table { width: 100%; margin-top: 12px; table-layout: fixed; border-collapse: separate; border-spacing: 3px; }
+.duel th { padding: 0; font-size: 14px; font-weight: 600; line-height: 1.2; }
+.duel th:first-child { width: 54px; text-align: left; }
+.duel tr > :last-child { width: 38px; }
+.duel td { height: 38px; padding: 0; border-radius: 3px; background: #eef1ee; text-align: center; font: 400 26px/1 var(--display); }
+.duel .is-you .is-won { background: var(--red); color: #fff; }
+.duel .is-friend .is-won { background: var(--h20); color: #fff; }
+.duel .duel-total { background: none; font-size: 32px; }
+
+@media (max-width: 860px) {
+  .record-duo { grid-template-columns: minmax(0, 1fr); }
+  .record-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 520px; }
+}
+@media (max-width: 620px) {
+  .record-facts li { padding-inline: 8px 4px; font-size: 15px; }
+  .record-facts b { font-size: 40px; }
+  .record-plot { height: 210px; }
+  .crowd, .duel { padding: 14px 12px; }
+  .duel table { border-spacing: 2px; }
+}
+@media (max-width: 359px) {
+  .record-facts b { font-size: 34px; }
+  .record-month td svg { right: 2px; }
+  .duel th:first-child { width: 46px; }
+  .duel tr > :last-child { width: 32px; }
+}
