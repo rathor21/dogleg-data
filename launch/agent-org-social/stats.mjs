@@ -1,7 +1,7 @@
 // Counts every number in the agent-org carousel from this repo's public GitHub record.
 //   node launch/agent-org-social/stats.mjs [--until 2026-12-30T04:00:00Z]
-// Writes stats.json. Needs the gh CLI. The X figures and the planted-bug figures come from
-// elsewhere, so they sit in measured.json with their sources.
+// Writes stats.json. Needs the gh CLI and the full git history of main (git fetch --unshallow).
+// Figures from elsewhere, such as the planted bugs, sit in measured.json with their sources.
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 
@@ -18,6 +18,11 @@ function pages(path) {
     if (rows.length < 100) return all;
   }
 }
+
+// Everything merged to main from the agent org's first commit on, without vendored skills.
+const FIRST_COMMIT = "66fdefa", CODE = ["*.py", "*.js", "*.mjs", "*.html", "*.css", ":!docs/agents/pstack", ":!.claude"];
+const git = (...a) => execFileSync("git", a, { cwd: new URL("../..", import.meta.url), encoding: "utf8" }).trim();
+const head = git("rev-list", "-1", `--before=${until}`, "origin/main"), span = `${FIRST_COMMIT}^..${head}`;
 
 const hours = (a, b) => (Date.parse(b) - Date.parse(a)) / 3_600_000;
 const round = (x) => Math.round(x * 10) / 10;
@@ -61,6 +66,8 @@ const starts = runs.map((r) => Date.parse(r.start)).sort((a, b) => a - b), HOUR 
 for (let h = Math.floor(starts[0] / HOUR); h <= Math.floor(starts.at(-1) / HOUR); h++) byHour.push(starts.filter((s) => Math.floor(s / HOUR) === h).length);
 const weekly = comments.filter((c) => c.on === LEDGER).flatMap((c) => [...c.body.matchAll(/7d (\d(?:\.\d+)?)\b/g)].map((m) => Number(m[1])));
 
+const merges = [...prs].filter(([number, p]) => number >= FIRST_ORG_PR && p.merged && p.merged <= until).map(([, p]) => p.merged).sort();
+
 const stats = {
   until,
   tools_live: live.length,
@@ -71,7 +78,10 @@ const stats = {
   cycle_hours: { tools: cycles.length, median: round(median(cycles.map((c) => c.hours))), min: Math.min(...cycles.map((c) => c.hours)), max: Math.max(...cycles.map((c) => c.hours)), each: cycles },
   gate: { prs_judged: new Set(verdicts.map((v) => v.pr)).size, prs_sent_back: failedPrs.length, fail_verdicts: verdicts.filter((v) => v.verdict === "fail").length, sent_back: failedPrs, sent_back_then_merged: failedPrs.filter((n) => prs.get(n).merged).length },
   reverts: [...prs.values()].filter((p) => /^revert/i.test(p.title)).length,
-  prs_merged: [...prs].filter(([number, p]) => number >= FIRST_ORG_PR && p.merged && p.merged <= until).length,
+  commits: Number(git("rev-list", "--count", "--no-merges", span)),
+  lines_of_code_added: Number(git("diff", "--shortstat", `${FIRST_COMMIT}^`, head, "--", ...CODE).match(/(\d+) insertion/)[1]),
+  prs_merged: merges.length,
+  merges,
   runs: {
     total: runs.length, idle, worked: runs.length - idle, hours_of_work: round(runs.filter((r) => !isIdle(r)).reduce((sum, r) => sum + r.minutes, 0) / 60),
     first_hour: new Date(Math.floor(starts[0] / HOUR) * HOUR).toISOString(), hours_in_a_row: byHour.length, hours_with_no_run: byHour.filter((k) => !k).length, by_hour: byHour,
@@ -79,4 +89,4 @@ const stats = {
   peak_weekly_usage: Math.max(...weekly),
 };
 writeFileSync(new URL("stats.json", import.meta.url), JSON.stringify(stats, null, 2) + "\n");
-console.log(JSON.stringify({ ...stats, runs: { ...stats.runs, by_hour: undefined }, live: `${live.length} rows`, cycle_hours: { ...stats.cycle_hours, each: undefined } }, null, 2));
+console.log(JSON.stringify({ ...stats, merges: undefined, runs: { ...stats.runs, by_hour: undefined }, live: `${live.length} rows`, cycle_hours: { ...stats.cycle_hours, each: undefined } }, null, 2));
