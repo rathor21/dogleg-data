@@ -43,7 +43,7 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - `share_text`: a one-putt on the famous 9th of the regular nine adds a line, "I holed J.J. Spaun's 64-footer." Pass the row of `famous.json` as `famous`. Past 30 it leaves the golfer out.
 - `results/daily.csv` has holes 1 to 8 only. The 9th is a famous putt, so its old 6-footer is never played.
 - A Saturday mix never has its famous 9th on a course that is among its first eight.
-- Past a 30 handicap the page names a golfer from the top of the list, with the words "Closest on our list".
+- Past a 30 handicap the page names a golfer from the top of the list.
 - The regular nine is "Today's nine" everywhere the page names it, and a second go is a "Replay".
 - A counted round that never reached the service goes out again, in the same visit or a later one, while the service still takes its day. Item 5 of "The page" changes with it.
 
@@ -144,9 +144,9 @@ The curve draws straight lines between these points and runs its end lines on:
 - The middle of the misses, 1.5 ft, is a typical average for the simulated players who read the break, 1.3 to 1.7 ft on the regular nine (`tune.mjs levels`). The old middle, 2.5 ft, gave nearly every one of them the best number of their putts.
 - The number alone picks the name.
 - A round with more putts never reads better than one with fewer on the same day, whatever the misses. The misses are worth 0.9 of a putt at most.
-- The points from the Tour to a 15 handicap come from `expected_putts`, so they move with it. The points past 15 are ours, made for fun, and the page says so.
+- The points from the Tour to a 15 handicap come from `expected_putts`, so they move with it. The points past 15 are ours, and the page says so in a fold.
 - `shift` is 0 but on a regular nine whose 9th is a famous putt.
-- **What the page says about it.** "You putted like", in the past tense, about this round. In sight beside the result, not in a fold: the scale is ours and made for fun, and luck decides a lot of one round. The fold prints the scale beside what real golfers take, with the word estimate on the second.
+- **What the page says about it.** "You putted like", in the past tense, about this round. No disclaimer beside the result (Sunny, 2026-12-30). The fold prints the scale beside what real golfers take, with the word estimate on the second.
 - **The reasons for the scale need a results file.** The spec's figures from 900 simulated rounds (80 of 100, 7 to 23 of 100) come from a script that is not in the repo. The page prints neither them nor a claim that rests on them ("would call most rounds a Tour pro or past 30") unless `export.py` writes the run to `results/`. That scratch and a 30 handicap sit about 1.5 putts apart needs nothing new: R1 gives it.
 
 ### The share text
@@ -226,7 +226,7 @@ The spec's "Page outline", "How a round goes" and "The result" stand. The gate a
 10. Without JavaScript: the question, a plain sentence and the table of putts for handicaps 0 to 30.
 11. The first-screen limit of 12 controls holds in play, after a round, in The Major and in Practice.
 
-What the page must say: beside the result, that the scale is ours and made for fun and that luck decides a lot of one round; the slopes are an estimate from a survey with 1 m steps; the hole locations are ours; the ground is drawn 2.5 times steeper; what is sent, beside the rank, with the switch; the credits and the license link; "Not connected with any golf course." What it must never say: that the game measures real putting, what the reader's handicap is ("your handicap is 12", "you are a 12"), that the scale comes from data on golfers, that a rank is data on real golf, or what a putt plays like. In play the rise reads "Uphill 3 in", "Downhill 4 in", "Level", or "Level" with the side it breaks to. Practice may say where to pull the dot and why.
+What the page must say: the slopes are an estimate from a survey with 1 m steps; the hole locations are ours; the ground is drawn 2.5 times steeper; what is sent, beside the rank, with the switch; the credits and the license link; "Not connected with any golf course." What it must never say: that the game measures real putting, what the reader's handicap is ("your handicap is 12", "you are a 12"), that the scale comes from data on golfers, that a rank is data on real golf, or what a putt plays like. In play the rise reads "Uphill 3 in", "Downhill 4 in", "Level", or "Level" with the side it breaks to. Practice may say where to pull the dot and why.
 
 ## Hard checks at the gate
 
@@ -241,6 +241,5 @@ More rolls, more figures and more scenarios live in the evaluator's private repo
 - Name the focal element of each state first (playbook, c6): the view and the putt's length in play, the red tile after.
 - The controls add up fast: three modes, colors, grid, the line, two maps. Plan the 12 before drawing.
 - "13 ft ▲2 in", "Stimp 10", "30-plus" and "2.5 ft" stay on one line (playbook, tools 013 and 019).
-- The caution that luck decides most single rounds sits beside the result, not in a fold only.
 - The site's own Worker logs requests. The promise on the page is about the score service, so word it that way: "We keep your putts under a random id. No name."
 - `d=` and `r=` states print sentences the default never shows. Read them in pairs (playbook, PR 106).

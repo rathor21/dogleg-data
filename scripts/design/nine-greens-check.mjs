@@ -1,0 +1,73 @@
+// Opens every game of Nine Greens on the first putt, in the middle of a round and on its result.
+// Run it with: node scripts/design/nine-greens-check.mjs
+// It fails if the row of games sits under the green or moves from one to another, or if the share button of a result
+// starts below the first screen. On a phone it also opens the maps, goes back to the putt, and holes a putt to tap on to the next.
+
+import { openSite } from "./page-check.mjs";
+
+const SIZES = [[320, 640], [359, 641], [375, 553], [360, 640], [375, 667], [390, 664], [390, 844], [430, 932], [621, 900], [660, 900], [768, 1024], [820, 1180], [1024, 768], [1440, 900]];
+const GAMES = ["", "?r=212", "?r=121121141", "?m=famous", "?m=famous&r=2", "?m=major&r=2", "?m=major&r=222222222", "?m=practice"];
+const site = await openSite();
+const tops = new Map(SIZES.map((size) => [size, new Map()]));
+
+await Promise.all(GAMES.map(async (query) => {
+  const page = await site.open(`nine-greens/${query}`, 1440);
+  await page.waitForSelector(".game.is-over, #length:not(:empty)");
+  for (const size of SIZES) {
+    const [width, height] = size;
+    await page.setViewport({ width, height });
+    const seen = await page.evaluate(() => {
+      const top = (id) => Math.round(document.getElementById(id).getBoundingClientRect().top + scrollY);
+      const over = document.getElementById("game").classList.contains("is-over");
+      const wide = ["modes", "tools"].filter((id) => { const bar = document.getElementById(id); return bar.scrollWidth > bar.clientWidth; });
+    if (document.documentElement.scrollWidth > innerWidth) wide.push("page");
+    return { wide, games: top("modes"), main: top(over ? "result" : "play"), share: over ? top("share") : 0, next: over ? 0 : Math.round(document.getElementById("act").getBoundingClientRect().bottom) };
+    });
+    const say = (what) => site.problems.push(`${width} x ${height}, "${query}": ${what}`);
+    if (seen.games > seen.main) say(`the row of games is under the ${seen.share ? "result" : "green"}, at ${seen.games} px`);
+    if (seen.wide.length) say(`${seen.wide.join(", ")} wider than its box`);
+    if (seen.share > height) say(`the share button starts at ${seen.share} px`);
+    if (width < 861 && seen.next > height) say(`the row for "Next hole" ends at ${seen.next} px`);
+    tops.get(size).set(query, seen.games);
+  }
+}));
+for (const [[width, height], seen] of tops) {
+  if (new Set(seen.values()).size > 1) site.problems.push(`${width} x ${height}: the row of games moves: ${[...seen].map(([q, y]) => `"${q}" ${y}`).join(", ")}`);
+}
+
+const PHONES = SIZES.filter(([width]) => width < 621).concat([[844, 390], [568, 320]]);
+const page = await site.open("nine-greens/?m=practice", 390);
+await page.waitForSelector("#length:not(:empty)");
+for (const [width, height] of PHONES) {
+  await page.setViewport({ width, height });
+  const say = (what) => site.problems.push(`${width} x ${height}, maps: ${what}`);
+  await page.click("#mini");
+  await new Promise((done) => setTimeout(done, 100));
+  const open = await page.evaluate(() => ["green-map", "hole-map", "back"].filter((id) => {
+    const r = document.getElementById(id).getBoundingClientRect();
+    return !document.getElementById("map-box").open || r.height < 44 || r.top < 0 || r.bottom > innerHeight || r.right > innerWidth;
+  }));
+  if (open.length) say(`${open.join(", ")} not whole on the screen`);
+  const from = await page.evaluate(() => scrollY);
+  await page.click("#back");
+  await new Promise((done) => setTimeout(done, 50));
+  const back = await page.evaluate(() => ({ open: document.getElementById("map-box").open, y: scrollY, on: document.activeElement.id }));
+  if (back.open || back.y !== from || back.on !== "view") say(`the button left ${JSON.stringify(back)}`);
+}
+
+// The first practice putt: 8 feet, straight and uphill.
+await page.setViewport({ width: 390, height: 844 });
+await new Promise((done) => setTimeout(done, 100)); // the green is drawn again at this size
+const green = await (await page.$("#view")).boundingBox(), x = green.x + green.width / 2, y = green.y + green.height / 2;
+await page.mouse.move(x, y);
+await page.mouse.down();
+await page.mouse.move(x, y + green.height * 0.32, { steps: 5 });
+await page.mouse.up();
+await page.waitForSelector("#next:not([hidden])", { timeout: 5000 }).catch(() => site.problems.push("the first practice putt never showed its Next button"));
+await page.mouse.click(x, y);
+if ((await page.$eval("#sign-hole", (el) => el.textContent)) !== "1") site.problems.push("a tap right after the putt went in skipped the words");
+await new Promise((done) => setTimeout(done, 750));
+await page.mouse.click(x, y, { count: 2, delay: 20 });
+const hole = await page.$eval("#sign-hole", (el) => el.textContent);
+if (hole !== "2") site.problems.push(`a tap on the green after a putt went in shows putt ${hole}, not 2`);
+await site.close("nine-greens", GAMES.length * SIZES.length + PHONES.length + 1);

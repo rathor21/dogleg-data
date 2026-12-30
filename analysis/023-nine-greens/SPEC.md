@@ -23,7 +23,7 @@ Drawing a true 15 handicap's rounds from the rates below 4,000 times, the middle
 | 20 | 10 to 25 |
 | 30 | 11 to 23 |
 
-So the level belongs to the round and to the game. The page says "You putted like a 12 handicap at Bethpage Black", in the past tense, about this round. It says beside the result that the scale is ours, made for fun, and that luck decides a lot of one round. It never says it measures real putting or names the player's handicap. Hole locations are ours, not the course's, and the page says so. The slopes come from a survey with 1 m steps, so the page calls them an estimate.
+So the level belongs to the round and to the game. The page says "You putted like a 12 handicap at Bethpage Black", in the past tense, about this round. It adds no disclaimer beside the result (Sunny, 2026-12-30): it is a game, and it is cheeky. It never says it measures real putting or names the player's handicap. Hole locations are ours, not the course's, and the page says so. The slopes come from a survey with 1 m steps, so the page calls them an estimate.
 
 ## Who plays it, on what device
 

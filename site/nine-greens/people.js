@@ -157,7 +157,7 @@ function hash(text) {
   return (h ^ (h >>> 16)) >>> 0;
 }
 
-/** The person for a level. number null means past 30, where likeLine() says "closest". Same input, same person. */
+/** The person for a level. number null means past 30. Same input, same person. */
 export function playedLike(number, seed) {
   const pool = near(number), groups = KINDS.map((kind) => pool.filter((p) => p.kind === kind));
   const slots = groups.flatMap((g) => Array(Math.min(g.length, MOST)).fill(g));
@@ -166,20 +166,13 @@ export function playedLike(number, seed) {
   return names[Math.floor(h / slots.length) % names.length];
 }
 
-/** The line that names them. Past 30 nobody on the list is a match, so it says closest. */
-export const likeLine = (number, person) => (number === null ? `Closest on our list: ${person.name}.` : `You putted like ${person.name}.`);
+export const likeLine = (person) => `You putted like ${person.name}.`;
 
-const MONTHS = "January February March April May June July August September October November December".split(" ");
-const month = (iso) => `${MONTHS[iso.slice(5, 7) - 1]} ${iso.slice(0, 4)}`;
 const written = (hcp) => (hcp < 0 ? `+${-hcp}` : `${hcp}`);
 
-/** The small line under the name: how the match was made, and where the number came from. */
-export function matchLine(person) {
-  const { name, kind, basis, by, hcp, as_of } = person, about = basis === "estimate" ? "about " : "";
-  const last = name.split(" ").pop(), n = written(hcp), when = month(as_of);
-  const matched = "Matched on handicap, not putting stats.";
-  if (person.id === "lottie-woad") return `${matched} ${by} had ${last} at ${n} in ${when}, before she turned pro.`;
-  if (kind === "tour") return `${matched} Pros have no official one. ${by ? `${by} put ${last} at ${about}${n} in ${when}` : `Ours for ${last} is an estimate, ${about}${n}`}.`;
-  const how = by === name ? `${name} gave it as about ${n} in ${when}` : `${by} ${about ? "put" : "had"} ${name} at ${about}${n} in ${when}`;
-  return `${matched} ${how}.`;
+/** The small line under the name: their handicap and who says so. A number from an earlier year gives the year. */
+export function matchLine({ name, basis, by, hcp, as_of }) {
+  const year = as_of.slice(0, 4), old = year < CHECKED.slice(0, 4), n = `${basis === "estimate" || by === name ? "about " : ""}${written(hcp)}`;
+  const who = !by ? "by our math" : by === name ? "by their own word" : `says ${by.replace(/^The /, "the ")}`;
+  return `${old ? "Played" : "Plays"} off ${n}${old ? ` in ${year}` : ""}, ${who}.`;
 }

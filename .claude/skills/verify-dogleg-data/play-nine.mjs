@@ -105,7 +105,7 @@ if (last === "See my score") {
   const name = Object.keys(LEVELS).find((n) => shown.toLowerCase().includes(n.toLowerCase())), [least, top] = LEVELS[name] ?? [];
   if (!facts.startsWith(`${sum} putts`)) faults.push(`I counted ${sum}, the result says ${facts}`);
   if (!name || (putts < least && name !== "The Cheat Code") || putts > top) faults.push(`${sum} putts cannot be ${shown}`);
-  if (!/^(You putted like|Closest on our list:) \S/.test(look("#like-name") ?? "")) faults.push(`no golfer is named: ${look("#like-name")}`);
+  if (!/^You putted like \S/.test(look("#like-name") ?? "")) faults.push(`no golfer is named: ${look("#like-name")}`);
   console.log(`${major ? "The Major" : "Today's nine"}: ${sum} putts. ${shown}. ${look("#like-name")} ${facts}`);
 }
 console.log(faults.length ? `FAIL\n${faults.join("\n")}` : "PASS the page counted what I counted");

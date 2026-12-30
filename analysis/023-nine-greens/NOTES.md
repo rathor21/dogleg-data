@@ -154,3 +154,14 @@
 - `tests/camera.test.mjs` holds it at four sizes on all 526 putts: a longer putt looks longer, and the ball, the hole and the flag are in the picture. It fails on the old camera, where an 18 footer looked shorter than a 15 footer. Like the other `.test.mjs` files here, `check.mjs` does not run it.
 - For each of the 526 putts, the line that goes in stays inside the view at 350 x 398, 280 x 224, 434 x 330 and 860 x 516.
 - `share.png` and `view.webp` are drawn again from the same hole. The first post image, `launch/023-social/01.png`, still shows the old view.
+
+## After Sunny played it on a phone
+
+- 2026-12-30, conductor. Sunny opened The Major from a result and the row of games dropped to the bottom of the screen.
+  - **The row of games.** Each screen shape has its own grid, and on a phone and a tablet the row had one place in play and another on a result: 745 and 49 px on a 390 x 844 phone, 1065 and 140 px on an 820 x 1180 tablet. It has one place now, at the top. A phone held sideways still has it under the view.
+  - **"Next hole" on a short phone.** The row above the view takes 59 px, so the view gives up room under 664 px tall: 41 px on a 375 x 553 phone.
+  - **The share button on a phone under 760 px tall.** The row used to go last there to keep that button on the first screen. The row goes first now. Up to 640 px tall the red tile shrinks, and the disclaimers are gone at every size, so the whole button shows at 375 x 553 on a plain result. With a friend's card it can still fall below the first screen.
+  - **The maps on a phone** open in a box over the green. They used to be 700 px down the page.
+  - **Three more.** A lock marks The Major while it is shut, where only a paler grey did. "Show the line, 1 left" says it is one a round before the tap that spends it. A tap on the green goes to the next hole after a putt is down. It waits 0.7 seconds, and it never ends the round: in review a double tap on the last hole opened the share sheet.
+- `scripts/design/nine-greens-check.mjs` checks all of it but the lock and the label. It failed on the old page.
+- **No disclaimers.** Sunny asked for the result to be said straight, since it is a game and should be as cheeky as the X posts. "Our scale, made for fun. Luck decides a lot of one round." and "Matched on handicap, not putting stats." are gone, and so is "made for fun" on every page. The golfer's line reads "Plays off about +9.2, says Golf Monthly." The folds still say how the scale works and where each number comes from. This replaces the contract's line on the caution beside the result.
