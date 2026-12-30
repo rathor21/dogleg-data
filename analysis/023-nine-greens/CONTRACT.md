@@ -9,6 +9,16 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - A putt counts when it is released (decision 15). Before, leaving during a roll cancelled it.
 - `expected_putts` and its reference values did not move. The fold prints them.
 
+**Proposed 2026-12-29, for the evaluator to accept or change**, with the fixes Sunny put ahead of promotion ([the hold](https://github.com/rathor21/dogleg-data/issues/206#issuecomment-8204924231)). The build session wrote these changes to this file, the public tests and the scenarios. The before-and-after figures are in `NOTES.md`, "The read fixes".
+
+- `count_read`: an arrow is worth 1 inch under 8 feet, 1.5 to 14 feet and 2.5 past that. `count_in(ft)` returns it. `COUNT_IN` stays 1.5, the middle value.
+- `level`: every row of the regular scale is one putt lower. The Major's scale does not move, so it now takes two putts off, not one.
+- `grade`: the aim advice is in inches at the hole. It was in degrees.
+- The rise reads "Level, breaks left" or "Level, breaks right" when the putt that goes in starts outside the hole. In The Major it reads "Level, with break". `break_in` and `side_word` are new.
+- After a gimme the page draws the putt that goes in, as it does after any other miss.
+- A miss that went by the hole says "Missed low" or "Missed high", and the line under the result counts them.
+- `results/daily.csv` is new: the count on every regular first putt.
+
 ## Corrections to the spec
 
 1. **Expected putts above a 10 handicap.** The spec's table (16.73 / 16.93 / 17.18 / 17.24 at 15 to 30) does not follow from the rule it states. The source for three-putts from 20 feet and out (015 S11) prints three groups, 1-5, 6-10 and 11-15, and says "not given" past 15. The rule is now: put each group at its middle (3, 8, 13), draw straight lines between them, and hold the end values outside. The table under "Reference values" replaces the spec's.
@@ -44,6 +54,9 @@ The tests put this folder on `sys.path` and import `greens`. Standard library on
 | Name | Returns |
 |---|---|
 | `LENGTHS`, `STIMP`, `GIMME_FT`, `COUNT_IN` | the spec's lengths by mode; `{"regular": 10, "major": 12}`; `2`; `1.5` |
+| `count_in(ft)` | inches of aim for each arrow: 1 below 7.95 ft, 1.5 below 14.5 ft, else 2.5 |
+| `break_in(ball, hole, v)` | inches left of the hole that the start line points at. Minus is right |
+| `side_word(aim_in)` | "right" for a putt that starts 2.125 in or more left of the hole, "left" for the other side, else `None` |
 | `one_putt_pct(ft, who)` | percent. 015's `make` to 14 ft; then 12 below 25 ft and 6 from 25 ft, capped at the rate from 14 ft. Tour: 015's curve |
 | `three_putt_pct(ft, who)` | percent. 2 to 14 ft (G12, an assumption); then the rule in correction 1, the 20-25 ft row below 25 ft and the 25+ ft row from 25 ft. Tour: 015 S3, lower band edge included |
 | `expected_putts(mode, who)` | the sum over the nine of 2, less the one-putt rate, plus the three-putt rate. Not rounded |
@@ -58,7 +71,7 @@ The tests put this folder on `sys.path` and import `greens`. Standard library on
 | `dot_speed(dot_ft, stimp)` | launch speed, m/s, that rolls the dot's distance plus one foot on level ground |
 | `roll(ground, ball, v, hole=None, stimp=10)` | `holed`, `end`, `path` (rows of t, x, y, speed), `off_green`, `lie` (where the next putt starts) |
 | `solve(ground, ball, hole, stimp)` | a launch velocity `(vx, vy)` that goes in, near the middle of the cup |
-| `grade(hole_ft, pull_ft, pull_deg, right_ft, right_deg, reached)` | `pace`, `aim`, `text`. Degrees count up to the left. The pace allowance is the wider of 1.5 ft and 10% |
+| `grade(hole_ft, pull_ft, pull_deg, right_ft, right_deg, reached)` | `pace`, `aim`, `text`. Degrees count up to the left, and the text gives inches at the hole ("far" from 45 degrees). The pace allowance is the wider of 1.5 ft and 10% |
 | `day_entry(calendar, day)` | the entry for `YYYYMMDD`, repeating; `None` before the first day |
 | `state_from_url(qs, launch, today)` | `{"d", "m", "r"}`. A bad or missing key falls back alone; the first of two wins; percent escapes decode |
 | `load_nine(path)` | the decoded file, below |
@@ -69,17 +82,17 @@ An `h` in the address is ignored, like any unknown key.
 
 | Putts, regular | `key` | `number` | `name` |
 |---|---|---|---|
-| 13 or fewer | `tour` | `None` | Tour Pro |
-| 14 | `scratch` | 0 | Scratch |
-| 15 | `1-5` | 1 to 5 | The Stick |
-| 16 | `6-10` | 6 to 10 | The Sandbagger |
-| 17 | `11-15` | 11 to 15 | The Weekend Warrior |
-| 18 | `16-20` | 16 to 20 | The Bogey Machine |
-| 19 | `21-25` | 21 to 25 | The Hack |
-| 20 | `26-30` | 26 to 30 | The Certified Hack |
-| 21 or more | `30+` | `None` | The Lawn Mower |
+| 12 or fewer | `tour` | `None` | Tour Pro |
+| 13 | `scratch` | 0 | Scratch |
+| 14 | `1-5` | 1 to 5 | The Stick |
+| 15 | `6-10` | 6 to 10 | The Sandbagger |
+| 16 | `11-15` | 11 to 15 | The Weekend Warrior |
+| 17 | `16-20` | 16 to 20 | The Bogey Machine |
+| 18 | `21-25` | 21 to 25 | The Hack |
+| 19 | `26-30` | 26 to 30 | The Certified Hack |
+| 20 or more | `30+` | `None` | The Lawn Mower |
 
-- Taglines are the spec's, word for word. The Major takes one putt off first, so 14 there is a Tour pro and 22 is 30+.
+- Taglines are the spec's, word for word. The Major takes two putts off first, so 14 there is a Tour pro and 22 is 30+.
 - `miss_ft` is the average distance from the hole, in feet and not rounded, at which the first putts that missed stopped. The step inside a level is `floor(5 * (miss_ft - 1.4) / 2.2)`, held between 0 and 4, added to the level's lowest handicap. `None` (no first putt missed, or an example round) takes the step 2.
 - The number never decides the level, and the level never decides the number of putts on the card.
 - **What the page says about it.** "You putted like", in the past tense, about this round. In sight beside the result, not in a fold: the scale is ours and made for fun, and luck decides a lot of one round. The fold prints the scale beside what real golfers take, with the word estimate on the second.
@@ -113,7 +126,7 @@ Bethpage Black's rises in the spec are checked against the build's own `results/
 ## JS port and parity
 
 - `site/nine-greens/greens.js` is the port. `analysis/023-nine-greens/export.py` writes `site/nine-greens/tests/parity_fixture.json`; `site/nine-greens/tests/parity.mjs` replays it and exits non-zero on any difference over 1e-9. Row shapes and least counts are in `tests/test_contract_parity.py`.
-- `export.py` also writes `results/expected.csv` (`mode`, `who`, `putts`), `results/count.csv` (`lo_ft`, `hi_ft`, `putts`, `count_holed_pct`, `straight_holed_pct`; 500 random putts or more), `results/nines.csv` (`nine`, `looked_at_by`, `date`, `note`), `results/levels.csv` (`mode`, `putts`, `miss_ft`, `key`, `number`, `name`; `miss_ft` and `number` empty for `None`) and `results/published.json` (`scenarios`, keyed by case id).
+- `export.py` also writes `results/expected.csv` (`mode`, `who`, `putts`), `results/count.csv` (`lo_ft`, `hi_ft`, `putts`, `count_holed_pct`, `straight_holed_pct`; 500 random putts or more), `results/daily.csv` (`hole`, `ft`, `putts`, `count_holed`, `straight_holed`; every regular first putt), `results/nines.csv` (`nine`, `looked_at_by`, `date`, `note`), `results/levels.csv` (`mode`, `putts`, `miss_ft`, `key`, `number`, `name`; `miss_ft` and `number` empty for `None`) and `results/published.json` (`scenarios`, keyed by case id).
 - The script that reads USGS and OpenStreetMap sits in `greens/` and records where and when it read them. The tests never call the network.
 
 ## The score service
@@ -145,7 +158,7 @@ The spec's "Page outline", "How a round goes" and "The result" stand. The gate a
 10. Without JavaScript: the question, a plain sentence and the table of putts for handicaps 0 to 30.
 11. The first-screen limit of 12 controls holds in play, after a round, in The Major and in Practice.
 
-What the page must say: beside the result, that the scale is ours and made for fun and that luck decides a lot of one round; the slopes are an estimate from a survey with 1 m steps; the hole locations are ours; the ground is drawn 2.5 times steeper; what is sent, beside the rank, with the switch; the credits and the license link; "Not connected with any golf course." What it must never say: that the game measures real putting, what the reader's handicap is ("your handicap is 12", "you are a 12"), that the scale comes from data on golfers, that a rank is data on real golf, or what a putt plays like. In play the rise reads "Uphill 3 in", "Downhill 4 in" or "Level". Practice may say where to pull the dot and why.
+What the page must say: beside the result, that the scale is ours and made for fun and that luck decides a lot of one round; the slopes are an estimate from a survey with 1 m steps; the hole locations are ours; the ground is drawn 2.5 times steeper; what is sent, beside the rank, with the switch; the credits and the license link; "Not connected with any golf course." What it must never say: that the game measures real putting, what the reader's handicap is ("your handicap is 12", "you are a 12"), that the scale comes from data on golfers, that a rank is data on real golf, or what a putt plays like. In play the rise reads "Uphill 3 in", "Downhill 4 in", "Level", or "Level" with the side it breaks to. Practice may say where to pull the dot and why.
 
 ## Hard checks at the gate
 
