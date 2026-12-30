@@ -15,7 +15,7 @@
    "mobile": true
   },
   "url": "",
-  "focus": "The first putt, 8 ft, with its rise or fall; the green seen from behind the ball with the hole and flag in view and no arrows yet; the sign with hole 1, the course and its city and state; 'This one counts'; one line on how to putt, and under it two links for a first visit, to three practice putts and to How to play. The other three games under the view. Both full maps one tap away. The arrows, the count and the green speed come from the second hole on."
+  "focus": "The first putt, 8 ft, with its rise or fall; the green seen from behind the ball with the hole and flag in view and no arrows yet; the sign with hole 1, the course and its city and state; 'This one counts'; one line on how to putt, and under it two links for a first visit, to three practice putts and to How to play. The four games above the view, with a lock on The Major. Both full maps one tap away. The arrows, the count and the green speed come from the second hole on."
  },
  {
   "id": "phone-mid-round",
@@ -50,7 +50,7 @@
    "mobile": true
   },
   "url": "d=20261230&r=121121141",
-  "focus": "The red tile +6 with 'You putted like a +6 handicap', Tour Pro and its tagline on the dark board; under it and apart from the joke, 'You putted like' and a golfer's name, with a small line on where that handicap comes from; the line that the scale is made for fun and luck decides a lot of one round; 14 putts and 6 one-putts of 9; one share button; a label says this is an example round."
+  "focus": "The red tile +6 with 'You putted like a +6 handicap', Tour Pro and its tagline on the dark board; under it and apart from the joke, 'You putted like' and a golfer's name, with a small line on where that handicap comes from; 14 putts and 6 one-putts of 9; one share button; a label says this is an example round."
  },
  {
   "id": "phone-result-high",
@@ -67,7 +67,7 @@
    "mobile": true
   },
   "url": "d=20261230&r=333322222",
-  "focus": "The red tile 30+ with 'You putted like a 30-plus handicap', The Lawn Mower and its tagline; apart from the joke, 'Closest on our list' and a golfer's name; 22 putts and no one-putts; the made-for-fun line; the share button."
+  "focus": "The red tile 30+ with 'You putted like a 30-plus handicap', The Lawn Mower and its tagline; apart from the joke, 'You putted like' and a golfer's name; 22 putts and no one-putts; the share button."
  },
  {
   "id": "phone-result-fourteen",
@@ -84,7 +84,7 @@
    "mobile": true
   },
   "url": "d=20261230&r=122222222",
-  "focus": "The red tile 14 with 'You putted like a 14 handicap', The Weekend Warrior and its tagline; the golfer they putted like, apart from the joke; 17 putts and 1 one-putt of 9; the made-for-fun line; the share button."
+  "focus": "The red tile 14 with 'You putted like a 14 handicap', The Weekend Warrior and its tagline; the golfer they putted like, apart from the joke; 17 putts and 1 one-putt of 9; the share button."
  },
  {
   "id": "phone-land-play",
@@ -118,7 +118,7 @@
    "mobile": true
   },
   "url": "m=practice",
-  "focus": "The 8 ft putt marked uphill with its rise; the coaching line that says where to pull the dot and why; a line that nothing counts; Practice marked as the chosen game under the view, with a way back to today's nine."
+  "focus": "The 8 ft putt marked uphill with its rise; the coaching line that says where to pull the dot and why; a line that nothing counts; Practice marked as the chosen game above the view, with a way back to today's nine."
  },
  {
   "id": "phone-by-handicap",
@@ -172,7 +172,7 @@
    "mobile": true
   },
   "url": "d=20261230&r=121222222",
-  "focus": "The red tile Scratch with 'You putted like a scratch golfer' and its tagline; the golfer they putted like; 16 putts and 2 one-putts of 9; the made-for-fun line; the picture of where the first putts stopped."
+  "focus": "The red tile Scratch with 'You putted like a scratch golfer' and its tagline; the golfer they putted like; 16 putts and 2 one-putts of 9; the picture of where the first putts stopped."
  },
  {
   "id": "tablet-greens",
@@ -245,7 +245,7 @@
    "mobile": false
   },
   "url": "d=20261230&r=232222222",
-  "focus": "The red tile 25 with 'You putted like a 25 handicap', The Hack and its tagline; the golfer they putted like, apart from the joke; 19 putts, no one-putts and the average miss; the made-for-fun line; the card of nine holes and the picture of where the first putts stopped."
+  "focus": "The red tile 25 with 'You putted like a 25 handicap', The Hack and its tagline; the golfer they putted like, apart from the joke; 19 putts, no one-putts and the average miss; the card of nine holes and the picture of where the first putts stopped."
  },
  {
   "id": "laptop-sources",

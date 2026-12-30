@@ -134,16 +134,19 @@ function drawHoleMap(canvas, W, H, { hole }) {
 }
 
 let waiting = 0;
-/** Both maps and the small one, one at a time once the view is up, so a new hole never waits for them. */
-export function drawMaps(putt) {
+/** Both maps and the small one, one at a time once the view is up, so a new hole never waits for them. `now` draws them at once. */
+export function drawMaps(putt, now = false) {
   clearTimeout(waiting);
   const left = [["mini-map", (...a) => drawGreenMap(...a, true)], ["green-map", drawGreenMap], ["hole-map", drawHoleMap]];
   const next = () => {
     const [id, draw] = left.shift(), c = document.getElementById(id);
     if (c.clientWidth && c.clientHeight) draw(c, c.clientWidth, c.clientHeight, putt);
-    if (left.length) waiting = setTimeout(next, 30);
+    if (!left.length) return;
+    if (now) next();
+    else waiting = setTimeout(next, 30);
   };
-  waiting = setTimeout(next, 30);
+  if (now) next();
+  else waiting = setTimeout(next, 30);
 }
 
 /** Where the nine first putts stopped around one hole, to scale. Up is past the hole. Text stays 14 px or more. */

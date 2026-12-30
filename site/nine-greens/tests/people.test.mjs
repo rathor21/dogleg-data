@@ -55,14 +55,13 @@ test("same input, same person", () => {
   assert.ok(playedLike(12, 20261230), "a seed that is a number works");
 });
 
-test("past 30 the highest handicaps on the list stand in, and the line says closest", () => {
+test("past 30 the highest handicaps on the list stand in", () => {
   const seen = new Set(SEEDS.map((s) => playedLike(null, s)));
   assert.equal(playedLike(null, "a"), playedLike(null, "a"));
   assert.deepEqual([...seen].map((p) => p.name).sort(), ["Miniminter", "The Duke", "Zerkaa"]);
   assert.ok(PEOPLE.every((p) => seen.has(p) || Math.round(p.hcp) < 27));
   const [person] = seen;
-  assert.equal(likeLine(null, person), `Closest on our list: ${person.name}.`);
-  assert.equal(likeLine(30, person), `You putted like ${person.name}.`);
+  assert.equal(likeLine(person), `You putted like ${person.name}.`);
 });
 
 test("each person of a kind comes up as often as their weight says, and no kind takes over", () => {
@@ -93,13 +92,13 @@ test("the kinds mix, and everyone on the list can come up", () => {
 
 test("the small line says where the number came from", () => {
   const line = (id) => matchLine(PEOPLE.find((p) => p.id === id));
-  assert.equal(line("justin-rose"), "Matched on handicap, not putting stats. Pros have no official one. Ours for Rose is an estimate, about +6.2.");
-  assert.equal(line("scottie-scheffler"), "Matched on handicap, not putting stats. Pros have no official one. Golf Monthly put Scheffler at about +9.2 in November 2026.");
-  assert.equal(line("lottie-woad"), "Matched on handicap, not putting stats. Golf Monthly had Woad at +6.5 in August 2023, before she turned pro.");
-  assert.equal(line("fat-perez"), "Matched on handicap, not putting stats. Handicap Tracker had Fat Perez at 0.4 in December 2026.");
-  assert.equal(line("the-duke"), "Matched on handicap, not putting stats. Handicap Tracker put The Duke at about 28 in December 2026.");
-  assert.equal(line("josh-allen"), "Matched on handicap, not putting stats. The USGA had Josh Allen at 3.8 in September 2026.");
-  assert.equal(line("lebron-james"), "Matched on handicap, not putting stats. LeBron James gave it as about 22 in August 2026.");
+  assert.equal(line("justin-rose"), "Plays off about +6.2, by our math.");
+  assert.equal(line("scottie-scheffler"), "Plays off about +9.2, says Golf Monthly.");
+  assert.equal(line("lottie-woad"), "Played off +6.5 in 2023, says Golf Monthly.");
+  assert.equal(line("fat-perez"), "Plays off 0.4, says Handicap Tracker.");
+  assert.equal(line("the-duke"), "Plays off about 28, says Handicap Tracker.");
+  assert.equal(line("josh-allen"), "Plays off 3.8, says the USGA.");
+  assert.equal(line("lebron-james"), "Plays off about 22, by their own word.");
   for (const text of [...PEOPLE.map(matchLine), NOT_CONNECTED]) {
     assert.ok(text.length <= 130, text);
     assert.doesNotMatch(text, /undefined|null|NaN|—|–/);

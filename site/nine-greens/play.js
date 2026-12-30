@@ -33,6 +33,7 @@ let wish = null; // the game on screen while the friend's own is not open yet. T
 let mode = "regular", nine = null, round = null, k = 0; // nine is what loadGame gave, k the hole on screen
 let hole = null, ball = null, cup = null, aim = null, peek = null, lesson = null, answer = null;
 let phase = "load"; // load, aim, roll, rest, over
+let calm = 0; // a tap on the green before this time is one too many
 let run = 0; // goes up when a roll or a pause must not go on
 let frame = 0;
 const examples = {}; // rounds opened with r=, by mode. Never saved, never sent.
@@ -263,6 +264,7 @@ function settle({ r, path, a, m, strokes, lie, left, gimme, picked, stop, side, 
   if (down) {
     say(V.afterHole({ mode, putts: round.holes[k].n, gimme, picked, grade: said, last, famous: hole.famous }));
     $("next").textContent = !last ? (mode === "practice" ? "Next practice putt" : "Next hole") : mode === "practice" ? "Play today's nine" : mode === "famous" ? "See how you did" : "See my score";
+    calm = performance.now() + 700;
     $("next").hidden = false;
     $("next").focus({ preventScroll: true });
     setTimeout(() => { if (turn === run) $("call").hidden = true; }, matched ? 3000 : 1600);
@@ -382,6 +384,7 @@ function layout(over) {
   $("result").hidden = !over;
   for (const id of ["play", "putt", "maps", "say", "act", "status", "sign", "card"]) $(id).hidden = over;
   if (!over) return;
+  $("map-box").close(); // another tab may finish the round
   showTale(null);
   $("first").hidden = true;
 }
@@ -400,7 +403,7 @@ function tools() {
   $("grid").setAttribute("aria-pressed", String(set.grid));
   $("line").hidden = mode === "practice";
   $("line").setAttribute("aria-disabled", String(round.lineUsed));
-  $("line").textContent = round.lineUsed ? "Line used" : "Show the line";
+  $("line").textContent = round.lineUsed ? "Line used" : "Show the line, 1 left";
 }
 
 // ---------------------------------------------------------------- the controls
@@ -413,7 +416,7 @@ const hands = listen($("view"), {
     if (byKey) $("aim-said").textContent = V.aimSaid(next, ball, cup);
   },
   onPutt: hit,
-  onShort: () => say("Pull back a little farther, then let go."),
+  onShort: () => { if (performance.now() > calm) say("Pull back a little farther, then let go."); },
 });
 
 $("modes").addEventListener("click", (e) => {
@@ -426,6 +429,15 @@ $("modes").addEventListener("click", (e) => {
     return;
   }
   open(next);
+});
+/** A tap on the green goes on too, since the thumb is there. It waits until the words have been up a moment, and it never
+ *  ends the round: a second tap would land on the result. */
+let tapped = false;
+$("view").addEventListener("pointerdown", () => { tapped = shown("next") && performance.now() > calm && round.holes.length < count(); });
+$("view").addEventListener("click", () => {
+  if (!tapped || !shown("next")) return;
+  calm = performance.now() + 400;
+  $("next").click();
 });
 $("next").addEventListener("click", () => {
   if (phase !== "rest") return;
@@ -491,12 +503,20 @@ $("counted").addEventListener("click", (e) => {
   replaying[mode] = false;
   open(mode, { focus: true });
 });
-const scrollMode = () => ({ behavior: still.matches ? "auto" : "smooth", block: "start" });
-$("mini").addEventListener("click", () => $("maps").scrollIntoView(scrollMode()));
-$("back").addEventListener("click", () => {
-  $("game").scrollIntoView(scrollMode());
+/** A phone has no room beside the green, so the maps move into a box over it and back. */
+const mapBox = $("map-box");
+$("mini").addEventListener("click", () => {
+  mapBox.prepend($("maps"));
+  mapBox.showModal();
+});
+$("back").addEventListener("click", () => mapBox.close());
+mapBox.addEventListener("click", (e) => { if (e.target === mapBox) mapBox.close(); });
+mapBox.addEventListener("close", () => {
+  $("act").after($("maps"));
+  if (phase === "aim") drawMaps({ hole, ball, cup, tint: memory.tint() });
   $("view").focus({ preventScroll: true });
 });
+new ResizeObserver(() => { if (mapBox.open) drawMaps({ hole, ball, cup, tint: memory.tint() }, true); }).observe(mapBox);
 $("tints").addEventListener("click", (e) => {
   const key = e.target.closest("button")?.dataset.tint;
   if (!key) return;
