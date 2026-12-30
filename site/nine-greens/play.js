@@ -169,12 +169,13 @@ function right() {
 }
 
 /** The putt counts at release, before the ball rolls: a reload or a mode change comes back to where it left the round. */
-function book(r) {
+function book(r, path) {
   const { ux, uy, L } = lineTo(), strokes = round.strokes + 1;
   const lie = r.holed ? cup : r.lie, left = Math.hypot(lie[0] - cup[0], lie[1] - cup[1]);
   const gimme = !r.holed && mode !== "major" && left <= GIMME_FT * FT, picked = !r.holed && !gimme && strokes >= MOST;
   const y = r.holed ? 0 : (r.end[0] - ball[0]) * ux + (r.end[1] - ball[1]) * uy - L;
-  const stop = { holed: r.holed, x: (r.end[0] - cup[0]) * uy - (r.end[1] - cup[1]) * ux, y }, first = round.first ?? stop;
+  const best = r.holed ? null : right(), side = best && V.missSide(path, ball, cup, breakIn(ball, cup, best.v));
+  const stop = { holed: r.holed, x: (r.end[0] - cup[0]) * uy - (r.end[1] - cup[1]) * ux, y, side }, first = round.first ?? stop;
   const down = r.holed || gimme || picked;
   if (down) {
     round.holes.push({ ...first, n: Math.min(MOST, strokes + (gimme ? 1 : 0)) });
@@ -183,13 +184,13 @@ function book(r) {
   const last = down && round.holes.length === count();
   keep();
   if (last) complete();
-  return { strokes, lie, left, gimme, picked, stop, down, last };
+  return { strokes, lie, left, gimme, picked, stop, side, down, last };
 }
 
 function hit({ a, m }) {
   const turn = ++run, v = dotSpeed(m / FT, stimp());
   const r = roll(hole, ball, [v * Math.cos(a), v * Math.sin(a)], cup, stimp());
-  const path = r.path.map((p) => [p[1], p[2]]), n = path.length - 1, putt = { r, path, a, m, ...book(r) };
+  const path = r.path.map((p) => [p[1], p[2]]), n = path.length - 1, putt = { r, path, a, m, ...book(r, path) };
   cancelAnimationFrame(frame);
   enter("roll");
   aim = null;
@@ -233,15 +234,11 @@ function drop(putt, at, cut, turn) {
 }
 
 /** The ball has stopped: show what book() wrote down. */
-function settle({ r, path, a, m, strokes, lie, left, gimme, picked, stop, down, last }) {
+function settle({ r, path, a, m, strokes, lie, left, gimme, picked, stop, side, down, last }) {
   const turn = run, { ux, uy, L } = lineTo(), ft = L / FT;
   const past = (p) => (p[0] - ball[0]) * ux + (p[1] - ball[1]) * uy - L;
   let said = "";
-  const best = r.holed ? null : right(), side = best && V.missSide(path, ball, cup, breakIn(ball, cup, best.v)), helped = best && mode !== "major";
-  if (side && strokes === 1) {
-    (down ? round.holes[k] : round.first).side = side; // for the line on the misses, after the round
-    keep();
-  }
+  const best = r.holed ? null : right(), helped = best && mode !== "major";
   if (helped) {
     const deg = a * 180 / Math.PI, turnTo = deg + ((best.deg - deg + 540) % 360 + 360) % 360 - 180;
     said = grade(ft, m / FT, deg, best.ft, turnTo, path.some((p) => past(p) >= 0)).text;
