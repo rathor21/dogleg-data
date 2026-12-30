@@ -1,9 +1,4 @@
 {
-  "x": {
-    "posts": 25, "post_median_views": 2, "comments": 16, "comment_median_views": 7, "best_comment_views": 3365,
-    "as_of": "2026-12-29", "source": "https://github.com/rathor21/dogleg-data/issues/69#issuecomment-8203218846 and the publisher's line in https://github.com/rathor21/dogleg-data/issues/63",
-    "followers": 1, "followers_as_of": "2026-12-28", "followers_source": "https://github.com/rathor21/dogleg-data/issues/205"
-  },
   "hidden_tests": {
     "visible_passed": 67, "visible": 67, "hidden_passed": 36, "hidden": 37, "tries": 4,
     "source": "Aim sandbox, first gate comment on https://github.com/rathor21/dogleg-data/pull/90"

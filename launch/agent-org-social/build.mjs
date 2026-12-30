@@ -1,4 +1,4 @@
-// Draws the agent-org carousel: slides/01.png to 09.png and carousel.pdf, 1080 x 1350.
+// Draws the agent-org carousel: slides/01.png to 08.png and carousel.pdf, 1080 x 1350.
 //   CHROME_PATH=<chrome> node launch/agent-org-social/build.mjs
 // Every number comes from stats.json (stats.mjs) or measured.json, so a slide cannot outlive its source.
 // It fails if a font did not load, a slide overflows, or any text is under 40 px. LinkedIn shows a
@@ -11,7 +11,6 @@ const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const json = (p) => JSON.parse(readFileSync(here(p), "utf8"));
 const S = json("stats.json"), M = json("measured.json");
 const data = (p, type) => `data:${type};base64,${readFileSync(here(`../../site/assets/brand/${p}`)).toString("base64")}`;
-const n = (x) => x.toLocaleString("en-US");
 const hoursIn = (at) => (Date.parse(at) - Date.parse(S.first_spec)) / 3_600_000;
 const spanHours = Math.round(S.hours_first_spec_to_last_live);
 
@@ -72,7 +71,7 @@ function planted() {
 
 const role = (name, does) => `<li><b>${name}</b><span>${does}</span></li>`;
 const step = (i, head, text) => `<li><b class="tile">${i}</b><span><strong>${head}</strong>${text}</span></li>`;
-const X = M.x, H = M.hidden_tests;
+const H = M.hidden_tests;
 
 const slides = [
   { cls: "green", title: "Factory", lead: `Three AI agents built ${S.tools_live} golf tools in ${spanHours} hours. I wrote the rules.`, body: board(), foot: "Tools 5 to 22 on doglegdata.com" },
@@ -82,7 +81,6 @@ const slides = [
   { title: "Hidden", lead: "The evaluator keeps some tests the builder never sees.", body: `<div class="row big">${tile(`${H.visible_passed} of ${H.visible}`, "tests in plain view")}${tile(`${H.hidden_passed} of ${H.hidden}`, "hidden tests", true)}</div><p class="say">Every test it could see passed. One hidden test found an aim that wasn't the best one. That tool took ${H.tries} tries.</p>`, foot: "Aim sandbox, first try" },
   { title: "Taste", lead: `Every tool scored ${M.judge.lowest_at_merge} or higher. The bar was ${M.judge.bar.toFixed(2)}. Then I looked at them.`, body: controls() + `<p class="say">My scoring sheet asked for every input on one screen. So I got that. I rewrote it.</p>`, foot: "Buttons and fields showing at once" },
   { title: "Sabotage", lead: `To test the tests, I had Claude plant ${M.planted.planted} bugs in ${M.planted.tools} tools.`, body: planted() + `<p class="say">Some of the ${M.planted.missed} change nothing. One made the putting game call a high miss a low one.</p>`, foot: "One bug at a time, in a copy of the site" },
-  { title: "Readers", lead: "The agents also run the X account. It has one follower.", body: `<div class="row big">${tile(X.post_median_views, `views on the median post, out of ${X.posts}`, true)}${tile(n(X.best_comment_views), "views on the best comment, which I sent by hand")}</div><p class="say">The agents write the comments and I send them. The median got ${X.comment_median_views}. Finding readers is still the slow part.</p>`, foot: "Read on Dec 28 and 29, 2026" },
   { cls: "green", title: "Copy it", lead: "What I'd set up first, in this order.", body: `<ol class="steps">${step(1, "Tests before the build", "Written by a different agent.")}${step(2, "One agent merges", "It never builds.")}${step(3, "Some tests stay hidden", "The builder can't aim at them.")}${step(4, "You look at the work", "Then fix the scoring sheet.")}</ol><img class="mascot" src="${data("mascot-run.png", "image/png")}">`, foot: "doglegdata.com" },
 ];
 
