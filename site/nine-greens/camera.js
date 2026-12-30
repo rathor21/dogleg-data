@@ -3,6 +3,7 @@
 import { height } from "./greens.js";
 
 export const STEEPER = 2.5;
+const BACK = 3, UP = 2.4, DOWN = 0.35; // the eye behind a putt: meters behind the ball and over it, and how far it looks down
 const NEAR = 0.3; // shapes are cut this far in front of the eye
 const FLOOR = 0.12; // and never drawn nearer than this, so the cut follows the ground at the foot of the picture
 
@@ -19,13 +20,18 @@ function look(ground, eye, target, k, W, H, line) {
   return { ground, eye, f, r, u, k, W, H, ...line };
 }
 
-/** Behind the ball, on the line to the cup. */
+/**
+ * Behind the ball, on the line to the cup, in the same spot for every putt: the ball stays put on screen and the cup sits
+ * higher and smaller the farther it is, so the eye can judge the length. A camera that steps back on a long putt makes
+ * 10 feet and 20 look alike. It leans with the line from ball to cup, so a climb does not pass for extra feet.
+ */
 export function behindBall(ground, ball, cup, W, H) {
   const dx = cup[0] - ball[0], dy = cup[1] - ball[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
-  const back = 1.7 + L * 0.5, up = 1.4 + L * 0.42;
-  const eye = [ball[0] - ux * back, ball[1] - uy * back, height(ground, ball[0], ball[1]) * STEEPER + up];
-  const tx = ball[0] + ux * L * 0.62, ty = ball[1] + uy * L * 0.62;
-  return look(ground, eye, [tx, ty, height(ground, tx, ty) * STEEPER], Math.min(H * 1.18, W * 1.55), W, H, { L, ux, uy });
+  const z = height(ground, ball[0], ball[1]) * STEEPER, climb = height(ground, cup[0], cup[1]) * STEEPER - z;
+  const on = unit([dx, dy, climb]), up = [-ux * on[2], -uy * on[2], Math.hypot(on[0], on[1])];
+  const from = (p, along, above) => p.map((v, i) => v + on[i] * along + up[i] * above);
+  const eye = from([ball[0], ball[1], z], -BACK, UP);
+  return look(ground, eye, from(eye, 1, -DOWN), Math.min(H * 1.18, W * 1.55), W, H, { L, ux, uy });
 }
 
 /** Half a meter from the cup, looking the way the ball rolls. */
