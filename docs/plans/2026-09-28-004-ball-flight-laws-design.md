@@ -4,7 +4,7 @@ Date: 2026-09-28 · Status: approved by Sunny · Author: Claude, direction by Su
 
 ## Context
 
-Sunny wants an interactive teaching tool on Dogleg Data that shows how club path, face angle, and attack angle produce ball flight. Justin Kraft is the first user: he will use it with students, on a phone or iPad at the range and on a laptop or TV in the studio. Students move sliders and watch a TopTracer/GSPro-style tracer fly over a painted driving range. The tracer shows launch, apex, curve, and carry, and a label names the shot (push draw, pull hook, straight fade). A TrackMan-style tile panel shows every number against the ideal band for the chosen club and player. A Tiger Woods "9 windows" mode shows the nine trajectories and the delivery recipe for each.
+Sunny wants an interactive teaching tool on Dogleg Data that shows how club path, face angle, and attack angle produce ball flight. It is for coaches to use with students, on a phone or iPad at the range and on a laptop or TV in the studio. Students move sliders and watch a TopTracer/GSPro-style tracer fly over a painted driving range. The tracer shows launch, apex, curve, and carry, and a label names the shot (push draw, pull hook, straight fade). A TrackMan-style tile panel shows every number against the ideal band for the chosen club and player. A Tiger Woods "9 windows" mode shows the nine trajectories and the delivery recipe for each.
 
 Sunny's decisions (2026-09-28):
 - Ships as **Release 004**: analysis package, short article, and the tool page. Same shape as 002 and 003.
@@ -45,7 +45,7 @@ sliders ─► launch.js (delivery → launch) ─► flight.js (3D RK4 ODE) ─
 - Start threshold: ±1.5° launch direction.
 - Curve is scaled to carry: under 2% of carry is straight, 2 to 6% is draw or fade, over 6% is hook or slice.
 - Names read like a golfer would say them: "Push draw", "Pull hook", "Straight fade", "Straight". A secondary line gives the finish ("finishes 4 yd right").
-- Thresholds live in `data.py` and the methods note, so Justin can argue with them.
+- Thresholds live in `data.py` and the methods note, so a coach can argue with them.
 
 **Ideals:**
 - Irons and wedges: TrackMan's descent-angle and peak-height targets per club, plus the tour table's launch and spin.
@@ -114,7 +114,7 @@ Load `/frontend-design` for the tool UI and `dataviz` for the article figures. T
 - **Compare:** pin a shot, keep adjusting, see both.
 
 **Instructor extras:**
-- The URL query string holds the full state, so Justin can text a student a setup.
+- The URL query string holds the full state, so a coach can text a student a setup.
 - A fullscreen presentation mode for a TV.
 - "Reset to ideal" button.
 
@@ -133,7 +133,7 @@ Load `/frontend-design` for the tool UI and `dataviz` for the article figures. T
 5. Tiger's nine windows.
 6. How to use the tool with a student.
 
-Prose goes through `sepia`/`humanizer`, following the global writing rules. Justin gets credited or quoted only with his consent. The Benoit data stays untouched.
+Prose goes through `sepia`/`humanizer`, following the global writing rules. Nobody who tests the tool gets credited or quoted without their consent. The Benoit data stays untouched.
 
 ## Files
 
@@ -167,7 +167,7 @@ Edited:
 | 7 | Tool shell with `/frontend-design`: layout, controls, tiles, URL state | 5 |
 | 8 | Range tracer renderer on fitted art + ghost + reduced motion | 6, 7 |
 | 9 | Top/side/impact views, 9 Windows mode, Compare, presentation mode | 7 |
-| 10 | Private preview for Justin (Cloudflare preview URL). Sunny sends it; collect feedback | 8, 9 |
+| 10 | Private preview for a coach (Cloudflare preview URL). Sunny sends it; collect feedback | 8, 9 |
 | 11 | Article + figures, caption doc, peer review, prose pass | 4, 10 |
 | 12 | Site wiring (tabs, home, sitemap, llms.txt), final QA, PR for Sunny to merge | 11 |
 
@@ -188,4 +188,4 @@ Execute with `superpowers:subagent-driven-development`, same as 003. Sunny merge
   - Drive the sliders with `computer`/`form_input` and confirm the label, tiles, and tracer update.
   - Check the console is clean, the URL state round-trips, all nine windows animate, and reduced motion renders the settled state.
   - Screenshots at 375, 768, 1024, and 1440 wide go to Sunny.
-- **Human check:** Sunny, then Justin, sanity-check the numbers and labels on the preview before anything goes public.
+- **Human check:** Sunny, then a coach, sanity-check the numbers and labels on the preview before anything goes public.
