@@ -41,15 +41,15 @@ function d1() {
 }
 
 const ymd = (days = 0) => new Date(Date.now() + days * 864e5).toISOString().slice(0, 10).replaceAll("-", "");
-const code = (i) => `code-${String(i).padStart(20, "0")}`;
-const round = (over = {}) => ({ day: ymd(), mode: "regular", scores: [1, 2, 1, 2, 2, 1, 2, 4, 1], code: code(0), ...over });
+const id = (i) => `player-${String(i).padStart(20, "0")}`;
+const round = (over = {}) => ({ day: ymd(), mode: "regular", scores: [1, 2, 1, 2, 2, 1, 2, 4, 1], player: id(0), ...over });
 const setup = (over = {}) => ({ DB: d1(), LIMITER: { limit: async () => ({ success: true }) }, ...over });
 const tick = (env) => worker.scheduled({}, env, {});
 const rows = (env, table) => env.DB.db.prepare(`SELECT * FROM ${table}`).all();
 
-function send(env, body, { method = "POST", headers = {}, ...init } = {}) {
+function send(env, body, { method = "POST", path = "/round", headers = {}, ...init } = {}) {
   return worker.fetch(
-    new Request("https://scores.doglegdata.com/round", {
+    new Request(`https://scores.doglegdata.com${path}`, {
       method,
       headers: { origin: SITE, "content-type": "application/json", "cf-connecting-ip": IP, ...headers },
       body: body === undefined || typeof body === "string" || body instanceof ReadableStream ? body : JSON.stringify(body),
@@ -62,13 +62,13 @@ function send(env, body, { method = "POST", headers = {}, ...init } = {}) {
 
 test("a job that dies halfway leaves nothing, and the next one counts each round once", async () => {
   const env = setup();
-  await send(env, round({ code: code(1) }));
+  await send(env, round({ player: id(1) }));
   await tick(env);
-  await send(env, round({ code: code(2) }));
-  const before = [rows(env, "summary"), rows(env, "folded")];
+  await send(env, round({ player: id(2) }));
+  const before = [rows(env, "summary"), rows(env, "pending")];
   env.DB.failAt = 1;
   await assert.rejects(tick(env));
-  assert.deepEqual([rows(env, "summary"), rows(env, "folded")], before);
+  assert.deepEqual([rows(env, "summary"), rows(env, "pending")], before);
   env.DB.failAt = -1;
   await tick(env);
   assert.equal(rows(env, "summary")[0].rounds, 2);
@@ -82,13 +82,23 @@ test("the job is one batch, so an overlapping job cannot run between its steps",
   assert.equal(env.DB.batches.length, 1);
 });
 
-test("the job reads new rounds by id and never scans the stored ones", async () => {
+const plan = (env, sql, ...args) => env.DB.db.prepare(`EXPLAIN QUERY PLAN ${sql}`).all(...args).map((p) => p.detail);
+
+test("the job reads the waiting rounds and never the stored ones", async () => {
   const env = setup();
   await tick(env);
-  const plan = env.DB.batches[0].flatMap((sql) => env.DB.db.prepare(`EXPLAIN QUERY PLAN ${sql}`).all()).map((p) => p.detail);
-  assert.ok(plan.some((step) => step === "SEARCH rounds USING INTEGER PRIMARY KEY (rowid>?)"), plan.join("\n"));
-  // SQLite prints SEARCH for max(id), which reads one row.
-  assert.ok(!plan.some((step) => step.startsWith("SCAN rounds")), plan.join("\n"));
+  const steps = env.DB.batches[0].flatMap((sql) => plan(env, sql));
+  assert.ok(steps.some((step) => step.startsWith("SCAN pending")), steps.join("\n"));
+  assert.ok(!steps.some((step) => /\brounds\b/.test(step)), steps.join("\n"));
+});
+
+test("a request finds the player's rows by key and sorts none of them", async () => {
+  const env = setup();
+  await send(env, round());
+  await send(env, { player: id(0) }, { path: "/forget" });
+  const steps = env.DB.batches.flat().flatMap((sql) => plan(env, sql));
+  assert.ok(steps.includes("SEARCH rounds USING PRIMARY KEY (player=?)"), steps.join("\n"));
+  assert.ok(!steps.some((step) => /SCAN (rounds|summary|pending)|TEMP B-TREE/.test(step)), steps.join("\n"));
 });
 
 test("a job with no new rounds writes nothing", async () => {
@@ -101,8 +111,58 @@ test("a job with no new rounds writes nothing", async () => {
   assert.equal(changes(), before);
 });
 
-test("a round costs two row writes: the row and one index entry", () => {
-  assert.equal(d1().db.prepare("PRAGMA index_list(rounds)").all().length, 1);
+test("a round costs three row writes: stored, queued, and taken off the queue", () => {
+  const { db } = d1();
+  assert.deepEqual(db.prepare("PRAGMA index_list(rounds)").all().map((i) => i.origin), ["pk"]);
+  assert.equal(db.prepare("PRAGMA table_list(rounds)").get().wr, 1); // the key is the table
+  assert.equal(db.prepare("PRAGMA index_list(pending)").all().length, 0);
+});
+
+test("a double tap queues one round, and a request that dies halfway leaves none", async () => {
+  const env = setup();
+  await Promise.all([1, 2, 3].map((n) => send(env, round({ scores: Array(9).fill(n) }))));
+  assert.deepEqual([rows(env, "rounds").length, rows(env, "pending").length], [1, 1]);
+  for (const step of [1, 2, 3]) {
+    env.DB.failAt = step;
+    assert.equal((await send(env, round({ player: id(step) }))).status, 503);
+  }
+  assert.deepEqual([rows(env, "rounds").length, rows(env, "pending").length], [1, 1]);
+});
+
+test("the queue holds nothing that names the player", async () => {
+  const env = setup();
+  await send(env, round());
+  assert.deepEqual({ ...rows(env, "pending")[0] }, { day: ymd(), mode: "regular", scores: "121221241" });
+});
+
+test("one job folds famous putts and nines together", async () => {
+  const env = setup();
+  await send(env, round({ mode: "famous", scores: [1] }));
+  await send(env, round());
+  await tick(env);
+  await send(env, round({ mode: "famous", scores: [2], player: id(1) }));
+  await send(env, round({ player: id(1) }));
+  await tick(env);
+  const got = rows(env, "summary").map((r) => [r.mode, r.rounds, r.totals, r.one_putts]);
+  assert.deepEqual(got, [
+    ["famous", 2, '{"1":1,"2":1}', "[1,0,0,0,0,0,0,0,0]"],
+    ["regular", 2, '{"16":2}', "[2,0,2,0,0,2,0,0,2]"],
+  ]);
+});
+
+test("a damaged cookie counts as none, and one from another name is ignored", async () => {
+  const env = setup();
+  for (const cookie of ["__Host-player=<b>", "__Host-player=", "player=someone-else-000000", "a__Host-player=someone-else-000000", ";;="]) {
+    assert.equal((await send(env, round(), { headers: { cookie } })).status, 200, cookie);
+    assert.equal((await send(env, round({ player: "bad" }), { headers: { cookie } })).status, 400, cookie);
+  }
+  assert.deepEqual(rows(env, "rounds").map((r) => r.player), [id(0)]);
+});
+
+test("a refused call sets no cookie", async () => {
+  for (const [env, body] of [[setup(), round({ mode: "x" })], [setup(), "{"], [{}, round()]]) {
+    assert.equal((await send(env, body)).headers.get("set-cookie"), null);
+  }
 });
 
 test("folds spread over many jobs match a plain count", async () => {
@@ -114,12 +174,12 @@ test("folds spread over many jobs match a plain count", async () => {
     const putts = scores.reduce((a, b) => a + b, 0);
     totals[putts] = (totals[putts] ?? 0) + 1;
     scores.forEach((p, h) => { if (p === 1) onePutts[h] += 1; });
-    await send(env, round({ code: code(i), scores }));
+    await send(env, round({ player: id(i), scores }));
     if (i % 17 === 0) await tick(env);
   }
   await tick(env);
-  const got = await (await send(env, round({ code: code(999) }))).json();
-  assert.deepEqual(got, { rounds: 120, totals, one_putts: onePutts });
+  const got = await (await send(env, round({ player: id(999) }))).json();
+  assert.deepEqual([got.rounds, got.totals, got.one_putts], [120, totals, onePutts]);
 });
 
 test("rounds still count when the job runs days late", async (t) => {
@@ -129,7 +189,7 @@ test("rounds still count when the job runs days late", async (t) => {
   t.mock.timers.enable({ apis: ["Date"], now: Date.now() + 4 * 864e5 });
   await tick(env);
   assert.deepEqual(rows(env, "summary").map((r) => [r.day, r.rounds]), [[day, 1]]);
-  assert.equal((await send(env, round({ day, code: code(2) }))).status, 400);
+  assert.equal((await send(env, round({ day, player: id(2) }))).status, 400);
 });
 
 test("refuses a body that is not JSON", async () => {
@@ -167,7 +227,7 @@ test("refuses origins that look like the site, on the preflight too", async () =
   }
 });
 
-test("the preflight allows a JSON POST and costs neither a limit count nor a query", async () => {
+test("the preflight allows a JSON POST with the cookie, and costs neither a limit count nor a query", async () => {
   let counted = 0;
   const env = setup({ LIMITER: { limit: async () => { counted += 1; return { success: true }; } } });
   const res = await send(env, undefined, {
@@ -177,6 +237,7 @@ test("the preflight allows a JSON POST and costs neither a limit count nor a que
   assert.equal(res.status, 204);
   assert.match(res.headers.get("access-control-allow-methods"), /POST/);
   assert.match(res.headers.get("vary"), /origin/i);
+  assert.equal(res.headers.get("access-control-allow-credentials"), "true");
   assert.deepEqual([counted, env.DB.batches.length], [0, 0]);
 });
 
@@ -192,6 +253,7 @@ test("the page can read every refusal", async () => {
   for (const [status, res] of answers) {
     assert.equal(res.status, status);
     assert.equal(res.headers.get("access-control-allow-origin"), SITE);
+    assert.equal(res.headers.get("access-control-allow-credentials"), "true");
     assert.equal(typeof (await res.json()).error, "string");
   }
 });

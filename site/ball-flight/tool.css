@@ -60,7 +60,7 @@
 .win .picture { height: 100%; min-height: 0; background: var(--fair); }
 .win { height: clamp(112px, (100vh - 400px) / 3, 280px); }
 .win .picture svg { height: 100%; }
-.win:hover { background: #fff; }
+@media (hover: hover) { .win:hover { background: #fff; } }
 .win[aria-pressed="true"] { background: var(--gd); color: #fff; box-shadow: 0 0 0 4px var(--gd); }
 .win.is-flying { box-shadow: 0 0 0 4px var(--red); }
 .recipe { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; text-align: center; font-weight: 600; font-size: 15px; line-height: 1.3; }

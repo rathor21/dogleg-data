@@ -118,7 +118,7 @@ scripts/seo/prerender.mjs.
 .picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin-bottom: 8px; }
 .picks .btn { padding-inline: 8px; font-weight: 600; }
 .picks .btn[aria-pressed="true"] { background: var(--g); color: #fff; }
-.picks .btn[aria-pressed="true"]:hover { background: var(--gd); }
+@media (hover: hover) { .picks .btn[aria-pressed="true"]:hover { background: var(--gd); } }
 .restore { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 14px; }
 /* The research: the effect, its source and range, then what it means. */
 .fold > .res { gap: 0; max-width: none; margin-bottom: 18px; }
@@ -184,6 +184,7 @@ scripts/seo/prerender.mjs.
   <div class="wrap">
     <a class="logo" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 28V14Q8 8 14 8H21" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/><circle cx="27" cy="8" r="3.8" fill="#f6b3c6"/></svg>Dogleg Data</a>
     <nav class="site-nav" aria-label="Primary">
+      <a href="../games/">Games</a>
       <a href="../tools/">Tools</a>
       <a href="../#research">Research</a>
       <a href="../about/#method">Method</a>
@@ -384,6 +385,7 @@ scripts/seo/prerender.mjs.
     <div>
       <p>Free golf tools and research for handicaps 0 to 30. You can use any chart if you credit us.</p>
       <nav class="foot-links" aria-label="Footer">
+        <a href="../games/">Games</a>
         <a href="../tools/">Tools</a>
         <a href="../#research">Research</a>
         <a href="../about/">About and method</a>

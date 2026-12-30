@@ -1,27 +1,53 @@
-// Score service for Nine Greens, the "You vs. everyone" line.
+// Score service for Nine Greens: one counted round a day for each player and
+// mode, that player's rounds over time, and the "You vs. everyone" totals.
 //
-//   POST /round   { day, mode, scores, code } -> { rounds, totals, one_putts }
+//   POST /round   { day, mode, scores, player } -> { rounds, totals, one_putts, counted, yours, history }
+//   POST /forget  { player } -> { forgotten }
 //   each minute   add new rounds to the summary rows
 //
+// A player id is all it takes to read or delete that player's rounds. It leaves
+// here in the caller's own cookie and nowhere else: no body, no error, no log.
 // The caller's address is the rate limiter's key and goes nowhere else. Never
 // log a request or an error here.
 
 const ORIGINS = ["https://doglegdata.com", "https://www.doglegdata.com"];
-const MODES = ["regular", "major"];
+const HOLES_IN = { regular: 9, major: 9, famous: 1 };
 const HOLES = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-const MAX_BODY_BYTES = 1024; // a round with the longest code takes under 200
+const HISTORY = 400;
+const MAX_BODY_BYTES = 1024; // a round with the longest id takes under 200
 const DAY_MS = 24 * 60 * 60 * 1000;
+const PLAYER_ID = /^[A-Za-z0-9_-]{16,64}$/;
 
-const INSERT_ROUND = `
-  INSERT INTO rounds (day, mode, scores, code) VALUES (?, ?, ?, ?)
-  ON CONFLICT (day, mode, code) DO NOTHING`;
+// __Host- makes the browser refuse the cookie unless it is Secure, for the whole
+// path and for this host alone. Browsers keep a cookie 400 days at most.
+const COOKIE = "__Host-player";
+const COOKIE_RULES = "Path=/; Secure; HttpOnly; SameSite=Lax";
+const COOKIE_SECONDS = 400 * 24 * 60 * 60;
+
+// Runs before STORE in one transaction, so a round waits for the job only if it
+// is the one STORE keeps.
+const QUEUE = `
+  INSERT INTO pending (day, mode, scores)
+  SELECT ?2, ?3, ?4
+  WHERE NOT EXISTS (SELECT 1 FROM rounds WHERE player = ?1 AND day = ?2 AND mode = ?3)`;
+
+const STORE = `
+  INSERT INTO rounds (player, day, mode, scores) VALUES (?1, ?2, ?3, ?4)
+  ON CONFLICT (player, day, mode) DO NOTHING
+  RETURNING 1`;
 
 const READ_SUMMARY = "SELECT rounds, totals, one_putts FROM summary WHERE day = ? AND mode = ?";
 
-// Adds each round past folded.last_id to its day and mode. The inner query
-// groups by the round's putts, which gives the outer one the totals.
-// makes SQLite start at the mark by id. Without it the planner picks the UNIQUE
-// index and reads every stored round each minute.
+// The key read backward, so there is nothing to sort.
+const READ_HISTORY = `
+  SELECT day, mode, scores FROM rounds WHERE player = ?
+  ORDER BY day DESC, mode DESC LIMIT ${HISTORY}`;
+
+const FORGET = "DELETE FROM rounds WHERE player = ? RETURNING 1";
+
+// Adds the waiting rounds to their day and mode. The inner query groups by the
+// round's putts, which gives the outer one the totals. A digit past the end of
+// scores reads as empty and adds 0, so one hole and nine take the same path.
 const FOLD = `
   INSERT INTO summary (day, mode, rounds, totals, one_putts)
   SELECT day, mode, sum(n), json_group_object(putts, n), json_array(${HOLES.map((h) => `sum(h${h})`)})
@@ -29,8 +55,7 @@ const FOLD = `
     SELECT day, mode, count(*) AS n,
       CAST(${HOLES.map((h) => `substr(scores, ${h}, 1)`).join(" + ")} AS TEXT) AS putts,
       ${HOLES.map((h) => `sum(substr(scores, ${h}, 1) = '1') AS h${h}`)}
-    FROM rounds NOT INDEXED
-    WHERE id > (SELECT last_id FROM folded)
+    FROM pending
     GROUP BY day, mode, putts
   )
   WHERE true
@@ -50,17 +75,22 @@ const FOLD = `
       (h) => `json_extract(one_putts, '$[${h - 1}]') + json_extract(excluded.one_putts, '$[${h - 1}]')`,
     )})`;
 
-const MOVE_MARK = `
-  UPDATE folded SET last_id = (SELECT max(id) FROM rounds)
-  WHERE last_id < (SELECT max(id) FROM rounds)`;
+const EMPTY_QUEUE = "DELETE FROM pending";
+
+const PATHS = { "/round": postRound, "/forget": postForget };
 
 export default {
   async fetch(request, env) {
-    if (new URL(request.url).pathname !== "/round") return answer(404, { error: "not found" });
+    const { pathname } = new URL(request.url);
+    if (!Object.hasOwn(PATHS, pathname)) return answer(404, { error: "not found" });
     const origin = request.headers.get("origin");
     if (!ORIGINS.includes(origin)) return answer(403, { error: "not allowed" });
 
-    const cors = { "access-control-allow-origin": origin, vary: "Origin" };
+    const cors = {
+      "access-control-allow-origin": origin,
+      "access-control-allow-credentials": "true",
+      vary: "Origin",
+    };
     if (request.method === "OPTIONS") {
       return new Response(null, {
         status: 204,
@@ -76,39 +106,68 @@ export default {
       return answer(405, { error: "use POST" }, { ...cors, allow: "POST, OPTIONS" });
     }
     try {
-      const [status, body] = await postRound(request, env);
-      return answer(status, body, cors);
+      const [status, body, headers] = await post(request, env, PATHS[pathname]);
+      return answer(status, body, { ...cors, ...headers });
     } catch {
       return answer(503, { error: "try again later" }, cors);
     }
   },
 
-  // D1 runs a batch as one transaction, and one transaction at a time. The mark
-  // moves with the summaries or not at all, so a job that dies halfway leaves
-  // nothing behind, and an overlapping job starts from the moved mark.
+  // D1 runs a batch as one transaction, and one transaction at a time. Rounds
+  // leave the queue as they join the summary or not at all, so a job that dies
+  // halfway leaves nothing behind, and an overlapping job finds the queue empty.
   async scheduled(_event, env) {
-    await env.DB.batch([env.DB.prepare(FOLD), env.DB.prepare(MOVE_MARK)]);
+    await env.DB.batch([env.DB.prepare(FOLD), env.DB.prepare(EMPTY_QUEUE)]);
   },
 };
 
-async function postRound(request, env) {
+/** The checks both paths share. The cookie's id wins over the body's. */
+async function post(request, env, handle) {
   if (!(await underLimit(request, env))) return [429, { error: "too many calls" }];
   if (!/^application\/json\s*(;|$)/i.test(request.headers.get("content-type") ?? "")) {
     return [400, { error: "send JSON" }];
   }
   const text = await readBody(request);
   if (text === null) return [413, { error: "too long" }];
-  const round = parseRound(text);
-  if (!round) return [400, { error: "not a round" }];
+  const body = parseObject(text);
+  if (!body) return [400, { error: "send a JSON object" }];
+  const player = cookiePlayer(request) ?? goodPlayer(body.player);
+  if (!player) return [400, { error: "no player" }];
+  return handle(env.DB, player, body);
+}
 
-  const { day, mode, scores, code } = round;
-  const [, { results }] = await env.DB.batch([
-    env.DB.prepare(INSERT_ROUND).bind(day, mode, scores.join(""), code),
-    env.DB.prepare(READ_SUMMARY).bind(day, mode),
+async function postRound(db, player, body) {
+  if (!isRound(body)) return [400, { error: "not a round" }];
+  const { day, mode } = body;
+  const row = [player, day, mode, body.scores.join("")];
+  const [, stored, summary, history] = await db.batch([
+    db.prepare(QUEUE).bind(...row),
+    db.prepare(STORE).bind(...row),
+    db.prepare(READ_SUMMARY).bind(day, mode),
+    db.prepare(READ_HISTORY).bind(player),
   ]);
-  const row = results[0];
-  if (!row) return [200, { rounds: 0, totals: {}, one_putts: HOLES.map(() => 0) }];
-  return [200, { rounds: row.rounds, totals: JSON.parse(row.totals), one_putts: JSON.parse(row.one_putts) }];
+  const totals = summary.results[0] ?? { rounds: 0, totals: "{}", one_putts: JSON.stringify(HOLES.map(() => 0)) };
+  // Open days are the newest a history can hold, so the round that stands is always in it.
+  const standing = history.results.find((r) => r.day === day && r.mode === mode);
+  return [
+    200,
+    {
+      rounds: totals.rounds,
+      totals: JSON.parse(totals.totals),
+      one_putts: JSON.parse(totals.one_putts).slice(0, HOLES_IN[mode]),
+      counted: stored.results.length === 1,
+      yours: [...standing.scores].map(Number),
+      history: history.results.map((r) => [r.day, r.mode, r.scores]),
+    },
+    { "set-cookie": `${COOKIE}=${player}; Max-Age=${COOKIE_SECONDS}; ${COOKIE_RULES}` },
+  ];
+}
+
+// A round still in the queue stays there and counts. The day's totals come out
+// the same whether the job ran before the player asked or after.
+async function postForget(db, player) {
+  const [{ results }] = await db.batch([db.prepare(FORGET).bind(player)]);
+  return [200, { forgotten: results.length }, { "set-cookie": `${COOKIE}=; Max-Age=0; ${COOKIE_RULES}` }];
 }
 
 // No limiter, or one that fails, lets the call through. The game's rank matters
@@ -136,23 +195,32 @@ async function readBody(request) {
   return text + decoder.decode();
 }
 
-function parseRound(text) {
-  let round;
+function parseObject(text) {
   try {
-    round = JSON.parse(text);
+    const body = JSON.parse(text);
+    return body !== null && typeof body === "object" ? body : null;
   } catch {
     return null;
   }
-  const { day, mode, scores, code } = round ?? {};
-  const ok =
+}
+
+const goodPlayer = (id) => (typeof id === "string" && PLAYER_ID.test(id) ? id : null);
+
+/** The id in the caller's cookie, or null. A damaged one counts as none. */
+function cookiePlayer(request) {
+  const pairs = (request.headers.get("cookie") ?? "").split(";").map((pair) => pair.trim());
+  return goodPlayer(pairs.find((pair) => pair.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1));
+}
+
+function isRound({ day, mode, scores }) {
+  return (
     openDays().includes(day) &&
-    MODES.includes(mode) &&
+    typeof mode === "string" &&
+    Object.hasOwn(HOLES_IN, mode) &&
     Array.isArray(scores) &&
-    scores.length === HOLES.length &&
-    scores.every((putts) => Number.isInteger(putts) && putts >= 1 && putts <= 9) &&
-    typeof code === "string" &&
-    /^[A-Za-z0-9_-]{16,64}$/.test(code);
-  return ok ? { day, mode, scores, code } : null;
+    scores.length === HOLES_IN[mode] &&
+    scores.every((putts) => Number.isInteger(putts) && putts >= 1 && putts <= 9)
+  );
 }
 
 /** Yesterday, today and tomorrow in UTC, as YYYYMMDD. A player's local date is always one of them. */

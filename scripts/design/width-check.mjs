@@ -25,7 +25,7 @@ function look() {
   const out = [];
   const root = document.documentElement;
   if (root.scrollWidth > root.clientWidth) out.push("the page scrolls sideways");
-  for (const column of document.querySelectorAll(".duo > *, .after > *, .fold, .answers, .controls")) {
+  for (const column of document.querySelectorAll(".duo > *, .after > *, .fold, .answers, .controls, .seg")) {
     const box = column.getBoundingClientRect();
     if (!box.width) continue;
     for (const el of column.querySelectorAll("*")) {

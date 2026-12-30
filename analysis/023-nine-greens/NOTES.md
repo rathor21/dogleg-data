@@ -73,3 +73,67 @@
 - Checked by script at 390 px on one day's nine: 15 putts on holes 2, 4, 7 and 9 of the regular round and hole 4 of The Major. Each was played through, reloaded in mid-roll, and left for Practice in mid-roll. 14 earned a mark, and all 14 kept it both ways. Main lost all 14 on a reload.
 - Finding the putt that goes in now runs at release, before the first frame of the roll. It takes 3 ms on a laptop, 22 ms at worst, by the earlier measurement. Not timed again.
 - `check.mjs nine-greens --queue` exit 0: 327 tests, parity, 26 page states, 97 queue entries. `measure.mjs nine-greens/ --gate` exit 0.
+
+## Checks added (2026-12-30)
+
+- `parity.mjs` tests `missSide` on putts in 36 directions, from a ball away from the middle of the green. Until now every test putt ran along x, so a bug that swapped `cup[0]` for `cup[1]` passed.
+- `check.mjs nine-greens` counts the arrows on the green map in the pixels, on all nine holes of both modes at 1024 x 768, 1280 x 720 and 1366 x 768. The 252 greens in the calendar draw 5 to 26 at 1024 x 768. The page that failed the gate on PR #211 draws none. Fewer than 3 fails.
+- `export.py` does not write `results/nines.csv`, which is kept by hand, though `CONTRACT.md` lists it under the export.
+
+## Score sending held, then turned on (2026-12-30, issue 220)
+
+- PR #222 stopped the page on main from sending rounds, because the live score service wanted `player` and that page sent `code`. The second release sends `player` and its privacy text names the request logs, so the hold (`SENDING` in `memory.js`) is gone.
+
+## The second release: front and center
+
+- 2026-12-30. Sunny asked for the game to lead the site. [SPEC_2.md](SPEC_2.md) is the spec. Agents built it side by side, one writer for each file. What was built:
+  - The level runs from +10 to past 30. From a Tour pro to a 15 handicap it follows the putts real golfers take, and past 15 the scale is ours.
+  - The result names a known golfer at that handicap, each with a source ([PEOPLE.md](PEOPLE.md)).
+  - One round a day counts for each game. The score service is live and keeps them under a random id.
+  - The rank, the chart of everyone's putts, a friend's card in the link, streaks that bend, badges and a record.
+  - Nineteen famous putts on their real greens ([FAMOUS.md](FAMOUS.md)): one on the 9th each day, and one a day in a mode of its own.
+  - The home page leads with the game, and `/games/` lists the three ways to play.
+
+## Three reviews before the release
+
+- 2026-12-30. Three agents who had built none of it read the claims, hunted for bugs and played it. The fixes went to two builders, one for the model and the site pages and one for the game page.
+- **The claims.** The worst was the rank. It counted a tie as half, and most of a day's players share a few totals. With 40 of 100 players on the best score it said "Top 20%" to all 40. Ties now count in full, and `test_every_rank_is_true_with_ties` counts the rounds behind each line on 400 made-up days. Also caught:
+  - A table column printed NaN.
+  - Both level tables assumed a 6-foot 9th, which nobody plays any more. The same slip was in `daily.csv`: it now has 184 putts, 85 holed by the count and 15 aimed at the cup.
+  - On 2027-01-16 the mix had two greens from Whistling Straits. `greens/build.py calendar` now trades that day's 9th with the nearest day that breaks no rule, and only 01-16 and 01-17 changed.
+  - Privacy lines that were true before the round was sent and false after.
+- **The bugs.** The first wrong step behind the worst one: `save()` in `memory.js` wrote the whole memory as it was when the page opened. A second tab, or a page the back button brought back, then wiped finished rounds and the player's id, or undid a delete. Also caught: a round finished with no signal never reached the database, a late answer brought deleted scores back, and a clock that moved back a day lost the round being played.
+- **The play test.** A new player most often lands past 30, and there the result named no golfer. Now it says "Closest on our list" and one of the three people from 26.5 to 30.3. The advice was in inches while the screen showed no inches. The words of the famous story ran over the numbers behind them.
+- Chosen here: past 30, "closest" covers three people so the name can change from day to day. Zerkaa, at 30.3, is the nearest of them.
+- **Not verified.**
+  - No real phone has run this release. Every screen came from headless Chromium.
+  - No real thumb stands behind the scale. The misses it is centered on come from simulated players.
+  - Safari: the 400-day cookie, the share sheet and the page the back button brings back.
+  - The rank on a real day with 50 rounds or more. The lines come from tests and made-up totals.
+
+## The second release, moved to a clean branch
+
+- 2026-12-30, conductor. PR #218 passed the gate on the game and failed on two points: a section of `PEOPLE.md`, and conflicts with main. This branch starts from main and carries #218's files as one commit.
+  - `PEOPLE.md` names nobody who is off the list, and does not say what a search found about anyone on it. `people.test.mjs` had a list of names too. It now checks that the page and the log's table hold the same people at the same handicaps.
+  - From #223 the home page band and the second sitemap and `llms.txt` entries are gone. `SENDING` is gone.
+  - `CONTRACT.md`: amendments two to four are marked accepted, and item 5 says a round with no answer may go again in the same visit.
+  - "Martin Kaymer took 1." no longer breaks before the 1.
+- Checks on the merged files: `check.mjs nine-greens --queue` with the home, games, tools, about and 404 pages: all pass (427 tests, parity, export, 102 game states, 97 queue entries). `measure.mjs --gate` on the same six pages: exit 0. JavaScript tests: 335 of 335. `home-check.mjs`: exit 0. `play-nine.mjs` by mouse, touch and keyboard, and one famous putt: PASS, no page errors.
+- Not fixed, so the judge run stands: no game button on the first screen of the phone and tablet results (c2), and the source line cut by the screen edge on first load (c7).
+
+## After the pass on PR #224
+
+- 2026-12-30, conductor. The two follow-ups the gate left, and one color.
+  - **The four games after a round (c2).** They sat under the whole result, at 976 to 1361 px on a phone 844 px tall. On a tablet, and on a phone 760 px tall or more, they now come first. A shorter phone keeps them last, because the share button has to stay on its first screen: at 760 px, with a friend's card and the longest rank line, that button ends at 741 px on a 360 px wide screen.
+  - **The source line cut in play (c7).** The number taken off the screen height in `--view` left too little room under the view. On a laptop the line fit from the second hole on and was cut on the first putt, whose two links make the page 13 px taller. On a phone it was cut on every hole. The view gives up 26 px on a phone (33 for a famous putt), 20 on a tablet and 12 on a laptop, and the maps on a tablet 24. On a phone and a tablet "Not connected with any golf course or player" has its own line, so a phone shows the source line whole and that one just below.
+  - **Hover colors after a tap.** `.fold summary` in `dd.css` and `.as-link` change color only under a mouse. A tap on a fold heading left it green on main and leaves it as it was here, on three pages.
+- Not changed: a phone under 706 px tall, or held sideways, and a laptop 1024 x 768 still show the source line below the first screen. A phone under 760 px tall still shows no game button beside the result of a nine.
+
+## After the pass on PR #225
+
+- 2026-12-30, conductor. The two sizes the gate left, and two faults found on the way.
+  - **A famous putt on a narrow phone.** Under 390 px wide the line over the putt takes two rows, so the source line ended 16 px past the screen on every phone from 740 px tall. The view gives up 20 px there.
+  - **The 9th hole on a phone under 400 px wide.** The golfer, the year and the event made the advice four rows long, and the source line ended 20 px past the screen. A phone now names the golfer alone. The story just before has the year and the event.
+  - **A 768 x 1024 tablet.** The view is at its smallest there, so the maps give up 42 px on a tablet up to 1076 px tall.
+  - **"Practice" stuck out of the bar of games** by up to 19 px on a phone 360 to 378 px wide, live since the release. "The Major" is "Major" there now, as it was under 360 px. `width-check.mjs` did not look inside button bars. It does now: it fails on the old page and passes on this one and on every other page.
+- Measured with each of the 19 famous golfers' names on the 9th hole, at 360 x 760, 375 x 812, 390 x 844 and 768 x 1024: the source line fits every time.

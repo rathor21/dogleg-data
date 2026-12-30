@@ -51,7 +51,8 @@ def same(a, b):
 
 
 @pytest.mark.parametrize("fn,least", [
-    ("expected_putts", 64), ("level", 200), ("result_line", 60), ("share_text", 20), ("rank_line", 20), ("arrows", 10),
+    ("expected_putts", 64), ("level", 400), ("famous_shift", 10), ("band_putts", 2), ("tile", 42), ("golfer", 42),
+    ("result_line", 60), ("share_text", 40), ("famous_line", 4), ("share_link", 8), ("top_share", 20), ("rank_line", 20), ("arrows", 10),
     ("side_value", 10), ("plays_like_ft", 20), ("dot_speed", 20), ("grade", 60), ("count_in", 40), ("break_in", 20), ("side_word", 20), ("state_from_url", 60)])
 def test_fixture_is_fresh_and_wide(fn, least):
     """Each row is {"args": [...], "result": ...}, the arguments in the Python order."""
@@ -92,7 +93,7 @@ def test_results_levels():
     num = lambda s, to: to(s) if s else None
     r = rows("levels.csv")
     assert {(x["mode"], x["key"]) for x in r} == {(m, k) for m in g.LENGTHS for k in (
-        "tour", "scratch", "1-5", "6-10", "11-15", "16-20", "21-25", "26-30", "30+")}
+        "better", "tour", "plus", "scratch", "1-5", "6-10", "11-15", "16-20", "21-25", "26-30", "30+")}
     for x in r:
         v = g.level(x["mode"], int(x["putts"]), num(x["miss_ft"], float))
         assert (v["key"], v["number"], v["name"]) == (x["key"], num(x["number"], int), x["name"]), x
@@ -108,15 +109,15 @@ def test_results_count_beats_no_read():
 
 
 def test_results_daily():
-    """Every first putt of the regular nines. A player who follows the count beats one who aims at the cup on each hole that breaks."""
+    """The first putts on holes 1 to 8 of the regular nines: the 9th is a famous putt. A player who follows the count beats one who aims at the cup on each hole that breaks."""
     r = rows("daily.csv")
-    assert [(int(x["hole"]), int(x["ft"])) for x in r] == list(enumerate(g.LENGTHS["regular"], 1))
+    assert [(int(x["hole"]), int(x["ft"])) for x in r] == list(enumerate(g.LENGTHS["regular"][:8], 1))
     assert all(int(x["count_holed"]) >= int(x["straight_holed"]) for x in r)
     assert sum(int(x["count_holed"]) for x in r) >= 0.45 * sum(int(x["putts"]) for x in r)
 
 
 def test_results_nines():
-    files = {f[:-5] for f in os.listdir(os.path.join(REPO, "site", "nine-greens", "data"))} - {"days", "practice"}
+    files = {f[:-5] for f in os.listdir(os.path.join(REPO, "site", "nine-greens", "data")) if not f.startswith("famous")} - {"days", "practice"}
     r = rows("nines.csv")
     assert {x["nine"] for x in r} == files and all(x["looked_at_by"] and x["date"] and x["note"] for x in r)
 

@@ -19,6 +19,34 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - A miss that went by the hole says "Missed low" or "Missed high", and the line under the result counts them.
 - `results/daily.csv` is new: the count on every regular first putt.
 
+**Amended 2026-12-30, a second time, accepted by the evaluator**, for the model half of [SPEC_2.md](SPEC_2.md).
+
+- `level`: a round can read better than a 0 handicap, down to -10, printed `+10`. Putts and misses make one number on a curve, and the number picks the name. Before, the putts alone picked the name.
+- The curve follows what real golfers take, from a Tour pro to a 15 handicap. Past 15 it is ours. A Tour pro is -5.4, from S43, where SPEC_2 guessed -5.5. That moves a plus handicap by one in about 3 of 100 cases.
+- `rank_line` returns `None` below the middle. `share_text` has a new five-line shape. `state_from_url` takes `m=famous` and returns `c`, a friend's card.
+- New: `famous_shift`, `band_putts`, `tile`, `golfer`, `famous_line`, `share_link`, `top_share`.
+- The page parts of SPEC_2 are in the third amendment.
+
+**Amended 2026-12-30, a third time, accepted by the evaluator**, for the page half of [SPEC_2.md](SPEC_2.md).
+
+- The browser keeps one list of the rounds that count, `{d, m, s, h}`, and works out the streak, the average, the badges and the ball colors from it. What the first release stored is carried over (`memory.js`, `tests/memory.test.mjs`).
+- The hole on the sign is the hole on the card. A famous putt on the last hole keeps the number of the hole it stands in for, 9 or 18, and the story names the hole it was hit on.
+- `screen()` in `view.js` and `export.py` gives `file`, `card`, `status` and either `sign`, `putt` and `coach` or `result`. `where` and `example` are gone.
+- A new player's first hole shows no arrows, no help buttons and no green speed. They come with the second hole, or with the first miss.
+- A putt over 50 feet gets a read in words, since the count falls short there, and the dot says how far left or right of the cup it points.
+- The chart of everyone's putts needs 50 rounds, as the rank does. On a phone it sits under the share button, so the button does not move when the answer comes in.
+- Opening today's finished card sends the round once more. The service keeps the first one, and the page gets the latest totals. Item 5 of "The page" below changes with it.
+
+**Amended 2026-12-30, a fourth time, accepted by the evaluator**, after three reviews of the release. `NOTES.md`, "Three reviews before the release", says what they caught.
+
+- `rank_line` and `top_share` count ties in full, so each line is true on a day when many share a total. "Better than" is now "Level with or better than".
+- `share_text`: a one-putt on the famous 9th of the regular nine adds a line, "I holed J.J. Spaun's 64-footer." Pass the row of `famous.json` as `famous`. Past 30 it leaves the golfer out.
+- `results/daily.csv` has holes 1 to 8 only. The 9th is a famous putt, so its old 6-footer is never played.
+- A Saturday mix never has its famous 9th on a course that is among its first eight.
+- Past a 30 handicap the page names a golfer from the top of the list, with the words "Closest on our list".
+- The regular nine is "Today's nine" everywhere the page names it, and a second go is a "Replay".
+- A counted round that never reached the service goes out again, in the same visit or a later one, while the service still takes its day. Item 5 of "The page" changes with it.
+
 ## Corrections to the spec
 
 1. **Expected putts above a 10 handicap.** The spec's table (16.73 / 16.93 / 17.18 / 17.24 at 15 to 30) does not follow from the rule it states. The source for three-putts from 20 feet and out (015 S11) prints three groups, 1-5, 6-10 and 11-15, and says "not given" past 15. The rule is now: put each group at its middle (3, 8, 13), draw straight lines between them, and hold the end values outside. The table under "Reference values" replaces the spec's.
@@ -40,7 +68,7 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 Also fixed here:
 
 9. **An example round is labeled.** A round opened with `r=` has no real stopping points, so the page prints "Example round. It does not count." and draws positions that fit the digits. It never writes to the streak, the average or the score service.
-10. **The share text names the level**, and the nickname from handicap 1 up. A Tour pro and a scratch golfer carry no nickname there, since it repeats the level.
+10. **The share text names the level**, then a known golfer at it, or the nickname when there is none. A scratch golfer carries no nickname there, since it repeats the level.
 11. **"A" and "an".** An 8, an 11 and an 18 handicap.
 12. **A link to The Major** opens the regular nine, with a line saying why, until the reader has finished that day's regular nine. A link that carries `r=` opens The Major as asked.
 13. **"A person looks at each nine."** `results/nines.csv` names who looked at the drawn greens and maps of each nine. An agent that viewed the images may be named, as an agent. Never write that a person looked when none did.
@@ -60,10 +88,16 @@ The tests put this folder on `sys.path` and import `greens`. Standard library on
 | `one_putt_pct(ft, who)` | percent. 015's `make` to 14 ft; then 12 below 25 ft and 6 from 25 ft, capped at the rate from 14 ft. Tour: 015's curve |
 | `three_putt_pct(ft, who)` | percent. 2 to 14 ft (G12, an assumption); then the rule in correction 1, the 20-25 ft row below 25 ft and the 25+ ft row from 25 ft. Tour: 015 S3, lower band edge included |
 | `expected_putts(mode, who)` | the sum over the nine of 2, less the one-putt rate, plus the three-putt rate. Not rounded |
-| `level(mode, putts, miss_ft=None)` | `{"key", "number", "name", "tagline"}`, by "The level" below |
-| `result_line(mode, putts, miss_ft=None, course=None)` | "You putted like a 12 handicap at Bethpage Black." No course means "on today's mix" |
-| `share_text(mode, scores, day, miss_ft=None, course=None)` | four lines, as in the tests |
-| `rank_line(putts, totals)` | `totals` maps a total to its rounds. Ties count half, half up, 99 at most; under 50 rounds, "You are one of the first 50 today." |
+| `level(mode, putts, miss_ft=None, shift=0)` | `{"key", "number", "name", "tagline"}`, by "The level" below. A plus handicap is below 0, and `None` is past 30 |
+| `famous_shift(ft)` | putts a famous 9th of this length costs a 15 handicap over the 6-footer it replaces |
+| `LEVELS`, `band_putts(mode)` | rows of best number, worst number, key, name, tagline; and `{"key", "fewest", "most"}` for each, the totals that can reach it |
+| `tile(number)`, `golfer({"number"})` | `+3`, `Scratch`, `12`, `30+`; "a +3 handicap", "a scratch golfer", "a 12 handicap", "a 30-plus handicap" |
+| `result_line(mode, putts, miss_ft=None, course=None, shift=0)` | "You putted like a 12 handicap at Bethpage Black." No course means "on today's mix" |
+| `famous_line(putts, player, took=1)` | "You holed it in 1, same as J.J. Spaun." or "You took 2. J.J. Spaun took 1." |
+| `share_link(mode, day, scores)` | the https address with `d`, `m` unless regular, and `c`, the card |
+| `share_text(mode, scores, day, miss_ft=None, course=None, shift=0, person=None, top=None, famous=None)` | five lines, by "The share text" below, and a sixth for a holed famous 9th. `mode` may be `"famous"`, with one score. `famous` is the row of `famous.json`: the putt in Famous putts, the 9th in the regular nine |
+| `top_share(putts, totals)` | the share of rounds with as many putts or fewer, ties in full, rounded up, 1 at least. `None` under 50 rounds |
+| `rank_line(putts, totals)` | `totals` maps a total to its rounds. Under 50 rounds, "You are one of the first 50 today." With `top_share` at 25 or less, "Top N% of players today". Else `b` is the share with as many putts or more, rounded down: from 50, "Level with or better than b% of players today", and below 50 `None` |
 | `arrows(slope_pct)` | none under 0.5%, else the nearest whole percent (half up), 4 at most |
 | `side_value(angle_deg)` | angle between arrow and line, 0 to 90: 0 below 22.5, 0.5 below 67.5, else 1 |
 | `count_read(ground, ball, hole)` | `squares` (from the cup's square to the ball's, both included), `count`, `aim_in`. Plus means aim left |
@@ -72,31 +106,64 @@ The tests put this folder on `sys.path` and import `greens`. Standard library on
 | `roll(ground, ball, v, hole=None, stimp=10)` | `holed`, `end`, `path` (rows of t, x, y, speed), `off_green`, `lie` (where the next putt starts) |
 | `solve(ground, ball, hole, stimp)` | a launch velocity `(vx, vy)` that goes in, near the middle of the cup |
 | `grade(hole_ft, pull_ft, pull_deg, right_ft, right_deg, reached)` | `pace`, `aim`, `text`. Degrees count up to the left, and the text gives inches at the hole ("far" from 45 degrees). The pace allowance is the wider of 1.5 ft and 10% |
-| `day_entry(calendar, day)` | the entry for `YYYYMMDD`, repeating; `None` before the first day |
-| `state_from_url(qs, launch, today)` | `{"d", "m", "r"}`. A bad or missing key falls back alone; the first of two wins; percent escapes decode |
+| `day_entry(calendar, day)` | the entry for `YYYYMMDD` with every key it holds, repeating; `None` before the first day |
+| `state_from_url(qs, launch, today)` | `{"d", "m", "r", "c"}`. `m` is regular, major, famous or practice. `r` is an example round: one digit in famous, none in practice. `c` is a friend's card: nine digits from 1 to 9, one in famous, none in practice. A bad or missing key falls back alone; the first of two wins; percent escapes decode |
 | `load_nine(path)` | the decoded file, below |
 
 An `h` in the address is ignored, like any unknown key.
 
 ### The level
 
-| Putts, regular | `key` | `number` | `name` |
-|---|---|---|---|
-| 12 or fewer | `tour` | `None` | Tour Pro |
-| 13 | `scratch` | 0 | Scratch |
-| 14 | `1-5` | 1 to 5 | The Stick |
-| 15 | `6-10` | 6 to 10 | The Sandbagger |
-| 16 | `11-15` | 11 to 15 | The Weekend Warrior |
-| 17 | `16-20` | 16 to 20 | The Bogey Machine |
-| 18 | `21-25` | 21 to 25 | The Hack |
-| 19 | `26-30` | 26 to 30 | The Certified Hack |
-| 20 or more | `30+` | `None` | The Lawn Mower |
+```
+t = clamp((miss_ft - 0.9) / 1.2, 0, 1), or 0.5 when miss_ft is None
+x = putts - (2 in The Major) - shift + 0.9 * (t - 0.5)
+number = half up of curve(x), at least -10. Past 30 it is None
+```
 
-- Taglines are the spec's, word for word. The Major takes two putts off first, so 14 there is a Tour pro and 22 is 30+.
-- `miss_ft` is the average distance from the hole, in feet and not rounded, at which the first putts that missed stopped. The step inside a level is `floor(5 * (miss_ft - 1.4) / 2.2)`, held between 0 and 4, added to the level's lowest handicap. `None` (no first putt missed, or an example round) takes the step 2.
-- The number never decides the level, and the level never decides the number of putts on the card.
+The curve draws straight lines between these points and runs its end lines on:
+
+| Putts | 9 | R2 | R1 at 0 | at 5 | at 10 | at 15 | 17.6 | 18.6 | 19.5 |
+|---|---|---|---|---|---|---|---|---|---|
+| Handicap | -10 | -5.4 | 0 | 5 | 10 | 15 | 20 | 25 | 30 |
+
+| `number` | `key` | `name` | `tagline` |
+|---|---|---|---|
+| -10 to -8 | `better` | The Cheat Code | Check that putter for magnets. |
+| -7 to -4 | `tour` | Tour Pro | the spec's |
+| -3 to -1 | `plus` | The Ringer | Nobody believes you play twice a month. |
+| 0 | `scratch` | Scratch | the spec's |
+| 1 to 5 | `1-5` | The Stick | the spec's |
+| 6 to 10 | `6-10` | The Sandbagger | the spec's |
+| 11 to 15 | `11-15` | The Weekend Warrior | the spec's |
+| 16 to 20 | `16-20` | The Bogey Machine | the spec's |
+| 21 to 25 | `21-25` | The Hack | the spec's |
+| 26 to 30 | `26-30` | The Certified Hack | the spec's |
+| `None` | `30+` | The Lawn Mower | the spec's |
+
+- `miss_ft` is the average distance from the hole, in feet and not rounded, at which the first putts that missed stopped. `None` means no first putt missed, or an example round.
+- The middle of the misses, 1.5 ft, is a typical average for the simulated players who read the break, 1.3 to 1.7 ft on the regular nine (`tune.mjs levels`). The old middle, 2.5 ft, gave nearly every one of them the best number of their putts.
+- The number alone picks the name.
+- A round with more putts never reads better than one with fewer on the same day, whatever the misses. The misses are worth 0.9 of a putt at most.
+- The points from the Tour to a 15 handicap come from `expected_putts`, so they move with it. The points past 15 are ours, made for fun, and the page says so.
+- `shift` is 0 but on a regular nine whose 9th is a famous putt.
 - **What the page says about it.** "You putted like", in the past tense, about this round. In sight beside the result, not in a fold: the scale is ours and made for fun, and luck decides a lot of one round. The fold prints the scale beside what real golfers take, with the word estimate on the second.
 - **The reasons for the scale need a results file.** The spec's figures from 900 simulated rounds (80 of 100, 7 to 23 of 100) come from a script that is not in the repo. The page prints neither them nor a claim that rests on them ("would call most rounds a Tour pro or past 30") unless `export.py` writes the run to `results/`. That scratch and a 30 handicap sit about 1.5 putts apart needs nothing new: R1 gives it.
+
+### The share text
+
+```
+Nine Greens at Bethpage Black: 17 putts
+I putted like a 15 handicap. Like Justin Rose.
+⛳🟢⛳🟢🟢⛳🟢⚪🟢
+Top 20% today. Beat that:
+https://doglegdata.com/nine-greens/?d=20261230&c=121221242
+```
+
+- A flag is a one-putt, green is two, white is three or more. The rank goes in when `top` is 25 or less.
+- With no golfer, and always past 30, the nickname takes its place: "I putted like a 5 handicap. The Stick."
+- When hole 9 of the regular nine is a one-putt on the famous putt, a line goes in above the squares: "I holed J.J. Spaun's 64-footer."
+- The first line in the other games: "Nine Greens, The Major at Bethpage Black", "Nine Greens, the Saturday mix", "Nine Greens, The Major on the Saturday mix".
+- Famous putts: "J.J. Spaun's 64-footer, 2025 U.S. Open", then "I holed it in 1." or "I took 3.", one square, "Beat that:" and the link. After a 1 it says "Match that:".
 
 ### The ground
 
@@ -126,19 +193,20 @@ Bethpage Black's rises in the spec are checked against the build's own `results/
 ## JS port and parity
 
 - `site/nine-greens/greens.js` is the port. `analysis/023-nine-greens/export.py` writes `site/nine-greens/tests/parity_fixture.json`; `site/nine-greens/tests/parity.mjs` replays it and exits non-zero on any difference over 1e-9. Row shapes and least counts are in `tests/test_contract_parity.py`.
-- `export.py` also writes `results/expected.csv` (`mode`, `who`, `putts`), `results/count.csv` (`lo_ft`, `hi_ft`, `putts`, `count_holed_pct`, `straight_holed_pct`; 500 random putts or more), `results/daily.csv` (`hole`, `ft`, `putts`, `count_holed`, `straight_holed`; every regular first putt), `results/nines.csv` (`nine`, `looked_at_by`, `date`, `note`), `results/levels.csv` (`mode`, `putts`, `miss_ft`, `key`, `number`, `name`; `miss_ft` and `number` empty for `None`) and `results/published.json` (`scenarios`, keyed by case id).
+- `export.py` also writes `results/expected.csv` (`mode`, `who`, `putts`), `results/count.csv` (`lo_ft`, `hi_ft`, `putts`, `count_holed_pct`, `straight_holed_pct`; 500 random putts or more), `results/daily.csv` (`hole`, `ft`, `putts`, `count_holed`, `straight_holed`; the first putts on holes 1 to 8 of every regular nine), `results/nines.csv` (`nine`, `looked_at_by`, `date`, `note`), `results/levels.csv` (`mode`, `putts`, `miss_ft`, `key`, `number`, `name`; `miss_ft` and `number` empty for `None`) and `results/published.json` (`scenarios`, keyed by case id).
 - The script that reads USGS and OpenStreetMap sits in `greens/` and records where and when it read them. The tests never call the network.
 
 ## The score service
 
 `workers/scores/`: `src/worker.mjs`, `migrations/*.sql`, `wrangler.jsonc`, `README.md` with Sunny's one-time steps. Bindings `DB` (D1) and `LIMITER`. The contract test covers:
 
-- `POST /round` with `{day: "YYYYMMDD", mode, scores, code}` answers 200 with `{rounds, totals, one_putts}` from the summary row. `code` is 16 to 64 letters, digits, `-` or `_`.
+- `POST /round` with `{day: "YYYYMMDD", mode, scores, player}`, credentials included, answers 200 with `{rounds, totals, one_putts, counted, yours, history}`. `mode` is `regular`, `major` or `famous`, which has one score. `player` is 16 to 64 letters, digits, `-` or `_`. The answer sets a cookie with the same id, and the cookie wins when the two differ.
+- `POST /forget` with `{player}` deletes that player's rounds, clears the cookie and answers `{forgotten}`.
 - 400 for a bad round (413 for a long body), 403 for any origin but `https://doglegdata.com` and `https://www.doglegdata.com`, 404, 405, 429 past the limit, 503 with no detail on a database fault.
-- The same code stores one round, the first. The job may run twice, late or twice at once, and counts each round once.
-- The address never reaches the database. **Request logs stay off** in `wrangler.jsonc`: Cloudflare's request logs hold the caller's address, and the page tells the reader we store none.
+- A player has one round for each day and mode, the first. `counted` is false when an earlier one stands, and `yours` is the one that stands. The job may run twice, late or twice at once, and counts each round once.
+- The address never reaches the database. Request logs are on (Sunny, 2026-12-30). They hold the caller's address for 7 days at most, with no id and no score, and the page says so.
 
-No agent deploys it. The game ships without it and must read as complete.
+It has been live since 2026-12-30. The game must still read as complete without it.
 
 ## The page
 
@@ -150,7 +218,7 @@ The spec's "Page outline", "How a round goes" and "The result" stand. The gate a
 2. A reload in the middle returns to the same hole, lie and score. So does a trip to The Major or Practice. Any of these in the middle of a roll keeps the putt, as decision 15 says, on the last hole too. Leaving never adds or drops a stroke.
 3. A second round the same day changes neither the streak nor the average.
 4. Score service absent, answering 500, answering text that is not JSON, and silent for 10 seconds: no rank line, no console error the page causes itself, nothing else changes, and the wait ends at 3 seconds.
-5. Nothing is sent for Practice, a replay, another day, an `r=` round, "Leave my score out", or any host but doglegdata.com. One request goes out after a round that counts, with the four fields and nothing more.
+5. Nothing is sent for Practice, a replay, a round played on another day's nine, an `r=` round, "Leave my score out", or any host but doglegdata.com. One request goes out after a round that counts, with the four fields and nothing more, and one more each time today's finished card is opened again. A counted round of today or yesterday that got no good answer goes out again, later in the same visit or on a later one, until one answer comes or the next day is over. This is about the score service. Accepted by the evaluator 2026-12-30 (PR 217): the page also sends `/tally` how far a round got (its kind, the start and each finished hole), never a score, and nothing for an `r=` round or with "Leave my score out" on.
 6. The roll holds a median of 30 frames a second at phone size with the processor slowed 4 times, and no single frame passes 250 ms at the cut to the cup.
 7. Reduced motion: no camera move, arrows still, ball straight to its finish, and the line still follows the pull.
 8. Storage blocked: the game plays and forgets.
@@ -174,5 +242,5 @@ More rolls, more figures and more scenarios live in the evaluator's private repo
 - The controls add up fast: three modes, colors, grid, the line, two maps. Plan the 12 before drawing.
 - "13 ft ▲2 in", "Stimp 10", "30-plus" and "2.5 ft" stay on one line (playbook, tools 013 and 019).
 - The caution that luck decides most single rounds sits beside the result, not in a fold only.
-- The site's own Worker logs requests. The promise on the page is about the score service, so word it that way: "We store the nine scores and a random code."
+- The site's own Worker logs requests. The promise on the page is about the score service, so word it that way: "We keep your putts under a random id. No name."
 - `d=` and `r=` states print sentences the default never shows. Read them in pairs (playbook, PR 106).

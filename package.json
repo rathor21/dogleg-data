@@ -5,7 +5,8 @@
   "scripts": {
     "social-export": "node launch/003-social/export.mjs",
     "test:relay": "node --test relay/x-post/test/relay.test.mjs",
-    "test:org": "node --test scripts/org/test/*.test.mjs"
+    "test:org": "node --test scripts/org/test/*.test.mjs",
+    "test:tally": "node --test workers/tally/test/*.test.mjs scripts/tally/test/*.test.mjs"
   },
   "devDependencies": {
     "axe-core": "^4.13.0",

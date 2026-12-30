@@ -61,8 +61,9 @@ Hard checks, all of them, every PR:
 - Every published number traces to a source log entry and a results file.
 - The package's tests pass. The holdout set passes on your side.
 - The Python model and the browser port agree (the parity check, where the tool has one).
+- `export.py` writes the committed `results/` files and parity fixture again, to within 1e-9 (`check.mjs` runs it in a copy).
 - axe-core reports no serious failures.
-- Pages render at phone, tablet, and laptop widths with no console errors.
+- Pages render at phone, tablet, and laptop widths with no console errors, 1024 x 768, 1280 x 720 and 1366 x 768 included.
 - Prose passes the stop-slop rules, and the page follows `.impeccable.md`.
 - `node scripts/design/measure.mjs site /tmp/measure.json <page> --gate` exits 0 for every changed page: no text under 14px, no sideways scroll, at most 12 controls on the first screen, no serious axe failure, no page errors. Run main's copy against the PR's `site/` folder.
 - Handicaps 0, 15 and 30 each print a number or a plain sentence saying we have no data, on every page that takes a handicap.

@@ -40,7 +40,7 @@
 .picture.is-aim svg { width: 100%; height: 100%; }
 .aim-art { height: 100%; cursor: crosshair; }
 .aim-handle { position: absolute; width: 52px; height: 52px; margin: -26px 0 0 -26px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: grab; touch-action: none; }
-.aim-handle:hover { box-shadow: 0 0 0 3px #fff9; }
+@media (hover: hover) { .aim-handle:hover { box-shadow: 0 0 0 3px #fff9; } }
 .aim-handle:focus-visible { box-shadow: 0 0 0 2px var(--gd), 0 0 0 7px var(--gd); }
 .is-dragging .aim-handle { cursor: grabbing; box-shadow: 0 0 0 3px #fff; }
 .is-dragging { user-select: none; }

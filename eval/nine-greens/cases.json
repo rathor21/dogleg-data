@@ -7,7 +7,7 @@
    "headline",
    "play"
   ],
-  "scenario": "A golfer taps a link in a group chat and lands on the first hole. No inputs are set.",
+  "scenario": "A golfer who has never played taps a link in a group chat and lands on the first hole. No inputs are set.",
   "viewport": {
    "w": 390,
    "h": 844,
@@ -15,7 +15,7 @@
    "mobile": true
   },
   "url": "",
-  "focus": "The first putt, 8 ft, with its rise or fall and Stimp 10; the green seen from behind the ball with the hole and flag in view; today's course; one line on how to putt. Both full maps one tap away."
+  "focus": "The first putt, 8 ft, with its rise or fall; the green seen from behind the ball with the hole and flag in view and no arrows yet; the sign with hole 1, the course and its city and state; 'This one counts'; one line on how to putt, and under it two links for a first visit, to three practice putts and to How to play. The other three games under the view. Both full maps one tap away. The arrows, the count and the green speed come from the second hole on."
  },
  {
   "id": "phone-mid-round",
@@ -32,10 +32,10 @@
    "mobile": true
   },
   "url": "r=212",
-  "focus": "Hole 4, 25 ft, with its rise or fall and Stimp 10; the first three holes on the card read 2, 1, 2 with the one-putt in red; a label says this is an example round. Both full maps one tap away."
+  "focus": "Hole 4, 25 ft, with its rise or fall and Stimp 10; the sign with the course, its city and state, and 5 putts so far; the first three holes on the card read 2, 1, 2 with the one-putt in red; a label says this is an example round. Both full maps one tap away."
  },
  {
-  "id": "phone-result-stick",
+  "id": "phone-result-plus",
   "page": "nine-greens/",
   "tags": [
    "phone",
@@ -49,8 +49,8 @@
    "dpr": 3,
    "mobile": true
   },
-  "url": "r=121121141",
-  "focus": "The red tile 3 with 'You putted like a 3 handicap', The Stick and its tagline; 14 putts and 5 one-putts of 9; the line that the scale is made for fun and luck decides a lot of one round; the share button; a label says this is an example round. The average and streak one tap away."
+  "url": "d=20261230&r=121121141",
+  "focus": "The red tile +6 with 'You putted like a +6 handicap', Tour Pro and its tagline on the dark board; under it and apart from the joke, 'You putted like' and a golfer's name, with a small line on where that handicap comes from; the line that the scale is made for fun and luck decides a lot of one round; 14 putts and 6 one-putts of 9; one share button; a label says this is an example round."
  },
  {
   "id": "phone-result-high",
@@ -66,25 +66,25 @@
    "dpr": 3,
    "mobile": true
   },
-  "url": "r=333322222",
-  "focus": "The red tile 30+ with 'You putted like a 30-plus handicap', The Lawn Mower and its tagline; 22 putts and no one-putts; the made-for-fun line; the share button."
+  "url": "d=20261230&r=333322222",
+  "focus": "The red tile 30+ with 'You putted like a 30-plus handicap', The Lawn Mower and its tagline; apart from the joke, 'Closest on our list' and a golfer's name; 22 putts and no one-putts; the made-for-fun line; the share button."
  },
  {
-  "id": "phone-result-eight",
+  "id": "phone-result-fourteen",
   "page": "nine-greens/",
   "tags": [
    "phone",
    "result"
   ],
-  "scenario": "A golfer finishes with 16 putts and reads the line to a friend.",
+  "scenario": "A golfer finishes with 17 putts and reads the line to a friend.",
   "viewport": {
    "w": 390,
    "h": 844,
    "dpr": 3,
    "mobile": true
   },
-  "url": "r=222121122",
-  "focus": "The red tile 8 with 'You putted like an 8 handicap', The Sandbagger and its tagline; 15 putts and 3 one-putts of 9; the made-for-fun line."
+  "url": "d=20261230&r=122222222",
+  "focus": "The red tile 14 with 'You putted like a 14 handicap', The Weekend Warrior and its tagline; the golfer they putted like, apart from the joke; 17 putts and 1 one-putt of 9; the made-for-fun line; the share button."
  },
  {
   "id": "phone-land-play",
@@ -101,7 +101,7 @@
    "mobile": true
   },
   "url": "r=2",
-  "focus": "Hole 2, 14 ft, with its rise or fall and Stimp 10; the green, the ball and the hole all on the first screen. Both full maps one tap away."
+  "focus": "Hole 2, 14 ft, with its rise or fall and Stimp 10; the sign with the course and its city and state; the green, the ball and the hole all on the first screen. Both full maps one tap away."
  },
  {
   "id": "phone-practice",
@@ -118,7 +118,7 @@
    "mobile": true
   },
   "url": "m=practice",
-  "focus": "The 8 ft putt marked uphill with its rise; the coaching line that says where to pull the dot and why; Practice marked as the chosen mode; a way back to the regular game."
+  "focus": "The 8 ft putt marked uphill with its rise; the coaching line that says where to pull the dot and why; a line that nothing counts; Practice marked as the chosen game under the view, with a way back to today's nine."
  },
  {
   "id": "phone-by-handicap",
@@ -135,7 +135,7 @@
    "mobile": true
   },
   "url": "",
-  "focus": "The scale of levels with the putts each one needs, beside what real golfers take, marked estimate; 11 to 15 is The Weekend Warrior at 16 putts, and real golfers there take 16.5 to 16.7. The table for every handicap from 0 to 30 and the note on three-putts past a 15 handicap a scroll further down.",
+  "focus": "What a plus handicap is; the scale of levels with the putts each one needs, beside what real golfers take, marked estimate: 1 to 5 and 6 to 10 take 16 to 17 putts, 11 to 15 is The Weekend Warrior at 16 to 17, and real golfers there take 16.5 to 16.7. Where the scale follows real golfers and where it stretches, then the table for every handicap from 0 to 30, a scroll further down.",
   "actions": [
    "scrollTo:#by-handicap"
   ]
@@ -155,7 +155,7 @@
    "mobile": true
   },
   "url": "r=2221",
-  "focus": "Hole 5, 10 ft, with its rise or fall and Stimp 10; the green from behind the ball; the slope colors and the grid. The maps on screen or one tap away."
+  "focus": "Hole 5, 10 ft, with its rise or fall and Stimp 10; the sign with the course and its city and state; the green from behind the ball; the slope colors and the grid. The maps on screen or one tap away."
  },
  {
   "id": "tablet-result",
@@ -171,8 +171,8 @@
    "dpr": 2,
    "mobile": true
   },
-  "url": "r=121121122",
-  "focus": "The red tile Scratch with 'You putted like a scratch golfer' and its tagline; 13 putts and 5 one-putts of 9; the made-for-fun line; the picture of where the first putts stopped."
+  "url": "d=20261230&r=121222222",
+  "focus": "The red tile Scratch with 'You putted like a scratch golfer' and its tagline; the golfer they putted like; 16 putts and 2 one-putts of 9; the made-for-fun line; the picture of where the first putts stopped."
  },
  {
   "id": "tablet-greens",
@@ -189,7 +189,7 @@
    "mobile": true
   },
   "url": "",
-  "focus": "The survey named, the 1 m steps, the drawing 2.5 times steeper, hole locations chosen by us, and 'Not connected with any golf course'.",
+  "focus": "The survey named, the height for every meter, the drawing 2.5 times steeper, hole locations chosen by us, the famous putts set from reports, and 'Not connected with any golf course'.",
   "actions": [
    "scrollTo:#greens"
   ]
@@ -210,7 +210,7 @@
    "mobile": false
   },
   "url": "",
-  "focus": "The first putt, 8 ft, with its rise or fall and Stimp 10; both maps beside the view; one line on how to putt with a mouse or keys."
+  "focus": "The first putt, 8 ft, with its rise or fall; the sign with hole 1, the course and its city and state; 'This one counts'; both maps beside the view; one line on how to putt with a mouse or keys. No arrows before the second hole."
  },
  {
   "id": "laptop-major",
@@ -228,7 +228,7 @@
    "mobile": false
   },
   "url": "m=major&r=2",
-  "focus": "20 ft with its rise or fall and Stimp 12; The Major marked as the chosen mode; no colors, grid or contour lines on the green; the green map with its slope colors beside the view. The note on normal green speed one tap away."
+  "focus": "20 ft with its rise or fall and Stimp 12; The Major marked as the chosen game; no colors, grid or contour lines on the green; the green map with its slope colors beside the view. The note on normal green speed one tap away."
  },
  {
   "id": "laptop-result",
@@ -244,8 +244,8 @@
    "dpr": 1,
    "mobile": false
   },
-  "url": "r=121222222",
-  "focus": "The red tile 13 with 'You putted like a 13 handicap', The Weekend Warrior and its tagline; 16 putts, 2 one-putts of 9 and the average miss; the made-for-fun line; the picture of where the first putts stopped."
+  "url": "d=20261230&r=232222222",
+  "focus": "The red tile 25 with 'You putted like a 25 handicap', The Hack and its tagline; the golfer they putted like, apart from the joke; 19 putts, no one-putts and the average miss; the made-for-fun line; the card of nine holes and the picture of where the first putts stopped."
  },
  {
   "id": "laptop-sources",
@@ -262,9 +262,81 @@
    "mobile": false
   },
   "url": "",
-  "focus": "The sources for make rates and three-putts by plain name with S-numbers; the assumption of 2 three-putts in 100 from 14 ft in; what is not modeled.",
+  "focus": "The sources for make rates and three-putts by plain name with S-numbers; the assumption of 2 three-putts in 100 from 14 ft in; the +5.4 estimate for a Tour pro; what is not modeled.",
   "actions": [
    "scrollTo:#sources"
+  ]
+ },
+ {
+  "id": "phone-famous-tale",
+  "page": "nine-greens/",
+  "tags": [
+   "phone",
+   "famous"
+  ],
+  "scenario": "A golfer opens today's famous putt.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "m=famous&d=20261230",
+  "focus": "Whose putt it was, the year and the event, the length, what it was for and on which hole of which course; the story in one or two sentences; one button to take the putt; the sign with the course and its city and state."
+ },
+ {
+  "id": "phone-famous-result",
+  "page": "nine-greens/",
+  "tags": [
+   "phone",
+   "famous",
+   "result"
+  ],
+  "scenario": "A golfer took two putts from the famous spot.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "m=famous&d=20261230&r=2",
+  "focus": "The red tile 2 with 'You took 2.' and what the golfer took; the story of the putt; its length and hole; the share button. No handicap and no nickname. A label says this is an example."
+ },
+ {
+  "id": "phone-friend",
+  "page": "nine-greens/",
+  "tags": [
+   "phone",
+   "friend"
+  ],
+  "scenario": "A golfer opens a friend's link in a group chat.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "c=121221241",
+  "focus": "'A friend took 16 putts here. Beat that.' over the first putt; the sign with the course and its city and state; one line on how to putt."
+ },
+ {
+  "id": "laptop-rotation",
+  "page": "nine-greens/",
+  "tags": [
+   "laptop",
+   "text"
+  ],
+  "scenario": "A new player wants to know why the course changed since yesterday.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "",
+  "focus": "One course a day from Sunday to Friday, nine greens from nine courses on Saturday, the 9th hole always a famous putt, new at midnight, one round a day that counts; the next seven days with each course and its city.",
+  "actions": [
+   "scrollTo:#courses"
   ]
  }
 ]
