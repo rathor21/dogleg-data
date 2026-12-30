@@ -1,0 +1,31 @@
+{
+  // Counter for doglegdata.com. Deploys apart from the site Worker in the repo root.
+  "name": "dogleg-tally",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-07-02",
+  // The two routes are the only addresses. A route runs in front of the site's
+  // custom domain, so the pages call their own origin.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "doglegdata.com/tally", "zone_name": "doglegdata.com" },
+    { "pattern": "www.doglegdata.com/tally", "zone_name": "doglegdata.com" }
+  ],
+  // Keep request logs off. They hold the caller's internet address, and the
+  // About page tells readers we store none. The second setting still holds if
+  // someone turns logs on to chase a fault.
+  "observability": { "enabled": false, "logs": { "invocation_logs": false } },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "dogleg-tally",
+      // The id that `npx wrangler d1 create dogleg-tally` prints. scripts/tally/report.mjs reads it from here.
+      "database_id": "995dc883-b316-4c3e-87cb-80380f4a6059"
+    }
+  ],
+  // Sixty calls a minute from one address, counted in each Cloudflare location.
+  // The Worker still runs if you delete this block.
+  "ratelimits": [
+    { "name": "LIMITER", "namespace_id": "2302", "simple": { "limit": 60, "period": 60 } }
+  ]
+}
