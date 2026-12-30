@@ -7,6 +7,7 @@ const KEY = "dd-nine-greens";
 const DAYS_KEPT = 3;
 const SCORES_URL = "https://scores.doglegdata.com/round";
 const LIVE_HOSTS = ["doglegdata.com", "www.doglegdata.com"];
+const SENDING = false; // off until this page and the live service agree on the fields (issue 220). Turn it on with the "You vs. everyone" text in index.html
 const WAIT_MS = 3000;
 export const MOST = 9; // putts on one hole
 
@@ -97,9 +98,9 @@ function goodTotals(d) {
 
 const randomCode = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))).replaceAll("+", "-").replaceAll("/", "_");
 
-/** Sends a round once and returns the day's totals. Null for any fault, any other host, or after 3 seconds. */
+/** Sends a round once and returns the day's totals. Null while SENDING is off, for any fault, any other host, or after 3 seconds. */
 export async function sendRound(day, mode, scores) {
-  if (!LIVE_HOSTS.includes(location.hostname)) return null;
+  if (!SENDING || !LIVE_HOSTS.includes(location.hostname)) return null;
   const stop = new AbortController(), timer = setTimeout(() => stop.abort(), WAIT_MS);
   try {
     const res = await fetch(SCORES_URL, {

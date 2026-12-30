@@ -79,3 +79,8 @@
 - `parity.mjs` tests `missSide` on putts in 36 directions, from a ball away from the middle of the green. Until now every test putt ran along x, so a bug that swapped `cup[0]` for `cup[1]` passed.
 - `check.mjs nine-greens` counts the arrows on the green map in the pixels, on all nine holes of both modes at 1024 x 768, 1280 x 720 and 1366 x 768. The 252 greens in the calendar draw 5 to 26 at 1024 x 768. The page that failed the gate on PR #211 draws none. Fewer than 3 fails.
 - `export.py` does not write `results/nines.csv`, which is kept by hand, though `CONTRACT.md` lists it under the export.
+
+## Score sending held (2026-12-30, issue 220)
+
+- The live score service was deployed from #218 and wants `player`, while the page on main sent `code`. Its request logs are on, and they hold internet addresses, while the page said we store none. `SENDING` in `memory.js` is now off and the "You vs. everyone" text says so.
+- #218 has the matching page and the right privacy text. On a merge conflict in `memory.js` or that paragraph, keep #218's side.
