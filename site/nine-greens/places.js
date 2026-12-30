@@ -1,0 +1,20 @@
+// Where each course in the calendar is, and one fact about it. Keys are the names the course files print.
+export const PLACES = {
+  "Bethpage Black": { city: "Farmingdale, New York", fact: "A sign at the first tee warns that the course is for skilled golfers only.", source: "https://golf.com/news/features/bethpage-black-sign-mysterious-history-iconic-warning-sign/" },
+  "Torrey Pines South": { city: "San Diego, California", fact: "Tiger Woods won the 2008 U.S. Open here, and Jon Rahm won it here in 2021.", source: "https://en.wikipedia.org/wiki/Torrey_Pines_Golf_Course" },
+  "TPC Harding Park": { city: "San Francisco, California", fact: "Collin Morikawa won the 2020 PGA Championship here, on a course the city owns.", source: "https://en.wikipedia.org/wiki/TPC_Harding_Park" },
+  "Memorial Park": { city: "Houston, Texas", fact: "The city owns it, the PGA Tour plays the Houston Open on it, and Brooks Koepka helped redesign it.", source: "https://thegolfnewsnet.com/ryan_ballengee/2019/11/07/houstons-memorial-park-golf-course-re-opens-after-doak-koepka-renovation-131509/" },
+  "Whistling Straits": { city: "Haven, Wisconsin", fact: "The United States beat Europe 19 to 9 here in the 2021 Ryder Cup.", source: "https://en.wikipedia.org/wiki/Whistling_Straits" },
+  "TPC Scottsdale Stadium": { city: "Scottsdale, Arizona", fact: "At the WM Phoenix Open its 16th hole is a par 3 inside a stadium.", source: "https://www.pga.com/story/inside-tpc-scottsdales-stadium-course-and-the-legendary-16th-at-the-phoenix-open" },
+  "Torrey Pines North": { city: "San Diego, California", fact: "Players in the Farmers Insurance Open play one of their first two rounds here.", source: "https://www.pgatour.com/article/news/needtoknow/2022/01/24/five-thing-to-know-torrey-pines-farmers-insurance-open" },
+  "Cog Hill No. 4": { city: "Lemont, Illinois", fact: "Tiger Woods won five PGA Tour events here.", source: "https://www.si.com/golf/news/feature-2019-08-14-woods-one-ups-m-j-as-chicagos-goat" },
+  "The Quarry": { city: "San Antonio, Texas", fact: "The back nine sits in an old quarry, inside 100-foot limestone walls.", source: "https://www.golfpass.com/travel-advisor/courses/3291-the-quarry-golf-course" },
+  "Oakmont": { city: "Oakmont, Pennsylvania", fact: "It has hosted 10 U.S. Opens, more than any other course.", source: "https://www.usopen.com/2025/articles/fast-facts-for-2025-us-open.html" },
+  "Augusta National": { city: "Augusta, Georgia", fact: "The Masters is played here every year.", source: "https://en.wikipedia.org/wiki/Augusta_National_Golf_Club" },
+  "The Country Club": { city: "Brookline, Massachusetts", fact: "Francis Ouimet, once a caddie here, beat the best in the world to win the 1913 U.S. Open.", source: "https://en.wikipedia.org/wiki/The_Country_Club" },
+  "Medinah No. 3": { city: "Medinah, Illinois", fact: "Tiger Woods won two PGA Championships here, in 1999 and 2006.", source: "https://en.wikipedia.org/wiki/Medinah_Country_Club" },
+  "Valhalla": { city: "Louisville, Kentucky", fact: "Tiger Woods won the 2000 PGA Championship here in a playoff.", source: "https://en.wikipedia.org/wiki/Valhalla_Golf_Club" },
+  "Blackwolf Run": { city: "Kohler, Wisconsin", fact: "It has hosted two U.S. Women's Opens, in 1998 and 2012.", source: "https://en.wikipedia.org/wiki/Blackwolf_Run" },
+  "Hazeltine National": { city: "Chaska, Minnesota", fact: "Y.E. Yang beat Tiger Woods here to win the 2009 PGA Championship.", source: "https://www.startribune.com/major-events-at-hazeltine-national/395035351/" },
+  "Carlton Woods": { city: "The Woodlands, Texas", fact: "The Chevron Championship, a women's major, was played here from 2023 to 2025.", source: "https://www.rte.ie/sport/golf/2026/0107/1551984-chevron-championship-major-moves-course" },
+};

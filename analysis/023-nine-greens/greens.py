@@ -31,6 +31,7 @@ import putt  # noqa: E402
 LENGTHS = {"regular": (8, 14, 5, 25, 10, 4, 12, 35, 6), "major": (10, 20, 6, 30, 14, 8, 25, 12, 40)}
 STIMP = {"regular": 10, "major": 12}
 GIMME_FT = 2
+MOST = 9  # putts on one hole
 COUNT_IN = 1.5  # inches of aim for each sideways arrow, on a putt of 8 to 14 ft
 
 FT, IN, RH = putt.FT, putt.IN, putt.RH
@@ -51,22 +52,29 @@ S11_HCP = (3, 8, 13)  # the middle of 1-5, 6-10, 11-15
 S11_THREE = ((25, (9.43, 15.08, 16.20)), (math.inf, (19.61, 25.59, 26.90)))  # percent, 015 S11
 SHORT_THREE = 2.0  # percent to 14 ft, assumed (G12)
 
-# The level a round was putted at: most putts, key, first handicap of the group, name, tagline. A scale of our own, for fun.
+# The names on the scale: best and worst number of the group, key, name, tagline. None is past 30. Below 0 is a plus handicap.
 LEVELS = (
-    (12, "tour", None, "Tour Pro", "Quit your job. Tell your boss we said so."),
-    (13, "scratch", 0, "Scratch", "Your friends have stopped betting you."),
-    (14, "1-5", 1, "The Stick", "Nobody in your group offers you strokes."),
-    (15, "6-10", 6, "The Sandbagger", "And that's the handicap you're telling people?"),
-    (16, "11-15", 11, "The Weekend Warrior", "Dangerous on Saturday. Missing by Sunday."),
-    (17, "16-20", 16, "The Bogey Machine", "Reliable. In the worst way."),
-    (18, "21-25", 21, "The Hack", "The putter says it was you."),
-    (19, "26-30", 26, "The Certified Hack", "Somebody yelled fore. On a putt."),
-    (math.inf, "30+", None, "The Lawn Mower", "You covered more grass than the greens crew."),
+    (-10, -8, "better", "The Cheat Code", "Check that putter for magnets."),
+    (-7, -4, "tour", "Tour Pro", "Quit your job. Tell your boss we said so."),
+    (-3, -1, "plus", "The Ringer", "Nobody believes you play twice a month."),
+    (0, 0, "scratch", "Scratch", "Your friends have stopped betting you."),
+    (1, 5, "1-5", "The Stick", "Nobody in your group offers you strokes."),
+    (6, 10, "6-10", "The Sandbagger", "And that's the handicap you're telling people?"),
+    (11, 15, "11-15", "The Weekend Warrior", "Dangerous on Saturday. Missing by Sunday."),
+    (16, 20, "16-20", "The Bogey Machine", "Reliable. In the worst way."),
+    (21, 25, "21-25", "The Hack", "The putter says it was you."),
+    (26, 30, "26-30", "The Certified Hack", "Somebody yelled fore. On a putt."),
+    (None, None, "30+", "The Lawn Mower", "You covered more grass than the greens crew."),
 )
+BEST, WORST = -10, 30
+TOUR_HCP = -5.4  # what the average Tour pro's rounds would make, an estimate (S43)
+STRETCH = ((17.6, 20), (18.6, 25), (19.5, 30))  # past 15 real golfers sit too close to tell apart, so the scale is ours
 MAJOR_EXTRA = 2  # putts: real golfers take about one more from The Major's distances, and it has no grid to count
-MISS_BEST, MISS_SPAN = 1.4, 2.2  # feet: this close gives the best number of a group, this much farther the worst
+MISS_BEST, MISS_SPAN, MISS_WORTH = 0.9, 1.2, 0.9  # feet, feet, putts. The middle, 1.5 ft, is a typical miss here (tune.mjs). Under one putt, so a miss never outweighs a putt
+TOP_SHOWN = 25  # percent: a better rank than this is worth bragging about
+NINTH_FT = 6  # what hole 9 of the regular nine is when no famous putt stands in for it
 
-SITE = "doglegdata.com/nine-greens/"
+SITE = "https://doglegdata.com/nine-greens/"
 
 
 # ---------------------------------------------------------------- checks
@@ -124,51 +132,135 @@ def expected_putts(mode, who):
     return total
 
 
-def level(mode, putts, miss_ft=None):
-    """The putts set the group. The average distance left by the first putts that missed picks the number inside it."""
-    n = putts - (MAJOR_EXTRA if _mode(mode) == "major" else 0)
-    key, first, name, tagline = next(r[1:] for r in LEVELS if n <= r[0])
-    number = first
-    if first:
-        step = 2 if miss_ft is None else max(0, min(4, math.floor(5 * (miss_ft - MISS_BEST) / MISS_SPAN)))
-        number = first + step
+def _curve():
+    """Rows of putts and handicap. To 15 they are what real golfers take from the regular nine."""
+    real = [(expected_putts("regular", who), TOUR_HCP if who == "tour" else who) for who in ("tour", 0, 5, 10, 15)]
+    return ((9, BEST), *real, *STRETCH)
+
+
+def _handicap(x):
+    """The curve at `x` putts, in straight lines. Outside the rows the end lines run on."""
+    k = 1
+    while k < len(CURVE) - 1 and x > CURVE[k][0]:
+        k += 1
+    (a, p), (b, q) = CURVE[k - 1], CURVE[k]
+    return p + (q - p) * (x - a) / (b - a)
+
+
+CURVE = _curve()
+
+
+def level(mode, putts, miss_ft=None, shift=0):
+    """The putts and the average distance left by the first putts that missed make the number. The number picks the name.
+
+    `shift` is `famous_shift` of the putt on hole 9.
+    """
+    t = 0.5 if miss_ft is None else max(0, min(1, (miss_ft - MISS_BEST) / MISS_SPAN))
+    x = putts - (MAJOR_EXTRA if _mode(mode) == "major" else 0) - shift + MISS_WORTH * (t - 0.5)
+    number = max(BEST, _half_up(_handicap(x)))
+    if number > WORST:
+        number = None
+    _, _, key, name, tagline = LEVELS[-1] if number is None else next(r for r in LEVELS if number <= r[1])
     return {"key": key, "number": number, "name": name, "tagline": tagline}
+
+
+def famous_shift(ft):
+    """Putts a famous putt of this length costs over the 6-footer it stands in for, for a 15 handicap."""
+    def cost(d):
+        return 2 - one_putt_pct(d, 15) / 100 + three_putt_pct(d, 15) / 100
+    return cost(ft) - cost(NINTH_FT)
+
+
+def band_putts(mode):
+    """The fewest and most putts that can land in each group, over any misses. For the table on the page."""
+    out = []
+    for lo, hi, key, _, _ in LEVELS:
+        fits = []
+        for n in range(9, 9 * MOST + 1):
+            a, b = (level(mode, n, ft)["number"] for ft in (MISS_BEST, MISS_BEST + MISS_SPAN))
+            if (b is None) if lo is None else a is not None and a <= hi and (b is None or b >= lo):
+                fits.append(n)
+        out.append({"key": key, "fewest": fits[0], "most": fits[-1]})
+    return out
 
 
 # ---------------------------------------------------------------- words
 
-def _golfer(lv):
-    if lv["number"]:
-        n = lv["number"]
-        return f"{'an' if n in (8, 11, 18) else 'a'} {n} handicap"
-    return {"tour": "a Tour pro", "scratch": "a scratch golfer", "30+": "a 30-plus handicap"}[lv["key"]]
+def tile(number):
+    """The number as the page prints it. A handicap better than 0 takes a plus."""
+    return "30+" if number is None else "Scratch" if number == 0 else f"+{-number}" if number < 0 else str(number)
 
 
-def result_line(mode, putts, miss_ft=None, course=None):
+def golfer(lv):
+    n = lv["number"]
+    if n is None:
+        return "a 30-plus handicap"
+    return "a scratch golfer" if n == 0 else f"{'an' if n in (8, 11, 18) else 'a'} {tile(n)} handicap"
+
+
+def result_line(mode, putts, miss_ft=None, course=None, shift=0):
     where = f"at {course}." if course else "on today's mix."
-    return f"You putted like {_golfer(level(mode, putts, miss_ft))} {where}"
+    return f"You putted like {golfer(level(mode, putts, miss_ft, shift))} {where}"
 
 
-def share_text(mode, scores, day, miss_ft=None, course=None):
-    name = "Nine Greens, The Major" if _mode(mode) == "major" else "Nine Greens"
-    if course:
-        where = f"{name} at {course}"
+def famous_line(putts, player, took=1):
+    """One famous putt, beside the golfer who hit it."""
+    you = "You holed it in 1" if putts == 1 else f"You took {putts}"
+    return f"{you}, same as {player}." if putts == took else f"{you}. {player} took {took}."
+
+
+def share_link(mode, day, scores):
+    """The address a friend gets. `c` is the sender's card."""
+    return f"{SITE}?d={day}{'' if mode == 'regular' else f'&m={mode}'}&c={''.join(str(s) for s in scores)}"
+
+
+def share_text(mode, scores, day, miss_ft=None, course=None, shift=0, person=None, top=None, famous=None):
+    """Five lines, words before the squares. `person` is the known golfer at this level, and past 30 the nickname stands instead. `top` is top_share.
+    `famous` is the row of famous.json: the putt itself in Famous putts, the 9th in the regular nine. Holing that 9th adds a line."""
+    squares = "".join("⛳" if s == 1 else "🟢" if s == 2 else "⚪" for s in scores)
+    if mode == "famous":
+        n, who = scores[0], famous["player"]
+        what = f"{who}'s {famous['ft']}-footer, {famous['year']} {famous['event']}"
+        said = "I holed it in 1." if n == 1 else f"I took {n}."
+        dare = "Match that:" if n == 1 else "Beat that:"
     else:
-        where = f"{name} on the Saturday mix" if mode == "major" else f"{name}, the Saturday mix"
-    dots = "".join("🔴" if s == 1 else "🟢" if s == 2 else "⚪" for s in scores)
-    lv = level(mode, sum(scores), miss_ft)
-    nick = "" if lv["key"] in ("tour", "scratch") else f": {lv['name']}"
-    link = f"{SITE}?d={day}" + ("&m=major" if mode == "major" else "")
-    return f"{where}: {sum(scores)} putts\n{dots}\nI putted like {_golfer(lv)}{nick}. Your turn.\n{link}"
+        if course:
+            where = f", The Major at {course}" if _mode(mode) == "major" else f" at {course}"
+        else:
+            where = ", The Major on the Saturday mix" if _mode(mode) == "major" else ", the Saturday mix"
+        what = f"Nine Greens{where}: {sum(scores)} putts"
+        lv = level(mode, sum(scores), miss_ft, shift)
+        also = f" Like {person}." if person and lv["number"] is not None else "" if lv["key"] == "scratch" else f" {lv['name']}."
+        said = f"I putted like {golfer(lv)}.{also}"
+        if mode == "regular" and famous and scores[8] == 1:
+            said += f"\nI holed {famous['player']}'s {famous['ft']}-footer."
+        dare = "Beat that:"
+    rank = f"Top {top}% today. " if top is not None and top <= TOP_SHOWN else ""
+    return "\n".join((what, said, squares, rank + dare, share_link(mode, day, scores)))
+
+
+def _field(putts, totals):
+    """Today's rounds: how many there are, how many took this many putts or fewer, and how many took this many or more."""
+    rows = [(int(t), c) for t, c in totals.items()]
+    return sum(c for _, c in rows), sum(c for t, c in rows if t <= putts), sum(c for t, c in rows if t >= putts)
+
+
+def top_share(putts, totals):
+    """The N of "top N%", ties counted in full and rounded up, so the claim holds in a crowd of ties. None until 50 have played."""
+    n, fewer, _ = _field(putts, totals)
+    return None if n < 50 else max(1, (100 * fewer + n - 1) // n)
 
 
 def rank_line(putts, totals):
-    n = sum(totals.values())
-    if n < 50:
+    """None below the middle: a low rank makes people try less."""
+    top = top_share(putts, totals)
+    if top is None:
         return "You are one of the first 50 today."
-    worse = sum(c for t, c in totals.items() if int(t) > putts)
-    same = sum(c for t, c in totals.items() if int(t) == putts)
-    return f"Better than {min(99, (200 * worse + 100 * same + n) // (2 * n))} of 100 players today"
+    if top <= TOP_SHOWN:
+        return f"Top {top}% of players today"
+    n, _, more = _field(putts, totals)
+    level_pct = 100 * more // n
+    return f"Level with or better than {level_pct}% of players today" if level_pct >= 50 else None
 
 
 # ---------------------------------------------------------------- help and coaching
@@ -439,17 +531,22 @@ def day_entry(calendar, day):
 
 
 def state_from_url(qs, launch, today):
+    """`r` is an example round, one digit a hole. `c` is a friend's card, every hole."""
     got = {}
     for k, v in urllib.parse.parse_qsl(qs[1:] if qs[:1] == "?" else qs, keep_blank_values=True):
         got.setdefault(k, v)
-    s = {"d": today, "m": "regular", "r": ""}
+    s = {"d": today, "m": "regular", "r": "", "c": ""}
     d = got.get("d", "")
     if _date(d) and launch <= d <= today:
         s["d"] = d
-    if got.get("m") in ("major", "practice"):
+    if got.get("m") in ("major", "practice", "famous"):
         s["m"] = got["m"]
-    if s["m"] != "practice" and re.fullmatch(r"[1-9]{1,9}", got.get("r", "")):
+    most = {"practice": 0, "famous": 1}.get(s["m"], 9)
+    played = lambda k: re.fullmatch(r"[1-9]+", got.get(k, "")) and len(got[k])
+    if played("r") and played("r") <= most:
         s["r"] = got["r"]
+    if most and played("c") == most:
+        s["c"] = got["c"]
     return s
 
 

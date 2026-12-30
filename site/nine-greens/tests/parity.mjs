@@ -9,13 +9,14 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as G from "../greens.js";
-import { byHandicap, byLength, levelTable, missLine, missSide, screen } from "../view.js";
+import { byHandicap, byLength, countTable, levelTable, missLine, missSide, screen } from "../view.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const json = (...p) => JSON.parse(readFileSync(join(HERE, ...p), "utf8"));
 const TOLERANCE = 1e-9;
 const FUNCTIONS = {
   expected_putts: G.expectedPutts, level: G.level, result_line: G.resultLine, share_text: G.shareText, rank_line: G.rankLine, arrows: G.arrows,
+  famous_shift: G.famousShift, band_putts: G.bandPutts, tile: G.tile, golfer: G.golfer, famous_line: G.famousLine, share_link: G.shareLink, top_share: G.topShare,
   count_in: G.countIn, break_in: G.breakIn, side_word: G.sideWord,
   side_value: G.sideValue, plays_like_ft: G.playsLikeFt, dot_speed: G.dotSpeed, grade: G.grade, state_from_url: G.stateFromUrl, day_entry: G.dayEntry,
 };
@@ -57,12 +58,28 @@ for (const r of [...fixture.roll, ...fixture.read]) {
   }
 }
 
-const calendar = json("..", "data", "days.json"), { launch } = published;
+const calendar = json("..", "data", "days.json"), { launch } = published, rows = new Map(json("..", "data", "famous.json").putts.map((p) => [p.id, p]));
+/** What loadGame in course.js gives: the last green of a regular nine is the day's famous putt. */
+async function played(file, today, query) {
+  const s = G.stateFromUrl(query, launch, today), holes = [...(await nine(file)).holes], ninth = rows.get(G.dayEntry(calendar, s.d).ninth);
+  const famous = async (row) => ({ ...(await nine(`famous-${row.id}`)).holes[0], famous: row });
+  if (s.m === "famous") return { holes: [await famous(rows.get(file.slice(7)))] };
+  if (s.m === "regular") holes[8] = { ...(await famous(ninth)), card: holes[8].number };
+  return { holes };
+}
 for (const [id, { query, today, screen: want }] of [...Object.entries(published.scenarios), ...published.extra.map((x) => [`?${x.query}`, x])]) {
-  same(`screen ${id}`, screen({ query, launch, today, calendar, nine: await nine(want.file) }), want);
+  same(`screen ${id}`, screen({ query, launch, today, calendar, rows, nine: await played(want.file, today, query) }), want);
 }
 checks++;
-if (/NaN|undefined|Infinity|null/.test(byHandicap() + byLength() + levelTable())) wrong.push("tables: a code value");
+const count = readFileSync(join(HERE, "..", "..", "..", "analysis", "023-nine-greens", "results", "count.csv"), "utf8").trim().split("\n").map((l) => l.split(","));
+const countRows = count.slice(1).map((r) => Object.fromEntries(count[0].map((k, i) => [k, r[i]])));
+for (const [name, table] of Object.entries({ byHandicap, byLength, levelTable: () => levelTable([...rows.values()]), countTable: () => countTable(countRows) })) {
+  try {
+    if (/NaN|undefined|Infinity|null/.test(table())) wrong.push(`${name}: a code value`);
+  } catch (e) {
+    wrong.push(`${name}: ${e.message}`);
+  }
+}
 
 // The words on a miss. The ball rolls 8 ft along x, so y is left of the line, and a putt that has to start left breaks right.
 const by = (y) => [[0, 0], [1.2, y / 2], [2.5, y]], CUP = [8 * G.FT, 0], side = (y, aimIn) => missSide(by(y), [0, 0], CUP, aimIn);

@@ -205,15 +205,17 @@
 </section>
 
 <section class="band is-rough is-tall" aria-labelledby="featured-h">
-  <div class="wrap duo is-beside">
+  <div class="wrap duo is-beside is-game">
     <div>
-      <p><b>Featured tool: Ball flight lab</b></p>
-      <h2 id="featured-h">Why does your ball curve?</h2>
-      <p class="lead">Set the path, face, attack angle and club speed, and watch the shot fly. Compare two shots, or see nine shot shapes at once.</p>
-      <p class="after"><a class="btn is-green" href="../ball-flight/tool.html">Open the ball flight lab</a></p>
-      <p class="note after needs-js" id="featured-note">The picture shows an average amateur's driver with the path 4 degrees left and the face square. The numbers are estimates from our model, fitted to TrackMan averages.</p>
+      <p><b>Nine Greens, our daily putting game</b></p>
+      <h2 id="featured-h">What handicap do you putt like?</h2>
+      <p class="lead" data-today="status">Putt nine real greens and get a handicap, on a scale made for fun. Your first round each day counts.</p>
+      <dl class="sign">
+        <div><dt>Today's course</dt><dd><b data-today="course">New each day</b><span data-today="city">Nine courses on Saturday</span></dd></div>
+      </dl>
+      <p><a class="btn is-green is-big" href="../nine-greens/" data-today="play">Play today's nine</a></p>
     </div>
-    <div class="picture is-featured" id="featured-shot"></div>
+    <a class="shot" href="../nine-greens/" tabindex="-1" aria-hidden="true"><img src="../nine-greens/view.webp" width="1376" height="742" alt=""></a>
   </div>
 </section>
 
@@ -300,7 +302,7 @@
     <img src="../assets/brand/mascot-run.png" width="344" height="175" alt="Dachshund mascot running">
   </div>
 </footer>
-<script type="module" src="../assets/js/featured.js"></script>
+<script type="module" src="../assets/js/today.js"></script>
 <script type="module" src="../assets/js/tally.js"></script>
 </body>
 </html>
