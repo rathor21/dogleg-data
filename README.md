@@ -68,7 +68,7 @@ Serve the site with Python, then open http://localhost:8000:
 python3 -m http.server 8000 --directory site
 ```
 
-Run the model tests and parity checks for the tools. You need Node and Python 3.12 or newer:
+Run the model tests, parity checks and exports for the tools. You need Node and Python 3.12 or newer:
 
 ```bash
 python3 -m venv .venv

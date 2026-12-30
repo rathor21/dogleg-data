@@ -73,3 +73,9 @@
 - Checked by script at 390 px on one day's nine: 15 putts on holes 2, 4, 7 and 9 of the regular round and hole 4 of The Major. Each was played through, reloaded in mid-roll, and left for Practice in mid-roll. 14 earned a mark, and all 14 kept it both ways. Main lost all 14 on a reload.
 - Finding the putt that goes in now runs at release, before the first frame of the roll. It takes 3 ms on a laptop, 22 ms at worst, by the earlier measurement. Not timed again.
 - `check.mjs nine-greens --queue` exit 0: 327 tests, parity, 26 page states, 97 queue entries. `measure.mjs nine-greens/ --gate` exit 0.
+
+## Checks added (2026-12-30)
+
+- `parity.mjs` tests `missSide` on putts in 36 directions, from a ball away from the middle of the green. Until now every test putt ran along x, so a bug that swapped `cup[0]` for `cup[1]` passed.
+- `check.mjs nine-greens` counts the arrows on the green map in the pixels, on all nine holes of both modes at 1024 x 768, 1280 x 720 and 1366 x 768. The 252 greens in the calendar draw 5 to 26 at 1024 x 768. The page that failed the gate on PR #211 draws none. Fewer than 3 fails.
+- `export.py` does not write `results/nines.csv`, which is kept by hand, though `CONTRACT.md` lists it under the export.

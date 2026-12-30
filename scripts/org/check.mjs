@@ -1,31 +1,38 @@
 #!/usr/bin/env node
 // The gate's scripted hard checks in one command. Run it before a PR goes to the evaluator.
 //
-//   node scripts/org/check.mjs <slug> [<slug> ...]   a tool: its tests, its parity, its page in every eval state
+//   node scripts/org/check.mjs <slug> [<slug> ...]   a tool: its tests, its parity, its export, its page in every eval state
 //   node scripts/org/check.mjs --page <path>         any page under site/, e.g. --page about/ or "--page tee-height/?cs=100" (repeatable)
-//   node scripts/org/check.mjs --models              every tool's tests and parity; for a change to a file tools share
+//   node scripts/org/check.mjs --models              every tool's tests, parity and export; for a change to a file tools share
 //   node scripts/org/check.mjs --queue               the post queue
 //
 // Options: --root <dir> checks another checkout with this checkout's rules.
 // Env: PYTHON (default python3), CHROME_PATH.
 //
-// Each page is loaded at phone, tablet and laptop widths, plus each URL state in
+// The export check runs analysis/<NNN>-<slug>/export.py in a temporary copy and compares the .json and .csv files in
+// results/, site/<slug>/tests/ and site/<slug>/data/ with this checkout's, by the rules in drift.mjs.
+//
+// Each page is loaded at phone, tablet and laptop sizes, three of them short laptops, plus each URL state in
 // eval/<slug>/cases.json and each pair of those states that sets different inputs
 // (some sentences only print when two inputs are set), and checked for: HTTP and console errors, sideways scroll,
 // serious axe failures, the row rule in layout.mjs, and the prose rules in prose.mjs on
-// the text as rendered.
+// the text as rendered. Nine Greens also has the arrows on its green map counted (arrows.mjs), on all nine holes of
+// both modes at the short laptop sizes.
 // Exit 0: all passed. Exit 1: something failed. Exit 2: a check could not run, which
 // is never a pass. The judge, the holdout set and the speed pass stay with eval/lab/run.mjs
 // and the evaluator.
 
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { cp, mkdtemp, rm } from "node:fs/promises";
 import http from "node:http";
-import { availableParallelism } from "node:os";
+import { availableParallelism, tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { MAX_WEIGHTED_LENGTH, findLinks, weightedLength } from "../../relay/x-post/src/policy.mjs";
+import { FEWEST_ARROWS, countArrows } from "./arrows.mjs";
+import { drift } from "./drift.mjs";
 import { layoutSlips } from "./layout.mjs";
 import { lintProse } from "./prose.mjs";
 
@@ -36,7 +43,10 @@ const WIDTHS = [
   { id: "tablet", w: 820, h: 1180, mobile: true },
   { id: "laptop", w: 1440, h: 900, mobile: false },
 ];
-const PAGES_AT_ONCE = Math.max(2, Math.min(8, availableParallelism() - 2));
+const SHORT_LAPTOPS = [[1024, 768], [1280, 720], [1366, 768]].map(([w, h]) => ({ id: `${w}x${h}`, w, h, mobile: false }));
+const SIZES = [...WIDTHS, ...SHORT_LAPTOPS];
+const MODELS_AT_ONCE = Math.max(2, availableParallelism());
+const PAGES_AT_ONCE = Math.max(2, Math.min(8, availableParallelism())); // a page mostly waits, so it shares with the models
 const LINK_HOST = "doglegdata.com";
 
 const results = []; // { name, status: "pass" | "fail" | "not run", notes: [] }
@@ -56,17 +66,30 @@ function parseArgs(argv) {
   return o;
 }
 
-function command(name, cmd, args, cwd) {
+/** Runs jobs a few at a time, in order. */
+async function inTurn(jobs, atOnce) {
+  let next = 0;
+  await Promise.all(Array.from({ length: atOnce }, async () => {
+    while (next < jobs.length) await jobs[next++]();
+  }));
+}
+
+/** `after` runs once the command exits 0 and gives the notes that fail it, or one line to print beside a pass. */
+function command(name, cmd, args, cwd, after = () => ({})) {
   return new Promise((resolve) => {
     let out = "";
     const child = spawn(cmd, args, { cwd, env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1" } });
     child.stdout.on("data", (d) => (out += d));
     child.stderr.on("data", (d) => (out += d));
     child.on("error", (e) => (record(name, "not run", [e.message]), resolve()));
-    child.on("close", (code) => {
+    child.on("close", async (code) => {
       const lines = out.trim().split("\n");
       if (/No module named/.test(out)) record(name, "not run", [`${out.match(/No module named .*/)[0]}. Install it, then rerun.`]);
-      else record(name, code === 0 ? "pass" : "fail", code === 0 ? lines.slice(-1) : lines.slice(-8));
+      else if (code !== 0) record(name, "fail", lines.slice(-8));
+      else {
+        const { wrong = [], said = lines.at(-1) } = await after();
+        record(name, wrong.length ? "fail" : "pass", wrong.length ? wrong : [said]);
+      }
       resolve();
     });
   });
@@ -74,15 +97,54 @@ function command(name, cmd, args, cwd) {
 
 const analysisDir = (root, slug) => readdirSync(path.join(root, "analysis")).find((d) => d.replace(/^\d+-/, "") === slug && d !== slug);
 
+// The charts of 001 need matplotlib, and no check reads them.
+const EXPORT_ARGS = { "001-fairway-vs-rough": ["--data"] };
+// Kept by hand: who looked at the drawn greens of each nine.
+const NOT_FROM_EXPORT = new Set(["analysis/023-nine-greens/results/nines.csv"]);
+const NOT_COPIED = /^(node_modules|__pycache__|cache)$|\.(png|jpe?g|webp|pdf|mp4)$/;
+
+function dataFiles(root, dirs) {
+  const list = (dir) => (existsSync(path.join(root, dir)) ? readdirSync(path.join(root, dir), { recursive: true }) : []);
+  return dirs.flatMap((dir) => list(dir).filter((f) => /\.(json|csv)$/.test(f)).map((f) => path.join(dir, f)));
+}
+
+/** Runs a tool's export.py in a copy of the repo with its old output gone, and compares what it writes. */
+async function exportCheck(root, slug, dir) {
+  const copy = await mkdtemp(path.join(tmpdir(), "dogleg-export-"));
+  const results = `analysis/${dir}/results`, fixture = `site/${slug}/tests/parity_fixture.json`;
+  const places = [results, `site/${slug}/tests`, `site/${slug}/data`];
+  try {
+    for (const d of ["analysis", "site", "eval"]) await cp(path.join(root, d), path.join(copy, d), { recursive: true, filter: (from) => !NOT_COPIED.test(path.basename(from)) });
+    for (const f of [...dataFiles(copy, [results]), fixture]) if (!NOT_FROM_EXPORT.has(f)) await rm(path.join(copy, f), { force: true });
+    await command(`${slug}: export`, process.env.PYTHON || "python3", ["export.py", ...(EXPORT_ARGS[dir] ?? [])], path.join(copy, "analysis", dir), () => {
+      const committed = dataFiles(root, places), written = dataFiles(copy, places);
+      const read = (at, f) => readFileSync(path.join(at, f), "utf8");
+      const wrong = [
+        ...committed.filter((f) => !written.includes(f)).map((f) => `${f}: export.py no longer writes it`),
+        ...written.filter((f) => !committed.includes(f)).map((f) => `${f}: export.py writes it, and this checkout does not have it`),
+        ...committed.filter((f) => written.includes(f)).map((f) => [f, drift(read(root, f), read(copy, f))]).filter(([, d]) => d).map(([f, d]) => `${f}: ${d}`),
+      ];
+      if (wrong.length) wrong.push(`Run analysis/${dir}/export.py and commit what it writes, or undo the change that moved these.`);
+      return { wrong, said: `${committed.length} data ${committed.length === 1 ? "file matches" : "files match"}` };
+    });
+  } finally {
+    await rm(copy, { recursive: true, force: true });
+  }
+}
+
+/** Jobs to run, the slow ones first: an export can take half a minute. */
 function modelChecks(root, slug, needed) {
   const jobs = [];
   const dir = analysisDir(root, slug);
-  if (dir && existsSync(path.join(root, "analysis", dir, "tests"))) {
-    jobs.push(command(`${slug}: tests`, process.env.PYTHON || "python3", ["-m", "pytest", "-q", "-p", "no:cacheprovider"], path.join(root, "analysis", dir)));
-  } else if (needed) record(`${slug}: tests`, "not run", ["no analysis/<NNN>-" + slug + "/tests"]);
+  const missing = (what, where) => needed && record(`${slug}: ${what}`, "not run", [`no ${where}`]);
   const parity = path.join(root, "site", slug, "tests/parity.mjs");
-  if (existsSync(parity)) jobs.push(command(`${slug}: parity`, "node", [parity], root));
-  else if (needed) record(`${slug}: parity`, "not run", [`no site/${slug}/tests/parity.mjs`]);
+  if (dir && existsSync(path.join(root, "analysis", dir, "export.py"))) jobs.push(() => exportCheck(root, slug, dir));
+  else missing("export", `analysis/<NNN>-${slug}/export.py`);
+  if (dir && existsSync(path.join(root, "analysis", dir, "tests"))) {
+    jobs.push(() => command(`${slug}: tests`, process.env.PYTHON || "python3", ["-m", "pytest", "-q", "-p", "no:cacheprovider"], path.join(root, "analysis", dir)));
+  } else missing("tests", `analysis/<NNN>-${slug}/tests`);
+  if (existsSync(parity)) jobs.push(() => command(`${slug}: parity`, "node", [parity], root));
+  else missing("parity", `site/${slug}/tests/parity.mjs`);
   return jobs;
 }
 
@@ -112,9 +174,9 @@ export function pairUrls(urls) {
 
 function pageStates(root, o) {
   const states = [];
-  const add = (page, id, view, url = "") => states.push({ page, id, view, url });
+  const add = (page, id, view, url = "", only = null) => states.push({ page, id, view, url, only });
   for (const slug of o.slugs) {
-    for (const v of WIDTHS) add(`${slug}/`, v.id, v);
+    for (const v of SIZES) add(`${slug}/`, v.id, v);
     const cases = path.join(root, "eval", slug, "cases.json");
     if (!existsSync(cases)) record(`${slug}: page states`, "not run", [`no eval/${slug}/cases.json`]);
     else {
@@ -123,11 +185,24 @@ function pageStates(root, o) {
       for (const url of pairUrls(list.filter((c) => (c.page ?? `${slug}/`) === `${slug}/`).map((c) => c.url))) add(`${slug}/`, `?${url}`, WIDTHS[0], url);
     }
   }
+  if (o.slugs.includes("nine-greens")) {
+    for (const v of SHORT_LAPTOPS) for (const mode of ["regular", "major"]) for (let hole = 1; hole <= 9; hole++) {
+      add("nine-greens/", `${v.id} ${mode} hole ${hole}`, v, `m=${mode}&r=${"2".repeat(hole - 1)}`, "arrows");
+    }
+  }
   for (const p of o.pages) {
     const [page, url = ""] = p.split("?");
-    for (const v of WIDTHS) add(page, v.id, v, url);
+    for (const v of SIZES) add(page, v.id, v, url);
   }
   return states;
+}
+
+/** The maps draw just after the view, so wait for the arrows before calling them missing. */
+async function arrowNotes(page, needed) {
+  await page.waitForFunction(`(${countArrows})() >= ${FEWEST_ARROWS}`, { timeout: 2_000, polling: 100 }).catch(() => {});
+  const n = await page.evaluate(countArrows);
+  if (n === null) return needed ? ["the green map does not show"] : [];
+  return n < FEWEST_ARROWS ? [`the green map says "Arrows run downhill" and draws ${n || "none"}`] : [];
 }
 
 async function checkState(browser, port, axePath, s) {
@@ -140,11 +215,12 @@ async function checkState(browser, port, axePath, s) {
     page.on("console", (m) => m.type() === "error" && notes.push(`console: ${m.text().slice(0, 160)}`));
     page.on("pageerror", (e) => notes.push(`page error: ${e.message.slice(0, 160)}`));
     page.on("response", (r) => r.status() >= 400 && notes.push(`HTTP ${r.status()}: ${new URL(r.url()).pathname}`));
-    await page.goto(`http://127.0.0.1:${port}/${s.page}?${s.url}`, { waitUntil: "networkidle2", timeout: 30_000 });
+    await page.goto(`http://127.0.0.1:${port}/${s.page}?${s.url}`, { waitUntil: s.only ? "load" : "networkidle2", timeout: 30_000 });
     await page.waitForFunction(() => {
       const loading = document.getElementById("app-loading");
       return !loading || loading.hidden;
     }, { timeout: 15_000 });
+    if (s.only === "arrows") return [...notes, ...(await arrowNotes(page, true))];
     await new Promise((r) => setTimeout(r, 400));
     const seen = await page.evaluate(() => ({
       // A source quoted word for word keeps its own punctuation: mark it data-verbatim.
@@ -156,6 +232,7 @@ async function checkState(browser, port, axePath, s) {
     if (seen.wide > 0) notes.push(`scrolls sideways by ${seen.wide} px`);
     for (const f of lintProse(seen.text)) notes.push(`prose, ${f.rule}: "${f.sample}"`);
     for (const slip of await page.evaluate(layoutSlips)) notes.push(`layout: ${slip}`);
+    if (await page.evaluate(() => document.getElementById("green-map")?.checkVisibility())) notes.push(...(await arrowNotes(page, false)));
     await page.addScriptTag({ path: axePath });
     const violations = await page.evaluate(async () => (await window.axe.run(document, { resultTypes: ["violations"] })).violations
       .filter((v) => v.impact === "serious" || v.impact === "critical")
@@ -261,7 +338,7 @@ async function main() {
     for (const slug of all) jobs.push(...modelChecks(o.root, slug, false));
   }
   if (o.queue) queueCheck(o.root);
-  await Promise.all([...jobs, pageChecks(o.root, o)]);
+  await Promise.all([inTurn(jobs, MODELS_AT_ONCE), pageChecks(o.root, o)]);
 
   for (const r of results.sort((a, b) => a.name.localeCompare(b.name))) {
     console.log(`${r.status.toUpperCase().padEnd(8)} ${r.name}${r.status === "pass" && r.notes.length ? `  (${r.notes[0].slice(0, 110)})` : ""}`);

@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { countArrows } from "../arrows.mjs";
 import { pairUrls, queueProblems } from "../check.mjs";
+import { drift } from "../drift.mjs";
 import { lintProse } from "../prose.mjs";
 
 const rules = (text) => lintProse(text).map((f) => f.rule);
@@ -37,6 +39,50 @@ describe("prose rules", () => {
 describe("page states", () => {
   it("pairs states that set different inputs, and never two values of one input", () => {
     assert.deepEqual(pairUrls(["", "i=22.4&cr=71.8", "t2=69.8,121,72", "i=15"]), ["i=22.4&cr=71.8&t2=69.8,121,72", "t2=69.8,121,72&i=15"]);
+  });
+});
+
+describe("export drift", () => {
+  it("lets the last digits move, as they do from one machine to the next", () => {
+    assert.equal(drift("8,0.0011056719847120713\n", "8,0.0011056719847120867\n"), null);
+    assert.equal(drift('{"ft":1034.1234567891,"up":0.0}', '{"ft":1034.1234567892,"up":0.0}'), null);
+    assert.equal(drift('{"x":1e-05}', '{"x":0.00001}'), null);
+  });
+
+  it("names a number that moved, and counts them all", () => {
+    assert.match(drift('{\n "make": 0.5,\n "miss": 0.25\n}', '{\n "make": 0.500001,\n "miss": 0.26\n}'), /2 of 2 numbers differ, first at line 2, after "\{ "make":": 0.5 is now 0.500001/);
+    assert.match(drift('{"x":-0.5}', '{"x":0.5}'), /differ/);
+    assert.match(drift('{"x":0.0}', '{"x":-0.0}'), /0.0 is now -0.0/);
+  });
+
+  it("holds whole numbers, words, rows and keys to an exact match", () => {
+    assert.match(drift("seed 100000000001", "seed 100000000002"), /1 of 1 numbers differ/);
+    assert.match(drift('{"say":"about 50 percent"}', '{"say":"near 50 percent"}'), /the text differs/);
+    assert.match(drift("a,1\nb,2\n", "a,1\nb,2\nc,3\n"), /the text differs/);
+    assert.match(drift("a,1\nb,2\n", "a,1\n"), /the text differs/);
+    assert.match(drift('{"x":0.5}', '{"x":null}'), /the text differs/);
+    assert.match(drift("", "a"), /the text differs/);
+  });
+});
+
+describe("arrows on the green map", () => {
+  // Rows of a small picture: "." is grass, "a" arrow ink, "#" the darker ink of the line, the ring and the flag.
+  const count = (rows, visible = true) => {
+    const ink = { ".": 200, a: 85, "#": 45 }, W = rows[0].length;
+    const data = rows.join("").split("").flatMap((c) => [ink[c], ink[c], ink[c], 255]);
+    const map = { clientWidth: W, checkVisibility: () => visible, width: W, height: rows.length, getContext: () => ({ getImageData: () => ({ data }) }) };
+    globalThis.document = { getElementById: () => map };
+    try {
+      return countArrows();
+    } finally {
+      delete globalThis.document;
+    }
+  };
+
+  it("counts each arrow once, and never the line, a speck or a hidden map", () => {
+    assert.equal(count(["aaaaaa....aaaaaa", ".aaaaa.....aaaaa"]), 2);
+    assert.equal(count(["######....aa....", ".#####.........."]), 0);
+    assert.equal(count(["aaaaaa", ".aaaaa"], false), null);
   });
 });
 
