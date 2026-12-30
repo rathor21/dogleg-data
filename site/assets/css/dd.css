@@ -471,10 +471,11 @@ input[type="range"]::-moz-range-thumb { width: var(--knob); height: var(--knob);
 .btn.is-plain { background: #fff; color: var(--g); box-shadow: inset 0 0 0 2px var(--g); }
 .btn.is-big { min-height: 68px; padding: 10px 36px 12px; font: 400 36px/1 var(--display); }
 @media (max-width: 620px) { .btn.is-big { width: 100%; } }
+@media (max-width: 900px) { .home-h1 + .is-game .btn.is-big { width: 100%; padding-inline: 12px; } }
 @media (hover: hover) {
   .btn:hover { background: #a10f17; }
   .btn.is-green:hover { background: var(--gd); }
-  .btn.is-pink:hover { background: #ffc9d8; }
+  .btn.is-pink:hover, .shot:hover .btn.is-pink { background: #ffc9d8; }
   .btn.is-plain:hover { background: var(--rough); }
 }
 .signup { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; }
@@ -624,8 +625,9 @@ h2 + .text { margin-top: 20px; }
 .charts img { width: 100%; border: 1px solid var(--line); }
 
 /* A still from the game, which is also a link to it. */
-.shot { display: block; }
+.shot { display: block; position: relative; }
 .shot img { width: 100%; border-radius: 6px; }
+.shot .btn { position: absolute; top: 66%; left: 50%; translate: -50% -50%; width: max-content; margin: 0; }
 
 /* A picture sits in this box. The modules in js/pictures/ draw into it. */
 .picture svg { display: block; width: 100%; height: auto; margin-inline: auto; overflow: visible; }

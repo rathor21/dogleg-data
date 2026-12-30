@@ -126,8 +126,9 @@
 <section class="band is-hero" id="p-game">
   <!-- THE GAME: the line about today, the sign and the big button on the left, a still from the game on the right. today.js fills
        each data-today, so write words that are true on any day. .btn.is-big is for the one button a page is about. The still is
-       also a link: hide it from the keyboard and from screen readers, since the button goes to the same place. The parts on the
-       game's own page (the sign at the tee, the card, the duel, the record) are in site/nine-greens/nine.css and record.css. -->
+       also a link: hide it from the keyboard and from screen readers, since the button goes to the same place. Put a .btn label on
+       the still where a reader may not know it is a game. The parts on the game's own page (the sign at the tee, the card, the
+       duel, the record) are in site/nine-greens/nine.css and record.css. -->
   <div class="wrap duo is-beside is-game">
     <div>
       <h2>What handicap do you putt like?</h2>
@@ -138,7 +139,7 @@
       </dl>
       <p><a class="btn is-green is-big" href="#p-game" data-today="play">Play today's nine</a></p>
     </div>
-    <a class="shot" href="#p-game" tabindex="-1" aria-hidden="true"><img src="../../site/nine-greens/view.webp" width="1376" height="742" alt=""></a>
+    <a class="shot" href="#p-game" tabindex="-1" aria-hidden="true"><img src="../../site/nine-greens/view.webp" width="1376" height="742" alt=""><span class="btn is-pink">Play the game</span></a>
   </div>
 </section>
 
