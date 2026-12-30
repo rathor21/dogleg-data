@@ -31,23 +31,20 @@ const total = (text) => (text.match(/, (\d) putts?$/gm) ?? []).reduce((a, w) => 
 /** Putts on the holes that are down. One famous putt has no card, so there it is the count on the sign, once the hole is over. */
 const onCard = () => { const card = look("#card"); return card !== null ? total(card) : look("#next") ? Number(read("#so-far")) : 0; };
 
-/** Pull for the length, a foot more for each inch up and a foot less for each inch down. Aim where the help says when it gives feet, else on the high side by half an inch a foot. */
+/** Pull for the length, a foot more for each inch up and a foot less for each inch down. Aim at the cup: the page never says which way a putt breaks. */
 function putt() {
   const words = read("#answer"), ft = Number(words.match(/([\d.]+) ft/)[1]);
   const rise = Number(words.match(/(?:Uphill|Downhill) (\d+)/)?.[1] ?? 0) * (/Downhill/.test(words) ? -1 : 1);
-  const told = read("#say").match(/Start it about ([\d.]+) (feet|foot|inches|inch) (left|right)/);
-  const dot = Math.max(ft * 0.45, ft + rise), left = told ? Number(told[1]) * (told[2].startsWith("f") ? 12 : 1) * (told[3] === "left" ? 1 : -1) : /breaks right/.test(words) ? ft / 2 : /breaks left/.test(words) ? -ft / 2 : 0;
+  const dot = Math.max(ft * 0.45, ft + rise);
   if (hands === "keys") {
-    // From the cup's own distance, 0.08 m a press up or down and 0.006 radians a press left or right.
-    const ups = Math.round((dot - ft) * 0.3048 / 0.08), turns = Math.round(Math.atan2(left, ft * 12) / 0.006);
+    // From the cup's own distance, 0.08 m a press up or down.
+    const ups = Math.round((dot - ft) * 0.3048 / 0.08);
     need(c("press", "--key", "Enter"));
     if (ups) need(c("press", "--key", ups > 0 ? "ArrowUp" : "ArrowDown", "--times", String(Math.abs(ups))));
-    if (turns) need(c("press", "--key", turns > 0 ? "ArrowLeft" : "ArrowRight", "--times", String(Math.abs(turns))));
     need(c("press", "--key", "Enter"));
   } else {
-    // 22% of the view reaches the cup's distance, and the line turns at 0.6 of the thumb's angle.
-    const long = 22 * dot / ft, turn = Math.atan2(left, ft * 12) / 0.6;
-    need(c("drag", "--css", "#view", "--by", `${(long * Math.sin(turn)).toFixed(2)},${(long * Math.cos(turn)).toFixed(2)}%`));
+    // 22% of the view reaches the cup's distance.
+    need(c("drag", "--css", "#view", "--by", `0,${(22 * dot / ft).toFixed(2)}%`));
   }
   return `${ft} ft`;
 }

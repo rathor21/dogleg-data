@@ -143,8 +143,7 @@ function tee(notice = "") {
   showSign({ mode, k, hole });
   address();
   const words = mode === "practice" ? V.coach({ k, ground: hole, ball, cup })
-    : mode !== "major" && round.strokes ? read()
-    : V.tip({ mode, k, keys, fresh: newcomer() && (mode === "famous" || k === 0), famous: hole.famous, read: mode === "major" ? "" : read() });
+    : V.tip({ mode, k, keys, fresh: newcomer() && !round.strokes && (mode === "famous" || k === 0), famous: hole.famous });
   say(notice ? `${notice} ${words}` : words);
   showTale(hole.famous && !round.strokes && !round.again ? V.tale(hole.famous, { mode }) : null);
 }
@@ -190,9 +189,6 @@ function redraw() {
   if (moving) frame = requestAnimationFrame(paint);
   else paint(0);
 }
-
-/** Which way to aim from here, and how far. */
-const read = () => V.readLine({ ft: lineTo().L / FT, count: countRead(hole, ball, cup).count, aimIn: right() ? breakIn(ball, cup, right().v) : null });
 
 /** The putt that goes in from here, worked out when it is first needed. */
 function right() {
@@ -275,7 +271,7 @@ function settle({ r, path, a, m, strokes, lie, left, gimme, picked, stop, side, 
     if (turn !== run) return;
     ball = lie;
     address();
-    if (mode !== "major") say(V.fromHere({ grade: said, read: read() }));
+    if (mode !== "major") say(V.fromHere(said));
   }, still.matches ? 1200 : 2100);
 }
 

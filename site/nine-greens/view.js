@@ -1,6 +1,6 @@
 // Every sentence and number the page prints. No page access, so play.js, scripts/seo/prerender.mjs and
 // tests/parity.mjs all print the same words. analysis/023-nine-greens/export.py mirrors screen().
-import { FT, IN, LENGTHS, LEVELS, RH, STIMP, breakIn, countIn, countRead, dayEntry, dayNumber, expectedPutts, famousLine, famousShift, height, level, oneDecimal, onePuttPct, playsLikeFt, resultLine, sideWord, solve, stateFromUrl, threePuttPct, tile } from "./greens.js";
+import { FT, IN, LENGTHS, LEVELS, RH, STIMP, breakIn, countIn, countRead, dayEntry, dayNumber, expectedPutts, famousLine, famousShift, height, level, oneDecimal, onePuttPct, playsLikeFt, resultLine, sideWord, stateFromUrl, threePuttPct, tile } from "./greens.js";
 import { missFeet } from "./record.js";
 
 const halfUp = (x) => Math.floor(x + 0.5);
@@ -40,12 +40,6 @@ export const onCard = (hole) => hole.card ?? hole.number;
 /** The sign over the view: which hole, on which course. Practice numbers its putts. */
 export const sign = ({ mode, k, hole }) => ({ word: mode === "practice" ? "Putt" : "Hole", number: String(mode === "practice" ? k + 1 : onCard(hole)), course: hole.famous?.course ?? hole.course });
 
-/** A putt with no rise can still break a foot or two, so "Level" alone would mislead. The Major keeps the side to itself. */
-function levelWords(mode, ground, ball, cup, stimp) {
-  const v = solve(ground, ball, cup, stimp), way = v && sideWord(breakIn(ball, cup, v));
-  return !way ? "Level" : mode === "major" ? "Level, with break" : `Level, breaks ${way}`;
-}
-
 /** The putt to be hit. `ft` is the card's length for a first putt, null from any later lie. */
 export function puttWords({ mode, ground, ball, cup, ft }) {
   const stimp = STIMP[mode] ?? STIMP.regular;
@@ -53,12 +47,10 @@ export function puttWords({ mode, ground, ball, cup, ft }) {
   const inches = halfUp(Math.abs(rise));
   return {
     length: `${ft ?? (real < 9.95 ? oneDecimal(real) : halfUp(real))} ft`,
-    rise: inches ? `${rise > 0 ? "Uphill" : "Downhill"} ${inches} in` : levelWords(mode, ground, ball, cup, stimp),
+    rise: inches ? `${rise > 0 ? "Uphill" : "Downhill"} ${inches} in` : "Level with the cup", // the height alone: a level putt can still break a foot or two
     speed: `Green speed: Stimp ${stimp}`,
   };
 }
-
-const TOO_LONG_FT = 50; // past this nobody counts 20 rows of arrows, and the count falls short of the break
 
 /** Inches to the side in words a player can use: "9 in left", "3 ft right". */
 const sideText = (leftIn) => {
@@ -76,15 +68,9 @@ const INCHES = { 1: "an inch", 1.5: "an inch and a half", 2.5: "two and a half i
 
 const HOW = (keys) => (keys ? "Drag back anywhere on the green and let go, or use the arrow keys and Enter." : "Pull back anywhere on the green, then let go.");
 
-/** One line that names the way to aim. `count` is countRead's, and `aimIn` how far left of the cup the putt that goes in starts, null when none does.
- *  The count is the lesson, so it leads wherever it points the right way. */
-export function readLine({ ft, count, aimIn }) {
-  const way = aimIn === null ? Math.sign(count) : sideWord(aimIn) === null ? 0 : Math.sign(aimIn), [to, from] = way > 0 ? ["left", "right"] : ["right", "left"];
-  if (!way) return "This one is straight. Aim at the cup.";
-  if (ft > TOO_LONG_FT && aimIn !== null) return `This one breaks far to the ${from}. Start it about ${halfUp(Math.abs(aimIn) / 12)} feet ${to} of the cup.`;
-  if (Math.sign(count) === way) return `The arrows push it ${from}. Aim ${INCHES[countIn(ft)]} ${to} of the cup for each one.`;
-  return `This one turns a little ${from}. Aim ${halfUp(Math.abs(aimIn))} inches ${to} of the cup.`;
-}
+const ARROWS = "The arrows point downhill.";
+/** The help over a putt. It never says which way the putt breaks or where to aim: working that out is the game. */
+const READ = `${ARROWS} Read the break, then pull back and let go.`;
 
 /** Where the line points, for a player who cannot see it. */
 export function aimSaid({ a, m }, ball, cup) {
@@ -99,11 +85,11 @@ export const noSuchDay = (mode) => `That link names no day we have, so this is t
 /** After midnight, for a player who comes back to a round left halfway. */
 export const leftOver = (mode, yesterday) => `A new day, a new ${mode === "famous" ? "putt" : "nine"}. <a href="?d=${yesterday}${mode === "regular" ? "" : `&m=${mode}`}">Finish yesterday's</a> for fun.`;
 
-/** The line of help before a first putt. `read` is readLine's. A new player starts with the pull alone. */
-export function tip({ mode, k, keys, fresh = false, famous = null, read = "" }) {
+/** The line of help before a putt. A new player starts with the pull alone. */
+export function tip({ mode, k, keys, fresh = false, famous = null }) {
   if (mode === "major") return k ? "Pull back and let go. Read the slope from the map and the ground." : `${HOW(keys)} No grid, no numbers, no gimmes. Read the map.`;
-  if (famous) return `${fresh ? HOW(keys) : `<b>${famous.player}<span class="wide">, ${famous.year} ${famous.event}</span>.</b>`} ${read}`;
-  return fresh ? HOW(keys) : read;
+  if (famous) return fresh ? `${HOW(keys)} ${ARROWS}` : `<b>${famous.player}<span class="wide">, ${famous.year} ${famous.event}</span>.</b> ${READ}`;
+  return fresh ? HOW(keys) : READ;
 }
 
 /** The story before a famous putt. */
@@ -172,8 +158,8 @@ export function afterMiss({ left, offGreen, grade, side }) {
   return `${missed(side, left)}. ${offGreen ? "Off the green, so you putt from the edge. " : ""}${grade ? `${graded(grade)} ` : ""}Putt again.`;
 }
 
-/** Over the next putt: how the last one went, then the way to aim from here. */
-export const fromHere = ({ grade, read }) => `${grade ? `Your last putt. ${graded(grade)} ` : ""}${read}`;
+/** Over the next putt: how the last one went. */
+export const fromHere = (grade) => `${grade ? `Your last putt. ${graded(grade)} ` : ""}${READ}`;
 
 /** After a hole: how it went and nothing else. The putts so far have their own place. */
 export function afterHole({ mode, putts, gimme, picked, grade, last, famous = null }) {
