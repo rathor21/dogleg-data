@@ -46,7 +46,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
       "playMode": "https://schema.org/SinglePlayer",
       "isAccessibleForFree": true,
       "image": "https://doglegdata.com/nine-greens/share.png",
-      "description": "A daily putting game. The player putts nine greens drawn from U.S. Geological Survey heights and OpenStreetMap shapes, seen from behind the ball. The last is a famous putt from golf history. Each round gets a level for fun, from a +10 handicap through scratch to past 30, and a well-known golfer near that handicap. A second mode plays one famous putt a day.",
+      "description": "A daily putting game. The player putts nine greens drawn from U.S. Geological Survey heights and OpenStreetMap shapes, seen from behind the ball. The last is a famous putt from golf history. Each round gets a level, from a +10 handicap through scratch to past 30, and a well-known golfer near that handicap. A second mode plays one famous putt a day.",
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
       "publisher": {
         "@id": "https://doglegdata.com/#org"
@@ -58,7 +58,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
       "url": "https://doglegdata.com/nine-greens/",
       "name": "Nine Greens: a free daily golf putting game \u00b7 Dogleg Data",
       "description": "Putt nine real greens a day in Nine Greens, a free golf game. End on a famous putt, get a handicap for your round, and see which golfer you putted like.",
-      "abstract": "Putt nine real greens in Nine Greens, a free daily game, and your round gets a handicap on a scale made for fun: 15 putts can read like a Tour pro, 16 like a scratch golfer, 17 like a 15 handicap and 21 is past 30. From eight of those distances and a 6-footer, a real 15 handicap takes about 16.7 putts, a scratch golfer 15.7, a 30 handicap 17.2 and a Tour pro 14.3, estimates from Arccos averages and PGA Tour shot data.",
+      "abstract": "Putt nine real greens in Nine Greens, a free daily game, and your round gets a handicap: 15 putts can read like a Tour pro, 16 like a scratch golfer, 17 like a 15 handicap and 21 is past 30. From eight of those distances and a 6-footer, a real 15 handicap takes about 16.7 putts, a scratch golfer 15.7, a 30 handicap 17.2 and a Tour pro 14.3, estimates from Arccos averages and PGA Tour shot data.",
       "primaryImageOfPage": "https://doglegdata.com/nine-greens/share.png",
       "mainEntity": {
         "@id": "https://doglegdata.com/nine-greens/#game"
@@ -112,7 +112,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
     <div class="seg needs-js" id="modes" role="group" aria-label="Game">
       <button type="button" data-mode="regular" aria-pressed="true">Today's nine</button>
       <button type="button" data-mode="famous" aria-pressed="false"><span>Famous<span class="wide"> putt</span></span></button>
-      <button type="button" data-mode="major" aria-pressed="false"><span><span class="the">The </span>Major</span></button>
+      <button type="button" data-mode="major" aria-pressed="false"><span><svg class="lock" viewBox="0 0 12 14" role="img" aria-label="Locked:"><path d="M3 6V4a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="1" y="6" width="10" height="7" rx="1.2" fill="currentColor"/></svg><span class="the">The </span>Major</span></button>
       <button type="button" data-mode="practice" aria-pressed="false">Practice</button>
     </div>
     <div class="tee needs-js" id="sign" role="group" aria-label="Where you are putting">
@@ -148,7 +148,6 @@ greens.js is the model. The parts between "slot" comments and the search answers
             <h2 id="nickname"></h2>
             <p id="tagline"></p>
           </div>
-          <p id="fun">Our scale, made for fun. Luck decides a lot of one round.</p>
           <div class="like">
             <h2 id="like-name"></h2>
             <p id="like-how"></p>
@@ -191,7 +190,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
       <div class="seg" id="tools" role="group" aria-label="Help on the green">
         <button type="button" id="colors" aria-pressed="true">Colors</button>
         <button type="button" id="grid" aria-pressed="true">Grid</button>
-        <button type="button" id="line">Show the line</button>
+        <button type="button" id="line">Show the line, 1 left</button>
       </div>
       <button class="btn is-pink" type="button" id="next" hidden>Next hole</button>
     </div>
@@ -199,8 +198,10 @@ greens.js is the model. The parts between "slot" comments and the search answers
     <div class="maps needs-js" id="maps">
       <figure><canvas id="green-map" role="img" aria-label="The green from above, colored by slope, with arrows running downhill, the ball and the hole."></canvas><figcaption>Arrows run downhill. Orange is steep.</figcaption></figure>
       <figure><canvas id="hole-map" role="img" aria-label="The whole hole from above, tee at the bottom and green at the top."></canvas><figcaption><span id="hole-cap"></span> <span id="fact"></span></figcaption></figure>
-      <button class="btn is-pink" type="button" id="back">Back to the putt</button>
     </div>
+    <dialog class="map-box" id="map-box" aria-label="Maps of this hole">
+      <button class="btn is-pink is-big" type="button" id="back">Back to the putt</button>
+    </dialog>
 
     <p class="sr-only" id="aim-said" aria-live="polite"></p>
     <p class="msg is-error needs-js" id="app-error" role="alert" hidden>The greens did not load. Reload the page, or try a newer browser.</p>
@@ -283,10 +284,10 @@ greens.js is the model. The parts between "slot" comments and the search answers
       <details class="fold" id="scoring"><summary>What counts, the streak and the rank</summary>
         <ul>
           <li><b>What counts.</b> Your first round of today's nine joins your record. Practice, a replay and another day's nine do not. A putt counts when you let go, so closing the page does not take it back.</li>
-          <li><b>The level</b> is for this one round, on a scale we made for fun. It says nothing about your real putting, and luck decides a lot of one round.</li>
-          <li><b>The golfer</b> is matched on handicap, not on putting stats. The same level names another golfer on another day.</li>
+          <li><b>The level</b> is for this one round. Fewer putts, lower handicap. Take complaints to the putter.</li>
+          <li><b>The golfer</b> plays off a handicap near your level. The same level names another golfer on another day.</li>
           <li><b>The streak</b> counts the days you play today's nine. One missed day in any seven does not end it.</li>
-          <li><b>The rank</b> compares today's rounds of this game, so it is no guide to real golf. It starts at 50 rounds a day, and we show it to the better half of the field. Rounds with the same putts share a rank. Everyone else gets their rarest one-putt, or the day's average.</li>
+          <li><b>The rank</b> compares today's rounds of this game. It starts at 50 rounds a day, and we show it to the better half of the field. Rounds with the same putts share a rank. Everyone else gets their rarest one-putt, or the day's average.</li>
           <li><b>A friend's link</b> holds the day, the game and the putts on each hole, nothing else.</li>
         </ul>
       </details>
@@ -332,7 +333,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
 <tr><th scope="row">30+<small>The Lawn Mower</small></th><td>20 or more</td><td>No data</td></tr></tbody><!-- /slot:levels --></table>
         </div>
         <p><b>Where it follows real golf.</b> From a Tour pro to a 15 handicap the scale uses the putts real golfers take from our first eight distances and a 6-footer, an estimate. We then adjust for the famous putt.</p>
-        <p><b>Where it stretches.</b> Past 15 real golfers sit too close together to tell apart: a 30 handicap takes only <!-- slot:gap -->0.5<!-- /slot:gap --> putts more than a 15. So we spread those levels out, one group for each putt. Better than a Tour pro, the scale is ours too. We made it for fun.</p>
+        <p><b>Where it stretches.</b> Past 15 real golfers sit too close together to tell apart: a 30 handicap takes only <!-- slot:gap -->0.5<!-- /slot:gap --> putts more than a 15. So we spread those levels out, one group for each putt. Better than a Tour pro, the scale is ours too.</p>
         <h3>What real golfers take</h3>
         <p><b>Every number here is an estimate,</b> from Arccos averages and PGA Tour shot data. No source prints three-putts from 20 feet and out past a 15 handicap, so the figures from 16 to 30 are likely low. The Major's figures come from greens of normal speed.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Putts for nine holes by handicap, an estimate">
@@ -567,7 +568,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
         <h3>The level</h3>
         <ul>
           <li><b>From a Tour pro to a 15 handicap</b> the points of the scale are the putts above. A Tour pro stands at +5.4, one analyst's estimate for rounds from 2016 to 2020 (<a href="#s43">S43</a>). Handicap covers the whole game, so tying it to putts is ours.</li>
-          <li><b>Past 15, and better than a Tour pro,</b> the scale is ours, made for fun. No study stands behind it. The Major allows two putts more, since real golfers take about one more from its distances and it has no grid to count.</li>
+          <li><b>Past 15, and better than a Tour pro,</b> the scale is ours. No study stands behind it. The Major allows two putts more, since real golfers take about one more from its distances and it has no grid to count.</li>
         </ul>
         <h3>How the ball rolls</h3>
         <ul>
@@ -611,11 +612,11 @@ greens.js is the model. The parts between "slot" comments and the search answers
 <!-- Generated by scripts/seo/prerender.mjs from this page's own model. Edit the script and rerun it; hand edits here are overwritten. -->
 <section class="answers" id="answers" aria-labelledby="answers-h">
   <h2 id="answers-h">What handicap do you putt like?</h2>
-  <p class="answers-lead">Putt nine real greens in Nine Greens, a free daily game, and your round gets a handicap on a scale made for fun: 15 putts can read like a Tour pro, 16 like a scratch golfer, 17 like a 15 handicap and 21 is past 30. From eight of those distances and a 6-footer, a real 15 handicap takes about 16.7 putts, a scratch golfer 15.7, a 30 handicap 17.2 and a Tour pro 14.3, estimates from Arccos averages and PGA Tour shot data.</p>
+  <p class="answers-lead">Putt nine real greens in Nine Greens, a free daily game, and your round gets a handicap: 15 putts can read like a Tour pro, 16 like a scratch golfer, 17 like a 15 handicap and 21 is past 30. From eight of those distances and a 6-footer, a real 15 handicap takes about 16.7 putts, a scratch golfer 15.7, a 30 handicap 17.2 and a Tour pro 14.3, estimates from Arccos averages and PGA Tour shot data.</p>
   <h3>The levels in Nine Greens</h3>
   <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
     <table class="data is-long">
-<caption id="answers-cap">Putts for nine greens, beside what real golfers of that level take from eight of those distances and a 6-footer. The levels are made for fun. A plus handicap is better than 0. The last column is an estimate.</caption>
+<caption id="answers-cap">Putts for nine greens, beside what real golfers of that level take from eight of those distances and a 6-footer. A plus handicap is better than 0. The last column is an estimate.</caption>
 <thead><tr><th scope="col">Level</th><th scope="col">Putts here</th><th scope="col">Real golfers, estimate</th></tr></thead>
 <tbody><tr><th scope="row">+10 to +8<small>The Cheat Code</small></th><td>12 or fewer</td><td>No data</td></tr>
 <tr><th scope="row">+7 to +4<small>Tour Pro</small></th><td>12 to 15</td><td>14.3</td></tr>

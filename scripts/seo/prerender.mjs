@@ -1042,13 +1042,13 @@ function nineGreens() {
   mustMatch("nine-greens 2.1 ft", tops(2.1), tops(20));
   const need = NineView.levelPutts(famous);
   const answer =
-    `Putt nine real greens in Nine Greens, a free daily game, and your round gets a handicap on a scale made for fun: ${need.get("tour").most} putts can read like a Tour pro, ${need.get("scratch").fewest} like a scratch golfer, ${need.get("11-15").most} like a 15 handicap and ${need.get("30+").fewest + 1} is past 30. ` +
+    `Putt nine real greens in Nine Greens, a free daily game, and your round gets a handicap: ${need.get("tour").most} putts can read like a Tour pro, ${need.get("scratch").fewest} like a scratch golfer, ${need.get("11-15").most} like a 15 handicap and ${need.get("30+").fewest + 1} is past 30. ` +
     `From eight of those distances and a 6-footer, a real 15 handicap takes about ${putts("regular", 15)} putts, a scratch golfer ${putts("regular", 0)}, a 30 handicap ${putts("regular", 30)} and a Tour pro ${putts("regular", "tour")}, estimates from Arccos averages and PGA Tour shot data.`;
   const section = answersSection({
     title: NineView.QUESTION,
     lead: answer,
     tables: [{
-      id: "answers-cap", long: true, title: "The levels in Nine Greens", caption: "Putts for nine greens, beside what real golfers of that level take from eight of those distances and a 6-footer. The levels are made for fun. A plus handicap is better than 0. The last column is an estimate.",
+      id: "answers-cap", long: true, title: "The levels in Nine Greens", caption: "Putts for nine greens, beside what real golfers of that level take from eight of those distances and a 6-footer. A plus handicap is better than 0. The last column is an estimate.",
       html: NineView.levelTable(famous),
     }, {
       id: "answers-hcp-cap", long: true, title: "How many putts real golfers take, by handicap",

@@ -2,13 +2,13 @@
 
 Read `eval/shared/design-claims.md` first. It holds the ground rules, the eight claims and the output format. This file adds what is specific to this game.
 
-The game asks "What handicap do you putt like?" The player putts nine real greens a day, seen from behind the ball, and the round ends on a level: a plus handicap to +10, scratch, a handicap from 1 to 30, or 30+. Each level has a nickname and a tagline, and beside it the page names a known golfer near that handicap, or past 30 the closest on its list. The last hole is a putt from golf history, and Famous putts plays one of those a day. The scale is made for fun. Players use a phone with one thumb, readers a laptop.
+The game asks "What handicap do you putt like?" The player putts nine real greens a day, seen from behind the ball, and the round ends on a level: a plus handicap to +10, scratch, a handicap from 1 to 30, or 30+. Each level has a nickname and a tagline, and beside it the page names a known golfer near that handicap. The last hole is a putt from golf history, and Famous putts plays one of those a day. Players use a phone with one thumb, readers a laptop.
 
 ## The two first screens
 
 - **In play.** The answer is the putt to be hit: its length, with the rise or fall. The picture is the green, and it is the thing you play, so it is the largest element.
 - **After a round.** The answer is the red tile with the level and the line that says it in words. The picture shows where the first putts stopped.
-- **Inputs that matter:** the game (Today's nine, Famous putt, The Major, Practice; a phone drops "putt"). On a phone the four sit under the view. The game asks for no handicap, so a missing one is never a fault.
+- **Inputs that matter:** the game (Today's nine, Famous putt, The Major, Practice; a phone drops "putt"). The four sit above the view, in the same place in play and on the result. A lock marks The Major until today's nine is done. The game asks for no handicap, so a missing one is never a fault.
 - **Source line:** one line crediting the U.S. Geological Survey for the slopes and OpenStreetMap for the shapes.
 - **One tap away:** the count, the levels and what real golfers take, the golfers and the famous putts with their sources, where the greens come from, what the page keeps, the sources. On a phone, both full maps.
 
@@ -38,7 +38,7 @@ The game asks "What handicap do you putt like?" The player putts nine real green
 
 ### c7 honest_framing
 - What a real golfer takes says "estimate" beside it, over it or in the line under it.
-- After a round, a line in sight says the scale is made for fun and that luck decides a lot of one round.
+- The result carries no disclaimer: Sunny wants it said straight. Do not fail a page for that. How the scale works sits in a fold.
 - "You putted like a 12 handicap" passes, since it speaks of this round. Fail a line that says the game measures real putting or tells players what their handicap is.
 - A round marked as an example says so on screen.
 - That The Major's figures for real golfers come from greens of normal speed may sit one tap away.

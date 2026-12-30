@@ -35,10 +35,9 @@ export function showResult({ mode, day, course, nine, round, example, standing, 
     fill("like-how", famous.story);
   } else {
     const person = golferFor(r.number, day, mode, scores);
-    fill("like-name", likeLine(r.number, person));
+    fill("like-name", likeLine(person));
     fill("like-how", `${person.known_for ? `<b>${person.known_for}.</b> ` : ""}${matchLine(person)}`);
   }
-  $("fun").hidden = Boolean(famous);
   $("facts").innerHTML = famous ? V.famousFacts(famous) : V.facts({ ...r, left: missFeet(round.holes) });
   fill("misses", famous ? "" : V.missLine(round.holes));
   fill("counted", V.keep(note));
