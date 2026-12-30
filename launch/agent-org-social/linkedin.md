@@ -6,11 +6,9 @@ Sunny's brief, 2026-12-30: show how the build works and his AI expertise. The to
 
 ---
 
-I designed an analytics factory run by AI agents: three agents, nine subagents and one gate.
+I designed an analytics factory run by AI agents: three agents and the nine subagents they run.
 
 In its first 10 days it launched more than 700 agents, merged 111 pull requests and added 64,000 lines of code, with no reverts. The first 18 products went live in 66 hours.
-
-How it works:
 
 The conductor plans and builds. It runs five subagents: a researcher, a builder, a writer, an artist and a search specialist. It isn't allowed to merge its own work.
 
@@ -24,7 +22,7 @@ Every model gets built twice. Python is better for building and testing it, and 
 
 Then I had Claude plant 296 bugs to test the tests. The checks caught 268.
 
-My job is the system: the goals, the rules and the bar for quality. When we catch a mistake, we turn it into a script that runs every time.
+I set the goals, the rules and the budget, and I judge the design. When we catch a mistake, we turn it into a script that runs every time.
 
 The last slide shows how to set this up for your own team. What would you run through it?
 
