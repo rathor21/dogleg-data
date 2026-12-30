@@ -47,7 +47,7 @@ No state file changes on main outside a PR. The ledger and the post log live in 
 ## Labels
 
 - One issue per tool moves through `stage:spec` → `stage:contract` → `stage:build` → `stage:review` → `stage:unlisted` → `stage:live`. Add the new stage label and remove the old one in the same edit.
-- `ready-for-agent`: backlog work any agent may take. `ready-for-human`: waits on Sunny (LinkedIn drafts, comments to send, the Justin Kraft preview).
+- `ready-for-agent`: backlog work any agent may take. `ready-for-human`: waits on Sunny (LinkedIn drafts, comments to send).
 - `shelved`: the tool missed the judge bar five times. The publisher's weekly review may bring it back.
 - `org:paused` on Org control stops every task. `org:control` marks the org's own issues.
 
@@ -80,7 +80,7 @@ Before each subagent or judge run, call `node scripts/org/usage.mjs`. A stop end
 - **No repo access requests.** Never call a tool that attaches another repository to your session. Each task's `disallowed_tools` blocks `mcp__claude-code-remote__add_repo`; if a session ever holds it, set `org:paused`, ping Sunny, and end the run.
 - **Every published number traces to a source log and a results file.** Source a physics number before modeling it.
 - **Design.** `.impeccable.md` is the source of truth for every page: one question, one answer and one picture on the first screen, at most 12 controls there, no text under 14px, handicaps 0 to 30. Pages use the shared parts shown in `docs/design/parts.html`. Tools carry no generated art.
-- **Standing content rules.** Art of a real place must look like the real place: generate from scratch and fit the camera to the art. Justin Kraft's first-user role stays private. Benoit's data stays out.
+- **Standing content rules.** Art of a real place must look like the real place: generate from scratch and fit the camera to the art. Never name anyone who tested a tool before it went public, or say that they did. Benoit's data stays out.
 - **Prose** follows Sunny's stop-slop rules: no em dashes, no words ending in -ly used as adverbs, active voice, plain statements, no throat-clearing.
 - **Pings** go through the `PushNotification` tool, one line under 200 characters that ends with the full link to the issue to open, `https://github.com/rathor21/dogleg-data/issues/<n>`. An issue number alone gives Sunny nothing to tap on a phone. Only four events ping Sunny: a LinkedIn draft is ready, comments are ready to send, an automatic pause fired, and the Monday scoreboard.
 - **One tool in flight.** A tool is in flight from `stage:spec` through `stage:review`. Once the evaluator merges it and moves it to `stage:unlisted`, the conductor starts the next tool while the 4-hour soak runs. A revert or failed soak check on a shipped tool jumps ahead of new work. Small fixes to shipped pages may run between stages.

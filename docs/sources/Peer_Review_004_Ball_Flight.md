@@ -139,7 +139,7 @@ Prose went through the house rules (no em dashes, no -ly adverbs, no "not X, it'
 2. **Preset launch trim.** Decide whether the three current misses need a trim like the spin trim: the amateur 6-iron launch miss (-1.28 degrees) and the two ball-speed misses (amateur driver +2.78 percent, LPGA 8-iron -2.3 percent).
 3. **Tuxen paper unread.** "TRACKMAN Ball Flight Laws" (Anchor 5a) has not been read by a human. It may change the start direction shares and the D-plane equations. The article states shares from the model, and a table in the paper could move them.
 4. **TaylorMade video unwatched.** The nine-windows concept rests on the Tiger and TaylorMade 2021 material, which was cited from text and never watched. The window recipes are model output and carry no Tiger attribution.
-5. **Justin Kraft credit.** The article holds a comment where the credit goes. It stays out until Justin consents. Issue #29 (his private preview) stays open.
+5. **Credit.** The article names nobody who saw it before launch. A credit goes in only with that person's consent.
 6. **Publish date.** The page and metadata read September 29, 2026. Change both if the release date moves.
 7. **Real-device and Safari testing.** Browser QA ran in Chrome under emulation. Safari, an iPhone and an iPad at the range still need a pass, including touch on the tracer, the 9 Windows tap and the landscape drawer.
 8. **Hero art rights.** Range art is generated, with no photographic reference. Confirm you accept it as the page image.

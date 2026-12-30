@@ -1,10 +1,10 @@
 # LinkedIn Posts: Analysis Nº 004 (Sunny, personal profile)
 
-## Private message to Justin (NOT FOR POSTING)
+## Private message to a coach (NOT FOR POSTING)
 
 Send this as a text. Nothing in it goes public.
 
-> Justin, I built a lab where you set a student's face, path and attack angle, watch the ball fly, and text them a link to that same shot, and I'd like your read on it: https://doglegdata.com/ball-flight/tool.html
+> I built a lab where you set a student's face, path and attack angle, watch the ball fly, and text them a link to that same shot, and I'd like your read on it: https://doglegdata.com/ball-flight/tool.html
 
 ---
 
@@ -163,7 +163,7 @@ Model numbers come from the live model through `site/ball-flight/article-numbers
 - Nine windows, Tour 7-iron at 92 mph: straight low 15.3 degrees of dynamic loft (`w-low-loft`), attack angle 7.1 degrees down (`w-low-aoa`), carry 186 yd (`w-low-carry`), peak 26 yd (`w-low-h`); straight high 34.4 degrees (`w-high-loft`), attack angle 0.5 degree up (`w-high-aoa`), carry 149 yd (`w-high-carry`), peak 46 yd (`w-high-h`). Draw face 1.9 to 2.4 degrees right (`w-face-lo`, `w-face-hi`), path 4.3 to 5.0 degrees right (`w-path-lo`, `w-path-hi`); each fade mirrors it. Chapter 5. Model recipes. Post 4.
 - TaylorMade video, 2021, "Tiger Woods' Nine Windows", cited for the concept and nothing else. The video was not watched; the description was read. The 3 by 3 grid is the standard reading of the drill. Source Log Anchor 6 Source 1. Post 4.
 - No launch monitor numbers found for any window: Source Log Anchor 6 verdict, as far as the search reached. Post 4 says "I found no", never "there are none".
-- Interface facts (Explore, 9 Windows, Compare and Present modes; Pin this shot; Copy link; Tour average; the Loft follows attack angle switch, on by default and working for every club; the driver opens on the ideal delivery): `site/ball-flight/tool.html`, `sliders.js`, `state.js`, `present.js` (TV or projector layout), article Chapter 6 (the link holds the whole setup). Posts 1 to 4, the Justin text.
+- Interface facts (Explore, 9 Windows, Compare and Present modes; Pin this shot; Copy link; Tour average; the Loft follows attack angle switch, on by default and working for every club; the driver opens on the ideal delivery): `site/ball-flight/tool.html`, `sliders.js`, `state.js`, `present.js` (TV or projector layout), article Chapter 6 (the link holds the whole setup). Posts 1 to 4, the private message.
 
 ## Numbers that changed since the previous version of this file
 
