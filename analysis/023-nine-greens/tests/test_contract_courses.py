@@ -18,7 +18,7 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")
 DATA = os.path.join(REPO, "site", "nine-greens", "data")
 FT, IN = 0.3048, 0.0254
 NINES = sorted(p for p in glob.glob(os.path.join(DATA, "*.json"))
-               if os.path.basename(p) not in ("days.json", "practice.json"))
+               if os.path.basename(p) not in ("days.json", "practice.json") and not os.path.basename(p).startswith("famous"))
 name = lambda p: os.path.basename(p)[:-5]
 
 

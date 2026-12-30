@@ -1,9 +1,10 @@
 """Place the putts, pack the nines, and write the calendar.
 
     python3 survey.py && python3 build.py [first day, YYYYMMDD]
+    python3 survey.py famous && python3 build.py famous
 
 Reads cache/<course>.json, writes site/nine-greens/data/. The rules for a putt are the spec's, measured the
-way CONTRACT.md says. Every choice is seeded, so the same surveys give the same putts.
+way CONTRACT.md says. Every choice is seeded, so the same surveys give the same putts. The second line adds the famous putts and leaves the nines alone.
 """
 
 import datetime as dt
@@ -21,6 +22,7 @@ import numpy as np  # noqa: E402
 
 import greens as g  # noqa: E402
 from courses import COURSES, TURN  # noqa: E402
+from famous import FAMOUS  # noqa: E402
 
 DATA = os.path.join(HERE, "..", "..", "..", "site", "nine-greens", "data")
 FT, IN = g.FT, g.IN
@@ -30,6 +32,7 @@ EDGE = (3.505, 1.505)  # m from the hole and from the ball to the edge
 TRIES, ENOUGH = 24000, 14
 WEEKS = 9  # 54 single-course days, so nine courses take turns and the calendar can start again
 MIXES = 5
+RELEASE = "20261231"  # the first day with a famous 9th: the best-known putt
 
 
 def edge(poly, x, y):
@@ -258,6 +261,71 @@ def practice(c):
     return out
 
 
+def famous_hole(p):
+    """The hole a famous putt was made on, with our ball and hole on it, and the survey it came from."""
+    if "nine" in p:
+        with open(os.path.join(DATA, p["nine"] + ".json")) as fh:
+            d = json.load(fh)
+        h = next(h for h in d["holes"] if h["number"] == p["hole_number"])
+        ground, survey = dict(h, z_mm=g.unpack_heights(h["z"], h["nx"])), d["surveys"]
+    else:
+        with open(os.path.join(HERE, "cache", p["id"] + ".json")) as fh:
+            c = json.load(fh)
+        ground, survey = c["holes"][0], [survey_row(c)]
+        h = packed(dict(ground, putts={}))
+    a, L = math.radians(p["at"]), p["ft"] * FT
+    hole = list(p["hole"])
+    ball = [round(hole[0] + L * math.cos(a), 3), round(hole[1] + L * math.sin(a), 3)]
+    if not g.on_green(ground, *ball) or edge(ground["green"], *hole) < 2.4:
+        raise SystemExit(f"{p['id']}: the ball is off the green, or the hole is too near its edge")
+    v = g.solve(ground, ball, hole, 10)
+    if not g.roll(ground, ball, v, hole, 10)["holed"]:
+        raise SystemExit(f"{p['id']}: no line goes in")
+    return dict(h, packed=dict(h, putts={"regular": {"ball": ball, "hole": hole}})), survey
+
+
+def cast(days):
+    """`ninth` and `famous` for each day. Counted across the repeat, as the calendar starts again when it runs out."""
+    n, ids, course = len(days), [p["id"] for p in FAMOUS], {p["id"]: p["course"] for p in FAMOUS}
+    first = next(i for i, d in enumerate(days) if d["date"] == RELEASE)
+    ninth = [ids[(i - first) % len(ids)] for i in range(n)]
+    ninth[-6:] = ids[6:12]  # the calendar ends in mid-turn, and the best known would be back within days
+    famous = []
+    for i in range(n):
+        ahead = {ninth[(i + k) % n] for k in range(8)}
+        start = (i - first + 10) % len(ids)  # half a turn from the 9th hole, so the best known come early in both
+        last = {q: k for k, q in enumerate(famous)}
+        fair = [q for q in ids[start:] + ids[:start] if q not in ahead and course[q] != course[ninth[i]]
+                and q not in famous[max(0, i - 6):] and q not in famous[:max(0, 7 - (n - i))]]  # a week apart at least
+        famous.append(min(fair, key=lambda q: last.get(q, -1)))
+    return ninth, famous
+
+
+def famous():
+    """The famous putts, their list, and the calendar's `ninth`, `famous` and, on a mix, `courses`."""
+    for p in FAMOUS:
+        h, survey = famous_hole(p)
+        write("famous-" + p["id"], p["course"], [h], survey, ["regular"])
+    rows = [dict({k: p[k] for k in ("id", "player", "event", "year", "course", "place")}, hole=p["hole_number"], ft=p["ft"], **{"for": p["stroke"]},
+                 story=p["story"], placed=p["placed"], sources=[dict(title=t, url=u) for t, u in p["sources"]]) for p in FAMOUS]
+    with open(os.path.join(DATA, "famous.json"), "w") as fh:
+        json.dump({"putts": rows}, fh, separators=(",", ":"), ensure_ascii=False)
+    path = os.path.join(DATA, "days.json")
+    with open(path) as fh:
+        days = json.load(fh)["days"]
+    for d, ninth, one in zip(days, *cast(days)):
+        d.update(ninth=ninth, famous=one)
+        if d["course"] is None:
+            names = {}
+            for mode in g.LENGTHS:
+                with open(os.path.join(DATA, d[mode] + ".json")) as fh:
+                    names[mode] = [h["course"] for h in json.load(fh)["holes"]]
+            d["courses"] = dict(names, regular=names["regular"][:8])  # the famous putt takes the 9th
+    with open(path, "w") as fh:
+        json.dump({"days": days}, fh, separators=(",", ":"))
+    print(len(rows), "famous putts on", len({p["course"] for p in FAMOUS}), "courses")
+
+
 def main(first):
     slugs = [s for s in TURN if os.path.exists(os.path.join(HERE, "cache", s + ".json"))]
     good = {}
@@ -305,7 +373,10 @@ def main(first):
     with open(os.path.join(DATA, "days.json"), "w") as fh:
         json.dump({"days": days}, fh, separators=(",", ":"))
     print(len(good), "courses,", MIXES, "mixes, largest file", round(big / 1024), "KB")
+    famous()
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["famous"]:
+        sys.exit(famous())
     main(dt.datetime.strptime(sys.argv[1] if len(sys.argv) > 1 else "20261230", "%Y%m%d").date())
