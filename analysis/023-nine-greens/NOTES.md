@@ -65,4 +65,11 @@
 - **Help line:** `tee()` always gave the first putt's length. After a reload or a mode change on a later putt it now prints the same "From here" line as in play, with the length from where the ball lies.
 - "Next hole" fills its row again between 861 and 1140 px.
 - Checked by script: 10 to 51 arrows on all nine holes, both modes, at 1024 x 768, 1280 x 720 and 1366 x 768, Bethpage Black only. Help line read at 3, 5.1, 10 and 20 feet after a reload, and at the last three after a mode change. `check.mjs nine-greens --queue` exit 0: 327 tests, parity, 26 page states, 97 queue entries. `measure.mjs --gate` exit 0.
-- Not done: a reload in mid-roll still loses the "missed low" or "missed high" mark for that putt. The gate called it optional.
+- Left for a later PR: a reload in mid-roll lost the "missed low" or "missed high" mark for that putt. The gate called it optional.
+
+## After the pass on PR #211
+
+- 2026-12-30. The mark for a missed first putt was worked out in `settle()`, when the ball stopped, so a reload or a mode change in mid-roll lost it. `book()` now works it out at release and saves it with the stroke.
+- Checked by script at 390 px on one day's nine: 15 putts on holes 2, 4, 7 and 9 of the regular round and hole 4 of The Major. Each was played through, reloaded in mid-roll, and left for Practice in mid-roll. 14 earned a mark, and all 14 kept it both ways. Main lost all 14 on a reload.
+- Finding the putt that goes in now runs at release, before the first frame of the roll. It takes 3 ms on a laptop, 22 ms at worst, by the earlier measurement. Not timed again.
+- `check.mjs nine-greens --queue` exit 0: 327 tests, parity, 26 page states, 97 queue entries. `measure.mjs nine-greens/ --gate` exit 0.
