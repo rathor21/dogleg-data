@@ -47,6 +47,12 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - The regular nine is "Today's nine" everywhere the page names it, and a second go is a "Replay".
 - A counted round that never reached the service goes out again, in the same visit or a later one, while the service still takes its day. Item 5 of "The page" changes with it.
 
+**Amended 2026-12-30, a fifth time, proposed by the build session for the evaluator**, for a change Sunny asked for: working out where to aim is the game, so a round no longer gives it away.
+
+- The rise reads "Level with the cup" on every level putt, in every mode. This replaces "Level", "Level, breaks left", "Level, breaks right" and "Level, with break" in the first set of amendments.
+- The line of help over a putt never names a side, a distance to aim or a straight putt. This drops the read in words past 50 feet from the third amendment.
+- Unchanged: the coaching in Practice, the count in How to play, "Show the line" once a round, the dot's own numbers, and the grade after a miss.
+
 ## Corrections to the spec
 
 1. **Expected putts above a 10 handicap.** The spec's table (16.73 / 16.93 / 17.18 / 17.24 at 15 to 30) does not follow from the rule it states. The source for three-putts from 20 feet and out (015 S11) prints three groups, 1-5, 6-10 and 11-15, and says "not given" past 15. The rule is now: put each group at its middle (3, 8, 13), draw straight lines between them, and hold the end values outside. The table under "Reference values" replaces the spec's.

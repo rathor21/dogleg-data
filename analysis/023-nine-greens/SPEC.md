@@ -42,7 +42,7 @@ So the level belongs to the round and to the game. The page says "You putted lik
    - **Colors:** the green shaded by slope, pale green for flat through yellow to orange for steep, the same scale as the map. No red: red is the reader's line and the answer.
    - **Grid:** a faint net of 3-foot squares, always the same size, with the cup in the middle of one. The cup's square has a brighter edge. It runs from the ball to one square past the hole. Each square holds one arrow for every 1% of its average slope, up to four, all pointing downhill. The arrows slide a few inches and back on one shared beat. The column between ball and cup is the brightest, because that is the one to count. A square under half a percent has none. The idea is PGA TOUR 2K's (S40, S41). Its beads run along every line, and that read as noise when we tried it.
    - **Show the line:** the first half of a putt that goes in, once a round.
-   - The tile says "Uphill 3 in", "Downhill 4 in" or "Level", and a level putt that breaks says which way: "Level, breaks right". The Major says "Level, with break". The tile never says what the putt plays like. Judging the pace is the player's job (Sunny, 2026-12-29). How to play and Practice teach the rule: about a foot for each inch at Stimp 10.
+   - The tile says "Uphill 3 in", "Downhill 4 in" or "Level with the cup". That is the height alone: it never says whether or which way the putt breaks. The line of help says the arrows point downhill and stops there. Working out where to aim is the game (Sunny, 2026-12-30). The tile never says what the putt plays like. Judging the pace is the player's job (Sunny, 2026-12-29). How to play and Practice teach the rule: about a foot for each inch at Stimp 10.
 5. **The putt.** Press anywhere, pull back, let go. A red line runs from the ball to a dot. The dot carries its own numbers, the distance and the rise or fall from the ball, and they change as the player pulls: "13 ft ▲2 in". The Major leaves them off. On level ground the ball reaches the dot with a foot of roll to spare, so a dot on the hole is a good level putt. The thumb never covers the line. A pull under 10 px cancels. Keyboard: arrows aim and set the pace, Shift for bigger steps, Enter putts.
 6. **The roll.** In real time, never sped up, so the player sees the ball slow down. The camera follows the ball, and its zoom ends before the last quarter of the roll, so the zoom cannot hide the slowing.
 7. **In the hole.** The view cuts to the cup from half a meter out. The ball rolls the last stretch at half speed and drops below the rim.
@@ -62,7 +62,7 @@ A third button beside Regular and The Major. A new player's first line of text p
 2. **Downhill, 8 feet.** The same, the other way.
 3. **Sidehill, 12 feet: the count.** A number on each square between ball and cup, the sum in words, and a ring where the count says to aim: "1 + 1 + 1 + 1 + 2 = 6, all to the right. From 12 feet each is worth an inch and a half, so aim 9 inches left, at the ring."
 
-**The rule.** Count the arrows in the squares from ball to cup. A sideways arrow counts one, a diagonal one half, one that points along the line nothing. Aim to the high side for each: an inch inside 8 feet, an inch and a half from 8 to 14, two and a half inches past that. The line of help over each putt gives the number for its length. The numbers come from our own roll, not from 2K; see "Reference values". A putt in Practice that follows the coaching must go in.
+**The rule.** Count the arrows in the squares from ball to cup. A sideways arrow counts one, a diagonal one half, one that points along the line nothing. Aim to the high side for each: an inch inside 8 feet, an inch and a half from 8 to 14, two and a half inches past that. Practice and How to play teach the rule. No putt in a round prints it. The numbers come from our own roll, not from 2K; see "Reference values". A putt in Practice that follows the coaching must go in.
 
 ## Which nine, and when
 
@@ -230,7 +230,7 @@ The game launches the section. The build makes `site/games/index.html`, unlisted
 ## Risks
 
 - **Difficulty.** Only simulated players have tried it.
-- **The count fades with length.** An arrow is worth more on a longer putt, so the rule has three numbers and the game prints the one to use. Even so it holds 11 of the 46 daily putts from 25 and 35 feet.
+- **The count fades with length.** An arrow is worth more on a longer putt, so the rule has three numbers, in How to play. Even so it holds 11 of the 46 daily putts from 25 and 35 feet.
 - **Speed.** The view draws a few thousand patches of ground once per lie, then moves the picture. It must hold 30 frames a second on a mid-range phone. The cut to the cup redraws the ground, so it must not stall.
 - **A narrow scale.** Scratch and 30 sit 1.6 putts apart over nine greens, so luck decides most rounds. The section on claims covers it.
 - **Wrong ground.** A survey blurs small ridges and misreads edges beside sand and water. The rules in "The putts" keep the ball and hole away from edges; a person still looks at each nine.
