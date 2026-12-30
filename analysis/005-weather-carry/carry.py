@@ -10,6 +10,8 @@ the same in both. club_speeds maps a club id to a club speed in mph
 (presets.scale_speed). The JS port is site/weather-carry/carry.js.
 """
 
+from functools import lru_cache
+
 import air
 import flight
 import launch
@@ -30,6 +32,11 @@ def fly(ln, air_today):
                            air=air_today)
 
 
+@lru_cache(maxsize=4096)  # every table flies the standard day again, and export.py asks for each table once per club
+def _carry_yd(ln, air_today):
+    return fly(ln, air_today).carry_yd
+
+
 def club_table(player, temp_f, elev_ft, rh=0.5, station_pa=None, altimeter_inhg=None, club_speeds=None):
     today = air.conditions(temp_f, elev_ft, rh=rh, station_pa=station_pa, altimeter_inhg=altimeter_inhg)
     speeds = club_speeds or {}
@@ -39,8 +46,8 @@ def club_table(player, temp_f, elev_ft, rh=0.5, station_pa=None, altimeter_inhg=
     rows = []
     for club in presets.CLUBS:
         ln = preset_launch(club, player, speeds.get(club))
-        std = fly(ln, air.STANDARD_DAY).carry_yd
-        now = fly(ln, today).carry_yd
+        std = _carry_yd(ln, air.STANDARD_DAY)
+        now = _carry_yd(ln, today)
         change = now - std
         rows.append(dict(club=club, standard_yd=std, today_yd=now, change_yd=change, change_pct=100.0 * change / std))
     return rows
