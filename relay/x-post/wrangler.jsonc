@@ -16,7 +16,7 @@
   "services": [{ "binding": "TALLY", "service": "dogleg-tally", "entrypoint": "reader" }],
   "vars": {
     "ALLOWED_USERNAME": "doglegdata",
-    "DAILY_POST_CAP": "3",
+    "DAILY_POST_CAP": "6",
     "DAILY_LINK_CAP": "1",
     "MAX_MENTIONS": "1",
     "LINK_HOSTS": "doglegdata.com,www.doglegdata.com",
