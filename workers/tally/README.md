@@ -1,0 +1,73 @@
+# The tally
+
+Counts visits, tool use, game progress, shares and outbound clicks on doglegdata.com. What each count is for: [the analytics plan](../../docs/plans/2026-12-30-analytics-plan.md).
+
+A Cloudflare Worker with a D1 database. It answers `doglegdata.com/tally` and runs in front of the site's Worker on that one path, so a fault here cannot take a page down. `site/assets/js/tally.js` sends the counts. Every page loads it.
+
+## What it stores
+
+One table, `counts`: day, event, page, detail, source, device, country and how many. Each event adds one to its row.
+
+| Event | Means | Detail |
+|---|---|---|
+| `visit` | First page in a browser tab | Time since this browser's last visit: `first`, `same-day`, `1-day`, `2-7-days`, `8-30-days`, `31-days-up` |
+| `month` | This browser's first visit in a calendar month. Add them up for monthly unique browsers | |
+| `view` | A page load | The page before it on our site, or nothing |
+| `use` | First input or button press on a page. A copy button counts as a share and not a use, and a putt counts under `game` | |
+| `game` | A round started, or a hole finished | `regular start`, `regular 1` to `regular 9`, and the same for `major`, `famous`, `practice`, `past` and `again` |
+| `share` | A press on a copy or share button | `link`, `cite` or the button's id |
+| `out` | A click to another site | Its host name |
+
+It never stores an address, a browser name, an id, a handicap, a score or anything a reader typed. Request logs stay off, because they hold the address. The address reaches the rate limiter and goes nowhere else.
+
+## Setup (once)
+
+Run these from `workers/tally/`, signed in to Cloudflare. Put the Worker live before the site change that sends to it.
+
+1. Create the database, then paste its id into `wrangler.jsonc` and commit it. The id is not a secret.
+
+   ```bash
+   npx wrangler d1 create dogleg-tally
+   ```
+
+2. Create the table.
+
+   ```bash
+   npx wrangler d1 migrations apply dogleg-tally --remote
+   ```
+
+3. Deploy.
+
+   ```bash
+   npx wrangler deploy
+   ```
+
+4. Open `https://doglegdata.com/?tally=off` once on each device of ours, so our visits stay out. `?tally=on` undoes it.
+
+## Read it
+
+```bash
+CLOUDFLARE_API_TOKEN=... node scripts/tally/report.mjs --days 28
+```
+
+The token needs D1 Read.
+
+## Add an event
+
+Add a line to the table of events in `src/worker.mjs` and deploy it. Then import `tally` from `assets/js/dd.js` and call `tally("name", "detail")`. Do not import `tally.js` itself: a blocker that stops that file would stop the page with it. A page that sends an event the Worker does not know loses that event and no other.
+
+## Turn it off
+
+```bash
+npx wrangler delete
+```
+
+The pages keep working. The database stays until you delete it.
+
+## Tests
+
+```bash
+npm run test:tally
+```
+
+The browser tests need Playwright with its Chromium, and `openssl`. Neither is in `package.json`. They run the real pages against the Worker on SQLite, because the counter ignores every host but doglegdata.com and every browser a script drives.

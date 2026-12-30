@@ -150,7 +150,7 @@ The spec's "Page outline", "How a round goes" and "The result" stand. The gate a
 2. A reload in the middle returns to the same hole, lie and score. So does a trip to The Major or Practice. Any of these in the middle of a roll keeps the putt, as decision 15 says, on the last hole too. Leaving never adds or drops a stroke.
 3. A second round the same day changes neither the streak nor the average.
 4. Score service absent, answering 500, answering text that is not JSON, and silent for 10 seconds: no rank line, no console error the page causes itself, nothing else changes, and the wait ends at 3 seconds.
-5. Nothing is sent for Practice, a replay, another day, an `r=` round, "Leave my score out", or any host but doglegdata.com. One request goes out after a round that counts, with the four fields and nothing more.
+5. Nothing is sent for Practice, a replay, another day, an `r=` round, "Leave my score out", or any host but doglegdata.com. One request goes out after a round that counts, with the four fields and nothing more. This is about the score service. Proposed 2026-12-30, for the evaluator to accept: the page also sends `/tally` how far a round got (its kind, the start and each finished hole), never a score, and nothing for an `r=` round or with "Leave my score out" on.
 6. The roll holds a median of 30 frames a second at phone size with the processor slowed 4 times, and no single frame passes 250 ms at the cut to the cup.
 7. Reduced motion: no camera move, arrows still, ball straight to its finish, and the line still follows the pull.
 8. Storage blocked: the game plays and forgets.
