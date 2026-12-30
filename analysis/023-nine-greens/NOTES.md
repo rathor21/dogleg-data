@@ -128,3 +128,12 @@
   - **The source line cut in play (c7).** The number taken off the screen height in `--view` left too little room under the view. On a laptop the line fit from the second hole on and was cut on the first putt, whose two links make the page 13 px taller. On a phone it was cut on every hole. The view gives up 26 px on a phone (33 for a famous putt), 20 on a tablet and 12 on a laptop, and the maps on a tablet 24. On a phone and a tablet "Not connected with any golf course or player" has its own line, so a phone shows the source line whole and that one just below.
   - **Hover colors after a tap.** `.fold summary` in `dd.css` and `.as-link` change color only under a mouse. A tap on a fold heading left it green on main and leaves it as it was here, on three pages.
 - Not changed: a phone under 706 px tall, or held sideways, and a laptop 1024 x 768 still show the source line below the first screen. A phone under 760 px tall still shows no game button beside the result of a nine.
+
+## After the pass on PR #225
+
+- 2026-12-30, conductor. The two sizes the gate left, and two faults found on the way.
+  - **A famous putt on a narrow phone.** Under 390 px wide the line over the putt takes two rows, so the source line ended 16 px past the screen on every phone from 740 px tall. The view gives up 20 px there.
+  - **The 9th hole on a phone under 400 px wide.** The golfer, the year and the event made the advice four rows long, and the source line ended 20 px past the screen. A phone now names the golfer alone. The story just before has the year and the event.
+  - **A 768 x 1024 tablet.** The view is at its smallest there, so the maps give up 42 px on a tablet up to 1076 px tall.
+  - **"Practice" stuck out of the bar of games** by up to 19 px on a phone 360 to 378 px wide, live since the release. "The Major" is "Major" there now, as it was under 360 px. `width-check.mjs` did not look inside button bars. It does now: it fails on the old page and passes on this one and on every other page.
+- Measured with each of the 19 famous golfers' names on the 9th hole, at 360 x 760, 375 x 812, 390 x 844 and 768 x 1024: the source line fits every time.

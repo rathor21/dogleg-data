@@ -193,6 +193,8 @@
   .tee b { font-size: 28px; }
   .card { gap: 3px; }
 }
+/* A 768 x 1024 tablet: the view is at its smallest, so the maps give up the room for the source line. */
+@media (min-width: 621px) and (max-width: 860px) and (min-height: 481px) and (max-height: 1076px) { .maps { height: 234px; } }
 
 @media (max-width: 860px) { .result { grid-template-columns: minmax(0, 1fr); } }
 
@@ -257,6 +259,11 @@
   #yours[hidden] + #how { padding-top: 44px; }
   #yours .wrap { gap: 44px; }
 }
+/* A narrow phone: the line over a famous putt takes two rows, so the view gives up one. "Major" alone, so the four games fit their bar. */
+@media (max-width: 389px) {
+  .game.is-famous .wrap { --view: clamp(260px, 100svh - 414px, 540px); }
+  .the { display: none; }
+}
 /* After a round the four games go first. A shorter phone keeps them last, so the share button stays on its first screen. */
 @media (max-width: 620px) and (min-height: 760px) {
   .game.is-over .wrap { grid-template: "modes" "view" "credit" / minmax(0, 1fr); }
@@ -272,7 +279,6 @@
 }
 @media (max-width: 359px) {
   .game .seg button { padding-inline: 2px; font-size: 14px; }
-  .the { display: none; }
   .tee b { font-size: 28px; }
   .tee .is-long { font-size: 22px; }
   .tee p:nth-child(2) span { font-size: 14px; }
