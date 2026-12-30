@@ -1,18 +1,36 @@
 {
   "hidden_tests": {
-    "visible_passed": 67, "visible": 67, "hidden_passed": 36, "hidden": 37, "tries": 4,
+    "visible_passed": 67,
+    "visible": 67,
+    "hidden_passed": 36,
+    "hidden": 37,
+    "tries": 4,
     "source": "Aim sandbox, first gate comment on https://github.com/rathor21/dogleg-data/pull/90"
   },
-  "judge": {
-    "bar": 0.7, "lowest_at_merge": 0.79,
-    "source": "Gate comments on the build PRs of 005 to 022. Lowest score at merge: 0.792, on PRs 106, 109 and 127. One judge run each."
-  },
   "controls": {
-    "tee_picker": [45, 7], "aim_sandbox": [42, 14], "club_gapping": [40, 10],
+    "tee_picker": [
+      45,
+      7
+    ],
+    "limit_first_screen": 12,
+    "min_text_px": 14,
     "source": "Controls showing at laptop width. Before: docs/design/redesign-2026-12/baseline.json. After: scripts/design/measure.mjs on 2026-12-30. The reason is in docs/adr/0005-scoreboard-design.md"
   },
   "planted": {
-    "tools": 19, "planted": 296, "by_tests": 261, "by_export_step_only": 7, "missed": 28,
+    "tools": 19,
+    "planted": 296,
+    "by_tests": 261,
+    "by_export_step_only": 7,
+    "missed": 28,
     "source": "python3 scripts/org/planted-bugs.py --each 8 --seed 20261230, run on 2026-12-30"
+  },
+  "proof": {
+    "tools": 18,
+    "tests": 1200,
+    "sources": 312,
+    "source": "Tools 005 to 022 on 2026-12-30. Tests: the passed counts from `python3 -m pytest` in each analysis folder, added up. Sources: S-number entries defined in each SOURCES.md, added up; a source used by two tools counts twice. All 18 parity tests pass."
+  },
+  "learned": {
+    "source": "PR 106 and the playbook (paired states), PR 187 (HTML tags), PR 170 (rows in line, within 2 px), scripts/design/measure.mjs --gate (12 controls, 14 px text)"
   }
 }

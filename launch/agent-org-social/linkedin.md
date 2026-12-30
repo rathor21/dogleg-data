@@ -1,28 +1,26 @@
 # LinkedIn draft: the agent org's own story
 
-Trigger 4 in `docs/agents/org/publisher.md`: the agent org itself. Sunny posts by hand. Attach `carousel.pdf` as a document. Suggested document title: "Is this a factory?"
-
-Sunny's call on 2026-12-30: the post and slides carry no follower or view counts.
+Trigger 4 in `docs/agents/org/publisher.md`: the agent org itself. Goal, from Sunny on 2026-12-30: show the scale and rigor of the setup and his AI expertise. No follower or view counts. Sunny posts by hand. Attach `carousel.pdf` as a document. Suggested document title: "An analytics factory run by AI agents"
 
 ---
 
-Three AI agents built 18 golf tools for my site in 66 hours.
+I designed an analytics factory run by AI agents. It shipped 18 golf tools in 66 hours.
 
-Every one passed its checks. Then I opened the site and rejected the look.
+The typical tool went from spec to live in 6 hours, and 4 of those are a safety wait I built in.
 
-One agent builds. A second one writes the tests before the build starts, hides some of them, and is the only one allowed to merge. A third writes the posts. I wrote the rules they work under.
+One agent writes the spec and runs the build with five specialists. It can't merge its own work.
 
-The second agent judged 75 changes and sent 11 back. One had the right number under the wrong label.
+A second agent writes the tests before the build starts and keeps some of them hidden. It has judged 75 changes and stopped 11 before they reached the site. We haven't had to revert one.
 
-It never flagged the clutter. The tee picker showed 45 buttons and fields at once.
+Every tool gets built twice, in Python and in JavaScript, and both have to give the same numbers. The 18 tools carry 1,200 tests and 312 logged sources.
 
-That one was on me. My scoring sheet asked for every input on one screen, so the agents put every input on one screen. I rewrote the sheet. The same page now shows 7.
+Then I tested the tests. I had Claude plant 296 bugs, one at a time. The checks caught 268, and the misses show us which tests to write next.
 
-After that I wanted to know how good the tests were, so I had Claude plant 296 bugs, one at a time. The checks caught 268. One they missed made my putting game call a high miss a low one.
+An agent checks for work every hour, day and night. My weekly Claude usage peaked at 31% of my plan.
 
-If you build one of these, spend your first day on the scoring sheet. The agents will give you what it says.
+My job is the system: the goals, the rules and the bar for quality. When we catch a mistake, we turn it into a script that runs every time.
 
-What have you had an agent build that passed every check and was still wrong?
+The last slide has the four things I'd set up first. What would you run through a factory like this?
 
 ---
 
@@ -36,9 +34,11 @@ First comment:
 
 | Number | Source |
 |---|---|
-| 18 tools, 66 hours, 6-hour median, 75 judged, 11 sent back | `stats.json`, counted by `stats.mjs` from this repo's public issues and PRs up to 2026-12-30 04:00 UTC |
-| 45 to 7, 42 to 14, 40 to 10 | `measured.json`, one measure on the old and new pages. [ADR 0005](../../docs/adr/0005-scoreboard-design.md) gives the reason |
-| 0.79 lowest score, 0.70 bar | `measured.json`, one judge run per tool |
+| 18 tools, 66 hours, 6-hour median, 111 PRs, 75 judged, 11 stopped, 0 reverts | `stats.json`, counted by `stats.mjs` from this repo's public issues and PRs up to 2026-12-30 04:00 UTC. The median covers the 16 tools that had a separate spec PR |
+| 238 hours in a row, 613 runs, 26 hours of work | `stats.json`, from the usage ledger. 187 runs did work and 426 found nothing to do. The 26 hours count only the 187 |
+| 31% of the weekly plan | `stats.json`, the highest 7-day reading in the ledger. It includes Sunny's own use |
+| 1,200 tests, 312 sources, 18 of 18 match | `measured.json`, tools 005 to 022 |
 | 296 planted, 268 caught, 28 missed | `python3 scripts/org/planted-bugs.py --each 8`. Two smaller runs with other seeds are in the [lessons note](../../docs/plans/2026-12-30-planted-bugs-and-gate-lessons.md) |
+| 45 controls, then 12 at most | `measured.json` and [ADR 0005](../../docs/adr/0005-scoreboard-design.md) |
 
-To rebuild the slides: `CHROME_PATH=<chrome> node launch/agent-org-social/build.mjs`. It takes the slide figures from the two JSON files.
+To rebuild the slides: `CHROME_PATH=/path/to/chrome node launch/agent-org-social/build.mjs`. It takes the slide figures from the two JSON files.

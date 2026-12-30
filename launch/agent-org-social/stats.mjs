@@ -49,8 +49,16 @@ const verdicts = comments.filter((c) => c.on >= FIRST_ORG_PR && prs.has(c.on)).f
 const failedPrs = [...new Set(verdicts.filter((v) => v.verdict === "fail").map((v) => v.pr))].sort((a, b) => a - b);
 
 // The ledger holds one comment per run. "idle", "skipped" and "stood aside" runs found nothing to do.
-const runs = comments.filter((c) => c.on === LEDGER).map((c) => ({ agent: c.body.match(/\*\*(\w+)\*\*/)?.[1], did: c.body.match(/Did: ([\s\S]*)/)?.[1] ?? "" }));
-const idle = runs.filter((r) => /^\W*(idle|skipped|stood aside)/i.test(r.did)).length;
+const runs = comments.filter((c) => c.on === LEDGER).map((c) => {
+  const [, start, end] = c.body.match(/\*\* (\S+Z) to (\S+Z)/);
+  return { start, minutes: hours(start, end) * 60, did: c.body.match(/Did: ([\s\S]*)/)?.[1] ?? "" };
+});
+const isIdle = (r) => /^\W*(idle|skipped|stood aside)/i.test(r.did);
+const idle = runs.filter(isIdle).length;
+// Runs that started in each clock hour, from the first run to the last. A zero would be a gap.
+const byHour = [];
+const starts = runs.map((r) => Date.parse(r.start)).sort((a, b) => a - b), HOUR = 3_600_000;
+for (let h = Math.floor(starts[0] / HOUR); h <= Math.floor(starts.at(-1) / HOUR); h++) byHour.push(starts.filter((s) => Math.floor(s / HOUR) === h).length);
 const weekly = comments.filter((c) => c.on === LEDGER).flatMap((c) => [...c.body.matchAll(/7d (\d(?:\.\d+)?)\b/g)].map((m) => Number(m[1])));
 
 const stats = {
@@ -63,8 +71,12 @@ const stats = {
   cycle_hours: { tools: cycles.length, median: round(median(cycles.map((c) => c.hours))), min: Math.min(...cycles.map((c) => c.hours)), max: Math.max(...cycles.map((c) => c.hours)), each: cycles },
   gate: { prs_judged: new Set(verdicts.map((v) => v.pr)).size, prs_sent_back: failedPrs.length, fail_verdicts: verdicts.filter((v) => v.verdict === "fail").length, sent_back: failedPrs, sent_back_then_merged: failedPrs.filter((n) => prs.get(n).merged).length },
   reverts: [...prs.values()].filter((p) => /^revert/i.test(p.title)).length,
-  runs: { total: runs.length, idle, worked: runs.length - idle },
+  prs_merged: [...prs].filter(([number, p]) => number >= FIRST_ORG_PR && p.merged && p.merged <= until).length,
+  runs: {
+    total: runs.length, idle, worked: runs.length - idle, hours_of_work: round(runs.filter((r) => !isIdle(r)).reduce((sum, r) => sum + r.minutes, 0) / 60),
+    first_hour: new Date(Math.floor(starts[0] / HOUR) * HOUR).toISOString(), hours_in_a_row: byHour.length, hours_with_no_run: byHour.filter((k) => !k).length, by_hour: byHour,
+  },
   peak_weekly_usage: Math.max(...weekly),
 };
 writeFileSync(new URL("stats.json", import.meta.url), JSON.stringify(stats, null, 2) + "\n");
-console.log(JSON.stringify({ ...stats, live: `${live.length} rows`, cycle_hours: { ...stats.cycle_hours, each: undefined } }, null, 2));
+console.log(JSON.stringify({ ...stats, runs: { ...stats.runs, by_hour: undefined }, live: `${live.length} rows`, cycle_hours: { ...stats.cycle_hours, each: undefined } }, null, 2));

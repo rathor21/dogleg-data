@@ -1,4 +1,4 @@
-// Draws the agent-org carousel: slides/01.png to 08.png and carousel.pdf, 1080 x 1350.
+// Draws the agent-org carousel: slides/01.png to 10.png and carousel.pdf, 1080 x 1350.
 //   CHROME_PATH=<chrome> node launch/agent-org-social/build.mjs
 // Every number comes from stats.json (stats.mjs) or measured.json, so a slide cannot outlive its source.
 // It fails if a font did not load, a slide overflows, or any text is under 40 px. LinkedIn shows a
@@ -24,7 +24,7 @@ function board() {
 function hole() {
   const stops = [[70, 440, "Spec"], [250, 440, "Tests"], [430, 440, "Build"], [628, 372, "Gate"], [700, 215, "Wait 4 h"], [780, 70, "Live"]];
   const line = "M70 440 H430 Q600 440 650 330 L780 70";
-  return `<svg viewBox="0 0 936 526" class="pic"><rect width="936" height="526" rx="18" fill="var(--rough)"/>
+  return `<svg viewBox="0 0 936 516" class="pic"><rect width="936" height="516" rx="18" fill="var(--rough)"/>
     <path d="${line}" fill="none" stroke="var(--semi)" stroke-width="150" stroke-linecap="round"/><path d="${line}" fill="none" stroke="var(--fair)" stroke-width="104" stroke-linecap="round"/>
     <circle cx="780" cy="70" r="50" fill="var(--grn)"/><path d="${line}" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="4 14" stroke-linecap="round"/>
     ${stops.map(([x, y, name], i) => {
@@ -35,7 +35,7 @@ function hole() {
 }
 
 function pace() {
-  const W = 936, H = 560, L = 70, R = 20, T = 40, B = 70, max = 18;
+  const W = 936, H = 500, L = 70, R = 20, T = 40, B = 70, max = 18;
   const x = (h) => L + (h / spanHours) * (W - L - R), y = (v) => H - B - (v / max) * (H - T - B);
   let d = `M${x(0)} ${y(0)}`;
   S.live.forEach((l, i) => (d += ` H${x(hoursIn(l.at)).toFixed(1)} V${y(i + 1).toFixed(1)}`));
@@ -53,35 +53,62 @@ function dots() {
   return `<div class="dots">${Array.from({ length: S.gate.prs_judged }, (_, i) => `<i class="${back.has(i) ? "x" : ""}">${back.has(i) ? "×" : ""}</i>`).join("")}</div>`;
 }
 
-function controls() {
-  const rows = [["Tee picker", M.controls.tee_picker], ["Aim sandbox", M.controls.aim_sandbox], ["Club distances", M.controls.club_gapping]];
-  const w = (v) => (v / 45) * 780;
-  return `<div class="bars">${rows.map(([name, [a, b]]) => `<div><strong>${name}</strong>
-    <p><i style="width:${w(a)}px;background:#8b918a"></i><b>${a}</b></p><p><i style="width:${w(b)}px;background:var(--red)"></i><b>${b}</b></p></div>`).join("")}
-    <p class="key"><i style="background:#8b918a"></i>What the agents built <i style="background:var(--red)"></i>Now</p></div>`;
+const strip = (...cells) => `<div class="strip">${cells.map(([big, label]) => `<div><b>${big}</b><span>${label}</span></div>`).join("")}</div>`;
+
+// One square per clock hour. The darker it is, the more runs started in it.
+function autopilot() {
+  const { first_hour, by_hour, hours_with_no_run } = S.runs;
+  if (hours_with_no_run) throw new Error("the slide says every hour had a run");
+  const x0 = 158, cell = 32.4, row = 38, offset = new Date(first_hour).getUTCHours(), day = new Date(first_hour).getUTCDate();
+  const rows = Math.ceil((offset + by_hour.length) / 24), shade = (k) => ["#bfe0b4", "#86c589", "#3f9c66", "#0c5239"][Math.min(k, 4) - 1];
+  return `<svg viewBox="0 0 936 ${rows * row}" class="pic">
+    ${by_hour.map((k, i) => `<rect x="${x0 + ((i + offset) % 24) * cell}" y="${Math.floor((i + offset) / 24) * row}" width="${cell - 4}" height="${row - 5}" rx="4" fill="${shade(k)}"/>`).join("")}
+    ${[0, 5, 10].map((r) => `<text x="0" y="${r * row + 31}" class="ax">Dec ${day + r}</text>`).join("")}</svg>`;
+}
+
+// The sources feed a Python model and a browser version. Both must give the same numbers.
+function twice() {
+  const box = (x, y, w, text, fill, ink) => `<rect x="${x}" y="${y}" width="${w}" height="104" rx="10" fill="${fill}"/><text x="${x + w / 2}" y="${y + 73}" text-anchor="middle" class="lab" style="fill:${ink}">${text}</text>`;
+  const wire = (d) => `<path d="${d}" fill="none" stroke="var(--gd)" stroke-width="6"/>`;
+  return `<svg viewBox="0 0 936 400" class="pic"><rect width="936" height="400" rx="18" fill="var(--rough)"/>
+    ${wire("M240 200 C300 200 270 100 330 100")}${wire("M240 200 C300 200 270 300 330 300")}${wire("M640 100 C700 100 670 200 730 200")}${wire("M640 300 C700 300 670 200 730 200")}
+    ${box(36, 148, 204, "Sources", "#fff", "var(--ink)")}${box(330, 48, 310, "Python model", "#fff", "var(--ink)")}${box(330, 248, 310, "Browser version", "#fff", "var(--ink)")}${box(730, 148, 170, "Match?", "var(--red)", "#fff")}</svg>`;
+}
+
+function learned() {
+  const [before] = M.controls.tee_picker;
+  const rows = [
+    ["“4 more shots than the your tee”", "Reads each page in pairs of settings"],
+    ["A code tag showing on a page", "Flags any tag a reader can see"],
+    ["Buttons out of line", "Measures each row to 2 pixels"],
+    [`${before} controls on one screen`, `Stops at ${M.controls.limit_first_screen}, with no text under ${M.controls.min_text_px} px`],
+  ];
+  return `<table><tr><th>Caught once</th><th>Now a script checks</th></tr>${rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join("")}</table>`;
 }
 
 function planted() {
-  const P = M.planted, caught = P.by_tests + P.by_export_step_only;
-  if (caught + P.missed !== P.planted) throw new Error("the planted-bug figures do not add up");
-  const w = (v) => (v / P.planted) * 936;
-  return `<div class="split"><div style="width:${w(caught)}px;background:var(--g)"></div><div style="width:${w(P.missed)}px;background:var(--red)"></div></div>
-    <div class="row">${tile(caught, "caught")}${tile(P.missed, "missed", true)}</div>`;
+  const B = M.planted, caught = B.by_tests + B.by_export_step_only;
+  if (caught + B.missed !== B.planted) throw new Error("the planted-bug figures do not add up");
+  const w = (v) => (v / B.planted) * 936;
+  return `<div class="split"><div style="width:${w(caught)}px;background:var(--g)"></div><div style="width:${w(B.missed)}px;background:var(--red)"></div></div>
+    <div class="row">${tile(caught, "caught")}${tile(B.missed, "missed", true)}</div>`;
 }
 
 const role = (name, does) => `<li><b>${name}</b><span>${does}</span></li>`;
 const step = (i, head, text) => `<li><b class="tile">${i}</b><span><strong>${head}</strong>${text}</span></li>`;
-const H = M.hidden_tests;
+const H = M.hidden_tests, P = M.proof, n = (x) => x.toLocaleString("en-US");
 
 const slides = [
-  { cls: "green", title: "Factory", lead: `Three AI agents built ${S.tools_live} golf tools in ${spanHours} hours. I wrote the rules.`, body: board(), foot: "Tools 5 to 22 on doglegdata.com" },
-  { title: "Crew", lead: "The agent that builds can't merge.", body: hole() + `<ul class="roles">${role("Conductor", "Writes the spec and builds.")}${role("Evaluator", "Writes the tests. Merges.")}${role("Publisher", "Posts on X. Can't touch code.")}</ul>` },
-  { title: "Pace", lead: `The typical tool took ${S.cycle_hours.median} hours from spec to live. Four of those are a forced wait.`, body: pace(), foot: `Median of ${S.cycle_hours.tools} tools. Dates in UTC.` },
-  { title: "Gate", lead: `The evaluator judged ${S.gate.prs_judged} changes and sent ${S.gate.prs_sent_back} back. All ${S.gate.sent_back_then_merged} merged after fixes.`, body: dots() + `<ul class="list"><li>A 15% figure under the wrong label</li><li>Slope arrows missing on small laptops</li><li>“4 more shots than the your tee”</li></ul>`, foot: "Three of the things it stopped" },
-  { title: "Hidden", lead: "The evaluator keeps some tests the builder never sees.", body: `<div class="row big">${tile(`${H.visible_passed} of ${H.visible}`, "tests in plain view")}${tile(`${H.hidden_passed} of ${H.hidden}`, "hidden tests", true)}</div><p class="say">Every test it could see passed. One hidden test found an aim that wasn't the best one. That tool took ${H.tries} tries.</p>`, foot: "Aim sandbox, first try" },
-  { title: "Taste", lead: `Every tool scored ${M.judge.lowest_at_merge} or higher. The bar was ${M.judge.bar.toFixed(2)}. Then I looked at them.`, body: controls() + `<p class="say">My scoring sheet asked for every input on one screen. So I got that. I rewrote it.</p>`, foot: "Buttons and fields showing at once" },
-  { title: "Sabotage", lead: `To test the tests, I had Claude plant ${M.planted.planted} bugs in ${M.planted.tools} tools.`, body: planted() + `<p class="say">Some of the ${M.planted.missed} change nothing. One made the putting game call a high miss a low one.</p>`, foot: "One bug at a time, in a copy of the site" },
-  { cls: "green", title: "Copy it", lead: "What I'd set up first, in this order.", body: `<ol class="steps">${step(1, "Tests before the build", "Written by a different agent.")}${step(2, "One agent merges", "It never builds.")}${step(3, "Some tests stay hidden", "The builder can't aim at them.")}${step(4, "You look at the work", "Then fix the scoring sheet.")}</ol><img class="mascot" src="${data("mascot-run.png", "image/png")}">`, foot: "doglegdata.com" },
+  { cls: "green", title: "Factory", lead: `I designed an analytics factory run by AI agents. It shipped ${S.tools_live} golf tools in ${spanHours} hours.`, body: board(), foot: "Tools 5 to 22 on doglegdata.com" },
+  { title: "Crew", lead: "Three agents and five specialists.", body: hole() + `<ul class="roles">${role("Conductor", "Specs and builds. Can't merge.")}${role("Evaluator", "Writes the tests. Merges.")}${role("Publisher", "Posts on X. Can't touch code.")}</ul>` },
+  { title: "Pace", lead: `From spec to live in ${S.cycle_hours.median} hours, with a 4-hour safety wait built in.`, body: strip([S.tools_live, "tools live"], [S.prs_merged, "PRs merged"], [S.reverts, "reverts"]) + pace(), foot: `Median of ${S.cycle_hours.tools} tools. PRs through Dec 30, UTC.` },
+  { title: "Autopilot", lead: `An agent has checked for work every hour, ${S.runs.hours_in_a_row} hours in a row.`, body: strip([S.runs.total, "runs"], [Math.round(S.runs.hours_of_work), "hours of work"], [`${Math.round(S.peak_weekly_usage * 100)}%`, "of my weekly plan"]) + autopilot(), foot: "One square per hour. Plan use at its peak." },
+  { title: "Proof", lead: "Every tool gets built twice. Both versions have to give the same numbers.", body: strip([n(P.tests), "tests"], [P.sources, "logged sources"], [`${P.tools} of ${P.tools}`, "tools match"]) + twice(), foot: "Python and JavaScript, compared by script" },
+  { title: "Gate", lead: `The evaluator judged ${S.gate.prs_judged} changes and stopped ${S.gate.prs_sent_back} before they reached the site.`, body: dots() + `<ul class="list"><li>A 15% figure under the wrong label</li><li>Slope arrows missing on small laptops</li><li>Table numbers with no results file</li></ul>`, foot: `All ${S.gate.sent_back_then_merged} merged after fixes` },
+  { title: "Hidden", lead: "The evaluator keeps some tests the builder never sees.", body: `<div class="row big">${tile(`${H.visible_passed} of ${H.visible}`, "tests in plain view")}${tile(`${H.hidden_passed} of ${H.hidden}`, "hidden tests", true)}</div><p class="say">Every test it could see passed. A hidden one caught an aim that wasn't the best. The tool shipped once it passed both sets.</p>`, foot: "Aim sandbox, first try" },
+  { title: "Sabotage", lead: `To test the tests, I had Claude plant ${M.planted.planted} bugs in ${M.planted.tools} tools.`, body: planted() + `<p class="say">Each bug changed one number or one operator. The ${M.planted.missed} misses show which tests to write next.</p>`, foot: "One bug at a time, in a copy of the site" },
+  { title: "Learn", lead: "When we catch a mistake, we turn it into a check.", body: learned(), foot: "These run before a tool can merge" },
+  { cls: "green", title: "Copy it", lead: "What I'd set up first, in this order.", body: `<ol class="steps">${step(1, "Tests before the build", "Written by a different agent.")}${step(2, "One agent merges", "It never builds.")}${step(3, "Some tests stay hidden", "The builder can't aim at them.")}${step(4, "Turn mistakes into checks", "A script runs every time.")}</ol><img class="mascot" src="${data("mascot-run.png", "image/png")}">`, foot: "doglegdata.com" },
 ];
 
 const css = `
@@ -106,8 +133,8 @@ footer{display:flex;align-items:center;gap:22px;font-size:40px;line-height:1.1}f
 .row{display:grid;grid-template-columns:1fr 1fr;gap:36px}.stat{display:flex;flex-direction:column;gap:16px}
 .tile{font:400 190px/1 "League Gothic";background:var(--tile);border:5px solid var(--gd);border-radius:10px;color:var(--ink);text-align:center;padding:18px 10px 10px;display:block}
 .tile.red{background:var(--red);border-color:var(--red);color:#fff}.stat span{font-weight:600}
-.bars{display:grid;gap:10px}.bars strong{font-weight:800}.bars p{display:flex;align-items:center;gap:16px;height:52px}.bars p i{height:40px;border-radius:4px}.bars p b{font:400 56px/1 "League Gothic"}
-.bars .key{font-size:40px}.bars .key i{width:36px;height:36px;margin-left:0}.bars .key i+i,.bars .key i:nth-of-type(2){margin-left:26px}
+.strip{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:26px}.strip b{display:block;font:400 124px/.95 "League Gothic";color:var(--g)}.strip span{font-weight:600;font-size:40px;line-height:1.1}
+table{border-collapse:collapse;width:100%}th{font:400 60px/1 "League Gothic";text-align:left;color:var(--g);padding:0 0 18px}th:first-child{color:var(--red)}td{width:50%;vertical-align:top;padding:22px 30px 22px 0;border-top:4px solid #d9ddd6;line-height:1.22}td+td{font-weight:600;padding-right:0}
 .split{display:flex;height:120px;gap:6px}.split div{border-radius:6px}
 .steps{gap:30px}.steps li{display:grid;grid-template-columns:120px 1fr;gap:30px;align-items:center}.steps .tile{font-size:112px;padding:12px 0 6px;border:0}.steps strong{display:block;font-weight:800;font-size:50px;line-height:1.15}
 .mascot{position:absolute;right:56px;bottom:40px;height:190px}`;
