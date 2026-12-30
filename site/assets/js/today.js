@@ -3,7 +3,7 @@
  *   course, city      today's course and where it is
  *   ninth, ninth-at   the famous putt on today's 9th hole: who and how far, then where
  *   famous, famous-at, famous-story   the putt in Famous putts today
- *   status, play      a line and a button label for a reader who has played before
+ *   status, play      a line and a button label for a reader who has played before. A streak in the line links to the record
  *   week              a tbody, one row for each of the next seven days
  * The HTML holds words that are true on any day. They stay when a file is missing, storage is blocked or JavaScript is off.
  */
@@ -22,10 +22,12 @@ function putt(famous, id) {
 
 const where = (entry, places) => (entry.course ? { course: entry.course, city: places?.[entry.course]?.city } : MIXED);
 
-/** The line for a reader who has played. `putts` is today's regular nine or null, `streak` and `rounds` are the game's own numbers. */
+/** The line for a reader who has played. `putts` is today's regular nine or null, `streak` and `rounds` are the game's own numbers.
+ *  `record` is the part of the line that links to the player's record. */
 export function played({ putts = null, streak = 0, rounds = 0 } = {}) {
-  if (putts !== null) return { status: `You took ${putts} putts today.${streak > 1 ? ` Your streak: ${streak} days.` : ""} A new nine opens at midnight.`, play: "See my card" };
-  if (streak > 1) return { status: `Your streak is ${streak} days. Play today to make it ${streak + 1}.` };
+  const record = streak > 1 ? putts === null ? `Your streak is ${streak} days` : `Your streak: ${streak} days` : undefined;
+  if (putts !== null) return { status: `You took ${putts} putts today.${record ? ` ${record}.` : ""} A new nine opens at midnight.`, play: "See my card", record };
+  if (record) return { status: `${record}. Play today to make it ${streak + 1}.`, record };
   return rounds ? { status: `You have played ${rounds} ${rounds === 1 ? "round" : "rounds"}. Today's nine is open.` } : {};
 }
 
@@ -55,11 +57,17 @@ function weekRow({ day, course, city }) {
   return tr;
 }
 
+/** The line, with the streak in it as a link to the record on the game page. */
+function lineWith(status, record) {
+  const [before, after] = status.split(record);
+  return [before, Object.assign(document.createElement("a"), { href: new URL("#yours", GAME), textContent: record.replaceAll(" ", "\u00a0") }), after];
+}
+
 async function start() {
   const json = (p) => fetch(new URL(p, GAME)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const [calendar, famous, greens, places, game, record] = await Promise.all([
     json("data/days.json"), json("data/famous.json"),
-    import(new URL("greens.js", GAME)), import(new URL("places.js", GAME)).catch(() => null), import(new URL("memory.js", GAME)), import(new URL("record.js", GAME)),
+    import(new URL("greens.js", GAME)), import(new URL("places.js", GAME)).catch(() => null), import(new URL("memory.js", GAME)).catch(() => null), import(new URL("record.js", GAME)).catch(() => null),
   ]);
   const entryOn = (day) => greens.dayEntry(calendar, day) ?? calendar.days[0];
   const marks = [...document.querySelectorAll("[data-today]")].map((el) => ({ el, name: el.dataset.today, own: el.textContent }));
@@ -67,7 +75,7 @@ async function start() {
   const show = () => {
     const day = localDay();
     let raw = null;
-    try { raw = localStorage.getItem(game.KEY); } catch { /* blocked: a new reader */ }
+    try { raw = localStorage.getItem(game.KEY); } catch { /* blocked, or no game file: a new reader */ }
     if (day + raw === shown) return;
     shown = day + raw;
     let mine = {};
@@ -78,6 +86,7 @@ async function start() {
     const words = wordsFor({ day, entryOn, places: places?.PLACES, famous, mine });
     for (const { el, name, own } of marks) {
       if (name === "week") el.replaceChildren(...words.week.map(weekRow));
+      else if (name === "status" && words.record) el.replaceChildren(...lineWith(words.status, words.record));
       else el.textContent = words[name] ?? own;
     }
   };

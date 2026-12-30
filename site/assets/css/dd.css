@@ -185,6 +185,7 @@ input[type="range"]::-moz-range-thumb { width: var(--knob); height: var(--knob);
 
 .lead { font-size: 19px; max-width: 60ch; margin-top: 16px; text-wrap: balance; }
 .after { margin-top: 24px; }
+[data-today="status"] a { padding-block: 11px; } /* a 44 px tap target that adds no height */
 .note { font-size: 16px; max-width: 66ch; text-wrap: pretty; }
 .msg { border-left: 6px solid var(--g); background: var(--rough); padding: 12px 16px; font-weight: 600; max-width: 66ch; }
 .msg.is-error { border-color: var(--red); background: #fff; }
