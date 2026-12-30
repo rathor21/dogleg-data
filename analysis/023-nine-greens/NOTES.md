@@ -120,3 +120,11 @@
   - "Martin Kaymer took 1." no longer breaks before the 1.
 - Checks on the merged files: `check.mjs nine-greens --queue` with the home, games, tools, about and 404 pages: all pass (427 tests, parity, export, 102 game states, 97 queue entries). `measure.mjs --gate` on the same six pages: exit 0. JavaScript tests: 335 of 335. `home-check.mjs`: exit 0. `play-nine.mjs` by mouse, touch and keyboard, and one famous putt: PASS, no page errors.
 - Not fixed, so the judge run stands: no game button on the first screen of the phone and tablet results (c2), and the source line cut by the screen edge on first load (c7).
+
+## After the pass on PR #224
+
+- 2026-12-30, conductor. The two follow-ups the gate left, and one color.
+  - **The four games after a round (c2).** They sat under the whole result, at 976 to 1361 px on a phone 844 px tall. On a tablet, and on a phone 760 px tall or more, they now come first. A shorter phone keeps them last, because the share button has to stay on its first screen: at 760 px, with a friend's card and the longest rank line, that button ends at 741 px on a 360 px wide screen.
+  - **The source line cut in play (c7).** The number taken off the screen height in `--view` left too little room under the view. On a laptop the line fit from the second hole on and was cut on the first putt, whose two links make the page 13 px taller. On a phone it was cut on every hole. The view gives up 26 px on a phone (33 for a famous putt), 20 on a tablet and 12 on a laptop, and the maps on a tablet 24. On a phone and a tablet "Not connected with any golf course or player" has its own line, so a phone shows the source line whole and that one just below.
+  - **Hover colors after a tap.** `.fold summary` in `dd.css` and `.as-link` change color only under a mouse. A tap on a fold heading left it green on main and leaves it as it was here, on three pages.
+- Not changed: a phone under 706 px tall, or held sideways, and a laptop 1024 x 768 still show the source line below the first screen. A phone under 760 px tall still shows no game button beside the result of a nine.

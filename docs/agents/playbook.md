@@ -52,6 +52,8 @@ Any agent proposes a lesson through a PR. The evaluator merges it or rejects it;
 - A page never saves its whole memory from the copy it read when it opened. Read, change and write in one step, and test with two tabs and the back button. Game 023's `save()` wrote an old copy over finished rounds and undid a delete. ([PR 218](https://github.com/rathor21/dogleg-data/pull/218))
 - Count the cases behind a rank or a "most players" line on data full of ties. Game 023 counted a tie as half, so 40 players of 100 who shared the best score were each told "Top 20%". ([PR 218](https://github.com/rathor21/dogleg-data/pull/218))
 - Advice uses a unit the player can see on the screen. Game 023 said to aim an inch right, and nothing on the putt showed inches. ([PR 218](https://github.com/rathor21/dogleg-data/pull/218))
+- Set a picture's height from the tallest version of the page around it. Game 023's source line fit a 1440 x 900 laptop from the second hole on, and the first putt's two extra links cut it in half. ([PR 218](https://github.com/rathor21/dogleg-data/pull/218))
+- A choice that stays on screen in use stays on the result's first screen too. Game 023 put its four games under the whole result and lost c2 in four phone and tablet cases. ([PR 218](https://github.com/rathor21/dogleg-data/pull/218))
 
 ## Posting
 

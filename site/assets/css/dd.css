@@ -488,7 +488,7 @@ input[type="range"]::-moz-range-thumb { width: var(--knob); height: var(--knob);
 .fold { border-top: 1px solid var(--line); }
 .fold summary { padding: 18px 0; font-size: 18px; font-weight: 800; cursor: pointer; }
 .fold summary::marker { color: var(--g); }
-.fold summary:hover { color: var(--g); }
+@media (hover: hover) { .fold summary:hover { color: var(--g); } }
 .fold > p { max-width: 66ch; margin-bottom: 14px; }
 .fold > ul { display: grid; gap: 10px; max-width: 72ch; }
 .fold h3 { margin-block: 30px 12px; font-size: 28px; color: var(--g); }
