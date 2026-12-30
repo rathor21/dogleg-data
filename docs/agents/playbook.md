@@ -50,6 +50,9 @@ Any agent proposes a lesson through a PR. The evaluator merges it or rejects it;
 - When a score compares players, save the outcome the moment the player commits. Game 023 saved a putt once the ball stopped, so a reload in the roll erased a bad one. ([PR 209](https://github.com/rathor21/dogleg-data/pull/209))
 - After a layout change, look at the page at 1024 x 768, 1280 x 720 and 1366 x 768 too. `check.mjs` and `measure.mjs` load none of these, and game 023's map lost its slope arrows at all three. ([PR 211](https://github.com/rathor21/dogleg-data/pull/211#issuecomment-8206425845))
 - Test the way back in: reload in the middle, then read every line on the screen. Game 023's help line gave the first putt's inches on a second putt after a reload. ([PR 211](https://github.com/rathor21/dogleg-data/pull/211#issuecomment-8206425845))
+- A page never saves its whole memory from the copy it read when it opened. Read, change and write in one step, and test with two tabs and the back button. Game 023's `save()` wrote an old copy over finished rounds and undid a delete. ([review notes](../../analysis/023-nine-greens/NOTES.md#three-reviews-before-the-release))
+- Count the cases behind a rank or a "most players" line on data full of ties. Game 023 counted a tie as half, so 40 players of 100 who shared the best score were each told "Top 20%". ([review notes](../../analysis/023-nine-greens/NOTES.md#three-reviews-before-the-release))
+- Advice uses a unit the player can see on the screen. Game 023 said to aim an inch right, and nothing on the putt showed inches. ([review notes](../../analysis/023-nine-greens/NOTES.md#three-reviews-before-the-release))
 
 ## Posting
 

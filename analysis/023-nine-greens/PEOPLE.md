@@ -144,7 +144,7 @@ Left on popularity (subscribers in thousands): Tooms 120, Mac Boucher 40, Evan T
 | 29 | 3 | 2.5 |
 | 30 | 3 | 3.5 |
 
-Past 30 there is nobody. The highest number we use is Zerkaa's 30.3, which rounds to 30.
+Past 30 the game names one of the three people at 27 to 30 and says "Closest on our list". The highest number we use is Zerkaa's 30.3.
 
 ## Everyone on the list
 

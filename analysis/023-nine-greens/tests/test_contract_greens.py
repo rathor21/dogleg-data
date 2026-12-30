@@ -1,6 +1,8 @@
 """023 done contract, the model: rules, words and the roll. See ../CONTRACT.md. Written by the evaluator."""
 
 import math
+import random
+import re
 import time
 
 import pytest
@@ -243,6 +245,16 @@ def test_share_text_counts_the_famous_putt_on_hole_9():
     assert said.startswith(f"I putted like {g.golfer(g.level('regular', 17, 2.0, shift))}.")
 
 
+def test_share_text_says_a_holed_famous_9th():
+    lines = lambda last, mode="regular": g.share_text(mode, [2] * 8 + [last], "20261230", None, "Bethpage Black", famous=SPAUN).split("\n")
+    assert lines(1)[2:4] == ["I holed J.J. Spaun's 64-footer.", "🟢" * 8 + "⛳"]
+    assert len(lines(2)) == len(lines(1, "major")) == 5, "only the regular nine ends on the famous putt"
+
+
+def test_share_text_past_30_names_no_golfer():
+    assert g.share_text("regular", [3] * 9, "20261230", person="Miniminter").split("\n")[1] == "I putted like a 30-plus handicap. The Lawn Mower."
+
+
 @pytest.mark.parametrize("top,line", [
     (1, "Top 1% today. Beat that:"), (25, "Top 25% today. Beat that:"), (26, "Beat that:"), (100, "Beat that:"), (None, "Beat that:")])
 def test_share_text_brags_only_from_the_top_quarter(top, line):
@@ -258,13 +270,15 @@ def test_a_shared_link_opens_the_same_day_mode_and_card(mode, scores):
 @pytest.mark.parametrize("putts,totals,want", [
     (16, {}, "You are one of the first 50 today."),
     (16, {"16": 49}, "You are one of the first 50 today."),
-    (16, {"16": 50}, "Better than 50% of players today"),
-    (16, {"15": 30, "16": 16, "17": 54}, "Better than 62% of players today"),
-    (16, {"15": 87, "17": 113}, "Better than 57% of players today"),  # 56.5, half up
-    (16, {"15": 101, "17": 99}, "Better than 50% of players today"),  # 49.5, half up
-    (16, {"15": 26, "17": 74}, "Better than 74% of players today"),
+    (16, {"16": 50}, "Level with or better than 100% of players today"),
+    (16, {"15": 30, "16": 16, "17": 54}, "Level with or better than 70% of players today"),
+    (16, {"15": 87, "17": 113}, "Level with or better than 56% of players today"),  # 56.5, rounded down
+    (16, {"15": 101, "17": 99}, None),  # 49.5
+    (16, {"15": 100, "17": 100}, "Level with or better than 50% of players today"),
     (16, {"15": 25, "17": 75}, "Top 25% of players today"),
-    (12, {"12": 10, "16": 90}, "Top 5% of players today"),
+    (16, {"15": 51, "17": 149}, "Level with or better than 74% of players today"),  # 25.5 rounds up, past the top quarter
+    (12, {"12": 10, "16": 90}, "Top 10% of players today"),
+    (12, {"12": 40, "16": 60}, "Level with or better than 100% of players today"),  # 40 share the best round
     (9, {"20": 80}, "Top 1% of players today"),
     (16, {"15": 51, "17": 49}, None),
     (30, {"20": 80}, None)])
@@ -274,9 +288,27 @@ def test_rank_line(putts, totals, want):
 
 
 @pytest.mark.parametrize("putts,totals,want", [
-    (16, {"16": 49}, None), (16, {"15": 25, "17": 75}, 25), (9, {"20": 80}, 1), (30, {"20": 80}, 100), (16, {"16": 50}, 50)])
+    (16, {"16": 49}, None), (16, {"15": 25, "17": 75}, 25), (16, {"15": 51, "17": 149}, 26), (9, {"20": 80}, 1), (30, {"20": 80}, 100), (16, {"16": 50}, 100)])
 def test_top_share(putts, totals, want):
     assert g.top_share(putts, totals) == want
+
+
+def test_every_rank_is_true_with_ties():
+    """Count the rounds behind each claim, on fields where half the players share two totals."""
+    rnd = random.Random("ranks")
+    for _ in range(400):
+        field = [rnd.choice((15, 16, 17, 17, 18, 18, 19, 21)) for _ in range(rnd.randint(50, 300))]
+        totals = {str(t): field.count(t) for t in set(field)}
+        for putts in range(14, 23):
+            line, top = g.rank_line(putts, totals), g.top_share(putts, totals)
+            assert 100 * sum(t <= putts for t in field) <= top * len(field)
+            if line and line.startswith("Top"):
+                assert line == f"Top {top}% of players today" and top <= 25
+            elif line:
+                n = int(re.search(r"(\d+)%", line)[1])
+                assert n >= 50 and 100 * sum(t >= putts for t in field) >= n * len(field)
+            else:
+                assert top > 25 and 2 * sum(t >= putts for t in field) < len(field)
 
 
 # ---------------------------------------------------------------- help and coaching

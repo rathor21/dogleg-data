@@ -61,7 +61,7 @@ Any program can fake the origin header, so a made-up score can get in. The game 
 - A queue of rounds the minute job has yet to count: the day, the mode and the scores. The job empties it.
 - One summary row for each day and mode, with the counts.
 
-"Delete my scores" removes the player's rows from the live database at once. Cloudflare keeps a copy of the past 7 days on the free plan, or 30 on the paid one, for repairs, and [it cannot be turned off](https://developers.cloudflare.com/d1/reference/time-travel/).
+"Delete my scores" removes the player's rows from the live database at once. Cloudflare keeps a copy of the past 7 days on the free plan, or 30 on the paid one, for repairs, and [it cannot be turned off](https://developers.cloudflare.com/d1/reference/time-travel/). The call to `/forget` leaves a log like any other, see below.
 
 ## What it does not store
 
@@ -71,6 +71,17 @@ Any program can fake the origin header, so a made-up score can get in. The game 
 ## Request logs
 
 On since 2026-12-30: Sunny turned them on in the dashboard, and `wrangler.jsonc` matches. Each call leaves a log with the caller's internet address and browser, for [7 days at most](https://developers.cloudflare.com/workers/observability/logs/workers-logs/). Cloudflare hides the cookie and leaves out the body, so a log holds no player id and no score. The game page tells players this. If you turn the logs off, change the page too.
+
+## If you move to a paid plan
+
+Read on 2026-12-30. Change these on the same day, since the game page makes a promise about both:
+
+| What | Free plan | Paid plan | Change |
+|---|---|---|---|
+| [Backup copies](https://developers.cloudflare.com/d1/reference/time-travel/) | 7 days | 30 days | In `site/nine-greens/index.html`, under "Delete my scores", the sentence that says the logs and the backup copies run out within 7 days. Write: "The logs run out within 7 days, and the backup copies within 30." |
+| [Request logs](https://developers.cloudflare.com/observability/pricing/) | 7 days | 7 days | Nothing, while the setting stays at 7. Cloudflare plans to add a setting for 30, 90 or 365 days. If you pick one, change "7 days" under "What our host logs" too |
+
+Then correct the two day counts in this file, under "What it stores" and "Request logs". The limits under "Room on the free plan" no longer hold.
 
 ## Setup (done on 2026-12-30, kept for a rebuild)
 
@@ -144,7 +155,9 @@ This removes the Worker and keeps the database. Deploy again to bring it back. T
 
 ## When it is down
 
-The game plays on. It asks once after the last putt, waits 3 seconds, and leaves out the rank line if no good answer comes. The round still counts in the player's browser. Nothing sends it again later, so that round stays out of the totals and the history here.
+The game plays on. It asks once after the last putt, waits 3 seconds, and leaves out the rank line if no good answer comes. The round still counts in the player's browser. The page sends it again until one good answer comes, in the same visit or a later one. It sends today's rounds and yesterday's, since the service takes yesterday. A player who stays away longer than that keeps the round in the browser only.
+
+The page also sends today's finished round once more each time the player opens its card, to bring the rank up to date. The service answers with `counted: false` and adds nothing.
 
 If the minute job stops, rounds still go in and the totals stand still. The next job adds all the rounds it missed, on days that ended too.
 

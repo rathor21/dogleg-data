@@ -109,9 +109,9 @@ def test_results_count_beats_no_read():
 
 
 def test_results_daily():
-    """Every first putt of the regular nines. A player who follows the count beats one who aims at the cup on each hole that breaks."""
+    """The first putts on holes 1 to 8 of the regular nines: the 9th is a famous putt. A player who follows the count beats one who aims at the cup on each hole that breaks."""
     r = rows("daily.csv")
-    assert [(int(x["hole"]), int(x["ft"])) for x in r] == list(enumerate(g.LENGTHS["regular"], 1))
+    assert [(int(x["hole"]), int(x["ft"])) for x in r] == list(enumerate(g.LENGTHS["regular"][:8], 1))
     assert all(int(x["count_holed"]) >= int(x["straight_holed"]) for x in r)
     assert sum(int(x["count_holed"]) for x in r) >= 0.45 * sum(int(x["putts"]) for x in r)
 

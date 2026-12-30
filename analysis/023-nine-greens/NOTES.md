@@ -73,3 +73,30 @@
 - Checked by script at 390 px on one day's nine: 15 putts on holes 2, 4, 7 and 9 of the regular round and hole 4 of The Major. Each was played through, reloaded in mid-roll, and left for Practice in mid-roll. 14 earned a mark, and all 14 kept it both ways. Main lost all 14 on a reload.
 - Finding the putt that goes in now runs at release, before the first frame of the roll. It takes 3 ms on a laptop, 22 ms at worst, by the earlier measurement. Not timed again.
 - `check.mjs nine-greens --queue` exit 0: 327 tests, parity, 26 page states, 97 queue entries. `measure.mjs nine-greens/ --gate` exit 0.
+
+## The second release: front and center
+
+- 2026-12-30. Sunny asked for the game to lead the site. [SPEC_2.md](SPEC_2.md) is the spec. Agents built it side by side, one writer for each file. What was built:
+  - The level runs from +10 to past 30. From a Tour pro to a 15 handicap it follows the putts real golfers take, and past 15 the scale is ours.
+  - The result names a known golfer at that handicap, each with a source ([PEOPLE.md](PEOPLE.md)).
+  - One round a day counts for each game. The score service is live and keeps them under a random id.
+  - The rank, the chart of everyone's putts, a friend's card in the link, streaks that bend, badges and a record.
+  - Nineteen famous putts on their real greens ([FAMOUS.md](FAMOUS.md)): one on the 9th each day, and one a day in a mode of its own.
+  - The home page leads with the game, and `/games/` lists the three ways to play.
+
+## Three reviews before the release
+
+- 2026-12-30. Three agents who had built none of it read the claims, hunted for bugs and played it. The fixes went to two builders, one for the model and the site pages and one for the game page.
+- **The claims.** The worst was the rank. It counted a tie as half, and most of a day's players share a few totals. With 40 of 100 players on the best score it said "Top 20%" to all 40. Ties now count in full, and `test_every_rank_is_true_with_ties` counts the rounds behind each line on 400 made-up days. Also caught:
+  - A table column printed NaN.
+  - Both level tables assumed a 6-foot 9th, which nobody plays any more. The same slip was in `daily.csv`: it now has 184 putts, 85 holed by the count and 15 aimed at the cup.
+  - On 2027-01-16 the mix had two greens from Whistling Straits. `greens/build.py calendar` now trades that day's 9th with the nearest day that breaks no rule, and only 01-16 and 01-17 changed.
+  - Privacy lines that were true before the round was sent and false after.
+- **The bugs.** The first wrong step behind the worst one: `save()` in `memory.js` wrote the whole memory as it was when the page opened. A second tab, or a page the back button brought back, then wiped finished rounds and the player's id, or undid a delete. Also caught: a round finished with no signal never reached the database, a late answer brought deleted scores back, and a clock that moved back a day lost the round being played.
+- **The play test.** A new player most often lands past 30, and there the result named no golfer. Now it says "Closest on our list" and one of the three people from 26.5 to 30.3. The advice was in inches while the screen showed no inches. The words of the famous story ran over the numbers behind them.
+- Chosen here: past 30, "closest" covers three people so the name can change from day to day. Zerkaa, at 30.3, is the nearest of them.
+- **Not verified.**
+  - No real phone has run this release. Every screen came from headless Chromium.
+  - No real thumb stands behind the scale. The misses it is centered on come from simulated players.
+  - Safari: the 400-day cookie, the share sheet and the page the back button brings back.
+  - The rank on a real day with 50 rounds or more. The lines come from tests and made-up totals.

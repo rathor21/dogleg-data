@@ -37,6 +37,16 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - The chart of everyone's putts needs 50 rounds, as the rank does. On a phone it sits under the share button, so the button does not move when the answer comes in.
 - Opening today's finished card sends the round once more. The service keeps the first one, and the page gets the latest totals. Item 5 of "The page" below changes with it.
 
+**Amended 2026-12-30, a fourth time, proposed by the build and not yet accepted by the evaluator**, after three reviews of the release. `NOTES.md`, "Three reviews before the release", says what they caught.
+
+- `rank_line` and `top_share` count ties in full, so each line is true on a day when many share a total. "Better than" is now "Level with or better than".
+- `share_text`: a one-putt on the famous 9th of the regular nine adds a line, "I holed J.J. Spaun's 64-footer." Pass the row of `famous.json` as `famous`. Past 30 it leaves the golfer out.
+- `results/daily.csv` has holes 1 to 8 only. The 9th is a famous putt, so its old 6-footer is never played.
+- A Saturday mix never has its famous 9th on a course that is among its first eight.
+- Past a 30 handicap the page names a golfer from the top of the list, with the words "Closest on our list".
+- The regular nine is "Today's nine" everywhere the page names it, and a second go is a "Replay".
+- A counted round that never reached the service goes out later, once, while the service still takes its day. Item 5 of "The page" changes with it.
+
 ## Corrections to the spec
 
 1. **Expected putts above a 10 handicap.** The spec's table (16.73 / 16.93 / 17.18 / 17.24 at 15 to 30) does not follow from the rule it states. The source for three-putts from 20 feet and out (015 S11) prints three groups, 1-5, 6-10 and 11-15, and says "not given" past 15. The rule is now: put each group at its middle (3, 8, 13), draw straight lines between them, and hold the end values outside. The table under "Reference values" replaces the spec's.
@@ -85,9 +95,9 @@ The tests put this folder on `sys.path` and import `greens`. Standard library on
 | `result_line(mode, putts, miss_ft=None, course=None, shift=0)` | "You putted like a 12 handicap at Bethpage Black." No course means "on today's mix" |
 | `famous_line(putts, player, took=1)` | "You holed it in 1, same as J.J. Spaun." or "You took 2. J.J. Spaun took 1." |
 | `share_link(mode, day, scores)` | the https address with `d`, `m` unless regular, and `c`, the card |
-| `share_text(mode, scores, day, miss_ft=None, course=None, shift=0, person=None, top=None, famous=None)` | five lines, by "The share text" below. `mode` may be `"famous"`, with one score and the row of `famous.json` |
-| `top_share(putts, totals)` | the N of "top N%", 1 to 100, or `None` under 50 rounds |
-| `rank_line(putts, totals)` | `totals` maps a total to its rounds, and `b` is the share better than, ties as half, half up, 99 at most. Under 50 rounds, "You are one of the first 50 today." From 75, "Top N% of players today" with N = 100 - b. From 50, "Better than b% of players today". Below 50, `None` |
+| `share_text(mode, scores, day, miss_ft=None, course=None, shift=0, person=None, top=None, famous=None)` | five lines, by "The share text" below, and a sixth for a holed famous 9th. `mode` may be `"famous"`, with one score. `famous` is the row of `famous.json`: the putt in Famous putts, the 9th in the regular nine |
+| `top_share(putts, totals)` | the share of rounds with as many putts or fewer, ties in full, rounded up, 1 at least. `None` under 50 rounds |
+| `rank_line(putts, totals)` | `totals` maps a total to its rounds. Under 50 rounds, "You are one of the first 50 today." With `top_share` at 25 or less, "Top N% of players today". Else `b` is the share with as many putts or more, rounded down: from 50, "Level with or better than b% of players today", and below 50 `None` |
 | `arrows(slope_pct)` | none under 0.5%, else the nearest whole percent (half up), 4 at most |
 | `side_value(angle_deg)` | angle between arrow and line, 0 to 90: 0 below 22.5, 0.5 below 67.5, else 1 |
 | `count_read(ground, ball, hole)` | `squares` (from the cup's square to the ball's, both included), `count`, `aim_in`. Plus means aim left |
@@ -150,7 +160,8 @@ https://doglegdata.com/nine-greens/?d=20261230&c=121221242
 ```
 
 - A flag is a one-putt, green is two, white is three or more. The rank goes in when `top` is 25 or less.
-- With no golfer the nickname takes its place: "I putted like a 5 handicap. The Stick."
+- With no golfer, and always past 30, the nickname takes its place: "I putted like a 5 handicap. The Stick."
+- When hole 9 of the regular nine is a one-putt on the famous putt, a line goes in above the squares: "I holed J.J. Spaun's 64-footer."
 - The first line in the other games: "Nine Greens, The Major at Bethpage Black", "Nine Greens, the Saturday mix", "Nine Greens, The Major on the Saturday mix".
 - Famous putts: "J.J. Spaun's 64-footer, 2025 U.S. Open", then "I holed it in 1." or "I took 3.", one square, "Beat that:" and the link. After a 1 it says "Match that:".
 
@@ -182,7 +193,7 @@ Bethpage Black's rises in the spec are checked against the build's own `results/
 ## JS port and parity
 
 - `site/nine-greens/greens.js` is the port. `analysis/023-nine-greens/export.py` writes `site/nine-greens/tests/parity_fixture.json`; `site/nine-greens/tests/parity.mjs` replays it and exits non-zero on any difference over 1e-9. Row shapes and least counts are in `tests/test_contract_parity.py`.
-- `export.py` also writes `results/expected.csv` (`mode`, `who`, `putts`), `results/count.csv` (`lo_ft`, `hi_ft`, `putts`, `count_holed_pct`, `straight_holed_pct`; 500 random putts or more), `results/daily.csv` (`hole`, `ft`, `putts`, `count_holed`, `straight_holed`; every regular first putt), `results/nines.csv` (`nine`, `looked_at_by`, `date`, `note`), `results/levels.csv` (`mode`, `putts`, `miss_ft`, `key`, `number`, `name`; `miss_ft` and `number` empty for `None`) and `results/published.json` (`scenarios`, keyed by case id).
+- `export.py` also writes `results/expected.csv` (`mode`, `who`, `putts`), `results/count.csv` (`lo_ft`, `hi_ft`, `putts`, `count_holed_pct`, `straight_holed_pct`; 500 random putts or more), `results/daily.csv` (`hole`, `ft`, `putts`, `count_holed`, `straight_holed`; the first putts on holes 1 to 8 of every regular nine), `results/nines.csv` (`nine`, `looked_at_by`, `date`, `note`), `results/levels.csv` (`mode`, `putts`, `miss_ft`, `key`, `number`, `name`; `miss_ft` and `number` empty for `None`) and `results/published.json` (`scenarios`, keyed by case id).
 - The script that reads USGS and OpenStreetMap sits in `greens/` and records where and when it read them. The tests never call the network.
 
 ## The score service
@@ -207,7 +218,7 @@ The spec's "Page outline", "How a round goes" and "The result" stand. The gate a
 2. A reload in the middle returns to the same hole, lie and score. So does a trip to The Major or Practice. Any of these in the middle of a roll keeps the putt, as decision 15 says, on the last hole too. Leaving never adds or drops a stroke.
 3. A second round the same day changes neither the streak nor the average.
 4. Score service absent, answering 500, answering text that is not JSON, and silent for 10 seconds: no rank line, no console error the page causes itself, nothing else changes, and the wait ends at 3 seconds.
-5. Nothing is sent for Practice, a replay, another day, an `r=` round, "Leave my score out", or any host but doglegdata.com. One request goes out after a round that counts, with the four fields and nothing more, and one more each time today's finished card is opened again.
+5. Nothing is sent for Practice, a replay, a round played on another day's nine, an `r=` round, "Leave my score out", or any host but doglegdata.com. One request goes out after a round that counts, with the four fields and nothing more, and one more each time today's finished card is opened again. A counted round of today or yesterday that got no good answer goes out again on a later visit, until one answer comes.
 6. The roll holds a median of 30 frames a second at phone size with the processor slowed 4 times, and no single frame passes 250 ms at the cut to the cup.
 7. Reduced motion: no camera move, arrows still, ball straight to its finish, and the line still follows the pull.
 8. Storage blocked: the game plays and forgets.

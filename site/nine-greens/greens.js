@@ -146,7 +146,8 @@ export function famousLine(putts, player, took = 1) {
 /** The address a friend gets. `c` is the sender's card. */
 export const shareLink = (mode, day, scores) => `${SITE}?d=${day}${mode === "regular" ? "" : `&m=${mode}`}&c=${scores.join("")}`;
 
-/** Five lines, words before the squares. `person` is the known golfer at this level, `top` is topShare, `famous` the row of famous.json in Famous putts. */
+/** Five lines, words before the squares. `person` is the known golfer at this level, and past 30 the nickname stands instead. `top` is topShare.
+ *  `famous` is the row of famous.json: the putt itself in Famous putts, the 9th in the regular nine. Holing that 9th adds a line. */
 export function shareText(mode, scores, day, missFt = null, course = null, shift = 0, person = null, top = null, famous = null) {
   const squares = scores.map((s) => (s === 1 ? "⛳" : s === 2 ? "🟢" : "⚪")).join("");
   let what, said, dare = "Beat that:";
@@ -159,33 +160,35 @@ export function shareText(mode, scores, day, missFt = null, course = null, shift
     const major = checkMode(mode) === "major", putts = scores.reduce((a, b) => a + b, 0), lv = level(mode, putts, missFt, shift);
     const where = course ? `${major ? ", The Major" : ""} at ${course}` : major ? ", The Major on the Saturday mix" : ", the Saturday mix";
     what = `Nine Greens${where}: ${putts} putts`;
-    said = `I putted like ${golfer(lv)}.${person ? ` Like ${person}.` : lv.key === "scratch" ? "" : ` ${lv.name}.`}`;
+    said = `I putted like ${golfer(lv)}.${person && lv.number !== null ? ` Like ${person}.` : lv.key === "scratch" ? "" : ` ${lv.name}.`}`;
+    if (mode === "regular" && famous && scores[8] === 1) said += `\nI holed ${famous.player}'s ${famous.ft}-footer.`;
   }
   const rank = top !== null && top <= TOP_SHOWN ? `Top ${top}% today. ` : "";
   return [what, said, squares, rank + dare, shareLink(mode, day, scores)].join("\n");
 }
 
-/** The share of today's players with more putts, ties as half. Null until 50 have played. */
-function betterThan(putts, totals) {
-  let n = 0, worse = 0, same = 0;
+/** Today's rounds: how many there are, how many took this many putts or fewer, and how many took this many or more. */
+function field(putts, totals) {
+  let n = 0, fewer = 0, more = 0;
   for (const [t, c] of Object.entries(totals)) {
     n += c;
-    if (Number(t) > putts) worse += c;
-    if (Number(t) === putts) same += c;
+    if (Number(t) <= putts) fewer += c;
+    if (Number(t) >= putts) more += c;
   }
-  return n < 50 ? null : Math.min(99, Math.floor((200 * worse + 100 * same + n) / (2 * n)));
+  return { n, fewer, more };
 }
-/** The N of "top N%", or null until 50 have played. */
+/** The N of "top N%", ties counted in full and rounded up, so the claim holds in a crowd of ties. Null until 50 have played. */
 export function topShare(putts, totals) {
-  const better = betterThan(putts, totals);
-  return better === null ? null : 100 - better;
+  const { n, fewer } = field(putts, totals);
+  return n < 50 ? null : Math.max(1, Math.ceil(100 * fewer / n));
 }
 /** Null below the middle: a low rank makes people try less. */
 export function rankLine(putts, totals) {
-  const better = betterThan(putts, totals);
-  if (better === null) return "You are one of the first 50 today.";
-  if (better >= 100 - TOP_SHOWN) return `Top ${100 - better}% of players today`;
-  return better >= 50 ? `Better than ${better}% of players today` : null;
+  const top = topShare(putts, totals);
+  if (top === null) return "You are one of the first 50 today.";
+  if (top <= TOP_SHOWN) return `Top ${top}% of players today`;
+  const { n, more } = field(putts, totals), level = Math.floor(100 * more / n);
+  return level >= 50 ? `Level with or better than ${level}% of players today` : null;
 }
 
 // ---------------------------------------------------------------- help and coaching

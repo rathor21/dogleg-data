@@ -6,7 +6,7 @@ Run it again after any change to greens.py or to site/nine-greens/data/. It writ
   results/expected.csv    expected putts by mode, for handicaps 0 to 30 and the Tour
   results/levels.csv      the level for each number of putts, by mode and by how far the first putts missed
   results/count.csv       random putts on the shipped greens at Stimp 10, holed by the count and holed aimed at the cup
-  results/daily.csv       the same for the first putts of every regular nine, hole by hole, at the pace Practice teaches
+  results/daily.csv       the same for the first putts on holes 1 to 8 of every regular nine, at the pace Practice teaches
   results/published.json  what the page prints for each browser scenario in eval/nine-greens/cases.json, on launch day
   site/nine-greens/tests/parity_fixture.json   rows that tests/parity.mjs replays against greens.js
 
@@ -154,9 +154,9 @@ def count_rows(pool):
 
 
 def daily_part(name):
-    """The nine first putts of a regular nine, each at the pace Practice teaches: the dot reads the length plus the rise, in feet."""
+    """The first putts on holes 1 to 8 of a regular nine, whose 9th is a famous putt. Each at the pace Practice teaches: the dot reads the length plus the rise, in feet."""
     nine, out = g.load_nine(path(name)), []
-    for k, ft in enumerate(g.LENGTHS["regular"]):
+    for k, ft in enumerate(g.LENGTHS["regular"][:8]):
         p = putt(nine, k, "regular")
         ball, cup = p["ball"], p["hole"]
         real = math.hypot(cup[0] - ball[0], cup[1] - ball[1]) / g.FT
@@ -233,8 +233,10 @@ def fixture(pool, days):
     shifts = (0, g.famous_shift(64), g.famous_shift(3), g.famous_shift(18))
     shared = [(m, card(), "20270115", ft, c, sh, who, top, None) for m in modes for ft in (None, 0.8, 1.2, 1.6, 2, 5) for c in courses
               for sh, who, top in ((0, None, None), (0, "Justin Rose", 1), (shifts[1], None, 25), (shifts[2], "Justin Rose", 26))]
+    shared += [("regular", [2] * 8 + [last], "20270115", None, c, shifts[1], who, top, spaun) for last in (1, 2) for c in courses for who, top in ((None, None), ("Justin Rose", 12))]
+    shared += [(m, [3] * 8 + [last], "20270115", None, "Bethpage Black", 0, "Miniminter", None, spaun) for m in modes for last in (1, 3)]  # past 30 the golfer stays out
     shared += [("famous", [n], "20270115", None, None, 0, None, top, spaun) for n in (1, 2, 5) for top in (None, 12)]
-    ranked = [(rnd.randint(12, 23), totals(n)) for n in range(0, 12) for _ in range(6)] + [(9, {"20": 500}), (30, {"20": 500}), (16, {"16": 50})]
+    ranked = [(rnd.randint(12, 23), totals(n)) for n in range(0, 12) for _ in range(6)] + [(9, {"20": 500}), (30, {"20": 500}), (16, {"16": 50}), (16, {"15": 25, "17": 75}), (16, {"15": 13, "17": 37})]
     starts = []  # start lines within 60 degrees of the hole: past that the inches run off to infinity
     for _ in range(40):
         ball, hole, a = (turn(), turn()), (turn(), turn()), rnd.uniform(-math.pi / 3, math.pi / 3)

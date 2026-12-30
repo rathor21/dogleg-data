@@ -59,16 +59,17 @@ The number picks the name. Nothing else does.
 ```js
 export const PEOPLE = [{ id, name, kind, hcp, basis, as_of, source }];
 // kind: "tour" | "youtube" | "invitational"; hcp: number, plus handicaps negative; basis: "estimate" | "reported"
-export function playedLike(number, seed) // -> person or null. number null means past 30. Same input, same person.
+export function playedLike(number, seed) // -> person. number null means past 30. Same input, same person.
+export function likeLine(number, person) // -> "You putted like X." or, past 30, "Closest on our list: X."
 ```
 
-- Every handicap from -10 to 30, and 30+, gets a person or a plain sentence. Several people for each level, so the answer changes from day to day.
+- Every handicap from -10 to 30 gets a person. Past 30 the list has nobody, so the people at 27 to 30 stand in and the line says closest, not equal. Several people for each level, so the answer changes from day to day.
 - Living adults who play in public. Each reported handicap has a source and a date. A Tour pro has no official handicap, so theirs is an estimate and says so.
 - The copy is kind to the person. It says the match is on handicap, not on their putting stats. No photos. "Not connected with any player."
 
 ## 3. One round a day, kept over time
 
-- The first finished round of today's nine counts, one for each of Regular, The Major and Famous putts. The page says so before the first putt ("This one counts") and on a replay ("Practice round. Today's score is in: 16").
+- The first finished round of today's nine counts, one for each of Regular, The Major and Famous putts. The page says so before the first putt ("This one counts") and on a replay ("Replay. Today's score is in: 16").
 - The browser keeps a list of every counted round. The server keeps it too, under a random player id. No name, no email.
 - The browser makes the id, keeps it and sends it. The service answers with a cookie holding the same id, which lasts longer than browser storage on an iPhone. The cookie wins when the two differ.
 - "Delete my scores" removes the player's rounds from the server and the browser. "Leave my score out" stays.
@@ -87,14 +88,17 @@ One round for each player, day and mode, and the first one stands. `counted` is 
 
 ## 4. You vs. everyone
 
-`rank_line(putts, totals)`, with `b` the better-than share the contract defines. A low rank makes people try less ([GAMES_RESEARCH.md](GAMES_RESEARCH.md)), so nobody is shown one.
+`rank_line(putts, totals)`. A low rank makes people try less ([GAMES_RESEARCH.md](GAMES_RESEARCH.md)), so nobody is shown one. Most of a day's players share a few totals, so ties count in full against the player. Each line is then true.
 
-| Rounds so far | `b` | Returns |
+- `top` is the share of rounds with as many putts or fewer, rounded up, 1 at least. `top_share` returns it, and the share text uses the same number.
+- `level` is the share of rounds with as many putts or more, rounded down.
+
+| Rounds so far | | Returns |
 |---|---|---|
-| under 50 | any | "You are one of the first 50 today." |
-| 50 or more | 75 or more | "Top N% of players today", N = 100 - b, 1 at least |
-| 50 or more | 50 to 74 | "Better than b% of players today" |
-| 50 or more | under 50 | `None` |
+| under 50 | | "You are one of the first 50 today." |
+| 50 or more | `top` 25 or less | "Top {top}% of players today" |
+| 50 or more | else, `level` 50 or more | "Level with or better than {level}% of players today" |
+| 50 or more | else | `None` |
 
 With `None` the page names the green the player one-putted that the fewest others did ("Only 8 of 100 one-putted the 8th. You did."), or the field's average. The same totals draw a bar chart of everyone's putts, with the player's bar red.
 
@@ -107,12 +111,13 @@ The share text, words before the squares, and a flag for a one-putt since red an
 ```
 Nine Greens at Bethpage Black: 16 putts
 I putted like a 12 handicap. Like <name>.
+I holed J.J. Spaun's 64-footer.
 ⛳🟢⛳🟢🟢⛳🟢⚪⛳
 Top 20% today. Beat that:
 https://doglegdata.com/nine-greens/?d=20261230&c=121221241
 ```
 
-The rank goes in only for the top 25%, else the fourth line is "Beat that:". Past 30, or with no golfer, the nickname takes the golfer's place.
+The third line goes in only when hole 9 of today's nine is a one-putt on the famous putt. The rank goes in only for the top 25%, else its line is "Beat that:". Past 30 the nickname takes the golfer's place.
 
 ## 6. The record
 
@@ -134,7 +139,7 @@ The rank goes in only for the top 25%, else the fourth line is "Beat that:". Pas
 ```
 
 - Each has a course file `data/famous-<id>.json` in the shape of a nine with one hole and a `regular` putt, built by the same script from USGS heights and OpenStreetMap shapes.
-- `days.json` gains two keys a day: `ninth`, the famous putt that is hole 9 of the regular nine, and `famous`, the one for Famous putts mode. They never name the same putt on one day, and a day's `famous` is not the next seven days' `ninth`.
+- `days.json` gains two keys a day: `ninth`, the famous putt that is hole 9 of the regular nine, and `famous`, the one for Famous putts mode. They never name the same putt on one day, and a day's `famous` is not the next seven days' `ninth`. On a Saturday mix the `ninth` is on a course that is not among the first eight holes. `greens/build.py calendar` deals them.
 - The page says the ball and hole spots are ours, set from reports, and when the green was surveyed.
 - `places.js` gives each course in the calendar its city and one sourced fact.
 

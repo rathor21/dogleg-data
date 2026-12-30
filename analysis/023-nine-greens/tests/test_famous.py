@@ -109,6 +109,14 @@ def test_mix_days_name_their_courses():
         assert d["courses"] == {"regular": names["regular"][:8], "major": names["major"]}, d["date"]
 
 
+def test_a_mix_never_names_a_course_twice():
+    """Eight greens from eight courses, then the famous putt on a ninth."""
+    for d in DAYS:
+        if d["course"] is None:
+            seen = [*d["courses"]["regular"], BY_ID[d["ninth"]]["course"]]
+            assert len(set(seen)) == 9, d["date"]
+
+
 def test_every_course_has_a_place():
     with open(os.path.join(SITE, "places.js")) as fh:
         rows = re.findall(r'^  "([^"]+)": \{ city: "([^"]+)", fact: "([^"]+)", source: "(https://[^"]+)" \},$', fh.read(), re.M)

@@ -2,9 +2,11 @@
 
     python3 survey.py && python3 build.py [first day, YYYYMMDD]
     python3 survey.py famous && python3 build.py famous
+    python3 build.py calendar
 
 Reads cache/<course>.json, writes site/nine-greens/data/. The rules for a putt are the spec's, measured the
 way CONTRACT.md says. Every choice is seeded, so the same surveys give the same putts. The second line adds the famous putts and leaves the nines alone.
+The third deals the famous putts to the days again and touches days.json only.
 """
 
 import datetime as dt
@@ -284,12 +286,33 @@ def famous_hole(p):
     return dict(h, packed=dict(h, putts={"regular": {"ball": ball, "hole": hole}})), survey
 
 
+def repeats(day, famous_course):
+    """A mix that already has the famous putt's course among its first eight holes. The 9th would name it twice."""
+    return day["course"] is None and famous_course in day["courses"]["regular"]
+
+
+def spaced(row):
+    """A week apart at least, across the repeat."""
+    return all(row[i] != row[(i + k) % len(row)] for i in range(len(row)) for k in range(1, 7))
+
+
 def cast(days):
     """`ninth` and `famous` for each day. Counted across the repeat, as the calendar starts again when it runs out."""
     n, ids, course = len(days), [p["id"] for p in FAMOUS], {p["id"]: p["course"] for p in FAMOUS}
     first = next(i for i, d in enumerate(days) if d["date"] == RELEASE)
     ninth = [ids[(i - first) % len(ids)] for i in range(n)]
     ninth[-6:] = ids[6:12]  # the calendar ends in mid-turn, and the best known would be back within days
+    for i in range(first, n):
+        if not repeats(days[i], course[ninth[i]]):
+            continue
+        for j in sorted(range(first, n), key=lambda j: (abs(j - i), -j)):  # trade with the nearest day that breaks no rule
+            other = list(ninth)
+            other[i], other[j] = ninth[j], ninth[i]
+            if spaced(other) and not any(repeats(days[k], course[other[k]]) for k in (i, j)):
+                ninth = other
+                break
+        else:
+            raise SystemExit(f"{days[i]['date']}: no famous 9th fits this mix")
     famous = []
     for i in range(n):
         ahead = {ninth[(i + k) % n] for k in range(8)}
@@ -302,7 +325,7 @@ def cast(days):
 
 
 def famous():
-    """The famous putts, their list, and the calendar's `ninth`, `famous` and, on a mix, `courses`."""
+    """The famous putts, their list and the calendar."""
     for p in FAMOUS:
         h, survey = famous_hole(p)
         write("famous-" + p["id"], p["course"], [h], survey, ["regular"])
@@ -310,20 +333,26 @@ def famous():
                  story=p["story"], placed=p["placed"], sources=[dict(title=t, url=u) for t, u in p["sources"]]) for p in FAMOUS]
     with open(os.path.join(DATA, "famous.json"), "w") as fh:
         json.dump({"putts": rows}, fh, separators=(",", ":"), ensure_ascii=False)
+    calendar()
+    print(len(rows), "famous putts on", len({p["course"] for p in FAMOUS}), "courses")
+
+
+def calendar():
+    """The calendar's `ninth`, `famous` and, on a mix, `courses`."""
     path = os.path.join(DATA, "days.json")
     with open(path) as fh:
         days = json.load(fh)["days"]
-    for d, ninth, one in zip(days, *cast(days)):
-        d.update(ninth=ninth, famous=one)
+    for d in days:
         if d["course"] is None:
             names = {}
             for mode in g.LENGTHS:
                 with open(os.path.join(DATA, d[mode] + ".json")) as fh:
                     names[mode] = [h["course"] for h in json.load(fh)["holes"]]
             d["courses"] = dict(names, regular=names["regular"][:8])  # the famous putt takes the 9th
+    for d, ninth, one in zip(days, *cast(days)):
+        d.update(ninth=ninth, famous=one)
     with open(path, "w") as fh:
         json.dump({"days": days}, fh, separators=(",", ":"))
-    print(len(rows), "famous putts on", len({p["course"] for p in FAMOUS}), "courses")
 
 
 def main(first):
@@ -377,6 +406,8 @@ def main(first):
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["calendar"]:
+        sys.exit(calendar())
     if sys.argv[1:] == ["famous"]:
         sys.exit(famous())
     main(dt.datetime.strptime(sys.argv[1] if len(sys.argv) > 1 else "20261230", "%Y%m%d").date())

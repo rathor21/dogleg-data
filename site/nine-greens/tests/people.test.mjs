@@ -1,7 +1,7 @@
 // node --test site/nine-greens/tests/people.test.mjs
 import assert from "node:assert/strict";
 import test from "node:test";
-import { matchLine, near, NOBODY, NOT_CONNECTED, PEOPLE, playedLike } from "../people.js";
+import { likeLine, matchLine, near, NOT_CONNECTED, PEOPLE, playedLike } from "../people.js";
 
 const LEVELS = Array.from({ length: 41 }, (_, i) => i - 10);
 const SEEDS = [];
@@ -29,6 +29,7 @@ test("every record is complete", () => {
     assert.equal(new URL(p.source).protocol, "https:", p.id);
     assert.ok(p.weight === undefined || p.weight === 2, p.id);
     assert.ok(p.kind === "tour" || p.known_for, `${p.id} says who they are`);
+    assert.doesNotMatch(p.known_for ?? "", /^[a-z]/, `${p.id}: the page prints it first`);
     assert.ok(p.by || (p.kind === "tour" && p.basis === "estimate"), `${p.id}: only a Tour pro can carry our own estimate`);
   }
 });
@@ -46,10 +47,19 @@ test("every level from +10 to 30 has three people or more, within reach", () => 
   }
 });
 
-test("same input, same person, and null past 30", () => {
+test("same input, same person", () => {
   for (const level of LEVELS) for (const s of SEEDS.slice(0, 50)) assert.equal(playedLike(level, s), playedLike(level, s));
-  for (const s of SEEDS) assert.equal(playedLike(null, s), null);
   assert.ok(playedLike(12, 20261230), "a seed that is a number works");
+});
+
+test("past 30 the highest handicaps on the list stand in, and the line says closest", () => {
+  const seen = new Set(SEEDS.map((s) => playedLike(null, s)));
+  assert.equal(playedLike(null, "a"), playedLike(null, "a"));
+  assert.deepEqual([...seen].map((p) => p.name).sort(), ["Miniminter", "The Duke", "Zerkaa"]);
+  assert.ok(PEOPLE.every((p) => seen.has(p) || Math.round(p.hcp) < 27));
+  const [person] = seen;
+  assert.equal(likeLine(null, person), `Closest on our list: ${person.name}.`);
+  assert.equal(likeLine(30, person), `You putted like ${person.name}.`);
 });
 
 test("each person of a kind comes up as often as their weight says, and no kind takes over", () => {
@@ -80,14 +90,14 @@ test("the kinds mix, and everyone on the list can come up", () => {
 
 test("the small line says where the number came from", () => {
   const line = (id) => matchLine(PEOPLE.find((p) => p.id === id));
-  assert.equal(line("justin-rose"), "Tour pros carry no official handicap. Ours for Rose is an estimate, about +6.2.");
-  assert.equal(line("scottie-scheffler"), "Tour pros carry no official handicap. Golf Monthly put Scheffler at about +9.2 in November 2026.");
-  assert.equal(line("lottie-woad"), "Tour pros carry no official handicap. Golf Monthly had Woad at +6.5 in August 2023, before she turned pro.");
+  assert.equal(line("justin-rose"), "Matched on handicap, not putting stats. Pros have no official one. Ours for Rose is an estimate, about +6.2.");
+  assert.equal(line("scottie-scheffler"), "Matched on handicap, not putting stats. Pros have no official one. Golf Monthly put Scheffler at about +9.2 in November 2026.");
+  assert.equal(line("lottie-woad"), "Matched on handicap, not putting stats. Golf Monthly had Woad at +6.5 in August 2023, before she turned pro.");
   assert.equal(line("fat-perez"), "Matched on handicap, not putting stats. Handicap Tracker had Fat Perez at 0.4 in December 2026.");
   assert.equal(line("the-duke"), "Matched on handicap, not putting stats. Handicap Tracker put The Duke at about 28 in December 2026.");
   assert.equal(line("josh-allen"), "Matched on handicap, not putting stats. The USGA had Josh Allen at 3.8 in September 2026.");
   assert.equal(line("lebron-james"), "Matched on handicap, not putting stats. LeBron James gave it as about 22 in August 2026.");
-  for (const text of [...PEOPLE.map(matchLine), NOBODY, NOT_CONNECTED]) {
+  for (const text of [...PEOPLE.map(matchLine), NOT_CONNECTED]) {
     assert.ok(text.length <= 130, text);
     assert.doesNotMatch(text, /undefined|null|NaN|—|–/);
   }

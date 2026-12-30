@@ -215,7 +215,8 @@ def share_link(mode, day, scores):
 
 
 def share_text(mode, scores, day, miss_ft=None, course=None, shift=0, person=None, top=None, famous=None):
-    """Five lines, words before the squares. `person` is the known golfer at this level, `top` is top_share, `famous` the row of famous.json in Famous putts."""
+    """Five lines, words before the squares. `person` is the known golfer at this level, and past 30 the nickname stands instead. `top` is top_share.
+    `famous` is the row of famous.json: the putt itself in Famous putts, the 9th in the regular nine. Holing that 9th adds a line."""
     squares = "".join("⛳" if s == 1 else "🟢" if s == 2 else "⚪" for s in scores)
     if mode == "famous":
         n, who = scores[0], famous["player"]
@@ -229,37 +230,37 @@ def share_text(mode, scores, day, miss_ft=None, course=None, shift=0, person=Non
             where = ", The Major on the Saturday mix" if _mode(mode) == "major" else ", the Saturday mix"
         what = f"Nine Greens{where}: {sum(scores)} putts"
         lv = level(mode, sum(scores), miss_ft, shift)
-        also = f" Like {person}." if person else "" if lv["key"] == "scratch" else f" {lv['name']}."
+        also = f" Like {person}." if person and lv["number"] is not None else "" if lv["key"] == "scratch" else f" {lv['name']}."
         said = f"I putted like {golfer(lv)}.{also}"
+        if mode == "regular" and famous and scores[8] == 1:
+            said += f"\nI holed {famous['player']}'s {famous['ft']}-footer."
         dare = "Beat that:"
     rank = f"Top {top}% today. " if top is not None and top <= TOP_SHOWN else ""
     return "\n".join((what, said, squares, rank + dare, share_link(mode, day, scores)))
 
 
-def _better_than(putts, totals):
-    """The share of today's players with more putts, ties as half. None until 50 have played."""
-    n = sum(totals.values())
-    if n < 50:
-        return None
-    worse = sum(c for t, c in totals.items() if int(t) > putts)
-    same = sum(c for t, c in totals.items() if int(t) == putts)
-    return min(99, (200 * worse + 100 * same + n) // (2 * n))
+def _field(putts, totals):
+    """Today's rounds: how many there are, how many took this many putts or fewer, and how many took this many or more."""
+    rows = [(int(t), c) for t, c in totals.items()]
+    return sum(c for _, c in rows), sum(c for t, c in rows if t <= putts), sum(c for t, c in rows if t >= putts)
 
 
 def top_share(putts, totals):
-    """The N of "top N%", or None until 50 have played."""
-    better = _better_than(putts, totals)
-    return None if better is None else 100 - better
+    """The N of "top N%", ties counted in full and rounded up, so the claim holds in a crowd of ties. None until 50 have played."""
+    n, fewer, _ = _field(putts, totals)
+    return None if n < 50 else max(1, (100 * fewer + n - 1) // n)
 
 
 def rank_line(putts, totals):
     """None below the middle: a low rank makes people try less."""
-    better = _better_than(putts, totals)
-    if better is None:
+    top = top_share(putts, totals)
+    if top is None:
         return "You are one of the first 50 today."
-    if better >= 100 - TOP_SHOWN:
-        return f"Top {100 - better}% of players today"
-    return f"Better than {better}% of players today" if better >= 50 else None
+    if top <= TOP_SHOWN:
+        return f"Top {top}% of players today"
+    n, _, more = _field(putts, totals)
+    level_pct = 100 * more // n
+    return f"Level with or better than {level_pct}% of players today" if level_pct >= 50 else None
 
 
 # ---------------------------------------------------------------- help and coaching
