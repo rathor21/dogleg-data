@@ -3,22 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dogleg Data · Golf stats and calculators for your handicap</title>
+<title>Golf stats by handicap, free tools and a daily game · Dogleg Data</title>
 <!-- seo -->
-<meta name="description" content="Free golf calculators and sourced research for handicaps 0 to 30: club distance by handicap, carry in the cold and at altitude, where you lose strokes, and where to aim.">
+<meta name="description" content="Putt nine real greens a day and get a handicap, on a scale made for fun. Plus free golf calculators and sourced research for handicaps 0 to 30.">
 <link rel="canonical" href="https://doglegdata.com/">
 <meta name="theme-color" content="#0c5239">
 <link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Dogleg Data · Play the percentages">
-<meta property="og:description" content="Free golf calculators and sourced research for handicaps 0 to 30: club distance by handicap, carry in the cold and at altitude, where you lose strokes, and where to aim.">
+<meta property="og:title" content="Golf stats by handicap, free tools and a daily game · Dogleg Data">
+<meta property="og:description" content="Putt nine real greens a day and get a handicap, on a scale made for fun. Plus free golf calculators and sourced research for handicaps 0 to 30.">
 <meta property="og:url" content="https://doglegdata.com/">
 <meta property="og:site_name" content="Dogleg Data">
-<meta property="og:image" content="https://doglegdata.com/assets/brand/og-banner.jpg">
+<meta property="og:image" content="https://doglegdata.com/nine-greens/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Dogleg Data. Golf numbers for your handicap. Play the percentages.">
+<meta property="og:image:alt" content="What handicap do you putt like? A putting green seen from behind the ball, colored by slope, with arrows running downhill to the flag.">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
 {
@@ -28,7 +28,14 @@
       "@type": "WebSite",
       "name": "Dogleg Data",
       "url": "https://doglegdata.com/",
-      "description": "Golf's conventional wisdom, tested against real data. Sourced research for handicaps 0 to 30."
+      "description": "A daily putting game on real greens, and golf's conventional wisdom tested against real data. Sourced research for handicaps 0 to 30."
+    },
+    {
+      "@type": "VideoGame",
+      "@id": "https://doglegdata.com/nine-greens/#game",
+      "name": "Nine Greens",
+      "url": "https://doglegdata.com/nine-greens/",
+      "description": "A free daily putting game in the browser, on nine real greens. Each round gets a handicap, on a scale made for fun."
     },
     {
       "@type": "Organization",
@@ -73,9 +80,40 @@
 <main id="main">
 
 <section class="band is-green is-hero" data-card>
+  <div class="wrap">
+    <h1 class="home-h1">What handicap do you putt like?</h1>
+    <div class="duo is-beside is-game">
+      <div>
+        <p class="lead" data-today="status">Putt nine real greens and get a handicap, on a scale made for fun. Your first round each day counts.</p>
+        <dl class="sign">
+          <div><dt>Today's course</dt><dd><b data-today="course">New each day</b><span data-today="city">Nine courses on Saturday</span></dd></div>
+          <div><dt>The 9th hole</dt><dd><b data-today="ninth">A famous putt</b><span data-today="ninth-at">New each day</span></dd></div>
+        </dl>
+        <p><a class="btn is-pink is-big" href="nine-greens/" data-today="play">Play today's nine</a></p>
+        <p class="note">Nine Greens is free. No sign-up.</p>
+      </div>
+      <!-- today.js fills each data-today. The words here are true on any day. -->
+      <a class="shot" href="nine-greens/" tabindex="-1" aria-hidden="true"><img src="nine-greens/view.webp" width="1376" height="742" alt="" fetchpriority="high"></a>
+    </div>
+  </div>
+</section>
+
+<section class="band is-rough is-tall" id="games">
+  <div class="wrap">
+    <h2>Three ways to play</h2>
+    <ul class="rows">
+      <li><h3><a href="nine-greens/">Today's nine</a></h3><p>One course a day from Sunday to Friday, and nine courses on Saturday. The 9th hole is always a famous putt.</p></li>
+      <li><h3><a href="nine-greens/?m=famous">Famous putts</a></h3><p>One putt from golf history each day. Stand over it and see if you can hole it.</p></li>
+      <li><h3><a href="nine-greens/?m=major">The Major</a></h3><p>Nine longer putts on faster greens. It opens when you finish today's nine.</p></li>
+    </ul>
+    <p class="after"><a class="see" href="games/#courses">See this week's courses</a></p>
+  </div>
+</section>
+
+<section class="band is-green" id="numbers">
   <div class="wrap duo">
     <div>
-      <h1 class="home-h1">Golf numbers for your handicap</h1>
+      <h2>Golf numbers for your handicap</h2>
       <p class="lead">Set your handicap to see where you lose strokes.</p>
       <div class="controls needs-js">
         <div class="control">My handicap
@@ -118,18 +156,6 @@
         <li><div class="tile">236</div><p>yards off the tee</p></li><!-- /default:averages -->
     </ul>
     <p class="note">These are averages for men from Shot Scope. The putts are worked out from Arccos and Shot Scope data. Between two published handicaps we draw a straight line.</p>
-  </div>
-</section>
-
-<section class="band" id="games">
-  <div class="wrap duo is-beside">
-    <div>
-      <p><b>Today's game: Nine Greens</b></p>
-      <h2>What handicap do you putt like?</h2>
-      <p class="lead">Putt nine real greens and find out. A new nine each day, the same for everyone. Free, no sign-up.</p>
-      <p class="after"><a class="btn is-pink" href="nine-greens/">Play today's nine</a></p>
-    </div>
-    <a href="nine-greens/" tabindex="-1" aria-hidden="true"><img src="nine-greens/view.webp" width="1376" height="742" alt="" loading="lazy" style="display:block;width:100%;height:auto;border-radius:6px"></a>
   </div>
 </section>
 
@@ -219,9 +245,9 @@
     <p class="lead">We name the source of each number and label the estimates. A team of AI agents builds and tests the tools, and all the code is public. <a href="about/#agents">See how the agents work</a>.</p>
     <ol class="parts">
       <li><h3>Source log</h3><p>We write down where each input came from. The repo has <span data-count="logs">23</span> logs.</p></li>
-      <li><h3>Python model</h3><p>We build and test each tool in Python first. The repo has <span data-count="tests">1,032</span> tests.</p></li>
+      <li><h3>Python model</h3><p>We build and test each tool in Python first. The repo has <span data-count="tests">1,067</span> tests.</p></li>
       <li><h3>Browser version</h3><p>We rewrite the model in JavaScript so it runs on your phone.</p></li>
-      <li><h3>Parity check</h3><p><span data-count="parity">21</span> test suites compare the two versions and fail if the answers differ.</p></li>
+      <li><h3>Parity check</h3><p><span data-count="parity">22</span> test suites compare the two versions and fail if the answers differ.</p></li>
     </ol>
     <a class="btn" href="https://github.com/rathor21/dogleg-data">Read the code</a>
   </div>
@@ -267,6 +293,7 @@
 import { handicap, flip } from "./assets/js/dd.js";
 import { start } from "./assets/js/home.js";
 import "./assets/js/featured.js";
+import "./assets/js/today.js";
 start({ handicap, flip }).catch(() => {
   document.getElementById("board-note").textContent = "The numbers for other handicaps did not load. These are for a 15. Reload the page to try again.";
 });

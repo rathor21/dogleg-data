@@ -186,7 +186,7 @@ Not modeled: grain, wind, green speed on the day.
 | Break on a flat 2% side slope, 8 ft, 18 in past | about 10 in, first-order estimate | S35, derived |
 | The count, putts holed of 100 by length: 4 to 8, 8 to 14, 14 to 22, 22 to 35 ft | 81, 56, 30, 24 | `results/count.csv`, 2,400 random putts on the shipped greens at Stimp 10, at the right pace |
 | The same putts, aimed straight at the cup | 28, 15, 7, 5 | the same run |
-| The count on the 207 regular first putts | 102 holed, 15 aimed at the cup | `results/daily.csv`, at the pace Practice teaches |
+| The count on the 184 regular first putts of holes 1 to 8 | 85 holed, 15 aimed at the cup | `results/daily.csv`, at the pace Practice teaches |
 | Capture speed at the center | 1.63 m/s | 012 S6, S7 |
 | Bethpage Black 1 to 9, rise across the green | 0.69 to 1.32 m, hole 8 2.99 m | S37, derived |
 

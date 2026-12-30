@@ -3,27 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Free golf games online, with a daily putting game · Dogleg Data</title>
+<title>Free golf games online, no sign-up · Dogleg Data</title>
 <!-- seo -->
-<meta name="description" content="Free golf games in your browser, no sign-up. Play Nine Greens, a daily putting game on real greens that names the handicap you putted like.">
+<meta name="description" content="Free golf games in your browser, no sign-up. Putt nine real greens a day for a handicap on a scale made for fun, or try a famous putt from golf history.">
 <link rel="canonical" href="https://doglegdata.com/games/">
 <meta name="theme-color" content="#0c5239">
 <link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Free golf games online, with a daily putting game · Dogleg Data">
-<meta property="og:description" content="Free golf games in your browser, no sign-up. Play Nine Greens, a daily putting game on real greens that names the handicap you putted like.">
+<meta property="og:title" content="Free golf games online, no sign-up · Dogleg Data">
+<meta property="og:description" content="Free golf games in your browser, no sign-up. Putt nine real greens a day for a handicap on a scale made for fun, or try a famous putt from golf history.">
 <meta property="og:url" content="https://doglegdata.com/games/">
 <meta property="og:site_name" content="Dogleg Data">
-<meta property="og:image" content="https://doglegdata.com/assets/brand/og-banner.jpg">
+<meta property="og:image" content="https://doglegdata.com/nine-greens/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Dogleg Data. Golf numbers for your handicap. Play the percentages.">
+<meta property="og:image:alt" content="What handicap do you putt like? A putting green seen from behind the ball, colored by slope, with arrows running downhill to the flag.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Free golf games online, with a daily putting game · Dogleg Data">
-<meta name="twitter:description" content="Free golf games in your browser, no sign-up. Play Nine Greens, a daily putting game on real greens that names the handicap you putted like.">
-<meta name="twitter:image" content="https://doglegdata.com/assets/brand/og-banner.jpg">
-<meta name="twitter:image:alt" content="Dogleg Data. Golf numbers for your handicap. Play the percentages.">
+<meta name="twitter:title" content="Free golf games online, no sign-up · Dogleg Data">
+<meta name="twitter:description" content="Free golf games in your browser, no sign-up. Putt nine real greens a day for a handicap on a scale made for fun, or try a famous putt from golf history.">
+<meta name="twitter:image" content="https://doglegdata.com/nine-greens/share.png">
+<meta name="twitter:image:alt" content="What handicap do you putt like? A putting green seen from behind the ball, colored by slope, with arrows running downhill to the flag.">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -32,7 +32,7 @@
       "@type": "CollectionPage",
       "name": "Free golf games in your browser",
       "url": "https://doglegdata.com/games/",
-      "description": "Free golf games in your browser, no sign-up. Play Nine Greens, a daily putting game on real greens that names the handicap you putted like.",
+      "description": "Free golf games in your browser, no sign-up. Putt nine real greens a day for a handicap on a scale made for fun, or try a famous putt from golf history.",
       "isPartOf": {
         "@type": "WebSite",
         "name": "Dogleg Data",
@@ -78,19 +78,79 @@
 <section class="band is-green is-top">
   <div class="wrap">
     <h1>Free golf games</h1>
-    <p class="lead">Play in your browser. No sign-up.</p>
+    <p class="lead">Three putting games on real greens, new each day. Play in your browser. No sign-up.</p>
   </div>
 </section>
 
-<section class="band is-first is-fill">
-  <div class="wrap duo is-beside">
+<section class="band">
+  <div class="wrap duo is-beside is-game">
     <div>
-      <p><b>Nine Greens, new each day</b></p>
+      <p><b>Nine Greens, today's nine</b></p>
       <h2>What handicap do you putt like?</h2>
-      <p class="lead">Putt nine real greens, seen from behind the ball. Read the slope, pull back and let go. Then the game names the handicap you putted like, on a scale made for fun.</p>
-      <p class="after"><a class="btn is-pink" href="../nine-greens/">Play today's nine</a></p>
+      <p class="lead" data-today="status">Read the slope, pull back and let go. Nine holes give you a handicap, on a scale made for fun. Your first round each day counts.</p>
+      <dl class="sign">
+        <div><dt>Today's course</dt><dd><b data-today="course">New each day</b><span data-today="city">Nine courses on Saturday</span></dd></div>
+        <div><dt>The 9th hole</dt><dd><b data-today="ninth">A famous putt</b><span data-today="ninth-at">New each day</span></dd></div>
+      </dl>
+      <p><a class="btn is-green is-big" href="../nine-greens/" data-today="play">Play today's nine</a></p>
     </div>
-    <a href="../nine-greens/" tabindex="-1" aria-hidden="true"><img src="../nine-greens/view.webp" width="1376" height="742" alt="" style="display:block;width:100%;height:auto;border-radius:6px"></a>
+    <a class="shot" href="../nine-greens/" tabindex="-1" aria-hidden="true"><img src="../nine-greens/view.webp" width="1376" height="742" alt="" fetchpriority="high"></a>
+  </div>
+</section>
+
+<section class="band is-pink">
+  <div class="wrap duo is-even">
+    <div>
+      <p><b>Famous putts, one a day</b></p>
+      <h2>Can you hole a putt from golf history?</h2>
+      <p class="lead" data-today="famous-story">Each day brings back one putt that people still talk about.</p>
+      <p class="after">We drew each green from survey heights. The ball and hole spots are ours, set from reports.</p>
+    </div>
+    <div class="is-game">
+      <dl class="sign">
+        <div><dt>Today's putt</dt><dd><b data-today="famous">One famous putt</b><span data-today="famous-at">New each day</span></dd></div>
+      </dl>
+      <p><a class="btn is-green is-big" href="../nine-greens/?m=famous">Play the famous putt</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="band is-rough is-tall">
+  <div class="wrap duo is-even">
+    <div>
+      <p><b>The Major</b></p>
+      <h2>Ready for faster greens?</h2>
+      <p class="lead">Nine more greens with longer putts and more speed. The Major opens when you finish today's nine, and it has a score of its own.</p>
+    </div>
+    <div class="is-game">
+      <ul class="facts">
+        <li><b>12 stimp</b>Today's nine is 10</li>
+        <li><b>40 ft</b>The longest putt</li>
+      </ul>
+      <p><a class="btn is-green is-big" href="../nine-greens/?m=major">Play The Major</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="courses">
+  <div class="wrap duo is-even is-start">
+    <div>
+      <h2>How the courses rotate</h2>
+      <div class="text">
+        <p>Everyone plays the same greens each day, and new ones open at midnight where you are.</p>
+        <ul>
+          <li><b>Sunday to Friday:</b> one course a day.</li>
+          <li><b>Saturday:</b> nine greens from nine courses.</li>
+          <li><b>The 9th hole:</b> always a famous putt, on the green where it happened.</li>
+        </ul>
+        <p>One round a day counts for each game. After that, replay it as often as you like.</p>
+      </div>
+    </div>
+    <table class="data needs-js">
+      <caption>The next seven days</caption>
+      <thead><tr><th scope="col">Day</th><th scope="col" class="l">Course</th></tr></thead>
+      <tbody data-today="week"><tr><th scope="row">Today</th><td class="l">A new course each day</td></tr></tbody>
+    </table>
   </div>
 </section>
 
@@ -115,6 +175,7 @@
     <img src="../assets/brand/mascot-run.png" width="344" height="175" alt="Dachshund mascot running">
   </div>
 </footer>
+<script type="module" src="../assets/js/today.js"></script>
 <script type="module" src="../assets/js/tally.js"></script>
 </body>
 </html>

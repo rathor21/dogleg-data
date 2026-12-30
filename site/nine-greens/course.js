@@ -1,5 +1,5 @@
-// Course files: loads one nine at a time and prepares its holes for drawing.
-import { decodeNine } from "./greens.js";
+// Course files: loads what is played on a day and prepares its holes for drawing.
+import { LENGTHS, decodeNine, famousShift } from "./greens.js";
 
 const loaded = new Map();
 
@@ -10,13 +10,43 @@ export async function loadJson(name) {
 }
 
 /** A nine by its file name. A failed load is forgotten, so the next try asks again. */
-export function loadNine(name) {
+function loadNine(name) {
   if (!loaded.has(name)) {
     const nine = loadJson(name).then(decodeNine).then((d) => ({ ...d, holes: d.holes.map(prepare) }));
     nine.catch(() => loaded.delete(name));
     loaded.set(name, nine);
   }
   return loaded.get(name);
+}
+
+const PRACTICE_FT = [8, 8, 12];
+
+/** The one green of a famous putt. `row` is its line in famous.json. */
+async function famousHole(row) {
+  const { holes: [hole] } = await loadNine(`famous-${row.id}`);
+  return { ...hole, famous: row };
+}
+
+/**
+ * What a game plays on a day: { holes, lengths, shift, famous }. `entry` is the day in the calendar, `rows` the famous putts by id.
+ * The regular nine ends on the day's famous putt, and on its own 9th when that will not load. `shot` is what a round under way has
+ * putted there, { id, ft }: it comes back to the same hole or not at all.
+ */
+export async function loadGame(mode, entry, rows, shot, over = false) {
+  if (mode === "practice") return { holes: (await loadNine("practice")).holes, lengths: PRACTICE_FT, shift: 0, famous: null };
+  if (mode === "major") return { holes: (await loadNine(entry.major)).holes, lengths: LENGTHS.major, shift: 0, famous: null };
+  const id = shot ? shot.id : entry[mode === "famous" ? "famous" : "ninth"], row = rows.get(id);
+  if (mode === "famous") {
+    if (!row) throw new Error("no famous putt");
+    return { holes: [await famousHole(row)], lengths: [row.ft], shift: 0, famous: row };
+  }
+  const [nine, last] = await Promise.all([loadNine(entry.regular), row ? famousHole(row).catch(() => null) : null]);
+  if (id && shot && !last && !over) throw new Error(`famous-${id}: the round is on it`);
+  const ft = last ? row.ft : id && shot ? shot.ft : null;
+  return {
+    holes: last ? [...nine.holes.slice(0, 8), { ...last, card: nine.holes[8].number }] : nine.holes, lengths: ft === null ? LENGTHS.regular : [...LENGTHS.regular.slice(0, 8), ft],
+    shift: ft === null ? 0 : famousShift(ft), famous: last ? row : null,
+  };
 }
 
 export function inside(points, x, y) {

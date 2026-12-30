@@ -7,6 +7,7 @@ export { FT, IN, RH };
 export const LENGTHS = { regular: [8, 14, 5, 25, 10, 4, 12, 35, 6], major: [10, 20, 6, 30, 14, 8, 25, 12, 40] };
 export const STIMP = { regular: 10, major: 12 };
 export const GIMME_FT = 2;
+const MOST = 9; // putts on one hole
 export const COUNT_IN = 1.5; // inches of aim for each sideways arrow, on a putt of 8 to 14 ft
 const COUNT_STEPS = [[7.95, 1], [14.5, COUNT_IN], [Infinity, 2.5]]; // below this many feet, inches an arrow: a longer putt breaks more
 export const SQUARE = 3 * FT;
@@ -23,21 +24,28 @@ const S7_LONG = [[25, 12], [Infinity, 6]];
 const S11_HCP = [3, 8, 13];
 const S11_THREE = [[25, [9.43, 15.08, 16.2]], [Infinity, [19.61, 25.59, 26.9]]];
 const SHORT_THREE = 2;
-// The level a round was putted at: most putts, key, first handicap of the group, name, tagline. A scale of our own, for fun.
+// The names on the scale: best and worst number of the group, key, name, tagline. Null is past 30. Below 0 is a plus handicap.
 export const LEVELS = [
-  [12, "tour", null, "Tour Pro", "Quit your job. Tell your boss we said so."],
-  [13, "scratch", 0, "Scratch", "Your friends have stopped betting you."],
-  [14, "1-5", 1, "The Stick", "Nobody in your group offers you strokes."],
-  [15, "6-10", 6, "The Sandbagger", "And that's the handicap you're telling people?"],
-  [16, "11-15", 11, "The Weekend Warrior", "Dangerous on Saturday. Missing by Sunday."],
-  [17, "16-20", 16, "The Bogey Machine", "Reliable. In the worst way."],
-  [18, "21-25", 21, "The Hack", "The putter says it was you."],
-  [19, "26-30", 26, "The Certified Hack", "Somebody yelled fore. On a putt."],
-  [Infinity, "30+", null, "The Lawn Mower", "You covered more grass than the greens crew."],
+  [-10, -8, "better", "The Cheat Code", "Check that putter for magnets."],
+  [-7, -4, "tour", "Tour Pro", "Quit your job. Tell your boss we said so."],
+  [-3, -1, "plus", "The Ringer", "Nobody believes you play twice a month."],
+  [0, 0, "scratch", "Scratch", "Your friends have stopped betting you."],
+  [1, 5, "1-5", "The Stick", "Nobody in your group offers you strokes."],
+  [6, 10, "6-10", "The Sandbagger", "And that's the handicap you're telling people?"],
+  [11, 15, "11-15", "The Weekend Warrior", "Dangerous on Saturday. Missing by Sunday."],
+  [16, 20, "16-20", "The Bogey Machine", "Reliable. In the worst way."],
+  [21, 25, "21-25", "The Hack", "The putter says it was you."],
+  [26, 30, "26-30", "The Certified Hack", "Somebody yelled fore. On a putt."],
+  [null, null, "30+", "The Lawn Mower", "You covered more grass than the greens crew."],
 ];
+const BEST = -10, WORST = 30;
+const TOUR_HCP = -5.4; // what the average Tour pro's rounds would make, an estimate (S43)
+const STRETCH = [[17.6, 20], [18.6, 25], [19.5, 30]]; // past 15 real golfers sit too close to tell apart, so the scale is ours
 const MAJOR_EXTRA = 2; // putts: real golfers take about one more from The Major's distances, and it has no grid to count
-const MISS_BEST = 1.4, MISS_SPAN = 2.2; // feet: this close gives the best number of a group, this much farther the worst
-const SITE = "doglegdata.com/nine-greens/";
+const MISS_BEST = 0.9, MISS_SPAN = 1.2, MISS_WORTH = 0.9; // feet, feet, putts. The middle, 1.5 ft, is a typical miss here (tune.mjs). Under one putt, so a miss never outweighs a putt
+const TOP_SHOWN = 25; // percent: a better rank than this is worth bragging about
+const NINTH_FT = 6; // what hole 9 of the regular nine is when no famous putt stands in for it
+const SITE = "https://doglegdata.com/nine-greens/";
 
 const halfUp = (x) => Math.floor(x + 0.5);
 const hyp = (x, y) => Math.sqrt(x * x + y * y);
@@ -76,42 +84,111 @@ export function expectedPutts(mode, who) {
   for (const ft of LENGTHS[checkMode(mode)]) total += 2 - onePuttPct(ft, who) / 100 + threePuttPct(ft, who) / 100;
   return total;
 }
-/** The putts set the group. The average distance left by the first putts that missed picks the number inside it. */
-export function level(mode, putts, missFt = null) {
-  const n = putts - (checkMode(mode) === "major" ? MAJOR_EXTRA : 0);
-  const [, key, first, name, tagline] = LEVELS.find(([most]) => n <= most);
-  const step = missFt === null ? 2 : Math.max(0, Math.min(4, Math.floor(5 * (missFt - MISS_BEST) / MISS_SPAN)));
-  return { key, number: first ? first + step : first, name, tagline };
+/** Rows of putts and handicap. To 15 they are what real golfers take from the regular nine. */
+const CURVE = [[9, BEST], ...["tour", 0, 5, 10, 15].map((who) => [expectedPutts("regular", who), who === "tour" ? TOUR_HCP : who]), ...STRETCH];
+
+/** The curve at `x` putts, in straight lines. Outside the rows the end lines run on. */
+function handicap(x) {
+  let k = 1;
+  while (k < CURVE.length - 1 && x > CURVE[k][0]) k++;
+  const [a, p] = CURVE[k - 1], [b, q] = CURVE[k];
+  return p + (q - p) * (x - a) / (b - a);
+}
+
+/** The putts and the average distance left by the first putts that missed make the number. The number picks the name.
+ *  `shift` is `famousShift` of the putt on hole 9. */
+export function level(mode, putts, missFt = null, shift = 0) {
+  const t = missFt === null ? 0.5 : Math.max(0, Math.min(1, (missFt - MISS_BEST) / MISS_SPAN));
+  const x = putts - (checkMode(mode) === "major" ? MAJOR_EXTRA : 0) - shift + MISS_WORTH * (t - 0.5);
+  let number = Math.max(BEST, halfUp(handicap(x)));
+  if (number > WORST) number = null;
+  const [, , key, name, tagline] = number === null ? LEVELS.at(-1) : LEVELS.find(([, worst]) => number <= worst);
+  return { key, number, name, tagline };
+}
+
+/** Putts a famous putt of this length costs over the 6-footer it stands in for, for a 15 handicap. */
+export function famousShift(ft) {
+  const cost = (d) => 2 - onePuttPct(d, 15) / 100 + threePuttPct(d, 15) / 100;
+  return cost(ft) - cost(NINTH_FT);
+}
+
+/** The fewest and most putts that can land in each group, over any misses. For the table on the page. */
+export function bandPutts(mode) {
+  return LEVELS.map(([lo, hi, key]) => {
+    const fits = [];
+    for (let n = 9; n <= 9 * MOST; n++) {
+      const [a, b] = [MISS_BEST, MISS_BEST + MISS_SPAN].map((ft) => level(mode, n, ft).number);
+      if (lo === null ? b === null : a !== null && a <= hi && (b === null || b >= lo)) fits.push(n);
+    }
+    return { key, fewest: fits[0], most: fits.at(-1) };
+  });
 }
 
 // ---------------------------------------------------------------- words
 export const oneDecimal = (x) => (halfUp(x * 10) / 10).toFixed(1);
 
-/** "a 12 handicap", "a Tour pro". */
-export function golfer({ key, number }) {
-  if (number) return `${[8, 11, 18].includes(number) ? "an" : "a"} ${number} handicap`;
-  return { tour: "a Tour pro", scratch: "a scratch golfer", "30+": "a 30-plus handicap" }[key];
+/** The number as the page prints it. A handicap better than 0 takes a plus. */
+export const tile = (number) => (number === null ? "30+" : number === 0 ? "Scratch" : number < 0 ? `+${-number}` : String(number));
+
+/** "a 12 handicap", "a +3 handicap", "a scratch golfer". */
+export function golfer({ number }) {
+  if (number === null) return "a 30-plus handicap";
+  return number === 0 ? "a scratch golfer" : `${[8, 11, 18].includes(number) ? "an" : "a"} ${tile(number)} handicap`;
 }
-export function resultLine(mode, putts, missFt = null, course = null) {
-  return `You putted like ${golfer(level(mode, putts, missFt))} ${course ? `at ${course}.` : "on today's mix."}`;
+export function resultLine(mode, putts, missFt = null, course = null, shift = 0) {
+  return `You putted like ${golfer(level(mode, putts, missFt, shift))} ${course ? `at ${course}.` : "on today's mix."}`;
 }
-export function shareText(mode, scores, day, missFt = null, course = null) {
-  const major = checkMode(mode) === "major", putts = scores.reduce((a, b) => a + b, 0), lv = level(mode, putts, missFt);
-  const name = major ? "Nine Greens, The Major" : "Nine Greens";
-  const where = course ? `${name} at ${course}` : major ? `${name} on the Saturday mix` : `${name}, the Saturday mix`;
-  const dots = scores.map((s) => (s === 1 ? "🔴" : s === 2 ? "🟢" : "⚪")).join("");
-  const nick = lv.key === "tour" || lv.key === "scratch" ? "" : `: ${lv.name}`;
-  return `${where}: ${putts} putts\n${dots}\nI putted like ${golfer(lv)}${nick}. Your turn.\n${SITE}?d=${day}${major ? "&m=major" : ""}`;
+/** One famous putt, beside the golfer who hit it. */
+export function famousLine(putts, player, took = 1) {
+  const you = putts === 1 ? "You holed it in 1" : `You took ${putts}`;
+  return putts === took ? `${you}, same as ${player}.` : `${you}. ${player} took ${took}.`;
 }
-export function rankLine(putts, totals) {
-  let n = 0, worse = 0, same = 0;
+/** The address a friend gets. `c` is the sender's card. */
+export const shareLink = (mode, day, scores) => `${SITE}?d=${day}${mode === "regular" ? "" : `&m=${mode}`}&c=${scores.join("")}`;
+
+/** Five lines, words before the squares. `person` is the known golfer at this level, and past 30 the nickname stands instead. `top` is topShare.
+ *  `famous` is the row of famous.json: the putt itself in Famous putts, the 9th in the regular nine. Holing that 9th adds a line. */
+export function shareText(mode, scores, day, missFt = null, course = null, shift = 0, person = null, top = null, famous = null) {
+  const squares = scores.map((s) => (s === 1 ? "⛳" : s === 2 ? "🟢" : "⚪")).join("");
+  let what, said, dare = "Beat that:";
+  if (mode === "famous") {
+    const [n] = scores;
+    what = `${famous.player}'s ${famous.ft}-footer, ${famous.year} ${famous.event}`;
+    said = n === 1 ? "I holed it in 1." : `I took ${n}.`;
+    if (n === 1) dare = "Match that:";
+  } else {
+    const major = checkMode(mode) === "major", putts = scores.reduce((a, b) => a + b, 0), lv = level(mode, putts, missFt, shift);
+    const where = course ? `${major ? ", The Major" : ""} at ${course}` : major ? ", The Major on the Saturday mix" : ", the Saturday mix";
+    what = `Nine Greens${where}: ${putts} putts`;
+    said = `I putted like ${golfer(lv)}.${person && lv.number !== null ? ` Like ${person}.` : lv.key === "scratch" ? "" : ` ${lv.name}.`}`;
+    if (mode === "regular" && famous && scores[8] === 1) said += `\nI holed ${famous.player}'s ${famous.ft}-footer.`;
+  }
+  const rank = top !== null && top <= TOP_SHOWN ? `Top ${top}% today. ` : "";
+  return [what, said, squares, rank + dare, shareLink(mode, day, scores)].join("\n");
+}
+
+/** Today's rounds: how many there are, how many took this many putts or fewer, and how many took this many or more. */
+function field(putts, totals) {
+  let n = 0, fewer = 0, more = 0;
   for (const [t, c] of Object.entries(totals)) {
     n += c;
-    if (Number(t) > putts) worse += c;
-    if (Number(t) === putts) same += c;
+    if (Number(t) <= putts) fewer += c;
+    if (Number(t) >= putts) more += c;
   }
-  if (n < 50) return "You are one of the first 50 today.";
-  return `Better than ${Math.min(99, Math.floor((200 * worse + 100 * same + n) / (2 * n)))} of 100 players today`;
+  return { n, fewer, more };
+}
+/** The N of "top N%", ties counted in full and rounded up, so the claim holds in a crowd of ties. Null until 50 have played. */
+export function topShare(putts, totals) {
+  const { n, fewer } = field(putts, totals);
+  return n < 50 ? null : Math.max(1, Math.ceil(100 * fewer / n));
+}
+/** Null below the middle: a low rank makes people try less. */
+export function rankLine(putts, totals) {
+  const top = topShare(putts, totals);
+  if (top === null) return "You are one of the first 50 today.";
+  if (top <= TOP_SHOWN) return `Top ${top}% of players today`;
+  const { n, more } = field(putts, totals), level = Math.floor(100 * more / n);
+  return level >= 50 ? `Level with or better than ${level}% of players today` : null;
 }
 
 // ---------------------------------------------------------------- help and coaching
@@ -318,17 +395,21 @@ export function dayNumber(s) {
   t.setUTCFullYear(y, m - 1, d);
   return y > 0 && t.getUTCMonth() === m - 1 && t.getUTCDate() === d ? t.getTime() / 864e5 : null;
 }
+/** The day back from its number: YYYYMMDD. */
+export const dayName = (n) => new Date(n * 864e5).toISOString().slice(0, 10).replaceAll("-", "");
 export function dayEntry(calendar, day) {
   const { days } = calendar, n = dayNumber(day) - dayNumber(days[0].date);
   return n < 0 ? null : days[n % days.length];
 }
+/** `r` is an example round, one digit a hole. `c` is a friend's card, every hole. */
+/** Nothing typed into the address leaves here: each value is one of ours, or built again from numbers. */
 export function stateFromUrl(qs, launch, today) {
   const q = new URLSearchParams(qs), get = (k) => q.get(k) ?? "";
-  const s = { d: today, m: "regular", r: "" };
-  if (dayNumber(get("d")) !== null && launch <= get("d") && get("d") <= today) s.d = get("d");
-  if (["major", "practice"].includes(get("m"))) s.m = get("m");
-  if (s.m !== "practice" && /^[1-9]{1,9}$/.test(get("r"))) s.r = get("r");
-  return s;
+  const m = ["major", "practice", "famous"].find((name) => name === get("m")) ?? "regular", most = { practice: 0, famous: 1 }[m] ?? 9;
+  const n = dayNumber(get("d")), d = n === null ? "" : dayName(n);
+  const digits = (k) => (/^[1-9]+$/.test(get(k)) ? Array.from(get(k), Number) : []);
+  const r = digits("r"), c = digits("c");
+  return { d: d && launch <= d && d <= today ? d : today, m, r: r.length <= most ? r.join("") : "", c: most && c.length === most ? c.join("") : "" };
 }
 
 // ---------------------------------------------------------------- the course files

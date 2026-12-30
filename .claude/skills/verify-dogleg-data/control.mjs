@@ -110,6 +110,7 @@ async function daemon(id, viewport, SITE) {
   const browser = await puppeteer.launch({ executablePath, headless: true, userDataDir: profile,
     // The signup forms post to the live Buttondown list. A verification run must never subscribe anyone.
     args: ["--host-resolver-rules=MAP buttondown.com ~NOTFOUND, MAP *.buttondown.com ~NOTFOUND",
+      ...(process.getuid?.() === 0 ? ["--no-sandbox"] : []), // a cloud container runs as root, as in scripts/org/check.mjs
       // A server has no mouse plugged in, so tell a desktop run it has one: hover colors and keyboard tips depend on it.
       ...(viewport === "desktop" ? ["--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4"] : [])], defaultViewport: VIEWPORTS[viewport] });
   await browser.defaultBrowserContext().overridePermissions(url, ["clipboard-read", "clipboard-write"]);

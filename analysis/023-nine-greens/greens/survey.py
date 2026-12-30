@@ -1,6 +1,7 @@
 """Read one course: holes and shapes from OpenStreetMap, heights from the USGS. Needs numpy, Pillow and curl.
 
     python3 survey.py <course> [<course> ...]
+    python3 survey.py famous [<putt>]
 
 Raw answers land in cache/ (not committed). The result is cache/<course>.json: 18 holes in meters around
 each green's center, x east and y north. Read dates and data sets are kept in it.
@@ -21,6 +22,7 @@ import numpy as np
 from PIL import Image
 
 from courses import COURSES
+from famous import FAMOUS
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, "cache")
@@ -203,13 +205,57 @@ def heights(slug, n, lon, lat, kx, ky, count, name, tries=12):
     return z[::-1]
 
 
+def one_hole(slug, c, n, tags, line, found, name):
+    """Hole n in meters around its green's center, with the ground, the outline and the shapes near it."""
+    greens = [r[0] for t, r in found.values() if t.get("golf") == "green" and r and len(r[0]) > 4]
+    end = line[-1]
+    kx, ky = 111320 * math.cos(math.radians(end[1])), 111132
+    mid = lambda p: (sum(q[0] for q in p) / len(p), sum(q[1] for q in p) / len(p))
+    def gap(g):
+        if inside(end, g):
+            return 0
+        return min(math.hypot((p[0] - end[0]) * kx, (p[1] - end[1]) * ky) for p in g)
+
+    green = min(greens, key=gap)
+    if gap(green) > 15:
+        raise RuntimeError(f"{slug} {n}: no green at the end of the hole")
+    cx, cy = mid(green)
+    xy = lambda p: [((q[0] - cx) * kx, (q[1] - cy) * ky) for q in p]
+    outline = xy(green)[:-1] if green[0] == green[-1] else xy(green)
+    path = xy(line)
+    reach = max(max(abs(v) for v in q) for q in outline) + MARGIN
+    count = 2 * math.ceil(reach / STEP) + 1
+    z = heights(slug, n, cx, cy, kx, ky, count, name)
+    z = np.rint((z - z.min()) * 1000).astype(int)
+    near = []
+    steps = [(a[0] + (b[0] - a[0]) * i / 12, a[1] + (b[1] - a[1]) * i / 12)
+             for a, b in zip(path, path[1:]) for i in range(13)]
+    for t, rs in found.values():
+        kind = t.get("golf") or t.get("natural")
+        kind = "water" if kind in WATER else kind
+        if kind not in KINDS:
+            continue
+        for r in rs:
+            if len(r) < 4:
+                continue
+            p = xy(r)
+            d = min(math.hypot(q[0] - s[0], q[1] - s[1]) for q in p[::2] for s in steps)
+            if d < 55 or any(inside(s, p) for s in steps):
+                close = min(math.hypot(*q) for q in p) < 90
+                near.append([kind, [[round(v, 1) for v in q] for q in thin(p, 0.25 if close else 1.5)]])
+    yards = sum(math.dist(a, b) for a, b in zip(path, path[1:])) / 0.9144
+    return dict(number=n, course=c["name"], par=int(tags.get("par") or c.get("par", {}).get(n, 0)), yards=round(yards),
+                green=[[round(v, 2) for v in q] for q in outline], line=[[round(v, 1) for v in q] for q in path],
+                x0=-(count - 1) / 2 * STEP, y0=-(count - 1) / 2 * STEP, step=STEP, nx=count, ny=count,
+                z_mm=z.ravel().tolist(), feat=near)
+
+
 def read(slug):
     c = COURSES[slug]
     lat, lon = c["at"]
     w, h = c.get("size", (0.0155, 0.0125))
     found = shapes(tiles(slug, (lon - w, lat - h, lon + w, lat + h)), c.get("close"))
     holes = pick_holes(c, found)
-    greens = [r[0] for t, r in found.values() if t.get("golf") == "green" and r and len(r[0]) > 4]
     end = holes[1][1][-1]
     for date, name in data_sets(*end):  # the catalog lists some surveys the service does not hand out
         try:
@@ -220,59 +266,41 @@ def read(slug):
     else:
         raise SystemExit(f"{slug}: no survey answers")
 
-    def one(n):
-        tags, line = holes[n]
-        end = line[-1]
-        kx, ky = 111320 * math.cos(math.radians(end[1])), 111132
-        mid = lambda p: (sum(q[0] for q in p) / len(p), sum(q[1] for q in p) / len(p))
-        def gap(g):
-            if inside(end, g):
-                return 0
-            return min(math.hypot((p[0] - end[0]) * kx, (p[1] - end[1]) * ky) for p in g)
-
-        green = min(greens, key=gap)
-        if gap(green) > 15:
-            raise RuntimeError(f"{slug} {n}: no green at the end of the hole")
-        cx, cy = mid(green)
-        xy = lambda p: [((q[0] - cx) * kx, (q[1] - cy) * ky) for q in p]
-        outline = xy(green)[:-1] if green[0] == green[-1] else xy(green)
-        path = xy(line)
-        reach = max(max(abs(v) for v in q) for q in outline) + MARGIN
-        count = 2 * math.ceil(reach / STEP) + 1
-        z = heights(slug, n, cx, cy, kx, ky, count, name)
-        z = np.rint((z - z.min()) * 1000).astype(int)
-        near = []
-        steps = [(a[0] + (b[0] - a[0]) * i / 12, a[1] + (b[1] - a[1]) * i / 12)
-                 for a, b in zip(path, path[1:]) for i in range(13)]
-        for t, rs in found.values():
-            kind = t.get("golf") or t.get("natural")
-            kind = "water" if kind in WATER else kind
-            if kind not in KINDS:
-                continue
-            for r in rs:
-                if len(r) < 4:
-                    continue
-                p = xy(r)
-                d = min(math.hypot(q[0] - s[0], q[1] - s[1]) for q in p[::2] for s in steps)
-                if d < 55 or any(inside(s, p) for s in steps):
-                    close = min(math.hypot(*q) for q in p) < 90
-                    near.append([kind, [[round(v, 1) for v in q] for q in thin(p, 0.25 if close else 1.5)]])
-        yards = sum(math.dist(a, b) for a, b in zip(path, path[1:])) / 0.9144
-        return dict(number=n, course=c["name"], par=int(tags.get("par") or c.get("par", {}).get(n, 0)), yards=round(yards),
-                    green=[[round(v, 2) for v in q] for q in outline], line=[[round(v, 1) for v in q] for q in path],
-                    x0=-(count - 1) / 2 * STEP, y0=-(count - 1) / 2 * STEP, step=STEP, nx=count, ny=count,
-                    z_mm=z.ravel().tolist(), feat=near)
-
     with ThreadPoolExecutor(4) as ex:
-        rows = list(ex.map(one, range(1, 19)))
+        rows = list(ex.map(lambda n: one_hole(slug, c, n, *holes[n], found, name), range(1, 19)))
     out = dict(course=c["name"], read=dt.date.today().isoformat(), dataset=name, flown=date, holes=rows)
     with open(os.path.join(CACHE, slug + ".json"), "w") as fh:
         json.dump(out, fh, separators=(",", ":"))
     print(slug, "pars", sum(h["par"] for h in rows), [h["par"] for h in rows], "yards", sum(h["yards"] for h in rows), name, date, flush=True)
 
 
+def read_famous(p):
+    """The one hole of a famous putt, from its way on the map and the survey named with it."""
+    r = ET.fromstring(subprocess.run(["curl", "-sS", "--max-time", "45", f"{OSM.rsplit('/', 1)[0]}/way/{p['line']}/full"],
+                                     capture_output=True, text=True, check=True).stdout)
+    lon, lat = zip(*((float(n.get("lon")), float(n.get("lat"))) for n in r.iter("node")))
+    pad = 0.0012
+    found = shapes(tiles(p["id"], (min(lon) - pad, min(lat) - pad, max(lon) + pad, max(lat) + pad)))
+    tags, line = found[f"way/{p['line']}"]
+    end = line[0][-1]
+    flown = next((d for d, name in data_sets(*end) if name == p["survey"]), None)
+    if not flown:
+        raise RuntimeError(f"{p['id']}: the catalog no longer lists {p['survey']}")
+    c = {"name": p["course"], "par": {p["hole_number"]: p["par"]}}
+    h = one_hole(p["id"], c, p["hole_number"], tags, line[0], found, p["survey"])
+    out = dict(course=p["course"], read=dt.date.today().isoformat(), dataset=p["survey"], flown=flown, holes=[h])
+    with open(os.path.join(CACHE, p["id"] + ".json"), "w") as fh:
+        json.dump(out, fh, separators=(",", ":"))
+    print(p["id"], "par", h["par"], "yards", h["yards"], p["survey"], flown, flush=True)
+
+
 if __name__ == "__main__":
     os.makedirs(CACHE, exist_ok=True)
+    if sys.argv[1:2] == ["famous"]:
+        for p in FAMOUS:
+            if "line" in p and sys.argv[2:] in ([], [p["id"]]):
+                read_famous(p)
+        sys.exit()
     for s in sys.argv[1:] or COURSES:
         try:
             read(s)

@@ -55,14 +55,13 @@ function backdrop(c, hole, cam) {
 
 /** The squares of the grid in view, far to near, with the trees that stand among them. */
 function inView(hole, cam) {
-  const { eye, f, r, k, W, H } = cam, { x0, y0, step, nx, ny } = hole, items = [];
+  const { eye, f, k, W, H } = cam, { x0, y0, step, nx, ny } = hole, items = [];
   const behind = cam.close ? -0.8 : 0.3;
   for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
     const x = x0 + (i + 0.5) * step - eye[0], y = y0 + (j + 0.5) * step - eye[1], away = x * f[0] + y * f[1];
     if (away <= behind) continue;
-    if (Math.abs(x * r[0] + y * r[1]) > (away + 2.5) * W / 2 / k + 1) continue;
-    const s = onGround(cam, x + eye[0], y + eye[1], 0, 0.1);
-    if (s[1] > H + 0.5 * k / s[2]) continue;
+    const s = onGround(cam, x + eye[0], y + eye[1], 0, 0.1), near = 0.5 * k / s[2];
+    if (s[1] > H + near || s[0] < -near || s[0] > W + near) continue;
     items.push({ away, i, j });
   }
   if (!cam.close) for (const t of hole.trees) {

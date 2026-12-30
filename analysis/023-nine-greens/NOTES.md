@@ -80,7 +80,43 @@
 - `check.mjs nine-greens` counts the arrows on the green map in the pixels, on all nine holes of both modes at 1024 x 768, 1280 x 720 and 1366 x 768. The 252 greens in the calendar draw 5 to 26 at 1024 x 768. The page that failed the gate on PR #211 draws none. Fewer than 3 fails.
 - `export.py` does not write `results/nines.csv`, which is kept by hand, though `CONTRACT.md` lists it under the export.
 
-## Score sending held (2026-12-30, issue 220)
+## Score sending held, then turned on (2026-12-30, issue 220)
 
-- The live score service was deployed from #218 and wants `player`, while the page on main sent `code`. Its request logs are on, and they hold internet addresses, while the page said we store none. `SENDING` in `memory.js` is now off and the "You vs. everyone" text says so.
-- #218 has the matching page and the right privacy text. On a merge conflict in `memory.js` or that paragraph, keep #218's side.
+- PR #222 stopped the page on main from sending rounds, because the live score service wanted `player` and that page sent `code`. The second release sends `player` and its privacy text names the request logs, so the hold (`SENDING` in `memory.js`) is gone.
+
+## The second release: front and center
+
+- 2026-12-30. Sunny asked for the game to lead the site. [SPEC_2.md](SPEC_2.md) is the spec. Agents built it side by side, one writer for each file. What was built:
+  - The level runs from +10 to past 30. From a Tour pro to a 15 handicap it follows the putts real golfers take, and past 15 the scale is ours.
+  - The result names a known golfer at that handicap, each with a source ([PEOPLE.md](PEOPLE.md)).
+  - One round a day counts for each game. The score service is live and keeps them under a random id.
+  - The rank, the chart of everyone's putts, a friend's card in the link, streaks that bend, badges and a record.
+  - Nineteen famous putts on their real greens ([FAMOUS.md](FAMOUS.md)): one on the 9th each day, and one a day in a mode of its own.
+  - The home page leads with the game, and `/games/` lists the three ways to play.
+
+## Three reviews before the release
+
+- 2026-12-30. Three agents who had built none of it read the claims, hunted for bugs and played it. The fixes went to two builders, one for the model and the site pages and one for the game page.
+- **The claims.** The worst was the rank. It counted a tie as half, and most of a day's players share a few totals. With 40 of 100 players on the best score it said "Top 20%" to all 40. Ties now count in full, and `test_every_rank_is_true_with_ties` counts the rounds behind each line on 400 made-up days. Also caught:
+  - A table column printed NaN.
+  - Both level tables assumed a 6-foot 9th, which nobody plays any more. The same slip was in `daily.csv`: it now has 184 putts, 85 holed by the count and 15 aimed at the cup.
+  - On 2027-01-16 the mix had two greens from Whistling Straits. `greens/build.py calendar` now trades that day's 9th with the nearest day that breaks no rule, and only 01-16 and 01-17 changed.
+  - Privacy lines that were true before the round was sent and false after.
+- **The bugs.** The first wrong step behind the worst one: `save()` in `memory.js` wrote the whole memory as it was when the page opened. A second tab, or a page the back button brought back, then wiped finished rounds and the player's id, or undid a delete. Also caught: a round finished with no signal never reached the database, a late answer brought deleted scores back, and a clock that moved back a day lost the round being played.
+- **The play test.** A new player most often lands past 30, and there the result named no golfer. Now it says "Closest on our list" and one of the three people from 26.5 to 30.3. The advice was in inches while the screen showed no inches. The words of the famous story ran over the numbers behind them.
+- Chosen here: past 30, "closest" covers three people so the name can change from day to day. Zerkaa, at 30.3, is the nearest of them.
+- **Not verified.**
+  - No real phone has run this release. Every screen came from headless Chromium.
+  - No real thumb stands behind the scale. The misses it is centered on come from simulated players.
+  - Safari: the 400-day cookie, the share sheet and the page the back button brings back.
+  - The rank on a real day with 50 rounds or more. The lines come from tests and made-up totals.
+
+## The second release, moved to a clean branch
+
+- 2026-12-30, conductor. PR #218 passed the gate on the game and failed on two points: a section of `PEOPLE.md`, and conflicts with main. This branch starts from main and carries #218's files as one commit.
+  - `PEOPLE.md` names nobody who is off the list, and does not say what a search found about anyone on it. `people.test.mjs` had a list of names too. It now checks that the page and the log's table hold the same people at the same handicaps.
+  - From #223 the home page band and the second sitemap and `llms.txt` entries are gone. `SENDING` is gone.
+  - `CONTRACT.md`: amendments two to four are marked accepted, and item 5 says a round with no answer may go again in the same visit.
+  - "Martin Kaymer took 1." no longer breaks before the 1.
+- Checks on the merged files: `check.mjs nine-greens --queue` with the home, games, tools, about and 404 pages: all pass (427 tests, parity, export, 102 game states, 97 queue entries). `measure.mjs --gate` on the same six pages: exit 0. JavaScript tests: 335 of 335. `home-check.mjs`: exit 0. `play-nine.mjs` by mouse, touch and keyboard, and one famous putt: PASS, no page errors.
+- Not fixed, so the judge run stands: no game button on the first screen of the phone and tablet results (c2), and the source line cut by the screen edge on first load (c7).
