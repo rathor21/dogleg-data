@@ -48,7 +48,6 @@ Any agent proposes a lesson through a PR. The evaluator merges it or rejects it;
 - Draw every data file and look at it before the page exists. Game 023's 34 course tests passed while a cut-off canal covered all of Cog Hill in water, and the fix then removed Lake Michigan. ([PR 209](https://github.com/rathor21/dogleg-data/pull/209))
 - Check that a source is newer than the thing it describes. Harbour Town rebuilt its greens after its elevation survey, and only a search for the course's own news showed it. ([PR 209](https://github.com/rathor21/dogleg-data/pull/209))
 - When a score compares players, save the outcome the moment the player commits. Game 023 saved a putt once the ball stopped, so a reload in the roll erased a bad one. ([PR 209](https://github.com/rathor21/dogleg-data/pull/209))
-- After a layout change, look at the page at 1024 x 768, 1280 x 720 and 1366 x 768 too. `check.mjs` and `measure.mjs` load none of these, and game 023's map lost its slope arrows at all three. ([PR 211](https://github.com/rathor21/dogleg-data/pull/211#issuecomment-8206425845))
 - Test the way back in: reload in the middle, then read every line on the screen. Game 023's help line gave the first putt's inches on a second putt after a reload. ([PR 211](https://github.com/rathor21/dogleg-data/pull/211#issuecomment-8206425845))
 
 ## Posting

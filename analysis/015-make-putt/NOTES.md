@@ -63,3 +63,11 @@ Conductor notes, newest last. 150 lines at most; older attempts trimmed to one l
 
 ## Inbound link (conductor, 2026-12-23)
 - Added the link from `putting-speed/` ("What it leaves out"). `check.mjs putting-speed`: exit 0.
+
+## Why the export differs by machine (2026-12-30)
+
+- In a cloud container `export.py` wrote `curves.csv`, `published.json` and the parity fixture with other last digits than main, up to 1.4e-14 of a value.
+- Cause: `math.erfc` in `_phi`. The C libraries of Linux and macOS round it one unit apart. Moving only the `erfc` results by one unit gives main's digits on all 24 of the 58 `p1` rows that differ. Doing the same to `atan` gives 2 of 24.
+- Main holds both. The files of f28813d match the container digit for digit. 18db433 exported again on a Mac and kept the old digits for handicaps 0 to 20 in the two CSV files only.
+- Python 3.11 moves more digits, `fit.csv` included, because `sum()` rounds in another way from 3.12 on.
+- No printed number changes. `check.mjs` now runs the export and compares within 1e-9 (`scripts/org/drift.mjs`), so nobody needs to keep old digits by hand for it.
