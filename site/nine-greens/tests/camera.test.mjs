@@ -6,7 +6,8 @@ import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 
 import { behindBall, canSee, onGround } from "../camera.js";
-import { FT, decodeNine } from "../greens.js";
+import { FT, RH, decodeNine } from "../greens.js";
+import { arrowShapes, netRows, squareArrows } from "../scene.js";
 
 const DATA = new URL("../data/", import.meta.url);
 const VIEWS = [[350, 398], [280, 224], [434, 330], [833, 516]]; // a phone, the smallest phone, a phone held sideways, a laptop
@@ -43,4 +44,19 @@ for (const [W, H] of VIEWS) test(`the ball, the hole and the flag are in the pic
     assert.ok(to[1] - 2.1 * size > 0, `${name}: the flag is cut off`);
     assert.ok(canSee(cam, ...cup), `${name}: a hump hides the hole`);
   }
+});
+
+test("the arrows of the cup's own square stay off the hole", () => {
+  let some = 0;
+  for (const { name, hole, ball, cup, cam } of seen(350, 398)) {
+    const mark = squareArrows(hole, ball, cam, netRows(cam.L)[1], 0);
+    if (!mark) continue;
+    some++;
+    for (const p of [0, 0.5, 1]) for (const [l, tip, r] of arrowShapes(mark, p)) for (const end of [l, r]) for (let t = 0; t <= 1; t += 0.1) {
+      const [x, y] = [0, 1].map((i) => end[i] + (tip[i] - end[i]) * t - cup[i]), along = x * cam.ux + y * cam.uy, right = x * cam.uy - y * cam.ux;
+      assert.ok(Math.hypot(x, y) > 2 * RH, `${name}: an arrow is on the hole`);
+      assert.ok(along < 0 || Math.abs(right) > RH, `${name}: an arrow is behind the flagpole`);
+    }
+  }
+  assert.ok(some > 300, `only ${some} putts have an arrow there`);
 });
