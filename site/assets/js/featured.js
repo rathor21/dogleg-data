@@ -1,6 +1,6 @@
 /*
- * Draws the featured tool's picture on the home page and the tools page: the ball flight lab's first shot.
- * scripts/design/home-defaults.mjs writes the shot from the lab's model, so these pages do not load the model.
+ * Draws the featured tool's picture on the home page: the ball flight lab's first shot.
+ * scripts/design/home-defaults.mjs writes the shot from the lab's model, so the page does not load the model.
  */
 import { drawFlight } from "./pictures/flight.js";
 
