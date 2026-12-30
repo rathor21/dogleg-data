@@ -2,8 +2,12 @@
 //
 //   POST /tally   { page, source, device, events: [[event, detail], ...] } -> 204
 //
+// The reader below answers the publisher's reports. It has no address of its own.
+//
 // Each event adds 1 to a daily count. The caller's address is the rate
 // limiter's key and goes nowhere else. Never log a request or an error here.
+
+import { gather, visitsQuestion, windows } from "./questions.mjs";
 
 const ORIGINS = ["https://doglegdata.com", "https://www.doglegdata.com"];
 const DEVICES = ["phone", "tablet", "computer"];
@@ -40,6 +44,41 @@ export default {
     }
   },
 };
+
+// Reading, for the publisher's reports. A named entrypoint has no address: only a Worker with a service binding to it
+// can call, and the X relay has the one binding. It runs the fixed questions in questions.mjs and takes no SQL.
+//
+//   GET /traffic/visits?start=&end=   Cloudflare's own visit count, as its GraphQL API answers
+//   GET /traffic/report?days=&end=    everything scripts/tally/report.mjs prints
+export const reader = {
+  async fetch(request, env) {
+    const { pathname, searchParams } = new URL(request.url);
+    const asked = Object.fromEntries(searchParams);
+    try {
+      if (pathname === "/traffic/visits" && isDay(asked.start) && isDay(asked.end)) return Response.json(await cloudflareVisits(env, asked));
+      if (pathname === "/traffic/report" && /^[1-9]\d{0,2}$/.test(asked.days) && isDay(asked.end)) {
+        const databases = { tally: env.DB, scores: env.SCORES };
+        const ask = async (database, { sql, params }) => (await databases[database].prepare(sql).bind(...params).all()).results;
+        return Response.json(await gather(ask, windows(new Date(asked.end), Number(asked.days))));
+      }
+    } catch (error) {
+      return Response.json({ error: error.message }, { status: 502 });
+    }
+    return Response.json({ error: "ask for /traffic/visits with start and end, or /traffic/report with days and end" }, { status: 400 });
+  },
+};
+
+const isDay = (text) => /^\d{4}-\d\d-\d\d$/.test(text) && !Number.isNaN(Date.parse(text));
+
+async function cloudflareVisits(env, range) {
+  const response = await fetch("https://api.cloudflare.com/client/v4/graphql", {
+    method: "POST",
+    headers: { authorization: `Bearer ${env.ANALYTICS_TOKEN}`, "content-type": "application/json" },
+    body: JSON.stringify(visitsQuestion(range)),
+  });
+  if (!response.ok) throw new Error(`Cloudflare answered ${response.status}: ${(await response.text()).slice(0, 300)}`);
+  return response.json();
+}
 
 async function count(request, env) {
   if (!(await underLimit(request, env))) return 429;

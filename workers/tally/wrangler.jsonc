@@ -19,13 +19,17 @@
     {
       "binding": "DB",
       "database_name": "dogleg-tally",
-      // The id that `npx wrangler d1 create dogleg-tally` prints. scripts/tally/report.mjs reads it from here.
+      // The id that `npx wrangler d1 create dogleg-tally` prints.
       "database_id": "995dc883-b316-4c3e-87cb-80380f4a6059"
-    }
+    },
+    // The score service's database. The reader asks it one question: which players came back.
+    { "binding": "SCORES", "database_name": "dogleg-scores", "database_id": "acfe9fa1-b7ab-4480-9baf-ff6cc27bf613" }
   ],
   // Sixty calls a minute from one address, counted in each Cloudflare location.
   // The Worker still runs if you delete this block.
   "ratelimits": [
     { "name": "LIMITER", "namespace_id": "2302", "simple": { "limit": 60, "period": 60 } }
   ]
+  // Secret, set with `npx wrangler secret put ANALYTICS_TOKEN` and never committed: a
+  // Cloudflare API token with Account Analytics Read and nothing else.
 }

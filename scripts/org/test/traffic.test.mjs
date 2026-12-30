@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import http from "node:http";
 import { it } from "node:test";
 
-import { cloudflare } from "../cloudflare.mjs";
+import { traffic } from "../traffic.mjs";
 
-it("reaches Cloudflare through the proxy, which holds the token", async (t) => {
+it("reaches the relay through the proxy, which holds the token", async (t) => {
   const asked = [];
   const proxy = http.createServer().on("connect", (req, socket) => {
     asked.push(req.url);
@@ -16,6 +16,6 @@ it("reaches Cloudflare through the proxy, which holds the token", async (t) => {
   for (const name of ["HTTPS_PROXY", "https_proxy"]) process.env[name] = `http://127.0.0.1:${proxy.address().port}`;
   for (const name of ["NO_PROXY", "no_proxy", "NODE_USE_ENV_PROXY"]) delete process.env[name];
 
-  await assert.rejects(cloudflare("graphql", {}), /could not reach Cloudflare/);
-  assert.deepEqual(asked, ["api.cloudflare.com:443"]);
+  await assert.rejects(traffic("visits", {}), /could not reach the relay/);
+  assert.deepEqual(asked, ["dogleg-x-relay.sunnyrathor3921.workers.dev:443"]);
 });

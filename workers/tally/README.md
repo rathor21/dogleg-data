@@ -22,7 +22,7 @@ It never stores an address, a browser name, an id, a handicap, a score or anythi
 
 ## Setup (once)
 
-Done on 2026-12-30, steps 1 to 3. The steps stay here for a rebuild.
+Done on 2026-12-30, steps 1 to 4. The steps stay here for a rebuild.
 
 Run these from `workers/tally/`, signed in to Cloudflare. Put the Worker live before the site change that sends to it.
 
@@ -38,21 +38,29 @@ Run these from `workers/tally/`, signed in to Cloudflare. Put the Worker live be
    npx wrangler d1 migrations apply dogleg-tally --remote
    ```
 
-3. Deploy.
+3. Store a Cloudflare API token with Account Analytics Read and nothing else.
+
+   ```bash
+   npx wrangler secret put ANALYTICS_TOKEN
+   ```
+
+4. Deploy, then deploy the relay from `relay/x-post/`, which needs this Worker to exist.
 
    ```bash
    npx wrangler deploy
    ```
 
-4. Open `https://doglegdata.com/?tally=off` once on each device of ours, so our visits stay out. `?tally=on` undoes it.
+5. Open `https://doglegdata.com/?tally=off` once on each device of ours, so our visits stay out. `?tally=on` undoes it.
 
 ## Read it
 
 ```bash
-CLOUDFLARE_API_TOKEN=... node scripts/tally/report.mjs --days 28
+node scripts/tally/report.mjs --days 28
 ```
 
-The token needs D1 Read.
+The publisher's environment attaches the relay token. Elsewhere, set `RELAY_TOKEN`.
+
+The script asks the X relay, and the relay asks this Worker's `reader`, a second entrypoint with no address. Only a Worker with a service binding can call it. It runs the fixed questions in `src/questions.mjs` on this database and on the score service's, and reads Cloudflare's own visit count. It takes no SQL. This way no agent holds a Cloudflare token: "D1 Read" lets a token write, tested on 2026-12-30.
 
 ## Add an event
 

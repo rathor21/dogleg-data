@@ -12,6 +12,8 @@
   "kv_namespaces": [
     { "binding": "STATE", "id": "697d419ffba04c3ca5b5d46aba93888f" }
   ],
+  // Reads the site's traffic for the publisher. It has no way to write.
+  "services": [{ "binding": "TALLY", "service": "dogleg-tally", "entrypoint": "reader" }],
   "vars": {
     "ALLOWED_USERNAME": "doglegdata",
     "DAILY_POST_CAP": "3",

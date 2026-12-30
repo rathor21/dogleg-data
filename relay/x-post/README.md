@@ -76,6 +76,8 @@ Each reply reads one post from X before it posts, so it costs a read plus a post
 
 `GET /metrics?ids=<id>,<id>` returns metrics for up to 100 @doglegdata posts: `public_metrics`, plus `non_public_metrics` and `organic_metrics` (link clicks, profile clicks) for posts under 30 days old. The answer lists the posts, the ids X did not find under `missing`, and other X errors under `x_errors`. A post by another account gets a 403 that names it under `foreign`. The route reads only and counts toward no cap.
 
+`GET /traffic/visits?start=&end=` and `GET /traffic/report?days=&end=` return the site's traffic for `scripts/org/scoreboard.mjs` and `scripts/tally/report.mjs`. The relay checks the token and passes the address to the `reader` in [`workers/tally/`](../../workers/tally/README.md), which runs fixed questions and cannot write. They touch neither X nor a cap. A 502 carries the reader's reason.
+
 ## Setup (Sunny, once)
 
 Run these from `relay/x-post/`. Type each secret at the prompt, so it stays out of chat, files and shell history.
