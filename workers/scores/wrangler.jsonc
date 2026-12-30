@@ -9,16 +9,21 @@
   "routes": [{ "pattern": "scores.doglegdata.com", "custom_domain": true }],
   // Every minute: add new rounds to the summary rows.
   "triggers": { "crons": ["* * * * *"] },
-  // Keep request logs off. They hold the caller's internet address, and the
-  // game page tells players we store none. The second setting still holds if
-  // someone turns logs on to chase a fault.
-  "observability": { "enabled": false, "logs": { "invocation_logs": false } },
+  // Request logs are on, as Sunny set them in the dashboard on 2026-12-30. They
+  // hold the caller's internet address, and the game page tells players so.
+  // Cloudflare hides the cookie and leaves out the body, so no id or score is in them.
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+      "persist": true
+    }
+  },
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "dogleg-scores",
-      // Paste the id that `npx wrangler d1 create dogleg-scores` prints. See README.md.
-      "database_id": "PASTE_THE_DATABASE_ID_HERE"
+      "database_id": "acfe9fa1-b7ab-4480-9baf-ff6cc27bf613"
     }
   ],
   // Ten calls a minute from one address, counted in each Cloudflare location.
