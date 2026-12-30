@@ -7,17 +7,16 @@
 // days that end the day before --end (default: today), bots excluded. Prints
 // one JSON object: total visits, visits per page, top referrers.
 //
-// In the publisher's cloud environment the proxy attaches the read-only
-// Cloudflare token to every request for api.cloudflare.com, so the script
-// sends a placeholder. Elsewhere, set CLOUDFLARE_API_TOKEN.
+// The token needs Account Analytics Read. cloudflare.mjs says where it comes from.
 //
 // Field names verified against the GraphQL API on 2026-12-20.
 
 import { fileURLToPath } from "node:url";
 
+import { cloudflare } from "./cloudflare.mjs";
+
 export const ACCOUNT_ID = "c6af44fbe71f53c76d346b2a9a6d0204";
 export const SITE_TAG = "d97eb73bd45b41629a1ecdc29790eca8";
-const ENDPOINT = "https://api.cloudflare.com/client/v4/graphql";
 
 const QUERY = `query($account: String!, $site: String!, $start: Date!, $end: Date!) {
   viewer { accounts(filter: { accountTag: $account }) {
@@ -52,16 +51,8 @@ export function summarize(response, range) {
 async function main(argv) {
   const endArg = argv.includes("--end") ? new Date(`${argv[argv.indexOf("--end") + 1]}T00:00:00Z`) : new Date();
   const range = window28(endArg);
-  const response = await fetch(ENDPOINT, {
-    method: "POST",
-    headers: {
-      authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN || "proxy-attaches-the-token"}`,
-      "content-type": "application/json",
-    },
-    body: JSON.stringify({ query: QUERY, variables: { account: ACCOUNT_ID, site: SITE_TAG, ...range } }),
-  });
-  if (!response.ok) throw new Error(`Cloudflare answered ${response.status}: ${(await response.text()).slice(0, 300)}`);
-  console.log(JSON.stringify(summarize(await response.json(), range), null, 2));
+  const answer = await cloudflare("graphql", { query: QUERY, variables: { account: ACCOUNT_ID, site: SITE_TAG, ...range } });
+  console.log(JSON.stringify(summarize(answer, range), null, 2));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

@@ -8,12 +8,13 @@
 // it was made from. A rate on fewer than 30 cases prints no percent.
 //
 // It reads both databases through Cloudflare's D1 query API. The token needs D1
-// Read. Set CLOUDFLARE_API_TOKEN, or let the publisher's proxy attach it.
+// Read. scripts/org/cloudflare.mjs says where it comes from.
 
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
+import { cloudflare } from "../org/cloudflare.mjs";
 import { ACCOUNT_ID, window28 } from "../org/scoreboard.mjs";
 
 const FEW = 30;
@@ -187,17 +188,8 @@ const DATABASES = {
 };
 
 async function askCloudflare(database, question) {
-  const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}/d1/database/${DATABASES[database]}/query`, {
-    method: "POST",
-    headers: {
-      authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN || "proxy-attaches-the-token"}`,
-      "content-type": "application/json",
-    },
-    body: JSON.stringify(question),
-  });
-  const text = await response.text();
-  if (!response.ok) throw new Error(`Cloudflare answered ${response.status} for the ${database} database: ${text.slice(0, 300)}`);
-  return JSON.parse(text).result[0].results;
+  const answer = await cloudflare(`accounts/${ACCOUNT_ID}/d1/database/${DATABASES[database]}/query`, question);
+  return answer.result[0].results;
 }
 
 async function main(args) {
