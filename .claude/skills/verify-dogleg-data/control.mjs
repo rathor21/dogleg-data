@@ -35,16 +35,22 @@ const HELP = `control.mjs <command> [flags]     (--run <id> is needed only when 
   launch [--viewport desktop|phone] [--site dir]   start server + Chrome, print the run id and URL
   doctor                                     read-only health check, exit 1 if not worth driving
   open <path>                                load a page, e.g. open /ball-flight/tool.html
-  click  (--role R --name N | --css S)       real mouse click
+  click  (--role R --name N | --css S)       real mouse click, or a finger's tap on the phone
   set    (--role R --name N | --css S) --value V   arrow keys on a slider, typing in a number box or stepper,
                                              option value or text on a select, on|off on a checkbox
-  press  --key K                             one key press on the focused element
+  press  --key K [--times N]                 key presses on the focused element, e.g. Tab or Shift+ArrowUp
+  drag   (--role R --name N | --css S) --by X,Y [--shot N]   press on the element, move X right and Y down, let go.
+                                             In px, or with a % at the end in hundredths of the element's
+                                             height: --by 0,22%. A finger on the phone, the mouse on
+                                             desktop. --shot takes a picture before letting go
   read   --css S                             print text (or value) of every match
   expect --css S --contains T [--timeout ms] poll until visible text contains T, exit 1 if it never does
                                              add --on-screen to count only what fits the window now
   expect --url T                             same for the page URL
-  shot   --name N [--full]                   PNG into the run's evidence folder, once the page stops moving
+  shot   --name N [--full] [--now]           PNG into the run's evidence folder, once the page stops moving.
+                                             --now does not wait: use it on a page that never stops, like a green in play
   snapshot --name N                          accessibility tree + URL into the evidence folder
+  clipboard                                  print what a copy button put on the clipboard
   events                                     page errors, console errors and failed requests since the last open; exit 1 if any
   stop                                       close this run's Chrome and server, keep the evidence`;
 
@@ -57,7 +63,7 @@ function parse(argv) {
   for (let i = 0; i < argv.length; i++) {
     if (!argv[i].startsWith("--")) { o._.push(argv[i]); continue; }
     const k = argv[i].slice(2);
-    if (k === "full" || k === "on-screen") o[k] = true;
+    if (["full", "now", "on-screen"].includes(k)) o[k] = true;
     else { if (argv[i + 1] === undefined) die(`--${k} needs a value`); o[k] = argv[++i]; }
   }
   return o;
@@ -193,6 +199,32 @@ async function setValue(page, sel, value) {
   return got;
 }
 
+/** One pull: a finger on a phone run, the mouse on desktop. `held` runs before the release. */
+async function drag(page, sel, by, touch, held) {
+  const share = /%$/.test(by ?? ""), pull = (by ?? "").replace(/%$/, "").split(",").map(Number);
+  if (pull.length !== 2 || !pull.every(Number.isFinite)) die("--by takes X,Y in px, or X,Y% of the element's height, e.g. --by 0,120 or --by 0,22%");
+  await page.locator(sel).setTimeout(8000).wait().catch(() => die(`not found or not visible: ${sel}`));
+  const h = await page.$(sel);
+  await h.scrollIntoView();
+  const at = await h.evaluate((e) => {
+    const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height * 0.4;
+    return { x, y, tall: r.height, w: innerWidth, h: innerHeight, hit: e.contains(document.elementFromPoint(x, y)) };
+  });
+  const [dx, dy] = pull.map((v) => (share ? v * at.tall / 100 : v));
+  if (!at.hit) die(`something covers ${sel} at ${Math.round(at.x)}, ${Math.round(at.y)}`);
+  if (at.x + dx < 0 || at.x + dx > at.w || at.y + dy < 0 || at.y + dy > at.h) die(`the pull leaves the window (starts at ${Math.round(at.x)}, ${Math.round(at.y)} of ${at.w} x ${at.h})`);
+  const { mouse, touchscreen } = page, steps = 12;
+  if (touch) await touchscreen.touchStart(at.x, at.y);
+  else { await mouse.move(at.x, at.y); await mouse.down(); }
+  for (let i = 1; i <= steps; i++) {
+    const x = at.x + dx * i / steps, y = at.y + dy * i / steps;
+    await (touch ? touchscreen.touchMove(x, y) : mouse.move(x, y));
+    await sleep(16);
+  }
+  await held();
+  await (touch ? touchscreen.touchEnd() : mouse.up());
+}
+
 // onScreen keeps the elements that fit whole inside the window, for "the phone's first screen holds the answer".
 const visibleText = (page, css, onScreen = false) => page.$$eval(css, (els, whole) => els.filter((e) => {
   const r = e.getBoundingClientRect();
@@ -241,18 +273,33 @@ async function client(cmd, a) {
       await page.waitForNetworkIdle({ idleTime: 400, timeout: 15000 }).catch(() => say("note: network still busy after 15 s"));
       say(`HTTP ${res.status()} ${page.url()} "${await page.title()}"`);
     } else if (cmd === "click") {
-      await page.locator(selector(a)).setTimeout(8000).click().catch((e) => die(`click ${selector(a)}: ${e.message}`));
+      const target = page.locator(selector(a)).setTimeout(8000), missed = (e) => die(`click ${selector(a)}: ${e.message}`);
+      if (run.viewport === "phone") await target.setVisibility("visible").waitHandle().then((h) => h.tap()).catch(missed);
+      else await target.click().catch(missed);
       await sleep(150);
       say(`clicked ${selector(a)}, now at ${page.url()}`);
     } else if (cmd === "set") {
       say(`set ${selector(a)} = ${await setValue(page, selector(a), a.value ?? die("--value is required"))}`);
     } else if (cmd === "press") {
-      await page.keyboard.press(a.key ?? die("--key is required"));
-      say(`pressed ${a.key}`);
+      const keys = (a.key ?? die("--key is required")).split("+"), last = keys.pop(), times = Number(a.times ?? 1);
+      if (!Number.isInteger(times) || times < 1) die("--times is a whole number from 1");
+      for (const k of keys) await page.keyboard.down(k);
+      for (let i = 0; i < times; i++) await page.keyboard.press(last);
+      for (const k of keys) await page.keyboard.up(k);
+      say(`pressed ${a.key}${times > 1 ? ` ${times} times` : ""}`);
+    } else if (cmd === "drag") {
+      if (a.shot !== undefined && !/^[\w-]+$/.test(a.shot)) die("--shot must be letters, digits, - or _");
+      await drag(page, selector(a), a.by, run.viewport === "phone", async () => {
+        if (a.shot) fs.writeFileSync(path.join(evidence, a.shot + ".png"), await page.screenshot());
+      });
+      say(`dragged ${selector(a)} by ${a.by}${a.shot ? `, wrote ${path.relative(ROOT, path.join(evidence, a.shot + ".png"))}` : ""}`);
     } else if (cmd === "read") {
       const t = await visibleText(page, a.css ?? die("--css is required"));
       if (!t.length) die(`nothing visible matches ${a.css}`);
       say(t.join("\n"));
+    } else if (cmd === "clipboard") {
+      await page.bringToFront();
+      say((await page.evaluate(() => navigator.clipboard.readText())) || "(the clipboard is empty)");
     } else if (cmd === "expect") {
       const want = a.url ?? a.contains ?? die("pass --contains T with --css, or --url T");
       if (a.url === undefined && !a.css) die("--contains needs --css");
@@ -276,7 +323,7 @@ async function client(cmd, a) {
         if (a.full) await height(await page.evaluate(() => document.documentElement.scrollHeight));
         const frame = async () => Buffer.from(await page.screenshot());
         const end = Date.now() + 6000;
-        let last = await frame(), settled = false;
+        let last = await frame(), settled = Boolean(a.now);
         while (!settled && Date.now() < end) {
           await sleep(300);
           const next = await frame();
@@ -314,5 +361,5 @@ else if (cmd === "launch") {
   await sleep(50);
   const run = JSON.parse(fs.readFileSync(state, "utf8"));
   console.log(`READY run ${id} at ${run.url} (${viewport})\nevidence: .verify/${id}/evidence/`);
-} else if (["doctor", "open", "click", "set", "press", "read", "expect", "shot", "snapshot", "events", "stop"].includes(cmd)) await client(cmd, args);
+} else if (["doctor", "open", "click", "set", "press", "drag", "read", "expect", "clipboard", "shot", "snapshot", "events", "stop"].includes(cmd)) await client(cmd, args);
 else { console.log(HELP); process.exitCode = cmd && cmd !== "help" ? 2 : 0; }
