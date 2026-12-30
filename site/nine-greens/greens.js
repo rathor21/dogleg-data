@@ -395,20 +395,21 @@ export function dayNumber(s) {
   t.setUTCFullYear(y, m - 1, d);
   return y > 0 && t.getUTCMonth() === m - 1 && t.getUTCDate() === d ? t.getTime() / 864e5 : null;
 }
+/** The day back from its number: YYYYMMDD. */
+export const dayName = (n) => new Date(n * 864e5).toISOString().slice(0, 10).replaceAll("-", "");
 export function dayEntry(calendar, day) {
   const { days } = calendar, n = dayNumber(day) - dayNumber(days[0].date);
   return n < 0 ? null : days[n % days.length];
 }
 /** `r` is an example round, one digit a hole. `c` is a friend's card, every hole. */
+/** Nothing typed into the address leaves here: each value is one of ours, or built again from numbers. */
 export function stateFromUrl(qs, launch, today) {
   const q = new URLSearchParams(qs), get = (k) => q.get(k) ?? "";
-  const s = { d: today, m: "regular", r: "", c: "" };
-  if (dayNumber(get("d")) !== null && launch <= get("d") && get("d") <= today) s.d = get("d");
-  if (["major", "practice", "famous"].includes(get("m"))) s.m = get("m");
-  const most = { practice: 0, famous: 1 }[s.m] ?? 9, played = (k) => (/^[1-9]+$/.test(get(k)) ? get(k).length : 0);
-  if (played("r") && played("r") <= most) s.r = get("r");
-  if (most && played("c") === most) s.c = get("c");
-  return s;
+  const m = ["major", "practice", "famous"].find((name) => name === get("m")) ?? "regular", most = { practice: 0, famous: 1 }[m] ?? 9;
+  const n = dayNumber(get("d")), d = n === null ? "" : dayName(n);
+  const digits = (k) => (/^[1-9]+$/.test(get(k)) ? Array.from(get(k), Number) : []);
+  const r = digits("r"), c = digits("c");
+  return { d: d && launch <= d && d <= today ? d : today, m, r: r.length <= most ? r.join("") : "", c: most && c.length === most ? c.join("") : "" };
 }
 
 // ---------------------------------------------------------------- the course files
