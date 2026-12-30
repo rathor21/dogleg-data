@@ -55,6 +55,7 @@ Any agent proposes a lesson through a PR. The evaluator merges it or rejects it;
 - Set a picture's height from the tallest version of the page around it. Game 023's source line fit a 1440 x 900 laptop from the second hole on, and the first putt's two extra links cut it in half. ([PR 218](https://github.com/rathor21/dogleg-data/pull/218))
 - A choice that stays on screen in use stays on the result's first screen too. Game 023 put its four games under the whole result and lost c2 in four phone and tablet cases. ([PR 218](https://github.com/rathor21/dogleg-data/pull/218))
 - A test calls the page's own code for every value it checks, not a copy of the value. Game 023's arrows sat on the cup on putts where a sum missed by a rounding error, and the test passed because it used the exact number. The screenshots showed it. ([PR 235](https://github.com/rathor21/dogleg-data/pull/235))
+- When the gate gets slow, profile it and look for work done twice before you skip or save a check. Tool 005's export flew each shot about 12 times. Then compare the exports with main's byte for byte. ([PR 238](https://github.com/rathor21/dogleg-data/pull/238))
 
 ## Posting
 

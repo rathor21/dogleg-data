@@ -18,6 +18,7 @@ import re
 import sys
 import urllib.parse
 import zlib
+from functools import lru_cache
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 for _p in ("012-putting-speed", "015-make-putt"):
@@ -584,9 +585,14 @@ def unpack_heights(s, nx):
     return z
 
 
+@lru_cache(maxsize=512)  # every green of every file, once; a tuple, since the callers share it
+def _heights(s, nx):
+    return tuple(unpack_heights(s, nx))
+
+
 def load_nine(path):
     with open(path) as fh:
         d = json.load(fh)
     for h in d["holes"]:
-        h["z_mm"] = unpack_heights(h.pop("z"), h["nx"])
+        h["z_mm"] = _heights(h.pop("z"), h["nx"])
     return d

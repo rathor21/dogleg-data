@@ -26,6 +26,7 @@ y positive long (away from the golfer).
 import math
 import os
 import sys
+from functools import lru_cache
 
 import numpy as np
 
@@ -298,16 +299,20 @@ def expected_putts(handicap, distance_ft):
     return wa * m3._green_strokes(a, ft) + wb * m3._green_strokes(b, ft)
 
 
-def _lerp_vec(table, x):
-    """003 model._lerp_table on an array: straight line between keys, flat outside."""
-    keys = sorted(table)
-    return np.interp(x, np.array(keys, float), np.array([table[k] for k in keys], float))
+@lru_cache(maxsize=None)
+def _putt_curves(tier):
+    """003's one-putt table for the tier and its Tour three-putt table, as (keys, values) arrays."""
+    def arrays(table):
+        keys = sorted(table)
+        return np.array(keys, float), np.array([table[k] for k in keys], float)
+    return arrays(d3.AMATEUR_MAKE_PCT_BY_BAND[tier]), arrays(d3.TOUR_THREE_PUTT_PCT_BY_FT)
 
 
 def _green_strokes_vec(tier, ft):
     """003 model._green_strokes (putt_probabilities) on an array of distances in ft."""
-    p1 = _lerp_vec(d3.AMATEUR_MAKE_PCT_BY_BAND[tier], ft)
-    shape = np.where(ft <= 5.0, 0.0, _lerp_vec(d3.TOUR_THREE_PUTT_PCT_BY_FT, ft))
+    one, three = _putt_curves(tier)  # np.interp: straight line between keys, flat outside, as 003 model._lerp_table
+    p1 = np.interp(ft, *one)
+    shape = np.where(ft <= 5.0, 0.0, np.interp(ft, *three))
     p3_raw = shape * d3.AMATEUR_THREE_PUTT_SHAPE_SCALE[tier]
     p3 = np.minimum(p3_raw, np.maximum(0.0, 1.0 - p1))
     p2 = np.maximum(0.0, 1.0 - p1 - p3)
@@ -407,10 +412,13 @@ def _components(h, d, ratio, override):
     return comps
 
 
+@lru_cache(maxsize=4096)  # a search scores one row or column of aims at a time, on the same axis
 def _axis(mean, sd, n):
     pts = np.linspace(mean - N_STD * sd, mean + N_STD * sd, n)
     w = np.exp(-0.5 * ((pts - mean) / sd) ** 2)
-    return pts, w / w.sum()
+    w = w / w.sum()
+    pts.flags.writeable = w.flags.writeable = False  # every caller shares them
+    return pts, w
 
 
 def _evaluate(hole, h, comps, ax, ay, water_extra, n):

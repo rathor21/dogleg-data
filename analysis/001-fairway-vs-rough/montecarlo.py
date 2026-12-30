@@ -7,6 +7,8 @@ fitted: the green's radius.
 
 The July 2026 version read far too low for higher handicaps and high for the tour. README.md says what changed and why.
 """
+from functools import lru_cache
+
 import numpy as np
 
 from data import (GIR50_DISTANCE_YD, GIR_10_AT_137, GOLFTEC_DEPTH_YD, PROX_DIST_MID, PROX_PCT,
@@ -75,15 +77,28 @@ def tour_mean_miss_yd(distance_yd):
 TOUR_ROUGH_FACTOR = float(np.mean([rough / fairway for fairway, rough in TOUR_FAIRWAY_ROUGH_FT.values()]))
 
 
+@lru_cache(maxsize=None)
+def _unscaled_misses(tier):
+    """(depth, typical miss) of the draws before they are sized in yards: the mean for the tour, the median for amateurs."""
+    depth = _Z_DEPTH * depth_to_width(tier)
+    radial = np.hypot(_Z_WIDTH, depth)
+    depth.flags.writeable = False  # every distance and lie shares it
+    return depth, radial.mean() if tier == "tour" else np.median(radial)
+
+
+@lru_cache(maxsize=4)
+def _pin_offsets(radius_yd):
+    pin = _PIN_RADIUS * radius_yd
+    x, y = pin * np.cos(_PIN_ANGLE), pin * np.sin(_PIN_ANGLE)
+    x.flags.writeable = y.flags.writeable = False
+    return x, y
+
+
 def miss_pattern(distance_yd, tier, lie="fairway", severity="moderate"):
     """(width, depth) of every simulated miss from the pin, in yards."""
-    width, depth = _Z_WIDTH, _Z_DEPTH * depth_to_width(tier)
-    radial = np.hypot(width, depth)
-    if tier == "tour":
-        scale = tour_mean_miss_yd(distance_yd) / radial.mean()
-    else:
-        scale = median_miss_yd(tier, distance_yd) / np.median(radial)
-    width, depth = width * scale, depth * scale
+    depth, typical = _unscaled_misses(tier)
+    scale = (tour_mean_miss_yd(distance_yd) if tier == "tour" else median_miss_yd(tier, distance_yd)) / typical
+    width, depth = _Z_WIDTH * scale, depth * scale
     if lie == "rough":
         sev = ROUGH_SEVERITY[severity]
         if tier == "tour":
@@ -100,10 +115,11 @@ def miss_pattern(distance_yd, tier, lie="fairway", severity="moderate"):
 def landing_spots(distance_yd, tier, lie="fairway", severity="moderate", radius_yd=GREEN_RADIUS_YD):
     """(x, y) of every shot from the center of the green, with the pin anywhere on it."""
     width, depth = miss_pattern(distance_yd, tier, lie, severity)
-    pin = _PIN_RADIUS * radius_yd
-    return width + pin * np.cos(_PIN_ANGLE), depth + pin * np.sin(_PIN_ANGLE)
+    pin_x, pin_y = _pin_offsets(radius_yd)
+    return width + pin_x, depth + pin_y
 
 
+@lru_cache(maxsize=None)  # the draws are fixed, so the same shot always gives the same answer
 def gir_pct(distance_yd, tier, lie="fairway", severity="moderate", radius_yd=GREEN_RADIUS_YD):
     x, y = landing_spots(distance_yd, tier, lie, severity, radius_yd)
     return float(np.mean(np.hypot(x, y) <= radius_yd) * 100)
