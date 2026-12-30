@@ -7,6 +7,7 @@ import { paintGround } from "./terrain.js";
 import { tagText } from "./view.js";
 
 const BALL = 0.0213; // radius, m
+const FLAG_M = 2.1; // 7 feet
 const RED = "#c8141e", PINK = "#f6b3c6", DARK = "#073a28", TILE = "#fbfbf6";
 const MOST_DPR = 2; // more pixels than this cost frames on a phone and show no more
 const SIDE = 3; // columns of the net on each side of the line
@@ -187,17 +188,19 @@ export function createScene(canvas, tag) {
     const w = tag.offsetWidth, h = tag.offsetHeight, tall = flagHeight(cam.k / depth), hold = (v, size, all) => Math.max(4, Math.min(all - size - 4, v));
     const spots = [[x - w - 16, y - h / 2], [x + 16, y - h / 2], [x - w / 2, y + 16], [x - w / 2, y - h - 16]].map(([l, t]) => [hold(l, w, W), hold(t, h, H)]);
     const over = ([l, t], [x0, y0, x1, y1]) => Math.max(0, Math.min(l + w, x1) - Math.max(l, x0)) * Math.max(0, Math.min(t + h, y1) - Math.max(t, y0));
-    const cost = (at) => 100 * (over(at, [cx - 14, cy - 10, cx + 14, cy + 10]) + over(at, [x - 9, y - 9, x + 9, y + 9])) + over(at, [cx - 3, cy - tall, cx + 34, cy]);
+    const cost = (at) => 100 * (over(at, [cx - 14, cy - 10, cx + 14, cy + 10]) + over(at, [x - 9, y - 9, x + 9, y + 9])) + over(at, [cx - 3, cy - tall, cx + flagWide(cam.k / depth) + 2, cy]);
     const costs = spots.map(cost), least = Math.min(...costs);
     tagSpot ??= x < cx ? 0 : 1;
     if (costs[tagSpot] > least) tagSpot = costs.indexOf(least);
     tag.style.transform = `translate(${spots[tagSpot].map(Math.round).join("px,")}px)`;
   }
 
-  const flagHeight = (scale) => Math.max(62, Math.min(120, scale * 1.5));
+  // The flag is as tall as a real one at every distance, since the eye judges a putt by it. The floors keep it in sight on a small view.
+  const flagHeight = (scale) => Math.max(30, scale * FLAG_M);
+  const flagWide = (scale) => Math.max(16, scale * 0.55);
 
   function drawFlag(x, y, scale, faint) {
-    const tall = flagHeight(scale), cup = Math.max(4.5, RH * scale);
+    const tall = flagHeight(scale), wide = flagWide(scale), cup = Math.max(3, RH * scale), pole = Math.max(2, Math.min(4, scale * 0.035));
     c.fillStyle = "#06291d";
     c.beginPath();
     c.ellipse(x, y, cup, cup * 0.5, 0, 0, 7);
@@ -206,7 +209,7 @@ export function createScene(canvas, tag) {
     c.lineWidth = 1.3;
     c.stroke();
     c.globalAlpha = faint ? 0.25 : 1;
-    for (const [color, width] of [[DARK, 4.6], [TILE, 3]]) {
+    for (const [color, width] of [[DARK, pole + 1.6], [TILE, pole]]) {
       c.strokeStyle = color;
       c.lineWidth = width;
       c.beginPath();
@@ -219,8 +222,8 @@ export function createScene(canvas, tag) {
     c.lineWidth = 1.2;
     c.beginPath();
     c.moveTo(x + 1, y - tall);
-    c.lineTo(x + 32, y - tall + 11);
-    c.lineTo(x + 1, y - tall + 22);
+    c.lineTo(x + wide, y - tall + wide * 0.34);
+    c.lineTo(x + 1, y - tall + wide * 0.68);
     c.closePath();
     c.fill();
     c.stroke();
@@ -230,7 +233,7 @@ export function createScene(canvas, tag) {
   function drawBall([x, y], zoom) {
     const s = onGround(cam, x, y);
     if (!s) return;
-    const r = Math.max(4.5 / Math.sqrt(zoom), BALL * cam.k / s[2] * 1.5);
+    const r = Math.max(4 / Math.sqrt(zoom), BALL * cam.k / s[2] * 2);
     c.fillStyle = "rgba(3,40,30,.35)";
     c.beginPath();
     c.ellipse(s[0] + r * 0.5, s[1] + r * 0.1, r * 1.1, r * 0.5, 0, 0, 7);

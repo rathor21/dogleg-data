@@ -138,6 +138,23 @@
   - **"Practice" stuck out of the bar of games** by up to 19 px on a phone 360 to 378 px wide, live since the release. "The Major" is "Major" there now, as it was under 360 px. `width-check.mjs` did not look inside button bars. It does now: it fails on the old page and passes on this one and on every other page.
 - Measured with each of the 19 famous golfers' names on the 9th hole, at 360 x 760, 375 x 812, 390 x 844 and 768 x 1024: the source line fits every time.
 
+## How long a putt looks
+
+- 2026-12-30. Sunny: "a 3 footer looks far and a 20 footer looks close." The first wrong step was in `behindBall()`: the camera stood back and up by about half the length of the putt, so every putt filled the same part of the view. The flag was held between 62 and 120 px tall, which hid the distance a second time.
+- Now the eye stands in one spot behind the ball for every putt, and the flag, the cup and the ball are drawn in true proportion, with a smallest size for each. The camera leans with the line from ball to cup. Without that, the steeper ground would add feet to a climb and take them off a drop.
+
+  | Ball to cup, share of the view's height at 358 x 398, all 526 putts | Before | After |
+  |---|---|---|
+  | 4 ft | 22 to 24% | 20% |
+  | 10 ft | 32 to 39% | 37% |
+  | 20 ft | 37 to 43% | 51% |
+  | 35 ft | 42 to 52% | 61% |
+
+- The pull is the same: 22% of the view still reaches the cup at any length. The levels and the scores do not move.
+- `tests/camera.test.mjs` holds it at four sizes on all 526 putts: a longer putt looks longer, and the ball, the hole and the flag are in the picture. It fails on the old camera, where an 18 footer looked shorter than a 15 footer. Like the other `.test.mjs` files here, `check.mjs` does not run it.
+- For each of the 526 putts, the line that goes in stays inside the view at 350 x 398, 280 x 224, 434 x 330 and 860 x 516.
+- `share.png` and `view.webp` are drawn again from the same hole. The first post image, `launch/023-social/01.png`, still shows the old view.
+
 ## After Sunny played it on a phone
 
 - 2026-12-30, conductor. Sunny opened The Major from a result and the row of games dropped to the bottom of the screen.
