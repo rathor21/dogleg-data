@@ -21,10 +21,11 @@ const golferFor = (number, day, mode, scores) => playedLike(number, `${day}${mod
 /**
  * The part that stands as soon as the last putt drops.
  * round: the finished round. nine: what loadGame gave. standing: the entry that counts when this round does not, else null. friend: a friend's card or "".
+ * rules: the row of RULES the round was played by. A standing entry comes with its own.
  */
-export function showResult({ mode, day, course, nine, round, example, standing, note, friend, tint }) {
+export function showResult({ mode, day, course, nine, round, example, standing, note, friend, tint, rules }) {
   const scores = round.holes.map((h) => h.n), famous = mode === "famous" ? nine.famous : null, missFt = example ? null : missFeet(round.holes);
-  const r = V.result({ mode, scores, missFt, course, shift: nine.shift, famous });
+  const r = V.result({ mode, scores, missFt, course, shift: nine.shift, famous, rules });
   $("level").textContent = r.tile;
   $("level").classList.toggle("is-long", r.tile.length > 3);
   fill("unit", famous ? r.line.replace(famous.player, '<span class="nw">$&</span>').replace(/took \d+\.$/, '<span class="nw">$&</span>') : V.keep(r.line));
@@ -47,11 +48,11 @@ export function showResult({ mode, day, course, nine, round, example, standing, 
   $("stops-box").hidden = Boolean(famous);
   drawStops(round, tint);
   // A round that does not count never goes out as today's score.
-  const sent = standing ? { scores: standing.s, missFt: standing.missFt } : { scores, missFt };
-  const level = V.result({ mode, scores: sent.scores, missFt: sent.missFt, course, shift: nine.shift, famous }).number;
+  const sent = standing ? { scores: standing.s, missFt: standing.missFt, rules: standing.rules } : { scores, missFt, rules };
+  const level = V.result({ mode, scores: sent.scores, missFt: sent.missFt, course, shift: nine.shift, famous, rules: sent.rules }).number;
   const person = famous ? null : golferFor(level, day, mode, sent.scores);
   $("share").textContent = standing ? `Share today's score: ${sum(sent.scores)}` : "Share my score";
-  const text = (top) => shareText(mode, sent.scores, day, sent.missFt, course, nine.shift, person?.name ?? null, top, nine.famous);
+  const text = (top) => shareText(mode, sent.scores, day, sent.missFt, course, nine.shift, person?.name ?? null, top, nine.famous, sent.rules);
   $("share").dataset.copy = text(standing || !round.rank ? null : topShare(sum(scores), round.rank.totals));
 }
 
