@@ -89,7 +89,7 @@ export function createQuality({ start = null, pinned = null, pace = 1000 / 60 } 
 // ---------------------------------------------------------------- what the browser remembers
 
 export const KEY = "dd-nine-greens-view";
-const FORGET_DAYS = 14; // then a device that fell back to 2D gets another try
+const FORGET_DAYS = 7; // then a device that fell back to 2D gets another try
 
 /** The level from an earlier visit, or null. `today` is the number of days since 1970. */
 export function readLevel(text, today) {

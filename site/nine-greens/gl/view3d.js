@@ -33,7 +33,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
   if (!gl) throw new Error("no WebGL2");
   const kit = createKit(gl), { spent } = kit;
   let level = first, W = 0, H = 0, ratio = 1;
-  let look = null, home = null, dirty = true; // what is on screen, and the camera of the aiming view
+  let ready = false, look = null, home = null, dirty = true; // what is on screen, and the camera of the aiming view
   let plan = null, planned = null, back = null, began = 0; // the camera of the putt under way, and of the way back
   const cam = freshCam(), was = new Float64Array(3), rot = new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]);
   let frame = null, wave = 0, spin = 0;
@@ -71,6 +71,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
     textures.far = kit.texture(MASK, MASK);
     yield;
     yield* survey(look.hole);
+    ready = true;
     show(look);
   }
 
@@ -170,7 +171,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
   function show(next) {
     const same = look?.hole.z_mm === next.hole.z_mm && ground.hole === next.hole.z_mm, moved = same && planned && (next.ball[0] !== look.ball[0] || next.ball[1] !== look.ball[1]);
     look = next;
-    if (!buffers.survey || !W) return;
+    if (!ready) return;
     if (!same) for (const _ of survey(next.hole));
     home = behindBall(next.hole, next.ball, next.cup, W, H);
     sizeFlag();
@@ -305,7 +306,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
   }
 
   function render() {
-    if (!look || !W || gl.isContextLost()) return;
+    if (!ready || gl.isContextLost()) return;
     dirty = false;
     const { hole, cup, major, plain, night } = look, mood = night ? NIGHT : DAY, { blades, shadows } = LEVELS[level], cz = height(hole, ...cup) * STEEPER, q = depth(cup[0], cup[1], cz);
     const hasBall = placeBall(cz);
@@ -375,6 +376,8 @@ export function createDeep({ canvas, anyKind, level: first }) {
       drawBall(1);
     }
     gl.bindVertexArray(null);
+    spent.mostDraws = Math.max(spent.mostDraws, spent.draws);
+    spent.mostTriangles = Math.max(spent.mostTriangles, spent.triangles);
   }
 
   let along = 0;

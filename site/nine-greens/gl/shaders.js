@@ -66,8 +66,8 @@ void main() {
   float patch_ = texture(uGrass, vP.xy * .043).a * .6 + texture(uGrass, vP.yx * .21 + .37).a * .4 - .5;
   vec3 g = vec3(.5); float long_ = 1. - max(putt, max(collar, mown));
   if (opt.x > .5) {
-    vec3 wide = texture(uGrass, vec2(vP.x * .8 - vP.y * .6, vP.x * .6 + vP.y * .8) * 1.55 + .2).rgb;
-    g = opt.x > 1.5 ? mix(texture(uGrass, vP.xy * 4.).rgb, wide, mix(.24, .85, long_)) : wide;
+    g = texture(uGrass, vP.xy * 4.).rgb;
+    if (opt.x > 1.5) g = mix(g, texture(uGrass, vec2(vP.x * .8 - vP.y * .6, vP.x * .6 + vP.y * .8) * 1.55 + .2).rgb, mix(.24, .85, long_)); // a second layer hides that the first repeats, and is the tall grass of the rough
   }
   float blade = (g.r - .437) * 2.2;
   vec2 tilt = (g.gb - .5) * 2.;

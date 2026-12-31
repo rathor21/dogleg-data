@@ -8,7 +8,7 @@ import { GL_ON } from "./on.js";
 import { BUDGET, over } from "./budget.js";
 import { KEY, LIMITS, TRIAL, createQuality, readLevel, writeLevel } from "./quality.js";
 
-const FADE_MS = 350, PACE_FRAMES = 14, REST_MS = 400;
+const FADE_MS = 350, PACE_FRAMES = 14, REST_MS = 400, AGAIN_MS = 1500;
 const today = () => Math.floor(Date.now() / 864e5);
 const nextFrame = () => new Promise((done) => requestAnimationFrame(done));
 
@@ -29,7 +29,7 @@ export function wishes(search) {
 export function withDepth(canvas, flat) {
   const wish = wishes(location.search), stay = remembered(), still = matchMedia("(prefers-reduced-motion: reduce)");
   let deep = null, land = null, live = false, look = null, frame = null, quality = null, last = 0, losses = 0, loading = false, begun = false, looping = 0;
-  const seen = { view: "2d", why: "", level: 0, frames: [], worst: 0, pace: 0, loadMs: 0, sliceMs: 0, trials: {}, counts: null };
+  const seen = { view: "2d", why: "", level: 0, frames: [], worst: 0, pace: 0, loadMs: 0, sliceMs: 0, trials: {}, counts: null, cam: null };
   const meter = wish.fps ? createMeter(canvas, seen, BUDGET) : null;
 
   // ---------------------------------------------------------------- in and out
@@ -42,7 +42,7 @@ export function withDepth(canvas, flat) {
     try {
       const began = performance.now();
       seen.pace = await pace();
-      if (seen.pace > LIMITS.mostMs && wish.pinned === null) return leave("the 2D view is slow here", 0);
+      if (seen.pace > LIMITS.mostMs && wish.pinned === null) return leave("the 2D view is slow here too");
       const { createDeep } = await import("./view3d.js");
       quality = createQuality({ start: stay, pinned: wish.pinned, pace: seen.pace });
       land = Object.assign(document.createElement("canvas"), { id: "land" });
@@ -59,10 +59,11 @@ export function withDepth(canvas, flat) {
       }
       if (!(await rate(mine))) return;
       seen.loadMs = Math.round(performance.now() - began);
-      await calm();
+      const putt = look.ball, late = seen.loadMs > BUDGET.loadMs; // too late for the putt on screen: that one stays 2D
+      do await calm(); while (deep === mine && late && look.ball === putt);
       if (deep === mine) enter();
     } catch (e) {
-      leave(e.message, 0);
+      leave(e.message, losses ? null : 0);
     } finally {
       loading = false;
     }
@@ -114,7 +115,7 @@ export function withDepth(canvas, flat) {
 
   function enter() {
     live = true;
-    Object.assign(seen, { view: "3d", why: "", level: deep.level, counts: deep.counts });
+    Object.assign(seen, { view: "3d", why: "", level: deep.level, counts: deep.counts, cam: deep.cam });
     deep.size(canvas.clientWidth, canvas.clientHeight);
     deep.show(look);
     deep.draw(frame, performance.now());
@@ -129,7 +130,7 @@ export function withDepth(canvas, flat) {
     const was = live, old = deep;
     live = false;
     deep = null;
-    Object.assign(seen, { view: "2d", why, level: 0 });
+    Object.assign(seen, { view: "2d", why, level: 0, cam: null });
     if (was) {
       flat.over(false);
       flat.draw(frame);
@@ -147,8 +148,7 @@ export function withDepth(canvas, flat) {
   function lost(e) {
     e.preventDefault();
     leave("the context was lost");
-    if (++losses < 2) setTimeout(() => { if (!loading) load(); }, 1500);
-    else if (!wish.any) remember(0);
+    if (++losses < 2) setTimeout(load, AGAIN_MS);
   }
 
   function change(level, why) {
@@ -207,8 +207,7 @@ export function withDepth(canvas, flat) {
     show(next) {
       look = next;
       flat.show(next);
-      if (!live) return deep?.show(next);
-      if (flat.cam.close) return; // a cut to the cup is the 2D view's own
+      if (!deep || flat.cam.close) return; // a cut to the cup is the 2D view's own
       try {
         deep.show(next);
       } catch (e) {

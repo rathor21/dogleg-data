@@ -97,9 +97,13 @@ export function landMesh(hole) {
   for (const away of RINGS) for (const p of some) put(p, away);
   let n = 0;
   const tri = (a, b, c) => { index[n++] = a; index[n++] = b; index[n++] = c; };
-  // From every point of the rim to one in six of the first ring.
-  for (let k = 0; k < N; k++) tri(k, N + Math.floor((k + 3) / 6) % M, (k + 1) % N);
-  for (let k = 0; k < M; k++) tri((k * 6 + 3) % N, N + k, N + (k + 1) % M);
+  // From every point of the rim to the first ring, which has one point for six of them.
+  let r1 = 0;
+  for (let k = 0; k < N; k++) {
+    const next = (k + 1) % N, want = next ? Math.min(M - 1, Math.floor((k + 4) / 6)) : M;
+    tri(k, N + r1 % M, next);
+    for (; r1 < want; r1++) tri(next, N + r1 % M, N + (r1 + 1) % M);
+  }
   for (let r = 0; r < RINGS.length - 1; r++) for (let k = 0; k < M; k++) {
     const a = N + r * M + k, b = N + r * M + (k + 1) % M;
     tri(a, a + M, b);

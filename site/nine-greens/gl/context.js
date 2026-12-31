@@ -13,7 +13,7 @@ export function openContext(canvas, anyKind) {
 }
 
 export function createKit(gl) {
-  const spent = { draws: 0, triangles: 0, textureBytes: 0, bufferBytes: 0 }, sizes = new Map();
+  const spent = { draws: 0, triangles: 0, mostDraws: 0, mostTriangles: 0, textureBytes: 0, bufferBytes: 0 }, sizes = new Map();
   const quick = gl.getExtension("KHR_parallel_shader_compile"), sharp = gl.getExtension("EXT_texture_filter_anisotropic");
   const note = (what, thing, bytes) => {
     spent[what] += bytes - (sizes.get(thing) ?? 0);
