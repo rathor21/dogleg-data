@@ -39,6 +39,12 @@ test("a device too slow for the plainest level ends in 2D", () => {
   assert.deepEqual(warm(createQuality({ start: 4 }), () => 90), { level: 0, tried: [4, 3, 2, 1] });
 });
 
+test("a view that was asked for gets to show, and its putts decide", () => {
+  const q = createQuality({ asked: true });
+  assert.deepEqual(warm(q, () => 90), { level: 1, tried: [2, 1] });
+  assert.equal(roll(q, 60), 0);
+});
+
 test("the first two frames of a trial do not count", () => {
   const q = createQuality();
   assert.equal(q.trial([400, 300, ...same(9, TRIAL - 2)]), true);

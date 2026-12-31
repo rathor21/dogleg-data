@@ -38,9 +38,9 @@ const middle = (v) => {
 
 /**
  * `start` is the level that worked last time, or null. `pinned` holds a level whatever happens. `pace` is the usual time between two
- * frames of the screen in the 2D view.
+ * frames of the screen in the 2D view. `asked` is a view someone asked for in the address: it gets to show, and its putts decide.
  */
-export function createQuality({ start = null, pinned = null, pace = 1000 / 60 } = {}) {
+export function createQuality({ start = null, pinned = null, pace = 1000 / 60, asked = false } = {}) {
   let level = pinned ?? Math.max(1, Math.min(TOP, start ?? START)), top = TOP, tried = false, failing = 0;
   const frames = [];
   const slow = () => Math.min(LIMITS.mostMs, Math.max(LIMITS.slowMs, pace * LIMITS.paceOf));
@@ -57,6 +57,7 @@ export function createQuality({ start = null, pinned = null, pace = 1000 / 60 } 
     trial(costs) {
       if (pinned !== null) return true;
       const ms = middle(costs.slice(2));
+      if (asked && level === 1) return true;
       if (ms > (level === 1 ? LIMITS.lastMs : LIMITS.goodMs)) {
         const settled = tried || level === 1;
         down();
