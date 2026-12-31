@@ -64,6 +64,7 @@ function sweep(jobs) {
     if (/give back/.test(document.querySelector("#answer .unit").textContent) !== want.back) say("shots given back read wrong");
     if (!/Rules of Handicapping/.test(document.querySelector("#answer .source").textContent)) say("no source by the answer");
     for (const td of document.querySelectorAll("#board td")) if (td.scrollWidth > td.clientWidth + 1) { say(`"${td.textContent}" is wider than its tile`); break; }
+    for (const tr of document.querySelectorAll("#board tr")) if (new Set([...tr.cells].map((c) => Math.round(c.getBoundingClientRect().top))).size > 1) { say("the cells of a scorecard row do not sit side by side"); break; }
     for (const f of window.pageFaults()) say(f);
   }
   return faults;
