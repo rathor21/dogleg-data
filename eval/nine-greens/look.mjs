@@ -36,7 +36,7 @@ const SCENES = [
   ["short", most((h) => (h.ft === 4 ? 1 : 0))], ["long", most((h) => (h.ft === 35 ? 1 : 0))], ["uphill", most((h) => h.rise)], ["downhill", most((h) => -h.rise)],
   ["bunker", most((h) => h.seen.bunker ?? 0)], ["water", most((h) => h.seen.water ?? 0)], ["trees", most((h) => h.seen.wood ?? 0)],
 ];
-const site = await openBrowser(root), q = view ? `?view=${view}` : "";
+const site = await openBrowser(root), q = view ? `?view=${view}&fps=1${flag("q") ? `&q=${flag("q")}` : ""}` : "";
 await Promise.all((flag("widths", "390,820,1440")).split(",").map(async (width) => {
   const shot = async (v, name) => v.page.screenshot({ path: join(out, `${width}-${name}.png`) });
   const open = async (day, digits, more = {}) => {

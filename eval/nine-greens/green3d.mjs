@@ -20,8 +20,8 @@ const tell = (name, faults, note = "") => { if (faults.length) bad++; console.lo
 // ---------------------------------------------------------------- every hole
 
 const files = readdirSync(resolve(root, "site/nine-greens/data")).map((f) => f.slice(0, -5)).filter((f) => !["days", "famous"].includes(f) && f.includes(flag("files", "")));
-async function bench(query) {
-  const v = await site.visitor({ size: [358, 398, false] });
+async function bench(query, on = site) {
+  const v = await on.visitor({ size: [358, 398, false] });
   await v.page.goto(`${v.base}/nine-greens/__bench.html?${query}`, { waitUntil: "load" });
   await v.page.waitForFunction("window.bench");
   return v;
@@ -32,20 +32,22 @@ if (wanted("holes")) {
   const many = jobs.length, faults = [];
   await Promise.all([1, 2, 3].map(async () => {
     let v = null;
+    let mine = await openBrowser(root, { extra, args }); // one each: a browser draws WebGL on one thread
     for (let job; (job = jobs.shift());) {
       if (!v) {
-        v = await bench(`view=3d&fps=1&q=3&fault=${flag("fault", "")}`);
+        v = await bench(`view=3d&fps=1&q=3&fault=${flag("fault", "")}`, mine);
         const got = await v.page.evaluate((f) => window.bench.start(f), job.f);
         if (got.view !== "3d") { faults.push(`the 3D view never came up: ${got.why}`); jobs.length = 0; break; }
       }
       const got = await v.page.evaluate((f, i, holed) => window.bench.look(f, i, { holed }), job.f, job.i, (job.i + job.f.length) % 2 === 0).catch((e) => ({ name: `${job.f} ${job.i}`, faults: [e.message.split("\n")[0]] }));
       done.push(got);
       if (got.picture && flag("shots")) writeFileSync(join(flag("shots"), `${got.name.replaceAll(" ", "-")}.png`), Buffer.from(got.picture.split(",")[1], "base64"));
+      if (got.faults.length) console.error(`${got.name}: ${got.faults.join("; ").slice(0, 300)}`);
       for (const f of got.faults) faults.push(`${got.name}: ${f}`);
       for (const e of v.errors.splice(0)) faults.push(`${got.name}: ${e}`);
-      if (got.faults.some((f) => /2D|fell back/.test(f))) { await v.close(); v = null; }
+      if (got.faults.some((f) => /2D|fell back|closed|detached/i.test(f))) { await mine.close().catch(() => {}); mine = await openBrowser(root, { extra, args }); v = null; }
     }
-    await v?.close();
+    await mine.close().catch(() => {});
   }));
   if (!many || done.length < many) faults.push(`${done.length} of ${many} putts were looked at`);
   const top = (k, pick = Math.max) => { const all = done.map((d) => d[k]).filter(Number.isFinite); return all.length ? +pick(...all).toFixed(4) : null; };

@@ -18,9 +18,9 @@ function takeClock() {
 }
 
 // What may draw: everything, or the ground alone on magenta, so a hole in it shows. The ground is the one thing drawn with an index.
-let alone = false;
+let alone = false, pictures = 0;
 const P = WebGL2RenderingContext.prototype, { clear, drawArrays, drawArraysInstanced } = P;
-P.clear = function (bits) { if (alone) { const was = this.getParameter(this.COLOR_CLEAR_VALUE); this.clearColor(1, 0, 1, 1); clear.call(this, bits | this.COLOR_BUFFER_BIT); this.clearColor(...was); } else clear.call(this, bits); };
+P.clear = function (bits) { pictures++; if (alone) { const was = this.getParameter(this.COLOR_CLEAR_VALUE); this.clearColor(1, 0, 1, 1); clear.call(this, bits | this.COLOR_BUFFER_BIT); this.clearColor(...was); } else clear.call(this, bits); };
 // ?fault= puts one fault in what is drawn or read, to show that the look finds it.
 const fault = new URLSearchParams(location.search).get("fault"), { drawElements } = P;
 let drawn = 0;
@@ -28,7 +28,7 @@ P.drawElements = function (mode, count, ...a) {
   drawn++;
   if (fault === "blank" && drawn > 60) return;
   drawElements.call(this, mode, fault === "holes" ? Math.max(0, count - 900) : count, ...a);
-  if (fault !== "fight" || drawn % 2) return;
+  if (fault !== "fight" || pictures % 2) return;
   this.enable(this.SCISSOR_TEST); // every other picture, thin strips of another surface win
   for (let y = 20; y < 380; y += 12) { this.scissor(40, y, 90, 1); this.clearColor(0.1, 0.1, 0.1, 1); clear.call(this, this.COLOR_BUFFER_BIT); }
   this.disable(this.SCISSOR_TEST);
@@ -56,9 +56,12 @@ const holesOf = async (file) => { if (!files.has(file)) files.set(file, await op
 
 function show(p, more = {}) {
   putt = p;
-  scene.show({ hole: p.hole, ball: p.ball, cup: p.cup, major: false, plain: false, tint: { flag: "#f6b3c6", ball: "#ffffff" }, unit: "cups", toward: null, ...more });
+  scene.show({ hole: p.hole, ball: p.ball, cup: p.cup, major: p.mode === "major", plain: false, tint: { flag: "#f6b3c6", ball: "#ffffff" }, unit: "cups", rules: rulesOf(p), toward: null, ...more });
   draw({ phase: "aim", at: p.ball, aim: null, peek: null, lesson: null, grid: false, beat: null });
 }
+/** What the round's rules say for this putt, under the newest row. */
+const rulesOf = (p) => (G.gameRules ? G.gameRules(G.rulesFor("20991231"), p.mode) : { key: 1, stimp: p.mode === "major" ? 12 : 10, gimmeFt: p.mode === "major" ? 0 : 2, cup: 1 });
+
 /** Shows a putt until the 3D view is on, then takes the clock. */
 async function start(file, ms = 60000) {
   const { TINTS } = await import("./record.js");
@@ -142,7 +145,7 @@ function blob(d, [ex, ey], reach) {
 
 /** One putt: the aiming view, then a roll that goes in or stays out. */
 async function look(file, index, { holed = true, colors = true } = {}) {
-  const p = (await holesOf(file))[index], stimp = p.mode === "major" ? 12 : 10, faults = [], say = (what) => faults.push(what), tint = (await import("./record.js")).TINTS[0];
+  const p = (await holesOf(file))[index], { stimp, cup: wide } = rulesOf(p), faults = [], say = (what) => faults.push(what), tint = (await import("./record.js")).TINTS[0];
   show(p, { tint });
   for (let n = 0; n < 4; n++) tick();
   const flatCam = behindBall(p.hole, p.ball, p.cup, W, H), out = { name: p.name, faults };
@@ -173,7 +176,7 @@ async function look(file, index, { holed = true, colors = true } = {}) {
   const g = gaps(cam);
   if (g.bad) say(`${g.bad} px of the ground are missing in the aiming view, first at ${g.at}`);
   if (g.ground < 0.35) say(`the ground covers ${Math.round(100 * g.ground)}% of the picture`);
-  if (colors) out.colors = bands(p, flatCam, still);
+  if (colors && p.mode !== "major") out.colors = bands(p, flatCam, still);
   // A still picture stays still.
   const a = luma(pixels());
   tick(); again();
@@ -182,11 +185,11 @@ async function look(file, index, { holed = true, colors = true } = {}) {
   for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 6) moved++;
   if (moved > 20) say(`${moved} px change with nothing moving`);
 
-  const v = G.solve(p.hole, p.ball, p.cup, stimp) ?? [flatCam.ux * 2, flatCam.uy * 2], c = Math.cos(holed ? 0 : 0.07), z = Math.sin(holed ? 0 : 0.07), f = holed ? 1 : 0.94;
-  const r = G.roll(p.hole, p.ball, [(v[0] * c - v[1] * z) * f, (v[0] * z + v[1] * c) * f], p.cup, stimp), path = r.path.map((q) => [q[1], q[2]]);
+  const v = G.solve(p.hole, p.ball, p.cup, stimp, wide) ?? [flatCam.ux * 2, flatCam.uy * 2], c = Math.cos(holed ? 0 : 0.07), z = Math.sin(holed ? 0 : 0.07), f = holed ? 1 : 0.94;
+  const r = G.roll(p.hole, p.ball, [(v[0] * c - v[1] * z) * f, (v[0] * z + v[1] * c) * f], p.cup, stimp, wide), path = r.path.map((q) => [q[1], q[2]]);
   let done = false, cuts = 0;
   const seen = { over: Infinity, share: 0, jump: 0, turn: 0, gone: 0 }, spy = { get glides() { return scene.glides; }, draw: (q) => { last = q ?? last; scene.draw(q); } };
-  watch({ scene: spy, path, holed: r.holed, cup: p.cup, look: (way) => { cuts++; scene.show({ ...p, major: false, plain: false, tint, unit: "cups", toward: way }); }, alive: () => !done, next: (fn) => requestAnimationFrame(fn), over: () => { done = true; } });
+  watch({ scene: spy, path, holed: r.holed, cup: p.cup, look: (way) => { cuts++; scene.show({ ...p, major: p.mode === "major", plain: false, tint, unit: "cups", rules: rulesOf(p), toward: way }); }, alive: () => !done, next: (fn) => requestAnimationFrame(fn), over: () => { done = true; } });
   const seconds = path.length * G.DT, marks = [0.12, 0.4, 0.7, 0.92].map((m) => m * seconds * 1000), began = T;
   let from = null;
   const step = (ms) => {
@@ -243,6 +246,7 @@ function bands(p, cam, d) {
 /** The same colors from the 2D view, for a page opened with ?view=2d. */
 async function flat(file, index) {
   const p = (await holesOf(file))[index], tint = (await import("./record.js")).TINTS[0];
+  if (p.mode === "major") return Array.from({ length: 5 }, () => [0, 0, 0, 0]); // no slope colors there
   scene.resize();
   show(p, { tint });
   return bands(p, behindBall(p.hole, p.ball, p.cup, W, H), pixels());
