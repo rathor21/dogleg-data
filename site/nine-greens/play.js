@@ -412,7 +412,7 @@ function tools() {
   $("aim-unit").querySelector("b").textContent = set.unit;
   $("line").hidden = mode === "practice";
   $("line").setAttribute("aria-disabled", String(round.lineUsed));
-  $("line").textContent = round.lineUsed ? "Line used" : "Show the line, 1 left";
+  $("line").textContent = round.lineUsed ? "Line used" : "Show the line, 1\u00a0left";
 }
 
 // ---------------------------------------------------------------- the controls
