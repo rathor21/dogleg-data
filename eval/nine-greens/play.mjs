@@ -13,7 +13,9 @@ const root = resolve(flag("root", new URL("../..", import.meta.url).pathname)), 
 if (shots) mkdirSync(shots, { recursive: true });
 const m = await model(root), { G, cups } = m, site = await openBrowser(root);
 const step = (day, n) => G.dayName(G.dayNumber(day) + n), CHANGE = m.RULES[1].from, OLD = "20261230", NOW = step(CHANGE, 9); // NOW is a plain weekday well after the change
-const q = (query = "") => (view ? `${query}${query ? "&" : "?"}view=${view}` : query);
+const q = (query = "") => (view ? `${query}${query ? "&" : "?"}view=${view}${view === "3d" ? "&fps=1&q=1" : ""}` : query); // q=1 holds 3D however slow this machine draws it
+const visitors = [], visitor = site.visitor;
+site.visitor = async (...a) => { const v = await visitor(...a); visitors.push(v); return v; };
 const cases = [];
 const add = (name, run) => cases.push({ name, run });
 /** A look at what must hold, with words for the report. */
@@ -179,14 +181,59 @@ add("turning the phone keeps the round and the aim true", async (is) => {
   await turn(false); // in mid-roll
   await me.onward(a.down);
   await sleep(200);
-  await turn(true); // and back, over the second putt
+  /** The 3D canvas has the shape of the view, or the green is stretched. */
+  const shape = async (when) => {
+    const [land, page] = await v.page.evaluate(() => [...document.querySelectorAll("#play > canvas")].map((c) => (c.id === "view" ? c.clientWidth / c.clientHeight : c.width / c.height)).sort((a, b) => a - b));
+    is(page === undefined || Math.abs(land / page - 1) < 0.02, `${when}, the 3D green is stretched by ${Math.round(100 * (page / land - 1))}%`);
+  };
+  await turn(true); // and back, over the second putt, while the camera may still be on its way
   await sleep(200);
+  await shape("turned just after a miss");
   await turn(false);
   await sleep(200);
+  await shape("turned back");
   const b = await me.putt();
   await turn(true);
   await me.onward(b.down);
   await sleep(200);
+  is.faults.push(...me.faults, ...v.errors);
+  await v.close();
+});
+add("turning the phone at any moment leaves the picture whole", async (is) => {
+  const v = await site.visitor({ day: NOW, kept: memoryOf({ rounds: { [`${NOW}:regular`]: roundOf("2122212", { rules: m.rulesFor(NOW).key }) } }) });
+  let wide = false;
+  const turn = async (when, wait = 250) => {
+    wide = !wide;
+    await v.page.setViewport({ width: wide ? 844 : 390, height: wide ? 390 : 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+    await sleep(wait);
+    const got = await v.page.evaluate(() => { const w = document.getElementById("view"), l = document.querySelector("#play > canvas:not(#view)"); return { w: w.clientWidth, h: w.clientHeight, own: w.width / w.height, land: l && l.width / l.height }; });
+    if (!got.w) return; // the green is not on screen
+    for (const [name, r] of [["2D layer", got.own], ["3D green", got.land]]) is(!r || Math.abs(r / (got.w / got.h) - 1) < 0.02, `${when}: the ${name} is ${r?.toFixed(2)} wide for its height, and the view ${(got.w / got.h).toFixed(2)}`);
+    is.faults.push(...v.errors.splice(0).map((e) => `${when}: ${e}`));
+  };
+  await v.page.goto(`${v.base}/nine-greens/${q()}`, { waitUntil: "load" });
+  await v.until(["aim"]);
+  for (let n = 0; n < 6; n++) await turn(`${n * 250} ms after the page came up`); // as the 3D view loads and fades in
+  await v.open(q());
+  const me = await player(m, v, { day: NOW, holes: [2, 1, 2, 2, 2, 1, 2] });
+  await turn("over a putt");
+  let got = await me.putt({ turn: 0.06, pace: 0.7 });
+  for (const n of [1, 2, 3]) await turn(`in mid-roll, ${n}`, 400);
+  await v.until(["rest", "aim"]);
+  await turn("as the ball has stopped", 60);
+  await me.onward(got.down);
+  for (const n of [1, 2, 3, 4]) await turn(`as the camera comes back, ${n}`, 120);
+  await sleep(700);
+  if (wide) await turn("upright again");
+  if (await v.text("#mini")) { await v.press("#mini"); await turn("with the maps open"); await turn("and back"); await v.press("#back"); await sleep(200); }
+  while (me.card.length < 8) { got = await me.putt(); for (let n = 0; n < 12 && await v.phase() === "roll"; n++) await turn(`as a putt drops, ${n}`, 150); await me.onward(got.down); }
+  is(await v.text("#tale-go"), "no story before the famous putt");
+  await turn("with the story up");
+  await turn("and back, with the story up");
+  while (!me.over()) { got = await me.putt(); await me.onward(got.down); }
+  await turn("on the result");
+  await turn("and back, on the result");
+  await me.result();
   is.faults.push(...me.faults, ...v.errors);
   await v.close();
 });
@@ -492,5 +539,10 @@ await Promise.all([1, 2, 3, 4].map(async () => {
   }
 }));
 await site.close();
+if (view === "3d") {
+  const [all, deep] = ["all", "deep"].map((k) => visitors.reduce((n, v) => n + v.putts[k], 0));
+  console.log(`${deep} of ${all} putts were hit with the 3D view on screen`);
+  if (deep < 0.9 * all) { console.log("FAIL  too few of them to call this a 3D run"); bad++; }
+}
 console.log(`${mine.length} cases${view ? `, ${view} view` : ""}, ${bad} failed, ${Math.round((Date.now() - started) / 1000)} s. ${root}`);
 process.exitCode = bad ? 1 : 0;

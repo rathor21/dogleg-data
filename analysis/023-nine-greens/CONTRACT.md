@@ -62,6 +62,11 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - On the day a row starts, the page shows nothing that ranks one player against the others. Item 12 of "The page".
 - Unchanged: no line of help says which way a putt breaks or where to aim, Practice still coaches the aim, "Show the line" is once a round, The Major has a real hole and no gimme, and `putting-speed/putt.js` and `makeputt.js` do not move.
 
+**Amended 2026-12-31, PR 2, proposed by the build session for the evaluator**, for the 3D green Sunny asked for.
+
+- "The 3D view" below is new. The physics, the score, the aiming view and every word stay as they are.
+- Item 6 of "The page", the speed rule, now names what a player on a slow device gets. Item 7 covers the 3D view.
+
 ## Corrections to the spec
 
 1. **Expected putts above a 10 handicap.** The spec's table (16.73 / 16.93 / 17.18 / 17.24 at 15 to 30) does not follow from the rule it states. The source for three-putts from 20 feet and out (015 S11) prints three groups, 1-5, 6-10 and 11-15, and says "not given" past 15. The rule is now: put each group at its middle (3, 8, 13), draw straight lines between them, and hold the end values outside. The table under "Reference values" replaces the spec's.
@@ -212,6 +217,42 @@ A target may move if it makes the game feel automatic. The PR gives the numbers 
 - No `AudioContext` exists while the sound is off. With the sound remembered as on, none exists before the reader first touches the page or a key.
 - `roll()` runs on each frame and makes no new audio node on each call.
 
+### The 3D view
+
+WebGL2 draws the green where a device keeps up. The 2D view draws it everywhere else, and the page works before the 3D view has loaded.
+
+**The same game.** One pull gives the same putt, score and resting place in both views. While the player aims, a point on the ground lands on the same pixel in both, to 1 px, and the camera is still. After a miss the 3D camera comes back to that view, and a thumb that goes down before it is back gets it at once.
+
+**Every hole.** All the greens in `site/nine-greens/data/` draw with no hole, no seam, no blank picture and no pixel that flips from frame to frame. The eye stays over the ground by 0.1 m or more, and the ball stays in the picture until it drops. Colors tell slopes apart as well as they do in 2D.
+
+**Levels.** 4 is the sharpest and 1 the plainest 3D, and 0 is the 2D view: a cap on the pixel ratio goes first, then grass, then shadows. A new device starts at 2.
+
+- It goes up only before the 3D view shows or between putts, one level at a time, on frames with room to spare. It goes down when frames run slow. A level that was too much is not tried again on that visit, so it never bounces.
+- It never changes in mid-roll unless frames are failing.
+- The level that worked is remembered.
+
+**Back to 2D** when WebGL2 is missing or drawn by software, a shader or the file does not load, a call throws, the context is lost and does not come back, or level 1 is slow. In every case the round goes on: no stroke, lie, aim or setting is lost, the next pull works, and the console has no error.
+
+| Budget, in `gl/budget.js` | Most |
+|---|---|
+| Draw calls in a frame | 12 |
+| Triangles in a frame | 90,000 |
+| Textures, with their smaller copies | 8 MB |
+| Buffers | 2 MB |
+| Files in `gl/`, unpacked | 90 KB, and no library |
+| From the start of loading to the 3D view | 4 s, or the putt stays 2D |
+| New memory for each frame of a roll | 10 KB |
+
+- Shaders are built and textures are up before the 3D view shows. Nothing of it is built during a roll.
+- It draws when something changes. With the grid off and the thumb up it draws nothing, and nothing in a hidden tab.
+- A round adds no textures and no buffers to what the first hole took.
+
+**Switches.** `GL_ON` in `gl/on.js` turns 3D off for everyone: then no WebGL context is made and no shader file loads. `?view=2d` and `?view=3d` force a view, and `?view=3d` also takes a software renderer. `?q=1` to `?q=4` hold a level. All of them still fall back when 3D cannot run. `?fps=1` prints frame times and gives scripts `window.nineView`: `view` ("2d" or "3d"), `why`, `level`, `counts`, `budget`, `frames` and `cam` (`eye`, `f`, `r`, `u`, `k`, the camera of the frame on screen).
+
+**Daylight** everywhere. The night look is for the famous 9th alone. The ball and the flag keep the colors the player picked.
+
+**What nobody has measured.** The gate runs on a machine with no graphics chip. It shows the budget, the step down and the fallback. It says nothing about how fast a real phone draws the 3D view, and the PR says so.
+
 ### The level
 
 ```
@@ -319,8 +360,8 @@ The spec's "Page outline", "How a round goes" and "The result" stand. The gate a
 3. A second round the same day changes neither the streak nor the average.
 4. Score service absent, answering 500, answering text that is not JSON, and silent for 10 seconds: no rank line, no console error the page causes itself, nothing else changes, and the wait ends at 3 seconds.
 5. Nothing is sent for Practice, a replay, a round played on another day's nine, an `r=` round, "Leave my score out", or any host but doglegdata.com. One request goes out after a round that counts, with the four fields and nothing more, and one more each time today's finished card is opened again. A counted round of today or yesterday that got no good answer goes out again, later in the same visit or on a later one, until one answer comes or the next day is over. This is about the score service. Accepted by the evaluator 2026-12-30 (PR 217): the page also sends `/tally` how far a round got (its kind, the start and each finished hole), never a score, and nothing for an `r=` round or with "Leave my score out" on.
-6. The roll holds a median of 30 frames a second at phone size with the processor slowed 4 times, and no single frame passes 250 ms at the cut to the cup.
-7. Reduced motion: no camera move, arrows still, ball straight to its finish, and the line still follows the pull.
+6. The roll holds a median of 30 frames a second at phone size with the processor slowed 4 times, and no single frame passes 250 ms at the cut to the cup, or where the 3D view slides over it. This holds for the view the device ends up with. A device too slow for 3D gets there by the second putt.
+7. Reduced motion: no camera move in either view, arrows still, ball straight to its finish, and the line still follows the pull.
 8. Storage blocked: the game plays and forgets.
 9. Before the calendar's first day the page shows the first day. On a Saturday the course line, the result and the share text all speak of the mix.
 10. Without JavaScript: the question, a plain sentence and the table of putts for handicaps 0 to 30.
