@@ -2,7 +2,7 @@
 
 Sunny named qbdimes.io as the model on 2026-12-29. Read the same day: the home, how-to-play, FAQ, about and privacy pages, one full daily round played by script on a phone-size screen, the first lesson, the locker and the menu. We borrow ideas, never its code, art, words or names.
 
-**Not seen:** 1v1, Primetime, Lanes and Keys were read about and not played. Teach tape was not opened. No traffic history, so how it grew is unknown.
+**Not seen:** 1v1, Primetime, Lanes and Keys were read about and not played. Teach tape was not opened. How it grew was looked up on 2026-12-31, [below](#how-it-grew-on-x).
 
 ## How big it is
 
@@ -76,3 +76,31 @@ qbdimes.io
 ## What we have that it does not
 
 Real places. Its plays are simulated. Our nine putts sit on real greens a golfer may have played, and the result is a comparison with golfers of their own handicap.
+
+## How it grew on X
+
+Read on 2026-12-31 by one research agent, through a public mirror of X, since X itself refuses our reads. Nobody checked the counts a second time. Views are X's own count on that day.
+
+**The launch.** The maker, @TOUGHTlME, works alone and had years of football posts on his own account (2,793 followers now). He opened @PLAYQBDIMES on December 7 and [posted](https://x.com/PLAYQBDIMES/status/2130521356194443296) on Tuesday December 8 at 11:34 PM Eastern, with the link in the post and no picture beyond the link card:
+
+> Dimes is live. You're the QB for five snaps. Read the coverage, find the open man, throw it on time. Same five plays for everyone, new ones every midnight. A perfect day is a 158.3 passer rating. Good luck.
+
+It has 9.58 million views, 14,495 likes and 22,951 bookmarks.
+
+**What he did next**
+
+| When | What | Views |
+|---|---|---|
+| 2 minutes later | [Quoted it](https://x.com/TOUGHTlME/status/2130521917153308822) from his own account and asked for suggestions | 263,000 |
+| First night | Answered many commenters within minutes | |
+| 11 hours later | [Listed the fixes](https://x.com/PLAYQBDIMES/status/2130689159312679405) coming before the next game, then linked the list under complaints | 82,000 |
+| A day later | @MatthewACherry, 269,000 followers, quoted the launch: "This is pretty cool" | 615,000 |
+| December 13 on | A post at midnight Eastern with the day's number, what changed and the link | 211,000 to 625,000 |
+| December 14 and 15 | A 17 second video of a night mode, then the mode at midnight | 242,000 and 498,000 |
+| Each day | Reposts players' scores: 17 of its latest 21 items, one from an account with 11 followers | |
+
+**The nearest case to ours.** [Ump's Count](https://x.com/JJSONTRAN/status/2128968882170077355), a daily baseball game, went out on Friday December 4 from its maker's own account, which has 532 followers now. One post, a 9 second video, the link, and a reason to play that week ("cure your boredom during the MLB lockout"). 3.09 million views and 8,578 likes.
+
+**Read this with care.** Both are winners, picked because they won. Some later QB Dimes posts have odd ratios, such as 1.19 million views on 1,282 likes, so do not use their views as a target. We found no interview, no player counts over time, no follower counts from before the launch, and no way to tell whether any views were paid for.
+
+Our plan from this: [the launch kit](../../launch/023-social/x-launch/README.md).
