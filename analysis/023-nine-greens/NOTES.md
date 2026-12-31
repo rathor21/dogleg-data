@@ -147,5 +147,5 @@ Cut to the lesson. The full text is in this file's history, at `8043cef`.
 - 2026-12-31. `site/nine-greens/gl/` draws the green in WebGL2 in one pass. `scene.js` stays the 2D view and the truth: it takes the pointer, sets the aiming camera, and draws the arrows, the aim line and the numbers over the 3D ground, so both views put them on the same pixels. `play.js` does not know which one runs.
 - **`GL_ON` in `gl/on.js` turns 3D off for everyone.** `?view=2d`, `?view=3d`, `?q=0` to `4` and `?fps=1` are for tests.
 - **No phone has run it.** The page protects players by itself: it times unseen frames before 3D shows, starts at a modest level, steps down when a putt was slow, and never steps up again on that visit. No WebGL2, a software renderer, a shader error, a lost context or slow frames at the lowest level all land in 2D with the round intact.
-- The hole is drawn as wide as it plays, in both views, so a ball that drops off the edge does not look like a mistake.
+- The hole is drawn at its real size, so "Left edge" on the tag is the edge. The first draft drew it 1.3 times as wide at every length, and on long putts, where the help fades, balls rolled over the drawn hole and stayed out.
 - The tally does not count which level players end up on. Its Worker refuses unknown events, and the About page lists what we count.

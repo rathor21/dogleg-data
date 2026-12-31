@@ -43,7 +43,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
   const programs = {}, shapes = {}, buffers = {}, textures = {}, ribbons = { trail: createRibbon(), right: createRibbon(), ring: createRibbon() }, laid = { trail: null, right: null, ring: null };
   const ground = { hole: null, box: { near: null, far: null }, reach: {}, counts: { survey: 0, land: 0 }, trees: 0, planted: false, low: 0, rise: 1, line: null };
 
-  const flag = { tall: POLE_M, wide: CLOTH_M }, spot = { z: 0, gx: 0, gy: 0, radius: RH, slope: 0 }, tint = { ball: null, flag: null };
+  const flag = { tall: POLE_M, wide: CLOTH_M }, spot = { z: 0, gx: 0, gy: 0, slope: 0 }, tint = { ball: null, flag: null };
 
   // ---------------------------------------------------------------- the work before the first picture
 
@@ -275,7 +275,6 @@ export function createDeep({ canvas, anyKind, level: first }) {
     spot.z = surface(...cup);
     spot.gx = gx * STEEPER;
     spot.gy = gy * STEEPER;
-    spot.radius = RH * (look.rules?.cup ?? 1);
     spot.slope = plain || major ? 0 : mood.slope;
     four("sun", ...SUN, mood.night);
     four("line", ...ground.line);
@@ -293,10 +292,10 @@ export function createDeep({ canvas, anyKind, level: first }) {
     const { cup } = look, [x, y] = frame.at, z = surface(x, y), fall = frame.phase === "cup" ? frame.drop ?? 0 : 0;
     if (frame.holed) return false;
     if (frame.phase === "cup") {
-      const from = planned[planned.length - 2], grow = spot.radius / RH, wx = cup[0] - from[0], wy = cup[1] - from[1];
-      const on = clamp(fall / 0.4), off = clamp((fall - 0.4) / 0.6), m = Math.hypot(wx, wy) || 1, over = (spot.radius - BALL) * 0.8;
+      const from = planned[planned.length - 2], wx = cup[0] - from[0], wy = cup[1] - from[1];
+      const on = clamp(fall / 0.4), off = clamp((fall - 0.4) / 0.6), m = Math.hypot(wx, wy) || 1, over = (RH - BALL) * 0.8;
       const s = (m + over) * on - over * 0.7 * smooth(off), t = fall / LANDS, b = clamp((fall - LANDS) / (1 - LANDS)); // to the far wall, and back
-      const down = t < 1 ? (DEEP * grow) * t * t : DEEP * grow - 0.016 * 4 * b * (1 - b);
+      const down = t < 1 ? DEEP * t * t : DEEP - 0.016 * 4 * b * (1 - b);
       four("ball", from[0] + wx / m * s, from[1] + wy / m * s, cz + BALL - down, BALL);
     } else {
       const q = depth(x, y, z), r = Math.max(BALL * clamp(1 + (q - 1.3) / 2.4, 1, 2), LEAST_BALL * q / cam.k);
@@ -333,7 +332,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
     four("fwd", cam.f[0], cam.f[1], cam.f[2], W);
     four("rgt", cam.r[0], cam.r[1], cam.r[2], H);
     four("upw", cam.u[0], cam.u[1], cam.u[2], 0);
-    four("cup", cup[0], cup[1], spot.z, Math.max(spot.radius, LEAST_CUP * q / cam.k));
+    four("cup", cup[0], cup[1], spot.z, Math.max(RH, LEAST_CUP * q / cam.k));
     four("opt", blades, shadows, spot.slope, major ? 0 : 1);
     four("wind", home.r[0], home.r[1], 0, shown);
     slot.zen[3] = ratio;

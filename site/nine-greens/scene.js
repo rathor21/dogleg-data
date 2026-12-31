@@ -240,10 +240,9 @@ function createFlat(canvas, tag) {
   const flagHeight = (scale) => Math.max(30, scale * FLAG_M);
   const flagWide = (scale) => Math.max(16, scale * 0.55);
 
-  const holeRadius = () => RH * (look.rules?.cup ?? 1); // drawn as wide as it plays
 
   function drawFlag(x, y, scale, faint) {
-    const tall = flagHeight(scale), wide = flagWide(scale), cup = Math.max(3, holeRadius() * scale), pole = Math.max(2, Math.min(4, scale * 0.035));
+    const tall = flagHeight(scale), wide = flagWide(scale), cup = Math.max(3, RH * scale), pole = Math.max(2, Math.min(4, scale * 0.035));
     c.fillStyle = "#06291d";
     c.beginPath();
     c.ellipse(x, y, cup, cup * 0.5, 0, 0, 7);
@@ -322,15 +321,15 @@ function createFlat(canvas, tag) {
 
   /** `drop` is null while the ball rolls, then 0 to 1 as it falls below the rim. */
   function drawCup(ball, drop) {
-    const [hx, hy] = look.cup, R = holeRadius(), z = height(look.hole, hx, hy) * STEEPER, P = (x, y) => project(cam, hx + x, hy + y, z, 0.1);
+    const [hx, hy] = look.cup, z = height(look.hole, hx, hy) * STEEPER, P = (x, y) => project(cam, hx + x, hy + y, z, 0.1);
     const middle = P(0, 0), scale = cam.k / middle[2], ring = new Path2D();
     for (let k = 0; k <= 40; k++) {
-      const s = P(R * Math.cos(k * Math.PI / 20), -R * Math.sin(k * Math.PI / 20)); // clockwise on screen, as rect() below runs
+      const s = P(RH * Math.cos(k * Math.PI / 20), -RH * Math.sin(k * Math.PI / 20)); // clockwise on screen, as rect() below runs
       if (k) ring.lineTo(s[0], s[1]);
       else ring.moveTo(s[0], s[1]);
     }
     ring.closePath();
-    const top = P(cam.ux * R, cam.uy * R)[1], foot = P(-cam.ux * R, -cam.uy * R)[1], deep = foot - top;
+    const top = P(cam.ux * RH, cam.uy * RH)[1], foot = P(-cam.ux * RH, -cam.uy * RH)[1], deep = foot - top;
     const wall = c.createLinearGradient(0, top, 0, foot);
     for (const [t, color] of [[0, "#4a3a28"], [0.16, "#4a3a28"], [0.17, "#f4f4ec"], [0.62, "#c3c8be"], [1, "#26332c"]]) wall.addColorStop(t, color);
     c.fillStyle = wall;
