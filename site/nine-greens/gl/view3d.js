@@ -1,0 +1,459 @@
+// The 3D view: the green as a surface, one pass a frame, seen from where the player aims and then from behind the ball.
+// front.js loads it, warms it and decides when it is on screen. scene.js draws the arrows, the aim line and the numbers over it.
+import { DT, FT, GIMME_FT, RH, height, slope } from "../greens.js";
+import { STEEPER, behindBall } from "../camera.js";
+import { aimAt, copyCam, follow, freshCam, glide, planGlide, planRoll, poleGap } from "./camera.js";
+import { createKit, openContext } from "./context.js";
+import { FLOATS, MASK, farMask, landMesh, levelsOf, nearMask, surveyMesh } from "./ground.js";
+import { FLOATS as LINE_FLOATS, circle, createRibbon } from "./lines.js";
+import { LEVELS } from "./quality.js";
+import * as S from "./shaders.js";
+
+const BALL = 0.0213, LEAST_BALL = 4, LEAST_CUP = 3, POLE_M = 2.1, CLOTH_M = 0.55; // meters and pixels, as the 2D view has them
+const MOST_TREES = 700, BLADES = 5200, GRASS = 512, SKIN = 128;
+const DEEP = 0.112, LANDS = 0.55; // meters to the bed of the cup, and when in the fall the ball gets there
+
+const rgb = (hex) => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2);
+const unit = (v) => v.map((x) => x / Math.hypot(...v));
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const smooth = (t) => t * t * (3 - 2 * t);
+
+// The two looks of one shader. Light and sky are squared colors. `haze` ends in how thick the air is.
+const SUN = unit([0.75, -0.66, 0.92]); // from the southeast, as the 2D picture is shaded
+const DAY = { night: 0, key: [0.80, 0.765, 0.655], amb: [0.235, 0.275, 0.30], haze: [0.76, 0.88, 0.92, 1.6e-5], zen: [0.16, 0.44, 0.72], edges: 0.16, slope: 0.62 };
+const NIGHT = { night: 1, key: [1.75, 1.66, 1.38], amb: [0.10, 0.175, 0.16], haze: [0.012, 0.040, 0.038, 2.2e-4], zen: [0.003, 0.012, 0.018], edges: 0.5, slope: 0.58 };
+const WHITE = [1, 1, 1, 0.95], PINK = [...[0xf6, 0xb3, 0xc6].map((v) => v / 255), 0.95], RING = [1, 1, 1, 0.85];
+
+/**
+ * `canvas` has never been drawn on. `anyKind` takes a software renderer. Throws when there is no 3D to be had. `warm()` gives the work
+ * before the first picture in slices.
+ */
+export function createDeep({ canvas, anyKind, level: first }) {
+  const gl = openContext(canvas, anyKind);
+  if (!gl) throw new Error("no WebGL2");
+  const kit = createKit(gl), { spent } = kit;
+  let level = first, W = 0, H = 0, ratio = 1;
+  let look = null, home = null, dirty = true; // what is on screen, and the camera of the aiming view
+  let plan = null, planned = null, back = null, began = 0; // the camera of the putt under way, and of the way back
+  const cam = freshCam(), was = new Float64Array(3), rot = new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]);
+  let frame = null, wave = 0, spin = 0;
+  const numbers = new Float32Array(S.FRAME.length * 4), slot = Object.fromEntries(S.FRAME.map((name, i) => [name, numbers.subarray(i * 4, i * 4 + 4)]));
+  const programs = {}, shapes = {}, buffers = {}, textures = {}, ribbons = { trail: createRibbon(), right: createRibbon(), ring: createRibbon() }, laid = { trail: null, right: null, ring: null };
+  const ground = { hole: null, box: { near: null, far: null }, reach: {}, counts: { survey: 0, land: 0 }, trees: 0, planted: false, level: 0, low: 0, rise: 1, line: null };
+
+  // ---------------------------------------------------------------- the work before the first picture
+
+  /** Each step is short enough to fit between two frames. */
+  function* warm() {
+    const list = { ground: [S.GROUND_V, S.GROUND_F], sky: [S.SKY_V, S.SKY_F], tree: [S.TREE_V, S.TREE_F], cup: [S.CUP_V, S.CUP_F], ball: [S.BALL_V, S.BALL_F], flag: [S.FLAG_V, S.FLAG_F], line: [S.LINE_V, S.LINE_F], patch: S.PATCH, blade: S.BLADE, skin: S.SKIN, trees: S.TREES };
+    for (const [name, text] of Object.entries(list)) {
+      programs[name] = kit.program(text);
+      yield;
+    }
+    for (const p of Object.values(programs)) {
+      while (!p.ready()) yield "wait";
+      p.finish();
+      yield;
+    }
+    makeShapes();
+    yield;
+    textures.grass = kit.texture(GRASS, GRASS, { repeat: true, crisp: 4 });
+    kit.bake(textures.grass, bakeGrass);
+    yield;
+    textures.skin = kit.texture(SKIN, SKIN);
+    kit.bake(textures.skin, () => fill(programs.skin));
+    yield;
+    textures.trees = kit.texture(1024, 256);
+    kit.bake(textures.trees, () => fill(programs.trees));
+    textures.near = kit.texture(MASK, MASK);
+    textures.far = kit.texture(MASK, MASK);
+    yield;
+    yield* survey(look.hole);
+    show(look);
+  }
+
+  function fill({ p }) {
+    gl.disable(gl.BLEND);
+    gl.disable(gl.DEPTH_TEST);
+    gl.useProgram(p);
+    gl.bindVertexArray(shapes.none);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  function bakeGrass() {
+    fill(programs.patch);
+    const { p, at } = programs.blade;
+    gl.useProgram(p);
+    gl.colorMask(true, true, true, false); // the soft patches stay in the last color
+    gl.uniform1f(at.uCount, BLADES);
+    for (const x of [0, -1]) for (const y of [0, -1]) {
+      gl.uniform2f(at.uShift, x, y);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 8, BLADES);
+    }
+  }
+
+  function makeShapes() {
+    const { ARRAY_BUFFER: A, ELEMENT_ARRAY_BUFFER: E, FLOAT, SHORT, UNIFORM_BUFFER } = gl, size = FLOATS * 4;
+    buffers.frame = kit.buffer(UNIFORM_BUFFER, numbers.byteLength);
+    gl.bindBufferBase(UNIFORM_BUFFER, 0, buffers.frame.b);
+    for (const name of ["survey", "land"]) {
+      buffers[name] = kit.buffer(A);
+      buffers[`${name}Index`] = kit.buffer(E);
+      shapes[name] = kit.shape(buffers[name], size, [[0, 3, FLOAT, false, 0], [1, 2, SHORT, true, 12]], buffers[`${name}Index`]);
+    }
+    buffers.trees = kit.buffer(A, MOST_TREES * 20);
+    shapes.trees = kit.shape(buffers.trees, 20, [[0, 4, FLOAT, false, 0], [1, 1, FLOAT, false, 16]], null, 1);
+    for (const name of Object.keys(ribbons)) {
+      buffers[name] = kit.buffer(A, ribbons[name].data.byteLength);
+      shapes[name] = kit.shape(buffers[name], LINE_FLOATS * 4, [[0, 4, FLOAT, false, 0], [1, 3, FLOAT, false, 16]]);
+    }
+    const cloth = [];
+    const quad = (x0, x1, y0, y1, k) => cloth.push(x0, y0, k, x1, y0, k, x0, y1, k, x1, y0, k, x1, y1, k, x0, y1, k);
+    quad(-1, 1, 0, 1, 0);
+    for (let i = 0; i < 12; i++) quad(i / 12, (i + 1) / 12, 0, 1, 1);
+    buffers.flag = kit.buffer(A);
+    buffers.flag.fill(new Float32Array(cloth));
+    shapes.flag = kit.shape(buffers.flag, 12, [[0, 3, FLOAT, false, 0]]);
+    shapes.flagCount = cloth.length / 3;
+    shapes.none = gl.createVertexArray();
+  }
+
+  /** The ground of a hole, on the GPU. The same buffers and pictures serve every hole, so a round adds nothing to the memory. */
+  function* survey(hole) {
+    if (ground.hole === hole.z_mm) return;
+    const near = surveyMesh(hole), land = landMesh(hole);
+    for (const [name, mesh] of [["survey", near], ["land", land]]) {
+      gl.bindVertexArray(null);
+      buffers[name].fill(mesh.points);
+      buffers[`${name}Index`].fill(mesh.index);
+      ground.counts[name] = mesh.index.length;
+    }
+    yield;
+    for (const [name, mask] of [["near", nearMask], ["far", farMask]]) {
+      const { box, reach, data } = mask(hole);
+      textures[name].fill(data);
+      ground.box[name] = [box[0], box[1], 1 / (box[2] - box[0]), 1 / (box[3] - box[1])];
+      ground.reach[name] = reach;
+      yield;
+    }
+    Object.assign(ground, levelsOf(hole), { hole: hole.z_mm, level: land.level, line: null });
+  }
+
+  /** Far to near, so each tree is laid over the ones behind it. */
+  function plantTrees({ hole }, eye) {
+    const { x0, y0, step, nx, ny } = hole, x1 = x0 + (nx - 1) * step, y1 = y0 + (ny - 1) * step, data = new Float32Array(MOST_TREES * 5);
+    const all = hole.trees.map((t) => ({ t, d: Math.hypot(t.x - eye[0], t.y - eye[1]) })).sort((a, b) => a.d - b.d).slice(0, MOST_TREES).reverse();
+    all.forEach(({ t }, k) => {
+      const out = Math.hypot(t.x - clamp(t.x, x0, x1), t.y - clamp(t.y, y0, y1)), z = height(hole, t.x, t.y) * STEEPER, w = smooth(clamp(out / 60));
+      data.set([t.x, t.y, z + (ground.level - z) * w, t.tall, t.shade + (Math.abs(t.x * 7.3 + t.y * 3.1) % 1) * 0.99], k * 5);
+    });
+    ground.trees = all.length;
+    ground.planted = true;
+    buffers.trees.patch(data, all.length * 5);
+  }
+
+  // ---------------------------------------------------------------- what is on screen
+
+  /** The size on the page, in CSS pixels. True when it changed. */
+  function size(w, h) {
+    const r = Math.min(LEVELS[level].dpr, globalThis.devicePixelRatio || 1);
+    if (w === W && h === H && r === ratio && canvas.width > 1) return false;
+    [W, H, ratio] = [w, h, r];
+    canvas.width = Math.round(w * r);
+    canvas.height = Math.round(h * r);
+    dirty = true;
+    return true;
+  }
+
+  function show(next) {
+    const same = look?.hole.z_mm === next.hole.z_mm && ground.hole === next.hole.z_mm, moved = same && planned && (next.ball[0] !== look.ball[0] || next.ball[1] !== look.ball[1]);
+    look = next;
+    if (!buffers.survey || !W) return;
+    if (!same) for (const _ of survey(next.hole));
+    home = behindBall(next.hole, next.ball, next.cup, W, H);
+    ground.line ??= [...next.ball, home.ux, home.uy]; // the mowing keeps its lines for the whole hole
+    if (!same || !ground.planted) plantTrees(next, home.eye);
+    if (!same) laid.trail = laid.right = laid.ring = null;
+    layRing();
+    plan = planned = null;
+    back = moved ? planGlide({ hole: next.hole, ball: next.ball, from: cam, to: home }) : null;
+    began = null;
+    if (!back) snapHome();
+    spin = 0;
+    dirty = true;
+  }
+
+  /** The view has a new size: the same place on the ground, seen through a new window. A putt under way goes on from where it is. */
+  function refit() {
+    if (!home) return;
+    home = behindBall(look.hole, look.ball, look.cup, W, H);
+    const path = planned;
+    if (path && frame) {
+      planned = null;
+      const f = frame;
+      startRoll(f.trail ?? path, f.falls);
+      follow(plan, Math.min(f.step ?? Infinity, path.length - 1), f.drop ?? 0, cam);
+    } else snapHome();
+    dirty = true;
+  }
+  function snapHome() {
+    back = null;
+    wave = 0;
+    copyCam(cam, home);
+  }
+  function startRoll(path, falls) {
+    plan = planRoll({ hole: look.hole, cup: look.cup, path, holed: falls, from: home });
+    planned = path;
+    back = null;
+    lay("trail", path);
+  }
+
+  function layRing() {
+    const r = (look.rules?.gimmeFt ?? GIMME_FT) * FT, key = `${look.cup},${r}`;
+    if (laid.ring === key || !r) return;
+    lay("ring", circle(look.cup, r), key);
+  }
+  function lay(name, points, key = points) {
+    if (laid[name] === key || points.length < 2) return;
+    laid[name] = key;
+    ribbons[name].lay(look.hole, points);
+    buffers[name].patch(ribbons[name].data, ribbons[name].count * LINE_FLOATS);
+  }
+
+  const settled = () => !back;
+  const snap = () => {
+    if (!back) return;
+    snapHome();
+    dirty = true;
+  };
+
+  /** Takes what is happening and moves the camera to it. Draws when the picture has changed. `now` is the time of the frame, ms. */
+  function draw(f, now) {
+    const rolls = f.phase === "roll" || f.phase === "cup";
+    if (rolls && planned !== f.trail) startRoll(f.trail, f.falls);
+    if (f.phase !== frame?.phase || rolls || f.at !== frame.at) dirty = true;
+    frame = f;
+    if (rolls && plan) {
+      follow(plan, f.step, f.phase === "cup" ? f.drop ?? 0 : 0, cam);
+      wave = f.step * DT * 6;
+    } else if (f.phase === "rest") {
+      if (f.trail) lay("trail", f.trail);
+      if (f.right) lay("right", f.right);
+      if (!plan) copyCam(cam, home); // a still view stays where it is
+    } else if (back) {
+      began ??= now;
+      const t = clamp((now - began) / back.ms);
+      glide(back, t, cam);
+      wave += (Math.ceil(wave / (2 * Math.PI)) * 2 * Math.PI - wave) * t;
+      if (t >= 1) snap();
+      dirty = true;
+    }
+    if (dirty) render();
+  }
+
+  // ---------------------------------------------------------------- one frame
+
+  const depth = (x, y, z) => Math.max(0.05, (x - cam.eye[0]) * cam.f[0] + (y - cam.eye[1]) * cam.f[1] + (z - cam.eye[2]) * cam.f[2]);
+  const four = (name, a, b, c, d) => {
+    const s = slot[name];
+    s[0] = a; s[1] = b; s[2] = c; s[3] = d;
+  };
+
+  /** Where the ball is and how big. Up close it has its real size. From the aiming view it is drawn twice that, as in the 2D view, so the eye finds it. */
+  function placeBall(cz) {
+    const { cup } = look, [x, y] = frame.at, z = height(look.hole, x, y) * STEEPER, fall = frame.phase === "cup" ? frame.drop ?? 0 : 0;
+    if (frame.holed) return false;
+    if (frame.phase === "cup") {
+      const from = planned[planned.length - 2], grow = look.rules?.cup ?? 1, wx = cup[0] - from[0], wy = cup[1] - from[1];
+      const on = clamp(fall / 0.4), off = clamp((fall - 0.4) / 0.6), m = Math.hypot(wx, wy) || 1, over = (RH * grow - BALL) * 0.8;
+      const s = (m + over) * on - over * 0.7 * smooth(off), t = fall / LANDS, b = clamp((fall - LANDS) / (1 - LANDS)); // to the far wall, and back
+      const down = t < 1 ? (DEEP * grow) * t * t : DEEP * grow - 0.016 * 4 * b * (1 - b);
+      four("ball", from[0] + wx / m * s, from[1] + wy / m * s, cz + BALL - down, BALL);
+    } else {
+      const q = depth(x, y, z), r = Math.max(BALL * clamp(1 + (q - 1.3) / 2.4, 1, 2), LEAST_BALL * q / cam.k);
+      four("ball", x, y, z + r, r);
+    }
+    return true;
+  }
+
+  /** Turns the ball by as much as it has rolled. A fast ball turns too far between two frames to follow, so its dimples blur out. */
+  function rollBall() {
+    const { ball } = slot, dx = ball[0] - was[0], dy = ball[1] - was[1], way = Math.hypot(dx, dy), a = way / BALL;
+    was[0] = ball[0];
+    was[1] = ball[1];
+    if (way > 1 || way < 1e-6) return (spin = way > 1 ? 0 : spin * 0.8);
+    const x = -dy / way, y = dx / way, c = Math.cos(a), s = Math.sin(a), t = 1 - c; // around the level line across its way
+    for (let k = 0; k < 9; k += 3) {
+      const p = rot[k], q = rot[k + 1], r = rot[k + 2];
+      rot[k] = p * (t * x * x + c) + q * t * x * y + r * s * y;
+      rot[k + 1] = p * t * x * y + q * (t * y * y + c) - r * s * x;
+      rot[k + 2] = -p * s * y + q * s * x + r * c;
+    }
+    return (spin = a);
+  }
+
+  function render() {
+    if (!look || !W || gl.isContextLost()) return;
+    dirty = false;
+    const { hole, cup, major, plain, night } = look, mood = night ? NIGHT : DAY, { blades, shadows } = LEVELS[level], cz = height(hole, ...cup) * STEEPER, q = depth(cup[0], cup[1], cz);
+    const hasBall = placeBall(cz);
+    if (!hasBall) four("ball", 0, 0, -99, 0.01);
+    else rollBall();
+    const tall = Math.max(POLE_M, 30 * q / cam.k), wide = Math.max(CLOTH_M, 16 * q / cam.k), gap = poleGap(cam, cup), shown = smooth(clamp((gap - 0.65) / 0.7));
+    four("eye", cam.eye[0], cam.eye[1], cam.eye[2], cam.k);
+    four("fwd", cam.f[0], cam.f[1], cam.f[2], W);
+    four("rgt", cam.r[0], cam.r[1], cam.r[2], H);
+    four("upw", cam.u[0], cam.u[1], cam.u[2], 0);
+    four("sun", SUN[0], SUN[1], SUN[2], mood.night);
+    four("cup", cup[0], cup[1], cz, Math.max(RH * (look.rules?.cup ?? 1), LEAST_CUP * q / cam.k));
+    four("line", ...ground.line);
+    four("opt", blades, shadows, plain || major ? 0 : mood.slope, major ? 0 : 1);
+    four("rel", major ? 7 : 4.5, ground.low * STEEPER, 1 / (ground.rise * STEEPER), mood.edges);
+    four("key", ...mood.key, 0);
+    four("amb", ...mood.amb, 0);
+    four("haze", ...mood.haze);
+    four("zen", ...mood.zen, ratio);
+    four("wind", home.r[0], home.r[1], 0, shown);
+    four("pool", (look.ball[0] + cup[0]) / 2, (look.ball[1] + cup[1]) / 2, 11 + home.L * 0.6, wave);
+
+    spent.draws = spent.triangles = 0;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.bindBuffer(gl.UNIFORM_BUFFER, buffers.frame.b);
+    gl.bufferSubData(gl.UNIFORM_BUFFER, 0, numbers);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LEQUAL);
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+
+    use("ground");
+    bind(1, textures.grass);
+    piece("survey", "near", 0);
+    piece("land", "far", 1);
+    gl.depthMask(false);
+    use("sky");
+    bind(0, textures.grass);
+    paint(shapes.none, gl.TRIANGLES, 3);
+    gl.enable(gl.BLEND);
+    if (ground.trees) {
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      use("tree");
+      bind(0, textures.trees);
+      paint(shapes.trees, gl.TRIANGLE_STRIP, 4, ground.trees);
+    }
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    if (frame.phase !== "aim" && frame.phase !== "rest" && !major && ribbons.ring.count) ink("ring", RING, 0.006, 0.8, 0.17);
+    if (frame.right) ink("right", PINK, 0.008, 2, 0.12);
+    if (frame.trail) ink("trail", WHITE, 0.009, 2, 0, frame.phase === "rest" ? Infinity : trailed());
+    const at = use("cup");
+    const [gx, gy] = slope(hole, ...cup);
+    gl.uniform2f(at.uTilt, gx * STEEPER, gy * STEEPER);
+    gl.uniform2f(at.uIn, 0, frame.phase === "cup" ? 1 : 0);
+    paint(shapes.none, gl.TRIANGLE_STRIP, 4);
+    if (hasBall && frame.phase !== "cup") drawBall(0);
+    if (shown > 0.01) {
+      const to = use("flag"), tint = rgbOf(look.tint.flag);
+      gl.uniform3f(to.uSize, tall, wide, Math.max(0.0095, 1 * q / cam.k));
+      gl.uniform3f(to.uTint, tint[0], tint[1], tint[2]);
+      paint(shapes.flag, gl.TRIANGLES, shapes.flagCount);
+    }
+    if (hasBall && frame.phase === "cup") {
+      gl.disable(gl.DEPTH_TEST); // the ground has no hole in it: the patch only looks like one
+      drawBall(1);
+    }
+    gl.bindVertexArray(null);
+  }
+
+  let along = 0;
+  /** Meters of the trail that show: up to the ball. */
+  function trailed() {
+    const { trail, step } = frame, n = trail.length - 1, i = Math.min(n - 1, Math.floor(step));
+    if (trail !== trailed.of || i < trailed.at) [trailed.of, trailed.at, along] = [trail, 0, 0];
+    for (; trailed.at < i; trailed.at++) along += Math.hypot(trail[trailed.at + 1][0] - trail[trailed.at][0], trail[trailed.at + 1][1] - trail[trailed.at][1]);
+    return along;
+  }
+
+  const tints = new Map();
+  const rgbOf = (hex) => {
+    if (!tints.has(hex)) tints.set(hex, rgb(hex));
+    return tints.get(hex);
+  };
+  function drawBall(inside) {
+    const at = use("ball"), tint = rgbOf(look.tint.ball), deep = inside ? clamp((slot.cup[2] - slot.ball[2]) / 0.1) : 0;
+    bind(0, textures.skin);
+    gl.uniformMatrix3fv(at.uRot, false, rot);
+    gl.uniform3f(at.uTint, tint[0] * 0.96, tint[1] * 0.96, tint[2] * 0.95);
+    gl.uniform3f(at.uIn, clamp(1.5 - spin * 1.3), inside, 1 - deep * 0.45);
+    paint(shapes.none, gl.TRIANGLE_STRIP, 4);
+  }
+
+  let on = null;
+  function use(name) {
+    on = programs[name];
+    gl.useProgram(on.p);
+    return on.at;
+  }
+  function bind(unit_, { t }) {
+    gl.activeTexture(gl.TEXTURE0 + unit_);
+    gl.bindTexture(gl.TEXTURE_2D, t);
+  }
+  function piece(name, mask, far) {
+    const { at } = on, box = ground.box[mask];
+    bind(0, textures[mask]);
+    gl.uniform1i(at.uMask, 0);
+    gl.uniform1i(at.uGrass, 1);
+    gl.uniform4f(at.uBox, box[0], box[1], box[2], box[3]);
+    gl.uniform2f(at.uReach, ground.reach[mask], far);
+    gl.bindVertexArray(shapes[name]);
+    gl.drawElements(gl.TRIANGLES, ground.counts[name], gl.UNSIGNED_SHORT, 0);
+    spent.draws++;
+    spent.triangles += ground.counts[name] / 3;
+  }
+  function paint(shape, kind, count, times = 1) {
+    gl.bindVertexArray(shape);
+    if (times > 1) gl.drawArraysInstanced(kind, 0, count, times);
+    else gl.drawArrays(kind, 0, count);
+    spent.draws++;
+    spent.triangles += (kind === gl.TRIANGLES ? count / 3 : count - 2) * times;
+  }
+  function ink(name, color, half, least, dash, end = Infinity) {
+    const at = use("line");
+    gl.uniform4f(at.uInk, color[0], color[1], color[2], color[3]);
+    gl.uniform4f(at.uWide, half, least, dash, Math.min(end, 1e6));
+    paint(shapes[name], gl.TRIANGLE_STRIP, ribbons[name].count);
+  }
+
+  /** The dearest frame there is, low over the grass with every part in it, timed until the GPU is done. Milliseconds. */
+  function trial() {
+    const keep = frame, still = copyCam(freshCam(), cam), { ball, cup, hole } = look, dx = home.ux, dy = home.uy, z = height(hole, ...ball) * STEEPER, one = new Uint8Array(4), t = performance.now();
+    const eye = [ball[0] - dx * 1.05, ball[1] - dy * 1.05];
+    aimAt(cam, eye[0], eye[1], Math.max(z, height(hole, ...eye) * STEEPER) + 0.46, ball[0] + dx, ball[1] + dy, z, home.k);
+    lay("trail", [ball, cup]);
+    lay("right", [ball, cup]);
+    frame = { phase: "roll", at: ball, trail: [ball, cup], right: [ball, cup], step: 0.5 };
+    render();
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, one);
+    const ms = performance.now() - t;
+    frame = keep;
+    copyCam(cam, still);
+    dirty = true;
+    return ms;
+  }
+
+  return {
+    warm, trial, size, refit, show, draw, settled, snap,
+    get level() { return level; },
+    set level(n) {
+      if (n === level) return;
+      level = n;
+      size(W, H);
+      dirty = true;
+    },
+    get counts() { return spent; },
+    get cam() { return cam; },
+    /** The next draw() paints, whether or not anything moved. */
+    stale() { dirty = true; },
+    end() { gl.getExtension("WEBGL_lose_context")?.loseContext(); },
+  };
+}
