@@ -42,7 +42,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
   const programs = {}, shapes = {}, buffers = {}, textures = {}, ribbons = { trail: createRibbon(), right: createRibbon(), ring: createRibbon() }, laid = { trail: null, right: null, ring: null };
   const ground = { hole: null, box: { near: null, far: null }, reach: {}, counts: { survey: 0, land: 0 }, trees: 0, planted: false, low: 0, rise: 1, line: null };
 
-  const flag = { tall: POLE_M, wide: CLOTH_M };
+  const flag = { tall: POLE_M, wide: CLOTH_M }, spot = { z: 0, gx: 0, gy: 0, radius: RH, slope: 0 }, tint = { ball: null, flag: null };
 
   // ---------------------------------------------------------------- the work before the first picture
 
@@ -183,6 +183,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
     plan = planned = null;
     back = moved ? planGlide({ ground: surface, ball: next.ball, from: cam, to: home }) : null;
     began = null;
+    setMood();
     if (!back) snapHome();
     spin = 0;
     dirty = true;
@@ -272,6 +273,24 @@ export function createDeep({ canvas, anyKind, level: first }) {
     const s = slot[name];
     s[0] = a; s[1] = b; s[2] = c; s[3] = d;
   };
+  /** The numbers that hold for the whole putt. */
+  function setMood() {
+    const { cup, ball, major, plain, night } = look, mood = night ? NIGHT : DAY, [gx, gy] = slope(look.hole, ...cup);
+    spot.z = surface(...cup);
+    spot.gx = gx * STEEPER;
+    spot.gy = gy * STEEPER;
+    spot.radius = RH * (look.rules?.cup ?? 1);
+    spot.slope = plain || major ? 0 : mood.slope;
+    four("sun", ...SUN, mood.night);
+    four("line", ...ground.line);
+    four("rel", major ? 7 : 4.5, ground.low * STEEPER, 1 / (ground.rise * STEEPER), mood.edges);
+    four("key", ...mood.key, 0);
+    four("amb", ...mood.amb, 0);
+    four("haze", ...mood.haze);
+    four("zen", ...mood.zen, ratio);
+    four("pool", (ball[0] + cup[0]) / 2, (ball[1] + cup[1]) / 2, 9 + home.L * 0.5, 0);
+    [tint.ball, tint.flag] = [rgb(look.tint.ball), rgb(look.tint.flag)];
+  }
 
   /** Where the ball is and how big. Up close it has its real size. From the aiming view it is drawn twice that, as in the 2D view, so the eye finds it. */
   function placeBall(cz) {
@@ -309,8 +328,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
   function render() {
     if (!ready || gl.isContextLost()) return;
     dirty = false;
-    const { hole, cup, major, plain, night } = look, mood = night ? NIGHT : DAY, { blades, shadows } = LEVELS[level], cz = surface(...cup), q = depth(cup[0], cup[1], cz);
-    const hasBall = placeBall(cz);
+    const { cup, major } = look, { blades, shadows } = LEVELS[level], q = depth(cup[0], cup[1], spot.z), hasBall = placeBall(spot.z);
     if (!hasBall) four("ball", 0, 0, -99, 0.01);
     else rollBall();
     const gap = poleGap(cam, cup), shown = smooth(clamp((gap - 0.65) / 0.7));
@@ -318,17 +336,11 @@ export function createDeep({ canvas, anyKind, level: first }) {
     four("fwd", cam.f[0], cam.f[1], cam.f[2], W);
     four("rgt", cam.r[0], cam.r[1], cam.r[2], H);
     four("upw", cam.u[0], cam.u[1], cam.u[2], 0);
-    four("sun", SUN[0], SUN[1], SUN[2], mood.night);
-    four("cup", cup[0], cup[1], cz, Math.max(RH * (look.rules?.cup ?? 1), LEAST_CUP * q / cam.k));
-    four("line", ...ground.line);
-    four("opt", blades, shadows, plain || major ? 0 : mood.slope, major ? 0 : 1);
-    four("rel", major ? 7 : 4.5, ground.low * STEEPER, 1 / (ground.rise * STEEPER), mood.edges);
-    four("key", ...mood.key, 0);
-    four("amb", ...mood.amb, 0);
-    four("haze", ...mood.haze);
-    four("zen", ...mood.zen, ratio);
+    four("cup", cup[0], cup[1], spot.z, Math.max(spot.radius, LEAST_CUP * q / cam.k));
+    four("opt", blades, shadows, spot.slope, major ? 0 : 1);
     four("wind", home.r[0], home.r[1], 0, shown);
-    four("pool", (look.ball[0] + cup[0]) / 2, (look.ball[1] + cup[1]) / 2, 9 + home.L * 0.5, wave);
+    slot.zen[3] = ratio;
+    slot.pool[3] = wave;
 
     spent.draws = spent.triangles = 0;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -361,15 +373,14 @@ export function createDeep({ canvas, anyKind, level: first }) {
     if (frame.right) ink("right", PINK, 0.008, 2, 0.12);
     if (frame.trail) ink("trail", WHITE, 0.009, 2, 0, frame.phase === "rest" ? Infinity : trailed());
     const at = use("cup");
-    const [gx, gy] = slope(hole, ...cup);
-    gl.uniform2f(at.uTilt, gx * STEEPER, gy * STEEPER);
+    gl.uniform2f(at.uTilt, spot.gx, spot.gy);
     gl.uniform2f(at.uIn, 0, frame.phase === "cup" ? 1 : 0);
     paint(shapes.none, gl.TRIANGLE_STRIP, 4);
     if (hasBall && frame.phase !== "cup") drawBall(0);
     if (shown > 0.01) {
-      const to = use("flag"), tint = rgbOf(look.tint.flag);
+      const to = use("flag"), c = tint.flag;
       gl.uniform3f(to.uSize, flag.tall, flag.wide, Math.max(0.0095, 1 * q / cam.k));
-      gl.uniform3f(to.uTint, tint[0], tint[1], tint[2]);
+      gl.uniform3f(to.uTint, c[0], c[1], c[2]);
       paint(shapes.flag, gl.TRIANGLES, shapes.flagCount);
     }
     if (hasBall && frame.phase === "cup") {
@@ -390,16 +401,11 @@ export function createDeep({ canvas, anyKind, level: first }) {
     return along;
   }
 
-  const tints = new Map();
-  const rgbOf = (hex) => {
-    if (!tints.has(hex)) tints.set(hex, rgb(hex));
-    return tints.get(hex);
-  };
   function drawBall(inside) {
-    const at = use("ball"), tint = rgbOf(look.tint.ball), deep = inside ? clamp((slot.cup[2] - slot.ball[2]) / 0.1) : 0;
+    const at = use("ball"), c = tint.ball, deep = inside ? clamp((spot.z - slot.ball[2]) / 0.1) : 0;
     bind(0, textures.skin);
     gl.uniformMatrix3fv(at.uRot, false, rot);
-    gl.uniform3f(at.uTint, tint[0] * 0.96, tint[1] * 0.96, tint[2] * 0.95);
+    gl.uniform3f(at.uTint, c[0] * 0.96, c[1] * 0.96, c[2] * 0.95);
     gl.uniform3f(at.uIn, clamp(1.5 - spin * 1.3), inside, 1 - deep * 0.3);
     paint(shapes.none, gl.TRIANGLE_STRIP, 4);
   }

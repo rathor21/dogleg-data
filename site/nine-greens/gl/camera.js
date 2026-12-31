@@ -181,9 +181,8 @@ function curve(c, x) {
 
 /** The camera at step `q` of the path. `fall` is 0 to 1 while the ball drops, and leans in a little. */
 export function follow({ n, keys }, q, fall, cam) {
-  const x = clamp(q / n) * (KEYS - 1), at = (j) => curve(keys[j], x);
-  const lean = 0.06 * ease(clamp(fall)), ex = at(0), ey = at(1), ez = at(2), tx = at(3), ty = at(4), tz = at(5);
-  return aimAt(cam, mix(ex, tx, lean), mix(ey, ty, lean), mix(ez, tz, lean), tx, ty, tz, at(6));
+  const x = clamp(q / n) * (KEYS - 1), lean = 0.06 * ease(clamp(fall)), tx = curve(keys[3], x), ty = curve(keys[4], x), tz = curve(keys[5], x);
+  return aimAt(cam, mix(curve(keys[0], x), tx, lean), mix(curve(keys[1], x), ty, lean), mix(curve(keys[2], x), tz, lean), tx, ty, tz, curve(keys[6], x));
 }
 
 /** The way back to the aiming view after a miss: a turn around the ball. `glide()` fills `cam` for a share `t` of the way. */

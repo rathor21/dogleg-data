@@ -204,7 +204,7 @@ export const BALL_V = `${HEAD}${PLACE}
 out vec3 vP;
 void main() {
   vec2 c = (vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.) * (ball.w * 1.35 + 2. * distance(ball.xyz, eye.xyz) / eye.w);
-  vP = ball.xyz + rgt.xyz * c.x + upw.xyz * c.y - fwd.xyz * ball.w; gl_Position = place(vP);
+  vP = ball.xyz + rgt.xyz * c.x + upw.xyz * c.y - fwd.xyz * ball.w; gl_Position = place(vP); gl_Position.z -= .08; // the rough land past the survey must not swallow it
 }`;
 export const BALL_F = `${HEAD}${LIGHT}
 in vec3 vP; out vec4 o; uniform mat3 uRot; uniform sampler2D uSkin; uniform vec3 uTint; uniform vec3 uIn; // how much of the skin shows, 1 in the cup, light down there
