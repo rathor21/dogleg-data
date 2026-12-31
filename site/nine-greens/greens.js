@@ -97,7 +97,7 @@ function freeze(v) {
  * What makes a putt easy or hard, by day: each row holds from its first day until the next row's. Only this game uses them.
  * `cup` is how many times the real hole's radius takes a ball from inside 8 feet: see catches(). `gimmeFt` is how near the next putt is given.
  * `countIn` is inches of aim for each arrow, by length. `curve` is the scale of levels, putts and handicap.
- * Row 1 is the first release. Row 2 was picked with analysis/023-nine-greens/tune.mjs, and results/rules.csv has the steps.
+ * Row 1 is the first release. Row 2 was picked with analysis/023-nine-greens/tune.mjs, and tuning/rules.csv has the steps.
  */
 export const RULES = freeze([
   { key: 1, from: "20261230", stimp: STIMP, gimmeFt: { regular: GIMME_FT, major: 0 }, cup: { regular: 1, major: 1 }, countIn: [1, COUNT_IN, 2.5], curve: CURVE },

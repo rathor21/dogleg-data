@@ -1,6 +1,6 @@
 // A made-up finger on the real pull: it moves to the place that means the putt, holds, trembles, drifts and slips as it lifts.
 //
-//   node analysis/023-nine-greens/finger.mjs         every way of reading the finger, in node: results/finger.csv
+//   node analysis/023-nine-greens/finger.mjs         every way of reading the finger, in node: tuning/finger.csv
 //   node analysis/023-nine-greens/finger.mjs --page  the same finger as real touches on a page in Chrome, against listen() in pull.js
 //
 // Each putt is a first putt of a regular nine with a perfect read. The finger is a guess: no real thumb was measured. It lands 1.5 px off on each
@@ -67,7 +67,7 @@ async function inNode(tries = 40) {
     });
     console.log(`${name.padEnd(46)} ${line.join(" | ")}`);
   }
-  writeFileSync(new URL("results/finger.csv", import.meta.url), `${[["way", "ft", "px_off", "holed_pct"], ...out].map((r) => r.join(",")).join("\n")}\n`);
+  writeFileSync(new URL("tuning/finger.csv", import.meta.url), `${[["way", "ft", "px_off", "holed_pct"], ...out].map((r) => r.join(",")).join("\n")}\n`);
 }
 
 /** Two pulls of each length by touches from the browser, 60 a second, then one back to its start. */

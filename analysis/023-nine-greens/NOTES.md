@@ -140,9 +140,9 @@ Cut to the lessons. The full text is in this file's history, at `cfe79d3`.
   | Room for the thumb, px in total | 8 ft | 14 ft | 25 ft | 35 ft |
   |---|---|---|---|---|
   | Before | 5.3 | 2.8 | 1.5 | 1.3 |
-  | After | 13.9 | 9.1 | 5.9 | 4.7 |
+  | After, with the rules below | 17.6 | 9.6 | 5.7 | 4.5 |
 
-- **The rules** (`RULES` in `greens.js`, `results/rules.csv` has each step): Stimp 9, a 3 foot gimme, and a hole that takes the ball from 1.3 times as far out up to 8 feet. The Major keeps its rules and gets the new pull.
+- **The rules** (`RULES` in `greens.js`, `tuning/rules.csv` has each step): Stimp 9, a 3 foot gimme, and a hole that takes the ball from 1.3 times as far out up to 8 feet, fading past that. The Major keeps its rules and gets the new pull.
 
   | Simulated players, regular nine | Before | After |
   |---|---|---|

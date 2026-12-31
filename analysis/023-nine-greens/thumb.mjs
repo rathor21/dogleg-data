@@ -1,4 +1,4 @@
-// How much room the thumb has, before and after, and the schemes that were tried. NOTES.md quotes results/thumb.csv.
+// How much room the thumb has, before and after, and the schemes that were tried. NOTES.md quotes tuning/thumb.csv.
 //
 //   node analysis/023-nine-greens/thumb.mjs            the four schemes on the first release's greens, then today's scheme on today's
 //
@@ -63,4 +63,4 @@ async function table(name, pull, row) {
 const out = [];
 for (const [name, pull] of Object.entries(SCHEMES)) out.push(...(await table(name, pull, FIRST)));
 out.push(...(await table("Today: row 2 on its own greens", pullAim, TODAY)));
-writeFileSync(new URL("results/thumb.csv", import.meta.url), `${[["scheme", "stimp", "ft", "side_px", "pace_px", "holed_pct", "most_back_px", "most_side_px"], ...out].map((r) => r.join(",")).join("\n")}\n`);
+writeFileSync(new URL("tuning/thumb.csv", import.meta.url), `${[["scheme", "stimp", "ft", "side_px", "pace_px", "holed_pct", "most_back_px", "most_side_px"], ...out].map((r) => r.join(",")).join("\n")}\n`);
