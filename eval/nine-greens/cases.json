@@ -262,7 +262,7 @@
    "mobile": false
   },
   "url": "",
-  "focus": "The sources for make rates and three-putts by plain name with S-numbers; the assumption of 2 three-putts in 100 from 14 ft in; the +5.4 estimate for a Tour pro; what is not modeled.",
+  "focus": "The sources for make rates and three-putts by plain name with S-numbers; the assumption of 2 three-putts in 100 from 14 ft in; that the scale is ours; what is not modeled.",
   "actions": [
    "scrollTo:#sources"
   ]

@@ -51,14 +51,9 @@ Cut to the lessons. The full text is in this file's history, at `cfe79d3`.
 
 ## How long a putt looks
 
-- 2026-12-30. Sunny: "a 3 footer looks far and a 20 footer looks close." The first wrong step was in `behindBall()`: the camera stood back and up by about half the length of the putt, so every putt filled the same part of the view. The flag was held between 62 and 120 px tall, which hid the distance a second time.
-- Now the eye stands in one spot behind the ball for every putt, and the flag, the cup and the ball are drawn in true proportion, with a smallest size for each. The camera leans with the line from ball to cup. Without that, the steeper ground would add feet to a climb and take them off a drop.
-
-  A 4 footer now fills 20% of the view's height, a 10 footer 37%, a 20 footer 51% and a 35 footer 61%. The table is in this file's history, at `cb78f8a`.
-- The pull is the same: 22% of the view still reaches the cup at any length. The levels and the scores do not move.
-- `tests/camera.test.mjs` holds it at four sizes on all 526 putts: a longer putt looks longer, and the ball, the hole and the flag are in the picture. It fails on the old camera, where an 18 footer looked shorter than a 15 footer. Like the other `.test.mjs` files here, `check.mjs` does not run it.
-- For each of the 526 putts, the line that goes in stays inside the view at 350 x 398, 280 x 224, 434 x 330 and 860 x 516.
-- `share.png` and `view.webp` are drawn again from the same hole.
+- 2026-12-30. Sunny: "a 3 footer looks far and a 20 footer looks close." The first wrong step was in `behindBall()`: the camera stood back and up by about half the length of the putt, so every putt filled the same part of the view, and the flag was held between 62 and 120 px tall. Now the eye stands in one spot behind the ball for every putt, and the flag, the cup and the ball are drawn in true proportion, with a smallest size for each. The cup of a 4 footer is 20% of the view above the ball, and that of a 35 footer 61%.
+- The camera leans with the line from ball to cup. Without that, the steeper ground would add feet to a climb and take them off a drop.
+- `tests/camera.test.mjs` holds it at four sizes on all 526 putts, and fails on the old camera. Like the other `.test.mjs` files here, `check.mjs` does not run it.
 
 ## After Sunny played it on a phone
 
@@ -94,19 +89,15 @@ Cut to the lesson. The full text is in this file's history, at `8043cef`.
 
 ## The story of a famous putt fits its rows
 
-- The story card spans the rows of the view, so a tall story stretched them and pushed the page down. It has smaller type on small screens. `nine-greens-check.mjs` opens all the famous putts at 12 phone sizes. At 320 x 568 the help row of six of them still ends 15 px below the screen.
+- 2026-12-31, conductor. The story card spans the view's grid rows, so a story taller than them pushed the rows down until the player took the putt. The card is smaller on small phones, and `nine-greens-check.mjs` opens every famous putt at 12 phone sizes, where the old check saw only the day it ran on. Left as it is: at 320 x 568 the help row of six famous putts ends 15 px below the screen.
 
 ## Arrows from the first putt
 
-- Arrows show from the first putt of a first visit. They were off on purpose, and to a player that read as a broken page. `nine-greens-check.mjs` compares hole 1 of a first visit with a later one.
+- 2026-12-31. The arrows were off on purpose for a new player's first putt, and to a player that read as a broken page. They show from the first putt now, and `nine-greens-check.mjs` fails when hole 1 of a first visit differs from hole 1 of a later one.
 
 ## More golfers at the high end
 
 - 2026-12-31. Eleven people joined from 15 up, most of them known away from golf ([PEOPLE.md](PEOPLE.md)). A level widens until its people are of two kinds. The level scale was untouched. Check it once there are 50 rounds or more.
-
-## After the gate on PRs #248 and #249
-
-- `tale()` in `view.js` got the game and not the day, so a link to yesterday's famous putt said "Today's". `nine-greens-check.mjs` opens both.
 
 ## Easier, on purpose
 
@@ -148,3 +139,12 @@ Cut to the lesson. The full text is in this file's history, at `8043cef`.
 - **No phone has run it.** The page protects players by itself: it times unseen frames before 3D shows, starts at a modest level, steps down when a putt was slow, and never steps up again on that visit. No WebGL2, a software renderer, a shader error, a lost context or slow frames at the lowest level all land in 2D with the round intact.
 - The hole is drawn at its real size, so "Left edge" on the tag is the edge. The first draft drew it 1.3 times as wide at every length, and on long putts, where the help fades, balls rolled over the drawn hole and stayed out.
 - The tally does not count which level players end up on. Its Worker refuses unknown events, and the About page lists what we count.
+
+## The finish
+
+- 2026-12-31. `finish.js` runs two shows and says in `data-show` on `#game` which one is on. What they draw is in `finish/`, loaded late. A show that is not ready in time does not run, and nothing waits for one.
+- **Fireworks** go up for a one-putt on the famous 9th of a round that counts, and for a new best round. A round under the easier rules needs an earlier one under the same rules to beat, and it must beat the harder ones too, or everyone's first easy round would be a best (`newBest()` in `record.js`). Four shells, since more than three flashes in a second can harm some people.
+- **The opening** uses a copy of the ground's program with the lines added, so the everyday program carries nothing for it. Its two places in the shader text are held by `tests/finish.test.mjs`.
+- `gl/` stays under 90 KB: the hooks took the room of parts nobody read.
+- `share.png` and `view.webp` are hole 8 of January 7, 2027 (Cog Hill, 35 feet) at `?view=3d&q=4`, with reduced motion on. `share-cards.mjs` draws the 3D view when the address asks for `view=3d`.
+- Not verified: a real phone, and how the pops sound.

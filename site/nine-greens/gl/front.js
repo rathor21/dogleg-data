@@ -1,6 +1,6 @@
 // The one view play.js talks to. The 2D view is on screen from the first moment and stays the truth: it takes the pointer, sets the
 // aiming camera and, once 3D runs, draws the arrows, the aim line and the numbers over it. The 3D view comes in behind it when it is
-// warm and quick enough, in a quiet moment, and goes the same way at the first sign of trouble. The round never notices.
+// warm and quick enough, in a quiet moment, and leaves at the first sign of trouble.
 //
 // In the address: ?view=2d or ?view=3d, ?q=0 to 4 for one level that holds, ?fps=1 for the counts. ?view=3d takes a software renderer
 // and still steps down. ?q holds even when frames are slow. Both fall back when 3D cannot run at all.
@@ -54,7 +54,7 @@ export function withDepth(canvas, flat) {
       deep.show(look);
       const mine = deep;
       let from = await calm();
-      for (const wait of deep.warm()) {
+      for (const steps of [deep.warm(), view.extra?.(deep) ?? []]) for (const wait of steps) {
         const ms = performance.now() - from;
         seen.sliceMs = Math.max(seen.sliceMs, ms);
         if (ms < SLICE_MS && !wait) continue; // short steps share a frame
@@ -84,7 +84,7 @@ export function withDepth(canvas, flat) {
     return gaps.sort((a, b) => a - b)[PACE_FRAMES >> 1];
   }
 
-  /** Waits for a frame in which the player is doing nothing. Never works on the 3D view while a ball rolls or a thumb pulls. */
+  /** Waits for a frame in which the player is doing nothing. */
   async function calm() {
     do await nextFrame(); while (!quiet());
     return performance.now();
@@ -123,6 +123,7 @@ export function withDepth(canvas, flat) {
     deep.draw(frame, performance.now());
     flat.over(true, still.matches ? 0 : FADE_MS);
     flat.draw(frame);
+    view.entered?.();
     loop();
   }
 
@@ -160,7 +161,7 @@ export function withDepth(canvas, flat) {
 
   // ---------------------------------------------------------------- frames
 
-  /** Frames of our own: while the camera is on its way back, and for a picture that a timer asked for. That one waits for its turn, so no frame is drawn twice. */
+  /** Frames of our own: while the camera is on its way back, and for a picture that a timer asked for. */
   function loop() {
     if (looping) return;
     looping = requestAnimationFrame(function step(now) {
@@ -197,11 +198,14 @@ export function withDepth(canvas, flat) {
     change(quality.frame(ms), "frames were failing");
   }
 
-  return {
+  // finish.js may set extra(deep), steps to take before 3D shows, and entered(), called then.
+  const view = {
     get cam() { return flat.cam; },
     get height() { return flat.height; },
     /** True while the 3D view runs: the ball rolls on into the cup and nothing cuts. */
     get glides() { return live; },
+    /** The 3D view while it runs. */
+    get deep() { return live ? deep : null; },
     settled: () => !live || deep.settled(),
     show(next) {
       look = next;
@@ -219,7 +223,7 @@ export function withDepth(canvas, flat) {
         deep.size(canvas.clientWidth, canvas.clientHeight);
         deep.refit();
       }
-      if (live) paint(performance.now()); // the lines wait while the camera is on its way back, so the 2D view's last frame is an old one
+      if (live) paint(performance.now()); // the 2D view's own last frame may be an old one
       else flat.draw(frame);
       return true;
     },
@@ -241,6 +245,7 @@ export function withDepth(canvas, flat) {
       meter?.();
     },
   };
+  return view;
 
   /** The putt is over. If its frames were slow the next one is plainer. The change waits until the words are up. */
   function judge() {
@@ -284,7 +289,7 @@ function createMeter(canvas, seen, budget) {
   const line = document.createElement("output");
   line.style.cssText = "position:absolute;right:0;bottom:0;z-index:2;padding:2px 6px;background:#073a28cc;color:#fff;font:14px/1.3 monospace;pointer-events:none;white-space:pre";
   canvas.parentElement.append(line);
-  globalThis.nineView = Object.defineProperties({ budget }, Object.fromEntries(Object.keys(seen).map((k) => [k, { get: () => seen[k], enumerable: true }])));
+  globalThis.nineView = Object.assign(seen, { budget });
   let shown = 0;
   return () => {
     const now = performance.now(), { counts: c, frames } = seen;

@@ -210,6 +210,7 @@ export function missLine(stops) {
   return `${long} of your ${missed.length} missed first putts went past or wide. ${lab}`;
 }
 
+export const BEST = "Your fewest putts yet."; // in this game, under these rules
 export const unlockLine = (tint) => `You opened the ${tint.name.toLowerCase()} ball and flag. <a href="#tint-fold">Pick your color</a>`;
 export const badgeLine = (badges) => `New ${badges.length > 1 ? "badges" : "badge"}: ${badges.map((b) => b.name).join(", ")}. <a href="#badge-panel">See your badges</a>`;
 

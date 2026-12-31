@@ -4,7 +4,7 @@ const LEAST = 0.025; // meters from one point to the next
 
 export function createRibbon() {
   const data = new Float32Array(POINTS * 2 * FLOATS);
-  let n = 0, all = 0;
+  let n = 0;
   function put(ground, x, y, dx, dy, along) {
     const z = ground(x, y), m = Math.hypot(dx, dy) || 1;
     for (const side of [-1, 1]) data.set([x, y, z, along, -dy / m, dx / m, side], (2 * n + (side + 1) / 2) * FLOATS);
@@ -13,7 +13,6 @@ export function createRibbon() {
   return {
     data,
     get count() { return n * 2; },
-    get length() { return all; },
     /** Lays the ribbon along `points`. Points too close to matter are left out. */
     lay(ground, points) {
       let total = 0;
@@ -29,7 +28,6 @@ export function createRibbon() {
         const near = last > 300 ? 6 : 1, a = points[Math.max(0, k - near)], b = points[Math.min(last, k + near)];
         put(ground, x, y, b[0] - a[0], b[1] - a[1], along);
       });
-      all = along;
     },
   };
 }

@@ -81,7 +81,7 @@ function smooth(v, reach) {
   });
 }
 
-/** The way a view faces as its angle, how far it looks down, the spot it turns around and how far that is. Blending these, and not the eye, swings the view and never flips it. */
+/** The way a view faces as its angle, how far it looks down, the spot it turns around and how far that is. Blending these never flips the view. */
 function poseOf(cam, spot) {
   const away = Math.max(0.6, spot.reduce((s, v, i) => s + (v - cam.eye[i]) * cam.f[i], 0)); // how deep the spot is in the picture
   return [...cam.eye.map((v, i) => v + cam.f[i] * away), Math.atan2(cam.f[1], cam.f[0]), Math.asin(cam.f[2]), away, cam.k];
@@ -101,7 +101,7 @@ function stopPose(ground, [x, y], cup, yaw, both, { k, W, H }) {
 /** Over the lip, `left` meters before the ball gets there: the eye closes in on the ball and the look down steepens. */
 function lipPose(ground, cup, yaw, left, k) {
   const near = clamp(left * left / (left + 0.25) / LIP_FROM), down = mix(LIP.down, 0.3, near * (2 - near)), up = mix(LIP.up, UP, near);
-  const eye = left * left / (left + 0.06) + mix(LIP.up / Math.tan(LIP.down), AWAY - AHEAD, near), at = eye - up / Math.tan(down); // meters before the cup. The squares let the eye come to rest where the ball stops dead
+  const eye = left * left / (left + 0.06) + mix(LIP.up / Math.tan(LIP.down), AWAY - AHEAD, near), at = eye - up / Math.tan(down); // meters before the cup.
   const x = cup[0] - Math.cos(yaw) * at, y = cup[1] - Math.sin(yaw) * at;
   return [x, y, ground(...cup), yaw, -down, up / Math.sin(down), k * mix(LIP.zoom, 1, near)];
 }

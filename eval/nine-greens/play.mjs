@@ -13,7 +13,7 @@ const root = resolve(flag("root", new URL("../..", import.meta.url).pathname)), 
 if (shots) mkdirSync(shots, { recursive: true });
 const m = await model(root), { G, cups } = m, site = await openBrowser(root);
 const step = (day, n) => G.dayName(G.dayNumber(day) + n), CHANGE = m.RULES[1].from, OLD = "20261230", NOW = step(CHANGE, 9); // NOW is a plain weekday well after the change
-const q = (query = "") => (view ? `${query}${query ? "&" : "?"}view=${view}${view === "3d" ? "&fps=1&q=1" : ""}` : query); // q=1 holds 3D however slow this machine draws it
+const q = (query = "") => (view ? `${query}${query ? "&" : "?"}view=${view}${view === "3d" ? `&fps=1&q=${flag("q", "1")}` : ""}` : query); // --q holds 3D however slow this machine draws it
 const visitors = [], visitor = site.visitor;
 site.visitor = async (...a) => { const v = await visitor(...a); visitors.push(v); return v; };
 const cases = [];
@@ -206,8 +206,11 @@ add("turning the phone at any moment leaves the picture whole", async (is) => {
     wide = !wide;
     await v.page.setViewport({ width: wide ? 844 : 390, height: wide ? 390 : 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
     await sleep(wait);
-    const got = await v.page.evaluate(() => { const w = document.getElementById("view"), l = document.querySelector("#play > canvas:not(#view)"); return { w: w.clientWidth, h: w.clientHeight, own: w.width / w.height, land: l && l.width / l.height }; });
+    const look = () => v.page.evaluate(() => { const w = document.getElementById("view"), l = document.querySelector("#play > canvas:not(#view)"); return { w: w.clientWidth, h: w.clientHeight, own: w.width / w.height, land: l && l.width / l.height }; });
+    let got = await look();
     if (!got.w) return; // the green is not on screen
+    // The page takes about 50 ms to catch up, and longer on a busy machine. What must not happen is a shape that stays wrong.
+    for (let n = 0; n < 20 && [got.own, got.land].some((r) => r && Math.abs(r / (got.w / got.h) - 1) > 0.02); n++) { await sleep(50); got = await look(); }
     for (const [name, r] of [["2D layer", got.own], ["3D green", got.land]]) is(!r || Math.abs(r / (got.w / got.h) - 1) < 0.02, `${when}: the ${name} is ${r?.toFixed(2)} wide for its height, and the view ${(got.w / got.h).toFixed(2)}`);
     is.faults.push(...v.errors.splice(0).map((e) => `${when}: ${e}`));
   };
@@ -525,6 +528,81 @@ add("12 controls at most on the first screen, and each a thumb's size", async (i
   is.note = `${Math.max(...most)} at most`;
 });
 
+// ---------------------------------------------------------------- the finish (PR 3)
+
+/** Notes each show from the moment the page starts, with how long it ran. */
+const SHOWS = `(() => { window.__shows = []; addEventListener("pointerdown", () => { window.__thumb ??= { at: performance.now(), on: document.getElementById("game")?.dataset.show ?? "" }; }, true); let now = null; const look = () => { const s = document.getElementById("game")?.dataset.show ?? null; if (s !== now?.name) { if (now) now.ms = performance.now() - now.at; now = s ? { name: s, at: performance.now(), ms: null } : null; if (now) window.__shows.push(now); } requestAnimationFrame(look); }; requestAnimationFrame(look); })()`;
+const shows = (v) => v.page.evaluate(() => window.__shows.map((s) => ({ ...s, ms: s.ms ?? performance.now() - s.at })));
+const before = (...cards) => cards.map((s, i) => ({ d: step(NOW, i - cards.length), m: "regular", s: [...s].map(Number), h: 15 }));
+for (const [name, want, { list = [], digits = "21222122", off = {}, more = {}, query = "" }] of [
+  ["a one-putt on the famous 9th", 1, {}],
+  ["two putts on the famous 9th", 0, { off: { pace: 0.6 }, list: before("111111111") }],
+  ["a new best round", 1, { off: { pace: 0.6 }, list: before("222222222", "222222232") }],
+  ["a round that ties the best", 0, { off: { pace: 0.6 }, digits: "22222222", list: before("222222222") }],
+  ["a one-putt with less motion asked for", 0, { more: { still: true } }],
+  ["a one-putt on another day's nine", 0, { query: `?d=${step(NOW, -1)}` }],
+]) add(`fireworks: ${name}`, async (is) => {
+  const day = query ? step(NOW, -1) : NOW, v = await site.visitor({ day: NOW, before: SHOWS, kept: memoryOf({ list, rounds: { [`${day}:regular`]: roundOf(digits, { rules: m.rulesFor(day).key }) } }), ...more });
+  await v.open(q(query));
+  const me = await player(m, v, { day, holes: [...digits].map(Number) });
+  let first = await me.putt(off);
+  if (off.pace && first.down && first.r.holed) is(false, "the putt was meant to miss");
+  await me.onward(first.down); // the button works while the show runs
+  await me.finish();
+  await sleep(4500);
+  const ran = (await shows(v)).filter((s) => s.name === "fireworks");
+  is(want ? ran.length >= 1 : !ran.length, `${ran.length} shows, not ${want}`);
+  is(ran.every((s) => s.ms < 4300), `they ran for ${ran.map((s) => Math.round(s.ms))} ms`);
+  is(!(await v.page.$("#game[data-show]")), "a show is still on");
+  is.faults.push(...me.faults, ...v.errors);
+  await v.close();
+});
+add("no fireworks for a one-putt on holes 1 to 8", async (is) => {
+  const v = await site.visitor({ day: NOW, before: SHOWS, kept: memoryOf() });
+  await v.open(q());
+  const me = await player(m, v, { day: NOW });
+  for (let n = 0; n < 2; n++) { const { down } = await me.putt(); await me.onward(down); }
+  is(me.card.includes(1), "no one-putt to look at");
+  is(!(await shows(v)).some((s) => s.name === "fireworks"), "fireworks on an early hole");
+  is.faults.push(...me.faults, ...v.errors);
+  await v.close();
+});
+for (const [name, want, { query = "", more = {}, digits = "", list = [] }] of [
+  ["the first hole of the day", 1, {}], ["less motion asked for", 0, { more: { still: true } }], ["hole 3", 0, { digits: "22" }], ["Practice", 0, { query: "?m=practice" }], ["another day's nine", 0, { query: `?d=${step(NOW, -1)}` }],
+]) add(`opening, in 3D: ${name}`, async (is) => {
+  if (view === "2d") return void (is.note = "3D only");
+  const v = await site.visitor({ day: NOW, before: SHOWS, kept: memoryOf({ list, rounds: digits ? { [`${NOW}:regular`]: roundOf(digits, { rules: m.rulesFor(NOW).key }) } : {} }), ...more }), go = `${query}${query ? "&" : "?"}view=3d&fps=1`;
+  await v.open(go);
+  await v.page.waitForFunction(() => window.nineView?.view === "3d", { timeout: 45000 }).catch(() => is(false, "no 3D view"));
+  await sleep(2500);
+  const ran = (await shows(v)).filter((s) => s.name === "opening");
+  is(ran.length === want, `${ran.length} openings, not ${want}`);
+  is(ran.every((s) => s.ms < 1700), `it ran for ${ran.map((s) => Math.round(s.ms))} ms`);
+  if (want) {
+    await v.open(go);
+    await v.page.waitForFunction(() => window.nineView?.view === "3d", { timeout: 45000 }).catch(() => {});
+    await sleep(2000);
+    is(!(await shows(v)).some((s) => s.name === "opening"), "it runs again on the same day");
+  }
+  is.faults.push(...v.errors);
+  await v.close();
+});
+add("opening, in 3D: a pull that starts in the middle of it is a putt", async (is) => {
+  if (view === "2d") return void (is.note = "3D only");
+  const v = await site.visitor({ day: NOW, before: SHOWS, kept: memoryOf() }), me = await player(m, v, { day: NOW });
+  me.want(); // worked out ahead, so the thumb is quick
+  await v.open("?view=3d&fps=1", { wait: false });
+  is(await v.page.waitForSelector('#game[data-show="opening"]', { timeout: 45000 }).catch(() => null), "no opening");
+  const { down } = await me.putt(), thumb = await v.page.evaluate(() => window.__thumb), [ran] = (await shows(v)).filter((s) => s.name === "opening");
+  is(thumb?.on === "opening", "my thumb came too late to test this");
+  const after = ran ? ran.at + ran.ms - thumb.at : Infinity;
+  is(after < 120, `it went on for ${Math.round(after)} ms under the thumb`); // left alone it takes over a second
+  is.note = `ended ${Math.round(after)} ms after the touch`;
+  await me.onward(down);
+  is.faults.push(...me.faults, ...v.errors);
+  await v.close();
+});
+
 // ---------------------------------------------------------------- the run
 
 const mine = cases.filter((c) => !only || only.split(",").some((w) => c.name.includes(w.trim()))), queue = [...mine];
@@ -542,6 +620,7 @@ await site.close();
 if (view === "3d") {
   const [all, deep] = ["all", "deep"].map((k) => visitors.reduce((n, v) => n + v.putts[k], 0));
   console.log(`${deep} of ${all} putts were hit with the 3D view on screen`);
+  for (const v of visitors) if (v.missed?.length) console.log(`not in 3D: ${v.missed.join("; ")}`);
   if (deep < 0.9 * all) { console.log("FAIL  too few of them to call this a 3D run"); bad++; }
 }
 console.log(`${mine.length} cases${view ? `, ${view} view` : ""}, ${bad} failed, ${Math.round((Date.now() - started) / 1000)} s. ${root}`);

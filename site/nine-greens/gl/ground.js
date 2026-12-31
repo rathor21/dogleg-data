@@ -10,7 +10,7 @@ import { STEEPER } from "../camera.js";
 export const FLOATS = 4; // of a point: x, y, height as drawn, and the slope both ways in two halves
 const CLOSE = [2, 5, 10], FAR = [18, 34, 60, 120, 280, 900]; // meters past the edge of the survey: rings with a point for each on the edge, and with one for six
 const KEEPS = 10, LEVEL_BY = 70; // the ground goes on as the game reads it for this far, and runs level from there on
-const REACH = { near: 0.625, far: 2.5 }; // meters: how far from an edge the masks still count. Whole in binary, since maskOf() looks for them in a Float32Array
+const REACH = { near: 0.625, far: 2.5 }; // meters: how far from an edge the masks still count. Whole in binary, for maskOf()
 export const MASK = 512; // points to a side
 const FAR_BOX = 170; // meters from the middle of the green to the side of the far mask
 

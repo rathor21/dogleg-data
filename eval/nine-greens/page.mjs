@@ -226,7 +226,7 @@ export async function player(m, v, { day, mode = "regular", rules = m.rulesFor(d
       await v.pull([[Math.round(px[0] / 2), Math.round(px[1] / 2)], px], { held: held && (() => held(want, px, height)) });
     }
     const down = me.count(r);
-    if (v.putts) { v.putts.all++; if (before && await deep()) v.putts.deep++; }
+    if (v.putts) { v.putts.all++; if (before && await deep()) v.putts.deep++; else (v.missed ??= []).push(`${mode} hole ${me.card.length + (down ? 0 : 1)}, ${before ? "left on the way" : "not up yet"}, ${await v.page.evaluate(() => `${matchMedia("(prefers-reduced-motion: reduce)").matches ? "less motion, " : ""}${location.search} ${window.nineView?.why ?? ""}`)}`); }
     if (check) {
       await sleep(60);
       const got = await me.round(again);

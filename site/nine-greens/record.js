@@ -3,7 +3,7 @@
 // An entry is { d: "20261230", m: "regular" | "major" | "famous", s: [1, 2, ...], h: 12 }. h is -10 to 30, 31 past that, null when unknown.
 // `sent: true` marks one the score service has.
 // `before` holds what the first release kept as totals only: { regular: { rounds, putts, best }, major, streak: { last, days, best } }.
-import { FT, LENGTHS, dayEntry, dayNumber, oneDecimal, tile as levelName } from "./greens.js";
+import { FT, LENGTHS, dayEntry, dayNumber, level, oneDecimal, tile as levelName } from "./greens.js";
 
 export const HOLES = { regular: 9, major: 9, famous: 1 };
 const GAMES = { regular: "Today's nine", major: "The Major", famous: "Famous putt" };
@@ -95,6 +95,17 @@ export function stats(list, today, before = null) {
     streak: run.streak, longest: Math.max(run.longest, old?.best ?? 0),
     majors: majors.n, majorAverage: majors.average, famous: of("famous").length,
   };
+}
+
+/**
+ * True when `entry` took fewer putts than every round of its game before it. An easier game gives lower scores, so a round needs an earlier one
+ * under its own rules to beat, and the rounds under other rules too. `rules` is the key of its row, `rulesOf(e)` that of an earlier entry.
+ * Rounds the first release kept as sums count by their best level, on the scale they had.
+ */
+export function newBest(list, entry, rules, rulesOf, before = null) {
+  const earlier = readList(list).filter((e) => e.m === entry.m && e.d < entry.d), n = putts(entry), old = before?.[entry.m]?.best;
+  if (Number.isInteger(old) && (level(entry.m, n).number ?? 31) >= old) return false;
+  return earlier.some((e) => rulesOf(e) === rules) && earlier.every((e) => n < putts(e));
 }
 
 // ---------------------------------------------------------------- the collections
