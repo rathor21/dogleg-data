@@ -1,6 +1,6 @@
 // The one view play.js talks to. The 2D view is on screen from the first moment and stays the truth: it takes the pointer, sets the
 // aiming camera and, once 3D runs, draws the arrows, the aim line and the numbers over it. The 3D view comes in behind it when it is
-// warm and quick enough, in a quiet moment, and goes the same way at the first sign of trouble. The round never notices.
+// warm and quick enough, in a quiet moment, and leaves at the first sign of trouble.
 //
 // In the address: ?view=2d or ?view=3d, ?q=0 to 4 for one level that holds, ?fps=1 for the counts. ?view=3d takes a software renderer
 // and still steps down. ?q holds even when frames are slow. Both fall back when 3D cannot run at all.
@@ -84,7 +84,7 @@ export function withDepth(canvas, flat) {
     return gaps.sort((a, b) => a - b)[PACE_FRAMES >> 1];
   }
 
-  /** Waits for a frame in which the player is doing nothing. Never works on the 3D view while a ball rolls or a thumb pulls. */
+  /** Waits for a frame in which the player is doing nothing. */
   async function calm() {
     do await nextFrame(); while (!quiet());
     return performance.now();
@@ -161,7 +161,7 @@ export function withDepth(canvas, flat) {
 
   // ---------------------------------------------------------------- frames
 
-  /** Frames of our own: while the camera is on its way back, and for a picture that a timer asked for. That one waits for its turn, so no frame is drawn twice. */
+  /** Frames of our own: while the camera is on its way back, and for a picture that a timer asked for. */
   function loop() {
     if (looping) return;
     looping = requestAnimationFrame(function step(now) {
@@ -223,7 +223,7 @@ export function withDepth(canvas, flat) {
         deep.size(canvas.clientWidth, canvas.clientHeight);
         deep.refit();
       }
-      if (live) paint(performance.now()); // the lines wait while the camera is on its way back, so the 2D view's last frame is an old one
+      if (live) paint(performance.now()); // the 2D view's own last frame may be an old one
       else flat.draw(frame);
       return true;
     },

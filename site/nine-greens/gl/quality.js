@@ -8,7 +8,7 @@
 //   0  the 2D view
 //
 // Up only before the view is shown, one level at a time, when a frame leaves room to spare. Down between putts when frames were slow,
-// and in the middle of a putt only when they are failing. A level that was too much is not tried again on this visit.
+// and in the middle of a putt only when they are failing.
 export const LEVELS = [
   { dpr: 0, blades: 0, shadows: 0 },
   { dpr: 1, blades: 0, shadows: 0 },
