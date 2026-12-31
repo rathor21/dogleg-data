@@ -625,7 +625,7 @@ h2 + .text { margin-top: 20px; }
 .charts img { width: 100%; border: 1px solid var(--line); }
 
 /* A still from the game, which is also a link to it. */
-.shot { display: block; position: relative; }
+a.shot { display: block; position: relative; } /* a.shot, because a scorecard cell is a td.shot */
 .shot img { width: 100%; border-radius: 6px; }
 .shot .btn { position: absolute; top: 66%; left: 50%; translate: -50% -50%; width: max-content; margin: 0; }
 
