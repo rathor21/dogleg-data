@@ -13,7 +13,7 @@ const root = resolve(flag("root", new URL("../..", import.meta.url).pathname)), 
 if (shots) mkdirSync(shots, { recursive: true });
 const m = await model(root), { G, cups } = m, site = await openBrowser(root);
 const step = (day, n) => G.dayName(G.dayNumber(day) + n), CHANGE = m.RULES[1].from, OLD = "20261230", NOW = step(CHANGE, 9); // NOW is a plain weekday well after the change
-const q = (query = "") => (view ? `${query}${query ? "&" : "?"}view=${view}${view === "3d" ? "&fps=1&q=1" : ""}` : query); // q=1 holds 3D however slow this machine draws it
+const q = (query = "") => (view ? `${query}${query ? "&" : "?"}view=${view}${view === "3d" ? `&fps=1&q=${flag("q", "1")}` : ""}` : query); // --q holds 3D however slow this machine draws it
 const visitors = [], visitor = site.visitor;
 site.visitor = async (...a) => { const v = await visitor(...a); visitors.push(v); return v; };
 const cases = [];
@@ -528,7 +528,7 @@ add("12 controls at most on the first screen, and each a thumb's size", async (i
 // ---------------------------------------------------------------- the finish (PR 3)
 
 /** Notes each show from the moment the page starts, with how long it ran. */
-const SHOWS = `(() => { window.__shows = []; let now = null; const look = () => { const s = document.getElementById("game")?.dataset.show ?? null; if (s !== now?.name) { if (now) now.ms = performance.now() - now.at; now = s ? { name: s, at: performance.now(), ms: null } : null; if (now) window.__shows.push(now); } requestAnimationFrame(look); }; requestAnimationFrame(look); })()`;
+const SHOWS = `(() => { window.__shows = []; addEventListener("pointerdown", () => { window.__thumb ??= { at: performance.now(), on: document.getElementById("game")?.dataset.show ?? "" }; }, true); let now = null; const look = () => { const s = document.getElementById("game")?.dataset.show ?? null; if (s !== now?.name) { if (now) now.ms = performance.now() - now.at; now = s ? { name: s, at: performance.now(), ms: null } : null; if (now) window.__shows.push(now); } requestAnimationFrame(look); }; requestAnimationFrame(look); })()`;
 const shows = (v) => v.page.evaluate(() => window.__shows.map((s) => ({ ...s, ms: s.ms ?? performance.now() - s.at })));
 const before = (...cards) => cards.map((s, i) => ({ d: step(NOW, i - cards.length), m: "regular", s: [...s].map(Number), h: 15 }));
 for (const [name, want, { list = [], digits = "21222122", off = {}, more = {}, query = "" }] of [
@@ -586,11 +586,15 @@ for (const [name, want, { query = "", more = {}, digits = "", list = [] }] of [
 });
 add("opening, in 3D: a pull that starts in the middle of it is a putt", async (is) => {
   if (view === "2d") return void (is.note = "3D only");
-  const v = await site.visitor({ day: NOW, before: SHOWS, kept: memoryOf() });
-  await v.open("?view=3d&fps=1");
-  const began = await v.page.waitForSelector('#game[data-show="opening"]', { timeout: 45000 }).catch(() => null);
-  is(began, "no opening");
-  const me = await player(m, v, { day: NOW }), { down } = await me.putt({ held: async () => is(!(await v.page.$('#game[data-show="opening"]')), "it goes on under the thumb") });
+  const v = await site.visitor({ day: NOW, before: SHOWS, kept: memoryOf() }), me = await player(m, v, { day: NOW });
+  me.want(); // worked out ahead, so the thumb is quick
+  await v.open("?view=3d&fps=1", { wait: false });
+  is(await v.page.waitForSelector('#game[data-show="opening"]', { timeout: 45000 }).catch(() => null), "no opening");
+  const { down } = await me.putt(), thumb = await v.page.evaluate(() => window.__thumb), [ran] = (await shows(v)).filter((s) => s.name === "opening");
+  is(thumb?.on === "opening", "my thumb came too late to test this");
+  const after = ran ? ran.at + ran.ms - thumb.at : Infinity;
+  is(after < 120, `it went on for ${Math.round(after)} ms under the thumb`); // left alone it takes over a second
+  is.note = `ended ${Math.round(after)} ms after the touch`;
   await me.onward(down);
   is.faults.push(...me.faults, ...v.errors);
   await v.close();

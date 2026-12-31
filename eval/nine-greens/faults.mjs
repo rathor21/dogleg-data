@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Shows that the checks can fail: puts one fault at a time into a copy of the site and runs the case that should catch it.
 //
-//   node eval/nine-greens/faults.mjs [--root <checkout>] [--only <words in a fault>] [--deep]
+//   node eval/nine-greens/faults.mjs [--root <checkout>] [--only <words in a fault>] [--deep | --finish]
 //
 // Exit 1 when a fault goes by unseen, or when the line it changes is no longer in the code.
 import { execFile } from "node:child_process";
@@ -44,6 +44,18 @@ const NEW = [
   ["the words keep 2 feet", "gimme is 3 feet under", "play.js", /textContent = row\(\)\.gimmeFt\.regular/, "textContent = 2"],
 ];
 
+// Faults for the finish. Run them with --finish.
+const FINISH = [
+  // The page guards these two twice, so the fault takes both guards out.
+  ["fireworks for any one-putt", "no fireworks for a one-putt", "play.js", /const matched = r\.holed && strokes === 1 && hole\.famous;|const ninth = [^\n]*|if \(k === count\(\) - 1 && live\(\) && !round\.again\) /g, (m) => (/matched/.test(m) ? "const matched = r.holed && strokes === 1 && { player: \"A B\" };" : /ninth/.test(m) ? "const ninth = () => true;" : "")],
+  ["fireworks on another day's nine", "a one-putt on another day", "play.js", /const live = \(\) => day === today && /, "const live = () => "],
+  ["a tie counts as a best", "a round that ties the best", "record.js", /every\(\(e\) => n < putts\(e\)\)/, "every((e) => n <= putts(e))"],
+  ["fireworks with less motion asked for", "a one-putt with less motion", "finish.js", /still\.matches/g, "false"],
+  ["the opening runs on each visit", "the first hole of the day", "finish.js", /try \{ localStorage\.setItem\(KEY, day\); \} catch \{ return; \}/, ""],
+  ["the opening with less motion asked for", "opening, in 3D: less motion", "finish.js", /still\.matches/g, "false"],
+  ["a thumb does not end the opening", "a pull that starts in the middle", "finish.js", /const TOUCH = \[[^\]]*\];/, "const TOUCH = [];"],
+  ["the show never ends", "fireworks: a one-putt on the famous 9th", "finish.js", /delete game\.dataset\.show;/, ""],
+];
 // Faults for the 3D view, seen by green3d.mjs. Run them with --deep.
 const DEEP = [
   ["the eye sinks into the ground", "holes", "gl/camera.js", /eye\[2\] = ez;/, "eye[2] = ez - 1;", "--files famous-s"],
@@ -58,14 +70,14 @@ const DEEP = [
 ];
 
 const only = flag("only", ""), deep = process.argv.includes("--deep"), DEEP3D = fileURLToPath(new URL("green3d.mjs", import.meta.url));
-const mine = deep ? DEEP.filter(([name]) => name.includes(only)) : [...FAULTS, ...(/rulesFor/.test(readFileSync(join(root, "site/nine-greens/greens.js"), "utf8")) ? NEW : [])].filter(([name]) => name.includes(only));
+const mine = process.argv.includes("--finish") ? FINISH.filter(([name]) => name.includes(only)) : deep ? DEEP.filter(([name]) => name.includes(only)) : [...FAULTS, ...(/rulesFor/.test(readFileSync(join(root, "site/nine-greens/greens.js"), "utf8")) ? NEW : [])].filter(([name]) => name.includes(only));
 const queue = [...mine];
 let bad = 0;
 await Promise.all((deep ? [1] : [1, 2]).map(async () => {
   for (let fault; (fault = queue.shift());) {
     const [name, seenBy, file, from, to, more = ""] = fault, copy = mkdtempSync(join(tmpdir(), "nine-fault-"));
     cpSync(join(root, "site"), join(copy, "site"), { recursive: true, filter: (f) => !/\.(png|webp|jpg|mp4|pdf)$/.test(f) });
-    const path = join(copy, "site/nine-greens", file), text = readFileSync(path, "utf8"), next = text.replace(from, () => to);
+    const path = join(copy, "site/nine-greens", file), text = readFileSync(path, "utf8"), next = text.replace(from, typeof to === "function" ? to : () => to);
     if (next === text) { console.log(`GONE  ${name}: ${file} has no such line`); bad++; rmSync(copy, { recursive: true }); continue; }
     writeFileSync(path, next);
     const out = await new Promise((done) => execFile(process.execPath, [deep ? DEEP3D : PLAY, "--root", copy, "--only", seenBy, ...more.split(" ").filter(Boolean)], { timeout: 240000 }, (e, stdout, stderr) => done(stdout + stderr)));

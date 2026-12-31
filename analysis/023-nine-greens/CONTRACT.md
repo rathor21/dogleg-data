@@ -261,7 +261,7 @@ WebGL2 draws the green where a device keeps up. The 2D view draws it everywhere 
 
 While one of these runs, `#game` has `data-show="fireworks"` or `data-show="opening"`. It is gone when the show is over.
 
-- **Fireworks** for two moments and no other: a one-putt on the famous 9th of the regular nine, and a counted round with fewer putts than every counted round of that game before it. A first round is no best round, and a tie is none. Never in a replay, an example, another day's nine or Practice.
+- **Fireworks** for two moments and no other: a one-putt on the famous 9th of the regular nine, and a counted round with fewer putts than every counted round of that game before it. A first round is no best round, and a tie is none. Neither is the first round under easier rules: a best needs an earlier round under the same rules, and it beats the rounds under the others too. The result then says "Your fewest putts yet." Never in a replay, an example, another day's nine or Practice.
 - **The opening.** On hole 1 of today's nine, once a day for each browser, survey lines turn into grass in the 3D view. It takes about a second, 1.5 at most. A thumb, a click or a key ends it at once, and a pull that starts during it is a putt like any other. The 2D view has none, and it never waits for the 3D view.
 - Neither covers a button, the words or the ball for longer than it runs, and fireworks last 4 seconds at most. "Next hole" and "See my score" work from the first moment.
 - Reduced motion: neither runs.
