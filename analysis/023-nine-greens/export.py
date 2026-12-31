@@ -4,11 +4,14 @@
 
 Run it again after any change to greens.py or to site/nine-greens/data/. It writes:
   results/expected.csv    expected putts by mode, for handicaps 0 to 30 and the Tour
-  results/levels.csv      the level for each number of putts, by mode and by how far the first putts missed
-  results/count.csv       random putts on the shipped greens at Stimp 10, holed by the count and holed aimed at the cup
+  results/levels.csv      the level for each number of putts, by mode and by how far the first putts missed, on the first rules
+  results/levels_2.csv    the same on row 2 of RULES
+  results/count.csv       random putts on the shipped greens by the newest rules, holed by the count and holed aimed at the cup
   results/daily.csv       the same for the first putts on holes 1 to 8 of every regular nine, at the pace Practice teaches
   results/published.json  what the page prints for each browser scenario in eval/nine-greens/cases.json, on launch day
   site/nine-greens/tests/parity_fixture.json   rows that tests/parity.mjs replays against greens.js
+
+The simulated players are in tune.mjs and thumb.mjs, which write to tuning/.
 
 Deterministic: fixed seeds, sorted keys, floats as Python repr. Under a minute on two processes.
 """
@@ -32,6 +35,8 @@ RESULTS = os.path.join(HERE, "results")
 CASES = os.path.join(REPO, "eval", "nine-greens", "cases.json")
 
 WHO = [*range(31), "tour"]
+NEW = g.RULES[-1]
+STIMP, CUP = NEW["stimp"]["regular"], NEW["cup"]["regular"]  # the count is for the regular nine
 BANDS = ((4, 8), (8, 14), (14, 22), (22, 35))
 PER_BAND = 600
 HOLE_EDGE, BALL_EDGE = 3.5, 1.5  # meters from the edge, the rules in SPEC.md, "The putts"
@@ -116,7 +121,7 @@ def aimed(h, ball, cup, speed, left_in):
     d = math.hypot(dx, dy)
     tx, ty = dx - dy / d * left_in * g.IN, dy + dx / d * left_in * g.IN
     s = speed / math.hypot(tx, ty)
-    return g.roll(h, ball, (tx * s, ty * s), cup, 10)["holed"]
+    return g.roll(h, ball, (tx * s, ty * s), cup, STIMP, CUP)["holed"]
 
 
 def count_part(job):
@@ -135,11 +140,11 @@ def count_part(job):
             continue
         ball, cup = spot
         try:
-            speed = math.hypot(*g.solve(h, ball, cup, 10))
+            speed = math.hypot(*g.solve(h, ball, cup, STIMP, CUP))
         except ValueError:
             continue  # no putt from there goes in
         got += 1
-        by_count += aimed(h, ball, cup, speed, g.count_read(h, ball, cup)["aim_in"])
+        by_count += aimed(h, ball, cup, speed, g.count_read(h, ball, cup, NEW)["aim_in"])
         straight += aimed(h, ball, cup, speed, 0)
     return lo, hi, got, by_count, straight
 
@@ -160,8 +165,8 @@ def daily_part(name):
         p = putt(nine, k, "regular")
         ball, cup = p["ball"], p["hole"]
         real = math.hypot(cup[0] - ball[0], cup[1] - ball[1]) / g.FT
-        speed = g.dot_speed(max(1, g.plays_like_ft(real, rise_in(p), 10)), 10)
-        out.append((k + 1, ft, aimed(p, ball, cup, speed, g.count_read(p, ball, cup)["aim_in"]), aimed(p, ball, cup, speed, 0)))
+        speed = g.dot_speed(max(1, g.plays_like_ft(real, rise_in(p), STIMP)), STIMP)
+        out.append((k + 1, ft, aimed(p, ball, cup, speed, g.count_read(p, ball, cup, NEW)["aim_in"]), aimed(p, ball, cup, speed, 0)))
     return out
 
 
@@ -176,13 +181,13 @@ def daily_rows(pool, days):
 MISSES = (None, 0, 0.9, 1, 1.14, 1.32, 1.5, 1.68, 1.86, 2.1, 2.5, 9)  # feet, over the stretch that moves the number and past it
 
 
-def level_rows():
+def level_rows(rules):
     """Without a famous putt on hole 9."""
     out = []
     for m in ("regular", "major"):
         for n in range(9, 26):
             for ft in MISSES:
-                lv = g.level(m, n, ft)
+                lv = g.level(m, n, ft, 0, rules)
                 out.append((m, n, "" if ft is None else ft, lv["key"], "" if lv["number"] is None else lv["number"], lv["name"]))
     return out
 
@@ -191,27 +196,54 @@ def rows(fn, args):
     return [{"args": list(a), "result": getattr(g, fn)(*a)} for a in args]
 
 
+def named(rules):
+    """The key of the row in a fixture row. Row 1 goes without."""
+    return {} if rules["key"] == 1 else {"rules": rules["key"]}
+
+
 def roll_rows(name):
-    """Two putts on each hole and mode: near the one that goes in, and one hit well past or off line."""
-    rnd = random.Random(f"roll {name}")
+    """Under each row of rules, two putts on each hole and mode: near the one that goes in, and one hit well past or off line."""
     nine, out = g.load_nine(path(name)), []
-    for mode in nine["modes"]:
-        for k in range(0, 9, 2):
-            p = putt(nine, k, mode)
-            v = g.solve(p, p["ball"], p["hole"], g.STIMP[mode])
-            for f, turn in ((1, 0), (rnd.choice((0.8, 1.3, 2.6)), rnd.uniform(-0.6, 0.6))):
-                w = [f * (v[0] * math.cos(turn) - v[1] * math.sin(turn)), f * (v[0] * math.sin(turn) + v[1] * math.cos(turn))]
-                r = g.roll(p, p["ball"], w, p["hole"], g.STIMP[mode])
-                out.append({"nine": name, "mode": mode, "hole": k, "v": w, "result": {x: r[x] for x in ("holed", "end", "off_green", "lie")}})
+    for rules in g.RULES:
+        rnd = random.Random(f"roll {name}")
+        for mode in nine["modes"]:
+            under = rules["stimp"][mode], rules["cup"][mode]
+            for k in range(0, 9, 2):
+                p = putt(nine, k, mode)
+                v = g.solve(p, p["ball"], p["hole"], *under)
+                for f, turn in ((1, 0), (rnd.choice((0.8, 1.3, 2.6)), rnd.uniform(-0.6, 0.6))):
+                    w = turned(v, f, turn)
+                    out.append({"nine": name, "mode": mode, "hole": k, "v": w, "result": stopped(g.roll(p, p["ball"], w, p["hole"], *under)), **named(rules)})
+    return out
+
+
+def turned(v, f, turn):
+    return [f * (v[0] * math.cos(turn) - v[1] * math.sin(turn)), f * (v[0] * math.sin(turn) + v[1] * math.cos(turn))]
+
+
+def stopped(r):
+    return {x: r[x] for x in ("holed", "end", "off_green", "lie")}
+
+
+def wide_rows(name):
+    """Putts a little off line, of every length, at cups that catch from farther out."""
+    nine, out = g.load_nine(path(name)), []
+    for k in range(9):
+        p, cup = putt(nine, k, "regular"), (1.3, 1.6, 2)[k % 3]
+        v = g.solve(p, p["ball"], p["hole"], 10, cup)
+        for turn in (0, 0.01, -0.02):
+            out.append({"nine": name, "mode": "regular", "hole": k, "cup": cup, "v": turned(v, 1, turn), "result": stopped(g.roll(p, p["ball"], turned(v, 1, turn), p["hole"], 10, cup))})
     return out
 
 
 def read_rows(name):
-    """The putt that goes in and the count, on one nine."""
+    """The putt that goes in and the count, on one nine, under each row of rules."""
     nine, out = g.load_nine(path(name)), []
-    for k in range(len(nine["holes"])):
-        p = putt(nine, k, "regular")
-        out.append({"nine": name, "mode": "regular", "hole": k, "solve": g.solve(p, p["ball"], p["hole"], 10), "count_read": g.count_read(p, p["ball"], p["hole"])})
+    for rules in g.RULES:
+        for k in range(len(nine["holes"])):
+            p = putt(nine, k, "regular")
+            v = g.solve(p, p["ball"], p["hole"], rules["stimp"]["regular"], rules["cup"]["regular"])
+            out.append({"nine": name, "mode": "regular", "hole": k, "solve": v, "count_read": g.count_read(p, p["ball"], p["hole"], rules), **named(rules)})
     return out
 
 
@@ -236,6 +268,7 @@ def fixture(pool, days):
     shared += [("regular", [2] * 8 + [last], "20270115", None, c, shifts[1], who, top, spaun) for last in (1, 2) for c in courses for who, top in ((None, None), ("Justin Rose", 12))]
     shared += [(m, [3] * 8 + [last], "20270115", None, "Bethpage Black", 0, "Miniminter", None, spaun) for m in modes for last in (1, 3)]  # past 30 the golfer stays out
     shared += [("famous", [n], "20270115", None, None, 0, None, top, spaun) for n in (1, 2, 5) for top in (None, 12)]
+    shared += [(m, card(), "20270115", 1.6, "Bethpage Black", shifts[1], None, 12, None, NEW) for m in modes for _ in range(3)] + [("regular", [2] * 8 + [1], "20270115", None, None, shifts[1], None, None, spaun, NEW)]
     ranked = [(rnd.randint(12, 23), totals(n)) for n in range(0, 12) for _ in range(6)] + [(9, {"20": 500}), (30, {"20": 500}), (16, {"16": 50}), (16, {"15": 25, "17": 75}), (16, {"15": 13, "17": 37})]
     starts = []  # start lines within 60 degrees of the hole: past that the inches run off to infinity
     for _ in range(40):
@@ -244,23 +277,27 @@ def fixture(pool, days):
         starts.append((ball, hole, (dx * math.cos(a) - dy * math.sin(a), dx * math.sin(a) + dy * math.cos(a))))
     out = {
         "expected_putts": rows("expected_putts", [(m, w) for m in modes for w in WHO]),
-        "result_line": rows("result_line", [(m, n, ft, c, sh) for m in modes for n in range(9, 24) for ft in (None, 1, 1.7, 4) for c in courses for sh in shifts[:2]]),
+        "result_line": rows("result_line", [(m, n, ft, c, sh) for m in modes for n in range(9, 24) for ft in (None, 1, 1.7, 4) for c in courses for sh in shifts[:2]]
+                            + [(m, n, ft, "Bethpage Black", 0, NEW) for m in modes for n in range(9, 24) for ft in (None, 1.7)]),
         "share_text": rows("share_text", shared),
-        "level": rows("level", [(m, n, ft, sh) for m in modes for n in range(9, 26) for sh in shifts for ft in (*MISSES, *(rnd.uniform(0, 5) for _ in range(4)))]),
+        "level": rows("level", [(m, n, ft, sh) for m in modes for n in range(9, 26) for sh in shifts for ft in (*MISSES, *(rnd.uniform(0, 5) for _ in range(4)))])
+        + [dict(r, args=[*r["args"][:4], NEW["key"]]) for r in rows("level", [(m, n, ft, sh, NEW) for m in modes for n in range(9, 26) for sh in shifts[:2] for ft in MISSES])],
+        "rules_for": rows("rules_for", [(d, k) for d in ("20200101", "20261230", g.EASIER_FROM, "20270115", "20991231") for k in (None, 1, 2, 9)]),
+        "game_rules": rows("game_rules", [(r, m) for r in g.RULES for m in (*modes, "famous", "practice")]),
         "famous_shift": rows("famous_shift", [(ft,) for ft in (2, 3, 4.5, 6, 8, 12, 14, 14.5, 18, 24, 25, 45, 64, 100)]),
-        "band_putts": rows("band_putts", [(m,) for m in modes]),
+        "band_putts": rows("band_putts", [(m, *r) for r in ((), (NEW,)) for m in modes]),
         "tile": rows("tile", [(n,) for n in (None, *range(-10, 31))]),
         "golfer": rows("golfer", [({"number": n},) for n in (None, *range(-10, 31))]),
         "famous_line": rows("famous_line", [(n, "J.J. Spaun", took) for n in (1, 2, 3, 9) for took in (1, 2)]),
         "share_link": rows("share_link", [(m, "20270115", card()) for m in modes for _ in range(3)] + [("famous", "20270115", [n]) for n in (1, 4)]),
         "rank_line": rows("rank_line", ranked),
         "top_share": rows("top_share", ranked),
-        "count_in": rows("count_in", [(x / 4,) for x in range(4, 180)]),
+        "count_in": rows("count_in", [(x / 4,) for x in range(4, 180)] + [(x, NEW) for x in (4, 7.9, 8, 14, 15, 40)]),
         "break_in": rows("break_in", starts),
         "side_word": rows("side_word", [(x / 4,) for x in range(-20, 21)]),
         "arrows": rows("arrows", [(x / 20,) for x in range(0, 120)]),
         "side_value": rows("side_value", [(x / 2,) for x in range(0, 181)]),
-        "plays_like_ft": rows("plays_like_ft", [(rnd.uniform(2, 40), rnd.uniform(-20, 20), s) for s in (10, 12) for _ in range(20)]),
+        "plays_like_ft": rows("plays_like_ft", [(rnd.uniform(2, 40), rnd.uniform(-20, 20), s) for s in (8, 10, 12) for _ in range(20)]),
         "dot_speed": rows("dot_speed", [(rnd.uniform(0.5, 90), s) for s in (10, 12) for _ in range(20)]),
         "grade": rows("grade", [(rnd.uniform(3, 40), rnd.uniform(2, 45), turn() / rnd.choice((1, 10)), rnd.uniform(2, 45), turn() / rnd.choice((1, 10)), rnd.random() < 0.5) for _ in range(120)]),
         "state_from_url": rows("state_from_url", states),
@@ -268,6 +305,7 @@ def fixture(pool, days):
     }
     names = nine_names()
     out["roll"] = [r for part in pool.map(roll_rows, names[:: max(1, len(names) // 9)]) for r in part]
+    out["wide"] = [r for part in pool.map(wide_rows, names[::9]) for r in part]
     out["read"] = [r for part in pool.map(read_rows, ["practice", *names[::4]]) for r in part]
     return out
 
@@ -306,37 +344,36 @@ def rise_in(p):
     return (g.height(p, *p["hole"]) - g.height(p, *p["ball"])) / g.IN
 
 
-def putt_words(mode, p, ft):
-    stimp = g.STIMP.get(mode, 10)
+def putt_words(mode, p, ft, rules):
     rise = rise_in(p)
     inches = half_up(abs(rise))
     return {
         "length": f"{ft} ft",
         "rise": f"{'Uphill' if rise > 0 else 'Downhill'} {inches} in" if inches else "Level with the cup",
-        "speed": f"Green speed: Stimp {stimp}",
+        "speed": f"Green speed: Stimp {rules['stimp']['major' if mode == 'major' else 'regular']}",
     }
 
 
-def coach(k, p):
+def coach(k, p, rules):
     """The first two practice putts. The words for the third come from count_read, which the fixture checks."""
-    like = max(1, half_up(g.plays_like_ft(math.hypot(p["hole"][0] - p["ball"][0], p["hole"][1] - p["ball"][1]) / g.FT, rise_in(p), 10)))
+    like = max(1, half_up(g.plays_like_ft(math.hypot(p["hole"][0] - p["ball"][0], p["hole"][1] - p["ball"][1]) / g.FT, rise_in(p), rules["stimp"]["regular"])))
     way = "Uphill. Each inch up costs" if k == 0 else "Downhill. Each inch down adds"
     return f"{way} about a foot of roll. Pull until the dot reads {like} ft."
 
 
-def result(mode, scores, course, last, famous):
+def result(mode, scores, course, last, famous, rules):
     putts = sum(scores)
     if famous:
         return {"tile": str(putts), "line": g.famous_line(putts, famous["player"]), "name": "", "tagline": "", "number": None, "putts": str(putts), "ones": ""}
     shift = g.famous_shift(last["ft"]) if last else 0
-    lv = g.level(mode, putts, None, shift)
-    return {"tile": g.tile(lv["number"]), "line": g.result_line(mode, putts, None, course, shift), "name": lv["name"], "tagline": lv["tagline"],
+    lv = g.level(mode, putts, None, shift, rules)
+    return {"tile": g.tile(lv["number"]), "line": g.result_line(mode, putts, None, course, shift, rules), "name": lv["name"], "tagline": lv["tagline"],
             "number": lv["number"], "putts": str(putts), "ones": f"{scores.count(1)} of 9"}
 
 
 def screen(query, launch, today, calendar, nines, rows):
     s = g.state_from_url(query, launch, today)
-    entry = g.day_entry(calendar, s["d"])
+    entry, rules = g.day_entry(calendar, s["d"]), g.rules_for(s["d"])
     mode, scores = s["m"], [int(c) for c in s["r"]]
     famous = rows[entry["famous"]] if mode == "famous" else None  # Famous putts: the one putt
     last = rows[entry["ninth"]] if mode == "regular" else None  # the regular nine: the putt on its last hole
@@ -344,14 +381,14 @@ def screen(query, launch, today, calendar, nines, rows):
     out = {"file": file, "card": scores, "status": status(mode, entry["course"], s["d"], today, "friend" if s["c"] else "", bool(scores))}
     k = len(scores)
     if k == (1 if famous else 9):
-        return dict(out, result=result(mode, scores, entry["course"], last, famous))
+        return dict(out, result=result(mode, scores, entry["course"], last, famous, rules))
     here = famous or (last if k == 8 else None)
     nine = nines(f"famous-{here['id']}" if here else file)
     p = putt(nine, 0 if here else k, "major" if mode == "major" else "regular")
     ft = here["ft"] if here else (8, 8, 12)[k] if mode == "practice" else g.LENGTHS[mode][k]
     number = k + 1 if mode == "practice" else nines(file)["holes"][8]["number"] if last and here else p["number"]
     sign = {"word": "Putt" if mode == "practice" else "Hole", "number": str(number), "course": here["course"] if here else p["course"]}
-    return dict(out, sign=sign, putt=putt_words(mode, p, ft), coach=coach(k, p) if mode == "practice" else "")
+    return dict(out, sign=sign, putt=putt_words(mode, p, ft, rules), coach=coach(k, p, rules) if mode == "practice" else "")
 
 
 def published(calendar):
@@ -376,7 +413,8 @@ def main():
     os.makedirs(RESULTS, exist_ok=True)
     os.makedirs(os.path.join(SITE, "tests"), exist_ok=True)
     write_csv("expected.csv", ("mode", "who", "putts"), [(m, w, f"{g.expected_putts(m, w):.4f}") for m in ("regular", "major") for w in WHO])
-    write_csv("levels.csv", ("mode", "putts", "miss_ft", "key", "number", "name"), level_rows())
+    for name, rules in (("levels.csv", g.RULES[0]), ("levels_2.csv", NEW)):
+        write_csv(name, ("mode", "putts", "miss_ft", "key", "number", "name"), level_rows(rules))
     write_json(os.path.join(RESULTS, "published.json"), published(calendar))
     with ProcessPoolExecutor(2) as pool:
         write_json(os.path.join(SITE, "tests", "parity_fixture.json"), fixture(pool, calendar["days"]))

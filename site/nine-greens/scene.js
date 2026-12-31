@@ -1,9 +1,10 @@
 // The moving view: the net with its arrows, the reader's line, the ball, the cup and the flag, over the still picture
 // of the ground. play.js says what to show with show(), then calls draw() for each frame.
-import { FT, GIMME_FT, IN, RH, SQUARE, arrows, breakIn, height, squareSlope } from "./greens.js";
+import { FT, IN, RH, SQUARE, arrows, breakIn, height, squareSlope } from "./greens.js";
 import { STEEPER, behindBall, canSee, onGround, overCup, project } from "./camera.js";
 import { inside } from "./course.js";
 import { paintGround } from "./terrain.js";
+import { steadyAim } from "./cups.js";
 import { tagText } from "./view.js";
 
 const BALL = 0.0213; // radius, m
@@ -50,6 +51,7 @@ export const arrowShapes = ({ mid, down: [dx, dy], n }, p) => Array.from({ lengt
 export function createScene(canvas, tag) {
   const c = canvas.getContext("2d");
   let W = 0, H = 0, dpr = 1, look = null, cam = null, still = null, net = null, frame = null;
+  const aimed = steadyAim();
   let tagSpot = null; // where the dot's numbers sit: left, right, under or over it
   let flat = new WeakMap(); // a path on the ground to its points on screen, for this camera
 
@@ -164,7 +166,7 @@ export function createScene(canvas, tag) {
   }
 
   function gimmeRing(zoom) {
-    const ring = Array.from({ length: 41 }, (_, k) => [look.cup[0] + GIMME_FT * FT * Math.cos(k * Math.PI / 20), look.cup[1] + GIMME_FT * FT * Math.sin(k * Math.PI / 20)]);
+    const r = look.rules.gimmeFt * FT, ring = Array.from({ length: 41 }, (_, k) => [look.cup[0] + r * Math.cos(k * Math.PI / 20), look.cup[1] + r * Math.sin(k * Math.PI / 20)]);
     line(ring, "rgba(255,255,255,.85)", 1.6, zoom, [5, 5]);
   }
 
@@ -211,7 +213,7 @@ export function createScene(canvas, tag) {
     if (look.major) return;
     tag.hidden = false;
     const ahead = Math.cos(a) * cam.ux + Math.sin(a) * cam.uy > 0.5; // past 60 degrees the inches run off
-    tagText(m / FT, (height(look.hole, ...end) - height(look.hole, ...ball)) / IN, ahead ? breakIn(ball, look.cup, [Math.cos(a), Math.sin(a)]) : null).forEach((text, k) => { tag.children[k].textContent = text; });
+    tagText(m / FT, (height(look.hole, ...end) - height(look.hole, ...ball)) / IN, aimed.words(ahead ? breakIn(ball, look.cup, [Math.cos(a), Math.sin(a)]) : null, look.unit)).forEach((text, k) => { tag.children[k].textContent = text; });
     placeTag(s, cupAt);
   }
 
@@ -341,7 +343,10 @@ export function createScene(canvas, tag) {
     frame = f;
     const zoom = f.zoom ?? 1, cup = onGround(cam, ...look.cup, 0, 0.1);
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (f.phase !== "aim" || !f.aim || look.major) [tag.hidden, tagSpot] = [true, null];
+    if (f.phase !== "aim" || !f.aim || look.major) {
+      [tag.hidden, tagSpot] = [true, null];
+      aimed.clear();
+    }
     if (zoom > 1) {
       const to = onGround(cam, ...(f.focus ?? look.cup)) ?? cup, pull = Math.min(1, (zoom - 1) / 0.6);
       const keep = (v, size, goal) => Math.max(size - (size - v) * zoom, Math.min(v * zoom, v + (goal - v) * pull));
@@ -365,7 +370,7 @@ export function createScene(canvas, tag) {
   return {
     get cam() { return cam; },
     get height() { return H; },
-    /** { hole, ball, cup, major, plain, tint, toward }. `toward` cuts to the cup, looking that way. */
+    /** { hole, ball, cup, major, plain, tint, unit, toward }. `unit` is "cups" or "inches". `toward` cuts to the cup, looking that way. */
     show(next) {
       look = next;
       measure();

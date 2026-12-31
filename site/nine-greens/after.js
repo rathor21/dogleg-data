@@ -1,5 +1,5 @@
 // The screen after a round: the red tile, the golfer, the numbers, sharing, and how the round did against a friend and against everyone.
-import { dayEntry, rankLine, shareText, topShare } from "./greens.js";
+import { RULES, dayEntry, rankLine, shareText, topShare } from "./greens.js";
 import { stopsPicture } from "./maps.js";
 import { likeLine, matchLine, playedLike } from "./people.js";
 import { PLACES } from "./places.js";
@@ -9,6 +9,8 @@ import * as V from "./view.js";
 
 const $ = (id) => document.getElementById(id);
 const ENOUGH = 50; // rounds before the day's numbers say something
+/** The first day of new rules: some of its scores come from the old ones, so the page compares nobody. */
+const mixedDay = (day) => RULES.some((r) => r.key > 1 && r.from === day);
 const sum = (xs) => xs.reduce((a, b) => a + b, 0);
 const fill = (id, html) => {
   $(id).innerHTML = html;
@@ -21,10 +23,11 @@ const golferFor = (number, day, mode, scores) => playedLike(number, `${day}${mod
 /**
  * The part that stands as soon as the last putt drops.
  * round: the finished round. nine: what loadGame gave. standing: the entry that counts when this round does not, else null. friend: a friend's card or "".
+ * rules: the row of RULES the round was played by. A standing entry comes with its own.
  */
-export function showResult({ mode, day, course, nine, round, example, standing, note, friend, tint }) {
+export function showResult({ mode, day, course, nine, round, example, standing, note, friend, tint, rules }) {
   const scores = round.holes.map((h) => h.n), famous = mode === "famous" ? nine.famous : null, missFt = example ? null : missFeet(round.holes);
-  const r = V.result({ mode, scores, missFt, course, shift: nine.shift, famous });
+  const r = V.result({ mode, scores, missFt, course, shift: nine.shift, famous, rules });
   $("level").textContent = r.tile;
   $("level").classList.toggle("is-long", r.tile.length > 3);
   fill("unit", famous ? r.line.replace(famous.player, '<span class="nw">$&</span>').replace(/took \d+\.$/, '<span class="nw">$&</span>') : V.keep(r.line));
@@ -47,12 +50,12 @@ export function showResult({ mode, day, course, nine, round, example, standing, 
   $("stops-box").hidden = Boolean(famous);
   drawStops(round, tint);
   // A round that does not count never goes out as today's score.
-  const sent = standing ? { scores: standing.s, missFt: standing.missFt } : { scores, missFt };
-  const level = V.result({ mode, scores: sent.scores, missFt: sent.missFt, course, shift: nine.shift, famous }).number;
+  const sent = standing ? { scores: standing.s, missFt: standing.missFt, rules: standing.rules } : { scores, missFt, rules };
+  const level = V.result({ mode, scores: sent.scores, missFt: sent.missFt, course, shift: nine.shift, famous, rules: sent.rules }).number;
   const person = famous ? null : golferFor(level, day, mode, sent.scores);
   $("share").textContent = standing ? `Share today's score: ${sum(sent.scores)}` : "Share my score";
-  const text = (top) => shareText(mode, sent.scores, day, sent.missFt, course, nine.shift, person?.name ?? null, top, nine.famous);
-  $("share").dataset.copy = text(standing || !round.rank ? null : topShare(sum(scores), round.rank.totals));
+  const text = (top) => shareText(mode, sent.scores, day, sent.missFt, course, nine.shift, person?.name ?? null, top, nine.famous, sent.rules);
+  $("share").dataset.copy = text(standing || !round.rank || mixedDay(day) ? null : topShare(sum(scores), round.rank.totals));
 }
 
 export function drawStops(round, tint) {
@@ -66,19 +69,19 @@ export function drawStops(round, tint) {
  * How the round did today, from the score service. `sent` is true once this browser has sent it a round. While the answer is on its way its line keeps its place. Without an answer nothing shows.
  * Returns how many of 100 one-putted each hole, for the card, or null.
  */
-export function showField(round, { waiting, leaveOut, sent }) {
-  const rank = round.again ? null : round.rank, scores = round.holes.map((h) => h.n), putts = sum(scores), enough = Boolean(rank) && rank.rounds >= ENOUGH;
+export function showField(round, { day, waiting, leaveOut, sent }) {
+  const mixed = mixedDay(day), got = round.again ? null : round.rank, rank = mixed ? null : got, scores = round.holes.map((h) => h.n), putts = sum(scores), enough = Boolean(rank) && rank.rounds >= ENOUGH;
   const one = scores.length === 1, share = enough ? rank.one_putts.map((n) => Math.min(100, Math.round(100 * n / rank.rounds))) : null;
   let line = "";
   if (rank && !enough) line = rankLine(putts, rank.totals);
   else if (enough && one) line = scores[0] === 1 ? rarest(scores, rank.rounds, rank.one_putts, rank.totals) : `${share[0]} of 100 holed it in one today.`;
   else if (enough) line = rankLine(putts, rank.totals)?.concat(".") ?? rarest(scores, rank.rounds, rank.one_putts, rank.totals);
   fill("rank-line", line);
-  $("rank-line").classList.toggle("is-waiting", waiting && !line);
-  if (waiting && !line) $("rank-line").hidden = false;
+  $("rank-line").classList.toggle("is-waiting", waiting && !mixed && !line);
+  if (waiting && !mixed && !line) $("rank-line").hidden = false;
   fill("crowd", enough ? crowd(rank.totals, putts) : "");
   fill("rank-more", enough ? `${V.roundsLine(rank.rounds)}${one ? "" : ` ${V.ONES_NOTE}`}` : "");
-  $("sent").hidden = !rank && !leaveOut;
+  $("sent").hidden = !got && !leaveOut;
   $("stored").textContent = leaveOut ? (sent ? "We send no more rounds. The ones we have stay until you press Delete my scores." : "Your scores stay in this browser.") : "We keep your putts under a random id. No name.";
   return one ? null : share;
 }

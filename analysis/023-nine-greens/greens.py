@@ -29,8 +29,9 @@ for _p in ("012-putting-speed", "015-make-putt"):
 import makeputt  # noqa: E402
 import putt  # noqa: E402
 
+EASIER_FROM = "20261231"  # the first day of the easier rules. greens.js has the same line
 LENGTHS = {"regular": (8, 14, 5, 25, 10, 4, 12, 35, 6), "major": (10, 20, 6, 30, 14, 8, 25, 12, 40)}
-STIMP = {"regular": 10, "major": 12}
+STIMP = {"regular": 10, "major": 12}  # of the first rules, as are GIMME_FT and COUNT_IN: RULES has today's
 GIMME_FT = 2
 MOST = 9  # putts on one hole
 COUNT_IN = 1.5  # inches of aim for each sideways arrow, on a putt of 8 to 14 ft
@@ -38,12 +39,13 @@ COUNT_IN = 1.5  # inches of aim for each sideways arrow, on a putt of 8 to 14 ft
 FT, IN, RH = putt.FT, putt.IN, putt.RH
 KG = 5 / 7 * putt.G
 CUP_IN = 2.125  # hole radius, in (015 S1)
-COUNT_STEPS = ((7.95, 1.0), (14.5, COUNT_IN), (math.inf, 2.5))  # below this many feet, inches an arrow: a longer putt breaks more
+COUNT_TO = (7.95, 14.5)  # feet: an arrow is worth more on a longer putt, which breaks more
 PAST_FT = 1  # the dot carries this far past
 SQUARE = 3 * FT
 WILD_DEG = 45  # past this, the advice gives no inches
 SOLVE_PAST = 18 * IN  # the putt we call right would finish 18 in past an open hole
 OFF_GREEN = 3  # times the friction, a design choice
+SHORT = 8 * FT  # a cup that catches from farther out does it in full up to here, and less and less past it
 
 DT = 1 / 200
 MAX_STEPS = 12000  # 60 s
@@ -139,26 +141,48 @@ def _curve():
     return ((9, BEST), *real, *STRETCH)
 
 
-def _handicap(x):
+def _handicap(curve, x):
     """The curve at `x` putts, in straight lines. Outside the rows the end lines run on."""
     k = 1
-    while k < len(CURVE) - 1 and x > CURVE[k][0]:
+    while k < len(curve) - 1 and x > curve[k][0]:
         k += 1
-    (a, p), (b, q) = CURVE[k - 1], CURVE[k]
+    (a, p), (b, q) = curve[k - 1], curve[k]
     return p + (q - p) * (x - a) / (b - a)
 
 
 CURVE = _curve()
 
+# What makes a putt easy or hard, by day: each row holds from its first day until the next row's. Only this game uses them. The keys are greens.js's.
+# `cup` is how many times the real hole's radius takes a ball from inside 8 feet: see _catches. `gimmeFt` is how near the next putt is given.
+# `countIn` is inches of aim for each arrow, by length. `curve` is the scale of levels, putts and handicap.
+RULES = (
+    {"key": 1, "from": "20261230", "stimp": STIMP, "gimmeFt": {"regular": GIMME_FT, "major": 0}, "cup": {"regular": 1, "major": 1},
+     "countIn": (1, COUNT_IN, 2.5), "curve": CURVE},
+    {"key": 2, "from": EASIER_FROM, "stimp": {"regular": 9, "major": 12}, "gimmeFt": {"regular": 3, "major": 0}, "cup": {"regular": 1.3, "major": 1},
+     "countIn": (1, 1.5, 2), "curve": ((9, BEST), (12, -5), (13, 0), (19, 30))},
+)
 
-def level(mode, putts, miss_ft=None, shift=0):
+
+def rules_for(day, key=None):
+    """The row a day is played by, or the row named by `key`: a round keeps the rules it began with."""
+    named = [r for r in RULES if r["key"] == key]
+    return (named or [r for r in RULES if r["from"] <= day] or RULES[:1])[-1]
+
+
+def game_rules(rules, mode):
+    """The row's values for one game. Famous putts and Practice play by the regular nine's."""
+    m = "major" if mode == "major" else "regular"
+    return {"key": rules["key"], **{k: rules[k][m] for k in ("stimp", "gimmeFt", "cup")}}
+
+
+def level(mode, putts, miss_ft=None, shift=0, rules=RULES[0]):
     """The putts and the average distance left by the first putts that missed make the number. The number picks the name.
 
-    `shift` is `famous_shift` of the putt on hole 9.
+    `shift` is `famous_shift` of the putt on hole 9. `rules` is the row the round was played by.
     """
     t = 0.5 if miss_ft is None else max(0, min(1, (miss_ft - MISS_BEST) / MISS_SPAN))
     x = putts - (MAJOR_EXTRA if _mode(mode) == "major" else 0) - shift + MISS_WORTH * (t - 0.5)
-    number = max(BEST, _half_up(_handicap(x)))
+    number = max(BEST, _half_up(_handicap(rules["curve"], x)))
     if number > WORST:
         number = None
     _, _, key, name, tagline = LEVELS[-1] if number is None else next(r for r in LEVELS if number <= r[1])
@@ -172,13 +196,13 @@ def famous_shift(ft):
     return cost(ft) - cost(NINTH_FT)
 
 
-def band_putts(mode):
+def band_putts(mode, rules=RULES[0]):
     """The fewest and most putts that can land in each group, over any misses. For the table on the page."""
     out = []
     for lo, hi, key, _, _ in LEVELS:
         fits = []
         for n in range(9, 9 * MOST + 1):
-            a, b = (level(mode, n, ft)["number"] for ft in (MISS_BEST, MISS_BEST + MISS_SPAN))
+            a, b = (level(mode, n, ft, 0, rules)["number"] for ft in (MISS_BEST, MISS_BEST + MISS_SPAN))
             if (b is None) if lo is None else a is not None and a <= hi and (b is None or b >= lo):
                 fits.append(n)
         out.append({"key": key, "fewest": fits[0], "most": fits[-1]})
@@ -199,9 +223,9 @@ def golfer(lv):
     return "a scratch golfer" if n == 0 else f"{'an' if n in (8, 11, 18) else 'a'} {tile(n)} handicap"
 
 
-def result_line(mode, putts, miss_ft=None, course=None, shift=0):
+def result_line(mode, putts, miss_ft=None, course=None, shift=0, rules=RULES[0]):
     where = f"at {course}." if course else "on today's mix."
-    return f"You putted like {golfer(level(mode, putts, miss_ft, shift))} {where}"
+    return f"You putted like {golfer(level(mode, putts, miss_ft, shift, rules))} {where}"
 
 
 def famous_line(putts, player, took=1):
@@ -215,7 +239,7 @@ def share_link(mode, day, scores):
     return f"{SITE}?d={day}{'' if mode == 'regular' else f'&m={mode}'}&c={''.join(str(s) for s in scores)}"
 
 
-def share_text(mode, scores, day, miss_ft=None, course=None, shift=0, person=None, top=None, famous=None):
+def share_text(mode, scores, day, miss_ft=None, course=None, shift=0, person=None, top=None, famous=None, rules=RULES[0]):
     """Five lines, words before the squares. `person` is the known golfer at this level, and past 30 the nickname stands instead. `top` is top_share.
     `famous` is the row of famous.json: the putt itself in Famous putts, the 9th in the regular nine. Holing that 9th adds a line."""
     squares = "".join("⛳" if s == 1 else "🟢" if s == 2 else "⚪" for s in scores)
@@ -230,7 +254,7 @@ def share_text(mode, scores, day, miss_ft=None, course=None, shift=0, person=Non
         else:
             where = ", The Major on the Saturday mix" if _mode(mode) == "major" else ", the Saturday mix"
         what = f"Nine Greens{where}: {sum(scores)} putts"
-        lv = level(mode, sum(scores), miss_ft, shift)
+        lv = level(mode, sum(scores), miss_ft, shift, rules)
         also = f" Like {person}." if person and lv["number"] is not None else "" if lv["key"] == "scratch" else f" {lv['name']}."
         said = f"I putted like {golfer(lv)}.{also}"
         if mode == "regular" and famous and scores[8] == 1:
@@ -284,7 +308,10 @@ def dot_speed(dot_ft, stimp):
 
 
 def grade(hole_ft, pull_ft, pull_deg, right_ft, right_deg, reached):
-    """Pace and aim apart, each against the putt that goes in. Degrees count up to the left. The words give inches at the hole."""
+    """Pace and aim apart, each against the putt that goes in. Degrees count up to the left. The words give inches at the hole.
+
+    `off_in` is how far the aim has to move there, plus is left, 0 when it was good and None when it was far off.
+    """
     pull = f"pull to {_half_up(right_ft)} ft"
     if not reached and pull_ft < right_ft:
         pace = "short"
@@ -300,7 +327,9 @@ def grade(hole_ft, pull_ft, pull_deg, right_ft, right_deg, reached):
     else:
         aim = "left" if d > 0 else "right"
         turn = f"{'far' if off == math.inf else f'{_half_up(off)} in'} more {aim}"
-    return {"pace": pace, "aim": aim, "text": f"Pace: {said}. Aim: {turn}."}
+    pace_text = f"Pace: {said}."
+    off_in = 0 if aim == "good" else None if off == math.inf else off if aim == "left" else -off
+    return {"pace": pace, "aim": aim, "text": f"{pace_text} Aim: {turn}.", "pace_text": pace_text, "off_in": off_in}
 
 
 # ---------------------------------------------------------------- the ground
@@ -340,9 +369,16 @@ def _hyp(x, y):
     return math.sqrt(x * x + y * y)
 
 
-def roll(ground, ball, v, hole=None, stimp=10):
+def _catches(d, cup):
+    """How far from the middle of the hole a ball from `d` meters away can still drop. `cup` holds in full to 8 feet and fades with the
+    square of the distance: a short putt is easier than a real one, and a bomb stays a bomb."""
+    return RH * (1 + (cup - 1) * (1 if d <= SHORT else (SHORT / d) * (SHORT / d)))
+
+
+def roll(ground, ball, v, hole=None, stimp=10, cup=1):
     """The ball from `ball` at velocity `v`, m/s, to a stop or the cup. Path rows are t, x, y, speed."""
     dec = putt.decel_level(stimp)
+    catch = 0 if hole is None else _catches(_hyp(hole[0] - ball[0], hole[1] - ball[1]), cup)
     x, y = float(ball[0]), float(ball[1])
     vx, vy = float(v[0]), float(v[1])
     t = 0.0
@@ -373,7 +409,7 @@ def roll(ground, ball, v, hole=None, stimp=10):
             q = 0 if q == 0 else ((hole[0] - x) * dx + (hole[1] - y) * dy) / q
             q = 0 if q < 0 else 1 if q > 1 else q
             off = _hyp(x + q * dx - hole[0], y + q * dy - hole[1])
-            if off < RH and sp <= putt.VC0 * (1 - (off / RH) * (off / RH)):
+            if off < catch and sp <= putt.VC0 * (1 - (off / catch) * (off / catch)):
                 holed = True
                 x, y = float(hole[0]), float(hole[1])
                 path.append((t + DT, x, y, 0.0))
@@ -430,7 +466,7 @@ def _line_up(ground, ball, hole, stimp, v, start):
     return (a0, r0) if abs(m0) < 0.01 else None
 
 
-def solve(ground, ball, hole, stimp):
+def solve(ground, ball, hole, stimp, cup=1):
     """The launch velocity that goes in near the middle and would finish 18 in past an open hole."""
     dx, dy = hole[0] - ball[0], hole[1] - ball[1]
     d = _hyp(dx, dy)
@@ -450,7 +486,7 @@ def solve(ground, ball, hole, stimp):
             continue
         a, r = got
         past = _hyp(r["end"][0] - hole[0], r["end"][1] - hole[1])
-        if roll(ground, ball, (v * math.cos(a), v * math.sin(a)), hole, stimp)["holed"]:
+        if roll(ground, ball, (v * math.cos(a), v * math.sin(a)), hole, stimp, cup)["holed"]:
             if best is None or abs(past - SOLVE_PAST) < best[0]:
                 best = (abs(past - SOLVE_PAST), a, v)
             if best[0] < 0.05:
@@ -466,9 +502,9 @@ def solve(ground, ball, hole, stimp):
     return best[2] * math.cos(best[1]), best[2] * math.sin(best[1])
 
 
-def count_in(ft):
+def count_in(ft, rules=RULES[0]):
     """Inches of aim for each sideways arrow, on a putt this long."""
-    return next(inches for below, inches in COUNT_STEPS if ft < below)
+    return rules["countIn"][sum(ft >= to for to in COUNT_TO)]
 
 
 def break_in(ball, hole, v):
@@ -484,7 +520,7 @@ def side_word(aim_in):
     return None if abs(aim_in) < CUP_IN else "right" if aim_in > 0 else "left"
 
 
-def count_read(ground, ball, hole):
+def count_read(ground, ball, hole, rules=RULES[0]):
     """The lesson: arrows in the 3-foot squares from the cup's back to the ball's. Plus means aim left."""
     dx, dy = hole[0] - ball[0], hole[1] - ball[1]
     d = _hyp(dx, dy)
@@ -500,7 +536,7 @@ def count_read(ground, ball, hole):
         squares.append(s if across > 0 or s == 0 else -s)
         c -= SQUARE
     count = sum(squares)
-    return {"squares": squares, "count": count, "aim_in": count * count_in(d / FT)}
+    return {"squares": squares, "count": count, "aim_in": count * count_in(d / FT, rules)}
 
 
 def square_slope(ground, ball, ux, uy, along, right):
