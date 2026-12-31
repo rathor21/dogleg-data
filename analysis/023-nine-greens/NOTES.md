@@ -25,10 +25,6 @@ Cut to the lessons. The tables and figures are in this file's history, at `af691
 - `parity.mjs` tests putts in 36 directions, since a swap of x and y passed when all ran along x.
 - `results/nines.csv` is kept by hand, though `CONTRACT.md` lists it under the export.
 
-## Score sending held, then turned on (2026-12-30, issue 220)
-
-- PR #222 stopped the page on main from sending rounds, because the live score service wanted `player` and that page sent `code`. The second release sends `player` and its privacy text names the request logs, so the hold (`SENDING` in `memory.js`) is gone.
-
 ## The second release: front and center
 
 - 2026-12-30. Sunny asked for the game to lead the site. [SPEC_2.md](SPEC_2.md) is the spec. Agents built it side by side, one writer for each file. What was built:
@@ -91,9 +87,9 @@ Cut to the lessons. The full text is in this file's history, at `cfe79d3`.
 
 ## After the gate on PR #235
 
-- 2026-12-30, conductor. Held sideways, a phone now shows the source line beside the green, from the second putt on. It used to start under the first screen. The rows above it are `min-content`: with `auto` rows Chromium stretched the last one by the height of the help line and pushed the games down.
-- Left as it is: the row of games stays under the green on a phone held sideways, as `.impeccable.md` says, and the first putt of a round keeps its source line below, since How to play fills that space.
-- The story over a famous putt sits on a darker ground, so the flagpole no longer shows through the words. The alt text of 023-01, 023-04 and 023-05 names only what all three pictures show.
+Cut to the lesson. The full text is in this file's history, at `8043cef`.
+
+- Held sideways, a phone shows the source line beside the green. Chromium stretched the last `auto` row by the height of the help line, so those rows are `min-content`.
 
 ## The aim is the player's to find
 
@@ -119,18 +115,11 @@ Cut to the lessons. The full text is in this file's history, at `cfe79d3`.
 
 ## More golfers at the high end
 
-- 2026-12-31. Sunny asked for more famous golfers at the higher handicaps, since the game is hard. The score database held three rounds of the regular nine and one of The Major, all from December 30. The regular nine took 17, 20 and 22 putts, and The Major 20. On that day's shift 20 putts is 28 to past 30 and 22 is past 30 whatever the misses. That is four rounds, so it says little about the scale.
-- Eleven people joined from 15 up, most of them known away from golf ([PEOPLE.md](PEOPLE.md)). Past 30 now draws on five people and not three, from 25 up.
-- A level now widens until its people are of two kinds. Level 19 had six people of one kind.
-- The level scale is untouched. Check it once there are 50 rounds or more.
+- 2026-12-31. Eleven people joined from 15 up, most of them known away from golf ([PEOPLE.md](PEOPLE.md)). A level widens until its people are of two kinds. The level scale was untouched. Check it once there are 50 rounds or more.
 
 ## After the gate on PRs #248 and #249
 
-- 2026-12-31, conductor. A link to yesterday's famous putt said "Today's famous putt" over the story. **First wrong step:** `tale()` in `view.js` got the game and not the day. It says "A famous putt" on any other day, and the line above names the day. `nine-greens-check.mjs` opens both and fails on the old code.
-- The event has more room under the golfer's name on the story, and the story has more under the name on the result.
-- Left as it is: the 320 x 568 help row, and the event beside the name on a phone held sideways, where the story has no room to spare.
-- The first try at that room pushed one story's rows down 4 px at 359 x 641. The card gave the 4 px back from its padding.
-- `check.mjs nine-greens --queue`: 57 data files match, parity OK, 427 tests passed, 102 page states, 97 queue entries, exit 0. `nine-greens-check.mjs`: 1,056 states, 0 problems. `measure.mjs --gate` and `width-check.mjs`: exit 0.
+- `tale()` in `view.js` got the game and not the day, so a link to yesterday's famous putt said "Today's". `nine-greens-check.mjs` opens both.
 
 ## Easier, on purpose
 
