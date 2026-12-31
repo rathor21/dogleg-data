@@ -51,8 +51,6 @@ export function createQuality({ start = null, pinned = null, pace = 1000 / 60, a
   };
   return {
     get level() { return level; },
-    get slow() { return slow(); },
-    set pace(ms) { pace = ms; },
     /** The cost of frames at this level, timed before the view is shown. True when the answer is final and the level may be shown. */
     trial(costs) {
       if (pinned !== null) return true;

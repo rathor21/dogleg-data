@@ -6,11 +6,12 @@ import { FT, breakIn, countRead, dayEntry, dayNumber, dotSpeed, gameRules, grade
 import { drawStops, showField, showNext, showResult, tick } from "./after.js";
 import { burst, showCard, showSign, showTale } from "./board.js";
 import { loadGame, loadJson } from "./course.js";
+import { createFinish } from "./finish.js";
 import { showTints } from "./folds.js";
 import { drawMaps } from "./maps.js";
 import { KEY, MOST, freshRound, openMemory, rankOf } from "./memory.js";
 import { listen } from "./pull.js";
-import { HOLES, missFeet } from "./record.js";
+import { HOLES, missFeet, newBest } from "./record.js";
 import { PACE_ZOOM, watch } from "./rolling.js";
 import { createScene } from "./scene.js";
 import { sendRound } from "./service.js";
@@ -24,6 +25,7 @@ const still = matchMedia("(prefers-reduced-motion: reduce)");
 
 const memory = openMemory(), set = memory.settings;
 const scene = createScene($("view"), $("tag")), sound = createSound({ on: set.sound });
+const finale = createFinish({ scene, sound, view: $("view"), quiet: () => phase === "aim" && !aim });
 const dayOf = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
 const localDay = () => dayOf(new Date());
 const later = (day, n) => new Date(+day.slice(0, 4), day.slice(4, 6) - 1, +day.slice(6) + n);
@@ -39,6 +41,7 @@ let help = () => ""; // the line of help over the putt on screen, in the unit of
 let calm = 0; // a tap on the green before this time is one too many
 let run = 0; // goes up when a roll or a pause must not go on
 let frame = 0;
+let best = false; // the round that has just ended has fewer putts than any before it
 const examples = {}; // rounds opened with r=, by mode. Never saved, never sent.
 const replaying = { ...history.state?.replaying }; // the games whose replay is on screen: a reload comes back to it, a new visit to the round that counts
 const asked = new Set(), waiting = new Set(); // rounds sent to the score service since the page opened, and those it has not answered
@@ -57,6 +60,10 @@ const standing = () => (round.again ? memory.done(day, mode) : null);
 const newcomer = () => !set.practiced && !examples[mode] && !memory.list.length && !memory.before;
 /** The first putt of a player's first round: the arrows and one line of help, without the help buttons and the green speed. */
 const fresh = () => mode === "regular" && k === 0 && !round.strokes && !round.holes.length && newcomer();
+/** The first putt of the day's nine, and the famous putt that ends it, in a round that can count. */
+const scoring = () => mode === "regular" && live() && !round.again && !round.strokes;
+const opens = () => scoring() && k === 0 && phase === "aim";
+const ninth = () => scoring() && k === 8 && Boolean(hole.famous);
 const say = (text) => { $("say").innerHTML = V.keep(text); };
 function enter(next) {
   phase = next;
@@ -78,6 +85,7 @@ async function open(next, { notice = "", focus = false } = {}) {
   cancelAnimationFrame(frame);
   hands.drop();
   sound.stop();
+  finale.stop();
   if (phase === "over") scrollTo(0, 0);
   enter("load");
   mode = next;
@@ -154,6 +162,8 @@ function tee(notice = "") {
   help = () => (notice ? `${notice} ${words()}` : words());
   say(help());
   showTale(hole.famous && !round.strokes && !round.again ? V.tale(hole.famous, { mode, now: day === today }) : null);
+  finale.tee();
+  if (k === count() - 1 && live() && !round.again) finale.near(() => phase === "aim" && ninth());
 }
 
 function address() {
@@ -269,8 +279,9 @@ function settle({ r, path, a, m, strokes, lie, left, gimme, picked, stop, side, 
   if (r.holed && strokes === 1) sound.onePutt(still.matches ? 0.8 : 0);
   const matched = r.holed && strokes === 1 && hole.famous;
   call(matched ? V.beside(matched, 1).replace(". ", ".\n") : V.call({ holed: r.holed, gimme, first: strokes === 1, short: stop.y < 0, left, ft, side: helped && side }));
-  if (matched && !still.matches) burst(memory.tint().flag);
   scene.draw(r.holed && !still.matches ? undefined : { phase, at: r.end, trail: path, right: helped ? best.path : null, holed: r.holed, zoom: still.matches ? 1 : 1 + PACE_ZOOM, focus: r.end });
+  if (matched && ninth()) finale.fireworks({ box: $("play"), flag: memory.tint().flag, hole });
+  else if (matched && !still.matches) burst(memory.tint().flag);
   card();
   if (down) {
     say(V.afterHole({ mode, putts: round.holes[k].n, gimme, picked, grade: said(), last, famous: hole.famous }));
@@ -311,6 +322,7 @@ function complete() {
   if (!round.again) {
     const s = scoresOf(round), h = mode === "famous" ? null : rankOf(mode, s.reduce((a, b) => a + b, 0), missFeet(round.holes), nine.shift, row());
     counted = memory.finish({ d: day, m: mode, s, h }, live());
+    best = counted && newBest(memory.list, { d: day, m: mode, s }, row().key, (e) => memory.round(e.d, e.m)?.rules ?? rulesFor(e.d).key, memory.before);
     round.again = live() && !counted; // another tab finished first
   }
   keep();
@@ -364,6 +376,7 @@ function yours() {
 }
 
 function finish() {
+  finale.stop();
   enter("over");
   run++;
   cancelAnimationFrame(frame);
@@ -372,6 +385,8 @@ function finish() {
   if (!round.again && live()) send(day, mode);
   score();
   scrollTo(0, 0);
+  if (best) finale.fireworks({ box: $("level").closest(".verdict"), flag: memory.tint().flag });
+  best = false;
 }
 
 function score() {
@@ -622,6 +637,7 @@ async function begin() {
   day = start.d;
   entry = dayEntry(calendar, day);
   memory.openDay(day);
+  if (day === today) finale.open(day, opens);
   if (start.r) examples[start.m] = { ...freshRound(), holes: V.exampleHoles(start.r) };
   const wanted = new URLSearchParams(location.search).get("d"), astray = start.c && wanted !== null && wanted !== day, ahead = astray && dayNumber(wanted) !== null && wanted > day;
   if (start.c && !astray) friend = { mode: start.m, card: start.c };

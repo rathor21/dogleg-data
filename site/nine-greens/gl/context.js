@@ -13,7 +13,7 @@ export function openContext(canvas, anyKind) {
 }
 
 export function createKit(gl) {
-  const spent = { draws: 0, triangles: 0, mostDraws: 0, mostTriangles: 0, textureBytes: 0, bufferBytes: 0 }, sizes = new Map();
+  const spent = { draws: 0, triangles: 0, textureBytes: 0, bufferBytes: 0 }, sizes = new Map();
   const quick = gl.getExtension("KHR_parallel_shader_compile"), sharp = gl.getExtension("EXT_texture_filter_anisotropic");
   const note = (what, thing, bytes) => {
     spent[what] += bytes - (sizes.get(thing) ?? 0);
@@ -83,7 +83,7 @@ export function createKit(gl) {
     return v;
   }
 
-  function texture(w, h, { repeat = false, data = null, crisp = 0 } = {}) {
+  function texture(w, h, { repeat = false, crisp = 0 } = {}) {
     const t = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, t);
     gl.texStorage2D(gl.TEXTURE_2D, Math.floor(Math.log2(Math.max(w, h))) + 1, gl.RGBA8, w, h);
@@ -91,7 +91,7 @@ export function createKit(gl) {
     for (const [k, v] of [[gl.TEXTURE_WRAP_S, wrap], [gl.TEXTURE_WRAP_T, wrap], [gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     if (sharp && crisp) gl.texParameterf(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(crisp, gl.getParameter(sharp.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
     note("textureBytes", t, Math.round(w * h * 4 * 4 / 3));
-    const out = {
+    return {
       t, w, h,
       fill(bytes) {
         gl.bindTexture(gl.TEXTURE_2D, t);
@@ -99,8 +99,6 @@ export function createKit(gl) {
         gl.generateMipmap(gl.TEXTURE_2D);
       },
     };
-    if (data) out.fill(data);
-    return out;
   }
 
   /** Lets `paint` draw into a texture, then makes its smaller copies. */

@@ -1,6 +1,6 @@
 // The 3D view: the green as a surface, one pass a frame, seen from where the player aims and then from behind the ball.
 // front.js loads it, warms it and decides when it is on screen. scene.js draws the arrows, the aim line and the numbers over it.
-import { DT, FT, GIMME_FT, RH, slope } from "../greens.js";
+import { DT, FT, RH, slope } from "../greens.js";
 import { STEEPER, behindBall } from "../camera.js";
 import { aimAt, copyCam, follow, freshCam, glide, planGlide, planRoll, poleGap } from "./camera.js";
 import { createKit, openContext } from "./context.js";
@@ -38,7 +38,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
   let surface = null; // the height of the ground of this hole, as drawn
   let plan = null, planned = null, back = null, began = 0; // the camera of the putt under way, and of the way back
   const cam = freshCam(), was = new Float64Array(3), rot = new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]);
-  let frame = null, wave = 0, spin = 0;
+  let frame = null, wave = 0, spin = 0, act = null; // act: a finish/ show
   const numbers = new Float32Array(S.FRAME.length * 4), slot = Object.fromEntries(S.FRAME.map((name, i) => [name, numbers.subarray(i * 4, i * 4 + 4)]));
   const programs = {}, shapes = {}, buffers = {}, textures = {}, ribbons = { trail: createRibbon(), right: createRibbon(), ring: createRibbon() }, laid = { trail: null, right: null, ring: null };
   const ground = { hole: null, box: { near: null, far: null }, reach: {}, counts: { survey: 0, land: 0 }, trees: 0, planted: false, low: 0, rise: 1, line: null };
@@ -171,6 +171,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
   function show(next) {
     const is = (a, b) => a[0] === b[0] && a[1] === b[1], same = look?.hole.z_mm === next.hole.z_mm && ground.hole === next.hole.z_mm, moved = same && planned && is(next.cup, look.cup) && !is(next.ball, look.ball); // the next putt at the same cup
     look = next;
+    act = null;
     if (!ready) return;
     if (!same) for (const _ of survey(next.hole));
     home = behindBall(next.hole, next.ball, next.cup, W, H);
@@ -222,7 +223,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
   }
 
   function layRing() {
-    const r = (look.rules?.gimmeFt ?? GIMME_FT) * FT, key = `${look.cup},${r}`;
+    const r = look.rules.gimmeFt * FT, key = `${look.cup},${r}`;
     if (laid.ring === key || !r) return;
     lay("ring", circle(look.cup, r), key);
   }
@@ -233,9 +234,17 @@ export function createDeep({ canvas, anyKind, level: first }) {
     buffers[name].patch(ribbons[name].data, ribbons[name].count * LINE_FLOATS);
   }
 
-  const settled = () => !back;
+  const settled = () => !back && !act;
   function snap() {
+    play(null);
     if (back) snapHome();
+  }
+  /** Gives a show the frames, or takes them back with the light as it was. */
+  function play(next) {
+    if (act === next) return;
+    act = next;
+    dirty = true;
+    setMood();
   }
 
   /** Takes what is happening and moves the camera to it. Draws when the picture has changed. `now` is the time of the frame, ms. */
@@ -259,7 +268,8 @@ export function createDeep({ canvas, anyKind, level: first }) {
       if (t >= 1) snap();
       dirty = true;
     }
-    if (dirty) render();
+    if (act && !act.step(now, cam)) play(null);
+    if (dirty || act) render();
   }
 
   // ---------------------------------------------------------------- one frame
@@ -275,7 +285,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
     spot.z = surface(...cup);
     spot.gx = gx * STEEPER;
     spot.gy = gy * STEEPER;
-    spot.radius = RH * (look.rules?.cup ?? 1);
+    spot.radius = RH * look.rules.cup;
     spot.slope = plain || major ? 0 : mood.slope;
     four("sun", ...SUN, mood.night);
     four("line", ...ground.line);
@@ -350,7 +360,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
     gl.disable(gl.BLEND);
     gl.clear(gl.DEPTH_BUFFER_BIT);
 
-    use("ground");
+    use("ground", act?.ground);
     bind(1, textures.grass);
     piece("survey", "near", 0);
     piece("land", "far", 1);
@@ -378,10 +388,8 @@ export function createDeep({ canvas, anyKind, level: first }) {
     if (behind) drawBall(0);
     if (shown > 0.01) drawFlag(q);
     if (hasBall && !behind) drawBall(falls ? 1 : 0);
-    // Sparks and other lights would go here: added on, last, and tested against the ground.
+    act?.paint?.(paint, shapes.none);
     gl.bindVertexArray(null);
-    spent.mostDraws = Math.max(spent.mostDraws, spent.draws);
-    spent.mostTriangles = Math.max(spent.mostTriangles, spent.triangles);
   }
 
   let along = 0;
@@ -409,8 +417,8 @@ export function createDeep({ canvas, anyKind, level: first }) {
   }
 
   let on = null;
-  function use(name) {
-    on = programs[name];
+  function use(name, other) {
+    on = other ?? programs[name];
     gl.useProgram(on.p);
     return on.at;
   }
@@ -462,7 +470,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
   }
 
   return {
-    warm, trial, size, refit, show, draw, settled, snap,
+    warm, trial, size, refit, show, draw, settled, snap, play, kit, slot,
     get level() { return level; },
     set level(n) {
       if (n === level) return;

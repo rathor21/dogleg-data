@@ -54,7 +54,7 @@ export function withDepth(canvas, flat) {
       deep.show(look);
       const mine = deep;
       let from = await calm();
-      for (const wait of deep.warm()) {
+      for (const steps of [deep.warm(), view.extra?.(deep) ?? []]) for (const wait of steps) {
         const ms = performance.now() - from;
         seen.sliceMs = Math.max(seen.sliceMs, ms);
         if (ms < SLICE_MS && !wait) continue; // short steps share a frame
@@ -123,6 +123,7 @@ export function withDepth(canvas, flat) {
     deep.draw(frame, performance.now());
     flat.over(true, still.matches ? 0 : FADE_MS);
     flat.draw(frame);
+    view.entered?.();
     loop();
   }
 
@@ -197,11 +198,14 @@ export function withDepth(canvas, flat) {
     change(quality.frame(ms), "frames were failing");
   }
 
-  return {
+  // finish.js may set extra(deep), steps to take before 3D shows, and entered(), called then.
+  const view = {
     get cam() { return flat.cam; },
     get height() { return flat.height; },
     /** True while the 3D view runs: the ball rolls on into the cup and nothing cuts. */
     get glides() { return live; },
+    /** The 3D view while it runs. */
+    get deep() { return live ? deep : null; },
     settled: () => !live || deep.settled(),
     show(next) {
       look = next;
@@ -240,6 +244,7 @@ export function withDepth(canvas, flat) {
       meter?.();
     },
   };
+  return view;
 
   /** The putt is over. If its frames were slow the next one is plainer. The change waits until the words are up. */
   function judge() {
@@ -283,7 +288,7 @@ function createMeter(canvas, seen, budget) {
   const line = document.createElement("output");
   line.style.cssText = "position:absolute;right:0;bottom:0;z-index:2;padding:2px 6px;background:#073a28cc;color:#fff;font:14px/1.3 monospace;pointer-events:none;white-space:pre";
   canvas.parentElement.append(line);
-  globalThis.nineView = Object.defineProperties({ budget }, Object.fromEntries(Object.keys(seen).map((k) => [k, { get: () => seen[k], enumerable: true }])));
+  globalThis.nineView = Object.assign(seen, { budget });
   let shown = 0;
   return () => {
     const now = performance.now(), { counts: c, frames } = seen;

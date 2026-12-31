@@ -2,7 +2,7 @@
 // The recipes are cut down from launch/023-social/nye-story/soundkit.py.
 // Browsers keep a page silent until the reader touches it, so the first touch wakes a sound that was left on.
 
-const TAP = 0.45, CUP = 0.4, ONE = 0.22; // loudest sample of each, of 1
+const TAP = 0.45, CUP = 0.4, ONE = 0.22, POP = 0.16; // loudest sample of each, of 1
 const ROLL = 0.24; // how loud the grass is under a fast ball
 const FAST = 4.5; // m/s, a very long putt
 const WAKE = ["pointerdown", "pointerup", "touchend", "keydown", "click"]; // which of them counts as a touch differs by browser
@@ -64,6 +64,17 @@ function bakeOne(out, rate) {
   for (const [at, hz] of NOTES) strike(out, rate, at, 1, [[hz, 1, 0.14], [2 * hz, 0.1, 0.07], [3.98 * hz, 0.25, 0.035]]);
 }
 
+/** A firework a long way off: a low thump, then a crackle that thins out. */
+function bakePop(out, rate) {
+  strike(out, rate, 0, 1, [[62, 1, 0.09], [118, 0.5, 0.05]]);
+  let low = 0;
+  for (let i = 0; i < out.length; i++) {
+    const t = i / rate, x = Math.random() * 2 - 1;
+    low += 0.12 * (x - low); // the rush of air
+    out[i] += 1.6 * low * Math.exp(-t / 0.09) + (Math.random() < 70 / rate ? 0.5 * x * Math.exp(-t / 0.3) * Math.min(1, t / 0.08) : 0);
+  }
+}
+
 /** Brushed grass, two seconds that loop: soft hiss with grains in it, and a flutter that comes round whole. */
 function bakeGrass(out, rate) {
   const n = out.length, seam = Math.round(0.05 * rate), raw = new Float32Array(n + seam), soft = 1 - Math.exp(-2 * Math.PI * 1500 / rate);
@@ -104,7 +115,7 @@ export function createSound({ on = false, make = Context && (() => new Context()
       if (peak) finish(out, ctx.sampleRate, peak);
       return buffer;
     };
-    sounds = { tap: bake(0.2, bakeTap, TAP), cup: bake(0.6, bakeCup, CUP), one: bake(0.7, bakeOne, ONE), grass: bake(2, bakeGrass) };
+    sounds = { tap: bake(0.2, bakeTap, TAP), cup: bake(0.6, bakeCup, CUP), one: bake(0.7, bakeOne, ONE), pop: bake(0.9, bakePop, POP), grass: bake(2, bakeGrass) };
   }
 
   /** Runs inside a touch or a key press, the one place a browser lets sound start. */
@@ -195,6 +206,8 @@ export function createSound({ on = false, make = Context && (() => new Context()
     /** The ball in the cup, `after` seconds from now. */
     drop(after = 0) { if (ready()) start(sounds.cup, [], after); },
     onePutt(after = 0) { if (ready()) start(sounds.one, [], after); },
+    /** One shell of the fireworks, `after` seconds from now. */
+    pop(after = 0) { if (ready()) start(sounds.pop, [], after); },
     stop,
   };
 }
