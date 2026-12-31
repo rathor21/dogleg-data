@@ -1,0 +1,192 @@
+// The sounds of a putt, made in the browser: a tap, the roll, the cup and a few notes for a one-putt. No files.
+// The recipes are cut down from launch/023-social/nye-story/soundkit.py.
+// Browsers keep a page silent until the reader touches it, so the first touch wakes a sound that was left on.
+
+const TAP = 0.45, CUP = 0.4, ONE = 0.22, ROLL = 0.16; // loudest sample of each, of 1
+const FAST = 4.5; // m/s, a very long putt
+const WAKE = ["pointerdown", "pointerup", "touchend", "keydown", "click"]; // which of them counts as a touch differs by browser
+const WAIT_MS = 500; // a sound asked for this soon after the wake waits for it. A later one is dropped, so none pile up
+
+// ---------------------------------------------------------------- baking
+
+/** Adds a struck body to `out` from second `at`: each mode is [hz, loudness, seconds to fade to a third]. */
+function strike(out, rate, at, level, modes) {
+  const start = Math.round(at * rate);
+  for (const [hz, loud, fade] of modes) {
+    const r = Math.exp(-1 / (fade * rate)), w = 2 * Math.PI * hz / rate, k = 2 * r * Math.cos(w), rr = r * r;
+    let a = 0, b = level * loud * r * Math.sin(w);
+    for (let i = start; i < out.length; i++) {
+      out[i] += a;
+      [a, b] = [b, k * b - rr * a];
+    }
+  }
+}
+
+/** The click of a hard contact: noise that is gone in a few milliseconds. */
+function click(out, rate, at, level, fade) {
+  const start = Math.round(at * rate), end = Math.min(out.length, start + Math.round(8 * fade * rate));
+  let last = 0;
+  for (let i = start; i < end; i++) {
+    const x = Math.random() * 2 - 1;
+    out[i] += (x - last) * 0.5 * level * Math.exp((start - i) / (fade * rate));
+    last = x;
+  }
+}
+
+/** Starts and ends at zero, with `peak` as its loudest sample. */
+function finish(out, rate, peak) {
+  const lead = Math.max(2, Math.round(0.0005 * rate)), tail = Math.round(out.length / 4);
+  for (let i = 0; i < lead; i++) out[i] *= i / lead;
+  for (let i = 0; i < tail; i++) out[out.length - 1 - i] *= i / tail;
+  let top = 0;
+  for (const x of out) top = Math.max(top, Math.abs(x));
+  for (let i = 0; i < out.length; i++) out[i] *= peak / top;
+}
+
+const TAP_MODES = [[1240, 1, 0.01], [2310, 0.55, 0.008], [3720, 0.25, 0.012], [5350, 0.09, 0.014], [520, 0.75, 0.016], [235, 0.5, 0.02]];
+function bakeTap(out, rate) {
+  strike(out, rate, 0, 1, TAP_MODES);
+  click(out, rate, 0, 0.8, 0.0012);
+}
+
+const BOUNCES = [[0, 1], [0.104, 0.86], [0.182, 0.7], [0.239, 0.54], [0.279, 0.38], [0.306, 0.24]]; // seconds, loudness
+function bakeCup(out, rate) {
+  BOUNCES.forEach(([at, level], i) => {
+    const air = 698.5 * (1 + 0.022 * (i % 2)), off = 1 + 0.02 * Math.sin(i * 2.4); // the hollow of the cup, and a new spot on its wall each time
+    strike(out, rate, at, level, [[air, 1, 0.034], [air / 2, 0.55, 0.03], [1175 * off, 0.5, 0.02], [1790 / off, 0.42, 0.014], [2640 * off, 0.3, 0.01], [3900 / off, 0.13, 0.007]]);
+    click(out, rate, at, 0.6 * level, 0.0011);
+  });
+}
+
+const NOTES = [[0, 698.46], [0.09, 880], [0.18, 1046.5]]; // F5, A5, C6
+function bakeOne(out, rate) {
+  for (const [at, hz] of NOTES) strike(out, rate, at, 1, [[hz, 1, 0.14], [2 * hz, 0.1, 0.07], [3.98 * hz, 0.25, 0.035]]);
+}
+
+/** Brushed grass, two seconds that loop: hiss with grains in it, and a flutter that comes round whole. */
+function bakeGrass(out, rate) {
+  const n = out.length, seam = Math.round(0.05 * rate), raw = new Float32Array(n + seam);
+  for (let i = 0; i < raw.length; i++) raw[i] = (Math.random() - 0.5) * (Math.random() < 420 / rate ? 7 : 1) * (0.8 + 0.2 * Math.sin(2 * Math.PI * 14 * i / n));
+  for (let i = 0; i < n; i++) {
+    const w = Math.min(1, i / seam); // the end runs on into the start
+    out[i] = raw[i] * Math.sqrt(w) + (w < 1 ? raw[n + i] * Math.sqrt(1 - w) : 0);
+  }
+}
+
+// ---------------------------------------------------------------- playing
+
+const Context = globalThis.AudioContext ?? globalThis.webkitAudioContext;
+
+/** `make` is for the tests, which hand in a context that renders to a buffer. */
+export function createSound({ on = false, make = Context && (() => new Context()) } = {}) {
+  let ctx = null, bus = null, sounds = null, grass = null, woke = -Infinity;
+  const playing = new Set(), page = globalThis.document;
+
+  function build() {
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = "ambient"; // the player's own music goes on
+      ctx = make();
+    } catch {
+      make = null; // no sound here, and the game goes on
+      return;
+    }
+    const bake = (seconds, fill, peak) => {
+      const buffer = ctx.createBuffer(1, Math.round(seconds * ctx.sampleRate), ctx.sampleRate), out = buffer.getChannelData(0);
+      fill(out, ctx.sampleRate);
+      if (peak) finish(out, ctx.sampleRate, peak);
+      return buffer;
+    };
+    sounds = { tap: bake(0.2, bakeTap, TAP), cup: bake(0.6, bakeCup, CUP), one: bake(0.7, bakeOne, ONE), grass: bake(2, bakeGrass) };
+  }
+
+  /** Runs inside a touch or a key press, the one place a browser lets sound start. */
+  function wake() {
+    if (!on || !make || navigator.userActivation?.isActive === false) return;
+    if (!ctx) build();
+    if (!ctx || ctx.state === "running") return;
+    woke = performance.now();
+    ctx.resume().catch(() => {});
+  }
+
+  const ready = () => on && ctx !== null && !page?.hidden && (ctx.state === "running" || performance.now() - woke < WAIT_MS);
+
+  /** A source that plays through `chain` into the bus, which stop() can fade as one. */
+  function start(buffer, chain, after = 0) {
+    if (!bus) {
+      bus = ctx.createGain();
+      bus.connect(ctx.destination);
+    }
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    [...chain, bus].reduce((from, to) => { from.connect(to); return to; }, source);
+    source.onended = () => { playing.delete(source); chain.at(-1)?.disconnect(); };
+    playing.add(source);
+    source.start(ctx.currentTime + after);
+    return source;
+  }
+
+  function stop() {
+    grass = null;
+    if (!bus) return;
+    bus.gain.setTargetAtTime(0, ctx.currentTime, 0.008);
+    for (const source of playing) source.stop(ctx.currentTime + 0.06);
+    playing.clear();
+    bus = null;
+  }
+
+  /** Lets the fade of stop() run out first. */
+  const rest = () => setTimeout(() => { if (!on || page?.hidden) ctx?.suspend().catch(() => {}); }, 100);
+
+  for (const type of WAKE) globalThis.addEventListener?.(type, wake, { capture: true, passive: true });
+  page?.addEventListener("visibilitychange", () => {
+    if (!ctx) return;
+    if (page.hidden) {
+      stop();
+      rest();
+    } else if (on) ctx.resume().catch(() => {});
+  });
+
+  return {
+    get on() { return on; },
+    /** False where the browser makes no sound. */
+    get able() { return Boolean(make); },
+    set(next) {
+      on = next;
+      if (on) return wake();
+      stop();
+      rest();
+    },
+    /** The putter on the ball: louder and brighter for a faster putt. */
+    tap(speed) {
+      if (!ready()) return;
+      const hard = Math.min(1, speed / FAST), gain = ctx.createGain(), tone = ctx.createBiquadFilter();
+      gain.gain.value = 0.3 + 0.7 * Math.sqrt(hard);
+      tone.type = "lowpass";
+      tone.frequency.value = 2200 + 7000 * hard;
+      start(sounds.tap, [tone, gain]);
+    },
+    /** The ball on the grass, each frame, in m/s. 0 ends it. */
+    roll(speed) {
+      if (!grass) {
+        if (!(speed > 0) || !ready()) return;
+        const tone = ctx.createBiquadFilter(), gain = ctx.createGain();
+        tone.type = "bandpass";
+        tone.Q.value = 0.6;
+        tone.frequency.value = 500 + 260 * speed;
+        gain.gain.value = 0;
+        const source = start(sounds.grass, [tone, gain]);
+        source.loop = true;
+        grass = { source, tone: tone.frequency, gain: gain.gain };
+      }
+      const now = ctx.currentTime, hard = Math.min(1, speed / FAST);
+      grass.gain.setTargetAtTime(ROLL * Math.sqrt(hard) * Math.min(1, speed / 0.3), now, 0.04);
+      if (speed > 0) return void grass.tone.setTargetAtTime(500 + 260 * speed, now, 0.04);
+      grass.source.stop(now + 0.3);
+      grass = null;
+    },
+    /** The ball in the cup, `after` seconds from now. */
+    drop(after = 0) { if (ready()) start(sounds.cup, [], after); },
+    onePutt(after = 0) { if (ready()) start(sounds.one, [], after); },
+    stop,
+  };
+}
