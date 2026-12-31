@@ -113,6 +113,7 @@ for (const [kept, query, last] of [[null, "", "try-practice"], [{ practiced: tru
     await page.reload({ waitUntil: "networkidle0" });
   }
   await page.waitForSelector("#length:not(:empty)");
+  if (last === "line") await page.click("#line"); // "Used this round" is longer than "1 time use"
   for (const [width, height] of [...SIZES, ...SIDEWAYS]) {
     await page.setViewport({ width, height });
     const at = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(), edge = document.getElementById("card").parentElement; return { right: r.right, bottom: r.bottom, edge: edge.getBoundingClientRect().right - parseFloat(getComputedStyle(edge).paddingRight), wide: document.documentElement.scrollWidth > innerWidth }; }, last);

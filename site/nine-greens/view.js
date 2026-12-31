@@ -106,13 +106,13 @@ export const beside = (row, putts) => `${surname(row.player)} holed it. ${putts 
 /** A famous putt in a few words, for the button that opens it. */
 export const puttLine = (row) => `${surname(row.player)}, ${row.ft} feet`;
 
-/** The tutorial: one thing to learn on each of its three putts, then what to do. The third aims at the ring that scene.js draws. */
+/** The tutorial: one thing to learn on each of its three putts, then what to do. The first two run straight. The third, and any putt after a miss, aims at the ring that scene.js draws. */
 export function coach({ k, ground, ball, cup, keys = false, rules = RULES[0] }) {
   const ft = Math.hypot(cup[0] - ball[0], cup[1] - ball[1]) / FT, rise = (height(ground, ...cup) - height(ground, ...ball)) / IN;
   const pull = `Pull until the red dot reads ${Math.max(1, halfUp(playsLikeFt(ft, rise, rules.stimp.regular)))} ft.`;
-  const { aim_in: aim } = countRead(ground, ball, cup, rules);
-  if (k === 2 && aim) return `<b>Aim to the high side.</b> The arrows turn the ball ${aim > 0 ? "right" : "left"}. Slide sideways to aim ${aim > 0 ? "left" : "right"}, at the pink ring. ${pull}`;
-  const slope = rise >= 1 ? "Uphill takes more" : rise <= -1 ? "Downhill takes less" : "Close to level";
+  const { aim_in: aim } = countRead(ground, ball, cup, rules), low = aim > 0 ? "right" : "left"; // a pull works like a slingshot: the thumb goes to the low side, the line to the high one
+  if (aim) return `<b>Aim to the high side.</b> The arrows turn the ball ${low}. Slide ${low} to aim ${low === "left" ? "right" : "left"}, at the pink ring. ${pull}`;
+  const slope = halfUp(Math.abs(rise)) < 1 ? "Close to level" : rise > 0 ? "Uphill takes more" : "Downhill takes less";
   return k === 0 ? `<b>${keys ? "Drag back and let go, or use the arrow keys and Enter" : "Pull back, then let go"}.</b> ${slope}. ${pull}` : `<b>${slope}.</b> ${pull}`;
 }
 

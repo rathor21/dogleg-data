@@ -78,10 +78,10 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 
 **Amended 2026-12-31, asked for by Sunny**, for first-time players and replays.
 
-- Practice is the **Tutorial** on screen. The code, the address (`?m=practice`), the counts and this contract keep the name practice. Each of its three putts teaches one thing: pull and let go, pull less downhill, aim to the high side at the pink ring. After a miss it coaches the next putt too. The count of the arrows is in the fold "Read a green" only.
-- A player's first putt offers the tutorial as a button, on the first screen of every phone from 320 x 640.
+- Practice is the **Tutorial** on screen. The code, the address (`?m=practice`), the counts and this contract keep the name practice. Each of its three putts teaches one thing: pull and let go, pull less downhill, aim to the high side at the pink ring. After a miss it coaches the next putt too, with the ring where that putt breaks. The count of the arrows is in the fold "Read a green" only.
+- The first putt of a player's first nine offers the tutorial as a button, also after a famous putt, on the first screen of every phone from 320 x 640.
 - "Show the line" is the **Start line hint**. It says "1 time use", then "Used this round", and stands apart from the switches. Colors and Grid carry a switch that shows on or off.
-- The result has "Replay these, for fun" as a button under the share button, then a button for each of today's other games that is open and has no score yet.
+- The result has "Replay these, for fun" as a button under the share button, then a button for each of today's other games that is open and has no score yet. The result of another day offers today's games the same way.
 
 ## Corrections to the spec
 

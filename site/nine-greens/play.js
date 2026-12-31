@@ -21,7 +21,7 @@ import * as V from "./view.js";
 import { forget, showYours, wireForget } from "./yours.js";
 
 const $ = (id) => document.getElementById(id);
-const still = matchMedia("(prefers-reduced-motion: reduce)");
+const still = matchMedia("(prefers-reduced-motion: reduce)"), mouse = matchMedia("(pointer: fine)");
 
 const memory = openMemory(), set = memory.settings;
 const scene = createScene($("view"), $("tag")), sound = createSound({ on: set.sound });
@@ -57,7 +57,8 @@ const finished = (r, m = mode) => r?.holes.length === HOLES[m]; // never for pra
 const keyOf = (d, m) => `${d}:${m}`;
 /** The putts of the round that stands when the one on screen is another. */
 const standing = () => (round.again ? memory.done(day, mode) : null);
-const newcomer = () => !set.practiced && !examples[mode] && !memory.list.length && !memory.before;
+/** Nobody has taught this player yet. One famous putt teaches too little to count, so today's nine still offers the tutorial after it. */
+const newcomer = () => !set.practiced && !examples[mode] && !memory.before && !memory.list.some((e) => mode === "famous" || e.m !== "famous");
 /** The first putt of a player's first round: the arrows and one line of help, without the help buttons and the green speed. */
 const fresh = () => mode === "regular" && k === 0 && !round.strokes && !round.holes.length && newcomer();
 /** The first putt of the day's nine, and the famous putt that ends it, in a round that can count. */
@@ -65,6 +66,18 @@ const scoring = () => mode === "regular" && live() && !round.again && !round.str
 const opens = () => scoring() && k === 0 && phase === "aim";
 const ninth = () => scoring() && k === 8 && Boolean(hole.famous);
 const say = (text) => { $("say").innerHTML = V.keep(text); };
+/** A word on a pull that was no putt. The help over the putt comes back after it, also when the next pull has covered it by then. */
+let remarked = 0;
+function remark(text) {
+  clearTimeout(remarked);
+  say(text);
+  const mine = $("say").innerHTML;
+  remarked = setTimeout(() => {
+    if (phase !== "aim") return;
+    if (covered === mine) covered = V.keep(help());
+    if ($("say").innerHTML === mine) say(help());
+  }, 2500);
+}
 function enter(next) {
   phase = next;
   $("play").dataset.phase = next;
@@ -149,7 +162,7 @@ function showStatus() {
 
 /** Puts the view behind the ball at the first putt of hole k, or at the lie the round was left at. */
 function tee(notice = "") {
-  const putts = nine.holes[k].putts, putt = putts[mode === "major" ? "major" : "regular"], keys = matchMedia("(pointer: fine)").matches;
+  const putts = nine.holes[k].putts, putt = putts[mode === "major" ? "major" : "regular"];
   hole = nine.holes[k];
   cup = putt.hole;
   ball = round.ball ?? putt.ball;
@@ -159,7 +172,7 @@ function tee(notice = "") {
   showSign({ mode, k, hole });
   address();
   const first = newcomer() && !round.strokes && (mode === "famous" || k === 0), famed = hole.famous;
-  const words = () => (mode === "practice" ? V.coach({ k, ground: hole, ball, cup, keys, rules: row() }) : V.tip({ mode, k, keys, fresh: first, famous: famed }));
+  const words = () => (mode === "practice" ? coach() : V.tip({ mode, k, keys: mouse.matches, fresh: first, famous: famed }));
   help = () => (notice ? `${notice} ${words()}` : words());
   say(help());
   showTale(hole.famous && !round.strokes && !round.again ? V.tale(hole.famous, { mode, now: day === today }) : null);
@@ -167,10 +180,12 @@ function tee(notice = "") {
   if (k === count() - 1 && live() && !round.again) finale.near(() => phase === "aim" && ninth());
 }
 
+const coach = () => V.coach({ k, ground: hole, ball, cup, keys: mouse.matches, rules: row() });
+
 function address() {
   aim = peek = lesson = answer = null;
   $("call").hidden = $("next").hidden = true;
-  if (mode === "practice" && k === 2) {
+  if (mode === "practice") {
     const read = countRead(hole, ball, cup, row());
     if (read.count) lesson = read;
   }
@@ -300,7 +315,7 @@ function settle({ r, path, a, m, strokes, lie, left, gimme, picked, stop, side, 
     ball = lie;
     address();
     if (mode === "major") return;
-    help = mode === "practice" ? () => V.coach({ k, ground: hole, ball, cup, rules: row() }) : () => V.fromHere(said());
+    help = mode === "practice" ? coach : () => V.fromHere(said());
     say(help());
   }, still.matches ? 1200 : 2100);
 }
@@ -446,12 +461,12 @@ const hands = listen($("view"), {
     if (byKey) $("aim-said").textContent = V.aimSaid(next, ball, cup, set.unit);
   },
   onPutt: hit,
-  onShort: () => { if (performance.now() > calm) say("Pull back a little farther, then let go."); },
+  onShort: () => { if (performance.now() > calm) remark("Pull back a little farther, then let go."); },
   onBack(on) { // the thumb is back where it began: say what letting go does, then bring the words back
     if (on) covered = $("say").innerHTML;
     $("say").innerHTML = on ? "Let go here to cancel." : covered;
   },
-  onCancel: () => say("Canceled. No putt."),
+  onCancel: () => remark("Canceled. No putt."),
 });
 
 $("modes").addEventListener("click", (e) => {
@@ -526,7 +541,7 @@ $("line").addEventListener("click", () => {
   round.lineUsed = true;
   keep();
   peek = best.path.slice(0, Math.ceil(best.path.length / 2));
-  say("Start your putt along the pink line. It is the first half of one that goes in. That was your one hint this round.");
+  say("The pink line starts a putt that goes in. That was your one hint this round.");
   tools();
   redraw();
 });
