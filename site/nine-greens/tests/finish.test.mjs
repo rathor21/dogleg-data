@@ -77,3 +77,17 @@ test("the files of the shows are small, and the page asks for them late", () => 
   assert.ok(size < 24 * 1024, `${size} bytes`);
   assert.ok(!/^import .*finish\//m.test(readFileSync(new URL("../finish.js", import.meta.url), "utf8")));
 });
+
+test("a player in 2D loads nothing of the 3D view", async () => {
+  const words = {}, media = { matches: false };
+  Object.assign(globalThis, { matchMedia: () => media, localStorage: { getItem: () => null, setItem: (k, v) => { words[k] = v; } }, document: { hidden: false, getElementById: () => ({ dataset: {} }), addEventListener() {} } });
+  const { createFinish } = await import("../finish.js"), scene = { deep: null }, finish = createFinish({ scene, sound: {}, view: {}, quiet: () => true });
+  finish.open("20270110", () => true);
+  finish.tee();
+  assert.deepEqual(words, {});
+  // The file comes with the 3D view, and not before: the steps wait for it, and then build.
+  let built = 0, waits = 0;
+  const steps = scene.extra({ kit: { program: () => { built++; return { ready: () => true, finish() {} }; } }, slot: {} });
+  for (let step = steps.next(); !step.done && waits < 200; step = steps.next()) { waits++; await new Promise((done) => setTimeout(done, 5)); }
+  assert.ok(waits > 0 && built === 1, `${waits} waits, ${built} programs`);
+});

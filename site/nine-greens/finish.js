@@ -5,6 +5,7 @@
 const KEY = "dd-nine-greens-opening"; // the last day the opening ran
 const LONGEST = { fireworks: 3500, opening: 1400 }; // ms. A show whose frames stop coming ends all the same
 const TOUCH = ["pointerdown", "keydown"]; // what ends the opening
+const LATE_MS = 1500; // from the start of the 3D work: a file that takes longer is not waited for
 const VEIL_MS = 260; // the 2D picture fades off the lines
 
 /** `quiet()` is true while the player is doing nothing: programs are built then. */
@@ -72,9 +73,15 @@ export function createFinish({ scene, sound, view, quiet }) {
   /** Gets the opening of `day` ready. It runs once, when the 3D view shows or later, on the first putt of the day's nine: `on()` says when that is. */
   function open(day, on) {
     if (still.matches || [day, "blocked"].includes(seen())) return;
-    let build = null;
-    import("./finish/opening.js").then((f) => { build = f.buildOpening; }, () => {});
-    scene.extra = (deep) => build?.(deep) ?? [];
+    scene.extra = (deep) => { // only a 3D view on its way in asks for this, so a player in 2D loads none of it
+      let build = null;
+      const late = performance.now() + LATE_MS, file = import("./finish/opening.js").then((f) => { build = f.buildOpening; }, () => {});
+      file.finally(() => { build ??= () => []; });
+      return (function* () {
+        while (!build && performance.now() < late) yield "wait";
+        yield* build?.(deep) ?? [];
+      })();
+    };
     scene.entered = tee = () => { if (on() && quiet()) opening(day); };
   }
 
