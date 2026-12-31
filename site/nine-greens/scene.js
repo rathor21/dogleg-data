@@ -1,8 +1,11 @@
 // The moving view: the net with its arrows, the reader's line, the ball, the cup and the flag, over the still picture
 // of the ground. play.js says what to show with show(), then calls draw() for each frame.
+// This file is the 2D view. gl/front.js puts the 3D green behind it where the device can keep up, and then only the lines, the arrows
+// and the numbers are drawn here. They stay as sharp as they were, whatever the 3D view leaves out to stay quick.
 import { FT, IN, RH, SQUARE, arrows, breakIn, height, squareSlope } from "./greens.js";
 import { STEEPER, behindBall, canSee, onGround, overCup, project } from "./camera.js";
 import { inside } from "./course.js";
+import { withDepth } from "./gl/front.js";
 import { paintGround } from "./terrain.js";
 import { steadyAim } from "./cups.js";
 import { tagText } from "./view.js";
@@ -48,8 +51,12 @@ export const arrowShapes = ({ mid, down: [dx, dy], n }, p) => Array.from({ lengt
   return [[-dx - dy * 1.3, -dy + dx * 1.3], [0, 0], [-dx + dy * 1.3, -dy - dx * 1.3]].map((q) => [x + q[0] * SIZE, y + q[1] * SIZE]);
 });
 
-export function createScene(canvas, tag) {
+/** The view play.js draws with, in 2D or in 3D. It never needs to ask which. */
+export const createScene = (canvas, tag) => withDepth(canvas, createFlat(canvas, tag));
+
+function createFlat(canvas, tag) {
   const c = canvas.getContext("2d");
+  let above = false, ghost = null, clean = false; // drawn over the 3D view, the last 2D picture as it fades, and nothing on the canvas
   let W = 0, H = 0, dpr = 1, look = null, cam = null, still = null, net = null, frame = null;
   const aimed = steadyAim();
   let tagSpot = null; // where the dot's numbers sit: left, right, under or over it
@@ -58,7 +65,7 @@ export function createScene(canvas, tag) {
   function rebuild() {
     const { hole, ball, cup, major, plain, toward } = look;
     cam = toward ? overCup(hole, cup, toward, W, H) : behindBall(hole, ball, cup, W, H);
-    still = paintGround(hole, cam, { scale: dpr > 1 ? 2.5 : 1.8, plain: plain || major, bare: major });
+    still = above ? null : paintGround(hole, cam, { scale: dpr > 1 ? 2.5 : 1.8, plain: plain || major, bare: major });
     net = toward || major ? null : layNet();
     flat = new WeakMap();
   }
@@ -166,7 +173,7 @@ export function createScene(canvas, tag) {
   }
 
   function gimmeRing(zoom) {
-    const r = look.rules.gimmeFt * FT, ring = Array.from({ length: 41 }, (_, k) => [look.cup[0] + r * Math.cos(k * Math.PI / 20), look.cup[1] + r * Math.sin(k * Math.PI / 20)]);
+    const r = look.rules.gimmeFt * FT, ring = Array.from({ length: 61 }, (_, k) => [look.cup[0] + r * Math.cos(k * Math.PI / 30), look.cup[1] + r * Math.sin(k * Math.PI / 30)]);
     line(ring, "rgba(255,255,255,.85)", 1.6, zoom, [5, 5]);
   }
 
@@ -233,8 +240,10 @@ export function createScene(canvas, tag) {
   const flagHeight = (scale) => Math.max(30, scale * FLAG_M);
   const flagWide = (scale) => Math.max(16, scale * 0.55);
 
+  const holeRadius = () => RH * (look.rules?.cup ?? 1); // drawn as wide as it plays
+
   function drawFlag(x, y, scale, faint) {
-    const tall = flagHeight(scale), wide = flagWide(scale), cup = Math.max(3, RH * scale), pole = Math.max(2, Math.min(4, scale * 0.035));
+    const tall = flagHeight(scale), wide = flagWide(scale), cup = Math.max(3, holeRadius() * scale), pole = Math.max(2, Math.min(4, scale * 0.035));
     c.fillStyle = "#06291d";
     c.beginPath();
     c.ellipse(x, y, cup, cup * 0.5, 0, 0, 7);
@@ -264,6 +273,28 @@ export function createScene(canvas, tag) {
     c.globalAlpha = 1;
   }
 
+  /** Lets the ball and the flag of the 3D view show through the lines. */
+  function cutOut([x, y], cup) {
+    const s = onGround(cam, x, y), size = Math.max(4, BALL * cam.k / s[2] * 2), [bx, by] = onGround(cam, x, y, size * s[2] / cam.k), scale = cam.k / cup[2];
+    const top = cup[1] - flagHeight(scale), wide = flagWide(scale), pole = Math.max(2, 0.019 * scale);
+    c.globalCompositeOperation = "destination-out";
+    disc(bx, by, size + 1.5, "#000"); // and a hair more, so a white line does not run into a white ball
+    c.fillRect(cup[0] - pole / 2, top, pole, cup[1] - top);
+    c.beginPath();
+    c.moveTo(cup[0], top);
+    c.lineTo(cup[0] + wide, top + wide * 0.34);
+    c.lineTo(cup[0], top + wide * 0.68);
+    c.fill();
+    c.globalCompositeOperation = "source-over";
+  }
+
+  function wipe() {
+    if (!clean) c.clearRect(0, 0, canvas.width, canvas.height);
+    clean = tag.hidden = true;
+    tagSpot = null;
+    aimed.clear();
+  }
+
   function drawBall([x, y], zoom) {
     const s = onGround(cam, x, y);
     if (!s) return;
@@ -291,15 +322,15 @@ export function createScene(canvas, tag) {
 
   /** `drop` is null while the ball rolls, then 0 to 1 as it falls below the rim. */
   function drawCup(ball, drop) {
-    const [hx, hy] = look.cup, z = height(look.hole, hx, hy) * STEEPER, P = (x, y) => project(cam, hx + x, hy + y, z, 0.1);
+    const [hx, hy] = look.cup, R = holeRadius(), z = height(look.hole, hx, hy) * STEEPER, P = (x, y) => project(cam, hx + x, hy + y, z, 0.1);
     const middle = P(0, 0), scale = cam.k / middle[2], ring = new Path2D();
     for (let k = 0; k <= 40; k++) {
-      const s = P(RH * Math.cos(k * Math.PI / 20), -RH * Math.sin(k * Math.PI / 20)); // clockwise on screen, as rect() below runs
+      const s = P(R * Math.cos(k * Math.PI / 20), -R * Math.sin(k * Math.PI / 20)); // clockwise on screen, as rect() below runs
       if (k) ring.lineTo(s[0], s[1]);
       else ring.moveTo(s[0], s[1]);
     }
     ring.closePath();
-    const top = P(cam.ux * RH, cam.uy * RH)[1], foot = P(-cam.ux * RH, -cam.uy * RH)[1], deep = foot - top;
+    const top = P(cam.ux * R, cam.uy * R)[1], foot = P(-cam.ux * R, -cam.uy * R)[1], deep = foot - top;
     const wall = c.createLinearGradient(0, top, 0, foot);
     for (const [t, color] of [[0, "#4a3a28"], [0.16, "#4a3a28"], [0.17, "#f4f4ec"], [0.62, "#c3c8be"], [1, "#26332c"]]) wall.addColorStop(t, color);
     c.fillStyle = wall;
@@ -343,6 +374,7 @@ export function createScene(canvas, tag) {
     frame = f;
     const zoom = f.zoom ?? 1, cup = onGround(cam, ...look.cup, 0, 0.1);
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    clean = false;
     if (f.phase !== "aim" || !f.aim || look.major) {
       [tag.hidden, tagSpot] = [true, null];
       aimed.clear();
@@ -354,7 +386,8 @@ export function createScene(canvas, tag) {
       c.scale(zoom, zoom);
       c.translate(-to[0], -to[1]);
     }
-    c.drawImage(still, 0, 0, W, H);
+    if (above) underlay();
+    else c.drawImage(still, 0, 0, W, H);
     if (f.phase === "cup") return drawCup(f.at, f.drop);
     if (!look.major && f.phase !== "rest") gimmeRing(zoom);
     if (f.phase === "aim" && f.grid && net) drawNet(f.beat);
@@ -363,14 +396,36 @@ export function createScene(canvas, tag) {
     if (f.right) line(f.right, PINK, 4, zoom, [3, 8]);
     if (f.trail) line(f.trail, "#fff", 4, zoom, [], f.upTo);
     if (f.phase === "aim" && f.aim) drawAim(f.aim, f.at, cup);
+    if (above) return cutOut(f.at, cup);
     drawFlag(cup[0], cup[1], cam.k / cup[2], zoom > 1.25);
     if (!f.holed) drawBall(f.at, zoom);
   }
 
+  /** Nothing under the lines but the 3D view, and for a moment the last of the 2D picture. */
+  function underlay() {
+    c.clearRect(0, 0, W, H);
+    if (!ghost) return;
+    c.globalAlpha = Math.max(0, 1 - (performance.now() - ghost.from) / ghost.ms);
+    if (c.globalAlpha > 0) c.drawImage(ghost.picture, 0, 0, W, H);
+    else ghost = null;
+    c.globalAlpha = 1;
+  }
+
   return {
+    wipe,
+    fading: () => ghost !== null,
+    /** On: the 3D view is behind this one from now, and the 2D picture fades over `ms`. Off: this is the whole picture again. */
+    over(on, ms = 0) {
+      above = on;
+      ghost = null;
+      if (!on) return look && rebuild();
+      if (!ms) return;
+      ghost = { picture: Object.assign(document.createElement("canvas"), { width: canvas.width, height: canvas.height }), from: performance.now(), ms };
+      ghost.picture.getContext("2d").drawImage(canvas, 0, 0);
+    },
     get cam() { return cam; },
     get height() { return H; },
-    /** { hole, ball, cup, major, plain, tint, unit, toward }. `unit` is "cups" or "inches". `toward` cuts to the cup, looking that way. */
+    /** { hole, ball, cup, major, plain, tint, unit, night, rules, toward }. `unit` is "cups" or "inches", `rules` the row of greens.js for this hole, `night` the look of the 3D view on the famous 9th. `toward` cuts to the cup, looking that way. */
     show(next) {
       look = next;
       measure();
