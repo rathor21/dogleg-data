@@ -109,7 +109,7 @@ export function showNext({ memory, calendar, rows, mode, day, today, example, ne
   const tint = TINTS.findLast((t) => t.days > had.days && t.days <= has.days), won = newBadges(had.badges, has.badges);
   fill("opened", news && now ? [best ? V.BEST : "", won.length ? V.badgeLine(won) : "", tint ? V.unlockLine(tint) : ""].filter(Boolean).map((l) => `<span>${l}</span>`).join("") : "");
   const entry = dayEntry(calendar, today), putt = rows.get(entry?.famous), open = { regular: true, famous: Boolean(putt), major: memory.done(today, "regular") !== null };
-  const about = { regular: entry?.course ?? "Nine greens, nine courses", famous: putt && V.puttLine(putt), major: "Fast, no gimmes" };
+  const about = { regular: entry?.course ?? "Nine greens, nine courses", famous: putt && V.keep(V.puttLine(putt)), major: "Fast, no gimmes" };
   const left = Object.keys(GAMES).filter((m) => !(now && m === mode) && open[m] && memory.done(today, m) === null), next = now || left.length ? left : ["regular"]; // another day's result always has a way back
   const html = next.map((m) => `<a href="${GAMES[m][1]}"${now ? ` data-mode="${m}"` : ""}><b>${GAMES[m][0]}</b><span>${about[m]}</span></a>`).join("");
   if (html !== $("onward").innerHTML) fill("onward", html); // the same buttons keep the keyboard's place

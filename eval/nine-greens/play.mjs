@@ -164,6 +164,8 @@ add("after a round: each game with no score yet", async (is) => {
     await v.page.evaluate(() => dispatchEvent(new StorageEvent("storage", { key: null }))); // as when the player comes back to the tab
     is(await v.page.evaluate(() => document.activeElement.matches("#onward a")), "the buttons are made again under the keyboard");
     is(got.modes === want && got.inOrder, `"${query}" after ${list.map((e) => e.m)}: ${JSON.stringify(got)}, not ${want}`);
+    const loose = await v.page.$$eval("#onward a > span", (all) => all.filter((e) => /\d feet/.test(e.textContent) && ![...e.querySelectorAll("*")].some((n) => /\d feet/.test(n.textContent) && getComputedStyle(n).whiteSpace === "nowrap")).map((e) => e.textContent));
+    is(!loose.length, `a number can part from its unit in "${loose}"`);
     const first = want.split(",")[0];
     await v.press(`#onward [data-mode="${first}"]`);
     await v.until(["aim"]);

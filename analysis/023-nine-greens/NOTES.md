@@ -1,16 +1,13 @@
 # 023 build notes
 
-The first drafts and attempt 1 are cut to their lessons. The full text is in this file's history, at `817ae75`.
+The first drafts and attempt 1 are cut to their lessons. The full text is in this file's history, at `817ae75`. Lines cut from the next four sections on 2026-12-31 are at `8a557f1`.
 
 ## The spec and attempt 1 (2026-12-29)
 
 - Sunny asked for real greens, both maps, the QB Dimes loop (QB_DIMES.md), a new nine each day and a database behind the rank. The conductor turned down the researcher's quiz on golf odds and kept its two warnings: no handicap from one round, no thumb over the line.
 - **Data.** Fairways can be OpenStreetMap relations. The USGS catalog lists some surveys its image service hands out empty, so the script takes the newest that answers. A survey can be older than the green. Nine courses qualify, with none to spare; the ones dropped and why are in `greens/courses.py`. No rule was loosened.
-- **Drawings beat tests.** Looking at every green caught a canal that flooded Cog Hill, and a fix that removed Lake Michigan.
 - **The view.** Paint ground solid from far to near, so a hump hides what is behind it. A shape cut behind the camera follows the ground along the cut.
-- **The roll** felt short because the dot marked where the ball stops dead, the roll played 1.35 times too fast, and the zoom hid the slowing. The physics was right.
 - **The arrows.** One arrow for each 1% can be counted; one arrow of growing size cannot. Each square moves the ball about the same amount, since it loses speed at a steady rate.
-- A mode change cancels a roll in progress. With reduced motion on, redraw on every pull.
 - The score service is its own Worker: the site's build token lists no D1 permission (S42), so a database there could break the site's deploy.
 - A putt counts at release (contract, decision 15): `book()` in `play.js` saves the stroke before the ball rolls.
 
@@ -21,31 +18,21 @@ Cut to the lessons. The tables and figures are in this file's history, at `af691
 - An arrow is worth 1 inch under 8 feet, 1.5 to 14 and 2.5 past that, since a ball that rolls longer breaks more. Holed by the count at the right pace: 102 of the 207 regular first putts, 54 before. `tune.mjs count` and `levels` print the figures. All come from simulated players, and the thumb sizes are guesses.
 - Aim advice is in inches at the hole. "Missed low" and "Missed high" name the side. "Level" names the side a putt breaks to.
 - A caller says which map it draws: the size alone mistook a full map for the small one. `check.mjs` counts the arrows.
-- What a putt shows is worked out at release in `book()`, so a reload in mid-roll loses nothing.
 - `parity.mjs` tests putts in 36 directions, since a swap of x and y passed when all ran along x.
 - `results/nines.csv` is kept by hand, though `CONTRACT.md` lists it under the export.
 
 ## The second release: front and center
 
-- 2026-12-30. Sunny asked for the game to lead the site. [SPEC_2.md](SPEC_2.md) is the spec. Agents built it side by side, one writer for each file. What was built:
-  - The level runs from +10 to past 30. From a Tour pro to a 15 handicap it follows the putts real golfers take, and past 15 the scale is ours.
-  - The result names a known golfer at that handicap, each with a source ([PEOPLE.md](PEOPLE.md)).
-  - One round a day counts for each game. The score service is live and keeps them under a random id.
-  - The rank, the chart of everyone's putts, a friend's card in the link, streaks that bend, badges and a record.
-  - Nineteen famous putts on their real greens ([FAMOUS.md](FAMOUS.md)): one on the 9th each day, and one a day in a mode of its own.
-  - The home page leads with the game, and `/games/` lists the three ways to play.
+- 2026-12-30. Sunny asked for the game to lead the site. [SPEC_2.md](SPEC_2.md) is the spec and lists what was built. Agents built it side by side, one writer for each file.
 
 ## Three reviews, the release and its first two follow-ups (2026-12-30)
 
 Cut to the lessons. The full text is in this file's history, at `cfe79d3`.
 
-- **The rank** counted a tie as half, so 40 of 100 players on the best score each read "Top 20%". Ties count in full, and `test_every_rank_is_true_with_ties` holds it.
-- **`save()` in `memory.js`** wrote the memory as it was when the page opened, so a second tab wiped finished rounds. It reads, changes and writes in one step now.
 - A new player most often lands past 30. The result there says "Closest on our list" and names one of a few people.
 - `greens/build.py calendar` trades a day's 9th when the Saturday mix would hold two greens from one course.
 - `PEOPLE.md` names nobody who is off the list, and does not say what a search found about anyone on it.
 - **Heights.** The view gives up room for the rows around it, by the tallest version of the page: a first putt has two more links, and a narrow phone has a two-row line over a famous putt. On the 9th a phone names the golfer alone.
-- Hover colors in `dd.css` change only under a mouse, so a tap leaves none behind. `width-check.mjs` looks inside button bars.
 - **Left as it is.** The source line sits below the first screen on a phone under 706 px tall and at 1024 x 768.
 - **Not verified.** A real phone, Safari (the 400-day cookie, the share sheet, the back button), a real thumb behind the scale, and the rank on a real day with 50 rounds or more.
 
@@ -155,3 +142,9 @@ Cut to the lesson. The full text is in this file's history, at `8043cef`.
 - Sunny's words: a tutorial that teaches the basics fast in place of practice, a line that says what it is and that it is spent once, switches that look like switches, and a replay and the other games under the share button.
 - The tutorial dropped the count of the arrows. It took four lines, and a new player needs three moves first. The ring still sits where the count says to aim, so `test_practice_goes_in_when_the_player_follows_the_coaching` still holds it.
 - The mode is still `practice` in the code, the address and the daily counts, so old links work and the counts stay comparable.
+
+## After the check of #258, 2026-12-31
+
+- The Famous putt button broke "12 feet" in two on phones: `puttLine` went on the page without `keep()`. It has it now. Do not use a no-break space there: the page reads it back as `&nbsp;`, so `showNext` would make the buttons again each time and lose the keyboard's place.
+- Of the 19 famous putts, the break showed on 11 at 360 px and 6 at 390 px, and shows on none now from 320 to 1280 px. `play.mjs` checks it, and `faults.mjs` plants the fault.
+- The planted fault "it draws all the time" matches the code again and is seen.
