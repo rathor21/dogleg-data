@@ -15,7 +15,7 @@
    "mobile": true
   },
   "url": "",
-  "focus": "The first putt, 8 ft, with its rise or fall; the green seen from behind the ball with the hole and flag in view and no arrows yet; the sign with hole 1, the course and its city and state; 'This one counts'; one line on how to putt, and under it two links for a first visit, to three practice putts and to How to play. The four games above the view, with a lock on The Major. Both full maps one tap away. The arrows, the count and the green speed come from the second hole on."
+  "focus": "The first putt, 8 ft, with its rise or fall; the green seen from behind the ball with the hole and flag in view and the arrows on the ground; the sign with hole 1, the course and its city and state; 'This one counts'; one line on how to putt and what the arrows mean, and under it two links for a first visit, to three practice putts and to How to play. The four games above the view, with a lock on The Major. Both full maps one tap away. The help buttons and the green speed come from the second hole on."
  },
  {
   "id": "phone-mid-round",
@@ -210,7 +210,7 @@
    "mobile": false
   },
   "url": "",
-  "focus": "The first putt, 8 ft, with its rise or fall; the sign with hole 1, the course and its city and state; 'This one counts'; both maps beside the view; one line on how to putt with a mouse or keys. No arrows before the second hole."
+  "focus": "The first putt, 8 ft, with its rise or fall; the sign with hole 1, the course and its city and state; 'This one counts'; both maps beside the view; one line on how to putt with a mouse or keys and what the arrows mean. The arrows are on the ground from this first putt."
  },
  {
   "id": "laptop-major",

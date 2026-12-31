@@ -66,7 +66,7 @@ export function tagText(ft, riseIn, leftIn) {
 
 const INCHES = { 1: "an inch", 1.5: "an inch and a half", 2.5: "two and a half inches" }; // countIn(), in words
 
-const HOW = (keys) => (keys ? "Drag back anywhere on the green and let go, or use the arrow keys and Enter." : "Pull back anywhere on the green, then let go.");
+const HOW = (keys) => (keys ? "Drag back anywhere on the green and let go, or use the arrow keys and Enter." : "Pull back anywhere, then let go.");
 
 const ARROWS = "The arrows point downhill.";
 /** The help over a putt. It never says which way the putt breaks or where to aim: working that out is the game. */
@@ -85,11 +85,12 @@ export const noSuchDay = (mode) => `That link names no day we have, so this is t
 /** After midnight, for a player who comes back to a round left halfway. */
 export const leftOver = (mode, yesterday) => `A new day, a new ${mode === "famous" ? "putt" : "nine"}. <a href="?d=${yesterday}${mode === "regular" ? "" : `&m=${mode}`}">Finish yesterday's</a> for fun.`;
 
-/** The line of help before a putt. A new player starts with the pull alone. */
+/** The line of help before a putt. A new player learns the pull first. */
 export function tip({ mode, k, keys, fresh = false, famous = null }) {
   if (mode === "major") return k ? "Pull back and let go. Read the slope from the map and the ground." : `${HOW(keys)} No grid, no numbers, no gimmes. Read the map.`;
-  if (famous) return fresh ? `${HOW(keys)} ${ARROWS}` : `<b>${famous.player}<span class="wide">, ${famous.year} ${famous.event}</span>.</b> ${READ}`;
-  return fresh ? HOW(keys) : READ;
+  if (fresh) return `${HOW(keys)} ${ARROWS}`;
+  if (famous) return `<b>${famous.player}<span class="wide">, ${famous.year} ${famous.event}</span>.</b> ${READ}`;
+  return READ;
 }
 
 /** The story before a famous putt. */
