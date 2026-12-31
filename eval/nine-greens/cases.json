@@ -135,7 +135,7 @@
    "mobile": true
   },
   "url": "",
-  "focus": "What a plus handicap is; the scale of levels with the putts each one needs, beside what real golfers take, marked estimate: 1 to 5 and 6 to 10 take 16 to 17 putts, 11 to 15 is The Weekend Warrior at 16 to 17, and real golfers there take 16.5 to 16.7. Where the scale follows real golfers and where it stretches, then the table for every handicap from 0 to 30, a scroll further down.",
+  "focus": "What a plus handicap is; the scale of levels with the putts each one needs in this game, beside what real golfers take, marked estimate: 1 to 5 takes 13 to 15 putts here, 6 to 10 takes 14 to 16, 11 to 15 is The Weekend Warrior at 15 to 17, and real golfers there take 16.5 to 16.7. That the scale is ours and why, then the table for every handicap from 0 to 30, a scroll further down.",
   "actions": [
    "scrollTo:#by-handicap"
   ]

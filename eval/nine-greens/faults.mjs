@@ -18,8 +18,8 @@ const FAULTS = [
   ["the putt is kept when the ball stops, not at release", "reload in mid-roll", "play.js", /\n {2}else keep\(\);\n/, "\n  else setTimeout(keep, 60000);\n"],
   ["the page adds a putt", "held sideways", "play.js", /strokes = round\.strokes \+ 1;/, "strokes = round.strokes + 1 + (k === 4 ? 1 : 0);"],
   ["the line turns more than the pull says", "round by touch on a tablet", "play.js", /hit\(\{ a, m \}\) \{/, "hit({ a, m }) {\n  a += 0.02;"],
-  ["a gimme from 4 feet", "held sideways", "play.js", /mode !== "major" && left <= [^,]+,/, 'mode !== "major" && left <= 4 * FT,'],
-  ["a gimme in The Major", "The Major by touch", "play.js", /mode !== "major" && left <= /, "left <= "],
+  ["a gimme from 4 feet", "held sideways", "play.js", /left <= (GIMME_FT|gimmeFt) \* FT/, "left <= 4 * FT"],
+  ["a gimme in The Major", "none in The Major", "play.js", /!r\.holed && (mode !== "major" && )?left <= (GIMME_FT|gimmeFt) \* FT/, "!r.holed && left <= 2 * FT"],
   ["the help names a side", "no words over a putt", "view.js", /return READ;/, 'return "It breaks to the left.";'],
   ["the putt reads its side", "no words over a putt", "view.js", /"Level with the cup"/, '"Level, breaks right"'],
   ["an old level is worked out again", "old rounds in the record", "memory.js", /\.\.\.kept, rounds, done,/, "before: kept.before, list: kept.list.map((e) => (e.h === null ? e : { ...e, h: rankOf(e.m, sum(e.s) + 1, null) })), rounds, done,"],
@@ -36,7 +36,12 @@ const FAULTS = [
 ];
 // Faults for code that came with the easier rules.
 const NEW = [
-  ["an old round takes the new rules", "half played on the old page", "memory.js", /rules: /, "rules: 2 || "],
+  ["an old round takes the new rules", "half played on the old page", "memory.js", /strokes\) \? 1 : null/, "strokes) ? 2 : null"],
+  ["a round finished on the old page is scored again", "finished on the old page", "memory.js", /strokes\) \? 1 : null/, "strokes) ? 2 : null"],
+  ["a round takes the rules of the day it is on screen", "past midnight", "play.js", /rulesFor\(day, round\.rules\)/, "rulesFor(localDay())"],
+  ["the ring keeps its old size", "ring stands 3 feet", "scene.js", /look\.rules\.gimmeFt \* FT, ring/, "2 * FT, ring"],
+  ["the day of the change ranks players", "no rank, regular", "after.js", /RULES\.some\(\(r\) => r\.key > 1 && r\.from === day\)/, "false"],
+  ["the words keep 2 feet", "gimme is 3 feet under", "play.js", /textContent = row\(\)\.gimmeFt\.regular/, "textContent = 2"],
 ];
 
 // Faults for the 3D view, seen by green3d.mjs. Run them with --deep.

@@ -228,6 +228,16 @@ add("a round half played on the old page ends under the first rules", async (is)
   const { v } = await last(is, { today: CHANGE, round: eight(), rules: m.rulesFor(OLD) });
   await v.close();
 });
+add("a round finished on the old page keeps its level after the change", async (is) => {
+  const digits = "222212222", s = [...digits].map(Number), { shift } = await m.deal(CHANGE, "regular"), old = G.level("regular", 17, Math.hypot(0.2, 0.4) / G.FT, shift, ...(G.rulesFor ? [m.rulesFor(CHANGE, 1)] : [])).number;
+  const list = [{ d: CHANGE, m: "regular", s, h: old, sent: true }], v = await site.visitor({ day: CHANGE, still: true, kept: memoryOf({ list, rounds: { [`${CHANGE}:regular`]: roundOf(digits, { shot: { id: G.dayEntry(m.calendar, CHANGE).ninth, ft: 64 } }) } }) });
+  await v.open(q());
+  is(await v.phase() === "over", "the finished round does not open on its result");
+  is(await v.words("#level") === G.tile(old), `the tile says ${await v.words("#level")}, and it was ${G.tile(old)}`);
+  is((await v.page.$eval("#share", (el) => el.dataset.copy)).includes(`like ${G.golfer({ number: old })}`), "the share text has another level");
+  is.faults.push(...v.errors);
+  await v.close();
+});
 add("a round begun under the new rules ends under them", async (is) => {
   const { v } = await last(is, { today: CHANGE, round: eight(2), rules: m.rulesFor(CHANGE) });
   await v.close();
