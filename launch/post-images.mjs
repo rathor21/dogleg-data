@@ -117,6 +117,6 @@ export const CARDS = {
   "023-01": ["nine-greens/", "#play", null, "What handicap do you putt like?", [], "Nine real greens a day. A scale made for fun."],
   "023-02": ["nine-greens/?r=323232333", ".verdict", "21", "putts or more on nine greens makes you The Lawn Mower", [], "Nine Greens. Our own scale, made for fun."],
   "023-03": ["nine-greens/?r=111212112", ".verdict", "12", "putts on nine greens makes you a Tour Pro", [], "Nine Greens. Our own scale, made for fun."],
-  "023-04": ["nine-greens/?d=20261230&r=2122122", "#play", null, "Can you read Bethpage Black?", [], "Slopes estimated. Not connected with any golf course."],
+  "023-04": ["nine-greens/?d=20270120&r=2122122", "#play", null, "Can you read Bethpage Black?", [], "Slopes estimated. Not connected with any golf course."],
   "023-05": ["nine-greens/?m=major&r=2", "#play", "17.8", "putts is what a 15 handicap takes from The Major's distances", [["15.8", "a Tour pro"]], "Estimates from Arccos averages and PGA Tour shot data, normal green speed."],
 };
