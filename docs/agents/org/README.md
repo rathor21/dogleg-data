@@ -2,7 +2,7 @@
 
 Three cloud scheduled tasks build and run doglegdata.com with no standing time from Sunny. This folder holds their charters. Each task reads this file and its own charter at the start of every run.
 
-The decisions behind every rule here live on the map, [Map: Dogleg Data agent org](https://github.com/rathor21/dogleg-data/issues/39). A charter that disagrees with a closed map ticket loses. One change since: on 2026-12-23 Sunny added comments on posts by people who have not engaged us, which [issue 46](https://github.com/rathor21/dogleg-data/issues/46) had ruled out. Agents write them and a person sends them; the rest of issue 46 stands. Change a rule through a PR under the gate-edit rule: before-and-after evidence, and a line in [Gate changelog](https://github.com/rathor21/dogleg-data/issues/64) when it touches the gate.
+The decisions behind every rule here live on the map, [Map: Dogleg Data agent org](https://github.com/rathor21/dogleg-data/issues/39). A charter that disagrees with a closed map ticket loses. Two changes since. On 2026-12-23 Sunny added comments on posts by people who have not engaged us, which [issue 46](https://github.com/rathor21/dogleg-data/issues/46) had ruled out. Agents write them and a person sends them. On 2026-12-30 Sunny gave replies to people who engage first their own cap of 10 a day, apart from the posts, and let a reply be a joke as well as a fact or a link. The rest of issue 46 stands. Change a rule through a PR under the gate-edit rule: before-and-after evidence, and a line in [Gate changelog](https://github.com/rathor21/dogleg-data/issues/64) when it touches the gate.
 
 ## Who does what
 

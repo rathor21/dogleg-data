@@ -36,13 +36,13 @@ curl -s -X POST https://dogleg-x-relay.sunnyrathor3921.workers.dev/post -H "Auth
 | `POST /reply` | `{ "in_reply_to", "text" }` | A reply to someone who engaged first |
 | `GET /metrics?ids=` | up to 100 post ids | Link clicks, profile clicks, impressions for @doglegdata posts |
 
-The relay refuses a seventh post in a UTC day (read the cap from `/health`, and trust it over this page), a second link post, links outside doglegdata.com, more than one mention, text it posted in the last 7 days, and replies to people who did not engage first or whose account is protected. A 429 means the day is spent: stop posting. A 503 means the relay lost its X authorization: set the automatic pause and ping Sunny. A 502 that names an X restriction also sets the pause.
+The relay refuses a seventh post in a UTC day (read the caps from `/health`, and trust them over this page), a second link post, links outside doglegdata.com, more than one mention, text it posted in the last 7 days, and replies to people who did not engage first or whose account is protected. Posts and replies have their own daily caps, 6 and 10, and share the one link. If the `caps` in `/health` hold no `replies`, the old relay is still live and a reply costs a post: then keep one post for each run left in the day. A 429 names the cap that is spent: stop that kind only. A 503 means the relay lost its X authorization: set the automatic pause and ping Sunny. A 502 that names an X restriction also sets the pause.
 
 For public reads (mentions, quote posts), call `https://api.x.com/2/...` with any placeholder bearer; the proxy attaches the read-only app token. Each read costs money, so read once per run at most.
 
 ## Each run
 
-1. **Replies.** Read @doglegdata's mentions since the last run (one call). For each person who replied to or quoted a @doglegdata post, send at most one reply with a sourced fact or a tool link, and only if the reply adds something. Skip anyone hostile, spam, or off topic.
+1. **Replies.** Read @doglegdata's mentions since the last run (one call). For each person who replied to or quoted a @doglegdata post, send at most one reply: a joke, a sourced fact, or a tool link, and only if it adds something. A reply that only thanks or agrees is worse than none. Ten a day is a ceiling, not a target. Skip anyone hostile, spam, or off topic.
 2. **Comments.** Follow [Comments](#comments). A failed read here never stops the run's post.
 3. **Trends (09:00 run).** Run `node scripts/org/post.mjs trends` once. It reads the newest posts from the benchmark account in [voice.md](voice.md#the-benchmark-account) and ranks them against that account's own median. Exit 2 means the read failed: go on without it, and do not rerun it, since each read costs money. Write one line in your Org state, `Hot topics: <topic>, <topic>`, in your own words, for the later runs that day, and put the same topics in your ledger line, where the Monday scoreboard finds them. A post at twice the median or more is a hot topic.
 4. **Posts.** Send two posts per run, on two different tools, or one fact and one riff. [How you write a post](#how-you-write-a-post) has the steps; write six drafts and spawn the judge once for both. Send the first, finish the rest of the run, and send the second last. Stay under the cap in `/health`. While replies count toward it, they come first and the second post gives way. The bar in the rubric does not drop to fill the second slot: one good post beats two fair ones.
@@ -120,7 +120,7 @@ The job test covers comments. The issue is public, so `why` never says anything 
 
 **Quote posts and reposts.** Use `quote` when our number changes how to read their post and stands up without it. Use `repost` when someone shares or cites our work, or posts a finding our readers would save. A repost shows a post to our own followers, so it brings few visits while we have few: one a day at most, and never in place of a comment. X's search may leave reposts out, so `sync` can miss one Sunny made: a repost with no Post log line is unknown, and it drops off with its day.
 
-**When they answer.** An author who replies to our comment has engaged, so step 1 of the run answers them through the relay. If the relay's cap is spent, put it on the slate as an `answer` with their reply as the target. The one-a-day limit does not hold it back, and it may carry its entry's link.
+**When they answer.** An author who replies to our comment has engaged, so step 1 of the run answers them through the relay. If the relay's reply cap is spent, put it on the slate as an `answer` with their reply as the target. The one-a-day limit does not hold it back, and it may carry its entry's link.
 
 **The watchlist.** Sunny names people. Propose others by PR, with two posts from different weeks that fit our pages, and remove a person whose posts gave us nothing to say for four weeks. Never add the benchmark account, Justin Kraft or Luke Benoit.
 
