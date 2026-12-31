@@ -48,8 +48,9 @@
 
 /* The view. --view is its height, so the page holds its place before the script draws. */
 .stage { position: relative; height: var(--view); border-radius: 6px; overflow: hidden; background: #9fd4ea; }
-#view { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; }
-.stage[data-phase="load"] #view, .stage:not([data-phase]) #view, .stage[data-phase="load"] :is(#mini, #sound), .stage:not([data-phase]) :is(#mini, #sound) { visibility: hidden; }
+#land { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } /* the 3D green, behind the view that takes the pointer */
+#view { position: relative; display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; }
+.stage[data-phase="load"] > canvas, .stage:not([data-phase]) > canvas, .stage[data-phase="load"] :is(#mini, #sound), .stage:not([data-phase]) :is(#mini, #sound) { visibility: hidden; }
 #view:focus-visible { outline-offset: -4px; box-shadow: none; }
 @media (hover: none) and (pointer: coarse) { #view:focus-visible { outline: none; } } /* the page moves the focus there after each hole, and a thumb needs no ring */
 .chip { position: absolute; padding: 5px 10px 6px; border-radius: 3px; background: var(--tile); color: var(--ink); font-size: 15px; font-weight: 600; line-height: 1.3; white-space: nowrap; pointer-events: none; }

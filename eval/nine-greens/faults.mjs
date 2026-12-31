@@ -19,7 +19,7 @@ const FAULTS = [
   ["the page adds a putt", "held sideways", "play.js", /strokes = round\.strokes \+ 1;/, "strokes = round.strokes + 1 + (k === 4 ? 1 : 0);"],
   ["the line turns more than the pull says", "round by touch on a tablet", "play.js", /hit\(\{ a, m \}\) \{/, "hit({ a, m }) {\n  a += 0.02;"],
   ["a gimme from 4 feet", "held sideways", "play.js", /left <= (GIMME_FT|gimmeFt) \* FT/, "left <= 4 * FT"],
-  ["a gimme in The Major", "none in The Major", "play.js", /!r\.holed && (mode !== "major" && )?left <= (GIMME_FT|gimmeFt) \* FT/, "!r.holed && left <= 2 * FT"],
+  ["a gimme in The Major", "none in The Major", "play.js", /left <= gimmeFt \* FT \? gimmeFt : 0/, "left <= 2 * FT ? 2 : 0"],
   ["the help names a side", "no words over a putt", "view.js", /return READ;/, 'return "It breaks to the left.";'],
   ["the putt reads its side", "no words over a putt", "view.js", /"Level with the cup"/, '"Level, breaks right"'],
   ["an old level is worked out again", "old rounds in the record", "memory.js", /\.\.\.kept, rounds, done,/, "before: kept.before, list: kept.list.map((e) => (e.h === null ? e : { ...e, h: rankOf(e.m, sum(e.s) + 1, null) })), rounds, done,"],
@@ -46,10 +46,10 @@ const NEW = [
 
 // Faults for the 3D view, seen by green3d.mjs. Run them with --deep.
 const DEEP = [
-  ["the eye sinks into the ground", "holes", "gl/camera.js", /const CLEAR = [\d.]+;/, "const CLEAR = -1.2;", "--files famous-s"],
+  ["the eye sinks into the ground", "holes", "gl/camera.js", /eye\[2\] = ez;/, "eye[2] = ez - 1;", "--files famous-s"],
   ["a lost context is not noticed", "context is lost while the player aims", "gl/front.js", /land\.addEventListener\("webglcontextlost", lost\);/, ""],
-  ["a shader that fails stops the page", "a shader that does not link", "gl/front.js", /leave\(e\.message, losses \? null : 0\);/, "throw e;"],
-  ["slow frames change nothing", "frames turn slow", "gl/quality.js", /return late \? down\(\) : level;/, "return level;"],
+  ["a shader that fails stops the page", "a shader that does not link", "gl/front.js", /leave\(e\.message, losses[^;]*;/, "throw e;"],
+  ["slow frames change nothing", "steps down between putts", "gl/quality.js", /return late \? down\(\) : level;/, "return level;"],
   ["failing frames change nothing", "frames fail in mid-roll", "gl/quality.js", /return failing >= LIMITS\.failRun \? down\(\) : level;/, "return level;"],
   ["?view=2d is not heard", "the 2D view asked for", "gl/front.js", /off: view === "2d" \|\| level === 0/, "off: false"],
   ["the off switch does nothing", "off switch", "gl/front.js", /!GL_ON \|\| /, ""],

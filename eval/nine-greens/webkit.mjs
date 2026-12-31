@@ -22,7 +22,7 @@ await page.addInitScript(({ off, key, text }) => {
   if (!localStorage.getItem(key)) localStorage.setItem(key, text);
 }, { off: noon(day) - Date.now(), key: KEY, text: JSON.stringify(memoryOf({ rounds: { [`${day}:regular`]: roundOf("212", { rules: m.rulesFor(day).key }) } })) });
 const v = {
-  page, touch: false,
+  page, touch: false, putts: { all: 0, deep: 0 },
   phase: () => page.evaluate(() => (document.querySelector("#game.is-over") ? "over" : document.querySelector("#play")?.dataset.phase ?? "")),
   async until(phases, ms = 60000) { for (const end = Date.now() + ms; Date.now() < end; await sleep(50)) { const at = await v.phase(); if (phases.includes(at)) return at; } throw new Error(`never got to ${phases}`); },
   kept: () => page.evaluate((key) => JSON.parse(localStorage.getItem(key)), KEY),
@@ -41,8 +41,9 @@ const v = {
     await page.mouse.up();
   },
 };
-await page.goto(`http://127.0.0.1:${site.port}/nine-greens/${view ? `?view=${view}` : ""}`);
+await page.goto(`http://127.0.0.1:${site.port}/nine-greens/${view ? `?view=${view}&fps=1${view === "3d" ? "&q=1" : ""}` : ""}`);
 await v.until(["aim"]);
+if (view === "3d") await page.waitForFunction(() => window.nineView?.view === "3d", null, { timeout: 30000 }).catch(() => errors.push("the 3D view never came up"));
 await sleep(800);
 const shot = (name) => (flag("shots") ? page.screenshot({ path: join(flag("shots"), `webkit-${name}.png`) }) : null);
 await shot("aim");
@@ -52,8 +53,8 @@ const wait = page.waitForSelector.bind(page);
 page.waitForSelector = (css, more = {}) => wait(css.replace(":not([hidden])", ""), { state: "visible", timeout: more.timeout });
 while (me.card.length < goal && !me.over()) { const { down } = await me.putt(me.strokes ? {} : { turn: 0.02, held: () => shot("pull") }); await me.onward(down); }
 await shot("later");
-const faults = [...me.faults, ...errors];
-console.log(`${faults.length ? "FAIL" : "pass"}  WebKit ${browser.version()}${view ? `, ${view}` : ""}: ${me.card.length - 3} holes, card ${me.card.join("")}${faults.map((f) => `\n        ${f}`).join("")}`);
+const faults = [...me.faults, ...errors, ...(view === "3d" && v.putts.deep < v.putts.all ? [`only ${v.putts.deep} of ${v.putts.all} putts were in 3D: ${await page.evaluate(() => window.nineView?.why)}`] : [])];
+console.log(`${faults.length ? "FAIL" : "pass"}  WebKit ${browser.version()}${view ? `, ${view}` : ""}: ${me.card.length - 3} holes, card ${me.card.join("")}${view === "3d" ? `, ${v.putts.deep} of ${v.putts.all} putts in 3D` : ""}${faults.map((f) => `\n        ${f}`).join("")}`);
 await browser.close();
 await site.close();
 process.exitCode = faults.length ? 1 : 0;

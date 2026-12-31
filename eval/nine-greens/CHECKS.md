@@ -8,6 +8,8 @@ Written by the evaluator of the build session, 2026-12-31. Each check runs on an
 | `node eval/nine-greens/play.mjs` | plays the game by touch, mouse and keyboard and compares each putt with the model | 2 min |
 | `node eval/nine-greens/faults.mjs` | puts faults into a copy and runs the case that should see each | 3 min |
 | `node eval/nine-greens/speed.mjs --gate` | frame times at 4x slowdown, page weight, heap over four rounds | 1 min |
+| `node eval/nine-greens/green3d.mjs` | all 526 putts drawn and rolled on in 3D, slope colors, the hole's size, 25 cases of failure, budget and parity | 20 min |
+| `node eval/nine-greens/play.mjs --view 3d` | the same rounds with the 3D view on screen. It counts the putts and fails under 90% in 3D | 3 min |
 | `node eval/nine-greens/look.mjs --out <folder>` | the pictures to judge by eye | 40 s |
 | `WEBKIT_FROM=<folder> node eval/nine-greens/webkit.mjs` | three holes in WebKit | 40 s |
 | `node --test site/nine-greens/tests/*.test.mjs`, `pytest analysis/023-nine-greens/tests` | the contract | 15 s |
@@ -61,3 +63,21 @@ At phone size with the processor slowed 4 times, five rolls ran at a median of 6
 | play: 12 controls, thumb-sized help | a crowded first screen | fault: five more buttons |
 | play: blocked storage, Practice counts for nothing | a page that needs storage, a lesson in the record | faults: storage trusted, Practice kept |
 | speed | slow rolls, a growing heap | shown with PR 2 |
+
+## PR 2: the 3D view
+
+This machine draws WebGL in software. None of this says how fast a real phone is.
+
+| Check | What it catches | Shown to fail on |
+|---|---|---|
+| green3d, holes: missing ground, blank frames | a seam, a hole, a green that does not draw | `--fault holes`, `--fault blank` |
+| green3d, holes: pixels that flash, blocks that jump | z-fighting, flicker | `--fault fight`. The first version of that fault drew the same strips in every frame and was not seen, and the fault was at fault |
+| green3d, holes: the ball where 2D has it | a camera that is off | `--fault shift`, 3 px |
+| green3d, colors | slopes that no longer read | `--fault dull` |
+| green3d, hole size | a hole drawn wider than a real one | ng-render at 9878a9c: 1.33 and 1.41 times a real one |
+| green3d, falls back | a blank green, a page that stops | `faults.mjs --deep`. The lost-context case once passed with the listener taken out, since it never looked at the picture. It does now |
+| play --view 3d | a round lost or miscounted in 3D | an early run passed with only 14 of 25 putts in 3D. It now holds level 1 and counts |
+| play, turning the phone, at any moment | a stretched green, a page error | 8acaeae: the 3D canvas kept its old shape after a turn during the glide back |
+| speed --view 3d | slow rolls, memory that grows from round to round | not shown to fail: no slow version was at hand |
+
+Not covered: the slope colors of the night look on the famous 9th are judged by eye alone.
