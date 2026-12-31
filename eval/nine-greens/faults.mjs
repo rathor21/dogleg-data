@@ -19,7 +19,7 @@ const FAULTS = [
   ["the page adds a putt", "held sideways", "play.js", /strokes = round\.strokes \+ 1;/, "strokes = round.strokes + 1 + (k === 4 ? 1 : 0);"],
   ["the line turns more than the pull says", "round by touch on a tablet", "play.js", /hit\(\{ a, m \}\) \{/, "hit({ a, m }) {\n  a += 0.02;"],
   ["a gimme from 4 feet", "held sideways", "play.js", /left <= (GIMME_FT|gimmeFt) \* FT/, "left <= 4 * FT"],
-  ["a gimme in The Major", "none in The Major", "play.js", /!r\.holed && (mode !== "major" && )?left <= (GIMME_FT|gimmeFt) \* FT/, "!r.holed && left <= 2 * FT"],
+  ["a gimme in The Major", "none in The Major", "play.js", /left <= gimmeFt \* FT \? gimmeFt : 0/, "left <= 2 * FT ? 2 : 0"],
   ["the help names a side", "no words over a putt", "view.js", /return READ;/, 'return "It breaks to the left.";'],
   ["the putt reads its side", "no words over a putt", "view.js", /"Level with the cup"/, '"Level, breaks right"'],
   ["an old level is worked out again", "old rounds in the record", "memory.js", /\.\.\.kept, rounds, done,/, "before: kept.before, list: kept.list.map((e) => (e.h === null ? e : { ...e, h: rankOf(e.m, sum(e.s) + 1, null) })), rounds, done,"],
