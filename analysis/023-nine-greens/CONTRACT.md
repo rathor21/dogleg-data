@@ -135,11 +135,12 @@ A row of `RULES` is `{key, from, stimp, gimmeFt, cup, ...}` and the points of th
 | | Row 1, from 20261230 | Row 2, from the day PR 1 goes live |
 |---|---|---|
 | Stimp, regular and Major | 10, 12 | pinned at the gate |
-| Gimme, regular and Major | 2 ft, none | pinned at the gate, none |
+| Gimme, regular and Major | 2 ft, none | 3 ft, none |
 | Cup, regular and Major | 1, 1 | pinned at the gate, 1 |
 | The pull | 22% of the view reaches the cup, and the line turns 0.6 as much as the pull | pinned at the gate |
 | The level scale | "The level" below | pinned at the gate |
 
+- **The gimme is 3 feet under row 2**, one length for every putt, in the regular nine, Famous putts and Practice. Sunny, 2026-12-31: "putter length is a typical gimme range so 3ft is good". A ball that stops 3 feet away or less is given and adds one putt. A round under row 1 keeps 2 feet. The dashed ring, the words after a hole, How to play and the fold on reading a green say the distance of the round on screen.
 - `rules_for(day)` is the last row whose `from` is not after the day. A day before the first row gets row 1. `rules_for(day, key)` is the row with that key, whatever the day.
 - **A round keeps the rules it began with.** The round stores `rules`, the key. A stored round with a stroke or a hole and no `rules` began under row 1. So a round half played on the old page ends under row 1, the same day or later, and its level is read off row 1's scale.
 - A friend's link and an older day use the row of that day.

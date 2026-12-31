@@ -48,6 +48,10 @@ def test_the_major_stays_hard():
         assert row["cup"]["regular"] >= 1 and row["gimmeFt"]["regular"] >= 2 and row["stimp"]["regular"] <= row["stimp"]["major"]
 
 
+def test_a_gimme_is_3_feet_from_the_second_row_on():
+    assert [g.rules_for("20991231", key)["gimmeFt"]["regular"] for key in (1, 2)] == [2, 3]
+
+
 def first(mode):
     row = g.rules_for("20991231", 1)
     return row["stimp"][mode], row["cup"][mode]

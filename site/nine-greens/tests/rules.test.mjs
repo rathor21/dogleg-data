@@ -53,6 +53,12 @@ test("The Major is the hard one under every row", () => {
   }
 });
 
+test("a gimme is 3 feet from the second row on, and 2 before it", () => {
+  assert.equal(G.rulesFor("20261230").gimmeFt.regular, 2);
+  assert.equal(G.rulesFor("20991231", 2).gimmeFt.regular, 3);
+  assert.equal(G.rulesFor("20991231", 2).gimmeFt.major, 0);
+});
+
 test("the newest rules are easier than the first", () => {
   const [first, last] = [G.RULES[0], G.RULES.at(-1)];
   assert.ok(last.cup.regular > first.cup.regular || last.gimmeFt.regular > first.gimmeFt.regular || last.stimp.regular < first.stimp.regular || JSON.stringify(last) !== JSON.stringify({ ...first, key: last.key, from: last.from }));

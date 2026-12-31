@@ -43,9 +43,11 @@ export async function model(root = HERE) {
 /** Local noon of a day, in milliseconds. */
 export const noon = (day, hour = 12) => new Date(+day.slice(0, 4), day.slice(4, 6) - 1, +day.slice(6), hour).getTime();
 
-export async function openBrowser(root = HERE, { args = [] } = {}) {
+/** `extra` maps a path on the site to a file of ours, or to null for one that will not load. */
+export async function openBrowser(root = HERE, { args = [], extra = {} } = {}) {
   const site = resolve(root, "site"), server = http.createServer((req, res) => {
-    const file = resolve(site, `.${decodeURIComponent(new URL(req.url, "http://x").pathname).replace(/\/$/, "/index.html")}`);
+    const path = decodeURIComponent(new URL(req.url, "http://x").pathname), file = extra[path] ?? resolve(site, `.${path.replace(/\/$/, "/index.html")}`);
+    if (extra[path] === null) return res.writeHead(500).end();
     let body;
     try { body = readFileSync(file); } catch { return res.writeHead(404).end(); }
     res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream", "cache-control": "no-store" }).end(body);
@@ -70,6 +72,7 @@ export async function openBrowser(root = HERE, { args = [] } = {}) {
       const v = { page, touch, width, height, errors: [], sent: [], base: service ? "http://doglegdata.com" : `http://127.0.0.1:${port}`, close: () => context.close() };
       page.on("pageerror", (e) => v.errors.push(String(e.message ?? e)));
       page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|ERR_NAME_NOT_RESOLVED/.test(m.text())) v.errors.push(m.text()); });
+      await (await page.createCDPSession()).send("Emulation.setFocusEmulationEnabled", { enabled: true }); // several pages run side by side, each as if on top
       await page.setViewport({ width, height, isMobile: touch, hasTouch: touch, deviceScaleFactor: touch ? 2 : 1 });
       if (still) await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
       await page.setRequestInterception(true);
@@ -177,6 +180,15 @@ export async function player(m, v, { day, mode = "regular", rules = m.rulesFor(d
     const s = spot(), { L, to } = line(s), hit = m.pullAim({ right: -x, back: y, height, L, rules });
     return hit && rolled(s, to + hit.a, hit.m);
   };
+  /** A pull that leaves the ball between two distances from the cup, in feet, or null. */
+  me.leaves = (from, to, height) => {
+    const { cup: at } = spot();
+    for (let y = 40; y < height * 0.7; y++) for (const x of [0, 4, -4, 8, -8, 14, -14, 22, -22, 32, -32]) {
+      const r = me.expect([x, y], height), feet = r && !r.holed && !r.off_green ? Math.hypot(r.lie[0] - at[0], r.lie[1] - at[1]) / G.FT : null;
+      if (feet !== null && feet > from && feet < to) return { px: [x, y], feet };
+    }
+    return null;
+  };
   /** Writes a putt on my own card. */
   me.count = (r) => {
     const s = spot();
@@ -193,13 +205,13 @@ export async function player(m, v, { day, mode = "regular", rules = m.rulesFor(d
   me.say = say;
 
   /** One putt by hand, checked against the model. `keys` uses the arrow keys. Resolves once the ball has left. */
-  me.putt = async ({ keys = false, again = false, check = true, held, ...off } = {}) => {
+  me.putt = async ({ keys = false, again = false, check = true, held, exact = null, ...off } = {}) => {
     if (await v.page.$eval("#tale", (el) => !el.hidden)) await v.press("#tale-go");
     const want = me.want(off), height = (await v.where()).h;
     let r;
     if (keys) r = await byKeys(want);
     else {
-      const px = me.travel(want, height);
+      const px = exact ?? me.travel(want, height);
       r = me.expect(px, height);
       if (!r) throw new Error(`the pull ${px} is no putt`);
       await v.pull([[Math.round(px[0] / 2), Math.round(px[1] / 2)], px], { held: held && (() => held(want, px, height)) });

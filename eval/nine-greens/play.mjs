@@ -73,6 +73,29 @@ add("Practice counts for nothing", async (is) => {
   await v.close();
 });
 
+const COUNT = { 2: /\b(2|two)[ -](feet|foot|ft)\b/i, 3: /\b(3|three)[ -](feet|foot|ft)\b/i };
+for (const [name, day, query, feet, mode] of [["3 feet under the easier rules", NOW, "", 3, "regular"], ["3 feet on a famous putt", NOW, "?m=famous", 3, "famous"], ["2 feet on a day before them", OLD, `?d=${OLD}`, 2, "regular"], ["none in The Major", NOW, "?m=major", 0, "major"]]) add(`a gimme is ${name}`, async (is) => {
+  for (const [side, from, to] of feet ? [["inside", feet - 0.35, feet - 0.02], ["outside", feet + 0.02, feet + 0.35]] : [["1 foot away", 0.6, 1.4]]) {
+    const v = await site.visitor({ day: NOW, still: true, kept: memoryOf(mode === "major" ? { list: [{ d: NOW, m: "regular", s: [2, 2, 2, 2, 2, 2, 2, 2, 2], h: 20 }] } : {}) });
+    await v.open(q(query));
+    if (await v.text("#tale-go")) await v.press("#tale-go");
+    const me = await player(m, v, { day, mode }), pull = me.leaves(from, to, (await v.where()).h);
+    if (!is(pull, `no pull stops ${side}`)) continue;
+    const { down } = await me.putt({ exact: pull.px }), given = side === "inside";
+    is(down === given, `a ball ${pull.feet.toFixed(2)} ft away: my own card is wrong`);
+    await v.until(["rest", "aim"]);
+    const got = mode === "famous" ? (await v.page.$eval("#next", (el) => !el.hidden)) : (await me.round()).holes.length === 1, said = await v.text("#say");
+    is(got === given, `a ball ${pull.feet.toFixed(2)} ft away is ${got ? "given" : "not given"}`);
+    if (given) is(COUNT[feet].test(said) && !COUNT[5 - feet].test(said), `after a gimme: "${said}"`);
+    if (feet) for (const css of ["#how", "#reading"]) {
+      const lines = await v.page.$eval(css, (el) => [...el.querySelectorAll("li")].map((li) => li.textContent).filter((t) => /gimme|give you the next/i.test(t)));
+      is(lines.length && lines.every((t) => COUNT[feet].test(t) && !COUNT[5 - feet].test(t)), `${css} says "${lines.join(" ").slice(0, 160)}"`);
+    }
+    is.faults.push(...me.faults, ...v.errors);
+    await v.close();
+  }
+});
+
 // ---------------------------------------------------------------- a putt that is interrupted
 
 add("reload in mid-roll keeps the putt", async (is) => {
