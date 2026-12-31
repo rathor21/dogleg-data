@@ -1,4 +1,4 @@
-// The drawing itself. One pass, no loops in anything that runs each frame, and at most four texture reads for a point on the ground.
+// The drawing itself. One pass, no loops in anything that runs each frame, and at most four texture reads for a point on dry ground.
 // Colors are worked out squared, so light adds up as it should, and the root is taken at the end.
 import { RH } from "../greens.js";
 import { STEEPER } from "../camera.js";
@@ -12,10 +12,10 @@ precision highp float; precision highp int; precision mediump sampler2D;
 float ss(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0., 1.); return t * t * (3. - 2. * t); } // smoothstep that may also run downhill
 layout(std140) uniform Frame { vec4 ${FRAME.join(", ")}; };
 `;
-// eye: place, pixels to a meter at one meter. fwd: way it looks, width. rgt: height. sun: way to it, night 0 or 1. cup: place, radius.
-// ball: place, radius. line: a spot on the line of the first putt and its way. opt: blades 0 to 2, shadows, share of slope color, contours.
-// rel: how strong the relief is, lowest ground, 1 / rise, dark edges. key, amb: light of the sun and of the sky. haze, zen: the sky low and high.
-// wind: way the flag points, its lift, how much of it shows. pool: middle and size of the floodlight at night, the wave of the flag.
+// The fourth number of each: eye, pixels to a meter at one meter. fwd, rgt: width and height. sun: 1 at night. cup, ball: radius.
+// line: a spot on the line of the first putt, and its way. opt: blades 0 to 2, shadows, share of slope color, contours.
+// rel: strength of the relief, lowest ground, 1 / rise, dark edges. key, amb: light of the sun and the sky. haze: how thick the air is.
+// zen: device pixels to a CSS pixel. wind: way of the flag, how much of it shows. pool: middle and size of the floodlight, wave of the flag.
 const PLACE = `
 vec4 place(vec3 p) {
   vec3 d = p - eye.xyz; float q = dot(d, fwd.xyz);
@@ -24,7 +24,6 @@ vec4 place(vec3 p) {
 `; // the same picture as project() in camera.js, from 8 cm to 1200 m
 const LIGHT = `
 vec3 sq(vec3 c) { return c * c; }
-/* The light at a spot: the sun by day, the pool of the floodlight at night. */
 vec3 lit(vec3 p, float d, float shade) {
   float far = length((p.xy - pool.xy) / pool.z), pooled = mix(1., 1. / (1. + far * far * far), sun.w);
   return key.rgb * d * pooled * shade + amb.rgb;
@@ -63,11 +62,13 @@ void main() {
   float collar = edge(m.r + .42, .04) * (1. - uReach.y);
 
   // Grass: blades up close, soft patches far off.
-  float patch_ = texture(uGrass, vP.xy * .043).a * .6 + texture(uGrass, vP.yx * .21 + .37).a * .4 - .5;
+  float patch_ = texture(uGrass, vP.xy * .043).a - .5;
   vec3 g = vec3(.5); float long_ = 1. - max(putt, max(collar, mown));
   if (opt.x > .5) {
     g = texture(uGrass, vP.xy * 4.).rgb;
-    if (opt.x > 1.5) g = mix(g, texture(uGrass, vec2(vP.x * .8 - vP.y * .6, vP.x * .6 + vP.y * .8) * 1.55 + .2).rgb, mix(.24, .85, long_)); // a second layer hides that the first repeats, and is the tall grass of the rough
+    if (opt.x > 1.5) { // a second layer hides that the first repeats, and is the tall grass of the rough
+      g = mix(g, texture(uGrass, vec2(vP.x * .8 - vP.y * .6, vP.x * .6 + vP.y * .8) * 1.55 + .2).rgb, mix(.24, .85, long_));
+    }
   }
   float blade = (g.r - .437) * 2.2;
   vec2 tilt = (g.gb - .5) * 2.;
@@ -161,7 +162,7 @@ out vec2 vU; out float vD; flat out float vS;
 void main() {
   vec2 c = vec2(gl_VertexID & 1, gl_VertexID >> 1); vS = aS;
   vec3 p = aT.xyz + rgt.xyz * (c.x - .5) * aT.w * .86 + vec3(0., 0., c.y * aT.w * 1.02 - .15);
-  vU = vec2((c.x + floor(aS)) * .25, c.y); vD = length(p - eye.xyz); gl_Position = place(p);
+  vU = vec2((c.x + floor(aS)) / 3., c.y); vD = length(p - eye.xyz); gl_Position = place(p);
 }`;
 export const TREE_F = `${HEAD}${LIGHT}
 in vec2 vU; in float vD; flat in float vS; out vec4 o; uniform sampler2D uTree;
@@ -180,7 +181,7 @@ void main() {
   vP = cup.xyz + vec3(c, dot(c, uTilt)); gl_Position = place(vP + vec3(0., 0., .004)); gl_Position.z -= .02;
 }`;
 export const CUP_F = `${HEAD}${LIGHT}
-in vec3 vP; out vec4 o; uniform vec2 uIn; // how far the ball is in, and 1 when it is there
+in vec3 vP; out vec4 o; uniform float uIn; // 1 when the ball is in it
 const float DEEP = ${f(0.112)};
 void main() {
   vec3 d = vP - eye.xyz; float dist = length(d), R = cup.w, px = dist / eye.w; vec3 rd = d / dist; vec2 p = vP.xy - cup.xy; float r = length(p), aw = fwidth(r);
@@ -189,8 +190,8 @@ void main() {
   vec3 q = vP + rd * t; vec2 e = (q.xy - cup.xy) / R; vec3 n = bed ? vec3(0., 0., 1.) : vec3(-e, 0.); down /= grow;
   vec3 c = bed ? vec3(.40) : mix(vec3(.13, .085, .045), vec3(.80, .81, .77), ss(.0155, .0175, down));
   vec2 way = q.xy - cup.xy + sun.xy / sun.z * down; float open = ss(R * 1.06, R * .94, length(way));
-  vec3 bp = ball.xyz - q; float al = dot(bp, sun.xyz), hid = uIn.y * ss(ball.w * 1.15, ball.w * .7, length(bp - sun.xyz * al)) * step(0., al);
-  float dim = exp(-down * 13.), near = 1. - .55 * uIn.y * ss(ball.w * 2., ball.w * .9, length(bp));
+  vec3 bp = ball.xyz - q; float al = dot(bp, sun.xyz), hid = uIn * ss(ball.w * 1.15, ball.w * .7, length(bp - sun.xyz * al)) * step(0., al);
+  float dim = exp(-down * 13.), near = 1. - .55 * uIn * ss(ball.w * 2., ball.w * .9, length(bp));
   c *= (key.rgb * max(0., dot(n, sun.xyz)) * open * (1. - .8 * hid) + (amb.rgb + key.rgb * .28) * dim) * near;
   // The cut lip, never thinner than a line the eye can find from 60 feet.
   float rim = max(R * .10, 1.4 * px); vec3 lip = vec3(.86, .88, .84) * (amb.rgb + key.rgb * .75);
@@ -236,10 +237,10 @@ layout(location = 0) in vec3 aU; // across, up, and 1 for the cloth
 uniform vec3 uSize; // the height of the pole, the length of the cloth, and the least half width of the pole, meters
 out vec3 vU; out vec3 vN; out vec3 vP;
 void main() {
-  vec3 foot = cup.xyz + vec3(0., 0., wind.z), p; vU = aU;
+  vec3 foot = cup.xyz, p; vU = aU;
   if (aU.z < .5) {
     vec3 s = normalize(cross(fwd.xyz, vec3(0., 0., 1.)));
-    p = foot + vec3(0., 0., mix(-.02 * step(wind.z, 0.), 1., aU.y) * uSize.x) + s * aU.x * uSize.z * 1.5; vN = s;
+    p = foot + vec3(0., 0., mix(-.02, 1., aU.y) * uSize.x) + s * aU.x * uSize.z * 1.5; vN = s;
   } else {
     vec2 w = wind.xy, s = vec2(-w.y, w.x); float x = aU.x, a = x * 5.2 - pool.w, sway = (sin(a) * .07 + sin(a * 1.8) * .02) * x * uSize.y;
     p = foot + vec3(w * x * uSize.y + s * sway, uSize.x - aU.y * uSize.y * .68); vN = normalize(vec3(s - w * cos(a) * .36 * x, .15));
@@ -321,18 +322,16 @@ void main() {
   vec3 n = normalize(p - (a * (bump(normalize(p + a * e)) - at) + b * (bump(normalize(p + b * e)) - at)) / e);
   o = vec4(n * .5 + .5, 1. - .8 * ss(.034, .020, abs(p.x)) * step(.25, abs(p.y)));
 }`];
-/** Four trees side by side: how light, and where there is any tree at all. */
+/** Three trees side by side: how light, and where there is any tree at all. */
 export const TREES = [FILL_V, `${NOISE}
 void main() {
-  float k = floor(v.x * 4.); vec2 p = vec2(fract(v.x * 4.) - .5, v.y); float a = 0., light = 0., tall = k == 3. ? 1. : 0.;
-  a = ss(.022, .012, abs(p.x + sin(p.y * 9. + k) * .006)) * step(p.y, .5); light = .10;
+  float k = floor(v.x * 3.), light = .10; vec2 p = vec2(fract(v.x * 3.) - .5, v.y);
+  float a = ss(.022, .012, abs(p.x + sin(p.y * 9. + k) * .006)) * step(p.y, .5);
   for (float i = 0.; i < 26.; i++) {
-    float r = hash(vec2(i, k + .5)), s = hash(vec2(i + 7.3, k)), up = i / 26.;
-    vec2 c = tall > .5 ? vec2((r - .5) * .46 * (1. - up), .16 + up * .78) : vec2((r - .5) * .62 * sqrt(1. - pow(abs(up * 2. - .9), 2.) * .8), .30 + up * .52 + (s - .5) * .1);
-    float R = tall > .5 ? .13 * (1.1 - up) + .02 : .10 + .07 * s; vec2 q = p - c;
-    float leaf = soft(v * vec2(190., 48.) + i, 997.) * .5 + soft(v * vec2(420., 110.) + i, 997.) * .5, d = length(q * vec2(1., 1.12)) - R * (.72 + .5 * leaf);
-    float in_ = ss(.012, -.012, d), lit_ = clamp(.42 + dot(q / R, vec2(-.30, .42)) + (leaf - .5) * .55 + (c.y - .5) * .35, 0., 1.);
-    light = mix(light, lit_, in_); a = max(a, in_);
+    float r = hash(vec2(i, k + .5)), s = hash(vec2(i + 7.3, k)), up = i / 26., R = .10 + .07 * s;
+    vec2 q = p - vec2((r - .5) * .62 * sqrt(1. - pow(abs(up * 2. - .9), 2.) * .8), .30 + up * .52 + (s - .5) * .1);
+    float leaf = soft(v * vec2(142., 48.) + i, 997.) * .5 + soft(v * vec2(315., 110.) + i, 997.) * .5, in_ = ss(.012, -.012, length(q * vec2(1., 1.12)) - R * (.72 + .5 * leaf));
+    light = mix(light, clamp(.42 + dot(q / R, vec2(-.30, .42)) + (leaf - .5) * .55 + (p.y - q.y - .5) * .35, 0., 1.), in_); a = max(a, in_);
   }
   a *= step(abs(p.x), .485) * step(.004, v.y) * step(v.y, .99);
   o = vec4(vec3(light) * a, a);

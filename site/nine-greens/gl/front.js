@@ -19,7 +19,7 @@ function remember(level) {
   try { localStorage.setItem(KEY, writeLevel(level, today())); } catch { /* storage is blocked: the next visit finds out again */ }
 }
 
-/** What the address asks for: { off, any, pinned, fps }. */
+/** What the address asks for. */
 export function wishes(search) {
   const q = new URLSearchParams(search), view = q.get("view"), level = /^[0-4]$/.test(q.get("q") ?? "") ? Number(q.get("q")) : null;
   return { off: view === "2d" || level === 0, any: view === "3d" || level > 0, pinned: view === "2d" ? null : level || null, fps: q.get("fps") === "1" };
@@ -279,17 +279,16 @@ export function withDepth(canvas, flat) {
 
 /** ?fps=1: a line of numbers over the view, and the same numbers as `nineView` for a script. */
 function createMeter(canvas, seen, budget) {
-  const line = Object.assign(document.createElement("output"), { id: "fps" });
-  line.style.cssText = "position:absolute;right:0;bottom:0;z-index:2;padding:2px 6px;background:rgb(7 58 40 / .8);color:#fff;font:14px/1.3 monospace;pointer-events:none;white-space:pre";
+  const line = document.createElement("output");
+  line.style.cssText = "position:absolute;right:0;bottom:0;z-index:2;padding:2px 6px;background:#073a28cc;color:#fff;font:14px/1.3 monospace;pointer-events:none;white-space:pre";
   canvas.parentElement.append(line);
-  globalThis.nineView = { ...seen, budget };
-  Object.defineProperties(globalThis.nineView, Object.fromEntries(Object.keys(seen).map((k) => [k, { get: () => seen[k], enumerable: true }])));
+  globalThis.nineView = Object.defineProperties({ budget }, Object.fromEntries(Object.keys(seen).map((k) => [k, { get: () => seen[k], enumerable: true }])));
   let shown = 0;
   return () => {
-    const now = performance.now();
+    const now = performance.now(), { counts: c, frames } = seen;
     if (now - shown < 250) return;
     shown = now;
-    const f = seen.frames.slice(-120).sort((a, b) => a - b), ms = f.length ? f[f.length >> 1].toFixed(1) : "-";
-    line.textContent = `${seen.view} q${seen.level}  ${ms} ms  worst ${seen.worst.toFixed(0)}\n${seen.counts ? `${seen.counts.draws} draws  ${Math.round(seen.counts.triangles / 1000)}k tri  ${(seen.counts.textureBytes / 1048576).toFixed(1)} MB` : seen.why}`;
+    const f = frames.slice(-120).sort((a, b) => a - b);
+    line.textContent = `${seen.view} q${seen.level}  ${f[f.length >> 1]?.toFixed(1) ?? "-"} ms  worst ${seen.worst.toFixed(0)}\n${c ? `${c.draws} draws  ${Math.round(c.triangles / 1000)}k tri  ${(c.textureBytes / 1048576).toFixed(1)} MB` : seen.why}`;
   };
 }
