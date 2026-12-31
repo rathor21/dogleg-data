@@ -1,40 +1,25 @@
-// The runs behind the arrow rule and the scale of levels. Nothing on the page reads this; NOTES.md quotes it.
+// The runs behind the rules, the arrow rule and the scale of levels. NOTES.md quotes them, and the page quotes the results files.
 //
-//   node analysis/023-nine-greens/tune.mjs count     rules for the count, on random putts and on the daily first putts
-//   node analysis/023-nine-greens/tune.mjs levels [regular | major]    where the rounds of six simulated players land on the scale
-//   node analysis/023-nine-greens/tune.mjs golfers   where single rounds of real golfers would land, from their one-putt and three-putt rates
+//   node analysis/023-nine-greens/tune.mjs count [9 | 10]   rules for the count at that green speed, on random putts and on the daily first putts
+//   node analysis/023-nine-greens/tune.mjs steps            one change at a time, from the first release to the rules of today: results/rules.csv
+//   node analysis/023-nine-greens/tune.mjs players          four simulated players, the first release and today, with their levels: results/players.csv
+//   node analysis/023-nine-greens/tune.mjs golfers [1 | 2]  where single rounds of real golfers would land, from their one-putt and three-putt rates
 //
-// Every putt is at the pace Practice teaches: the dot reads the length plus the rise, a foot for each inch.
-// The rule was picked on the five courses in PICKED_ON. The other four are the test. Fixed seeds. Under a minute each.
-import { existsSync, readFileSync } from "node:fs";
-import { FT, GIMME_FT, IN, LENGTHS, LEVELS, STIMP, breakIn, countIn, countRead, decodeNine, dotSpeed, famousShift, height, level, onGreen, onePuttPct, playsLikeFt, roll, slope, solve, threePuttPct } from "../../site/nine-greens/greens.js";
+// The count: every putt is at the pace Practice teaches, the dot at the length plus the rise. The first rule was picked on the five courses in
+// PICKED_ON. The other four are the test. Fixed seeds. About a minute each.
+import { writeFileSync } from "node:fs";
+import { FT, IN, LENGTHS, LEVELS, RULES, countRead, dotSpeed, height, level, onGreen, onePuttPct, playsLikeFt, roll, slope, threePuttPct } from "../../site/nine-greens/greens.js";
+import { PLAYERS, calendarNines, mean, nine, playRound, random, read, seed } from "./sim.mjs";
 
-const file = (name) => new URL(`../../site/nine-greens/data/${name}.json`, import.meta.url);
-const read = (name) => JSON.parse(readFileSync(file(name), "utf8"));
-const { days } = read("days"), nines = {};
-const nine = async (name) => (nines[name] ??= await decodeNine(read(name)));
+const { days } = read("days");
 const names = (mode) => [...new Set(days.map((d) => d[mode]))].sort();
 const PICKED_ON = ["bethpage-black", "harding-park", "quarry", "torrey-pines-south", "whistling-straits"];
-const RULES = {
-  "1.5 in (before)": () => 1.5,
-  "1, 1.5, 2.5 (shipped)": (ft) => (ft < 7.95 ? 1 : ft < 14.5 ? 1.5 : 2.5),
-  "1, 1.5, 2": (ft) => (ft < 7.95 ? 1 : ft < 14.5 ? 1.5 : 2),
-  "1, 2, 3": (ft) => (ft < 7.95 ? 1 : ft < 14.5 ? 2 : 3),
-  "shipped, +0.5 downhill": (ft, rise) => (ft < 7.95 ? 1 : ft < 14.5 ? 1.5 : 2.5) + (rise <= -2 ? 0.5 : 0),
-};
-
-let seed = 1;
-function random() {
-  seed = (seed + 0x6D2B79F5) >>> 0;
-  let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
-  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-}
-const normal = () => Math.sqrt(-2 * Math.log(random() + 1e-12)) * Math.cos(2 * Math.PI * random());
+const steps = (short, middle, long) => (ft) => (ft < 7.95 ? short : ft < 14.5 ? middle : long);
+const COUNTS = { "1.5 in each": () => 1.5, "1, 1.5, 2.5 (row 1)": steps(1, 1.5, 2.5), "1, 1.5, 2 (row 2)": steps(1, 1.5, 2), "1, 1.25, 2": steps(1, 1.25, 2), "1, 1, 2": steps(1, 1, 2) };
 
 function facts(h, ball, cup, stimp) {
   const dx = cup[0] - ball[0], dy = cup[1] - ball[1], d = Math.hypot(dx, dy), rise = (height(h, ...cup) - height(h, ...ball)) / IN;
-  return { d, ft: d / FT, rise, line: Math.atan2(dy, dx), dot: Math.max(1, playsLikeFt(d / FT, rise, stimp)), count: countRead(h, ball, cup).count };
+  return { d, ft: d / FT, line: Math.atan2(dy, dx), dot: Math.max(1, playsLikeFt(d / FT, rise, stimp)), count: countRead(h, ball, cup).count };
 }
 const hit = (h, ball, cup, stimp, angle, dot) => roll(h, ball, [dotSpeed(dot, stimp) * Math.cos(angle), dotSpeed(dot, stimp) * Math.sin(angle)], cup, stimp);
 
@@ -64,13 +49,14 @@ function randomPutt(h, lo, hi) {
   return steepest(h, line) > 6 ? null : [ball, cup];
 }
 
-function holedBy(h, ball, cup) {
-  const f = facts(h, ball, cup, 10);
-  return Object.values(RULES).map((rule) => Number(hit(h, ball, cup, 10, f.line + Math.atan(f.count * rule(f.ft, f.rise) * IN / f.d), f.dot).holed));
+function holedBy(h, ball, cup, stimp) {
+  const f = facts(h, ball, cup, stimp);
+  return Object.values(COUNTS).map((rule) => Number(hit(h, ball, cup, stimp, f.line + Math.atan(f.count * rule(f.ft) * IN / f.d), f.dot).holed));
 }
 const add = (a, b) => b.map((v, i) => v + (a[i] ?? 0));
 
-async function count(each = 500) {
+async function count(speed = 10, each = 500) {
+  const stimp = Number(speed);
   const BANDS = [[3, 7.95], [7.95, 14.5], [14.5, 24], [24, 37]], courses = names("regular").filter((n) => !n.startsWith("mix")), table = {};
   for (const [set, mine] of [["picked on", true], ["test", false]]) {
     const pool = courses.filter((n) => PICKED_ON.includes(n.replace(/-(front|back)$/, "")) === mine);
@@ -79,86 +65,90 @@ async function count(each = 500) {
       for (let n = 0; n < each;) {
         const h = (await nine(pool[Math.floor(random() * pool.length)])).holes[Math.floor(random() * 9)], spot = randomPutt(h, lo, hi);
         if (!spot) continue;
-        holed = add(holed, holedBy(h, ...spot));
+        holed = add(holed, holedBy(h, ...spot, stimp));
         n++;
       }
-      Object.keys(RULES).forEach((r, i) => { (table[r] ??= {})[`${set}, ${Math.round(lo)} to ${Math.round(hi)} ft`] = Math.round(100 * holed[i] / each); });
+      Object.keys(COUNTS).forEach((r, i) => { (table[r] ??= {})[`${set}, ${Math.round(lo)} to ${Math.round(hi)} ft`] = Math.round(100 * holed[i] / each); });
     }
   }
   let daily = [], tries = 0;
-  for (const name of names("regular")) for (const h of (await nine(name)).holes) { daily = add(daily, holedBy(h, h.putts.regular.ball, h.putts.regular.hole)); tries++; }
-  Object.keys(RULES).forEach((r, i) => { table[r][`daily, of ${tries}`] = daily[i]; });
-  console.log(`Holed of 100, ${each} random putts a cell, then the daily first putts`);
+  for (const name of names("regular")) for (const h of (await nine(name)).holes.slice(0, 8)) { daily = add(daily, holedBy(h, h.putts.regular.ball, h.putts.regular.hole, stimp)); tries++; }
+  Object.keys(COUNTS).forEach((r, i) => { table[r][`daily, of ${tries}`] = daily[i]; });
+  console.log(`Stimp ${stimp}: holed of 100, ${each} random putts a cell, then the daily first putts`);
   for (const [rule, row] of Object.entries(table)) console.log(`${rule.padEnd(24)} ${Object.entries(row).map(([k, v]) => `${k}: ${v}`).join(" | ")}`);
 }
 
-// ---------------------------------------------------------------- the levels
+// ---------------------------------------------------------------- the rules and the levels
 
-// The read, and how far the thumb strays at release, in CSS pixels. Our guesses: no real thumb was measured.
-const PLAYERS = [["ignores break", 3], ["counts", 6], ["counts", 3], ["counts", 1.5], ["reads 80% of the break", 3], ["reads 80% of the break", 1.5]];
-const PULL_PX = 77, TURN = 0.6; // a phone's pull to the cup's distance, and pull.js TURN
+const share = (v, test) => 100 * v.filter(test).length / v.length;
 
-/** Putts, and how far the first putts that missed finished on average, in feet. */
-function round(h9, mode, player, jitter) {
-  const stimp = STIMP[mode], left = [];
-  let putts = 0;
-  for (const h of h9) {
-    const cup = h.putts[mode].hole;
-    let ball = h.putts[mode].ball;
-    for (let n = 1; ; n++) {
-      const f = facts(h, ball, cup, stimp);
-      let aim = 0;
-      if (player === "counts") aim = f.count * countIn(f.ft);
-      if (player.startsWith("reads")) { const v = solve(h, ball, cup, stimp); aim = v ? 0.8 * breakIn(ball, cup, v) : 0; }
-      const x = normal() * jitter, y = f.dot / f.ft * PULL_PX + normal() * jitter;
-      const r = hit(h, ball, cup, stimp, f.line + Math.atan(aim * IN / f.d) - Math.atan2(x, Math.max(5, y)) * TURN, Math.max(0.3, Math.hypot(x, y) / PULL_PX * f.ft));
-      if (n === 1 && !r.holed) left.push(Math.hypot(r.end[0] - cup[0], r.end[1] - cup[1]) / FT);
-      const gimme = !r.holed && mode === "regular" && Math.hypot(r.lie[0] - cup[0], r.lie[1] - cup[1]) <= GIMME_FT * FT;
-      if (r.holed || gimme || n === 9) { putts += n + (gimme ? 1 : 0); break; }
-      ball = r.lie;
-    }
+/** One player on every nine of the calendar, as often as the calendar deals it. The odds of a perfect round multiply the odds of each hole. */
+function play(cards, mode, p, rules, rounds) {
+  seed(7 + PLAYERS.indexOf(p));
+  const all = [], each = Math.ceil(rounds / cards.length);
+  let perfect = 0, weight = 0;
+  for (const { holes, shift, days: often } of cards) {
+    const mine = Array.from({ length: each }, () => playRound(holes, mode, p, rules));
+    perfect += often * holes.reduce((odds, _, k) => odds * share(mine, (r) => r.card[k] === 1) / 100, 1);
+    weight += often;
+    for (const r of mine) for (let n = 0; n < often; n++) all.push({ ...r, ...level(mode, r.putts, r.missFt, shift, rules) });
   }
-  return { putts, missFt: left.length ? left.reduce((a, b) => a + b) / left.length : null };
+  const holes = all.flatMap((r) => r.card), missed = all.map((r) => r.missFt).filter((v) => v !== null);
+  return { putts: mean(all.map((r) => r.putts)), ones: share(holes, (n) => n === 1), threes: share(holes, (n) => n > 2), perfect: 100 * perfect / weight, miss: mean(missed), rounds: all };
 }
 
-/** Each nine once with its hole 9: a famous putt where the calendar names one. */
-async function rounds(mode) {
-  const famous = existsSync(file("famous")) ? new Map(read("famous").putts.map((p) => [p.id, p])) : new Map(), seen = new Map();
-  for (const d of days) {
-    const putt = mode === "regular" ? famous.get(d.ninth) : null, holes = (await nine(d[mode])).holes;
-    if (!seen.has(`${d[mode]} ${putt?.id}`)) seen.set(`${d[mode]} ${putt?.id}`, putt ? { holes: [...holes.slice(0, 8), (await nine(`famous-${putt.id}`)).holes[0]], shift: famousShift(putt.ft) } : { holes, shift: 0 });
+const both = (regular, major = 0) => ({ regular, major });
+const [FIRST, TODAY] = RULES;
+const PULL = { ...FIRST, key: 2 }; // the new pull and the first release's putts
+const with_ = (more) => ({ ...PULL, ...more });
+const cup = (wide, everywhere = false) => ({ cup: both(wide, 1), everywhere }), gimme = (near) => ({ gimmeFt: both(near) }), speed = (stimp) => ({ stimp: both(stimp, 12) });
+const STEPS = [
+  ["The first release", FIRST], ["The new pull", PULL],
+  ["Cup 1.15 at every length", with_(cup(1.15, true))], ["Cup 1.3 at every length", with_(cup(1.3, true))], ["Cup 1.3 on short putts", with_(cup(1.3))],
+  ["Gimme 3 ft", with_(gimme(3))], ["Gimme 4 ft", with_(gimme(4))], ["Stimp 9", with_(speed(9))], ["Stimp 8", with_(speed(8))],
+  ["Stimp 9, gimme 3 ft", with_({ ...speed(9), ...gimme(3) })], ["Stimp 8, gimme 3 ft", with_({ ...speed(8), ...gimme(3) })],
+  ["Stimp 9, gimme 4 ft, cup 1.15 at every length", with_({ ...speed(9), ...gimme(4), ...cup(1.15, true) })], ["Stimp 9, gimme 3 ft, cup 1.25 at every length", with_({ ...speed(9), ...gimme(3), ...cup(1.25, true) })],
+  ["Stimp 9, gimme 3 ft, cup 1.3 on short putts: row 2", TODAY],
+];
+const write = (name, head, rows) => writeFileSync(new URL(`results/${name}`, import.meta.url), `${[head, ...rows].map((r) => r.join(",")).join("\n")}\n`);
+const quoted = (text) => (text.includes(",") ? `"${text}"` : text);
+
+/** Putts, three-putts and perfect rounds of the first-timer and the good reader after each change. */
+async function stepsRun(rounds = 400) {
+  const cards = await calendarNines("regular"), out = [];
+  for (const [name, rules] of STEPS) for (const p of [PLAYERS[0], PLAYERS[2]]) {
+    const r = play(cards, "regular", p, rules, rounds);
+    out.push([quoted(name), p.name, r.putts.toFixed(2), r.ones.toFixed(1), r.threes.toFixed(1), r.perfect.toFixed(2)]);
+    console.log(`${name.padEnd(52)} ${p.name.padEnd(12)} ${r.putts.toFixed(2)} putts, one-putts ${r.ones.toFixed(0)}%, three or more ${r.threes.toFixed(1)}% of holes, perfect rounds ${r.perfect.toFixed(2)}%`);
   }
-  return [...seen.values()];
+  write("rules.csv", ["rules", "player", "putts", "one_putt_pct", "three_putt_pct", "perfect_pct"], out);
 }
 
 const heads = LEVELS.map(([lo, hi]) => (lo === null ? "30+" : [...new Set([lo, hi])].map((n) => (n < 0 ? `+${-n}` : n)).join("-")).padStart(6)).join("");
 const shares = (weight) => LEVELS.map(([, , key]) => String(Math.round(100 * (weight[key] ?? 0))).padStart(6)).join("");
 
-async function levels(only) {
-  for (const mode of only ? [only] : ["regular", "major"]) {
-    const cards = await rounds(mode);
-    console.log(`${mode}, rounds of 100 in each group`.padEnd(56) + heads);
-    for (const [player, jitter] of PLAYERS) {
-      seed = 7;
-      const land = {}, totals = [], misses = [], each = Math.ceil((player.startsWith("reads") ? 120 : 460) / cards.length);
-      for (const { holes, shift } of cards) for (let i = 0; i < each; i++) {
-        const { putts, missFt } = round(holes, mode, player, jitter), { key } = level(mode, putts, missFt, shift);
-        land[key] = (land[key] ?? 0) + 1;
-        totals.push(putts);
-        if (missFt !== null) misses.push(missFt);
+async function players(rounds = 450) {
+  const out = [];
+  for (const mode of ["regular", "major"]) {
+    const cards = await calendarNines(mode);
+    for (const rules of RULES) {
+      console.log(`\n${`${mode}, row ${rules.key}: rounds of 100 in each group`.padEnd(76)}${heads}`);
+      for (const p of PLAYERS) {
+        const r = play(cards, mode, p, rules, rounds), land = Object.fromEntries(LEVELS.map(([, , key]) => [key, share(r.rounds, (x) => x.key === key) / 100]));
+        console.log(`${p.name.padEnd(26)} ${r.putts.toFixed(1)} putts, three+ ${r.threes.toFixed(1).padStart(4)}%, perfect ${r.perfect.toFixed(2).padStart(5)}%, miss ${r.miss.toFixed(1)} ft${shares(land)}`);
+        out.push([mode, rules.key, quoted(p.name), r.putts.toFixed(2), r.ones.toFixed(1), r.threes.toFixed(1), r.perfect.toFixed(2), r.miss.toFixed(2), ...LEVELS.map(([, , key]) => (100 * land[key]).toFixed(0))]);
       }
-      const n = totals.length, mean = (v) => (v.reduce((a, b) => a + b) / v.length).toFixed(1);
-      for (const k of Object.keys(land)) land[k] /= n;
-      console.log(`${player}, ${jitter} px`.padEnd(32) + `${mean(totals)} putts, miss ${mean(misses)} ft`.padEnd(24) + shares(land) + `   ${n} rounds`);
     }
   }
+  write("players.csv", ["mode", "rules", "player", "putts", "one_putt_pct", "three_putt_pct", "perfect_pct", "miss_ft", ...LEVELS.map(([, , key]) => key)], out);
 }
 
 // ---------------------------------------------------------------- real golfers
 
 /** Every nine-hole total a golfer can take from the regular distances, by its odds. Misses unknown, so each total sits in the middle. */
-function golfers() {
-  console.log("single rounds of 100 in each group".padEnd(56) + heads);
+function golfers(key = 2) {
+  const rules = RULES.find((r) => r.key === Number(key));
+  console.log(`row ${rules.key}: single rounds of 100 in each group`.padEnd(56) + heads);
   for (const who of ["tour", 0, 5, 10, 15, 20, 30]) {
     let odds = new Map([[0, 1]]);
     for (const ft of LENGTHS.regular) {
@@ -169,7 +159,7 @@ function golfers() {
     const land = {};
     let mean = 0;
     for (const [n, p] of odds) {
-      const { key } = level("regular", n);
+      const { key } = level("regular", n, null, 0, rules);
       land[key] = (land[key] ?? 0) + p;
       mean += n * p;
     }
@@ -177,9 +167,9 @@ function golfers() {
   }
 }
 
-const run = { count, levels, golfers }[process.argv[2]];
+const run = { count, steps: stepsRun, players, golfers }[process.argv[2]];
 if (!run) {
-  console.error("name one: count, levels or golfers");
+  console.error("name one: count, steps, players or golfers");
   process.exit(2);
 }
-await run(process.argv[3]);
+await run(...process.argv.slice(3));

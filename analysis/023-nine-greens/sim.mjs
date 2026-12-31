@@ -1,7 +1,7 @@
 // What thumb.mjs and tune.mjs share: the greens, a fixed-seed random number, and the players who putt on them.
 // The players are guesses about people. No real thumb was measured.
 import { readFileSync, readdirSync } from "node:fs";
-import { FT, IN, breakIn, decodeNine, dotSpeed, famousShift, height, holeRules, playsLikeFt, roll, solve } from "../../site/nine-greens/greens.js";
+import { FT, IN, breakIn, decodeNine, dotSpeed, famousShift, gameRules, height, playsLikeFt, roll, solve } from "../../site/nine-greens/greens.js";
 import { pullAim } from "../../site/nine-greens/pull.js";
 
 const DATA = new URL("../../site/nine-greens/data/", import.meta.url);
@@ -29,16 +29,20 @@ export const mean = (v) => v.reduce((a, b) => a + b, 0) / v.length;
 
 // ---------------------------------------------------------------- one putt
 
+/** The cup to ask roll() for. `everywhere` undoes its fade, so tune.mjs can try a cup that is as kind to a long putt as to a short one. */
+const cupFrom = (L, { cup, everywhere }) => (everywhere && L > 8 * FT ? 1 + (cup - 1) * (L / (8 * FT)) ** 2 : cup);
+
 /** The numbers of a putt: length in meters, the line to the cup, the dot that suits the rise, and the break of the putt that goes in. */
-export function facts(h, ball, cup, { stimp, cup: wide }) {
+export function facts(h, ball, cup, rules) {
+  const { stimp } = rules;
   const dx = cup[0] - ball[0], dy = cup[1] - ball[1], L = Math.hypot(dx, dy), rise = (height(h, ...cup) - height(h, ...ball)) / IN;
-  const v = solve(h, ball, cup, stimp, wide);
+  const v = solve(h, ball, cup, stimp, cupFrom(L, rules));
   return { L, ft: L / FT, rise, like: playsLikeFt(L / FT, rise, stimp), line: Math.atan2(dy, dx), breaks: v ? breakIn(ball, cup, v) : 0, best: v };
 }
 
 /** The ball hit with this aim: `a` is the angle left of the line to the cup, `m` the meters to the dot. */
-export function hit(h, ball, cup, { stimp, cup: wide }, line, { a, m }) {
-  const s = dotSpeed(m / FT, stimp);
+export function hit(h, ball, cup, rules, line, { a, m }) {
+  const { stimp } = rules, s = dotSpeed(m / FT, stimp), wide = cupFrom(Math.hypot(cup[0] - ball[0], cup[1] - ball[1]), rules);
   return roll(h, ball, [s * Math.cos(line + a), s * Math.sin(line + a)], cup, stimp, wide);
 }
 
@@ -84,15 +88,15 @@ export function release(want, p, f, rules, pull = pullAim) {
 
 const known = new WeakMap(); // the facts of a first putt, which every round asks for again
 function firstFacts(h, spot, r) {
-  const key = `${r.stimp} ${r.cup}`, got = known.get(spot) ?? known.set(spot, {}).get(spot);
+  const key = `${r.stimp} ${r.cup} ${r.everywhere}`, got = known.get(spot) ?? known.set(spot, {}).get(spot);
   return (got[key] ??= facts(h, spot.ball, spot.hole, r));
 }
 
 /** Putts on each hole, and how far the first putts that missed finished on average, in feet. `rules` is a row of RULES. */
 export function playRound(holes, mode, p, rules, pull = pullAim) {
-  const left = [], card = [];
+  const left = [], card = [], r = { ...gameRules(rules, mode), everywhere: rules.everywhere };
   for (const h of holes) {
-    const spot = h.putts[mode], cup = spot.hole, first = Math.hypot(cup[0] - spot.ball[0], cup[1] - spot.ball[1]) / FT, r = holeRules(rules, mode, first);
+    const spot = h.putts[mode], cup = spot.hole;
     let ball = spot.ball;
     for (let n = 1; ; n++) {
       const f = n === 1 ? firstFacts(h, spot, r) : facts(h, ball, cup, r);

@@ -7,7 +7,7 @@
 // The room is both ways together, the mean of the 28.
 // Holed: the aim of that putt, the dot at the length plus the rise, and a thumb that lets go 2 px off, a normal error on each axis.
 import { writeFileSync } from "node:fs";
-import { FT, LENGTHS, RULES, dotSpeed, holeRules } from "../../site/nine-greens/greens.js";
+import { FT, LENGTHS, RULES, dotSpeed, gameRules } from "../../site/nine-greens/greens.js";
 import { pullAim } from "../../site/nine-greens/pull.js";
 import { VIEW_H, allNines, facts, hit, mean, nine, normal, seed, thumbFor } from "./sim.mjs";
 
@@ -49,7 +49,7 @@ async function table(name, pull, row) {
   const rows = new Map(SHOWN.map((ft) => [ft, []]));
   seed(3);
   for (const nineName of allNines()) for (const [k, h] of (await nine(nineName)).holes.entries()) {
-    const ft = LENGTHS.regular[k], spot = h.putts.regular, rules = { ...holeRules(row, "regular", ft), key: pull === pullAim ? row.key : 2 };
+    const ft = LENGTHS.regular[k], spot = h.putts.regular, rules = { ...gameRules(row, "regular"), key: pull === pullAim ? row.key : 2 };
     rows.get(ft)?.push(measure(h, spot, facts(h, spot.ball, spot.hole, rules), pull, rules));
   }
   console.log(`\n${name}\n   ft  side px  pace px  holed of 100  pull back, most  sideways, most`);
