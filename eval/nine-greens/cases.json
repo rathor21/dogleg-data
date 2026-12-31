@@ -15,7 +15,7 @@
    "mobile": true
   },
   "url": "",
-  "focus": "The first putt, 8 ft, with its rise or fall; the green seen from behind the ball with the hole and flag in view and the arrows on the ground; the sign with hole 1, the course and its city and state; 'This one counts'; one line on how to putt and what the arrows mean, and under it two links for a first visit, to three practice putts and to How to play. The four games above the view, with a lock on The Major. Both full maps one tap away. The help buttons and the green speed come from the second hole on."
+  "focus": "The first putt, 8 ft, with its rise or fall; the green seen from behind the ball with the hole and flag in view and the arrows on the ground; the sign with hole 1, the course and its city and state; 'This one counts'; one line on how to putt and what the arrows mean, and under it a button for a first visit, to the tutorial. The four games above the view, with a lock on The Major. Both full maps one tap away. The help buttons and the green speed come from the second hole on."
  },
  {
   "id": "phone-mid-round",
@@ -110,7 +110,7 @@
    "phone",
    "practice"
   ],
-  "scenario": "A new player opens Practice for the first uphill putt.",
+  "scenario": "A new player opens the Tutorial for the first uphill putt.",
   "viewport": {
    "w": 390,
    "h": 844,
@@ -118,7 +118,7 @@
    "mobile": true
   },
   "url": "m=practice",
-  "focus": "The 8 ft putt marked uphill with its rise; the coaching line that says where to pull the dot and why; a line that nothing counts; Practice marked as the chosen game above the view, with a way back to today's nine."
+  "focus": "The 8 ft putt marked uphill with its rise; the coaching line that says where to pull the dot and why; a line that nothing counts; Tutorial marked as the chosen game above the view, with a way back to today's nine."
  },
  {
   "id": "phone-by-handicap",

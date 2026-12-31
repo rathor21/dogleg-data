@@ -51,12 +51,21 @@
 #land { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } /* the 3D green, behind the view that takes the pointer */
 #view { position: relative; display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; }
 .stage[data-phase="load"] > canvas, .stage:not([data-phase]) > canvas, .stage[data-phase="load"] :is(#mini, #sound), .stage:not([data-phase]) :is(#mini, #sound) { visibility: hidden; }
+.stage[data-wait] > #view { opacity: 0; } /* the 3D green is on its way. The view keeps the focus */
+.stage[data-wait] > #app-loading { display: block !important; } /* over [hidden] in dd.css */
 #view:focus-visible { outline-offset: -4px; box-shadow: none; }
 @media (hover: none) and (pointer: coarse) { #view:focus-visible { outline: none; } } /* the page moves the focus there after each hole, and a thumb needs no ring */
 .chip { position: absolute; padding: 5px 10px 6px; border-radius: 3px; background: var(--tile); color: var(--ink); font-size: 15px; font-weight: 600; line-height: 1.3; white-space: nowrap; pointer-events: none; }
 #speed { left: 8px; bottom: 8px; }
 #speed:empty { display: none; }
-#app-loading { left: 50%; top: 50%; translate: -50% -50%; }
+/* While the greens load the dog runs across the view and draws a bar behind it. Only transforms move, so it runs on while the page works. */
+#app-loading { position: absolute; inset: 0; container-type: inline-size; pointer-events: none; }
+#app-loading .chip { left: 50%; top: calc(50% + 24px); translate: -50% 0; }
+.run { position: absolute; inset-inline: 0; top: 50%; height: 12px; background: var(--tile); }
+.run span { position: absolute; left: 0; height: 100%; animation: run 1.5s linear infinite; }
+.run span::before { content: ""; position: absolute; right: 0; width: calc(100cqi + 80px); height: 100%; background: var(--pink); }
+.run img { position: absolute; left: -76px; bottom: 0; width: 150px; max-width: none; height: auto; clip-path: polygon(0 0, 100% 0, 100% 100%, 18% 100%, 18% 85%, 0 85%); } /* a scrap of another drawing sits in the corner of the file */
+@keyframes run { from { transform: translateX(-76px); } to { transform: translateX(calc(100cqi + 76px)); } }
 #tag { z-index: 1; left: 0; top: 0; padding: 3px 8px 4px; background: var(--red); color: #fff; font-size: 14px; line-height: 1.2; }
 #tag b { display: block; font-size: 17px; }
 .sparks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -65,14 +74,53 @@
 .burst i { position: absolute; width: 11px; height: 11px; border: 1px solid var(--gd); border-radius: 2px; }
 #call { position: absolute; left: 50%; top: 74%; translate: -50% -50%; padding: 6px 18px 9px; border-radius: 3px; background: var(--red); color: #fff; font: 400 52px/1 var(--display); white-space: nowrap; pointer-events: none; }
 #call.is-long { width: max-content; max-width: 90%; font-size: 40px; text-align: center; white-space: pre-line; }
+/* The way on sits on the green, where the thumb is, so no browser bar covers it and nobody scrolls to it. */
+#next { position: absolute; z-index: 1; left: 8px; right: 80px; bottom: 8px; min-height: 52px; max-width: 440px; margin-inline: auto; scroll-margin: 12px; }
+.stage:has(#next:not([hidden])) #speed { display: none; }
+.stage:has(#next:not([hidden])) #call { top: min(74%, 100% - 100px); }
+.stage:has(#next:not([hidden])) #call.is-long { top: min(74%, 100% - 116px); }
 #mini { display: none; position: absolute; right: 8px; top: 8px; padding: 0; border: 3px solid var(--tile); border-radius: 5px; background: var(--tile); color: var(--ink); overflow: hidden; cursor: pointer; font: 600 14px/1.6 var(--text); }
 #mini canvas { display: block; width: 92px; height: 88px; }
 #sound { position: absolute; right: 8px; bottom: 8px; display: flex; align-items: center; gap: 7px; min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 5px; background: var(--tile); color: var(--ink); cursor: pointer; font: 600 15px/1 var(--text); }
 #sound[hidden] { display: none; }
 #sound svg { width: 24px; height: 24px; }
 #sound[aria-pressed="true"] .off, #sound:not([aria-pressed="true"]) .on { display: none; }
-.game #aim-unit b { font-weight: 800; }
-.game #line { white-space: normal; line-height: 1.2; text-wrap: balance; } /* two rows on a narrow phone */
+/* The help on the green. A switch shows on or off, two arrows swap cups and inches, and the hint stands apart: it is spent once. */
+#tools { display: flex; gap: 8px; }
+#tools .seg { flex: 1 1 auto; }
+#tools button { display: flex; align-items: center; justify-content: center; gap: 8px; }
+#tools .seg button { background: none; color: #fff; }
+@media (hover: hover) { #tools .seg button:hover { background: #000; } }
+#aim-unit b { font-weight: 800; }
+#aim-unit svg { flex: none; width: 22px; height: 17px; }
+.switch { flex: none; position: relative; width: 32px; height: 18px; border: 2px solid #b9cfc4; border-radius: 10px; }
+.switch::before { content: ""; position: absolute; left: 2px; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: #b9cfc4; }
+[aria-pressed="true"] > .switch { border-color: var(--pink); background: var(--pink); }
+[aria-pressed="true"] > .switch::before { left: 16px; background: var(--gd); }
+#line { flex: none; padding: 3px 12px; border: 2px solid var(--pink); border-radius: 5px; background: none; color: #fff; font: 600 14px/1.25 var(--text); text-align: left; white-space: nowrap; cursor: pointer; }
+#line svg { flex: none; width: 18px; height: 24px; color: var(--pink); }
+#line :is(b, span) { display: block; }
+#line b { font-size: 15px; font-weight: 800; }
+#line[aria-disabled="true"] { border-color: #6f978a; color: #b9cfc4; cursor: default; }
+#line[aria-disabled="true"] svg { color: #6f978a; }
+@media (hover: hover) { #line:not([aria-disabled="true"]):hover { background: var(--gd); } }
+@media (max-width: 860px), (max-height: 480px) { /* a switch over its name, so the row fits a phone and a tablet */
+  #tools { gap: 6px; }
+  #tools .seg button { flex-direction: column; gap: 4px; padding: 4px 5px; font-size: 14px; line-height: 1.1; }
+  #aim-unit svg { height: 18px; }
+  #line { gap: 6px; padding-inline: 8px; }
+  #line b { font-size: 14px; }
+}
+@media (max-width: 400px), (min-width: 621px) and (max-width: 860px) { #tools .seg button { padding-inline: 3px; } }
+@media (max-width: 389px), (min-width: 621px) and (max-width: 720px), (max-height: 480px) { /* "Aim: inches" has to fit beside the hint */
+  #tools .seg button { padding-inline: 3px; }
+  #line svg { display: none; }
+}
+@media (max-width: 359px), (min-width: 621px) and (max-width: 720px) and (min-height: 481px) { /* 280 px for the row */
+  #tools { gap: 4px; }
+  #line { flex: 0 1 auto; padding-inline: 5px; white-space: normal; }
+  #first .btn + a { display: none; }
+}
 
 /* In play the answer is the putt to be hit, on a tile over the corner of the view. */
 .game:not(.is-over) #answer { position: relative; align-self: start; justify-self: start; pointer-events: none; }
@@ -95,10 +143,11 @@
 #say { align-self: start; min-height: 4.05em; font-size: 17px; line-height: 1.35; text-wrap: pretty; }
 .is-fresh #speed { display: none; }
 #first { align-self: start; font-size: 17px; line-height: 1.35; }
-#first a { font-weight: 800; }
+#first { display: flex; align-items: center; gap: 14px; }
+#first a { font-weight: 800; white-space: nowrap; }
+#first .btn { flex: 1; min-height: 48px; padding: 8px 6px; font-size: 16px; }
 .is-fresh #say { font-size: 20px; font-weight: 800; line-height: 1.3; }
 .act { align-self: start; min-height: 52px; } /* the row stays when its buttons come and go */
-.act .btn { width: 100%; }
 
 .maps { display: grid; gap: 8px; align-self: stretch; }
 .maps figure { display: grid; grid-template-rows: minmax(0, 1fr) auto; padding: 6px; border-radius: 5px; background: var(--tile); color: var(--ink); min-height: 0; }
@@ -137,10 +186,16 @@ html:has(.map-box[open]) { overflow: hidden; }
 #answer .result #rank-line { font-size: 22px; font-weight: 800; line-height: 1.25; }
 #rank-line.is-waiting { min-height: 1.25em; }
 #share { width: 100%; min-height: 60px; font-size: 20px; }
-.seen .btns { margin-top: 14px; }
 .ahead p + p { margin-top: 4px; }
-.as-link { justify-self: start; padding: 10px 0; border: 0; background: none; color: inherit; font-weight: 800; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; cursor: pointer; }
-@media (hover: hover) { .as-link:hover { color: var(--pink); } }
+.ahead:not(:has(> :not([hidden]))) { display: none; }
+/* Today's other games, side by side under the replay. */
+.onward { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.onward a { position: relative; display: grid; align-content: center; gap: 2px; min-height: 64px; padding: 8px 34px 10px 14px; border-radius: 4px; background: var(--gd); color: #fff; text-decoration: none; }
+.onward a::after { content: ""; position: absolute; right: 14px; top: 50%; translate: 0 -50%; border: solid transparent; border-width: 8px 0 8px 12px; border-left-color: var(--pink); }
+.onward b { font: 400 30px/1 var(--display); color: var(--pink); }
+.onward span { font-size: 15px; font-weight: 600; line-height: 1.25; }
+@media (hover: hover) { .onward a:hover { background: #000; } }
+.is-major .onward a { background: #04251a; }
 #tomorrow { font-weight: 800; }
 #opened { padding: 10px 14px; border-radius: 4px; background: var(--gd); font-weight: 600; }
 #opened span { display: block; }
@@ -188,7 +243,7 @@ html:has(.map-box[open]) { overflow: hidden; }
   .tee, #card { align-self: stretch; }
   .tee p { min-height: 62px; }
   .tee p:nth-child(2) b { font-size: 44px; }
-  .act { width: min(440px, 100%); justify-self: end; }
+  .act { justify-self: end; }
   .maps { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); height: 0; min-height: 100%; }
 }
 @media (min-width: 861px) and (max-width: 1140px) and (min-height: 481px) {
@@ -209,7 +264,6 @@ html:has(.map-box[open]) { overflow: hidden; }
   .tee p { padding-inline: 8px; }
   .tee b { font-size: 28px; }
   .card { gap: 3px; }
-  .game #tools button { padding-inline: 6px; font-size: 15px; }
 }
 /* A 768 x 1024 tablet: the view is at its smallest, so the maps give up the room for the source line. */
 @media (min-width: 621px) and (max-width: 860px) and (min-height: 481px) and (max-height: 1076px) { .maps { height: 234px; } }
@@ -221,11 +275,12 @@ html:has(.map-box[open]) { overflow: hidden; }
   .site-head .wrap { padding-block: 2px; }
   .band.game { padding-block: 0 16px; }
   .game .wrap {
-    --view: clamp(230px, max(100svh - 446px, min(260px, 100svh - 403px)), 480px); /* leaves the source line whole on the first screen from 706 px tall, and "Next hole" below that */
+    --view: clamp(230px, max(100svh - 446px, min(260px, 100svh - 403px)), 480px); /* leaves the source line whole on the first screen from 706 px tall, and the row of help below that */
     gap: 7px 10px;
     grid-template: "modes" "status" "sign" "card" "view" "say" "act" "credit" / minmax(0, 1fr);
   }
   .game.is-fresh .wrap { grid-template: "modes" "ask" "status" "sign" "card" "view" "say" "first" "credit" / minmax(0, 1fr); }
+  .game.is-fresh .wrap { --view: clamp(200px, max(100svh - 446px, min(230px, 100svh - 434px)), 480px); } /* the tutorial's button stays on the first screen */
   .game.is-famous .wrap { --view: clamp(260px, 100svh - 394px, 540px); }
   .game.is-over .wrap { grid-template: "modes" "view" "credit" / minmax(0, 1fr); }
   .game:not(.is-fresh) #question { position: absolute; inset-inline: 0; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -257,7 +312,7 @@ html:has(.map-box[open]) { overflow: hidden; }
   .maps { display: none; }
   .map-box .maps { display: grid; grid-template-rows: minmax(0, 3fr) minmax(0, 2fr); }
   .result { gap: 14px; padding-top: 8px; }
-  .score, .seen { gap: 10px; }
+  .score, .seen { gap: 8px; }
   .verdict { padding: 12px 14px 14px; }
   .big { gap: 14px; }
   #answer .big .tile { --size: 100px; }
@@ -273,8 +328,9 @@ html:has(.map-box[open]) { overflow: hidden; }
   #answer .facts b { font-size: 36px; }
   #answer .result p:not(.unit) { font-size: 16px; line-height: 1.35; }
   #answer .result #rank-line { font-size: 19px; }
-  #share { min-height: 54px; }
-  .seen .btns { display: grid; gap: 8px; margin-top: 10px; }
+  #share { min-height: 52px; }
+  #again { min-height: 46px; padding-block: 8px; }
+  .onward a { min-height: 56px; padding-block: 5px 7px; }
   #stops { height: 230px; }
   #yours[hidden] + #how { padding-top: 44px; }
   #yours .wrap { gap: 44px; }
@@ -285,10 +341,13 @@ html:has(.map-box[open]) { overflow: hidden; }
   .the { display: none; }
   .game .seg button { padding-inline: 4px; }
 }
-/* A short phone: "Next hole" stays on the first screen. */
+/* A short phone: the row of help stays on the first screen. */
 @media (max-width: 620px) and (max-height: 640px) {
   .game .wrap { --view: clamp(180px, 100svh - 370px, 260px); }
+  .game.is-fresh .wrap { --view: clamp(180px, 100svh - 390px, 260px); }
+  .game.is-fresh #card { display: none; } /* nothing is on it yet, and the tutorial's button needs the room */
   .game.is-famous .wrap { --view: clamp(200px, 100svh - 340px, 260px); }
+  .game:has(#next:not([hidden])) :is(#putt, #mini) { visibility: hidden; } /* the hole is over, and "In the hole" needs the room */
   #say { min-height: 2.7em; }
   .tale { padding-block: 8px; gap: 5px; } /* a story taller than its rows pushes them down */
   .tale h2 { font-size: 34px; }
@@ -358,7 +417,6 @@ html:has(.map-box[open]) { overflow: hidden; }
   #say { min-height: 0; font-size: 15px; line-height: 1.3; }
   .is-fresh #say { font-size: 18px; }
   .act { min-height: 48px; }
-  .act .btn { min-height: 48px; }
   .maps { display: none; }
   .map-box .maps { display: grid; }
   .result { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 20px; padding-top: 6px; }
@@ -393,7 +451,7 @@ html:has(.map-box[open]) { overflow: hidden; }
   #mini canvas { width: 72px; height: 66px; }
 }
 
-@media (prefers-reduced-motion: reduce) { #view { cursor: default; } }
+@media (prefers-reduced-motion: reduce) { #view { cursor: default; } .run span { animation: none; transform: translateX(50cqi); } }
 
 /* The share image: the question, the view and the putt. */
 .is-card .game .wrap { --view: 456px; gap: 14px; grid-template: "ask" "view" / 1fr; }

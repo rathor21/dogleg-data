@@ -14,7 +14,7 @@ At the end it gives you a level, from Tour Pro down to The Lawn Mower ("You cove
 - A new nine each day, the same for everyone. Saturdays mix nine courses.
 - The slopes come from U.S. Geological Survey heights, so call them an estimate. I chose the hole spots.
 - The Major is the hard mode: faster greens, no grid, no gimmes.
-- Three practice putts teach the read.
+- A three-putt tutorial teaches the basics.
 
 The scale is my own, made for fun. It does not measure your real putting, and luck decides a lot of one round. The game has no connection with any golf course.
 

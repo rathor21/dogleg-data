@@ -8,7 +8,7 @@ The game asks "What handicap do you putt like?" The player putts nine real green
 
 - **In play.** The answer is the putt to be hit: its length, with the rise or fall. The picture is the green, and it is the thing you play, so it is the largest element.
 - **After a round.** The answer is the red tile with the level and the line that says it in words. The picture shows where the first putts stopped.
-- **Inputs that matter:** the game (Today's nine, Famous putt, The Major, Practice; a phone drops "putt"). The four sit above the view, in the same place in play and on the result. A lock marks The Major until today's nine is done. The game asks for no handicap, so a missing one is never a fault.
+- **Inputs that matter:** the game (Today's nine, Famous putt, The Major, Tutorial; a phone drops "putt"). The four sit above the view, in the same place in play and on the result. A lock marks The Major until today's nine is done. The game asks for no handicap, so a missing one is never a fault.
 - **Source line:** one line crediting the U.S. Geological Survey for the slopes and OpenStreetMap for the shapes.
 - **One tap away:** the count, the levels and what real golfers take, the golfers and the famous putts with their sources, where the greens come from, what the page keeps, the sources. On a phone, both full maps.
 
@@ -25,7 +25,7 @@ The game asks "What handicap do you putt like?" The player putts nine real green
 - In play: the hole number, the course, its city and state, the length, the rise or fall, and the green speed. A new player's first putt leaves the green speed for later. After: the level, the putts, the one-putts and how far away the missed first putts stopped.
 
 ### c4 controls_reachable
-- In play the view itself is the control. One line of help says how to putt and that the arrows point downhill. It never says which way the putt breaks or where to aim: working that out is the game. Do not fail a page for leaving it out. Practice and How to play teach the count. While the player pulls, the tag says where the line points, in cups from the edge of the hole or in inches. The help buttons are thumb sized on a phone. One of them switches cups and inches, and a sound button on the green says whether it is on.
+- In play the view itself is the control. One line of help says how to putt and that the arrows point downhill. It never says which way the putt breaks or where to aim: working that out is the game. Do not fail a page for leaving it out. The Tutorial shows the aim with a pink ring, and the fold "Read a green" teaches the count. Colors and Grid carry an on and off switch. The start line hint stands apart and says it can be used one time. While the player pulls, the tag says where the line points, in cups from the edge of the hole or in inches. The help buttons are thumb sized on a phone. One of them switches cups and inches, and a sound button on the green says whether it is on.
 - After a round, the share button is on the first screen.
 
 ### c5 no_defects

@@ -114,7 +114,7 @@ export async function openBrowser(root = HERE, { args = [], extra = {} } = {}) {
       };
       /** How many putts were hit, and how many of them with the 3D view on screen at both ends of the roll. */
       v.putts = { all: 0, deep: 0 };
-      v.phase = () => page.evaluate(() => (document.querySelector("#game.is-over") ? "over" : document.querySelector("#play")?.dataset.phase ?? ""));
+      v.phase = () => page.evaluate(() => (document.querySelector("#game.is-over") ? "over" : document.querySelector("#play[data-wait]") ? "load" : document.querySelector("#play")?.dataset.phase ?? ""));
       v.until = async (phases, ms = 30000) => {
         for (const end = Date.now() + ms; Date.now() < end; await sleep(40)) { const at = await v.phase().catch(() => ""); if (phases.includes(at)) return at; }
         throw new Error(`the page never got to ${phases.join(" or ")}, it is at "${await v.phase()}"`);

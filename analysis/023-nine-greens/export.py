@@ -325,7 +325,7 @@ def status(mode, course, day, today, friend, example):
     if example:
         return "Example round. It does not count."
     if mode == "practice":
-        return "<b>Practice.</b> Three lessons. Nothing counts."
+        return "<b>Tutorial.</b> Three putts. Nothing counts."
     dare = f"<b>{friend}</b> " if friend else ""
     date = datetime.strptime(day, "%Y%m%d")
     ago = (datetime.strptime(today, "%Y%m%d") - date).days
@@ -355,10 +355,10 @@ def putt_words(mode, p, ft, rules):
 
 
 def coach(k, p, rules):
-    """The first two practice putts. The words for the third come from count_read, which the fixture checks."""
+    """The first two putts of the tutorial. The aim of the third comes from count_read, which the fixture checks."""
     like = max(1, half_up(g.plays_like_ft(math.hypot(p["hole"][0] - p["ball"][0], p["hole"][1] - p["ball"][1]) / g.FT, rise_in(p), rules["stimp"]["regular"])))
-    way = "Uphill. Each inch up costs" if k == 0 else "Downhill. Each inch down adds"
-    return f"{way} about a foot of roll. Pull until the dot reads {like} ft."
+    way = "<b>Pull back, then let go.</b> Uphill takes more." if k == 0 else "<b>Downhill takes less.</b>"
+    return f"{way} Pull until the red dot reads {like} ft."
 
 
 def result(mode, scores, course, last, famous, rules):

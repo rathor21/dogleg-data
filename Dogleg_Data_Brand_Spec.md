@@ -31,7 +31,7 @@ We borrow two things golfers read on a course. The scoreboard carries the number
 - **Colors:** white line on scoreboard green `#0c5239`, with an azalea pink dot `#f6b3c6`. On white, the line is green and the dot stays pink. One-color printing uses all white or all ink.
 - **Wordmark:** "Dogleg Data" in League Gothic, sentence case, to the right of the mark. Set it in the real font. An image model never draws it.
 - **Avatar:** the mark alone on a green circle. It must read at 44 px.
-- **Mascot:** a dachshund whose body bends like the hole, in a bucket hat. It appears in the footer, on stickers and merch, and on an empty page. It never stands beside an answer.
+- **Mascot:** a dachshund whose body bends like the hole, in a bucket hat. It appears in the footer, on stickers and merch, on an empty page, and running across the green while the putting game loads. It never stands beside an answer.
 
 Leave space around the mark equal to the width of its stroke. Do not add a ring, a ribbon, crossed clubs or a founding date.
 
