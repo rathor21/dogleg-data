@@ -10,6 +10,7 @@ import { KEY, LIMITS, TRIAL, createQuality, readLevel, writeLevel } from "./qual
 
 const FADE_MS = 350, PACE_FRAMES = 14, REST_MS = 400, AGAIN_MS = 1500, SLICE_MS = 5;
 const today = () => Math.floor(Date.now() / 864e5);
+const rolls = (f) => f?.phase === "roll" || f?.phase === "cup";
 const nextFrame = () => new Promise((done) => requestAnimationFrame(done));
 
 function remembered() {
@@ -173,7 +174,6 @@ export function withDepth(canvas, flat) {
   }
 
   function paint(now) {
-    const before = deep.settled();
     try {
       deep.draw(frame, now);
     } catch (e) {
@@ -182,7 +182,6 @@ export function withDepth(canvas, flat) {
     const clear = frame.phase === "aim" && deep.settled();
     if (clear) flat.draw(frame);
     else flat.wipe();
-    if (!before && !deep.settled()) loop();
   }
 
   function time(now) {
@@ -224,7 +223,7 @@ export function withDepth(canvas, flat) {
     },
     /** Without a frame it paints the last one again. */
     draw(next) {
-      const now = performance.now(), again = !next, rolls = (f) => f?.phase === "roll" || f?.phase === "cup", rolled = rolls(frame);
+      const now = performance.now(), again = !next, rolled = rolls(frame);
       frame = next ?? frame;
       if (!frame) return;
       if (!live) flat.draw(next);
@@ -233,8 +232,8 @@ export function withDepth(canvas, flat) {
       else if (live && rolled && !again) judge();
       if (live) {
         if (frame.phase === "aim" && frame.aim) deep.snap(); // the thumb is down: no waiting for the camera
-        paint(now);
-        if (live && !deep.settled()) loop();
+        if (frame.phase !== "aim" || deep.settled()) paint(now);
+        else loop(); // on its way back the camera has frames of its own
       }
       meter?.();
     },

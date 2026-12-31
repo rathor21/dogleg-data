@@ -11,6 +11,7 @@ import * as S from "./shaders.js";
 
 const BALL = 0.0213, LEAST_BALL = 4, LEAST_CUP = 3, POLE_M = 2.1, CLOTH_M = 0.55; // meters and pixels, as the 2D view has them
 const MOST_TREES = 700, BLADES = 11000, GRASS = 512, SKIN = 128;
+const BLUR = 1.15; // radians in a frame: the skin of the ball is a blur from here on
 const DEEP = 0.112, LANDS = 0.55; // meters to the bed of the cup, and when in the fall the ball gets there
 
 const rgb = (hex) => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2);
@@ -304,12 +305,13 @@ export function createDeep({ canvas, anyKind, level: first }) {
     return true;
   }
 
-  /** Turns the ball by as much as it has rolled. A fast ball turns too far between two frames to follow, so its dimples blur out. */
+  /** Turns the ball by as much as it has rolled. */
   function rollBall() {
     const { ball } = slot, dx = ball[0] - was[0], dy = ball[1] - was[1], way = Math.hypot(dx, dy), a = way / BALL;
     was[0] = ball[0];
     was[1] = ball[1];
     if (way > 1 || way < 1e-6) return (spin = way > 1 ? 0 : spin * 0.8);
+    if (a > BLUR) return (spin = a);
     const x = -dy / way, y = dx / way, c = Math.cos(a), s = Math.sin(a), t = 1 - c; // around the level line across its way
     for (let k = 0; k < 9; k += 3) {
       const p = rot[k], q = rot[k + 1], r = rot[k + 2];
@@ -402,7 +404,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
     bind(0, textures.skin);
     gl.uniformMatrix3fv(at.uRot, false, rot);
     gl.uniform3f(at.uTint, c[0] * 0.96, c[1] * 0.96, c[2] * 0.95);
-    gl.uniform3f(at.uIn, clamp(1.5 - spin * 1.3), inside, 1 - deep * 0.3);
+    gl.uniform3f(at.uIn, clamp((BLUR - spin) / 0.75), inside, 1 - deep * 0.3);
     paint(shapes.none, gl.TRIANGLE_STRIP, 4);
   }
 
