@@ -53,7 +53,7 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - The line of help over a putt never names a side, a distance to aim or a straight putt. This drops the read in words past 50 feet from the third amendment.
 - Unchanged: the coaching in Practice, the count in How to play, "Show the line" once a round, the dot's own numbers, and the grade after a miss.
 
-**Amended 2026-12-31, PR 1, proposed by the build session for the evaluator**, for the easier game Sunny asked for. The numbers of the new rules are "row 2 of RULES, pinned at the gate" wherever this file names them.
+**Amended 2026-12-31, PR 1, proposed by the build session for the evaluator**, for the easier game Sunny asked for. The numbers of the new rules are row 2 of `RULES`, pinned at the gate on 2026-12-31.
 
 - "The rules of a round" below is new: two rows of rules, and which of them a round is played by. `rules_for` is new. `roll`, `solve` and `level` take a rule's values as last arguments. Left out, they are row 1's, so every older figure in this file stands.
 - "The hands" below is new: `pullAim`, a way to cancel, and how much room the thumb has.
@@ -134,13 +134,15 @@ A row of `RULES` is `{key, from, stimp, gimmeFt, cup, ...}` and the points of th
 
 | | Row 1, from 20261230 | Row 2, from the day PR 1 goes live |
 |---|---|---|
-| Stimp, regular and Major | 10, 12 | pinned at the gate |
+| Stimp, regular and Major | 10, 12 | 9, 12 |
 | Gimme, regular and Major | 2 ft, none | 3 ft, none |
-| Cup, regular and Major | 1, 1 | pinned at the gate, 1 |
-| The pull | 22% of the view reaches the cup, and the line turns 0.6 as much as the pull | pinned at the gate |
-| The level scale | "The level" below | pinned at the gate |
+| Cup, regular and Major | 1, 1 | 1.3 to 8 ft and less past that, 1 |
+| The pull | 22% of the view reaches the cup, and the line turns 0.6 as much as the pull | a longer pull and a finer line, by `pullAim` under row 2 |
+| Inches of aim for each arrow, by length | 1, 1.5, 2.5 | 1, 1.5, 2 |
+| The level scale | "The level" below | putts 9, 12, 13, 19 read -10, -5, 0, 30, in straight lines |
 
 - **The gimme is 3 feet under row 2**, one length for every putt, in the regular nine, Famous putts and Practice. Sunny, 2026-12-31: "putter length is a typical gimme range so 3ft is good". A ball that stops 3 feet away or less is given and adds one putt. A round under row 1 keeps 2 feet. The dashed ring, the words after a hole, How to play and the fold on reading a green say the distance of the round on screen.
+- **The bigger cup** holds in full for a putt from 8 feet or less. From `d` feet past that the extra is `(8 / d)²` of it: 1.3 at 8 feet, 1.1 at 14 and 1.02 at 35. So a short putt is kinder than a real one and a long one is not. The size on the picture is the real hole's.
 - `rules_for(day)` is the last row whose `from` is not after the day. A day before the first row gets row 1. `rules_for(day, key)` is the row with that key, whatever the day.
 - **A round keeps the rules it began with.** The round stores `rules`, the key. A stored round with a stroke or a hole and no `rules` began under row 1. So a round half played on the old page ends under row 1, the same day or later, and its level is read off row 1's scale.
 - A friend's link and an older day use the row of that day.

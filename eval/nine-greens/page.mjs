@@ -2,7 +2,7 @@
 // Everything runs on this machine: the pages, a stand-in for the score service, and no way out to the network.
 import { readFileSync } from "node:fs";
 import http from "node:http";
-import { extname, resolve } from "node:path";
+import { basename, extname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import puppeteer from "puppeteer-core";
 
@@ -11,6 +11,8 @@ export const SIZES = { phone: [390, 844, true], landscape: [844, 390, true], tab
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp" };
 export const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 export const flag = (name, or) => { const i = process.argv.indexOf(`--${name}`); return i < 0 ? or : process.argv[i + 1]; };
+// The site's fonts come from Google. FONTS_FROM names a folder with that stylesheet as f.css and its files, for pictures that look like the real page.
+const FONTS = process.env.FONTS_FROM;
 const HERE = fileURLToPath(new URL("../..", import.meta.url));
 
 /** The checkout under test: its model, its files, and one hole of a day as the page deals it. */
@@ -77,6 +79,10 @@ export async function openBrowser(root = HERE, { args = [], extra = {} } = {}) {
       if (still) await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
       await page.setRequestInterception(true);
       page.on("request", async (r) => {
+        if (FONTS && /^https:\/\/fonts\./.test(r.url())) {
+          const css = /googleapis/.test(r.url()), body = readFileSync(resolve(FONTS, css ? "f.css" : basename(new URL(r.url()).pathname)));
+          return r.respond({ status: 200, contentType: css ? "text/css" : "font/woff2", headers: { "access-control-allow-origin": "*" }, body });
+        }
         if (!/^https:\/\/scores\.doglegdata\.com/.test(r.url())) return r.continue().catch(() => {});
         const headers = { "access-control-allow-origin": v.base, "access-control-allow-credentials": "true", "access-control-allow-headers": "content-type", "access-control-allow-methods": "POST" };
         if (r.method() === "OPTIONS") return r.respond({ status: 204, headers });
