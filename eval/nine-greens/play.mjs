@@ -199,6 +199,44 @@ add("turning the phone keeps the round and the aim true", async (is) => {
   is.faults.push(...me.faults, ...v.errors);
   await v.close();
 });
+add("turning the phone at any moment leaves the picture whole", async (is) => {
+  const v = await site.visitor({ day: NOW, kept: memoryOf({ rounds: { [`${NOW}:regular`]: roundOf("2122212", { rules: m.rulesFor(NOW).key }) } }) });
+  let wide = false;
+  const turn = async (when, wait = 250) => {
+    wide = !wide;
+    await v.page.setViewport({ width: wide ? 844 : 390, height: wide ? 390 : 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+    await sleep(wait);
+    const got = await v.page.evaluate(() => { const w = document.getElementById("view"), l = document.querySelector("#play > canvas:not(#view)"); return { w: w.clientWidth, h: w.clientHeight, own: w.width / w.height, land: l && l.width / l.height }; });
+    if (!got.w) return; // the green is not on screen
+    for (const [name, r] of [["2D layer", got.own], ["3D green", got.land]]) is(!r || Math.abs(r / (got.w / got.h) - 1) < 0.02, `${when}: the ${name} is ${r?.toFixed(2)} wide for its height, and the view ${(got.w / got.h).toFixed(2)}`);
+    is.faults.push(...v.errors.splice(0).map((e) => `${when}: ${e}`));
+  };
+  await v.page.goto(`${v.base}/nine-greens/${q()}`, { waitUntil: "load" });
+  await v.until(["aim"]);
+  for (let n = 0; n < 6; n++) await turn(`${n * 250} ms after the page came up`); // as the 3D view loads and fades in
+  await v.open(q());
+  const me = await player(m, v, { day: NOW, holes: [2, 1, 2, 2, 2, 1, 2] });
+  await turn("over a putt");
+  let got = await me.putt({ turn: 0.06, pace: 0.7 });
+  for (const n of [1, 2, 3]) await turn(`in mid-roll, ${n}`, 400);
+  await v.until(["rest", "aim"]);
+  await turn("as the ball has stopped", 60);
+  await me.onward(got.down);
+  for (const n of [1, 2, 3, 4]) await turn(`as the camera comes back, ${n}`, 120);
+  await sleep(700);
+  if (wide) await turn("upright again");
+  if (await v.text("#mini")) { await v.press("#mini"); await turn("with the maps open"); await turn("and back"); await v.press("#back"); await sleep(200); }
+  while (me.card.length < 8) { got = await me.putt(); for (let n = 0; n < 12 && await v.phase() === "roll"; n++) await turn(`as a putt drops, ${n}`, 150); await me.onward(got.down); }
+  is(await v.text("#tale-go"), "no story before the famous putt");
+  await turn("with the story up");
+  await turn("and back, with the story up");
+  while (!me.over()) { got = await me.putt(); await me.onward(got.down); }
+  await turn("on the result");
+  await turn("and back, on the result");
+  await me.result();
+  is.faults.push(...me.faults, ...v.errors);
+  await v.close();
+});
 add("a hidden tab in mid-roll loses nothing", async (is) => {
   const v = await site.visitor({ day: NOW, kept: memoryOf() });
   await v.open(q());
