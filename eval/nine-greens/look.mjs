@@ -42,7 +42,9 @@ await Promise.all((flag("widths", "390,820,1440")).split(",").map(async (width) 
   const open = async (day, digits, more = {}) => {
     const v = await site.visitor({ size: SIZES[width], day, kept: memoryOf({ rounds: digits ? { [`${day}:regular`]: roundOf(digits, { rules: m.rulesFor(day).key }) } : {} }), ...more });
     await v.open(q);
-    await sleep(700);
+    if (view === "3d") await v.page.waitForFunction(() => window.nineView?.view === "3d", { timeout: 60000, polling: 100 }); // a still taken sooner shows the 2D view
+    await v.page.addStyleTag({ content: "#fps { display: none }" });
+    await sleep(900);
     return [v, await player(m, v, { day, holes: [...digits].map(Number) })];
   };
   for (const [name, { day, k }] of SCENES) {

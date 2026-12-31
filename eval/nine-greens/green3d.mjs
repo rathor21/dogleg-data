@@ -68,6 +68,32 @@ if (wanted("holes")) {
   tell("slope colors tell slopes apart as well as in 2D", [...flat.flatMap((x, k) => (!(deep[k] >= 0.75 * x) ? [`step ${k + 1}: ${deep[k].toFixed(3)} in 3D, ${x.toFixed(3)} in 2D`] : [])), ...(!(all(report.colors3d) >= 0.85 * all(sums)) ? [`flat to steep: ${all(report.colors3d).toFixed(3)} in 3D, ${all(sums).toFixed(3)} in 2D`] : [])], JSON.stringify(report.slopeColors));
 }
 
+/** The putts whose picture is judged by eye, frame after frame. --strips <folder> writes them. */
+if (flag("strips")) {
+  const v = await bench("view=3d&fps=1&q=3"), KINDS = [["4 ft in", "mix-1-front", 10, {}], ["the wide edge", "mix-1-front", 10, { edge: true, pace: 0.78, at: [0.8, 1, 1.02, 1.03, 1.04, 1.05, 1.06, 1.08, 1.12] }], ["25 ft in", "mix-1-front", 6, {}], ["64 ft in", "famous-spaun-2025", 0, {}], ["far past", "bethpage-black-front", 2, { pace: 1.9, turn: 0.1 }], ["way short", "quarry-front", 6, { pace: 0.45, turn: 0.05 }], ["off the green", "torrey-pines-south-front", 14, { pace: 2.6, turn: 0.35 }], ["a big bend", "famous-nicklaus-1986", 0, {}]];
+  await v.page.evaluate((f) => window.bench.start(f), "mix-1-front");
+  for (const [name, file, index, off] of KINDS) {
+    const got = await v.page.evaluate((f, i, o) => window.bench.strip(f, i, o), file, index, off);
+    got.out.forEach((src, k) => writeFileSync(join(flag("strips"), `${name.replaceAll(" ", "-")}-${k}.jpg`), Buffer.from(src.split(",")[1], "base64")));
+    console.log(`strip: ${name}, ${got.name}, ${got.holed ? `in, ${got.takenIn.toFixed(1)} in to the side of the middle` : "out"}${got.offGreen ? ", off the green" : ""}, ${got.seconds.toFixed(1)} s`);
+  }
+  await v.close();
+}
+if (wanted("hole size")) {
+  const faults = [], ratios = [];
+  for (const query of ["view=2d", "view=3d&fps=1&q=3"]) {
+    const v = await bench(query);
+    if (/3d/.test(query)) await v.page.evaluate((f) => window.bench.start(f), "mix-1-front");
+    for (const [f, i] of [["mix-1-front", 10], ["mix-1-front", 4], ["quarry-front", 10], ["harding-park-front", 4]]) {
+      const got = await v.page.evaluate((n, k) => window.bench.holeSize(n, k), f, i);
+      ratios.push(+(got.widest / got.want).toFixed(2));
+      if (Math.abs(got.widest / got.want - 1) > 0.12) faults.push(`${query.slice(5, 7)}, ${got.name}: the hole is ${got.widest} px wide, and a real one is ${got.want.toFixed(1)}`);
+    }
+    await v.close();
+  }
+  tell("the hole size on the picture is a real hole's, in 2D and 3D", faults, ratios.join(" "));
+}
+
 // ---------------------------------------------------------------- the page
 
 /** Counts what goes to WebGL, apart from the view's own count, and breaks it on request. */
@@ -179,6 +205,36 @@ add("falls back: the 3D files do not load, and the round starts without them", a
   await isFlat(v, faults, "files that do not load");
   faults.push(...me.faults, ...v.errors);
   await broken.close();
+});
+add("the 3D view comes late: the putt on screen stays 2D, and a pull is never cut into", async (faults) => {
+  const slow = await openBrowser(root, { args, extra: { "/nine-greens/gl/view3d.js": { late: 5000 } } });
+  const v = await slow.visitor({ day: DAY, before: SPY, kept: memoryOf({ rounds: { [`${DAY}:regular`]: roundOf("212", { rules: m.rulesFor(DAY).key }) } }) });
+  await v.page.goto(`${v.base}/nine-greens/?view=3d&fps=1&q=1`, { waitUntil: "load" });
+  await v.until(["aim"]);
+  const me = await player(m, v, { day: DAY, holes: [2, 1, 2] }), now = async () => (await seen(v)).view, at = [];
+  // The thumb is down while the file arrives and the view is built.
+  const first = await me.putt({ turn: 0.09, pace: 0.8, held: async () => { for (let n = 0; n < 16; n++) { at.push(await now()); await sleep(500); } } });
+  if (at.includes("3d")) faults.push("the view changed under a pull");
+  await sleep(300);
+  if (await now() === "3d") faults.push("the view changed in mid-roll");
+  await me.onward(first.down);
+  await live(v, "3d", 20000).catch(() => faults.push("the 3D view never came"));
+  await goOn(me);
+  if (await now() !== "3d") faults.push("the round did not go on in 3D");
+  faults.push(...me.faults, ...v.errors);
+  await slow.close();
+});
+add("falls back: the context is lost with the thumb down, and the pull goes on", async (faults) => {
+  const { v, me } = await table({ query: "?view=3d&fps=1&q=1" });
+  await live(v);
+  let was = "", is_ = "";
+  const { down } = await me.putt({ turn: 0.05, held: async () => { was = await v.words("#tag b"); await v.page.evaluate(`${LOSE}.loseContext()`); await sleep(250); is_ = await v.words("#tag b"); if ((await seen(v)).view !== "2d") faults.push("it still shows 3D without a context"); } });
+  if (!was || was !== is_) faults.push(`the tag said "${was}" and then "${is_}"`);
+  await me.onward(down);
+  await goOn(me);
+  faults.push(...me.faults, ...v.errors);
+  await v.close();
+  return was;
 });
 add("the off switch: no context, no shader file", async (faults) => {
   const on = readFileSync(join(GL, "on.js"), "utf8"), off = join(process.env.TMPDIR ?? "/tmp", `nine-off-${process.pid}.js`);

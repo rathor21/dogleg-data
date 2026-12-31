@@ -45,11 +45,12 @@ export async function model(root = HERE) {
 /** Local noon of a day, in milliseconds. */
 export const noon = (day, hour = 12) => new Date(+day.slice(0, 4), day.slice(4, 6) - 1, +day.slice(6), hour).getTime();
 
-/** `extra` maps a path on the site to a file of ours, or to null for one that will not load. */
+/** `extra` maps a path on the site to a file of ours, to null for one that will not load, or to { late: ms } for one that is slow. */
 export async function openBrowser(root = HERE, { args = [], extra = {} } = {}) {
-  const site = resolve(root, "site"), server = http.createServer((req, res) => {
-    const path = decodeURIComponent(new URL(req.url, "http://x").pathname), file = extra[path] ?? resolve(site, `.${path.replace(/\/$/, "/index.html")}`);
+  const site = resolve(root, "site"), server = http.createServer(async (req, res) => {
+    const path = decodeURIComponent(new URL(req.url, "http://x").pathname), late = extra[path]?.late, file = (late ? null : extra[path]) ?? resolve(site, `.${path.replace(/\/$/, "/index.html")}`);
     if (extra[path] === null) return res.writeHead(500).end();
+    if (late) await sleep(late);
     let body;
     try { body = readFileSync(file); } catch { return res.writeHead(404).end(); }
     res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream", "cache-control": "no-store" }).end(body);
@@ -109,8 +110,10 @@ export async function openBrowser(root = HERE, { args = [], extra = {} } = {}) {
       if (slow) await page.emulateCPUThrottling(slow);
       v.open = async (query = "", { wait = true } = {}) => {
         await page.goto(`${v.base}/nine-greens/${query}`, { waitUntil: "load" });
-        if (wait) await v.until(["aim", "over"]);
+        if (wait && await v.until(["aim", "over"]) === "aim" && /view=3d/.test(query)) await page.waitForFunction(() => window.nineView?.view === "3d", { timeout: 20000, polling: 100 }).catch(() => {}); // the tally below says when it never came
       };
+      /** How many putts were hit, and how many of them with the 3D view on screen at both ends of the roll. */
+      v.putts = { all: 0, deep: 0 };
       v.phase = () => page.evaluate(() => (document.querySelector("#game.is-over") ? "over" : document.querySelector("#play")?.dataset.phase ?? ""));
       v.until = async (phases, ms = 30000) => {
         for (const end = Date.now() + ms; Date.now() < end; await sleep(40)) { const at = await v.phase().catch(() => ""); if (phases.includes(at)) return at; }
@@ -213,7 +216,7 @@ export async function player(m, v, { day, mode = "regular", rules = m.rulesFor(d
   /** One putt by hand, checked against the model. `keys` uses the arrow keys. Resolves once the ball has left. */
   me.putt = async ({ keys = false, again = false, check = true, held, exact = null, ...off } = {}) => {
     if (await v.page.$eval("#tale", (el) => !el.hidden)) await v.press("#tale-go");
-    const want = me.want(off), height = (await v.where()).h;
+    const want = me.want(off), height = (await v.where()).h, deep = () => v.page.evaluate(() => window.nineView?.view === "3d"), before = await deep();
     let r;
     if (keys) r = await byKeys(want);
     else {
@@ -223,6 +226,7 @@ export async function player(m, v, { day, mode = "regular", rules = m.rulesFor(d
       await v.pull([[Math.round(px[0] / 2), Math.round(px[1] / 2)], px], { held: held && (() => held(want, px, height)) });
     }
     const down = me.count(r);
+    if (v.putts) { v.putts.all++; if (before && await deep()) v.putts.deep++; }
     if (check) {
       await sleep(60);
       const got = await me.round(again);

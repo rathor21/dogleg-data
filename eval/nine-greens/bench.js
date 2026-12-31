@@ -252,4 +252,41 @@ async function flat(file, index) {
   return bands(p, behindBall(p.hole, p.ball, p.cup, W, H), pixels());
 }
 
-window.bench = { start, look, flat, holes: async (file) => (await holesOf(file)).map((p) => p.name) };
+/** Rolls a putt as the player pulled it: `turn` radians off the line that goes in, `pace` times as far. Stops the clock at each share in `at` and gives the whole picture. */
+async function strip(file, index, { edge = false, turn = 0, pace = 1, at = [0, 0.1, 0.25, 0.4, 0.6, 0.8, 0.92, 1, 1.1] } = {}) {
+  const p = (await holesOf(file))[index], { stimp, cup: wide } = rulesOf(p), tint = (await import("./record.js")).TINTS[0];
+  show(p, { tint });
+  for (let n = 0; n < 4; n++) tick();
+  const both = Object.assign(document.createElement("canvas"), { width: W, height: H }), c = both.getContext("2d"), shot = () => { if (deep()) c.drawImage(deep(), 0, 0, W, H); c.drawImage(view, 0, 0, W, H); return both.toDataURL("image/jpeg", 0.9); };
+  const v = G.solve(p.hole, p.ball, p.cup, stimp, wide), k = Math.sqrt(pace), hit = (t) => { const a = Math.cos(t), b = Math.sin(t); return G.roll(p.hole, p.ball, [(v[0] * a - v[1] * b) * k, (v[0] * b + v[1] * a) * k], p.cup, stimp, wide); };
+  if (edge) while (hit(turn + 0.0005).holed) turn += 0.0005; // the widest line that still drops
+  const r = hit(turn), path = r.path.map((q) => [q[1], q[2]]), out = [], began = T, ms = path.length * G.DT * 1000;
+  let done = false;
+  watch({ scene, path, holed: r.holed, cup: p.cup, look: (way) => scene.show({ ...p, major: p.mode === "major", plain: false, tint, unit: "cups", rules: rulesOf(p), toward: way }), alive: () => !done, next: (fn) => requestAnimationFrame(fn), over: () => { done = true; } });
+  for (const share of at) { while (T - began < share * ms + (share > 1 ? (share - 1) * 9000 : 0)) tick(); out.push(shot()); }
+  done = true;
+  // How far to the side of the middle the ball was heading when it was taken.
+  const from = r.path.at(-2), prior = r.path.at(-6), hx = from[1] - prior[1], hy = from[2] - prior[2], aside = Math.abs((p.cup[0] - from[1]) * hy - (p.cup[1] - from[2]) * hx) / Math.hypot(hx, hy);
+  return { name: p.name, holed: r.holed, offGreen: r.off_green, seconds: ms / 1000, takenIn: aside / G.IN, out };
+}
+/** The hole's width on screen just before the ball gets there, seen from close by, against a real one's. The inside of a hole is no green. */
+async function holeSize(file, index) {
+  const p = (await holesOf(file))[index], { stimp, cup: wide } = rulesOf(p), tint = (await import("./record.js")).TINTS[0];
+  if (T === null) { scene.resize(); takeClock(); }
+  show(p, { tint });
+  for (let n = 0; n < 4; n++) tick();
+  const v = G.solve(p.hole, p.ball, p.cup, stimp, wide), r = G.roll(p.hole, p.ball, v, p.cup, stimp, wide), path = r.path.map((q) => [q[1], q[2]]), began = T, spy = { get glides() { return scene.glides; }, draw: (q) => { last = q ?? last; scene.draw(q); } };
+  let done = false, close = false;
+  watch({ scene: spy, path, holed: true, cup: p.cup, look: (way) => { close = true; scene.show({ ...p, major: false, plain: false, tint, unit: "cups", rules: rulesOf(p), toward: way }); }, alive: () => !done, next: (fn) => requestAnimationFrame(fn), over: () => { done = true; } });
+  // Up to the picture in which the ball is a quarter of a meter away.
+  while (T - began < 20000 && !((is3d() || close) && Math.hypot(last.at[0] - p.cup[0], last.at[1] - p.cup[1]) < 0.25)) tick();
+  const cam = is3d() ? { ...window.nineView.cam, W, H } : scene.cam, z = G.height(p.hole, ...p.cup) * STEEPER, s = project(cam, ...p.cup, z), want = 2 * G.RH * cam.k / s[2], d = pixels(), y = Math.round(s[1]);
+  const green = (x) => { const i = 4 * (y * W + x); return d[i + 1] > d[i] + 12 && d[i + 1] > d[i + 2] + 12; };
+  let l = Math.round(s[0]), h = l;
+  while (l > 0 && !(green(l - 1) && green(l - 2))) l--;
+  while (h < W - 1 && !(green(h + 1) && green(h + 2))) h++;
+  done = true;
+  return { name: p.name, want, widest: h - l + 1 };
+}
+
+window.bench = { strip, holeSize, start, look, flat, holes: async (file) => (await holesOf(file)).map((p) => p.name) };

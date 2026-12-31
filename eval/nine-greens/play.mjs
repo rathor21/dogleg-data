@@ -13,7 +13,9 @@ const root = resolve(flag("root", new URL("../..", import.meta.url).pathname)), 
 if (shots) mkdirSync(shots, { recursive: true });
 const m = await model(root), { G, cups } = m, site = await openBrowser(root);
 const step = (day, n) => G.dayName(G.dayNumber(day) + n), CHANGE = m.RULES[1].from, OLD = "20261230", NOW = step(CHANGE, 9); // NOW is a plain weekday well after the change
-const q = (query = "") => (view ? `${query}${query ? "&" : "?"}view=${view}` : query);
+const q = (query = "") => (view ? `${query}${query ? "&" : "?"}view=${view}${view === "3d" ? "&fps=1&q=1" : ""}` : query); // q=1 holds 3D however slow this machine draws it
+const visitors = [], visitor = site.visitor;
+site.visitor = async (...a) => { const v = await visitor(...a); visitors.push(v); return v; };
 const cases = [];
 const add = (name, run) => cases.push({ name, run });
 /** A look at what must hold, with words for the report. */
@@ -179,10 +181,17 @@ add("turning the phone keeps the round and the aim true", async (is) => {
   await turn(false); // in mid-roll
   await me.onward(a.down);
   await sleep(200);
-  await turn(true); // and back, over the second putt
+  /** The 3D canvas has the shape of the view, or the green is stretched. */
+  const shape = async (when) => {
+    const [land, page] = await v.page.evaluate(() => [...document.querySelectorAll("#play > canvas")].map((c) => (c.id === "view" ? c.clientWidth / c.clientHeight : c.width / c.height)).sort((a, b) => a - b));
+    is(page === undefined || Math.abs(land / page - 1) < 0.02, `${when}, the 3D green is stretched by ${Math.round(100 * (page / land - 1))}%`);
+  };
+  await turn(true); // and back, over the second putt, while the camera may still be on its way
   await sleep(200);
+  await shape("turned just after a miss");
   await turn(false);
   await sleep(200);
+  await shape("turned back");
   const b = await me.putt();
   await turn(true);
   await me.onward(b.down);
@@ -492,5 +501,10 @@ await Promise.all([1, 2, 3, 4].map(async () => {
   }
 }));
 await site.close();
+if (view === "3d") {
+  const [all, deep] = ["all", "deep"].map((k) => visitors.reduce((n, v) => n + v.putts[k], 0));
+  console.log(`${deep} of ${all} putts were hit with the 3D view on screen`);
+  if (deep < 0.9 * all) { console.log("FAIL  too few of them to call this a 3D run"); bad++; }
+}
 console.log(`${mine.length} cases${view ? `, ${view} view` : ""}, ${bad} failed, ${Math.round((Date.now() - started) / 1000)} s. ${root}`);
 process.exitCode = bad ? 1 : 0;
