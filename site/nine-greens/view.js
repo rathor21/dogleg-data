@@ -16,7 +16,7 @@ export const QUESTION = "What handicap do you putt like?";
 export const dayWords = (day) => `${MONTHS[+day.slice(4, 6) - 1]} ${+day.slice(6)}`;
 export const nth = (n) => `${n}${["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] ?? "th"}`;
 /** Numbers stay beside their unit: "8 ft", "Stimp 10". */
-export const keep = (html) => html.replace(/(\d|½) (ft|in|inches|feet|putts?|handicap|days?|rounds?|of 9|h|min)\b|Stimp \d+|30-plus/g, (m) => `<span class="nw">${m}</span>`);
+export const keep = (html) => html.replace(/(\d|½) (ft|in|inches|feet|cups?|putts?|handicap|days?|rounds?|of 9|h|min)\b|Stimp \d+|30-plus/g, (m) => `<span class="nw">${m}</span>`);
 
 // ---------------------------------------------------------------- in play
 
@@ -107,7 +107,7 @@ export const beside = (row, putts) => `${surname(row.player)} holed it. ${putts 
 
 const half = (n) => String(n).replace("0.5", "½").replace(".5", "½");
 
-/** Practice: what to do on each of the three putts. The count is in inches, and in cups the words also say what the dot calls that. */
+/** Practice: what to do on each of the three putts. The count is in inches, and in cups the words also say what the tag calls that. */
 export function coach({ k, ground, ball, cup, unit = "cups" }) {
   const ft = Math.hypot(cup[0] - ball[0], cup[1] - ball[1]) / FT, rise = (height(ground, ...cup) - height(ground, ...ball)) / IN;
   const like = Math.max(1, halfUp(playsLikeFt(ft, rise, STIMP.regular))), pull = `Pull until the dot reads ${like} ft`;
@@ -120,7 +120,7 @@ export function coach({ k, ground, ball, cup, unit = "cups" }) {
   const toward = Math.sign(read.count), terms = read.squares.slice().reverse().map((s) => s * toward);
   const total = terms.map((s, i) => (i ? `${s < 0 ? "−" : "+"} ` : s < 0 ? "−" : "") + half(Math.abs(s))).join(" ");
   const way = toward > 0 ? ["right", "left"] : ["left", "right"], all = terms.every((s) => s >= 0) ? "all to the" : "to the";
-  return `Count the arrows from ball to cup: ${total} = ${half(n)}, ${all} ${way[0]}. From ${halfUp(ft)} feet each is worth ${INCHES[countIn(ft)]}, so aim ${half(Math.abs(read.aim_in))} inches ${way[1]}, at the ring.${unit === "cups" ? ` The dot calls that "${aimWords(read.aim_in, unit)}".` : ""} ${pull}.`;
+  return `Count the arrows from ball to cup: ${total} = ${half(n)}, ${all} ${way[0]}. From ${halfUp(ft)} feet each is worth ${INCHES[countIn(ft)]}, so aim ${half(Math.abs(read.aim_in))} inches ${unit === "cups" ? `("${aimWords(read.aim_in, unit)}")` : way[1]}, at the ring. ${pull}.`;
 }
 
 export function away(m) {
@@ -146,7 +146,7 @@ export function call({ holed, gimme, first, short, left, ft, side }) {
 }
 
 /** Pace and aim, each against the putt that goes in. `grade` is what grade() in greens.js gave. */
-export const gradeWords = ({ paceText, aim, offIn }, unit) => `${paceText} Aim: ${offIn === null ? `far more ${aim}` : moveWords(offIn, unit)}.`;
+export const gradeWords = ({ paceText, aim, offIn }, unit) => `${paceText} Aim: ${moveWords(offIn, unit)}${offIn === null ? ` more ${aim}` : ""}.`;
 const graded = (grade) => (grade === "Pace: good. Aim: good." ? `${grade} It slid by the edge.` : grade);
 
 const missed = (side, left) => `${side ? `Missed ${side}, ` : ""}${away(left)} away`;

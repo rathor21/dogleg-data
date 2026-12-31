@@ -1,5 +1,5 @@
 // The aim in a golfer's words. `leftIn` is inches left of the middle of the hole, minus is right of it.
-// Cups count from the edge of the hole, as most caddies and teachers do (S44). Inches count from the middle.
+// Cups count from the edge of the hole, as three of the four caddies and teachers in S44 do. Inches count from the middle.
 // These say where a line points or how far to move it. They never say where to aim.
 
 const CUP = 4.25, EDGE = CUP / 2; // inches: the width of a hole, and from its middle to its edge
@@ -25,8 +25,9 @@ export function aimWords(leftIn, unit) {
   return n < 0.5 ? `${way === "left" ? "Left" : "Right"} edge` : n > MOST ? `Way ${way}` : `${cups(n)} ${way}`;
 }
 
-/** How far to move the aim: "1 cup more left", "good" for 0. `offIn` is inches at the hole, plus is left. */
+/** How far to move the aim: "1 cup more left", "good" for 0. `offIn` is inches at the hole, plus is left, and null when the aim is far off. */
 export function moveWords(offIn, unit) {
+  if (offIn === null) return "far";
   const off = Math.abs(offIn);
   if (!off) return "good";
   const far = unit === "inches" ? `${halfUp(off)} in` : nearest(off / CUP) > MOST ? "far" : cups(Math.max(0.5, nearest(off / CUP)));

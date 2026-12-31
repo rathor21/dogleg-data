@@ -2,7 +2,8 @@
 // The recipes are cut down from launch/023-social/nye-story/soundkit.py.
 // Browsers keep a page silent until the reader touches it, so the first touch wakes a sound that was left on.
 
-const TAP = 0.45, CUP = 0.4, ONE = 0.22, ROLL = 0.16; // loudest sample of each, of 1
+const TAP = 0.45, CUP = 0.4, ONE = 0.22; // loudest sample of each, of 1
+const ROLL = 0.24; // how loud the grass is under a fast ball
 const FAST = 4.5; // m/s, a very long putt
 const WAKE = ["pointerdown", "pointerup", "touchend", "keydown", "click"]; // which of them counts as a touch differs by browser
 const WAIT_MS = 500; // a sound asked for this soon after the wake waits for it. A later one is dropped, so none pile up
@@ -63,14 +64,21 @@ function bakeOne(out, rate) {
   for (const [at, hz] of NOTES) strike(out, rate, at, 1, [[hz, 1, 0.14], [2 * hz, 0.1, 0.07], [3.98 * hz, 0.25, 0.035]]);
 }
 
-/** Brushed grass, two seconds that loop: hiss with grains in it, and a flutter that comes round whole. */
+/** Brushed grass, two seconds that loop: soft hiss with grains in it, and a flutter that comes round whole. */
 function bakeGrass(out, rate) {
-  const n = out.length, seam = Math.round(0.05 * rate), raw = new Float32Array(n + seam);
-  for (let i = 0; i < raw.length; i++) raw[i] = (Math.random() - 0.5) * (Math.random() < 420 / rate ? 7 : 1) * (0.8 + 0.2 * Math.sin(2 * Math.PI * 14 * i / n));
+  const n = out.length, seam = Math.round(0.05 * rate), raw = new Float32Array(n + seam), soft = 1 - Math.exp(-2 * Math.PI * 1500 / rate);
+  let a = 0, b = 0, power = 0;
+  for (let i = 0; i < raw.length; i++) {
+    a += soft * ((Math.random() - 0.5) * (Math.random() < 420 / rate ? 5 : 1) - a);
+    b += soft * (a - b);
+    raw[i] = b * (0.8 + 0.2 * Math.sin(2 * Math.PI * 14 * i / n));
+  }
   for (let i = 0; i < n; i++) {
     const w = Math.min(1, i / seam); // the end runs on into the start
     out[i] = raw[i] * Math.sqrt(w) + (w < 1 ? raw[n + i] * Math.sqrt(1 - w) : 0);
+    power += out[i] * out[i] / n;
   }
+  for (let i = 0; i < n; i++) out[i] *= 0.25 / Math.sqrt(power);
 }
 
 // ---------------------------------------------------------------- playing
@@ -172,7 +180,7 @@ export function createSound({ on = false, make = Context && (() => new Context()
         const tone = ctx.createBiquadFilter(), gain = ctx.createGain();
         tone.type = "bandpass";
         tone.Q.value = 0.6;
-        tone.frequency.value = 500 + 260 * speed;
+        tone.frequency.value = 400 + 240 * speed;
         gain.gain.value = 0;
         const source = start(sounds.grass, [tone, gain]);
         source.loop = true;
@@ -180,7 +188,7 @@ export function createSound({ on = false, make = Context && (() => new Context()
       }
       const now = ctx.currentTime, hard = Math.min(1, speed / FAST);
       grass.gain.setTargetAtTime(ROLL * Math.sqrt(hard) * Math.min(1, speed / 0.3), now, 0.04);
-      if (speed > 0) return void grass.tone.setTargetAtTime(500 + 260 * speed, now, 0.04);
+      if (speed > 0) return void grass.tone.setTargetAtTime(400 + 240 * speed, now, 0.04);
       grass.source.stop(now + 0.3);
       grass = null;
     },
