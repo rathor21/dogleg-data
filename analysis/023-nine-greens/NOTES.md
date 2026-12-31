@@ -151,3 +151,10 @@ The first drafts and attempt 1 are cut to their lessons. The full text is in thi
 - Practice still coaches the aim, since it is a lesson and nothing counts.
 - The level scale was set with simulated players who follow the count. Without the number on screen, real scores may run higher. Check the scale against the first real rounds.
 - `node scripts/org/check.mjs nine-greens`: 57 data files match, parity OK, 427 tests passed, the page in 102 states. `nine-greens-check.mjs`: 139 states, 0 problems. `measure.mjs --gate` passed. Full rounds by phone and by keyboard ended in PASS, and the coached putts in Practice still go in.
+
+## More golfers at the high end
+
+- 2026-12-31. Sunny asked for more famous golfers at the higher handicaps, since the game is hard. The score database held three rounds of the regular nine and one of The Major, all from December 30. The regular nine took 17, 20 and 22 putts, and The Major 20. On that day's shift 20 putts is 28 to past 30 and 22 is past 30 whatever the misses. That is four rounds, so it says little about the scale.
+- Eleven people joined from 15 up, most of them known away from golf ([PEOPLE.md](PEOPLE.md)). Past 30 now draws on five people and not three, from 25 up.
+- A level now widens until its people are of two kinds. Level 19 had six people of one kind.
+- The level scale is untouched. Check it once there are 50 rounds or more.

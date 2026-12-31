@@ -94,6 +94,7 @@ const monthly = { kind: "tour", basis: "estimate", by: "Golf Monthly", as_of: "2
 const NFL = ["The USGA", "2026-09-10", "https://fantasynerds.com/news/story/2026/09/10/nfl-quarterbacks-golf-handicaps-revealed-allen-stafford-lead-the-pack-1619483", "NFL quarterback"];
 const NCG = ["National Club Golfer", "2026-09-15", "https://www.nationalclubgolfer.com/club/features/celebrity-golf-handicaps/"];
 const TAHOE = ["GOLF.com", "2023-07-13", "https://golf.com/lifestyle/2023-american-century-championship-celebrity-handicaps/"];
+const WENTWORTH = ["GolfMagic", "2026-09-16", "https://www.golfmagic.com/tour/dp-world-tour/bmw-pga-pro-am-2026-groups-tee-times-and-handicaps-sporting-stars-and"];
 const KNOWN = [
   ["tom-holland", "Tom Holland", 3, ...NCG, "Spider-Man"],
   ["josh-allen", "Josh Allen", 3.8, ...NFL],
@@ -103,19 +104,30 @@ const KNOWN = [
   ["travis-kelce", "Travis Kelce", 10, "GOLF.com", "2026-02-11", "https://golf.com/news/celebrity-handicaps-2026-att-pebble-beach-pro-am/", "NFL tight end"],
   ["baker-mayfield", "Baker Mayfield", 11.8, ...NFL],
   ["kirk-cousins", "Kirk Cousins", 13.1, ...NFL],
+  ["max-fosh", "Max Fosh", 16, ...WENTWORTH, "YouTuber"],
   ["caitlin-clark", "Caitlin Clark", 16, "Caitlin Clark", "2024-11-13", "https://golfmonthly.com/news/im-just-the-average-golfer-caitlin-clark-reveals-golf-handicap-and-hilarious-goal-for-lpga-pro-am", "WNBA star"],
   ["the-miz", "The Miz", 18, ...TAHOE, "WWE wrestler"],
+  ["cc-sabathia", "CC Sabathia", 18, ...TAHOE, "Baseball Hall of Famer"],
+  ["michael-mcintyre", "Michael McIntyre", 18, ...WENTWORTH, "Comedian"],
   ["dylan-dreyer", "Dylan Dreyer", 20, ...TAHOE, "The Today show"],
   ["catherine-zeta-jones", "Catherine Zeta-Jones", 22, ...NCG, "Actor"],
+  ["sam-quek", "Sam Quek", 22, ...WENTWORTH, "Olympic hockey champion"],
+  ["denise-lewis", "Denise Lewis", 24, ...WENTWORTH, "Olympic heptathlon champion"],
+  ["steph-houghton", "Steph Houghton", 24, "GolfMagic", "2025-09-12", "https://www.golfmagic.com/tour/dp-world-tour/bmw-pga-pro-am-2025-golf-handicaps-all-celebrities-playing-wentworth", "Former England soccer captain"],
+  ["kevin-hart", "Kevin Hart", 36, "Handicap Tracker", "2026-12-31", TRACKER + "kevin-hart", "Comedian and actor"],
   // One round on video says 29.5. His own number rests on more golf.
   ["lebron-james", "LeBron James", 22, "LeBron James", "2026-08-15", "https://www.complex.com/sports/a/markelibert/lebron-james-youtube-golf-channel-2016-cavs", "NBA star"],
 ];
+
+// Printed as "around 18", with no word on where it comes from, so these are estimates.
+const F1 = [["alex-albon", "Alex Albon", 15], ["lewis-hamilton", "Lewis Hamilton", 15.5], ["charles-leclerc", "Charles Leclerc", 18], ["pierre-gasly", "Pierre Gasly", 20]];
 
 // Twice as likely as the next person of the same kind. The rule for who is here: PEOPLE.md, "Who comes up more often".
 const FAMOUS = new Set(("scottie-scheffler rory-mcilroy bryson-dechambeau jordan-spieth justin-thomas rickie-fowler xander-schauffele collin-morikawa jon-rahm "
   + "brooks-koepka dustin-johnson justin-rose tommy-fleetwood jason-day nelly-korda max-homa rick-shiels grant-horvat wesley-bryan george-bryan peter-finch "
   + "paige-spiranac fat-perez bobby-fairways joey-cold-cuts tyler-toney harry simon josh tom-holland josh-allen patrick-mahomes colin-jost travis-kelce "
-  + "baker-mayfield kirk-cousins caitlin-clark the-miz lebron-james").split(" "));
+  + "baker-mayfield kirk-cousins caitlin-clark the-miz lebron-james "
+  + "kevin-hart lewis-hamilton charles-leclerc pierre-gasly cc-sabathia michael-mcintyre").split(" "));
 
 /** weight: 2 for the best known, absent for the rest. hcp: plus handicaps negative. basis: "estimate" | "reported". by: who published the number, null when the estimate is ours. */
 export const PEOPLE = [
@@ -128,22 +140,23 @@ export const PEOPLE = [
   { id: "nelly-korda", name: "Nelly Korda", hcp: -7.1, ...monthly, as_of: "2023-08-17", source: LPGA_2023, known_for: "LPGA Tour" },
   { id: "lottie-woad", name: "Lottie Woad", hcp: -6.5, ...monthly, basis: "reported", as_of: "2023-08-17", source: LPGA_2023, known_for: "LPGA Tour" },
   ...KNOWN.map(([id, name, hcp, by, as_of, source, known_for]) => ({ id, name, kind: id === "nadeshot" ? "invitational" : "youtube", hcp, basis: "reported", by, as_of, source, known_for })),
+  ...F1.map(([id, name, hcp]) => ({ id, name, kind: "youtube", hcp, basis: "estimate", by: "Glenmuir", as_of: "2026-03-10", source: "https://www.glenmuir.com/news/f1-drivers-who-golf", known_for: "Formula 1 driver" })),
 ].map((p) => (FAMOUS.has(p.id) ? { ...p, weight: 2 } : p));
 
 export const NOT_CONNECTED = "Not connected with any player.";
 
 const KINDS = ["tour", "youtube", "invitational"];
-const REACH = [[1.5, 5], [2, 5], [3, 3], [4, 1]]; // strokes either side, widened until this many people fit
+const REACH = [[1.5, 5], [2, 5], [3, 3], [4, 1]]; // strokes either side, widened until this many people of two kinds fit
 const MOST = 5; // a kind counts for this many people at most, so 20 Tour pros at +6 do not crowd out the rest
 
-const LAST = 27; // past 30 the list has nobody, so its highest handicaps stand in
+const LAST = 25; // past 30 the list has few people, so its highest handicaps stand in
 
 /** Everyone who can come up at a number. */
 export function near(number) {
   if (number === null) return PEOPLE.filter((p) => Math.round(p.hcp) >= LAST);
   for (const [reach, enough] of REACH) {
     const pool = PEOPLE.filter((p) => Math.abs(p.hcp - number) <= reach);
-    if (pool.length >= enough) return pool;
+    if (pool.length >= enough && new Set(pool.map((p) => p.kind)).size > 1) return pool;
   }
   return [];
 }
