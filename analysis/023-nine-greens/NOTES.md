@@ -51,20 +51,9 @@ Cut to the lessons. The full text is in this file's history, at `cfe79d3`.
 
 ## How long a putt looks
 
-- 2026-12-30. Sunny: "a 3 footer looks far and a 20 footer looks close." The first wrong step was in `behindBall()`: the camera stood back and up by about half the length of the putt, so every putt filled the same part of the view. The flag was held between 62 and 120 px tall, which hid the distance a second time.
-- Now the eye stands in one spot behind the ball for every putt, and the flag, the cup and the ball are drawn in true proportion, with a smallest size for each. The camera leans with the line from ball to cup. Without that, the steeper ground would add feet to a climb and take them off a drop.
-
-  | Ball to cup, share of the view's height at 358 x 398, all 526 putts | Before | After |
-  |---|---|---|
-  | 4 ft | 22 to 24% | 20% |
-  | 10 ft | 32 to 39% | 37% |
-  | 20 ft | 37 to 43% | 51% |
-  | 35 ft | 42 to 52% | 61% |
-
-- The pull is the same: 22% of the view still reaches the cup at any length. The levels and the scores do not move.
-- `tests/camera.test.mjs` holds it at four sizes on all 526 putts: a longer putt looks longer, and the ball, the hole and the flag are in the picture. It fails on the old camera, where an 18 footer looked shorter than a 15 footer. Like the other `.test.mjs` files here, `check.mjs` does not run it.
-- For each of the 526 putts, the line that goes in stays inside the view at 350 x 398, 280 x 224, 434 x 330 and 860 x 516.
-- `share.png` and `view.webp` are drawn again from the same hole.
+- 2026-12-30. Sunny: "a 3 footer looks far and a 20 footer looks close." The first wrong step was in `behindBall()`: the camera stood back and up by about half the length of the putt, so every putt filled the same part of the view, and the flag was held between 62 and 120 px tall. Now the eye stands in one spot behind the ball for every putt, and the flag, the cup and the ball are drawn in true proportion, with a smallest size for each. The cup of a 4 footer is 20% of the view above the ball, and that of a 35 footer 61%.
+- The camera leans with the line from ball to cup. Without that, the steeper ground would add feet to a climb and take them off a drop.
+- `tests/camera.test.mjs` holds it at four sizes on all 526 putts, and fails on the old camera. Like the other `.test.mjs` files here, `check.mjs` does not run it.
 
 ## After Sunny played it on a phone
 
