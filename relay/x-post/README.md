@@ -10,7 +10,7 @@ From [X account identity and posting rules](https://github.com/rathor21/dogleg-d
 
 | Rule | Setting | Default |
 |---|---|---|
-| Posts per UTC day | `DAILY_POST_CAP` | 3 |
+| Posts per UTC day | `DAILY_POST_CAP` | 6 |
 | Link posts per UTC day | `DAILY_LINK_CAP` | 1 |
 | Hosts a post may link to | `LINK_HOSTS` | doglegdata.com, www.doglegdata.com |
 | Mentions per post | `MAX_MENTIONS` | 1 |

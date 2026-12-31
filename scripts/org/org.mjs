@@ -56,7 +56,7 @@ const AGENTS = new Set(["conductor", "evaluator", "publisher"]);
 const CLAIMING = new Set(["conductor"]);
 export const CLAIM_MINUTES = 90; // a crashed run frees its claim after this; the longest run so far took 56
 export const STUCK_HOURS = 2;
-export const DRAINED_AT = 9; // three days of posts at the relay's cap of 3 a day
+export const DRAINED_AT = 9; // Sunny's number, 2026-12-22. A day and a half of posts at 6 a day
 
 function run(command, args, options = {}) {
   const result = spawnSync(command, args, { encoding: "utf8", timeout: 180_000, ...options });

@@ -1,5 +1,7 @@
 # X reach audit, 2026-12-25
 
+**Changed since:** Sunny raised posts to 6 a day on 2026-12-30, so "Keep 3" in row 1 no longer holds. See the [growth playbook](2026-12-30-growth-playbook.md).
+
 Sunny sent [a prompt](https://x.com/reneezhu716/status/2136163355471831396) that audits an account against ["10 reasons you're not growing"](https://x.com/_sgarbini/status/2135661813052395989), a post about X's published ranking code. This is that audit for @doglegdata.
 
 The post's author sells X growth services, so each number below was checked in [X's code](https://github.com/xai-org/x-algorithm) at commit 303c941. The numbers held. The code sets defaults that X says match production, and X keeps some rules and all its prompts private.
