@@ -78,8 +78,17 @@ for (const arg of args) {
   page.on("pageerror", (e) => errors.push(e.message));
   await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
   await page.setViewport({ width: 1200, height: 630 });
+  // A 3D picture is gone once it is on screen, so it could not be copied.
+  await page.evaluateOnNewDocument(() => {
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (kind, options) { return get.call(this, kind, kind === "webgl2" ? { ...options, preserveDrawingBuffer: true } : options); };
+  });
   await page.goto(`http://127.0.0.1:${server.address().port}/${path}${query ? `?${query}` : ""}`, { waitUntil: "networkidle0" });
   await page.evaluate(() => document.fonts.ready);
+  if (query.includes("view=3d")) { // Nine Greens puts its 3D canvas on the page once it is warm
+    await page.waitForSelector("#land", { timeout: 60000 });
+    await new Promise((done) => setTimeout(done, 1500));
+  }
   const problem = errors[0] ?? (file ? null : "the home page needs --out") ?? (await page.evaluate(compose));
   if (problem) {
     failed++;

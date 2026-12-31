@@ -145,5 +145,5 @@ Cut to the lesson. The full text is in this file's history, at `8043cef`.
 - **Fireworks** go up for a one-putt on the famous 9th of a round that counts, and for a new best round. A round under the easier rules needs an earlier one under the same rules to beat, and it must beat the harder ones too, or everyone's first easy round would be a best (`newBest()` in `record.js`). Four shells, since more than three flashes in a second can harm some people.
 - **The opening** uses a copy of the ground's program with the lines added, so the everyday program carries nothing for it. Its two places in the shader text are held by `tests/finish.test.mjs`.
 - `gl/` stays under 90 KB: the hooks took the room of parts nobody read.
-- `share.png` and `view.webp` are hole 8 of January 7, 2027 (Cog Hill, 35 feet) at `?view=3d&q=4`, with reduced motion on. `share-cards.mjs` finds the 3D canvas empty: its context has to keep the picture (`preserveDrawingBuffer`), and the script has to wait for `#land`.
+- `share.png` and `view.webp` are hole 8 of January 7, 2027 (Cog Hill, 35 feet) at `?view=3d&q=4`, with reduced motion on. `share-cards.mjs` draws the 3D view when the address asks for `view=3d`.
 - Not verified: a real phone, and how the pops sound.

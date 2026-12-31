@@ -41,7 +41,7 @@ let help = () => ""; // the line of help over the putt on screen, in the unit of
 let calm = 0; // a tap on the green before this time is one too many
 let run = 0; // goes up when a roll or a pause must not go on
 let frame = 0;
-let best = false; // the round that has just ended has fewer putts than any before it
+let best = false; // the round on the result screen has fewer putts than any before it
 const examples = {}; // rounds opened with r=, by mode. Never saved, never sent.
 const replaying = { ...history.state?.replaying }; // the games whose replay is on screen: a reload comes back to it, a new visit to the round that counts
 const asked = new Set(), waiting = new Set(); // rounds sent to the score service since the page opened, and those it has not answered
@@ -82,6 +82,7 @@ function roundFor(next) {
 
 async function open(next, { notice = "", focus = false } = {}) {
   const turn = ++run;
+  best = false;
   cancelAnimationFrame(frame);
   hands.drop();
   sound.stop();
@@ -386,7 +387,6 @@ function finish() {
   score();
   scrollTo(0, 0);
   if (best) finale.fireworks({ box: $("level").closest(".verdict"), flag: memory.tint().flag });
-  best = false;
 }
 
 function score() {
@@ -401,7 +401,7 @@ function score() {
   });
   const busy = waiting.has(keyOf(day, mode));
   showCard({ mode, nine, round, k, ones: showField(round, { day, waiting: busy, leaveOut: set.leaveOut && !example, sent: Boolean(set.player) }) });
-  showNext({ memory, calendar, rows, mode, day, today, example, news: !example && !round.again && !busy });
+  showNext({ memory, calendar, rows, mode, day, today, example, news: !example && !round.again && !busy, best });
 }
 
 

@@ -99,15 +99,15 @@ export function tick({ calendar, rows, today, mode }) {
 const GAMES = { regular: ["Play today's nine", "./"], famous: ["Play the famous putt", "?m=famous"], major: ["Play The Major", "?m=major"] };
 
 /** What comes next: tomorrow's course, the streak, what the round opened, and the first of today's games that has no score yet.
- *  `news` is false while the service may still send older rounds, which could have earned the badges before. */
-export function showNext({ memory, calendar, rows, mode, day, today, example, news }) {
+ *  `best` is true for the fewest putts so far. `news` is false while the service may still send older rounds, which could have earned the badges before. */
+export function showNext({ memory, calendar, rows, mode, day, today, example, news, best }) {
   const now = day === today && !example, { list, before } = memory;
   if (now) tick({ calendar, rows, today, mode });
   $("tomorrow").hidden = !now;
   fill("streak", now ? V.keep(streakLine(list, today, before)) : "");
   const [had, has] = [list.filter((e) => e.d !== day || e.m !== mode), list].map((l) => ({ badges: badges(l, { calendar, before }), days: stats(l, today, before).longest }));
   const tint = TINTS.findLast((t) => t.days > had.days && t.days <= has.days), won = newBadges(had.badges, has.badges);
-  fill("opened", news && now ? [won.length ? V.badgeLine(won) : "", tint ? V.unlockLine(tint) : ""].filter(Boolean).map((l) => `<span>${l}</span>`).join("") : "");
+  fill("opened", news && now ? [best ? V.BEST : "", won.length ? V.badgeLine(won) : "", tint ? V.unlockLine(tint) : ""].filter(Boolean).map((l) => `<span>${l}</span>`).join("") : "");
   const open = { regular: true, famous: rows.has(dayEntry(calendar, today)?.famous), major: memory.done(today, "regular") !== null };
   const next = now ? Object.keys(GAMES).find((m) => m !== mode && open[m] && memory.done(today, m) === null) : "regular";
   $("onward").hidden = !next;
