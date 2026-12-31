@@ -32,7 +32,7 @@ export function pullAim({ right, back, height, L, rules }) {
 
 // The thumb. It trembles while it holds still, and it slips a few pixels as it lifts.
 const SLACK = 1; // px: the line waits for a move farther than this, so a tremble does not shake it
-const LIFT_MS = 50, HELD_MS = 180, HELD_PX = 8; // a thumb that kept within 8 px until 50 ms before it lifted meant that place
+const LIFT_MS = 50, HELD_MS = 180, HELD_PX = 8; // a thumb that kept within 8 px until 50 ms before it lifted meant the place it had then
 
 /** The place the line follows: the thumb's, less the slack. */
 export function follow(at, thumb) {
@@ -40,18 +40,12 @@ export function follow(at, thumb) {
   return far <= SLACK ? at : [thumb[0] - dx * SLACK / far, thumb[1] - dy * SLACK / far];
 }
 
-/** Where the thumb was as it let go at `t`: the middle of where it held still before it lifted, or the last place of a thumb on the move.
+/** The place that counts when the thumb lifts at `t`: where a thumb that held still was before the slip, or the last place of a thumb on the move.
  *  `track` is rows of time in ms, x and y, oldest first. */
 export function letGo(track, t) {
-  const last = track.at(-1), end = t - LIFT_MS, begin = t - HELD_MS;
-  let k = track.findLastIndex((p) => p[0] <= begin);
-  if (k < 0) return [last[1], last[2]];
-  const held = [];
-  for (; k < track.length && track[k][0] <= end; k++) held.push(track[k]);
-  const spread = (i) => Math.max(...held.map((p) => p[i])) - Math.min(...held.map((p) => p[i]));
-  if (Math.hypot(spread(1), spread(2)) > HELD_PX) return [last[1], last[2]];
-  const lasts = held.map((p, i) => (held[i + 1]?.[0] ?? end) - Math.max(begin, p[0])), all = end - begin;
-  return [1, 2].map((i) => held.reduce((sum, p, n) => sum + p[i] * lasts[n], 0) / all);
+  const before = track.filter((p) => p[0] <= t - LIFT_MS), from = before.findLastIndex((p) => p[0] <= t - HELD_MS), held = before.slice(from);
+  const still = from >= 0 && [1, 2].every((i) => Math.max(...held.map((p) => p[i])) - Math.min(...held.map((p) => p[i])) <= HELD_PX);
+  return (still ? before : track).at(-1).slice(1);
 }
 
 /**
@@ -77,6 +71,7 @@ export function listen(canvas, { view, onAim, onPutt, onShort, onCancel = () => 
   canvas.addEventListener("pointerdown", (e) => {
     if (!view() || e.button || !e.isPrimary) return;
     canvas.setPointerCapture(e.pointerId);
+    canvas.focus({ preventScroll: true }); // a touch does not, and Escape has to reach us
     from = at = [e.clientX, e.clientY];
     track = [[e.timeStamp, ...from]];
     out = false;
