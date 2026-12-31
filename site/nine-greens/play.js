@@ -174,7 +174,7 @@ function address() {
 }
 
 function look(toward = null) {
-  scene.show({ hole, ball, cup, major: mode === "major", plain: !set.colors, tint: memory.tint(), unit: set.unit, toward });
+  scene.show({ hole, ball, cup, major: mode === "major", plain: !set.colors, tint: memory.tint(), unit: set.unit, night: mode === "regular" && Boolean(hole.famous), toward });
 }
 
 /** In play the arrows keep moving, so frames keep coming. Otherwise one frame for each change. */
