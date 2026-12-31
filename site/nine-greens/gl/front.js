@@ -252,6 +252,13 @@ export function withDepth(canvas, flat) {
     }, REST_MS);
   }
 
+  /** A hand on the green gets the aiming view at once, wherever the camera is on its way back. */
+  function handOn() {
+    if (!live || frame?.phase !== "aim" || deep.settled()) return;
+    deep.snap();
+    paint(performance.now());
+  }
+
   /** Loads once the page has done its own work. */
   function begin() {
     if (begun || !GL_ON || wish.off || (stay === 0 && !wish.any)) return;
@@ -259,6 +266,8 @@ export function withDepth(canvas, flat) {
     const go = () => (globalThis.requestIdleCallback ?? ((fn) => setTimeout(fn, 200)))(() => load(), { timeout: 1500 });
     if (document.readyState === "complete") go();
     else addEventListener("load", go, { once: true });
+    canvas.addEventListener("pointerdown", handOn);
+    canvas.addEventListener("keydown", handOn);
     document.addEventListener("visibilitychange", () => {
       last = 0;
       if (document.hidden || !live) return;
