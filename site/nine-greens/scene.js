@@ -1,6 +1,6 @@
 // The moving view: the net with its arrows, the reader's line, the ball, the cup and the flag, over the still picture
 // of the ground. play.js says what to show with show(), then calls draw() for each frame.
-import { FT, GIMME_FT, IN, RH, SQUARE, arrows, breakIn, height, squareSlope } from "./greens.js";
+import { FT, IN, RH, SQUARE, arrows, breakIn, height, squareSlope } from "./greens.js";
 import { STEEPER, behindBall, canSee, onGround, overCup, project } from "./camera.js";
 import { inside } from "./course.js";
 import { paintGround } from "./terrain.js";
@@ -166,7 +166,7 @@ export function createScene(canvas, tag) {
   }
 
   function gimmeRing(zoom) {
-    const ring = Array.from({ length: 41 }, (_, k) => [look.cup[0] + GIMME_FT * FT * Math.cos(k * Math.PI / 20), look.cup[1] + GIMME_FT * FT * Math.sin(k * Math.PI / 20)]);
+    const r = look.rules.gimmeFt * FT, ring = Array.from({ length: 41 }, (_, k) => [look.cup[0] + r * Math.cos(k * Math.PI / 20), look.cup[1] + r * Math.sin(k * Math.PI / 20)]);
     line(ring, "rgba(255,255,255,.85)", 1.6, zoom, [5, 5]);
   }
 
