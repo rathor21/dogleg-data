@@ -154,11 +154,22 @@ A row of `RULES` is `{key, from, stimp, gimmeFt, cup, ...}` and the points of th
 |---|---|---|
 | Sideways thumb room, 14 ft and 25 ft, view 398 px tall | 2.8, 1.5 px | 8 and 5 px, or more |
 | First-timer, regular nine | 18.2 putts | 16.5 to 17.7 |
-| First-timer, three putts or more on a hole | 14.8% | under 5% |
+| First-timer, three putts or more on a hole | 14.8% | under 7.5%, moved from under 5%: see below |
 | Good reader, a round of nine one-putts | 0.06% | under 0.5% |
 | Good reader against first-timer | 5 putts better | 1.5 putts better, or more |
 | The Major against the regular nine | harder for every player | harder for every player |
 | Level names | a good reader is a Tour Pro or better in 95 of 100 rounds | the first-timer's rounds spread over 3 names or more with no name over half, and at most half of the regular player's rounds read Tour Pro or better |
+
+**The three-putt bound moved from 5% to 7.5% on 2026-12-31.** Sunny asked that a first-timer "rarely takes three on a hole". The 5% was the build session's reading of that, from before he set the gimme at 3 feet. The evaluator tried the sets around row 2 with `players.mjs --swap`:
+
+| Regular nine | First-timer | Three putts or more | Good reader, perfect |
+|---|---|---|---|
+| Row 2: Stimp 9, cup 1.3 on short putts | 16.82 | 6.9% | 0.47% |
+| Stimp 8, cup 1.1 | 16.78 | 5.9% | 0.47% |
+| Stimp 8, cup 1.2 | 16.57 | 5.3% | 0.54% |
+| Stimp 8, cup 1.3 | 16.35 | 4.8% | 0.62% |
+
+The one set under 5% breaks two other targets: the first-timer falls below 16.5, and perfect rounds pass 1 in 200. The sets between them buy one point with greens at Stimp 8, and Sunny asked for greens that are slightly slower. All but a few of the three-putts are on the 14, 25 and 35 footers and the famous 9th. So a first-timer takes three on 1 hole in 14, down from 1 in 7, and half of their rounds still have one.
 
 A target may move if it makes the game feel automatic. The PR gives the numbers and the reason, and this table changes with it.
 
