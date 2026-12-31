@@ -30,6 +30,7 @@ const FAULTS = [
   ["Practice is kept", "Practice counts", "play.js", /if \(mode === "practice"\) return memory\.set/, 'if (mode === "practice") memory.finish({ d: day, m: "regular", s: [2, 2, 2, 2, 2, 2, 2, 2, 2], h: 1 }, true);\n  if (mode === "practice") return memory.set'],
   ["the rank never comes back", "the day after shows it again, regular", "after.js", /const ENOUGH = 50;/, "const ENOUGH = 5000;"],
   ["the round goes out twice", "the day after shows it again, regular", "play.js", /asked\.add\(key\);/, "sendRound(mine, memory.player());\n  asked.add(key);"],
+  ["a famous putt's feet can break off its button", "each game with no score yet", "after.js", /V\.keep\(V\.puttLine\(putt\)\)/, "V.puttLine(putt)"],
   ["five more buttons", "12 controls", "index.html", /<button type="button" id="colors"/, `${'<button type="button">More</button>'.repeat(5)}<button type="button" id="colors"`],
   ["a hidden tab ends the putt", "hidden tab", "play.js", /if \(document\.hidden \|\| !calendar\) return;/, "if (document.hidden && calendar) { run++; return; }"],
   ["turning the phone starts the hole again", "turning the phone", "play.js", /if \(scene\.resize\(\)\) /, "if (scene.resize() && phase === 'aim') { round.strokes = 0; round.ball = null; tee(); } else "],
@@ -67,7 +68,7 @@ const DEEP = [
   ["failing frames change nothing", "frames fail in mid-roll", "gl/quality.js", /return failing >= LIMITS\.failRun \? down\(\) : level;/, "return level;"],
   ["?view=2d is not heard", "the 2D view asked for", "gl/front.js", /off: view === "2d" \|\| level === 0/, "off: false"],
   ["the off switch does nothing", "off switch", "gl/front.js", /!GL_ON \|\| /, ""],
-  ["it draws all the time", "only when something changes", "gl/view3d.js", /if \(dirty\) render\(\);/, "render();"],
+  ["it draws all the time", "only when something changes", "gl/view3d.js", /if \(dirty \|\| act\) render\(\);/, "render();"],
   ["the camera moves with less motion asked for", "reduced motion", "gl/view3d.js", /if \(!plan\) copyCam\(cam, home\);/, "if (!plan) { copyCam(cam, home); cam.eye[2] += Math.random(); }"],
 ];
 
