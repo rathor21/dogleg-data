@@ -1,6 +1,6 @@
 // Opens every game of Nine Greens on the first putt, in the middle of a round and on its result.
 // Run it with: node scripts/design/nine-greens-check.mjs
-// It fails if the row of games sits under the green or moves from one to another, or if the share button of a result
+// It fails if a first visit has no arrows on hole 1, if the row of games sits under the green or moves from one to another, or if the share button of a result
 // starts below the first screen, or if the source line leaves the screen of a phone held sideways. On a phone it also opens the maps, goes back to the putt, and holes a putt to tap on to the next.
 
 import { openSite } from "./page-check.mjs";
@@ -67,6 +67,20 @@ await Promise.all(PLAY.map(async (query) => {
   }
 }));
 
+// A first visit has the arrows on hole 1: the green looks as it does to a player who has practiced, and not as it does with the grid off.
+const VISITS = { first: null, practiced: { practiced: true }, gridOff: { practiced: true, grid: false } };
+const greens = Object.fromEntries(await Promise.all(Object.entries(VISITS).map(async ([visit, kept]) => {
+  const page = await site.open("nine-greens/", 390);
+  if (kept) {
+    await page.evaluate((k) => localStorage.setItem("dd-nine-greens", JSON.stringify(k)), kept);
+    await page.reload({ waitUntil: "networkidle0" });
+  }
+  await page.waitForSelector('#play[data-phase="aim"]');
+  return [visit, await page.evaluate(() => document.getElementById("view").toDataURL())];
+})));
+if (greens.practiced === greens.gridOff) site.problems.push("hole 1: turning the grid off changes nothing on the green");
+if (greens.first !== greens.practiced) site.problems.push("hole 1: a first visit does not show the arrows a later one does");
+
 // The first practice putt: 8 feet, straight and uphill.
 await page.setViewport({ width: 390, height: 844 });
 await new Promise((done) => setTimeout(done, 100)); // the green is drawn again at this size
@@ -82,4 +96,4 @@ await new Promise((done) => setTimeout(done, 750));
 await page.mouse.click(x, y, { count: 2, delay: 20 });
 const hole = await page.$eval("#sign-hole", (el) => el.textContent);
 if (hole !== "2") site.problems.push(`a tap on the green after a putt went in shows putt ${hole}, not 2`);
-await site.close("nine-greens", GAMES.length * SIZES.length + PHONES.length + PLAY.length * SIDEWAYS.length + 1);
+await site.close("nine-greens", GAMES.length * SIZES.length + PHONES.length + PLAY.length * SIDEWAYS.length + Object.keys(VISITS).length + 1);

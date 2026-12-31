@@ -32,7 +32,7 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - The browser keeps one list of the rounds that count, `{d, m, s, h}`, and works out the streak, the average, the badges and the ball colors from it. What the first release stored is carried over (`memory.js`, `tests/memory.test.mjs`).
 - The hole on the sign is the hole on the card. A famous putt on the last hole keeps the number of the hole it stands in for, 9 or 18, and the story names the hole it was hit on.
 - `screen()` in `view.js` and `export.py` gives `file`, `card`, `status` and either `sign`, `putt` and `coach` or `result`. `where` and `example` are gone.
-- A new player's first hole shows no arrows, no help buttons and no green speed. They come with the second hole, or with the first miss.
+- A new player's first hole shows the arrows (Sunny, 2026-12-31), but no help buttons and no green speed. Those come with the second hole, or with the first miss.
 - A putt over 50 feet gets a read in words, since the count falls short there, and the dot says how far left or right of the cup it points.
 - The chart of everyone's putts needs 50 rounds, as the rank does. On a phone it sits under the share button, so the button does not move when the answer comes in.
 - Opening today's finished card sends the round once more. The service keeps the first one, and the page gets the latest totals. Item 5 of "The page" below changes with it.
