@@ -105,6 +105,7 @@ export function readMemory(raw) {
   return setAside({
     ...kept, rounds, done, player: /^[\w-]{16,64}$/.test(m.player) ? m.player : null, forget: m.forget === true,
     colors: m.colors !== false, grid: m.grid !== false, practiced: m.practiced === true, leaveOut: m.leaveOut === true,
+    unit: m.unit === "inches" ? "inches" : "cups", sound: m.sound === true,
     tint: TINTS.some((t) => t.key === m.tint) ? m.tint : "white",
   });
 }

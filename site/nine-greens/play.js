@@ -14,6 +14,7 @@ import { HOLES, missFeet } from "./record.js";
 import { PACE_ZOOM, watch } from "./rolling.js";
 import { createScene } from "./scene.js";
 import { sendRound } from "./service.js";
+import { createSound } from "./sound.js";
 import { duelIntro } from "./versus.js";
 import * as V from "./view.js";
 import { forget, showYours, wireForget } from "./yours.js";
@@ -22,7 +23,7 @@ const $ = (id) => document.getElementById(id);
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 
 const memory = openMemory(), set = memory.settings;
-const scene = createScene($("view"), $("tag"));
+const scene = createScene($("view"), $("tag")), sound = createSound({ on: set.sound });
 const dayOf = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
 const localDay = () => dayOf(new Date());
 const later = (day, n) => new Date(+day.slice(0, 4), day.slice(4, 6) - 1, +day.slice(6) + n);
@@ -33,6 +34,7 @@ let wish = null; // the game on screen while the friend's own is not open yet. T
 let mode = "regular", nine = null, round = null, k = 0; // nine is what loadGame gave, k the hole on screen
 let hole = null, ball = null, cup = null, aim = null, peek = null, lesson = null, answer = null;
 let phase = "load"; // load, aim, roll, rest, over
+let help = () => ""; // the line of help over the putt on screen, in the unit of the moment
 let calm = 0; // a tap on the green before this time is one too many
 let run = 0; // goes up when a roll or a pause must not go on
 let frame = 0;
@@ -72,6 +74,7 @@ async function open(next, { notice = "", focus = false } = {}) {
   const turn = ++run;
   cancelAnimationFrame(frame);
   hands.drop();
+  sound.stop();
   if (phase === "over") scrollTo(0, 0);
   enter("load");
   mode = next;
@@ -142,9 +145,10 @@ function tee(notice = "") {
   showStatus();
   showSign({ mode, k, hole });
   address();
-  const words = mode === "practice" ? V.coach({ k, ground: hole, ball, cup })
-    : V.tip({ mode, k, keys, fresh: newcomer() && !round.strokes && (mode === "famous" || k === 0), famous: hole.famous });
-  say(notice ? `${notice} ${words}` : words);
+  const first = newcomer() && !round.strokes && (mode === "famous" || k === 0), famed = hole.famous;
+  const words = () => (mode === "practice" ? V.coach({ k, ground: hole, ball, cup, unit: set.unit }) : V.tip({ mode, k, keys, fresh: first, famous: famed }));
+  help = () => (notice ? `${notice} ${words()}` : words());
+  say(help());
   showTale(hole.famous && !round.strokes && !round.again ? V.tale(hole.famous, { mode, now: day === today }) : null);
 }
 
@@ -170,7 +174,7 @@ function address() {
 }
 
 function look(toward = null) {
-  scene.show({ hole, ball, cup, major: mode === "major", plain: !set.colors, tint: memory.tint(), toward });
+  scene.show({ hole, ball, cup, major: mode === "major", plain: !set.colors, tint: memory.tint(), unit: set.unit, toward });
 }
 
 /** In play the arrows keep moving, so frames keep coming. Otherwise one frame for each change. */
@@ -237,28 +241,34 @@ function hit({ a, m }) {
   $("first").hidden = true;
   tools();
   say("");
-  if (still.matches) return settle(putt);
-  watch({ scene, path, holed: r.holed, cup, look, alive: () => turn === run, next: (fn) => { frame = requestAnimationFrame(fn); }, over: () => settle(putt) });
+  sound.tap(v);
+  if (still.matches) {
+    if (r.holed) sound.drop(0.3);
+    return settle(putt);
+  }
+  watch({ scene, path, holed: r.holed, cup, look, heard: sound, alive: () => turn === run, next: (fn) => { frame = requestAnimationFrame(fn); }, over: () => settle(putt) });
 }
 
 /** The ball has stopped: show what book() wrote down. */
 function settle({ r, path, a, m, strokes, lie, left, gimme, picked, stop, side, down, last }) {
   const turn = run, { ux, uy, L } = lineTo(), ft = L / FT;
   const past = (p) => (p[0] - ball[0]) * ux + (p[1] - ball[1]) * uy - L;
-  let said = "";
+  let marks = null;
   const best = r.holed ? null : right(), helped = best && mode !== "major";
   if (helped) {
     const deg = a * 180 / Math.PI, turnTo = deg + ((best.deg - deg + 540) % 360 + 360) % 360 - 180;
-    said = grade(ft, m / FT, deg, best.ft, turnTo, path.some((p) => past(p) >= 0)).text;
+    marks = grade(ft, m / FT, deg, best.ft, turnTo, path.some((p) => past(p) >= 0));
   }
+  const said = () => (marks ? V.gradeWords(marks, set.unit) : "");
   enter("rest");
+  if (r.holed && strokes === 1) sound.onePutt(still.matches ? 0.8 : 0);
   const matched = r.holed && strokes === 1 && hole.famous;
   call(matched ? V.beside(matched, 1).replace(". ", ".\n") : V.call({ holed: r.holed, gimme, first: strokes === 1, short: stop.y < 0, left, ft, side: helped && side }));
   if (matched && !still.matches) burst(memory.tint().flag);
   scene.draw(r.holed && !still.matches ? undefined : { phase, at: r.end, trail: path, right: helped ? best.path : null, holed: r.holed, zoom: still.matches ? 1 : 1 + PACE_ZOOM, focus: r.end });
   card();
   if (down) {
-    say(V.afterHole({ mode, putts: round.holes[k].n, gimme, picked, grade: said, last, famous: hole.famous }));
+    say(V.afterHole({ mode, putts: round.holes[k].n, gimme, picked, grade: said(), last, famous: hole.famous }));
     $("next").textContent = !last ? (mode === "practice" ? "Next practice putt" : "Next hole") : mode === "practice" ? "Play today's nine" : mode === "famous" ? "See how you did" : "See my score";
     calm = performance.now() + 700;
     $("next").hidden = false;
@@ -266,12 +276,14 @@ function settle({ r, path, a, m, strokes, lie, left, gimme, picked, stop, side, 
     setTimeout(() => { if (turn === run) $("call").hidden = true; }, matched ? 3000 : 1600);
     return;
   }
-  say(V.afterMiss({ left, offGreen: r.off_green, grade: said, side: helped && side }));
+  say(V.afterMiss({ left, offGreen: r.off_green, grade: said(), side: helped && side }));
   setTimeout(() => {
     if (turn !== run) return;
     ball = lie;
     address();
-    if (mode !== "major") say(V.fromHere(said));
+    if (mode === "major") return;
+    help = () => V.fromHere(said());
+    say(help());
   }, still.matches ? 1200 : 2100);
 }
 
@@ -397,9 +409,10 @@ function tools() {
   $("tools").hidden = mode === "major" || phase !== "aim" || fresh();
   $("colors").setAttribute("aria-pressed", String(set.colors));
   $("grid").setAttribute("aria-pressed", String(set.grid));
+  $("aim-unit").querySelector("b").textContent = set.unit;
   $("line").hidden = mode === "practice";
   $("line").setAttribute("aria-disabled", String(round.lineUsed));
-  $("line").textContent = round.lineUsed ? "Line used" : "Show the line, 1 left";
+  $("line").textContent = round.lineUsed ? "Line used" : "Show the line, 1\u00a0left";
 }
 
 // ---------------------------------------------------------------- the controls
@@ -409,7 +422,7 @@ const hands = listen($("view"), {
   onAim(next, byKey) {
     aim = next;
     if (!set.grid || mode === "major" || still.matches) redraw();
-    if (byKey) $("aim-said").textContent = V.aimSaid(next, ball, cup);
+    if (byKey) $("aim-said").textContent = V.aimSaid(next, ball, cup, set.unit);
   },
   onPutt: hit,
   onShort: () => { if (performance.now() > calm) say("Pull back a little farther, then let go."); },
@@ -459,6 +472,27 @@ for (const key of ["colors", "grid"]) $(key).addEventListener("click", () => {
   if (key === "colors") look();
   redraw();
 });
+$("aim-unit").addEventListener("click", () => {
+  if (phase !== "aim") return;
+  const before = help();
+  memory.set({ unit: set.unit === "cups" ? "inches" : "cups" });
+  if (help() !== before) say(help());
+  tools();
+  look();
+  redraw();
+});
+function showSound() {
+  $("sound").setAttribute("aria-pressed", String(set.sound));
+  $("sound").title = `Turn the sound ${set.sound ? "off" : "on"}`;
+}
+$("sound").hidden = !sound.able;
+$("sound").addEventListener("click", () => {
+  memory.set({ sound: !set.sound });
+  sound.set(set.sound);
+  showSound();
+  sound.tap(2); // so the player hears that it is on
+});
+showSound();
 $("line").addEventListener("click", () => {
   if (round.lineUsed || phase !== "aim") return;
   const best = right();
@@ -544,10 +578,12 @@ new ResizeObserver(resized).observe($("stops"));
 document.fonts?.ready.then(() => { if (phase === "aim") redraw(); });
 /** Another tab wrote to the memory, or the back button brought this page back as it was. */
 function reread() {
-  const looks = () => JSON.stringify([set.colors, set.grid, set.tint]), before = looks();
+  const looks = () => JSON.stringify([set.colors, set.grid, set.tint, set.unit]), before = looks();
   memory.refresh();
   catchUp();
-  if (phase === "aim" && looks() !== before) { look(); redraw(); }
+  if (set.sound !== sound.on) sound.set(set.sound);
+  showSound();
+  if (phase === "aim" && looks() !== before) { tools(); look(); redraw(); }
 }
 addEventListener("storage", (e) => { if (e.key === KEY || e.key === null) reread(); });
 addEventListener("pageshow", (e) => { if (e.persisted) reread(); });

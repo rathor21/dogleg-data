@@ -7,6 +7,7 @@ import { STEEPER, behindBall, canSee, onGround, overCup, project } from "./camer
 import { inside } from "./course.js";
 import { withDepth } from "./gl/front.js";
 import { paintGround } from "./terrain.js";
+import { steadyAim } from "./cups.js";
 import { tagText } from "./view.js";
 
 const BALL = 0.0213; // radius, m
@@ -57,6 +58,7 @@ function createFlat(canvas, tag) {
   const c = canvas.getContext("2d");
   let above = false, ghost = null, clean = false; // drawn over the 3D view, the last 2D picture as it fades, and nothing on the canvas
   let W = 0, H = 0, dpr = 1, look = null, cam = null, still = null, net = null, frame = null;
+  const aimed = steadyAim();
   let tagSpot = null; // where the dot's numbers sit: left, right, under or over it
   let flat = new WeakMap(); // a path on the ground to its points on screen, for this camera
 
@@ -218,7 +220,7 @@ function createFlat(canvas, tag) {
     if (look.major) return;
     tag.hidden = false;
     const ahead = Math.cos(a) * cam.ux + Math.sin(a) * cam.uy > 0.5; // past 60 degrees the inches run off
-    tagText(m / FT, (height(look.hole, ...end) - height(look.hole, ...ball)) / IN, ahead ? breakIn(ball, look.cup, [Math.cos(a), Math.sin(a)]) : null).forEach((text, k) => { tag.children[k].textContent = text; });
+    tagText(m / FT, (height(look.hole, ...end) - height(look.hole, ...ball)) / IN, aimed.words(ahead ? breakIn(ball, look.cup, [Math.cos(a), Math.sin(a)]) : null, look.unit)).forEach((text, k) => { tag.children[k].textContent = text; });
     placeTag(s, cupAt);
   }
 
@@ -287,6 +289,8 @@ function createFlat(canvas, tag) {
   function wipe() {
     if (!clean) c.clearRect(0, 0, canvas.width, canvas.height);
     clean = tag.hidden = true;
+    tagSpot = null;
+    aimed.clear();
   }
 
   function drawBall([x, y], zoom) {
@@ -369,7 +373,10 @@ function createFlat(canvas, tag) {
     const zoom = f.zoom ?? 1, cup = onGround(cam, ...look.cup, 0, 0.1);
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     clean = false;
-    if (f.phase !== "aim" || !f.aim || look.major) [tag.hidden, tagSpot] = [true, null];
+    if (f.phase !== "aim" || !f.aim || look.major) {
+      [tag.hidden, tagSpot] = [true, null];
+      aimed.clear();
+    }
     if (zoom > 1) {
       const to = onGround(cam, ...(f.focus ?? look.cup)) ?? cup, pull = Math.min(1, (zoom - 1) / 0.6);
       const keep = (v, size, goal) => Math.max(size - (size - v) * zoom, Math.min(v * zoom, v + (goal - v) * pull));
@@ -416,7 +423,7 @@ function createFlat(canvas, tag) {
     },
     get cam() { return cam; },
     get height() { return H; },
-    /** { hole, ball, cup, major, plain, tint, toward }. `toward` cuts to the cup, looking that way. */
+    /** { hole, ball, cup, major, plain, tint, unit, toward }. `unit` is "cups" or "inches". `toward` cuts to the cup, looking that way. */
     show(next) {
       look = next;
       measure();

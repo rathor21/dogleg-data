@@ -53,28 +53,39 @@ def same(a, b):
 @pytest.mark.parametrize("fn,least", [
     ("expected_putts", 64), ("level", 400), ("famous_shift", 10), ("band_putts", 2), ("tile", 42), ("golfer", 42),
     ("result_line", 60), ("share_text", 40), ("famous_line", 4), ("share_link", 8), ("top_share", 20), ("rank_line", 20), ("arrows", 10),
-    ("side_value", 10), ("plays_like_ft", 20), ("dot_speed", 20), ("grade", 60), ("count_in", 40), ("break_in", 20), ("side_word", 20), ("state_from_url", 60)])
+    ("side_value", 10), ("plays_like_ft", 20), ("dot_speed", 20), ("grade", 60), ("count_in", 40), ("break_in", 20), ("side_word", 20), ("state_from_url", 60), ("rules_for", 10)])
 def test_fixture_is_fresh_and_wide(fn, least):
     """Each row is {"args": [...], "result": ...}, the arguments in the Python order."""
     rows = fixture()[fn]
     assert len(rows) >= least
     for x in rows:
-        assert same(x["result"], g.__dict__[fn](*x["args"])), x
+        args = x["args"]
+        if fn == "level" and len(args) > 4 and isinstance(args[4], int):
+            args = [*args[:4], g.rules_for("20991231", args[4])]
+        assert same(x["result"], g.__dict__[fn](*args)), x
 
 
 def test_fixture_rolls_on_shipped_ground():
-    """Each row is {"nine", "mode", "hole", "v", "result": {"holed", "end", "off_green", "lie"}}; hole counts 0 to 8."""
+    """Each row is {"nine", "mode", "hole", "v", "result": {"holed", "end", "off_green", "lie"}}; hole counts 0 to 8. "rules" is the key of a row, 1 when absent."""
     rows = fixture()["roll"]
     assert len(rows) >= 100
     assert {x["result"]["holed"] for x in rows} == {True, False}
     assert any(x["result"]["off_green"] for x in rows) and {x["mode"] for x in rows} == {"regular", "major"}
+    assert {x.get("rules", 1) for x in rows} == {row["key"] for row in g.RULES}, "each row of rules has rolls to compare"
     nines = {}
     for x in rows:
+        rule = g.rules_for("20991231", x.get("rules", 1))
         n = nines.setdefault(x["nine"], g.load_nine(os.path.join(REPO, "site", "nine-greens", "data", x["nine"] + ".json")))
         p = dict(n["holes"][x["hole"]], **n["holes"][x["hole"]]["putts"][x["mode"]])
-        r = g.roll(p, p["ball"], x["v"], p["hole"], g.STIMP[x["mode"]])
+        r = g.roll(p, p["ball"], x["v"], p["hole"], rule["stimp"][x["mode"]], rule["cup"][x["mode"]])
         assert same(x["result"], {k: r[k] for k in ("holed", "end", "off_green", "lie")}), x
     assert len(nines) >= 5
+
+
+def test_fixture_reaches_every_row_of_rules():
+    """The level under each row of rules is compared too: the fifth argument is the row itself or its key."""
+    seen = {(x["args"][4] if isinstance(x["args"][4], int) else x["args"][4]["key"]) for x in fixture()["level"] if len(x["args"]) > 4}
+    assert seen >= {row["key"] for row in g.RULES[1:]}
 
 
 def rows(name):
