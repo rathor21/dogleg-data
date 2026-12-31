@@ -184,6 +184,28 @@ for (const [what, first, inRoll] of DURING) add(`falls back: ${what}`, async (fa
   await v.close();
   return `${s.view}, ${s.why}, levels ${levels}`;
 });
+add("steps down between putts when frames are a little slow, and never climbs back", async (faults) => {
+  const { v, me } = await table();
+  await live(v);
+  // Slow enough to feel, and far from failing: each picture takes about 45 ms.
+  const each = await v.page.evaluate(() => window.__gl.most || 8);
+  await v.page.evaluate((ms) => { window.__gl.slow = ms; }, 28 / each);
+  const at = [], from = (await seen(v)).level;
+  for (let n = 0; n < 5 && (await seen(v)).view === "3d"; n++) {
+    const start = (await seen(v)).level, { down } = await me.putt({ turn: 0.02 });
+    while (await v.phase() === "roll") { const s = await seen(v); if (s.view === "2d" || s.level !== start) { faults.push(`the level went from ${start} to ${s.level} in mid-roll: ${s.why}`); break; } await sleep(100); }
+    await me.onward(down);
+    await sleep(700);
+    at.push((await seen(v)).level);
+  }
+  const s = await seen(v), ms = await v.page.evaluate(() => { const f = [...window.nineView.frames].sort((a, b) => a - b); return Math.round(f[f.length >> 1] ?? 0); });
+  if (at.at(-1) >= from) faults.push(`it stayed at level ${at.at(-1)} with a picture every ${ms} ms`);
+  if (at.some((l, i) => i && l > at[i - 1])) faults.push(`the level climbed back: ${at}`);
+  await goOn(me);
+  faults.push(...me.faults, ...v.errors);
+  await v.close();
+  return `level ${from}, then ${at.join(", ")}, a picture every ${ms} ms, ${s.why}`;
+});
 add("falls back: the context is lost twice", async (faults) => {
   const { v, me } = await table();
   await live(v);
@@ -302,9 +324,12 @@ add("it draws only when something changes, and not in a hidden tab", async (faul
   const { v, me } = await table();
   await live(v);
   await sleep(1000);
+  const count = () => v.page.evaluate(() => window.__gl.frames), grid = await count();
+  await sleep(1500);
+  if (await count() - grid > 1) faults.push(`${await count() - grid} pictures of the green were drawn in 1.5 s while only the arrows moved`);
   await v.press("#grid");
   await sleep(700);
-  const count = () => v.page.evaluate(() => window.__gl.frames), before = await count();
+  const before = await count();
   await sleep(1500);
   if (await count() - before > 1) faults.push(`${await count() - before} frames were drawn in 1.5 s with nothing to draw`);
   const { down } = await me.putt({ pace: 0.7 });
