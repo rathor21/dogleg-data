@@ -45,6 +45,7 @@ SQUARE = 3 * FT
 WILD_DEG = 45  # past this, the advice gives no inches
 SOLVE_PAST = 18 * IN  # the putt we call right would finish 18 in past an open hole
 OFF_GREEN = 3  # times the friction, a design choice
+SHORT = 8 * FT  # a cup that catches from farther out does it in full up to here, and less and less past it
 
 DT = 1 / 200
 MAX_STEPS = 12000  # 60 s
@@ -74,7 +75,6 @@ STRETCH = ((17.6, 20), (18.6, 25), (19.5, 30))  # past 15 real golfers sit too c
 MAJOR_EXTRA = 2  # putts: real golfers take about one more from The Major's distances, and it has no grid to count
 MISS_BEST, MISS_SPAN, MISS_WORTH = 0.9, 1.2, 0.9  # feet, feet, putts. The middle, 1.5 ft, is a typical miss here (tune.mjs). Under one putt, so a miss never outweighs a putt
 TOP_SHOWN = 25  # percent: a better rank than this is worth bragging about
-LONG_FT = 13.5  # a first putt from 14 feet or more has the wider gimme
 NINTH_FT = 6  # what hole 9 of the regular nine is when no famous putt stands in for it
 
 SITE = "https://doglegdata.com/nine-greens/"
@@ -153,13 +153,13 @@ def _handicap(curve, x):
 CURVE = _curve()
 
 # What makes a putt easy or hard, by day: each row holds from its first day until the next row's. Only this game uses them. The keys are greens.js's.
-# `cup` is how many times the real hole's radius takes the ball. `gimmeFt` and `longGimmeFt` are how near the next putt is given, the second when the
-# first putt was 14 feet or more. `countIn` is inches of aim for each arrow. `curve` is the scale of levels, putts and handicap.
+# `cup` is how many times the real hole's radius takes a ball from inside 8 feet: see _catches. `gimmeFt` is how near the next putt is given.
+# `countIn` is inches of aim for each arrow, by length. `curve` is the scale of levels, putts and handicap.
 RULES = (
-    {"key": 1, "from": "20261230", "stimp": STIMP, "gimmeFt": {"regular": GIMME_FT, "major": 0}, "longGimmeFt": {"regular": GIMME_FT, "major": 0}, "cup": {"regular": 1, "major": 1},
+    {"key": 1, "from": "20261230", "stimp": STIMP, "gimmeFt": {"regular": GIMME_FT, "major": 0}, "cup": {"regular": 1, "major": 1},
      "countIn": (1, COUNT_IN, 2.5), "curve": CURVE},
-    {"key": 2, "from": EASIER_FROM, "stimp": {"regular": 8, "major": 12}, "gimmeFt": {"regular": 3, "major": 0}, "longGimmeFt": {"regular": 6, "major": 0}, "cup": {"regular": 1, "major": 1},
-     "countIn": (1, 1.25, 2), "curve": ((9, BEST), (12, -5), (13, 0), (19, 30))},
+    {"key": 2, "from": EASIER_FROM, "stimp": {"regular": 9, "major": 12}, "gimmeFt": {"regular": 3, "major": 0}, "cup": {"regular": 1.3, "major": 1},
+     "countIn": (1, 1.5, 2), "curve": ((9, BEST), (12, -5), (13, 0), (19, 30))},
 )
 
 
@@ -169,10 +169,10 @@ def rules_for(day, key=None):
     return (named or [r for r in RULES if r["from"] <= day] or RULES[:1])[-1]
 
 
-def hole_rules(rules, mode, ft):
-    """The row's values for one hole, whose first putt was `ft` feet. Famous putts and Practice play by the regular nine's."""
+def game_rules(rules, mode):
+    """The row's values for one game. Famous putts and Practice play by the regular nine's."""
     m = "major" if mode == "major" else "regular"
-    return {"key": rules["key"], "stimp": rules["stimp"][m], "cup": rules["cup"][m], "gimmeFt": rules["longGimmeFt" if ft >= LONG_FT else "gimmeFt"][m]}
+    return {"key": rules["key"], **{k: rules[k][m] for k in ("stimp", "gimmeFt", "cup")}}
 
 
 def level(mode, putts, miss_ft=None, shift=0, rules=RULES[0]):
@@ -369,13 +369,16 @@ def _hyp(x, y):
     return math.sqrt(x * x + y * y)
 
 
-def roll(ground, ball, v, hole=None, stimp=10, cup=1):
-    """The ball from `ball` at velocity `v`, m/s, to a stop or the cup. Path rows are t, x, y, speed.
+def _catches(d, cup):
+    """How far from the middle of the hole a ball from `d` meters away can still drop. `cup` holds in full to 8 feet and fades with the
+    square of the distance: a short putt is easier than a real one, and a bomb stays a bomb."""
+    return RH * (1 + (cup - 1) * (1 if d <= SHORT else (SHORT / d) * (SHORT / d)))
 
-    `cup` is how many times the real hole's radius takes the ball.
-    """
+
+def roll(ground, ball, v, hole=None, stimp=10, cup=1):
+    """The ball from `ball` at velocity `v`, m/s, to a stop or the cup. Path rows are t, x, y, speed."""
     dec = putt.decel_level(stimp)
-    catch = RH * cup
+    catch = 0 if hole is None else _catches(_hyp(hole[0] - ball[0], hole[1] - ball[1]), cup)
     x, y = float(ball[0]), float(ball[1])
     vx, vy = float(v[0]), float(v[1])
     t = 0.0

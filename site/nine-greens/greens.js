@@ -20,6 +20,7 @@ const PAST_FT = 1;
 const WILD_DEG = 45; // past this, the advice gives no inches
 const SOLVE_PAST = 18 * IN;
 const OFF_GREEN = 3;
+const SHORT = 8 * FT; // a cup that catches from farther out does it in full up to here, and less and less past it
 const MAX_STEPS = 12000;
 const S7_LONG = [[25, 12], [Infinity, 6]];
 const S11_HCP = [3, 8, 13];
@@ -45,7 +46,6 @@ const STRETCH = [[17.6, 20], [18.6, 25], [19.5, 30]]; // past 15 real golfers si
 const MAJOR_EXTRA = 2; // putts: real golfers take about one more from The Major's distances, and it has no grid to count
 const MISS_BEST = 0.9, MISS_SPAN = 1.2, MISS_WORTH = 0.9; // feet, feet, putts. The middle, 1.5 ft, is a typical miss here (tune.mjs). Under one putt, so a miss never outweighs a putt
 const TOP_SHOWN = 25; // percent: a better rank than this is worth bragging about
-const LONG_FT = 13.5; // a first putt from 14 feet or more has the wider gimme
 const NINTH_FT = 6; // what hole 9 of the regular nine is when no famous putt stands in for it
 const SITE = "https://doglegdata.com/nine-greens/";
 
@@ -95,20 +95,20 @@ function freeze(v) {
 }
 /**
  * What makes a putt easy or hard, by day: each row holds from its first day until the next row's. Only this game uses them.
- * `cup` is how many times the real hole's radius takes the ball. `gimmeFt` and `longGimmeFt` are how near the next putt is given, the second when the
- * first putt was 14 feet or more. `countIn` is inches of aim for each arrow. `curve` is the scale of levels, putts and handicap.
+ * `cup` is how many times the real hole's radius takes a ball from inside 8 feet: see catches(). `gimmeFt` is how near the next putt is given.
+ * `countIn` is inches of aim for each arrow, by length. `curve` is the scale of levels, putts and handicap.
  * Row 1 is the first release. Row 2 was picked with analysis/023-nine-greens/tune.mjs, and results/rules.csv has the steps.
  */
 export const RULES = freeze([
-  { key: 1, from: "20261230", stimp: STIMP, gimmeFt: { regular: GIMME_FT, major: 0 }, longGimmeFt: { regular: GIMME_FT, major: 0 }, cup: { regular: 1, major: 1 }, countIn: [1, COUNT_IN, 2.5], curve: CURVE },
-  { key: 2, from: EASIER_FROM, stimp: { regular: 8, major: 12 }, gimmeFt: { regular: 3, major: 0 }, longGimmeFt: { regular: 6, major: 0 }, cup: { regular: 1, major: 1 }, countIn: [1, 1.25, 2], curve: [[9, BEST], [12, -5], [13, 0], [19, 30]] },
+  { key: 1, from: "20261230", stimp: STIMP, gimmeFt: { regular: GIMME_FT, major: 0 }, cup: { regular: 1, major: 1 }, countIn: [1, COUNT_IN, 2.5], curve: CURVE },
+  { key: 2, from: EASIER_FROM, stimp: { regular: 9, major: 12 }, gimmeFt: { regular: 3, major: 0 }, cup: { regular: 1.3, major: 1 }, countIn: [1, 1.5, 2], curve: [[9, BEST], [12, -5], [13, 0], [19, 30]] },
 ]);
 /** The row a day is played by, or the row named by `key`: a round keeps the rules it began with. */
 export const rulesFor = (day, key = null) => RULES.find((r) => r.key === key) ?? RULES.findLast((r) => r.from <= day) ?? RULES[0];
-/** The row's values for one hole, whose first putt was `ft` feet: { key, stimp, cup, gimmeFt }. Famous putts and Practice play by the regular nine's. */
-export function holeRules(rules, mode, ft) {
+/** The row's values for one game: { key, stimp, gimmeFt, cup }. Famous putts and Practice play by the regular nine's. */
+export function gameRules(rules, mode) {
   const m = mode === "major" ? mode : "regular";
-  return { key: rules.key, stimp: rules.stimp[m], cup: rules.cup[m], gimmeFt: (ft >= LONG_FT ? rules.longGimmeFt : rules.gimmeFt)[m] };
+  return { key: rules.key, stimp: rules.stimp[m], gimmeFt: rules.gimmeFt[m], cup: rules.cup[m] };
 }
 
 /** The curve at `x` putts, in straight lines. Outside the rows the end lines run on. */
@@ -265,9 +265,13 @@ export function onGreen(g, x, y) {
   return c;
 }
 
-/** The ball from `ball` at velocity `v`, m/s, to a stop or the cup. Path rows are t, x, y, speed. `cup` is how many times the real hole's radius takes the ball. */
+/** How far from the middle of the hole a ball from `d` meters away can still drop. `cup` holds in full to 8 feet and fades with the square of the
+ *  distance: a short putt is easier than a real one, and a bomb stays a bomb. */
+const catches = (d, cup) => RH * (1 + (cup - 1) * (d <= SHORT ? 1 : (SHORT / d) * (SHORT / d)));
+
+/** The ball from `ball` at velocity `v`, m/s, to a stop or the cup. Path rows are t, x, y, speed. */
 export function roll(ground, ball, v, hole = null, stimp = 10, cup = 1) {
-  const dec = decelLevel(stimp), R = RH * cup;
+  const dec = decelLevel(stimp), R = hole ? catches(hyp(hole[0] - ball[0], hole[1] - ball[1]), cup) : 0;
   let [x, y] = ball, [vx, vy] = v, t = 0, on = true, lie = null, holed = false;
   const path = [[t, x, y, hyp(vx, vy)]];
   for (let n = 0; n < MAX_STEPS; n++) {
