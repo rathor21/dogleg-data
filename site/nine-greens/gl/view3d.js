@@ -1,10 +1,10 @@
 // The 3D view: the green as a surface, one pass a frame, seen from where the player aims and then from behind the ball.
 // front.js loads it, warms it and decides when it is on screen. scene.js draws the arrows, the aim line and the numbers over it.
-import { DT, FT, GIMME_FT, RH, height, slope } from "../greens.js";
+import { DT, FT, GIMME_FT, RH, slope } from "../greens.js";
 import { STEEPER, behindBall } from "../camera.js";
 import { aimAt, copyCam, follow, freshCam, glide, planGlide, planRoll, poleGap } from "./camera.js";
 import { createKit, openContext } from "./context.js";
-import { FLOATS, MASK, farMask, landMesh, levelsOf, nearMask, surveyMesh } from "./ground.js";
+import { FLOATS, MASK, farMask, landMesh, levelsOf, nearMask, surfaceOf, surveyMesh } from "./ground.js";
 import { FLOATS as LINE_FLOATS, circle, createRibbon } from "./lines.js";
 import { LEVELS } from "./quality.js";
 import * as S from "./shaders.js";
@@ -34,12 +34,13 @@ export function createDeep({ canvas, anyKind, level: first }) {
   const kit = createKit(gl), { spent } = kit;
   let level = first, W = 0, H = 0, ratio = 1;
   let ready = false, look = null, home = null, dirty = true; // what is on screen, and the camera of the aiming view
+  let surface = null; // the height of the ground of this hole, as drawn
   let plan = null, planned = null, back = null, began = 0; // the camera of the putt under way, and of the way back
   const cam = freshCam(), was = new Float64Array(3), rot = new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]);
   let frame = null, wave = 0, spin = 0;
   const numbers = new Float32Array(S.FRAME.length * 4), slot = Object.fromEntries(S.FRAME.map((name, i) => [name, numbers.subarray(i * 4, i * 4 + 4)]));
   const programs = {}, shapes = {}, buffers = {}, textures = {}, ribbons = { trail: createRibbon(), right: createRibbon(), ring: createRibbon() }, laid = { trail: null, right: null, ring: null };
-  const ground = { hole: null, box: { near: null, far: null }, reach: {}, counts: { survey: 0, land: 0 }, trees: 0, planted: false, level: 0, low: 0, rise: 1, line: null };
+  const ground = { hole: null, box: { near: null, far: null }, reach: {}, counts: { survey: 0, land: 0 }, trees: 0, planted: false, low: 0, rise: 1, line: null };
 
   const flag = { tall: POLE_M, wide: CLOTH_M };
 
@@ -139,16 +140,16 @@ export function createDeep({ canvas, anyKind, level: first }) {
       ground.reach[name] = reach;
       yield;
     }
-    Object.assign(ground, levelsOf(hole), { hole: hole.z_mm, level: land.level, line: null });
+    Object.assign(ground, levelsOf(hole), { hole: hole.z_mm, line: null });
+    surface = surfaceOf(hole);
   }
 
   /** Far to near, so each tree is laid over the ones behind it. */
   function plantTrees({ hole }, eye) {
-    const { x0, y0, step, nx, ny } = hole, x1 = x0 + (nx - 1) * step, y1 = y0 + (ny - 1) * step, data = new Float32Array(MOST_TREES * 5);
+    const data = new Float32Array(MOST_TREES * 5);
     const all = hole.trees.map((t) => ({ t, d: Math.hypot(t.x - eye[0], t.y - eye[1]) })).sort((a, b) => a.d - b.d).slice(0, MOST_TREES).reverse();
     all.forEach(({ t }, k) => {
-      const out = Math.hypot(t.x - clamp(t.x, x0, x1), t.y - clamp(t.y, y0, y1)), z = height(hole, t.x, t.y) * STEEPER, w = smooth(clamp(out / 60));
-      data.set([t.x, t.y, z + (ground.level - z) * w, t.tall, t.shade + (Math.abs(t.x * 7.3 + t.y * 3.1) % 1) * 0.99], k * 5);
+      data.set([t.x, t.y, surface(t.x, t.y), t.tall, t.shade + (Math.abs(t.x * 7.3 + t.y * 3.1) % 1) * 0.99], k * 5);
     });
     ground.trees = all.length;
     ground.planted = true;
@@ -180,7 +181,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
     if (!same) laid.trail = laid.right = laid.ring = null;
     layRing();
     plan = planned = null;
-    back = moved ? planGlide({ hole: next.hole, ball: next.ball, from: cam, to: home }) : null;
+    back = moved ? planGlide({ ground: surface, ball: next.ball, from: cam, to: home }) : null;
     began = null;
     if (!back) snapHome();
     spin = 0;
@@ -189,7 +190,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
 
   /** The flag has the height and the length on screen that it has in the 2D view, seen from where the player aims. It keeps that size on the way. */
   function sizeFlag() {
-    const { cup, hole } = look, q = (height(hole, ...cup) * STEEPER - home.eye[2]) * home.f[2] + (cup[0] - home.eye[0]) * home.f[0] + (cup[1] - home.eye[1]) * home.f[1], px = home.k / q;
+    const { cup, hole } = look, q = (surface(...cup) - home.eye[2]) * home.f[2] + (cup[0] - home.eye[0]) * home.f[0] + (cup[1] - home.eye[1]) * home.f[1], px = home.k / q;
     const tall = Math.max(30, POLE_M * px), wide = Math.max(16, CLOTH_M * px);
     flag.tall = tall * q / (home.k * home.u[2] - tall * home.f[2]);
     flag.wide = wide * (q + flag.tall * home.f[2]) / home.k;
@@ -215,7 +216,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
     copyCam(cam, home);
   }
   function startRoll(path, falls) {
-    plan = planRoll({ hole: look.hole, cup: look.cup, path, holed: falls, from: home });
+    plan = planRoll({ ground: surface, cup: look.cup, path, holed: falls, from: home });
     planned = path;
     back = null;
     lay("trail", path);
@@ -229,7 +230,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
   function lay(name, points, key = points) {
     if (laid[name] === key || points.length < 2) return;
     laid[name] = key;
-    ribbons[name].lay(look.hole, points);
+    ribbons[name].lay(surface, points);
     buffers[name].patch(ribbons[name].data, ribbons[name].count * LINE_FLOATS);
   }
 
@@ -274,7 +275,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
 
   /** Where the ball is and how big. Up close it has its real size. From the aiming view it is drawn twice that, as in the 2D view, so the eye finds it. */
   function placeBall(cz) {
-    const { cup } = look, [x, y] = frame.at, z = height(look.hole, x, y) * STEEPER, fall = frame.phase === "cup" ? frame.drop ?? 0 : 0;
+    const { cup } = look, [x, y] = frame.at, z = surface(x, y), fall = frame.phase === "cup" ? frame.drop ?? 0 : 0;
     if (frame.holed) return false;
     if (frame.phase === "cup") {
       const from = planned[planned.length - 2], grow = look.rules?.cup ?? 1, wx = cup[0] - from[0], wy = cup[1] - from[1];
@@ -308,7 +309,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
   function render() {
     if (!ready || gl.isContextLost()) return;
     dirty = false;
-    const { hole, cup, major, plain, night } = look, mood = night ? NIGHT : DAY, { blades, shadows } = LEVELS[level], cz = height(hole, ...cup) * STEEPER, q = depth(cup[0], cup[1], cz);
+    const { hole, cup, major, plain, night } = look, mood = night ? NIGHT : DAY, { blades, shadows } = LEVELS[level], cz = surface(...cup), q = depth(cup[0], cup[1], cz);
     const hasBall = placeBall(cz);
     if (!hasBall) four("ball", 0, 0, -99, 0.01);
     else rollBall();
@@ -441,9 +442,9 @@ export function createDeep({ canvas, anyKind, level: first }) {
 
   /** The dearest frame there is, low over the grass with every part in it, timed until the GPU is done. Milliseconds. */
   function trial() {
-    const keep = frame, still = copyCam(freshCam(), cam), { ball, cup, hole } = look, dx = home.ux, dy = home.uy, z = height(hole, ...ball) * STEEPER, one = new Uint8Array(4), t = performance.now();
+    const keep = frame, still = copyCam(freshCam(), cam), { ball, cup, hole } = look, dx = home.ux, dy = home.uy, z = surface(...ball), one = new Uint8Array(4), t = performance.now();
     const eye = [ball[0] - dx * 1.05, ball[1] - dy * 1.05];
-    aimAt(cam, eye[0], eye[1], Math.max(z, height(hole, ...eye) * STEEPER) + 0.46, ball[0] + dx, ball[1] + dy, z, home.k);
+    aimAt(cam, eye[0], eye[1], Math.max(z, surface(...eye)) + 0.46, ball[0] + dx, ball[1] + dy, z, home.k);
     lay("trail", [ball, cup]);
     lay("right", [ball, cup]);
     frame = { phase: "roll", at: ball, trail: [ball, cup], right: [ball, cup], step: 0.5 };

@@ -6,8 +6,7 @@
 //   chase  low behind the ball, off to one side of the bend and over to the other
 //   drop   over the lip, looking into the cup (a putt that goes in)
 //   stop   the ball and the cup in one picture (a putt that stays out)
-import { DT, height } from "../greens.js";
-import { STEEPER } from "../camera.js";
+import { DT } from "../greens.js";
 
 const KEYS = 121; // spots worked out along the path
 const UP = 0.46, AHEAD = 1.05, AWAY = 2.15, SWING = 0.16; // the chase: meters over the ball, from the ball to the spot it looks at, from there to the eye. And radians to the side
@@ -125,11 +124,12 @@ function headings(path, steps, start) {
 }
 
 /**
- * The camera for one putt. `path` is the ball's spots, one each DT. `from` is the camera the player aimed with.
+ * The camera for one putt. `ground` gives the height of a spot as drawn, `path` is the ball's spots, one each DT, and `from` the camera the
+ * player aimed with.
  * Returns { n, keys } for `follow()`.
  */
-export function planRoll({ hole, cup, path, holed, from }) {
-  const ground = (x, y) => height(hole, x, y) * STEEPER, n = path.length - 1, seconds = n * DT, spot = (q) => spotOn(path, q);
+export function planRoll({ ground, cup, path, holed, from }) {
+  const n = path.length - 1, seconds = n * DT, spot = (q) => spotOn(path, q);
   const far = new Float64Array(n + 1); // meters rolled
   for (let j = 1; j <= n; j++) far[j] = far[j - 1] + Math.hypot(path[j][0] - path[j - 1][0], path[j][1] - path[j - 1][1]);
   if (holed) far[n] = far[n - 1]; // the last step is the ball let into the cup
@@ -187,8 +187,8 @@ export function follow({ n, keys }, q, fall, cam) {
 }
 
 /** The way back to the aiming view after a miss: a turn around the ball. `glide()` fills `cam` for a share `t` of the way. */
-export function planGlide({ hole, ball, from, to }) {
-  const ground = (x, y) => height(hole, x, y) * STEEPER, pivot = [...ball, ground(...ball)], a = poseOf(from, pivot), b = poseOf(to, pivot);
+export function planGlide({ ground, ball, from, to }) {
+  const pivot = [...ball, ground(...ball)], a = poseOf(from, pivot), b = poseOf(to, pivot);
   b[3] = a[3] + round(b[3] - a[3]);
   return { ground, a, b, to, ms: GLIDE_MS + TURN_MS * Math.abs(b[3] - a[3]) / Math.PI };
 }

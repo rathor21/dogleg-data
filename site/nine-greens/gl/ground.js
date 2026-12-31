@@ -8,8 +8,8 @@ import { height } from "../greens.js";
 import { STEEPER } from "../camera.js";
 
 export const FLOATS = 4; // of a point: x, y, height as drawn, and the slope both ways in two halves
-const RINGS = [1.5, 4, 9, 18, 34, 60, 120, 280, 900]; // meters past the edge of the survey
-const LEVEL_BY = 60; // the land out there runs level from this far on
+const CLOSE = [2, 5, 10], FAR = [18, 34, 60, 120, 280, 900]; // meters past the edge of the survey: rings with a point for each on the edge, and with one for six
+const KEEPS = 10, LEVEL_BY = 70; // the ground goes on as the game reads it for this far, and runs level from there on
 const REACH = { near: 0.625, far: 2.5 }; // meters: how far from an edge the masks still count. Whole in binary, since maskOf() looks for them in a Float32Array
 export const MASK = 512; // points to a side
 const FAR_BOX = 170; // meters from the middle of the green to the side of the far mask
@@ -79,37 +79,64 @@ export function surveyMesh(hole) {
   return { points: list.data, index };
 }
 
-/** The land past the survey: rings that start on its edge, point for point, and level out toward the horizon. */
+const levels = new WeakMap();
+/** The mean height of the edge of the survey, as drawn. The land runs out to it. */
+function levelAround({ z_mm: mm, nx, ny }) {
+  if (!levels.has(mm)) {
+    let sum = 0;
+    for (let i = 0; i < nx; i++) sum += mm[i] + mm[(ny - 1) * nx + i];
+    for (let j = 0; j < ny; j++) sum += mm[j * nx] + mm[j * nx + nx - 1];
+    levels.set(mm, sum / (2 * (nx + ny)) / 1000 * STEEPER);
+  }
+  return levels.get(mm);
+}
+
+/** The height of the drawn ground at any spot, in the survey and past it: (x, y) => z. The ball, the lines, the trees and the camera all stand on it. */
+export function surfaceOf(hole) {
+  const { x0, y0 } = hole, x1 = x0 + (hole.nx - 1) * hole.step, y1 = y0 + (hole.ny - 1) * hole.step, level = levelAround(hole);
+  return (x, y) => {
+    const z = height(hole, x, y) * STEEPER, dx = x < x0 ? x0 - x : x > x1 ? x - x1 : 0, dy = y < y0 ? y0 - y : y > y1 ? y - y1 : 0;
+    return dx || dy ? mix(z, level, smooth((Math.hypot(dx, dy) - KEEPS) / LEVEL_BY)) : z;
+  };
+}
+
+/** The land past the survey: rings that start on its edge, point for point, and run out to the horizon. */
 export function landMesh(hole) {
-  const { x0, y0, step, nx, ny, z_mm: mm } = hole, rim = [];
+  const { x0, y0, step, nx, ny, z_mm: mm } = hole, rim = [], surface = surfaceOf(hole);
   for (let i = 0; i < nx - 1; i++) rim.push([i, 0]);
   for (let j = 0; j < ny - 1; j++) rim.push([nx - 1, j]);
   for (let i = nx - 1; i > 0; i--) rim.push([i, ny - 1]);
   for (let j = ny - 1; j > 0; j--) rim.push([0, j]);
-  const z = ([i, j]) => mm[j * nx + i] / 1000 * STEEPER, level = rim.reduce((s, p) => s + z(p), 0) / rim.length;
-  const mx = x0 + (nx - 1) * step / 2, my = y0 + (ny - 1) * step / 2, some = rim.filter((_, k) => k % 6 === 0), N = rim.length, M = some.length;
-  const list = pointList(N + M * RINGS.length), index = new Uint16Array((N + M + (RINGS.length - 1) * M * 2) * 3);
-  const put = (p, away) => {
-    const x = x0 + p[0] * step, y = y0 + p[1] * step, s = 1 + away / Math.hypot(x - mx, y - my);
-    list.add(mx + (x - mx) * s, my + (y - my) * s, mix(z(p), level, smooth(away / LEVEL_BY)), 0, 0);
+  const mx = x0 + (nx - 1) * step / 2, my = y0 + (ny - 1) * step / 2, some = rim.filter((_, k) => k % 6 === 0), N = rim.length, M = some.length, C = CLOSE.length, F = FAR.length;
+  const list = pointList(N * (C + 1) + M * F), index = new Uint16Array((N * C * 2 + N + M + (F - 1) * M * 2) * 3);
+  const put = ([i, j], away) => {
+    const px = x0 + i * step, py = y0 + j * step;
+    if (!away) return list.add(px, py, mm[j * nx + i] / 1000 * STEEPER, 0, 0); // to the last digit, or a gap could show
+    const s = 1 + away / Math.hypot(px - mx, py - my), x = mx + (px - mx) * s, y = my + (py - my) * s;
+    return list.add(x, y, surface(x, y), 0, 0);
   };
-  for (const p of rim) put(p, 0);
-  for (const away of RINGS) for (const p of some) put(p, away);
+  for (const away of [0, ...CLOSE]) for (const p of rim) put(p, away);
+  for (const away of FAR) for (const p of some) put(p, away);
   let n = 0;
   const tri = (a, b, c) => { index[n++] = a; index[n++] = b; index[n++] = c; };
-  // From every point of the rim to the first ring, which has one point for six of them.
-  let r1 = 0;
+  const band = (from, size) => {
+    for (let k = 0; k < size; k++) {
+      const a = from + k, b = from + (k + 1) % size;
+      tri(a, a + size, b);
+      tri(b, a + size, b + size);
+    }
+  };
+  for (let r = 0; r < C; r++) band(r * N, N);
+  // From every point of the last close ring to the first far one, which has one point for six of them.
+  const near = C * N, far = near + N;
+  let at = 0;
   for (let k = 0; k < N; k++) {
     const next = (k + 1) % N, want = next ? Math.min(M - 1, Math.floor((k + 4) / 6)) : M;
-    tri(k, N + r1 % M, next);
-    for (; r1 < want; r1++) tri(next, N + r1 % M, N + (r1 + 1) % M);
+    tri(near + k, far + at % M, near + next);
+    for (; at < want; at++) tri(near + next, far + at % M, far + (at + 1) % M);
   }
-  for (let r = 0; r < RINGS.length - 1; r++) for (let k = 0; k < M; k++) {
-    const a = N + r * M + k, b = N + r * M + (k + 1) % M;
-    tri(a, a + M, b);
-    tri(b, a + M, b + M);
-  }
-  return { points: list.data, index, level };
+  for (let r = 0; r < F - 1; r++) band(far + r * M, M);
+  return { points: list.data, index };
 }
 
 // ---------------------------------------------------------------- what lies where

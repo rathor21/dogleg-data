@@ -6,9 +6,10 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 
-import { STEEPER, behindBall, project } from "../camera.js";
+import { behindBall, project } from "../camera.js";
+import { surfaceOf } from "../gl/ground.js";
 import { follow, freshCam, glide, planGlide, planRoll, poleGap } from "../gl/camera.js";
-import { DT, FT, STIMP, decodeNine, height, roll, solve } from "../greens.js";
+import { DT, FT, STIMP, decodeNine, roll, solve } from "../greens.js";
 
 const DATA = new URL("../data/", import.meta.url), EVERY = 4, FRAME = 1 / 60 / DT; // one putt in four, sixty frames a second
 const files = readdirSync(DATA).filter((f) => !["days.json", "famous.json"].includes(f));
@@ -25,7 +26,8 @@ const rolls = Object.fromEntries(Object.entries(KINDS).map(([kind, [pace, deg]])
   if (!v) return [];
   const a = Math.atan2(v[1], v[0]) + deg * Math.PI / 180, s = Math.hypot(...v) * pace, r = roll(p.hole, p.ball, [s * Math.cos(a), s * Math.sin(a)], p.cup, p.stimp);
   const path = r.path.map((q) => [q[1], q[2]]), from = behindBall(p.hole, p.ball, p.cup, W, H);
-  return [{ ...p, r, path, from, ground: (x, y) => height(p.hole, x, y) * STEEPER, plan: planRoll({ hole: p.hole, cup: p.cup, path, holed: r.holed, from }) }];
+  const ground = surfaceOf(p.hole);
+  return [{ ...p, r, path, from, ground, plan: planRoll({ ground, cup: p.cup, path, holed: r.holed, from }) }];
 })]));
 function* frames({ plan, path }) {
   const cam = freshCam(), n = path.length - 1;
@@ -99,7 +101,7 @@ test("the ball is never giant", () => {
 test("after a miss it turns back to the aiming view, over the ground, and ends on it to the last digit", () => {
   for (const all of Object.values(rolls)) for (const { name, r, plan, hole, cup, ground } of all) {
     if (r.holed || Math.hypot(r.lie[0] - cup[0], r.lie[1] - cup[1]) < 0.3) continue;
-    const from = follow(plan, plan.n, 0, freshCam()), to = behindBall(hole, r.lie, cup, W, H), way = planGlide({ hole, ball: r.lie, from, to }), first = glide(way, 0, freshCam());
+    const from = follow(plan, plan.n, 0, freshCam()), to = behindBall(hole, r.lie, cup, W, H), way = planGlide({ ground, ball: r.lie, from, to }), first = glide(way, 0, freshCam());
     assert.ok(way.ms < 1200);
     assert.ok(Math.hypot(...first.eye.map((v, i) => v - from.eye[i])) < 0.35, `${name}: jumps at the start`);
     for (let t = 0; t < 1; t += 0.05) {
