@@ -145,7 +145,7 @@ function tee(notice = "") {
   const words = mode === "practice" ? V.coach({ k, ground: hole, ball, cup })
     : V.tip({ mode, k, keys, fresh: newcomer() && !round.strokes && (mode === "famous" || k === 0), famous: hole.famous });
   say(notice ? `${notice} ${words}` : words);
-  showTale(hole.famous && !round.strokes && !round.again ? V.tale(hole.famous, { mode }) : null);
+  showTale(hole.famous && !round.strokes && !round.again ? V.tale(hole.famous, { mode, now: day === today }) : null);
 }
 
 function address() {

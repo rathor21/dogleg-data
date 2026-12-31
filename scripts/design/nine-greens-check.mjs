@@ -1,7 +1,7 @@
 // Opens every game of Nine Greens on the first putt, in the middle of a round and on its result.
 // Run it with: node scripts/design/nine-greens-check.mjs
 // It fails if a first visit has no arrows on hole 1, if the row of games sits under the green or moves from one to another, or if the share button of a result
-// starts below the first screen, or if the source line leaves the screen of a phone held sideways, or if the story of any famous putt moves the rows under it. On a phone it also opens the maps, goes back to the putt, and holes a putt to tap on to the next.
+// starts below the first screen, or if the source line leaves the screen of a phone held sideways, or if the story of any famous putt moves the rows under it, or if the story of an old putt calls it today's. On a phone it also opens the maps, goes back to the putt, and holes a putt to tap on to the next.
 
 import { openSite, siteText } from "./page-check.mjs";
 
@@ -132,4 +132,13 @@ await Promise.all([1, 2, 3, 4].map(async () => {
     await page.browserContext().close();
   }
 }));
-await site.close("nine-greens", stories.length * STORY_SIZES.length * 2 + GAMES.length * SIZES.length + PHONES.length + PLAY.length * SIDEWAYS.length + Object.keys(VISITS).length + 1);
+// A link to the putt of another day says so: only the putt of the day is called today's.
+const clock = new Date(), dayText = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+const yesterday = dayText(new Date(clock.getFullYear(), clock.getMonth(), clock.getDate() - 1));
+await Promise.all([["", true], [`&d=${yesterday}`, false]].map(async ([query, now]) => {
+  const page = await site.open(`nine-greens/?m=famous${query}`, 390);
+  await page.waitForSelector("#tale:not([hidden])");
+  const when = await page.$eval("#tale-when", (el) => el.textContent);
+  if (/today/i.test(when) !== now) site.problems.push(`"?m=famous${query}": the story starts "${when}"`);
+}));
+await site.close("nine-greens", 2 + stories.length * STORY_SIZES.length * 2 + GAMES.length * SIZES.length + PHONES.length + PLAY.length * SIDEWAYS.length + Object.keys(VISITS).length + 1);
