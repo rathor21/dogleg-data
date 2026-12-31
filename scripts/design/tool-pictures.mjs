@@ -67,14 +67,19 @@ function compose({ at, crop: [x, y, w], keep }, width, height) {
   const tiles = [...svg.querySelectorAll("g[transform]")].filter((g) => g.querySelector(":scope > rect + rect"));
   const near = tiles.map((t) => t.getBoundingClientRect());
   const inTile = (p) => near.some((r) => p.x > r.left - 3 && p.x < r.right + 3 && p.y > r.top - 3 && p.y < r.bottom + 3);
-  // A thin line with an end on a tile ties the tile to the picture. It goes with the tile.
-  const ties = [...svg.querySelectorAll("path")].filter((p) => {
-    if (tiles.some((t) => t.contains(p)) || (p.getAttribute("fill") ?? "none") !== "none" || !p.getTotalLength()) return false;
-    const m = p.getScreenCTM();
-    return [0, p.getTotalLength()].some((d) => inTile(p.getPointAtLength(d).matrixTransform(m)));
-  });
+  // A thin line with an end on a tile ties the tile to the picture. It goes with the tile. A bracket is one path in
+  // several strokes, and only the stroke that touches the tile goes.
+  for (const p of svg.querySelectorAll("path")) {
+    if (tiles.some((t) => t.contains(p)) || (p.getAttribute("fill") ?? "none") !== "none") continue;
+    const m = p.getScreenCTM(), strokes = p.getAttribute("d").split(/(?=M)/);
+    const kept = strokes.filter((d) => {
+      p.setAttribute("d", d);
+      return ![0, p.getTotalLength()].some((at) => inTile(p.getPointAtLength(at).matrixTransform(m)));
+    });
+    if (kept.length) p.setAttribute("d", kept.join("")); else p.remove();
+  }
   const words = [...svg.querySelectorAll("text")].filter((t) => !keep || !t.matches(keep));
-  for (const el of [...tiles, ...ties, ...words]) el.remove();
+  for (const el of [...tiles, ...words]) el.remove();
   svg.setAttribute("viewBox", `${x} ${y} ${w} ${(w * height) / width}`);
   svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
   svg.style.cssText = `display:block;width:${width}px;height:${height}px`;
