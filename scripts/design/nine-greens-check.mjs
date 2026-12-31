@@ -1,7 +1,8 @@
 // Opens every game of Nine Greens on the first putt, in the middle of a round and on its result.
 // Run it with: node scripts/design/nine-greens-check.mjs
 // It fails if a first visit has no arrows on hole 1, if the row of games sits under the green or moves from one to another, or if the share button of a result
-// starts below the first screen, or if the source line leaves the screen of a phone held sideways, or if the story of any famous putt moves the rows under it, or if the story of an old putt calls it today's. On a phone it also opens the maps, goes back to the putt, and holes a putt to tap on to the next.
+// starts below the first screen, or if the source line leaves the screen of a phone held sideways, or if the story of any famous putt moves the rows under it, or if the story of an old putt calls it today's,
+// or if the first heading of a phone leaves the screen when the web fonts do not load, or takes two rows when they do. On a phone it also opens the maps, goes back to the putt, and holes a putt to tap on to the next.
 
 import { openSite, siteText } from "./page-check.mjs";
 
@@ -54,6 +55,28 @@ for (const [width, height] of PHONES) {
   const back = await page.evaluate(() => ({ open: document.getElementById("map-box").open, y: scrollY, on: document.activeElement.id }));
   if (back.open || back.y !== from || back.on !== "view") say(`the button left ${JSON.stringify(back)}`);
 }
+
+// The first heading of a new player holds one row in our font. With the web fonts blocked it may wrap, and it stays on the screen.
+const HEADINGS = { "with our fonts": false, "with the web fonts blocked": true }, HEADING_WIDTHS = Array.from({ length: 31 }, (_, i) => 320 + i * 10);
+await Promise.all(Object.entries(HEADINGS).map(async ([fonts, blocked]) => {
+  const fresh = await site.open("nine-greens/", 390, async (p) => {
+    if (!blocked) return;
+    await p.setRequestInterception(true);
+    p.on("request", (r) => (/^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(r.url()) ? r.abort() : r.continue()));
+  });
+  await fresh.waitForSelector("#length:not(:empty)");
+  const loaded = await fresh.evaluate(() => [...document.fonts].some((f) => /League Gothic/.test(f.family) && f.status === "loaded"));
+  if (loaded === blocked) return site.problems.push(`${fonts}: League Gothic ${loaded ? "loaded" : "did not load"}, so the heading was not checked`);
+  for (const width of HEADING_WIDTHS) {
+    await fresh.setViewport({ width, height: 844 });
+    const { over, rows } = await fresh.evaluate(() => {
+      const h1 = document.getElementById("question");
+      return { over: Math.round(h1.getBoundingClientRect().left + h1.scrollWidth - innerWidth), rows: Math.round(h1.offsetHeight / parseFloat(getComputedStyle(h1).lineHeight)) };
+    });
+    if (over > 0) site.problems.push(`${width} wide, ${fonts}: the heading ends ${over} px past the screen`);
+    if (!blocked && rows !== 1) site.problems.push(`${width} wide, ${fonts}: the heading takes ${rows} rows`);
+  }
+}));
 
 // Held sideways, the source line sits beside the green, whole on the screen, in play after the first putt.
 const SIDEWAYS = [[667, 375], [740, 360], [844, 390], [932, 430]], PLAY = ["?r=2", "?m=famous", "?m=major&r=2", "?m=practice"];
@@ -141,4 +164,4 @@ await Promise.all([["", true], [`&d=${yesterday}`, false]].map(async ([query, no
   const when = await page.$eval("#tale-when", (el) => el.textContent);
   if (/today/i.test(when) !== now) site.problems.push(`"?m=famous${query}": the story starts "${when}"`);
 }));
-await site.close("nine-greens", 2 + stories.length * STORY_SIZES.length * 2 + GAMES.length * SIZES.length + PHONES.length + PLAY.length * SIDEWAYS.length + Object.keys(VISITS).length + 1);
+await site.close("nine-greens", 2 + stories.length * STORY_SIZES.length * 2 + GAMES.length * SIZES.length + PHONES.length + PLAY.length * SIDEWAYS.length + Object.keys(VISITS).length + Object.keys(HEADINGS).length * HEADING_WIDTHS.length + 1);

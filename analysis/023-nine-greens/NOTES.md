@@ -124,6 +124,7 @@ Cut to the lesson. The full text is in this file's history, at `8043cef`.
 - **A round keeps the rules it began with** (`round.rules`). On the first day of new rules both kinds of round reach the score service, so the page compares nobody that day (`mixedDay()` in `after.js`).
 - **Cups** count from the edge of the hole (S44). The experts there disagree, and How to play says which way we count.
 - **Sound** is made in the browser and off until tapped. Nobody has listened to it: the checks read levels, lengths and clicks.
+- 2026-12-31, conductor. With Google Fonts blocked, the first heading on a phone ran 59 to 214 px past the screen, since `white-space: nowrap` held the wider fallback font on one row. It wraps now. `nine-greens-check.mjs` measures it at 31 phone widths, with our font and without.
 - Not verified: a real phone, a real thumb, Safari on iOS and a real screen reader.
 
 ## After the gate on PR #252
