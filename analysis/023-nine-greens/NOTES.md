@@ -99,10 +99,6 @@ Cut to the lesson. The full text is in this file's history, at `8043cef`.
 
 - 2026-12-31. Eleven people joined from 15 up, most of them known away from golf ([PEOPLE.md](PEOPLE.md)). A level widens until its people are of two kinds. The level scale was untouched. Check it once there are 50 rounds or more.
 
-## After the gate on PRs #248 and #249
-
-- `tale()` in `view.js` got the game and not the day, so a link to yesterday's famous putt said "Today's". `nine-greens-check.mjs` opens both.
-
 ## Easier, on purpose
 
 - 2026-12-31. Players said the controls are tough, the game is too hard, and golfers read aim in cups. Sunny ordered the work, asked for it live the same day, and set the gimme: "putter length is a typical gimme range so 3ft is good".
