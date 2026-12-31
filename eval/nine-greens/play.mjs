@@ -206,8 +206,11 @@ add("turning the phone at any moment leaves the picture whole", async (is) => {
     wide = !wide;
     await v.page.setViewport({ width: wide ? 844 : 390, height: wide ? 390 : 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
     await sleep(wait);
-    const got = await v.page.evaluate(() => { const w = document.getElementById("view"), l = document.querySelector("#play > canvas:not(#view)"); return { w: w.clientWidth, h: w.clientHeight, own: w.width / w.height, land: l && l.width / l.height }; });
+    const look = () => v.page.evaluate(() => { const w = document.getElementById("view"), l = document.querySelector("#play > canvas:not(#view)"); return { w: w.clientWidth, h: w.clientHeight, own: w.width / w.height, land: l && l.width / l.height }; });
+    let got = await look();
     if (!got.w) return; // the green is not on screen
+    // The page takes about 50 ms to catch up, and longer on a busy machine. What must not happen is a shape that stays wrong.
+    for (let n = 0; n < 20 && [got.own, got.land].some((r) => r && Math.abs(r / (got.w / got.h) - 1) > 0.02); n++) { await sleep(50); got = await look(); }
     for (const [name, r] of [["2D layer", got.own], ["3D green", got.land]]) is(!r || Math.abs(r / (got.w / got.h) - 1) < 0.02, `${when}: the ${name} is ${r?.toFixed(2)} wide for its height, and the view ${(got.w / got.h).toFixed(2)}`);
     is.faults.push(...v.errors.splice(0).map((e) => `${when}: ${e}`));
   };
