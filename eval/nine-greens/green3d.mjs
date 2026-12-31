@@ -176,6 +176,7 @@ for (const [what, first, inRoll] of DURING) add(`falls back: ${what}`, async (fa
   if (/slow|fail/.test(what)) { await goOn(me, 3); await v.page.waitForFunction(() => window.nineView.view === "2d", { timeout: 5000 }).catch(() => {}); }
   else if (/lost/.test(what)) await sleep(300);
   const s = /lost/.test(what) ? await seen(v) : await isFlat(v, faults, what); // a lost context may come back once
+  if (/lost/.test(what) && s.view === "3d" && await v.page.evaluate(() => document.querySelector("#play > canvas:not(#view)")?.getContext("webgl2")?.isContextLost() !== false)) faults.push("it still counts on 3D, and the context is gone: the green is blank");
   await goOn(me);
   const { levels } = (await seen(v)).gl;
   if (levels.slice(1).some((l, i) => l > levels[i] && i > levels.indexOf(Math.max(...levels)) && !/lost/.test(what))) faults.push(`the level bounces: ${levels}`);

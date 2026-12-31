@@ -46,9 +46,9 @@ const NEW = [
 
 // Faults for the 3D view, seen by green3d.mjs. Run them with --deep.
 const DEEP = [
-  ["the eye sinks into the ground", "holes", "gl/camera.js", /const CLEAR = [\d.]+;/, "const CLEAR = -1.2;", "--files famous-s"],
+  ["the eye sinks into the ground", "holes", "gl/camera.js", /eye\[2\] = ez;/, "eye[2] = ez - 1;", "--files famous-s"],
   ["a lost context is not noticed", "context is lost while the player aims", "gl/front.js", /land\.addEventListener\("webglcontextlost", lost\);/, ""],
-  ["a shader that fails stops the page", "a shader that does not link", "gl/front.js", /leave\(e\.message, losses \? null : 0\);/, "throw e;"],
+  ["a shader that fails stops the page", "a shader that does not link", "gl/front.js", /leave\(e\.message, losses[^;]*;/, "throw e;"],
   ["slow frames change nothing", "frames turn slow", "gl/quality.js", /return late \? down\(\) : level;/, "return level;"],
   ["failing frames change nothing", "frames fail in mid-roll", "gl/quality.js", /return failing >= LIMITS\.failRun \? down\(\) : level;/, "return level;"],
   ["?view=2d is not heard", "the 2D view asked for", "gl/front.js", /off: view === "2d" \|\| level === 0/, "off: false"],
