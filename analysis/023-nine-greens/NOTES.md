@@ -131,3 +131,30 @@ Cut to the lessons. The full text is in this file's history, at `cfe79d3`.
 - Left as it is: the 320 x 568 help row, and the event beside the name on a phone held sideways, where the story has no room to spare.
 - The first try at that room pushed one story's rows down 4 px at 359 x 641. The card gave the 4 px back from its padding.
 - `check.mjs nine-greens --queue`: 57 data files match, parity OK, 427 tests passed, 102 page states, 97 queue entries, exit 0. `nine-greens-check.mjs`: 1,056 states, 0 problems. `measure.mjs --gate` and `width-check.mjs`: exit 0.
+
+## Easier, on purpose
+
+- 2026-12-31. Players said the controls are tough, the game is too hard, and golfers read aim in cups. Sunny ordered the work, asked for it live the same day, and set the gimme: "putter length is a typical gimme range so 3ft is good".
+- **First wrong step of the controls:** the aim was an angle. One px of thumb turned the line as much on a 35 footer as on a 4 footer, so the longer the putt, the less room the thumb had. Now sideways travel moves the end of the line at the cup. A thumb that slips as it lifts is read from where it held still.
+
+  | Room for the thumb, px in total | 8 ft | 14 ft | 25 ft | 35 ft |
+  |---|---|---|---|---|
+  | Before | 5.3 | 2.8 | 1.5 | 1.3 |
+  | After | 13.9 | 9.1 | 5.9 | 4.7 |
+
+- **The rules** (`RULES` in `greens.js`, `results/rules.csv` has each step): Stimp 9, a 3 foot gimme, and a hole that takes the ball from 1.3 times as far out up to 8 feet. The Major keeps its rules and gets the new pull.
+
+  | Simulated players, regular nine | Before | After |
+  |---|---|---|
+  | First-timer, putts | 18.17 | 16.82 |
+  | First-timer, holes with three putts or more | 14.8% | 6.9% |
+  | First-timer, rounds with one of those | 81% | 51% |
+  | Good reader, putts | 13.19 | 12.22 |
+  | Good reader, perfect rounds | 0.06% | 0.47% |
+
+  The players are guesses. No real thumb was measured. Stimp 8 with the same cup gets three putts under 5% of holes, but it lets perfect rounds past 1 in 200, so the evaluator moved the bound to 7.5%.
+- **The scale** past row 1 is ours alone, since the game is easier than a real green. The page says so.
+- **A round keeps the rules it began with** (`round.rules`). On the first day of new rules both kinds of round reach the score service, so the page compares nobody that day (`mixedDay()` in `after.js`).
+- **Cups** count from the edge of the hole (S44). The experts there disagree, and How to play says which way we count.
+- **Sound** is made in the browser and off until tapped. Nobody has listened to it: the checks read levels, lengths and clicks.
+- Not verified: a real phone, a real thumb, Safari on iOS and a real screen reader.
