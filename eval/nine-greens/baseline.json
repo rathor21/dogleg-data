@@ -1,0 +1,514 @@
+{
+ "day": "20270110",
+ "rules": {
+  "key": 1,
+  "stimp": {
+   "regular": 10,
+   "major": 12
+  },
+  "gimmeFt": {
+   "regular": 2,
+   "major": 0
+  },
+  "cup": 1
+ },
+ "scheme": "the first release's formula",
+ "view": 398,
+ "thumb": [
+  {
+   "ft": 4,
+   "putts": 28,
+   "room": 10.6679,
+   "median": 10.8,
+   "least": 8.9,
+   "pullPx": 93.3806,
+   "perfect": 0.9875,
+   "holed": {
+    "First-timer": 0.2911,
+    "Regular": 0.55,
+    "Good reader": 0.9125,
+    "Perfect read, shaky thumb": 0.9661
+   }
+  },
+  {
+   "ft": 5,
+   "putts": 28,
+   "room": 8.2893,
+   "median": 8.4,
+   "least": 7.4,
+   "pullPx": 90.9287,
+   "perfect": 0.9545,
+   "holed": {
+    "First-timer": 0.2223,
+    "Regular": 0.4402,
+    "Good reader": 0.7884,
+    "Perfect read, shaky thumb": 0.8839
+   }
+  },
+  {
+   "ft": 6,
+   "putts": 28,
+   "room": 6.7107,
+   "median": 6.8,
+   "least": 6.1,
+   "pullPx": 86.3387,
+   "perfect": 0.9098,
+   "holed": {
+    "First-timer": 0.1482,
+    "Regular": 0.3187,
+    "Good reader": 0.6946,
+    "Perfect read, shaky thumb": 0.8009
+   }
+  },
+  {
+   "ft": 8,
+   "putts": 28,
+   "room": 5.3143,
+   "median": 6.1,
+   "least": 3.6,
+   "pullPx": 100.0946,
+   "perfect": 0.8214,
+   "holed": {
+    "First-timer": 0.2625,
+    "Regular": 0.5804,
+    "Good reader": 0.8411,
+    "Perfect read, shaky thumb": 0.7937
+   }
+  },
+  {
+   "ft": 10,
+   "putts": 28,
+   "room": 4.8643,
+   "median": 4.8,
+   "least": 4.4,
+   "pullPx": 126.3478,
+   "perfect": 0.7964,
+   "holed": {
+    "First-timer": 0.1,
+    "Regular": 0.4214,
+    "Good reader": 0.8071,
+    "Perfect read, shaky thumb": 0.7696
+   }
+  },
+  {
+   "ft": 12,
+   "putts": 28,
+   "room": 3.3357,
+   "median": 3.3,
+   "least": 3,
+   "pullPx": 88.1068,
+   "perfect": 0.6027,
+   "holed": {
+    "First-timer": 0.0357,
+    "Regular": 0.1161,
+    "Good reader": 0.3429,
+    "Perfect read, shaky thumb": 0.4839
+   }
+  },
+  {
+   "ft": 14,
+   "putts": 28,
+   "room": 2.7571,
+   "median": 2.8,
+   "least": 2.3,
+   "pullPx": 85.8657,
+   "perfect": 0.5062,
+   "holed": {
+    "First-timer": 0.0509,
+    "Regular": 0.1161,
+    "Good reader": 0.3098,
+    "Perfect read, shaky thumb": 0.4402
+   }
+  },
+  {
+   "ft": 25,
+   "putts": 28,
+   "room": 1.4786,
+   "median": 1.5,
+   "least": 1,
+   "pullPx": 81.2799,
+   "perfect": 0.2955,
+   "holed": {
+    "First-timer": 0.0214,
+    "Regular": 0.0679,
+    "Good reader": 0.1437,
+    "Perfect read, shaky thumb": 0.2527
+   }
+  },
+  {
+   "ft": 35,
+   "putts": 28,
+   "room": 1.3107,
+   "median": 1.2,
+   "least": 1,
+   "pullPx": 120.5871,
+   "perfect": 0.2714,
+   "holed": {
+    "First-timer": 0.0054,
+    "Regular": 0.0339,
+    "Good reader": 0.1866,
+    "Perfect read, shaky thumb": 0.2491
+   }
+  }
+ ],
+ "rounds": [
+  {
+   "player": "First-timer",
+   "mode": "regular",
+   "cards": 68,
+   "rounds": 1088,
+   "putts": 18.1664,
+   "error": 0.0401,
+   "ones": 0.1303,
+   "threesAHole": 0.1476,
+   "threesARound": 1.3281,
+   "roundsWithThree": 0.8088,
+   "perfect": 0,
+   "missFt": 2.7574,
+   "totals": {
+    "14": 0.0064,
+    "15": 0.0248,
+    "16": 0.0882,
+    "17": 0.1866,
+    "18": 0.2914,
+    "19": 0.2307,
+    "20": 0.1232,
+    "21": 0.0423,
+    "22": 0.0064
+   },
+   "levels": {
+    "The Lawn Mower": 0.1719,
+    "The Sandbagger": 0.045,
+    "The Hack": 0.2914,
+    "The Certified Hack": 0.2307,
+    "The Bogey Machine": 0.182,
+    "The Ringer": 0.023,
+    "Tour Pro": 0.0083,
+    "The Stick": 0.0239,
+    "Scratch": 0.0018,
+    "The Weekend Warrior": 0.0221
+   }
+  },
+  {
+   "player": "Regular",
+   "mode": "regular",
+   "cards": 68,
+   "rounds": 1088,
+   "putts": 15.5377,
+   "error": 0.0364,
+   "ones": 0.2911,
+   "threesAHole": 0.0175,
+   "threesARound": 0.1572,
+   "roundsWithThree": 0.148,
+   "perfect": 0,
+   "missFt": 1.8628,
+   "totals": {
+    "11": 0.0009,
+    "12": 0.0018,
+    "13": 0.0469,
+    "14": 0.1645,
+    "15": 0.2619,
+    "16": 0.2978,
+    "17": 0.1737,
+    "18": 0.0496,
+    "19": 0.0028
+   },
+   "levels": {
+    "Tour Pro": 0.2592,
+    "The Ringer": 0.2399,
+    "The Bogey Machine": 0.1213,
+    "The Stick": 0.1406,
+    "The Sandbagger": 0.079,
+    "The Hack": 0.0404,
+    "The Weekend Warrior": 0.0763,
+    "Scratch": 0.0395,
+    "The Certified Hack": 0.0028,
+    "The Cheat Code": 0.0009
+   }
+  },
+  {
+   "player": "Good reader",
+   "mode": "regular",
+   "cards": 68,
+   "rounds": 1088,
+   "putts": 13.1949,
+   "error": 0.0357,
+   "ones": 0.5342,
+   "threesAHole": 0.0003,
+   "threesARound": 0.0028,
+   "roundsWithThree": 0.0028,
+   "perfect": 0.0006,
+   "missFt": 1.4053,
+   "totals": {
+    "9": 0.0009,
+    "10": 0.0119,
+    "11": 0.0634,
+    "12": 0.2022,
+    "13": 0.3143,
+    "14": 0.2813,
+    "15": 0.0974,
+    "16": 0.0267,
+    "17": 0.0018
+   },
+   "levels": {
+    "The Cheat Code": 0.2142,
+    "Tour Pro": 0.7417,
+    "Scratch": 0.0074,
+    "The Ringer": 0.0276,
+    "The Stick": 0.0074,
+    "The Sandbagger": 0.0009,
+    "The Weekend Warrior": 0.0009
+   }
+  },
+  {
+   "player": "Perfect read, shaky thumb",
+   "mode": "regular",
+   "cards": 68,
+   "rounds": 1088,
+   "putts": 12.545,
+   "error": 0.0368,
+   "ones": 0.6061,
+   "threesAHole": 0,
+   "threesARound": 0,
+   "roundsWithThree": 0,
+   "perfect": 0.0042,
+   "missFt": 1.1307,
+   "totals": {
+    "9": 0.0018,
+    "10": 0.045,
+    "11": 0.1517,
+    "12": 0.2831,
+    "13": 0.3107,
+    "14": 0.1535,
+    "15": 0.0441,
+    "16": 0.0083,
+    "17": 0.0018
+   },
+   "levels": {
+    "Tour Pro": 0.5313,
+    "The Cheat Code": 0.4559,
+    "The Ringer": 0.0092,
+    "The Sandbagger": 0.0018,
+    "The Stick": 0.0009,
+    "Scratch": 0.0009
+   }
+  },
+  {
+   "player": "First-timer",
+   "mode": "major",
+   "cards": 28,
+   "rounds": 448,
+   "putts": 20.1719,
+   "error": 0.0732,
+   "ones": 0.0739,
+   "threesAHole": 0.2641,
+   "threesARound": 2.3768,
+   "roundsWithThree": 0.9678,
+   "perfect": 0,
+   "missFt": 4.4837,
+   "totals": {
+    "16": 0.0074,
+    "17": 0.0496,
+    "18": 0.1314,
+    "19": 0.2482,
+    "20": 0.2261,
+    "21": 0.1636,
+    "22": 0.0772,
+    "23": 0.0267,
+    "24": 0.0074,
+    "25": 0.0119,
+    "26": 0.011,
+    "27": 0.0165,
+    "28": 0.0147,
+    "29": 0.0083
+   },
+   "levels": {
+    "The Bogey Machine": 0.2482,
+    "The Certified Hack": 0.1636,
+    "The Lawn Mower": 0.1737,
+    "The Hack": 0.2261,
+    "The Ringer": 0.0496,
+    "The Weekend Warrior": 0.1314,
+    "Tour Pro": 0.0074
+   }
+  },
+  {
+   "player": "Regular",
+   "mode": "major",
+   "cards": 28,
+   "rounds": 448,
+   "putts": 16.7463,
+   "error": 0.0633,
+   "ones": 0.1815,
+   "threesAHole": 0.0419,
+   "threesARound": 0.3768,
+   "roundsWithThree": 0.3382,
+   "perfect": 0,
+   "missFt": 2.57,
+   "totals": {
+    "13": 0.0028,
+    "14": 0.0469,
+    "15": 0.1048,
+    "16": 0.2537,
+    "17": 0.3153,
+    "18": 0.1994,
+    "19": 0.0699,
+    "20": 0.0074
+   },
+   "levels": {
+    "The Ringer": 0.3153,
+    "Tour Pro": 0.4035,
+    "The Weekend Warrior": 0.1691,
+    "The Bogey Machine": 0.0699,
+    "The Cheat Code": 0.0046,
+    "The Hack": 0.0074,
+    "The Sandbagger": 0.0276,
+    "The Stick": 0.0028
+   }
+  },
+  {
+   "player": "Good reader",
+   "mode": "major",
+   "cards": 28,
+   "rounds": 448,
+   "putts": 14.523,
+   "error": 0.0689,
+   "ones": 0.3866,
+   "threesAHole": 0.0003,
+   "threesARound": 0.0028,
+   "roundsWithThree": 0.0028,
+   "perfect": 0.0001,
+   "missFt": 1.3958,
+   "totals": {
+    "11": 0.011,
+    "12": 0.0607,
+    "13": 0.1682,
+    "14": 0.2491,
+    "15": 0.2564,
+    "16": 0.1829,
+    "17": 0.0634,
+    "18": 0.0083
+   },
+   "levels": {
+    "Tour Pro": 0.5938,
+    "The Cheat Code": 0.3603,
+    "The Ringer": 0.0377,
+    "Scratch": 0.0028,
+    "The Stick": 0.0028,
+    "The Sandbagger": 0.0028
+   }
+  },
+  {
+   "player": "Perfect read, shaky thumb",
+   "mode": "major",
+   "cards": 28,
+   "rounds": 448,
+   "putts": 13.9403,
+   "error": 0.0681,
+   "ones": 0.4511,
+   "threesAHole": 0,
+   "threesARound": 0,
+   "roundsWithThree": 0,
+   "perfect": 0.0003,
+   "missFt": 1.3024,
+   "totals": {
+    "11": 0.0322,
+    "12": 0.1167,
+    "13": 0.2335,
+    "14": 0.2868,
+    "15": 0.1857,
+    "16": 0.1176,
+    "17": 0.0276
+   },
+   "levels": {
+    "The Cheat Code": 0.568,
+    "Tour Pro": 0.4108,
+    "The Ringer": 0.0211
+   }
+  },
+  {
+   "player": "First-timer",
+   "mode": "famous",
+   "cards": 19,
+   "rounds": 2432,
+   "putts": 2.1616,
+   "error": 0.0109,
+   "ones": 0.1579,
+   "threesAHole": 0.3022,
+   "threesARound": 0.3022,
+   "roundsWithThree": 0.3022,
+   "perfect": 0.1579,
+   "missFt": 5.1399,
+   "totals": {
+    "1": 0.1579,
+    "2": 0.5399,
+    "3": 0.2903,
+    "4": 0.009,
+    "5": 0.0012,
+    "6": 0.0012,
+    "8": 0.0004
+   },
+   "levels": {}
+  },
+  {
+   "player": "Regular",
+   "mode": "famous",
+   "cards": 19,
+   "rounds": 2432,
+   "putts": 1.7664,
+   "error": 0.009,
+   "ones": 0.3006,
+   "threesAHole": 0.0662,
+   "threesARound": 0.0662,
+   "roundsWithThree": 0.0662,
+   "perfect": 0.3006,
+   "missFt": 3.002,
+   "totals": {
+    "1": 0.3006,
+    "2": 0.6332,
+    "3": 0.0654,
+    "4": 0.0008
+   },
+   "levels": {}
+  },
+  {
+   "player": "Good reader",
+   "mode": "famous",
+   "cards": 19,
+   "rounds": 2432,
+   "putts": 1.5341,
+   "error": 0.0084,
+   "ones": 0.4692,
+   "threesAHole": 0.0033,
+   "threesARound": 0.0033,
+   "roundsWithThree": 0.0033,
+   "perfect": 0.4692,
+   "missFt": 1.7022,
+   "totals": {
+    "1": 0.4692,
+    "2": 0.5275,
+    "3": 0.0033
+   },
+   "levels": {}
+  },
+  {
+   "player": "Perfect read, shaky thumb",
+   "mode": "famous",
+   "cards": 19,
+   "rounds": 2432,
+   "putts": 1.5115,
+   "error": 0.0086,
+   "ones": 0.4885,
+   "threesAHole": 0,
+   "threesARound": 0,
+   "roundsWithThree": 0,
+   "perfect": 0.4885,
+   "missFt": 1.2918,
+   "totals": {
+    "1": 0.4885,
+    "2": 0.5115
+   },
+   "levels": {}
+  }
+ ]
+}
