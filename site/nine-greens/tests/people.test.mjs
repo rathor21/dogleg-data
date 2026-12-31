@@ -24,7 +24,7 @@ test("every record is complete", () => {
     assert.ok(p.name.trim(), p.id);
     assert.ok(["tour", "youtube", "invitational"].includes(p.kind), p.id);
     assert.ok(["estimate", "reported"].includes(p.basis), p.id);
-    assert.ok(Number.isFinite(p.hcp) && p.hcp >= -10 && p.hcp < 30.5, p.id);
+    assert.ok(Number.isFinite(p.hcp) && p.hcp >= -10 && p.hcp <= 54, p.id);
     assert.equal(p.hcp, Math.round(p.hcp * 10) / 10, p.id);
     assert.match(p.as_of, /^20\d\d-(0[1-9]|1[0-2])-\d\d$/, p.id);
     assert.equal(new URL(p.source).protocol, "https:", p.id);
@@ -58,8 +58,8 @@ test("same input, same person", () => {
 test("past 30 the highest handicaps on the list stand in", () => {
   const seen = new Set(SEEDS.map((s) => playedLike(null, s)));
   assert.equal(playedLike(null, "a"), playedLike(null, "a"));
-  assert.deepEqual([...seen].map((p) => p.name).sort(), ["Miniminter", "The Duke", "Zerkaa"]);
-  assert.ok(PEOPLE.every((p) => seen.has(p) || Math.round(p.hcp) < 27));
+  assert.deepEqual([...seen].map((p) => p.name).sort(), ["Kevin Hart", "Miniminter", "Randolph", "The Duke", "Zerkaa"]);
+  assert.ok(PEOPLE.every((p) => seen.has(p) || Math.round(p.hcp) < 25));
   const [person] = seen;
   assert.equal(likeLine(person), `You putted like ${person.name}.`);
 });
@@ -86,7 +86,7 @@ test("the answer changes from day to day", () => {
 
 test("the kinds mix, and everyone on the list can come up", () => {
   for (const level of LEVELS.filter((l) => l >= -9 && l <= 30)) assert.ok(new Set(near(level).map((p) => p.kind)).size >= 2, `${level}`);
-  const seen = new Set(LEVELS.flatMap((l) => near(l).map((p) => p.id)));
+  const seen = new Set([...LEVELS, null].flatMap((l) => near(l).map((p) => p.id)));
   assert.deepEqual(PEOPLE.filter((p) => !seen.has(p.id)).map((p) => p.id), []);
 });
 
@@ -98,6 +98,9 @@ test("the small line says where the number came from", () => {
   assert.equal(line("fat-perez"), "Plays off 0.4, says Handicap Tracker.");
   assert.equal(line("the-duke"), "Plays off about 28, says Handicap Tracker.");
   assert.equal(line("josh-allen"), "Plays off 3.8, says the USGA.");
+  assert.equal(line("kevin-hart"), "Plays off 36, says Handicap Tracker.");
+  assert.equal(line("charles-leclerc"), "Plays off about 18, says Glenmuir.");
+  assert.equal(line("steph-houghton"), "Played off 24 in 2025, says GolfMagic.");
   assert.equal(line("lebron-james"), "Plays off about 22, by their own word.");
   for (const text of [...PEOPLE.map(matchLine), NOT_CONNECTED]) {
     assert.ok(text.length <= 130, text);

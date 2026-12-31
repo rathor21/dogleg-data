@@ -159,3 +159,10 @@ The first drafts and attempt 1 are cut to their lessons. The full text is in thi
 - The touch line lost "on the green", so it stays on two rows on a 375 x 667 phone and the link to Practice stays on the first screen.
 - `nine-greens-check.mjs` now fails when hole 1 of a first visit differs from hole 1 of a later one. It fails on the old code.
 - Not from this change: the same script reports two slips on this day's famous putt, at 375 x 553 ("Next hole" ends at 561 px) and 667 x 375 (the source line ends at 383 px). They are there on the old code too.
+
+## More golfers at the high end
+
+- 2026-12-31. Sunny asked for more famous golfers at the higher handicaps, since the game is hard. The score database held three rounds of the regular nine and one of The Major, all from December 30. The regular nine took 17, 20 and 22 putts, and The Major 20. On that day's shift 20 putts is 28 to past 30 and 22 is past 30 whatever the misses. That is four rounds, so it says little about the scale.
+- Eleven people joined from 15 up, most of them known away from golf ([PEOPLE.md](PEOPLE.md)). Past 30 now draws on five people and not three, from 25 up.
+- A level now widens until its people are of two kinds. Level 19 had six people of one kind.
+- The level scale is untouched. Check it once there are 50 rounds or more.

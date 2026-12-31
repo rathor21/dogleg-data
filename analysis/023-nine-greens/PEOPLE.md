@@ -1,6 +1,6 @@
 # Who you putted like: the research log
 
-For `site/nine-greens/people.js`. Checked on 2026-12-30. A handicap changes every week, so read each number with its date.
+For `site/nine-greens/people.js`. Checked on 2026-12-30, with eleven people added on 2026-12-31. A handicap changes every week, so read each number with its date.
 
 ## The Internet Invitational
 
@@ -22,6 +22,8 @@ Sources: https://en.wikipedia.org/wiki/Internet_Invitational (editions, fields, 
 3. **Golf Monthly**, November 6, 2026: the USGA worked out Scheffler, McIlroy and Fitzpatrick from their 2026 PGA Tour scorecards.
 4. **Our estimate for other Tour pros.** Nobody publishes a 2026 figure for them. Lou Stagner put the average PGA Tour pro at +5.4 for 2016 to 2020 (https://golf.com/instruction/pro-golfer-handicap-index-score/). We add the strokes a round DataGolf has the player better than an average Tour pro (https://datagolf.com/datagolf-rankings). For Justin Rose: 5.4 + 0.80 = +6.2.
 5. **People known away from golf.** The USGA gave handicap indexes for NFL quarterbacks in September 2026, and Fantasy Nerds wrote up the Yahoo report. GOLF.com printed the 2026 Pebble Beach Pro-Am list, the 2023 American Century list and Colin Jost's index. National Club Golfer keeps a celebrity list, updated on September 15, 2026. Caitlin Clark gave her own number.
+6. **Wentworth's pro-am.** GolfMagic printed the handicaps from the draw of the BMW PGA Championship pro-am in September 2025 and 2026.
+7. **Formula 1 drivers.** Glenmuir, a golf clothing brand, listed them on March 10, 2026. It says "around" and gives no source, so those rows are "estimate".
 
 Golf Digest and GolfWRX refuse automated reads, so we did not open their pages.
 
@@ -32,10 +34,13 @@ The +5.4 is also the level of a Tour pro in the game, written -5.4 in the model.
 ## Weak rows
 
 - Charley Hull rests on 1 round on video and Kevin Kisner on 3. Both are Tour pros and stored as estimates.
-- Miniminter (5 rounds), Callux, Randolph, Jersey Jerry and Roger Steele (6), Zerkaa and Calfreezy (7) are thin too. Nobody outside the Tour pros has fewer than 5 rounds behind a "reported" number.
+- Miniminter (5 rounds), Callux, Randolph, Jersey Jerry and Roger Steele (6), Zerkaa and Calfreezy (7) are thin too. Kevin Hart has 3, with a best round of 126 and an average of 129. We keep his 36 because no other number is near it. Nobody else outside the Tour pros has fewer than 5 rounds behind a "reported" number.
 - LeBron James has 1 round on video, which reads as 29.5. We use the 22 he gives himself. Complex printed it, and other outlets trace it to The Hollywood Reporter.
 - Nelly Korda's number is Golf Monthly's guess from another player's +7.1. Lottie Woad's is from 2023, when she was an amateur.
 - Nadeshot's 7 is from October 2023. The Miz (18) and Dylan Dreyer (20) are from July 2023, and Caitlin Clark's 16 is from November 2024. Clark has since said "probably like a 15".
+- Many men in the Wentworth draw are at exactly 18, Michael McIntyre among them. The page names no limit, but one would explain it, so his real number may be higher.
+- The four Formula 1 drivers rest on one page from a clothing brand. It gives Lewis Hamilton "15/16", and we store 15.5.
+- CC Sabathia's 18 is from July 2023 and Steph Houghton's 24 from September 2025.
 - National Club Golfer lists Tom Holland at 3. Golf Digest had him at 2.5 in 2025. Its list gives no source for each number.
 - Women's handicaps come from women's tees and ratings. They say how a player does on her own course rating.
 
@@ -55,9 +60,11 @@ Subscribers are from each person's Handicap Tracker page on 2026-12-30. A shared
 
 `weight: 2` makes a person twice as likely as the next one of the same kind. It goes to people whose channel has 800,000 subscribers or more and is their own or their crew's, the three Sidemen, people known away from golf, and the Tour names a casual fan knows. Paige Spiranac is on it for her following across apps. The Tour part and the choice of outside names are our judgment. The other people from outside golf (Dylan Dreyer, Catherine Zeta-Jones, the podcast and hockey names) carry no extra weight.
 
+On 2026-12-31 we added eleven people from 15 up, because the first rounds came in high. The best known six carry the extra weight: Kevin Hart, Lewis Hamilton, Charles Leclerc, Pierre Gasly, CC Sabathia and Michael McIntyre. We found no well-known name with a number we trust from 26 to 31, so 28 to 30 still have three or four people.
+
 ## How many people each level has
 
-`near(level)` takes everyone within 1.5 strokes, then 2, then 3, until five people fit, or three at 3 strokes. Past that it goes to 4.
+`near(level)` takes everyone within 1.5 strokes, then 2, then 3, until five people of at least two kinds fit, or three at 3 strokes. Past that it goes to 4.
 
 | Level | People | Furthest away |
 |---|---|---|
@@ -84,26 +91,26 @@ Subscribers are from each person's Handicap Tracker page on 2026-12-30. A shared
 | 10 | 5 | 1.1 |
 | 11 | 5 | 1.0 |
 | 12 | 5 | 1.4 |
-| 13 | 5 | 1.6 |
-| 14 | 5 | 2.0 |
-| 15 | 5 | 2.0 |
-| 16 | 6 | 2.9 |
-| 17 | 5 | 3.0 |
-| 18 | 5 | 2.9 |
-| 19 | 7 | 3.0 |
-| 20 | 5 | 2.0 |
-| 21 | 5 | 1.5 |
-| 22 | 5 | 2.0 |
-| 23 | 6 | 3.0 |
-| 24 | 5 | 2.5 |
-| 25 | 6 | 3.0 |
-| 26 | 3 | 2.0 |
-| 27 | 3 | 1.9 |
+| 13 | 6 | 2.0 |
+| 14 | 6 | 1.5 |
+| 15 | 5 | 1.0 |
+| 16 | 6 | 1.4 |
+| 17 | 8 | 1.5 |
+| 18 | 5 | 1.0 |
+| 19 | 8 | 2.0 |
+| 20 | 10 | 2.0 |
+| 21 | 7 | 1.5 |
+| 22 | 5 | 1.1 |
+| 23 | 6 | 1.0 |
+| 24 | 7 | 2.0 |
+| 25 | 9 | 3.0 |
+| 26 | 5 | 2.0 |
+| 27 | 5 | 3.0 |
 | 28 | 4 | 2.9 |
 | 29 | 3 | 2.5 |
 | 30 | 3 | 3.5 |
 
-Past 30 the game names one of the three people at 27 to 30 and says "Closest on our list". The highest number we use is Zerkaa's 30.3.
+Past 30 the game names one of the five people at 25 or higher. The highest number we use is Kevin Hart's 36.
 
 ## Everyone on the list
 
@@ -199,15 +206,26 @@ Past 30 the game names one of the three people at 27 to 30 and says "Closest on 
 | Calfreezy | YouTube | 13.1 | reported | 7 rounds on video | 2026-12-30 | https://handicap-tracker.com/players/calfreezy |
 | Kirk Cousins | YouTube | 13.1 | reported | Handicap index from the USGA | 2026-09-10 | https://fantasynerds.com/news/story/2026/09/10/nfl-quarterbacks-golf-handicaps-revealed-allen-stafford-lead-the-pack-1619483 |
 | Trent Ryan | Invitational | 14.6 | reported | 47 rounds on video | 2026-12-30 | https://handicap-tracker.com/players/trent-ryan |
+| Alex Albon | YouTube | 15 | estimate | "Around 15" | 2026-03-10 | https://www.glenmuir.com/news/f1-drivers-who-golf |
+| Lewis Hamilton | YouTube | 15.5 | estimate | "15/16" | 2026-03-10 | https://www.glenmuir.com/news/f1-drivers-who-golf |
 | Caitlin Clark | YouTube | 16 | reported | Her own number, "like 16" | 2024-11-13 | https://golfmonthly.com/news/im-just-the-average-golfer-caitlin-clark-reveals-golf-handicap-and-hilarious-goal-for-lpga-pro-am |
+| Max Fosh | YouTube | 16 | reported | In the pro-am draw | 2026-09-16 | https://www.golfmagic.com/tour/dp-world-tour/bmw-pga-pro-am-2026-groups-tee-times-and-handicaps-sporting-stars-and |
 | PFT Commenter | Invitational | 17 | estimate | Its own estimate | 2026-12-30 | https://handicap-tracker.com/players/pft-commenter |
 | The Miz | YouTube | 18 | reported | In its report | 2023-07-13 | https://golf.com/lifestyle/2023-american-century-championship-celebrity-handicaps/ |
+| CC Sabathia | YouTube | 18 | reported | In its report | 2023-07-13 | https://golf.com/lifestyle/2023-american-century-championship-celebrity-handicaps/ |
+| Charles Leclerc | YouTube | 18 | estimate | "Around 18" | 2026-03-10 | https://www.glenmuir.com/news/f1-drivers-who-golf |
+| Michael McIntyre | YouTube | 18 | reported | In the pro-am draw | 2026-09-16 | https://www.golfmagic.com/tour/dp-world-tour/bmw-pga-pro-am-2026-groups-tee-times-and-handicaps-sporting-stars-and |
 | Dylan Dreyer | YouTube | 20 | reported | In its report | 2023-07-13 | https://golf.com/lifestyle/2023-american-century-championship-celebrity-handicaps/ |
+| Pierre Gasly | YouTube | 20 | estimate | "Around 20" | 2026-03-10 | https://www.glenmuir.com/news/f1-drivers-who-golf |
 | Jersey Jerry | Invitational | 20.9 | reported | 6 rounds on video | 2026-12-30 | https://handicap-tracker.com/players/jersey-jerry |
 | Catherine Zeta-Jones | YouTube | 22 | reported | In its celebrity list | 2026-09-15 | https://www.nationalclubgolfer.com/club/features/celebrity-golf-handicaps/ |
 | LeBron James | YouTube | 22 | reported | His own number, about 22 | 2026-08-15 | https://www.complex.com/sports/a/markelibert/lebron-james-youtube-golf-channel-2016-cavs |
+| Sam Quek | YouTube | 22 | reported | In the pro-am draw | 2026-09-16 | https://www.golfmagic.com/tour/dp-world-tour/bmw-pga-pro-am-2026-groups-tee-times-and-handicaps-sporting-stars-and |
 | Callux | Invitational | 22.5 | reported | 6 rounds on video | 2026-12-30 | https://handicap-tracker.com/players/callux |
+| Denise Lewis | YouTube | 24 | reported | In the pro-am draw | 2026-09-16 | https://www.golfmagic.com/tour/dp-world-tour/bmw-pga-pro-am-2026-groups-tee-times-and-handicaps-sporting-stars-and |
+| Steph Houghton | YouTube | 24 | reported | In the pro-am draw | 2025-09-12 | https://www.golfmagic.com/tour/dp-world-tour/bmw-pga-pro-am-2025-golf-handicaps-all-celebrities-playing-wentworth |
 | Randolph | YouTube | 25.1 | reported | 6 rounds on video | 2026-12-30 | https://handicap-tracker.com/players/randy |
 | Miniminter | YouTube | 26.5 | reported | 5 rounds on video | 2026-12-30 | https://handicap-tracker.com/players/simon |
 | The Duke | Invitational | 28 | estimate | Its own estimate | 2026-12-30 | https://handicap-tracker.com/players/the-duke |
 | Zerkaa | YouTube | 30.3 | reported | 7 rounds on video | 2026-12-30 | https://handicap-tracker.com/players/josh |
+| Kevin Hart | YouTube | 36 | reported | 3 rounds on video | 2026-12-31 | https://handicap-tracker.com/players/kevin-hart |

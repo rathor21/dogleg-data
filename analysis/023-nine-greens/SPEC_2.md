@@ -63,7 +63,7 @@ export function playedLike(number, seed) // -> person. number null means past 30
 export function likeLine(number, person) // -> "You putted like X." or, past 30, "Closest on our list: X."
 ```
 
-- Every handicap from -10 to 30 gets a person. Past 30 the list has nobody, so the people at 27 to 30 stand in and the line says closest, not equal. Several people for each level, so the answer changes from day to day.
+- Every handicap from -10 to 30 gets a person. Past 30 the list has few people, so everyone at 25 or higher stands in. Several people for each level, so the answer changes from day to day.
 - Living adults who play in public. Each reported handicap has a source and a date. A Tour pro has no official handicap, so theirs is an estimate and says so.
 - The copy is kind to the person. It says the match is on handicap, not on their putting stats. No photos. "Not connected with any player."
 
