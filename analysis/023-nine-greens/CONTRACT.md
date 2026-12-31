@@ -53,6 +53,15 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - The line of help over a putt never names a side, a distance to aim or a straight putt. This drops the read in words past 50 feet from the third amendment.
 - Unchanged: the coaching in Practice, the count in How to play, "Show the line" once a round, the dot's own numbers, and the grade after a miss.
 
+**Amended 2026-12-31, PR 1, proposed by the build session for the evaluator**, for the easier game Sunny asked for. The numbers of the new rules are "row 2 of RULES, pinned at the gate" wherever this file names them.
+
+- "The rules of a round" below is new: two rows of rules, and which of them a round is played by. `rules_for` is new. `roll`, `solve` and `level` take a rule's values as last arguments. Left out, they are row 1's, so every older figure in this file stands.
+- "The hands" below is new: `pullAim`, a way to cancel, and how much room the thumb has.
+- "The aim in words" below is new: cups or inches. `grade` also returns `pace_text` and `off_in`.
+- "Sound" below is new. It is off until a tap.
+- On the day a row starts, the page shows nothing that ranks one player against the others. Item 12 of "The page".
+- Unchanged: no line of help says which way a putt breaks or where to aim, Practice still coaches the aim, "Show the line" is once a round, The Major has a real hole and no gimme, and `putting-speed/putt.js` and `makeputt.js` do not move.
+
 ## Corrections to the spec
 
 1. **Expected putts above a 10 handicap.** The spec's table (16.73 / 16.93 / 17.18 / 17.24 at 15 to 30) does not follow from the rule it states. The source for three-putts from 20 feet and out (015 S11) prints three groups, 1-5, 6-10 and 11-15, and says "not given" past 15. The rule is now: put each group at its middle (3, 8, 13), draw straight lines between them, and hold the end values outside. The table under "Reference values" replaces the spec's.
@@ -94,7 +103,7 @@ The tests put this folder on `sys.path` and import `greens`. Standard library on
 | `one_putt_pct(ft, who)` | percent. 015's `make` to 14 ft; then 12 below 25 ft and 6 from 25 ft, capped at the rate from 14 ft. Tour: 015's curve |
 | `three_putt_pct(ft, who)` | percent. 2 to 14 ft (G12, an assumption); then the rule in correction 1, the 20-25 ft row below 25 ft and the 25+ ft row from 25 ft. Tour: 015 S3, lower band edge included |
 | `expected_putts(mode, who)` | the sum over the nine of 2, less the one-putt rate, plus the three-putt rate. Not rounded |
-| `level(mode, putts, miss_ft=None, shift=0)` | `{"key", "number", "name", "tagline"}`, by "The level" below. A plus handicap is below 0, and `None` is past 30 |
+| `level(mode, putts, miss_ft=None, shift=0, rules=row 1)` | `{"key", "number", "name", "tagline"}`, by "The level" below. A plus handicap is below 0, and `None` is past 30 |
 | `famous_shift(ft)` | putts a famous 9th of this length costs a 15 handicap over the 6-footer it replaces |
 | `LEVELS`, `band_putts(mode)` | rows of best number, worst number, key, name, tagline; and `{"key", "fewest", "most"}` for each, the totals that can reach it |
 | `tile(number)`, `golfer({"number"})` | `+3`, `Scratch`, `12`, `30+`; "a +3 handicap", "a scratch golfer", "a 12 handicap", "a 30-plus handicap" |
@@ -109,14 +118,85 @@ The tests put this folder on `sys.path` and import `greens`. Standard library on
 | `count_read(ground, ball, hole)` | `squares` (from the cup's square to the ball's, both included), `count`, `aim_in`. Plus means aim left |
 | `plays_like_ft(ft, rise_in, stimp)` | `ft` plus the level roll that costs the same as the rise: 1.06 ft an inch at Stimp 10 |
 | `dot_speed(dot_ft, stimp)` | launch speed, m/s, that rolls the dot's distance plus one foot on level ground |
-| `roll(ground, ball, v, hole=None, stimp=10)` | `holed`, `end`, `path` (rows of t, x, y, speed), `off_green`, `lie` (where the next putt starts) |
-| `solve(ground, ball, hole, stimp)` | a launch velocity `(vx, vy)` that goes in, near the middle of the cup |
-| `grade(hole_ft, pull_ft, pull_deg, right_ft, right_deg, reached)` | `pace`, `aim`, `text`. Degrees count up to the left, and the text gives inches at the hole ("far" from 45 degrees). The pace allowance is the wider of 1.5 ft and 10% |
+| `RULES`, `rules_for(day, key=None)` | the rows of the game's rules, and the row a day or a key picks, by "The rules of a round" below. In greens.js `RULES` and `rulesFor` |
+| `roll(ground, ball, v, hole=None, stimp=10, cup=1)` | `cup` is how many times the real radius catches the ball. `holed`, `end`, `path` (rows of t, x, y, speed), `off_green`, `lie` (where the next putt starts) |
+| `solve(ground, ball, hole, stimp, cup=1)` | a launch velocity `(vx, vy)` that goes in, near the middle of the cup |
+| `grade(hole_ft, pull_ft, pull_deg, right_ft, right_deg, reached)` | `pace`, `aim`, `text`, `pace_text` (the pace half of `text`, with its period) and `off_in` (inches at the hole the aim must move: plus is left, 0 when the aim is good, `None` when it is far). In greens.js `paceText` and `offIn`. Degrees count up to the left, and the text gives inches at the hole ("far" from 45 degrees). The pace allowance is the wider of 1.5 ft and 10% |
 | `day_entry(calendar, day)` | the entry for `YYYYMMDD` with every key it holds, repeating; `None` before the first day |
 | `state_from_url(qs, launch, today)` | `{"d", "m", "r", "c"}`. `m` is regular, major, famous or practice. `r` is an example round: one digit in famous, none in practice. `c` is a friend's card: nine digits from 1 to 9, one in famous, none in practice. A bad or missing key falls back alone; the first of two wins; percent escapes decode |
 | `load_nine(path)` | the decoded file, below |
 
 An `h` in the address is ignored, like any unknown key.
+
+### The rules of a round
+
+A row of `RULES` is `{key, from, stimp, gimmeFt, cup, ...}` and the points of the level scale. `stimp`, `gimmeFt` and `cup` hold a value for `regular` and one for `major`. Famous putts and Practice use `regular`. `cup` is a factor on the radius that catches the ball. Python has the same rows with the same keys.
+
+| | Row 1, from 20261230 | Row 2, from the day PR 1 goes live |
+|---|---|---|
+| Stimp, regular and Major | 10, 12 | pinned at the gate |
+| Gimme, regular and Major | 2 ft, none | pinned at the gate, none |
+| Cup, regular and Major | 1, 1 | pinned at the gate, 1 |
+| The pull | 22% of the view reaches the cup, and the line turns 0.6 as much as the pull | pinned at the gate |
+| The level scale | "The level" below | pinned at the gate |
+
+- `rules_for(day)` is the last row whose `from` is not after the day. A day before the first row gets row 1. `rules_for(day, key)` is the row with that key, whatever the day.
+- **A round keeps the rules it began with.** The round stores `rules`, the key. A stored round with a stroke or a hole and no `rules` began under row 1. So a round half played on the old page ends under row 1, the same day or later, and its level is read off row 1's scale.
+- A friend's link and an older day use the row of that day.
+- `result_line`, `share_text` and `band_putts` take the row last too, and so does anything else that reads the level.
+- The `h` kept with a finished round is never worked out again.
+- The page's words follow the round on screen: the green speed, the gimme's distance, the ring.
+
+**Targets for row 2**, by `eval/nine-greens/players.mjs`, whose players are guesses about people:
+
+| | Before | Target |
+|---|---|---|
+| Sideways thumb room, 14 ft and 25 ft, view 398 px tall | 2.8, 1.5 px | 8 and 5 px, or more |
+| First-timer, regular nine | 18.2 putts | 16.5 to 17.7 |
+| First-timer, three putts or more on a hole | 14.8% | under 5% |
+| Good reader, a round of nine one-putts | 0.06% | under 0.5% |
+| Good reader against first-timer | 5 putts better | 1.5 putts better, or more |
+| The Major against the regular nine | harder for every player | harder for every player |
+| Level names | a good reader is a Tour Pro or better in 95 of 100 rounds | the first-timer's rounds spread over 3 names or more with no name over half, and at most half of the regular player's rounds read Tour Pro or better |
+
+A target may move if it makes the game feel automatic. The PR gives the numbers and the reason, and this table changes with it.
+
+### The hands
+
+`pullAim({right, back, height, L, rules, ...})` in `pull.js` is pure: thumb travel in CSS px gives `{a, m}`, the angle left of the line to the cup and the meters to the dot, or null for a pull that is no putt.
+
+- Pull back and let go. A thumb that moves right aims left, and farther back is farther to the dot.
+- **Cancel.** Bringing the thumb back to where it touched down and letting go there is no putt. So is Escape while a pull or a keyboard aim is up, and so is a pull the browser takes away. The page says in words that nothing was hit, before or as the thumb lets go. No stroke is added.
+- A pull under 10 px does nothing and says to pull farther.
+- Under row 1 the aim is what the first release gave, to 1e-9.
+- The mouse and the keyboard play a full round.
+
+### The aim in words
+
+`cups.js`: `aimWords(leftIn, unit)` says where a line points, `moveWords(offIn, unit)` how far to move it. `unit` is `"cups"`, the default, or `"inches"`. One cup is 4.25 inches.
+
+| Inches left of the middle | Cups | Inches |
+|---|---|---|
+| 0 | Center | Center |
+| 1.06 | Inside left | 1 in left |
+| 2.125, the edge | Left edge | 2 in left |
+| 4.25 | ½ cup left | 4 in left |
+| 6.375 | 1 cup left | 6 in left |
+| 8.5 | 1½ cups left | 9 in left |
+| 10.625 | 2 cups left | 11 in left |
+
+- Cups count from the edge of the hole, to the nearest half up to 3 and to a whole one past that. The right side is the mirror of the left.
+- `leftIn` null, a line that points away from the cup, is "Away". `moveWords` counts from where the aim was, so 4.25 is "1 cup more left". It is "good" for 0 and never "good" for null.
+- The tag on the dot, the words after a miss, Practice and the text for a screen reader use the same unit. They say where the player's own line points or pointed. The Major's tag keeps no numbers.
+- `#aim-unit` switches it from the help row, and the browser remembers. How to play explains the count in one line, with its source under the sources.
+
+### Sound
+
+`sound.js`: `createSound({on})` gives `{on, set(on), tap(speed), roll(speed), drop(), onePutt(), stop()}`. No file is fetched.
+
+- It is off for a new player. `#sound` turns it on and off, says which it is to a screen reader, and the browser remembers.
+- No `AudioContext` exists while the sound is off. With the sound remembered as on, none exists before the reader first touches the page or a key.
+- `roll()` runs on each frame and makes no new audio node on each call.
 
 ### The level
 
@@ -198,7 +278,7 @@ Bethpage Black's rises in the spec are checked against the build's own `results/
 
 ## JS port and parity
 
-- `site/nine-greens/greens.js` is the port. `analysis/023-nine-greens/export.py` writes `site/nine-greens/tests/parity_fixture.json`; `site/nine-greens/tests/parity.mjs` replays it and exits non-zero on any difference over 1e-9. Row shapes and least counts are in `tests/test_contract_parity.py`.
+- `site/nine-greens/greens.js` is the port. `analysis/023-nine-greens/export.py` writes `site/nine-greens/tests/parity_fixture.json`; `site/nine-greens/tests/parity.mjs` replays it and exits non-zero on any difference over 1e-9. Row shapes and least counts are in `tests/test_contract_parity.py`. Rolls and levels are compared under every row of rules: a roll row names its row in `rules`, absent for row 1, and a level row takes the row, or its key, as the fifth argument.
 - `export.py` also writes `results/expected.csv` (`mode`, `who`, `putts`), `results/count.csv` (`lo_ft`, `hi_ft`, `putts`, `count_holed_pct`, `straight_holed_pct`; 500 random putts or more), `results/daily.csv` (`hole`, `ft`, `putts`, `count_holed`, `straight_holed`; the first putts on holes 1 to 8 of every regular nine), `results/nines.csv` (`nine`, `looked_at_by`, `date`, `note`), `results/levels.csv` (`mode`, `putts`, `miss_ft`, `key`, `number`, `name`; `miss_ft` and `number` empty for `None`) and `results/published.json` (`scenarios`, keyed by case id).
 - The script that reads USGS and OpenStreetMap sits in `greens/` and records where and when it read them. The tests never call the network.
 
@@ -230,13 +310,14 @@ The spec's "Page outline", "How a round goes" and "The result" stand. The gate a
 8. Storage blocked: the game plays and forgets.
 9. Before the calendar's first day the page shows the first day. On a Saturday the course line, the result and the share text all speak of the mix.
 10. Without JavaScript: the question, a plain sentence and the table of putts for handicaps 0 to 30.
-11. The first-screen limit of 12 controls holds in play, after a round, in The Major and in Practice.
+11. The first-screen limit of 12 controls holds in play, after a round, in The Major and in Practice. The row of help holds the switch for cups or inches.
+12. On the day a row of rules starts, from row 2 on, scores from both games can sit in the service's totals. So for that day the page shows no rank line, no chart of everyone's putts, no one-putt counts on the card and no "Top N%" in the share text, in every mode. The round still counts, goes out once with the four fields and joins the streak. The day after, all of it is back. A friend's card still compares putts, on any day.
 
 What the page must say: the slopes are an estimate from a survey with 1 m steps; the hole locations are ours; the ground is drawn 2.5 times steeper; what is sent, beside the rank, with the switch; the credits and the license link; "Not connected with any golf course." What it must never say: that the game measures real putting, what the reader's handicap is ("your handicap is 12", "you are a 12"), that the scale comes from data on golfers, that a rank is data on real golf, or what a putt plays like. In play the rise reads "Uphill 3 in", "Downhill 4 in", "Level", or "Level" with the side it breaks to. Practice may say where to pull the dot and why.
 
 ## Hard checks at the gate
 
-Every check in the evaluator charter, plus the list above, the judge bar of 0.70 on `eval/nine-greens/cases.json`, and no change to a file of a shipped tool beyond the one link each from 012, 015 and 017. The gate may use more than one run.
+Every check in the evaluator charter, plus the list above, the judge bar of 0.70 on `eval/nine-greens/cases.json`, `node eval/nine-greens/players.mjs` against the targets above, `node eval/nine-greens/play.mjs`, and no change to a file of a shipped tool beyond the one link each from 012, 015 and 017. The gate may use more than one run.
 
 ## Holdout
 

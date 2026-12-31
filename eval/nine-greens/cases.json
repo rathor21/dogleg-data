@@ -32,7 +32,7 @@
    "mobile": true
   },
   "url": "r=212",
-  "focus": "Hole 4, 25 ft, with its rise or fall and Stimp 10; the sign with the course, its city and state, and 5 putts so far; the first three holes on the card read 2, 1, 2 with the one-putt in red; a label says this is an example round. Both full maps one tap away."
+  "focus": "Hole 4, 25 ft, with its rise or fall and the green speed; the sign with the course, its city and state, and 5 putts so far; the first three holes on the card read 2, 1, 2 with the one-putt in red; a label says this is an example round. Both full maps one tap away. The help row has colors, grid, the aim in cups and the line, each a thumb's size; a sound button that reads as off sits on the green clear of the ball, the hole and the flag."
  },
  {
   "id": "phone-result-plus",
@@ -101,7 +101,7 @@
    "mobile": true
   },
   "url": "r=2",
-  "focus": "Hole 2, 14 ft, with its rise or fall and Stimp 10; the sign with the course and its city and state; the green, the ball and the hole all on the first screen. Both full maps one tap away."
+  "focus": "Hole 2, 14 ft, with its rise or fall and the green speed; the sign with the course and its city and state; the green, the ball and the hole all on the first screen. Both full maps one tap away."
  },
  {
   "id": "phone-practice",
@@ -155,7 +155,7 @@
    "mobile": true
   },
   "url": "r=2221",
-  "focus": "Hole 5, 10 ft, with its rise or fall and Stimp 10; the sign with the course and its city and state; the green from behind the ball; the slope colors and the grid. The maps on screen or one tap away."
+  "focus": "Hole 5, 10 ft, with its rise or fall and the green speed; the sign with the course and its city and state; the green from behind the ball; the slope colors and the grid. The maps on screen or one tap away."
  },
  {
   "id": "tablet-result",
@@ -338,5 +338,60 @@
   "actions": [
    "scrollTo:#courses"
   ]
+ },
+ {
+  "id": "phone-major-help",
+  "page": "nine-greens/",
+  "tags": [
+   "phone",
+   "major",
+   "play"
+  ],
+  "scenario": "A golfer who finds today's nine easy opens The Major.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "m=major&r=2",
+  "focus": "20 ft with its rise or fall and Stimp 12; no colors, grid, contours or help row; the sound button; the small map with its slope colors. The line of help gives no side and no aim."
+ },
+ {
+  "id": "phone-cups",
+  "page": "nine-greens/",
+  "tags": [
+   "phone",
+   "text"
+  ],
+  "scenario": "A golfer wants to know what \"1 cup left\" on the tag means.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "",
+  "focus": "One plain line in How to play that says cups count from the edge of the hole and gives an example; pull back and let go, how to call a pull off, and the distance of a gimme, which matches the round on screen.",
+  "actions": [
+   "scrollTo:#how"
+  ]
+ },
+ {
+  "id": "laptop-keys",
+  "page": "nine-greens/",
+  "tags": [
+   "laptop",
+   "play"
+  ],
+  "scenario": "A golfer at a desk plays the fourth hole with the keyboard.",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1,
+   "mobile": false
+  },
+  "url": "r=212",
+  "focus": "25 ft with its rise or fall and the green speed; the help row with colors, grid, the aim in cups and the line, on one row; the sound button; both maps beside the view."
  }
 ]
