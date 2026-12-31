@@ -13,36 +13,17 @@ The first drafts and attempt 1 are cut to their lessons. The full text is in thi
 - A mode change cancels a roll in progress. With reduced motion on, redraw on every pull.
 - The score service is its own Worker: the site's build token lists no D1 permission (S42), so a database there could break the site's deploy.
 - A putt counts at release (contract, decision 15): `book()` in `play.js` saves the stroke before the ball rolls.
-- Sunny dropped the handicap question during the build: the game names the level the round was putted at.
-- Rolls run near 47 frames a second at phone size with the processor slowed 4 times, in headless Chromium.
 
-## The read fixes
+## The read fixes and the gate on PR #211 (2026-12-29 and 30)
 
-- 2026-12-29. A [design review](https://github.com/rathor21/dogleg-data/issues/206#issuecomment-8204892397) found three faults in what the game teaches, and Sunny held promotion until they are fixed. A local session built them. `node analysis/023-nine-greens/tune.mjs count` and `levels` print the figures below. All of them come from simulated players.
-- **The count.** The old rule gave every arrow 1.5 inches. A ball that rolls longer breaks more on the same slope, so it aimed too wide from 4 to 6 feet and too narrow from 14 feet out. An arrow is now worth 1 inch under 8 feet, 1.5 to 14 and 2.5 past that, and the line of help prints the number for the putt.
+Cut to the lessons. The tables and figures are in this file's history, at `af69115`.
 
-  | Holed by the count, right pace | Before | After |
-  |---|---|---|
-  | The 207 regular first putts | 54 | 102 |
-  | Four courses the rule was not picked on, 3 to 8 ft, of 100 | 76 | 82 |
-  | The same, 8 to 14.5 ft | 57 | 57 |
-  | The same, 14.5 to 24 ft | 22 | 31 |
-  | The same, 24 to 37 ft | 9 | 21 |
-
-- Past 14 feet, 2 inches holds more random putts from 15 to 24 feet (36 of 100, not 31) and fewer of the daily ones from 25 and 35 (4 of 46, not 11). The daily card has no first putt from 15 to 24, so 2.5 stays. An extra half inch downhill gained 3 daily putts of 207, too few to teach a fourth number.
-- **The levels.** The better count takes the simulated player who follows it from 16.4 putts to 14.9 with a 3 px thumb, and from 17.5 to 16.8 with a 6 px thumb. A player who ignores the break stays at 18.9. The regular scale moved down one putt, so the 3 px player still reads 6 to 10. The Major's rows did not move. The thumb sizes are guesses: set the scale again once real golfers have played.
-- **A miss.** Aim advice is in inches at the hole, the unit the count teaches. The putt that goes in is drawn after a gimme. "Missed low" and "Missed high" name the side, and the line under the result counts them. The Major shows none of this until the round is over.
-- **"Level".** It came from the rise alone, and by the review's count 53 of the 64 regular first putts that carried it break more than a cup's width. It now names the side.
-- Finding the putt that goes in takes 3 ms on a laptop, 22 ms at worst. The page does it when a level putt comes up and after a miss, never during a roll.
-- The contract, its tests and four scenarios change with this. They sit in a commit of their own, as a proposal: the evaluator owns them.
-
-## The gate on PR #211, and after (2026-12-30)
-
-- `drawGreenMap` told the small map from the full one by its size, so a full map on a short laptop lost its arrows. The caller now says which it is. `check.mjs` counts the arrows in the pixels at three sizes; fewer than 3 fails.
-- The help line gave the first putt's length on a later putt after a reload. It now uses the length from where the ball lies.
-- The "missed low" or "missed high" mark was worked out when the ball stopped, so a reload in mid-roll lost it. `book()` works it out at release. 14 of 14 marks survive a reload; main lost all 14.
-- `parity.mjs` tests `missSide` on putts in 36 directions: every test putt used to run along x, so a swap of x and y passed.
-- `export.py` does not write `results/nines.csv`, which is kept by hand, though `CONTRACT.md` lists it under the export.
+- An arrow is worth 1 inch under 8 feet, 1.5 to 14 and 2.5 past that, since a ball that rolls longer breaks more. Holed by the count at the right pace: 102 of the 207 regular first putts, 54 before. `tune.mjs count` and `levels` print the figures. All come from simulated players, and the thumb sizes are guesses.
+- Aim advice is in inches at the hole. "Missed low" and "Missed high" name the side. "Level" names the side a putt breaks to.
+- A caller says which map it draws: the size alone mistook a full map for the small one. `check.mjs` counts the arrows.
+- What a putt shows is worked out at release in `book()`, so a reload in mid-roll loses nothing.
+- `parity.mjs` tests putts in 36 directions, since a swap of x and y passed when all ran along x.
+- `results/nines.csv` is kept by hand, though `CONTRACT.md` lists it under the export.
 
 ## Score sending held, then turned on (2026-12-30, issue 220)
 
@@ -159,3 +140,10 @@ The first drafts and attempt 1 are cut to their lessons. The full text is in thi
 - The touch line lost "on the green", so it stays on two rows on a 375 x 667 phone and the link to Practice stays on the first screen.
 - `nine-greens-check.mjs` now fails when hole 1 of a first visit differs from hole 1 of a later one. It fails on the old code.
 - Not from this change: the same script reports two slips on this day's famous putt, at 375 x 553 ("Next hole" ends at 561 px) and 667 x 375 (the source line ends at 383 px). They are there on the old code too.
+
+## The story of a famous putt fits its rows
+
+- 2026-12-31, conductor. The two slips #247 left (375 x 553 and 667 x 375) came from the story card, not from the putt. **First wrong step:** the card spans the view's grid rows, so a story taller than them stretched them and pushed the rows down until the player took the putt. The slip changed with the day's putt: at 667 x 375, 12 of the 19 famous putts had it.
+- The card has smaller type and gaps on a phone held sideways and on a phone up to 640 px tall, and 10 px less space on other phones. Its ground is solid now, so the flag no longer shows through.
+- `nine-greens-check.mjs` opens all the famous putts on a day each is on, as its own game and as the 9th hole, at 12 phone sizes. The old check saw only the day it ran on.
+- Left as it is: at 320 x 568 the help row of six famous putts ends 15 px below the screen, with or without the story. Main has the same.

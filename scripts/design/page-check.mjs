@@ -21,11 +21,13 @@ export async function openSite() {
   const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: true, args: process.getuid?.() === 0 ? ["--no-sandbox"] : [] });
   return {
     problems,
-    async open(path, width) {
+    /** `prepare(page)` runs before the page loads. */
+    async open(path, width, prepare = () => {}) {
       const page = await (await browser.createBrowserContext()).newPage();
       page.on("pageerror", (e) => problems.push(`${path}, ${width} wide: ${e.message}`));
       await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
       await page.setViewport({ width, height: 900 });
+      await prepare(page);
       await page.goto(`http://127.0.0.1:${server.address().port}/${path}`, { waitUntil: "networkidle0" });
       await page.evaluate(() => document.fonts.ready);
       await page.evaluate(`window.pageFaults = ${pageFaults}`);

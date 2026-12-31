@@ -75,7 +75,7 @@
 
 /* The story before a famous putt, over the view until the player takes it on. The numbers of the putt wait under it. */
 .game:has(#tale:not([hidden])) :is(#putt, #speed, #mini) { visibility: hidden; }
-.tale { z-index: 2; align-self: stretch; display: grid; align-content: center; justify-items: start; gap: 10px; padding: 20px 24px; border-radius: 6px; background: rgba(7, 58, 40, .96); overflow: auto; }
+.tale { z-index: 2; align-self: stretch; display: grid; align-content: center; justify-items: start; gap: 10px; padding: 20px 24px; border-radius: 6px; background: var(--gd); overflow: auto; }
 .tale h2 { font-size: 64px; }
 .tale small { display: block; font-size: .56em; color: var(--pink); }
 .tale p { max-width: 56ch; line-height: 1.4; }
@@ -235,7 +235,7 @@ html:has(.map-box[open]) { overflow: hidden; }
   .card li { min-height: 44px; }
   #mini { display: block; }
   .is-locked .the { display: none; } /* the lock takes its room */
-  .tale { grid-area: view-start / 1 / act-end / -1; align-self: start; min-height: var(--view); padding: 14px 18px; gap: 8px; } /* a long story may run past a small view */
+  .tale { grid-area: view-start / 1 / act-end / -1; align-self: start; min-height: var(--view); padding: 12px 18px; gap: 6px; } /* a long story may run past a small view */
   .tale:not([hidden]) ~ :is(#say, .act) { visibility: hidden; }
   .tale h2 { font-size: 44px; }
   .tale p { font-size: 16px; line-height: 1.35; }
@@ -280,6 +280,10 @@ html:has(.map-box[open]) { overflow: hidden; }
   .game .wrap { --view: clamp(180px, 100svh - 370px, 260px); }
   .game.is-famous .wrap { --view: clamp(200px, 100svh - 340px, 260px); }
   #say { min-height: 2.7em; }
+  .tale { padding-block: 8px; gap: 5px; } /* a story taller than its rows pushes them down */
+  .tale h2 { font-size: 34px; }
+  .tale :is(p, #tale-what) { font-size: 16px; line-height: 1.3; }
+  .tale .btn { min-height: 46px; margin-top: 2px; padding-block: 6px; }
   .verdict { padding-block: 8px 10px; }
   #answer .big .tile { --size: 76px; }
   #nickname { margin-top: 6px; }
@@ -335,10 +339,11 @@ html:has(.map-box[open]) { overflow: hidden; }
   .card b { min-height: 20px; font: 400 21px/20px var(--display); }
   #putt b { font-size: 38px; }
   #mini { display: block; }
-  .tale { padding: 10px 20px; gap: 6px; }
-  .tale h2 { font-size: 40px; }
+  .tale { padding: 8px 16px; gap: 4px; } /* the longest story fits beside a 667 x 375 phone's source line */
+  .tale h2 { font-size: 32px; }
   .tale small { display: inline; }
-  .tale p { font-size: 16px; line-height: 1.35; }
+  .tale :is(p, #tale-what) { font-size: 15px; line-height: 1.3; }
+  .tale .btn { min-height: 44px; margin-top: 2px; padding-block: 6px; }
   #say { min-height: 0; font-size: 15px; line-height: 1.3; }
   .is-fresh #say { font-size: 18px; }
   .act { min-height: 48px; }
