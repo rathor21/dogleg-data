@@ -128,6 +128,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
       <p class="chip" id="speed"></p>
       <p class="chip" id="tag" aria-hidden="true" hidden><b></b><span></span></p>
       <p id="call" aria-hidden="true" hidden></p>
+      <button type="button" id="sound" aria-pressed="false" title="Turn the sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.6 5.6a9 9 0 0 1 0 12.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="off" d="M16.5 9l5 6M21.5 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Sound</span></button>
       <button type="button" id="mini"><canvas id="mini-map"></canvas><span>Maps</span></button>
     </div>
     <div class="tale" id="tale" hidden>
@@ -190,6 +191,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
       <div class="seg" id="tools" role="group" aria-label="Help on the green">
         <button type="button" id="colors" aria-pressed="true">Colors</button>
         <button type="button" id="grid" aria-pressed="true">Grid</button>
+        <button type="button" id="aim-unit" title="Show the aim in cups or in inches"><span>Aim: <b>cups</b></span></button>
         <button type="button" id="line">Show the line, 1 left</button>
       </div>
       <button class="btn is-pink" type="button" id="next" hidden>Next hole</button>
@@ -223,7 +225,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
     <h2>How to play</h2>
     <ol class="parts steps">
       <li><h3>1. Pull back and let go</h3><p>Press anywhere on the green and pull. The red dot shows how far the putt rolls. Let go to hit it.</p></li>
-      <li><h3>2. Aim to the high side</h3><p>The arrows point downhill, and the ball turns that way. More arrows, more turn.</p></li>
+      <li><h3>2. Aim to the high side</h3><p>The arrows point downhill, and the ball turns that way. More arrows, more turn. The red tag counts in cups from the edge of the hole: "1 cup left" is one hole's width outside the left edge.</p></li>
       <li><h3>3. Take the fewest putts</h3><p>Stop within 2 feet and we give you the next one: it adds one putt.</p></li>
       <li><h3>4. See who you putted like</h3><p>Your first round each day counts. Send it to a friend, and come back for new greens tomorrow.</p></li>
     </ol>
@@ -259,11 +261,12 @@ greens.js is the model. The parts between "slot" comments and the search answers
       <details class="fold" id="reading"><summary>Read a green: the count, the pace and the help</summary>
         <h3>The putt</h3>
         <ul>
-          <li><b>Pace.</b> On level ground the ball reaches the dot with a foot to spare. Uphill, pull farther: about a foot for each inch of rise. Downhill, pull that much less. The dot shows its distance and its rise or fall from the ball, and how far to the side of the cup you aim.</li>
+          <li><b>Pace.</b> On level ground the ball reaches the dot with a foot to spare. Uphill, pull farther: about a foot for each inch of rise. Downhill, pull that much less. The dot shows its distance and its rise or fall from the ball, and where your line points.</li>
+          <li><b>Cups or inches.</b> The button beside the grid picks how the tag and the words after a miss read. A cup is 4¼ inches. "Center" and "Inside left" are inside the hole, and "Left edge" is on its rim. After that, count cups from the edge, as most caddies do. Inches count from the middle of the hole.</li>
           <li><b>With a keyboard.</b> Left and right arrows aim, up and down set the distance, Shift takes bigger steps, Enter putts.</li>
           <li><b>Two feet is a gimme.</b> Stop inside the dashed ring and one putt is added. From farther away you putt again. Nine putts is the most for one hole.</li>
           <li><b>Show the line</b> draws the first half of a putt that goes in, once a round.</li>
-          <li><b>After a miss</b> the pink dots show a putt that goes in. The words say how far off your pace and aim were, in feet and in inches at the hole. Missed low means it broke away below the hole, so play more break. Missed high means the reverse.</li>
+          <li><b>After a miss</b> the pink dots show a putt that goes in. The words say how far off your pace and aim were, in feet and in cups or inches at the hole. Missed low means it broke away below the hole, so play more break. Missed high means the reverse.</li>
         </ul>
         <h3>The count</h3>
         <p>Each square of the grid is 3 feet wide and holds one arrow for every 1% of slope, up to four. Count the squares from ball to cup. A sideways arrow counts one and a diagonal one counts half. An arrow along your line counts nothing. Then aim to the high side of the cup for each arrow: an inch inside 8 feet, an inch and a half from 8 to 14, and two and a half inches past that. A longer putt breaks more for the same slope. Practice walks you through it on three putts.</p>
