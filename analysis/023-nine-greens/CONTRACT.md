@@ -244,7 +244,7 @@ The curve draws straight lines between these points and runs its end lines on:
 - The middle of the misses, 1.5 ft, is a typical average for the simulated players who read the break, 1.3 to 1.7 ft on the regular nine (`tune.mjs levels`). The old middle, 2.5 ft, gave nearly every one of them the best number of their putts.
 - The number alone picks the name.
 - A round with more putts never reads better than one with fewer on the same day, whatever the misses. The misses are worth 0.9 of a putt at most.
-- The points from the Tour to a 15 handicap come from `expected_putts`, so they move with it. The points past 15 are ours, and the page says so in a fold.
+- Under row 1 the points from the Tour to a 15 handicap come from `expected_putts`, and the points past 15 are ours. Under row 2 all of the scale is ours, since the game is easier than a real green. The page says so in every place that explains the scale.
 - `shift` is 0 but on a regular nine whose 9th is a famous putt.
 - **What the page says about it.** "You putted like", in the past tense, about this round. No disclaimer beside the result (Sunny, 2026-12-30). The fold prints the scale beside what real golfers take, with the word estimate on the second.
 - **The reasons for the scale need a results file.** The spec's figures from 900 simulated rounds (80 of 100, 7 to 23 of 100) come from a script that is not in the repo. The page prints neither them nor a claim that rests on them ("would call most rounds a Tour pro or past 30") unless `export.py` writes the run to `results/`. That scratch and a 30 handicap sit about 1.5 putts apart needs nothing new: R1 gives it.
