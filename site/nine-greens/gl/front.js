@@ -214,13 +214,14 @@ export function withDepth(canvas, flat) {
       }
     },
     resize() {
-      const changed = flat.resize();
-      if (changed && deep) {
+      if (!flat.resize()) return false;
+      if (deep) {
         deep.size(canvas.clientWidth, canvas.clientHeight);
         deep.refit();
-        if (live) paint(performance.now());
       }
-      return changed;
+      if (live) paint(performance.now()); // the lines wait while the camera is on its way back, so the 2D view's last frame is an old one
+      else flat.draw(frame);
+      return true;
     },
     /** Without a frame it paints the last one again. */
     draw(next) {
