@@ -1,0 +1,63 @@
+# Nine Greens: the evaluator's checks
+
+Written by the evaluator of the build session, 2026-12-31. Each check runs on any checkout with `--root <checkout>`. None of them sends anything anywhere: the clock, the browser's memory and the score service are stand-ins.
+
+| Command | What it does | Time |
+|---|---|---|
+| `node eval/nine-greens/players.mjs` | four simulated players on 28 nines, The Major and 19 famous putts, and the thumb's room | 70 s |
+| `node eval/nine-greens/play.mjs` | plays the game by touch, mouse and keyboard and compares each putt with the model | 2 min |
+| `node eval/nine-greens/faults.mjs` | puts faults into a copy and runs the case that should see each | 3 min |
+| `node eval/nine-greens/speed.mjs --gate` | frame times at 4x slowdown, page weight, heap over four rounds | 1 min |
+| `node eval/nine-greens/look.mjs --out <folder>` | the pictures to judge by eye | 40 s |
+| `WEBKIT_FROM=<folder> node eval/nine-greens/webkit.mjs` | three holes in WebKit | 40 s |
+| `node --test site/nine-greens/tests/*.test.mjs`, `pytest analysis/023-nine-greens/tests` | the contract | 15 s |
+
+## The baseline
+
+The old game, at 8043cef. All of it is in `baseline.json`. The players are guesses about people: no real thumb was measured.
+
+| Putt | Thumb room, mean and median px | First-timer holes | Regular | Good reader | Perfect read, 2 px |
+|---|---|---|---|---|---|
+| 8 ft | 5.3, 6.1 | 26% | 58% | 84% | 79% |
+| 14 ft | 2.8, 2.8 | 5% | 12% | 31% | 44% |
+| 25 ft | 1.5, 1.5 | 2% | 7% | 14% | 25% |
+| 35 ft | 1.3, 1.2 | 1% | 3% | 19% | 25% |
+
+| | Regular nine, putts (se) | Three putts or more, of 100 holes | The Major | Famous putts |
+|---|---|---|---|---|
+| First-timer | 18.17 (0.04) | 14.8 | 20.17 | 2.16 |
+| Regular | 15.54 (0.04) | 1.7 | 16.75 | 1.77 |
+| Good reader | 13.19 (0.04) | 0.0 | 14.52 | 1.53 |
+| Perfect read, shaky thumb | 12.55 (0.04) | 0.0 | 13.94 | 1.51 |
+
+At phone size with the processor slowed 4 times, five rolls ran at a median of 60 frames a second and the worst frame took 83 ms. A first visit loads 37 files, 599 KB unpacked. The heap holds 9 MB after four rounds. This machine has no graphics chip, so nothing here says how fast a real phone is.
+
+## How each check was shown to fail
+
+"Old page" is 8043cef. "Fault" is a line changed in a copy, by `faults.mjs`.
+
+| Check | What it catches | Shown to fail on |
+|---|---|---|
+| players: thumb room, putts, three-putts, names | an aim too fine for a thumb, a game too hard or automatic | old page: 2.8 px at 14 ft, 18.17 putts, 14.8% |
+| rules.test: the row for a day and a key, frozen rows, The Major stays hard | two difficulties in one day | old page: no `rulesFor` |
+| rules.test and test_contract_rules: every old number stands (`row1.json`) | an old round scored by new rules | old page has no row to name. The unnamed half passes there, as it should |
+| rules.test: pace and aim apart | words that cannot change unit | old page: no `paceText` |
+| pull.test: room at 14 and 25 ft, called off, Escape, reach of every putt | the target, a pull with no way out, a putt no thumb can reach | old page: no `pullAim`, no `onCancel` |
+| cups.test: each word at each edge, both sides, away | a wrong word, a flipped side, "good" for a far miss | old page: no `cups.js`. A draft of `moveWords(null)` said "good" and was caught |
+| cups.test: no help gives the aim away | the hint Sunny took out | the older page's own words, inside the test |
+| sound.test: silent until a tap, no node on each frame | audio set up on load, a leak in the roll | old page: no `sound.js` |
+| memory.test: settings, the rules a round keeps | a forgotten switch, a half-played round that changes its rules | old page: undefined |
+| test_contract_parity: rolls and levels under each row | Python and JavaScript apart on the new rules | old page: no `RULES` |
+| play: rounds by touch, mouse, keyboard on four screens | a wrong count, an aim that is not `pullAim`, a wrong gimme | faults: a putt added, a turn of 0.02, a gimme from 4 ft, a gimme in The Major |
+| play: reload in mid-roll, on the last putt | a putt taken back | fault: kept when the ball stops |
+| play: called off, phone and desk | a pull with no way out | old page: it scolds, and Escape putts |
+| play: turning the phone, a hidden tab | a lost or doubled stroke | faults: the hole starts again, the roll is dropped |
+| play: the day of the change, a friend's link, past midnight | mixed rules, a lost card, a lost round | old page keeps no rules. Faults: card dropped, past day counts, round thrown away |
+| play: old rounds keep their level | history worked out again | fault: `h` made again |
+| play: no rank that day, all of it the day after, sent once | a mixed ranking, a round lost or sent twice | old page ranks. Faults: never comes back, sent twice |
+| play: the tag, the switch, the words after a miss | a tag that is not the player's own line | old page: inches, no switch |
+| play: sound | sound before the tap, a setting forgotten, a download | old page: no button |
+| play: no words give the aim away, 27 holes | the hint in any line of help | faults: "It breaks to the left", "Level, breaks right" |
+| play: 12 controls, thumb-sized help | a crowded first screen | fault: five more buttons |
+| play: blocked storage, Practice counts for nothing | a page that needs storage, a lesson in the record | faults: storage trusted, Practice kept |
+| speed | slow rolls, a growing heap | shown with PR 2 |

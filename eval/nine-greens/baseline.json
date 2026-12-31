@@ -1,4 +1,5 @@
 {
+ "note": "The old game at 8043cef. players.mjs and speed.mjs write these numbers. Do not write them again from newer code.",
  "day": "20270110",
  "rules": {
   "key": 1,
@@ -510,5 +511,75 @@
    },
    "levels": {}
   }
- ]
+ ],
+ "speed": {
+  "view": "default",
+  "load": 2.8,
+  "rolls": [
+   {
+    "hole": 1,
+    "holed": true,
+    "frames": 189,
+    "medianMs": 16.7,
+    "p95Ms": 16.7,
+    "worstMs": 66.6
+   },
+   {
+    "hole": 4,
+    "holed": true,
+    "frames": 332,
+    "medianMs": 16.7,
+    "p95Ms": 16.8,
+    "worstMs": 50
+   },
+   {
+    "hole": 8,
+    "holed": true,
+    "frames": 331,
+    "medianMs": 16.7,
+    "p95Ms": 16.8,
+    "worstMs": 83.4
+   },
+   {
+    "hole": 4,
+    "holed": false,
+    "frames": 389,
+    "medianMs": 16.7,
+    "p95Ms": 16.8,
+    "worstMs": 50
+   },
+   {
+    "hole": 9,
+    "holed": true,
+    "frames": 303,
+    "medianMs": 16.7,
+    "p95Ms": 16.8,
+    "worstMs": 83.3
+   }
+  ],
+  "weight": {
+   "files": 37,
+   "totalKb": 599,
+   "scriptKb": 243,
+   "dataKb": 158
+  },
+  "heapMb": [
+   [
+    9,
+    4698
+   ],
+   [
+    9.2,
+    4700
+   ],
+   [
+    9.2,
+    4700
+   ],
+   [
+    9.3,
+    4716
+   ]
+  ]
+ }
 }
