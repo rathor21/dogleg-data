@@ -97,7 +97,6 @@ Cut to the lesson. The full text is in this file's history, at `8043cef`.
 - This undoes two of "The read fixes" above: the line of help that prints the number for the putt, and the side on a level putt. "Level" alone misled because it read as "no break". "Level with the cup" can only mean height.
 - Practice still coaches the aim, since it is a lesson and nothing counts.
 - The level scale was set with simulated players who follow the count. Without the number on screen, real scores may run higher. Check the scale against the first real rounds.
-- `node scripts/org/check.mjs nine-greens`: 57 data files match, parity OK, 427 tests passed, the page in 102 states. `nine-greens-check.mjs`: 139 states, 0 problems. `measure.mjs --gate` passed. Full rounds by phone and by keyboard ended in PASS, and the coached putts in Practice still go in.
 
 ## The story of a famous putt fits its rows
 
