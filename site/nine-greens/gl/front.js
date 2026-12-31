@@ -1,6 +1,6 @@
-// The one view play.js talks to. The 2D view is on screen from the first moment and stays the truth: it takes the pointer, sets the
-// aiming camera and, once 3D runs, draws the arrows, the aim line and the numbers over it. The 3D view comes in behind it when it is
-// warm and quick enough, in a quiet moment, and leaves at the first sign of trouble.
+// The one view play.js talks to. The 2D view is the truth: it takes the pointer, sets the aiming camera and draws the arrows, the aim
+// line and the numbers, over the 3D green where that runs. The first green is covered until 3D is warm, has failed or is late. Late 3D
+// comes in with the next hole, so no hole changes its look. It leaves at the first sign of trouble.
 //
 // In the address: ?view=2d or ?view=3d, ?q=0 to 4 for one level that holds, ?fps=1 for the counts. ?view=3d takes a software renderer
 // and still steps down. ?q holds even when frames are slow. Both fall back when 3D cannot run at all.
@@ -8,7 +8,7 @@ import { GL_ON } from "./on.js";
 import { BUDGET, over } from "./budget.js";
 import { KEY, LIMITS, TRIAL, createQuality, readLevel, writeLevel } from "./quality.js";
 
-const FADE_MS = 350, PACE_FRAMES = 14, REST_MS = 400, AGAIN_MS = 1500, SLICE_MS = 5;
+const PACE_FRAMES = 14, REST_MS = 400, AGAIN_MS = 1500, SLICE_MS = 5;
 const today = () => Math.floor(Date.now() / 864e5);
 const rolls = (f) => f?.phase === "roll" || f?.phase === "cup";
 const nextFrame = () => new Promise((done) => requestAnimationFrame(done));
@@ -28,8 +28,11 @@ export function wishes(search) {
 
 /** `flat` is the 2D view on `canvas`. Returns a view with the same parts that also knows 3D. */
 export function withDepth(canvas, flat) {
-  const wish = wishes(location.search), stay = remembered(), still = matchMedia("(prefers-reduced-motion: reduce)");
+  const wish = wishes(location.search), stay = remembered(), file = !GL_ON || wish.off || (stay === 0 && !wish.any) ? null : import("./view3d.js");
+  file?.catch(() => {}); // load() hears of it
+  const early = file && pace(); // while the greens load, so nobody waits for it
   let deep = null, land = null, live = false, look = null, frame = null, quality = null, last = 0, losses = 0, loading = false, begun = false, looping = 0, owed = false;
+  let waits = false, patience = 0, due = null; // the green is covered, the timer that ends it, and the hole 3D was too late for
   const seen = { view: "2d", why: "", level: 0, frames: [], worst: 0, pace: 0, loadMs: 0, sliceMs: 0, trials: {}, counts: null, cam: null };
   const meter = wish.fps ? createMeter(canvas, seen, BUDGET) : null;
 
@@ -37,14 +40,23 @@ export function withDepth(canvas, flat) {
 
   const quiet = () => frame?.phase === "aim" && !frame.aim && !document.hidden;
 
+  /** Covers the green while 3D loads, within the budget. In a hidden tab the time starts again. */
+  function cover(on) {
+    clearTimeout(patience);
+    waits = on;
+    canvas.parentElement.toggleAttribute("data-wait", on);
+    if (on && !wish.any) patience = setTimeout(() => cover(document.hidden), BUDGET.loadMs);
+  }
+
   async function load() {
     if (loading || deep || live) return;
     loading = true;
     try {
       const began = performance.now();
-      seen.pace = await pace();
+      seen.pace = await early;
+      if (seen.pace > LIMITS.mostMs) seen.pace = await pace(); // that may be the page loading
       if (seen.pace > LIMITS.mostMs && !wish.any) return leave("the 2D view is slow here too");
-      const { createDeep } = await import("./view3d.js");
+      const { createDeep } = await file;
       quality = createQuality({ start: stay, pinned: wish.pinned, pace: seen.pace, asked: wish.any });
       land = Object.assign(document.createElement("canvas"), { id: "land" });
       land.setAttribute("aria-hidden", "true");
@@ -63,9 +75,10 @@ export function withDepth(canvas, flat) {
       }
       if (!(await rate(mine))) return;
       seen.loadMs = Math.round(performance.now() - began);
-      const putt = look.ball, late = !wish.any && seen.loadMs > BUDGET.loadMs; // too late for the putt on screen: that one stays 2D
-      do await calm(); while (deep === mine && late && look.ball === putt);
-      if (deep === mine) enter();
+      await calm(); // a frame of its own
+      if (deep !== mine) return;
+      if (waits) enter();
+      else due = look.hole;
     } catch (e) {
       leave(e.message, losses || land?.getContext("webgl2")?.isContextLost() ? null : 0);
     } finally {
@@ -73,7 +86,7 @@ export function withDepth(canvas, flat) {
     }
   }
 
-  /** The usual time from one frame of this screen to the next, with the 2D view alone. */
+  /** The usual time from one frame of this screen to the next, without 3D. */
   async function pace() {
     const gaps = [];
     for (let k = 0, t = await nextFrame(); k < PACE_FRAMES; k++) {
@@ -117,13 +130,14 @@ export function withDepth(canvas, flat) {
   function enter() {
     canvas.before(land);
     live = true;
+    due = null;
+    cover(false);
     Object.assign(seen, { view: "3d", why: "", level: deep.level, counts: deep.counts, cam: deep.cam });
     deep.size(canvas.clientWidth, canvas.clientHeight);
     deep.show(look);
-    deep.draw(frame, performance.now());
-    flat.over(true, still.matches ? 0 : FADE_MS);
-    flat.draw(frame);
-    view.entered?.();
+    flat.over(true);
+    view.entered?.(); // an opening is the first picture
+    paint(performance.now());
     loop();
   }
 
@@ -131,7 +145,8 @@ export function withDepth(canvas, flat) {
   function leave(why, level = null) {
     const was = live, old = deep;
     live = false;
-    deep = null;
+    deep = due = null;
+    cover(false);
     Object.assign(seen, { view: "2d", why, level: 0, cam: null });
     if (was) {
       flat.over(false);
@@ -145,7 +160,7 @@ export function withDepth(canvas, flat) {
     return false;
   }
 
-  /** The browser took the GPU away. The round goes on in 2D at once. 3D gets one more try, from the start, on the next quiet putt. */
+  /** The browser took the GPU away. The round goes on in 2D at once. 3D gets one more try, for the next hole. */
   function lost(e) {
     e.preventDefault();
     leave("the context was lost");
@@ -167,10 +182,8 @@ export function withDepth(canvas, flat) {
     looping = requestAnimationFrame(function step(now) {
       looping = 0;
       if (!live) return;
-      const fading = flat.fading();
       if (owed || !deep.settled()) paint(now);
-      else if (fading) flat.draw(frame);
-      if (live && (fading || !deep.settled())) loop();
+      if (live && !deep.settled()) loop();
     });
   }
 
@@ -206,10 +219,13 @@ export function withDepth(canvas, flat) {
     get glides() { return live; },
     /** The 3D view while it runs. */
     get deep() { return live ? deep : null; },
+    /** True while the green is covered and no putt may be hit. */
+    get waits() { return waits; },
     settled: () => !live || deep.settled(),
     show(next) {
       look = next;
       flat.show(next);
+      begin();
       if (!deep || flat.cam.close) return; // a cut to the cup is the 2D view's own
       try {
         deep.show(next);
@@ -232,8 +248,8 @@ export function withDepth(canvas, flat) {
       const now = performance.now(), again = !next, rolled = rolls(frame);
       frame = next ?? frame;
       if (!frame) return;
+      if (due && due !== look.hole && frame.phase === "aim") enter();
       if (!live) flat.draw(next);
-      if (!live && frame.phase === "aim") begin();
       if (live && rolls(next)) time(now);
       else if (live && rolled && !again) judge();
       if (live) {
@@ -266,13 +282,12 @@ export function withDepth(canvas, flat) {
     paint(performance.now());
   }
 
-  /** Loads once the page has done its own work. */
+  /** Loads for the first putt there is to see. */
   function begin() {
-    if (begun || !GL_ON || wish.off || (stay === 0 && !wish.any)) return;
+    if (begun || !file) return;
     begun = true;
-    const go = () => (globalThis.requestIdleCallback ?? ((fn) => setTimeout(fn, 200)))(() => load(), { timeout: 1500 });
-    if (document.readyState === "complete") go();
-    else addEventListener("load", go, { once: true });
+    cover(true);
+    load();
     canvas.addEventListener("pointerdown", handOn);
     canvas.addEventListener("keydown", handOn);
     document.addEventListener("visibilitychange", () => {

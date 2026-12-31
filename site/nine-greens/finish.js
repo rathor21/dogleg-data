@@ -6,10 +6,9 @@ const KEY = "dd-nine-greens-opening"; // the last day the opening ran
 const LONGEST = { fireworks: 3500, opening: 1400 }; // ms. A show whose frames stop coming ends all the same
 const TOUCH = ["pointerdown", "keydown"]; // what ends the opening
 const LATE_MS = 1500; // from the start of the 3D work: a file that takes longer is not waited for
-const VEIL_MS = 260; // the 2D picture fades off the lines
 
 /** `quiet()` is true while the player is doing nothing: programs are built then. */
-export function createFinish({ scene, sound, view, quiet }) {
+export function createFinish({ scene, sound, quiet }) {
   const game = document.getElementById("game"), still = matchMedia("(prefers-reduced-motion: reduce)"), may = () => !still.matches && !document.hidden;
   let end = null, turn = 0, sparks = null;
 
@@ -89,19 +88,11 @@ export function createFinish({ scene, sound, view, quiet }) {
     const { deep } = scene;
     if (!may() || !deep?.opening || seen() === day) return;
     try { localStorage.setItem(KEY, day); } catch { return; }
-    // The last 2D picture goes over the lines and fades.
-    const veil = view.cloneNode();
-    veil.removeAttribute("id");
-    veil.className = "sparks";
-    veil.getContext("2d").drawImage(view, 0, 0);
     run("opening", (done) => {
-      view.after(veil);
-      veil.animate({ opacity: [1, 0] }, { duration: VEIL_MS, fill: "forwards" });
       deep.play(deep.opening(done));
       for (const type of TOUCH) addEventListener(type, stop, { capture: true, passive: true });
       return () => {
         for (const type of TOUCH) removeEventListener(type, stop, { capture: true });
-        veil.remove();
         deep.play(null);
         scene.draw();
       };

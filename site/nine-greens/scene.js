@@ -56,7 +56,7 @@ export const createScene = (canvas, tag) => withDepth(canvas, createFlat(canvas,
 
 function createFlat(canvas, tag) {
   const c = canvas.getContext("2d");
-  let above = false, ghost = null, clean = false; // drawn over the 3D view, the last 2D picture as it fades, and nothing on the canvas
+  let above = false, clean = false; // drawn over the 3D view, and nothing on the canvas
   let W = 0, H = 0, dpr = 1, look = null, cam = null, still = null, net = null, frame = null;
   const aimed = steadyAim();
   let tagSpot = null; // where the dot's numbers sit: left, right, under or over it
@@ -387,7 +387,7 @@ function createFlat(canvas, tag) {
       c.scale(zoom, zoom);
       c.translate(-to[0], -to[1]);
     }
-    if (above) underlay();
+    if (above) c.clearRect(0, 0, W, H);
     else c.drawImage(still, 0, 0, W, H);
     if (f.phase === "cup") return drawCup(f.at, f.drop);
     if (!look.major && f.phase !== "rest") gimmeRing(zoom);
@@ -402,27 +402,12 @@ function createFlat(canvas, tag) {
     if (!f.holed) drawBall(f.at, zoom);
   }
 
-  /** Nothing under the lines but the 3D view, and for a moment the last of the 2D picture. */
-  function underlay() {
-    c.clearRect(0, 0, W, H);
-    if (!ghost) return;
-    c.globalAlpha = Math.max(0, 1 - (performance.now() - ghost.from) / ghost.ms);
-    if (c.globalAlpha > 0) c.drawImage(ghost.picture, 0, 0, W, H);
-    else ghost = null;
-    c.globalAlpha = 1;
-  }
-
   return {
     wipe,
-    fading: () => ghost !== null,
-    /** On: the 3D view is behind this one from now, and the 2D picture fades over `ms`. Off: this is the whole picture again. */
-    over(on, ms = 0) {
+    /** On: the 3D view is behind this one from now. Off: this is the whole picture again. */
+    over(on) {
       above = on;
-      ghost = null;
-      if (!on) return look && rebuild();
-      if (!ms) return;
-      ghost = { picture: Object.assign(document.createElement("canvas"), { width: canvas.width, height: canvas.height }), from: performance.now(), ms };
-      ghost.picture.getContext("2d").drawImage(canvas, 0, 0);
+      if (!on && look) rebuild();
     },
     get cam() { return cam; },
     get height() { return H; },

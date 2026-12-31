@@ -81,7 +81,7 @@ test("the files of the shows are small, and the page asks for them late", () => 
 test("a player in 2D loads nothing of the 3D view", async () => {
   const words = {}, media = { matches: false };
   Object.assign(globalThis, { matchMedia: () => media, localStorage: { getItem: () => null, setItem: (k, v) => { words[k] = v; } }, document: { hidden: false, getElementById: () => ({ dataset: {} }), addEventListener() {} } });
-  const { createFinish } = await import("../finish.js"), scene = { deep: null }, finish = createFinish({ scene, sound: {}, view: {}, quiet: () => true });
+  const { createFinish } = await import("../finish.js"), scene = { deep: null }, finish = createFinish({ scene, sound: {}, quiet: () => true });
   finish.open("20270110", () => true);
   finish.tee();
   assert.deepEqual(words, {});

@@ -58,6 +58,8 @@ const FINISH = [
 ];
 // Faults for the 3D view, seen by green3d.mjs. Run them with --deep.
 const DEEP = [
+  ["the first green is not covered while 3D loads", "first hole comes up", "gl/front.js", /cover\(true\);/, ""],
+  ["late 3D comes in at once", "3D view comes late", "gl/front.js", /else due = look\.hole;/, "else enter();"],
   ["the eye sinks into the ground", "holes", "gl/camera.js", /eye\[2\] = ez;/, "eye[2] = ez - 1;", "--files famous-s"],
   ["a lost context is not noticed", "context is lost while the player aims", "gl/front.js", /land\.addEventListener\("webglcontextlost", lost\);/, ""],
   ["a shader that fails stops the page", "a shader that does not link", "gl/front.js", /leave\(e\.message, losses[^;]*;/, "throw e;"],

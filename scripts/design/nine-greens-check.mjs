@@ -3,6 +3,7 @@
 // It fails if a first visit has no arrows on hole 1, if the row of games sits under the green or moves from one to another, or if the share button of a result
 // starts below the first screen, or if the source line leaves the screen of a phone held sideways, or if the story of any famous putt moves the rows under it, or if the story of an old putt calls it today's,
 // or if the first heading of a phone leaves the screen when the web fonts do not load, or takes two rows when they do. On a phone it also opens the maps, goes back to the putt, and holes a putt to tap on to the next.
+// After that putt "Next hole" must sit on the green and on the screen, at every size.
 
 import { openSite, siteText } from "./page-check.mjs";
 
@@ -28,7 +29,7 @@ await Promise.all(GAMES.map(async (query) => {
     if (seen.games > seen.main) say(`the row of games is under the ${seen.share ? "result" : "green"}, at ${seen.games} px`);
     if (seen.wide.length) say(`${seen.wide.join(", ")} wider than its box`);
     if (seen.share > height) say(`the share button starts at ${seen.share} px`);
-    if (width < 861 && seen.next > height) say(`the row for "Next hole" ends at ${seen.next} px`);
+    if (width < 861 && seen.next > height) say(`the row of help ends at ${seen.next} px`);
     tops.get(size).set(query, seen.games);
   }
 }));
@@ -105,13 +106,31 @@ if (greens.practiced === greens.gridOff) site.problems.push("hole 1: turning the
 if (greens.first !== greens.practiced) site.problems.push("hole 1: a first visit does not show the arrows a later one does");
 
 // The first practice putt: 8 feet, straight and uphill.
-await page.setViewport({ width: 390, height: 844 });
-await new Promise((done) => setTimeout(done, 100)); // the green is drawn again at this size
-const green = await (await page.$("#view")).boundingBox(), x = green.x + green.width / 2, y = green.y + green.height / 2;
-await page.mouse.move(x, y);
-await page.mouse.down();
-await page.mouse.move(x, y + green.height * 0.32, { steps: 5 });
-await page.mouse.up();
+async function holeOut(on) {
+  await on.setViewport({ width: 390, height: 844 });
+  await new Promise((done) => setTimeout(done, 100)); // the green is drawn again at this size
+  const green = await (await on.$("#view")).boundingBox(), x = green.x + green.width / 2, y = green.y + green.height / 2;
+  await on.mouse.move(x, y);
+  await on.mouse.down();
+  await on.mouse.move(x, y + green.height * 0.32, { steps: 5 });
+  await on.mouse.up();
+  return { x, y };
+}
+const done = await site.open("nine-greens/?m=practice", 390);
+await done.waitForSelector('#play[data-phase="aim"]:not([data-wait])');
+await holeOut(done);
+await done.waitForSelector("#next:not([hidden])", { timeout: 5000 });
+for (const [width, height] of [...SIZES, ...SIDEWAYS]) {
+  await done.setViewport({ width, height });
+  const { top, bottom, green, hit } = await done.evaluate(() => {
+    scrollTo(0, 0);
+    const [r, g] = ["next", "play"].map((id) => document.getElementById(id).getBoundingClientRect());
+    return { top: r.top, bottom: r.bottom, green: [g.top, g.bottom], hit: document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.id };
+  });
+  if (top < green[0] || bottom > green[1] || bottom > height || hit !== "next") site.problems.push(`${width} x ${height}: "Next hole" runs from ${Math.round(top)} to ${Math.round(bottom)} px, on a green from ${green.map(Math.round).join(" to ")}, under ${hit}`);
+}
+
+const { x, y } = await holeOut(page);
 await page.waitForSelector("#next:not([hidden])", { timeout: 5000 }).catch(() => site.problems.push("the first practice putt never showed its Next button"));
 await page.mouse.click(x, y);
 if ((await page.$eval("#sign-hole", (el) => el.textContent)) !== "1") site.problems.push("a tap right after the putt went in skipped the words");

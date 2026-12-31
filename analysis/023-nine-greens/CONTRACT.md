@@ -71,6 +71,11 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 
 - "The finish" below is new: fireworks for two rare moments, and an opening on the first hole of the day.
 
+**Amended 2026-12-31, asked for by Sunny**, after the first hole changed from 2D to 3D on screen.
+
+- "The 3D view" and "The opening": the first green stays covered until its 3D view is ready, and no hole changes view while it is played.
+- "Next hole" sits on the green. Item 11 of "The page".
+
 ## Corrections to the spec
 
 1. **Expected putts above a 10 handicap.** The spec's table (16.73 / 16.93 / 17.18 / 17.24 at 15 to 30) does not follow from the rule it states. The source for three-putts from 20 feet and out (015 S11) prints three groups, 1-5, 6-10 and 11-15, and says "not given" past 15. The rule is now: put each group at its middle (3, 8, 13), draw straight lines between them, and hold the end values outside. The table under "Reference values" replaces the spec's.
@@ -223,7 +228,9 @@ A target may move if it makes the game feel automatic. The PR gives the numbers 
 
 ### The 3D view
 
-WebGL2 draws the green where a device keeps up. The 2D view draws it everywhere else, and the page works before the 3D view has loaded.
+WebGL2 draws the green where a device keeps up. The 2D view draws it everywhere else.
+
+**One look a hole.** While the 3D view loads, the mascot runs across the covered green and no putt can be hit. The cover goes when 3D is ready or has failed, and after 4 s at the latest. A 3D view that is late, or back after a lost context, comes in with the next hole. Only trouble takes a hole from 3D to 2D. `?view=3d` waits without a limit.
 
 **The same game.** One pull gives the same putt, score and resting place in both views. While the player aims, a point on the ground lands on the same pixel in both, to 1 px, and the camera is still. After a miss the 3D camera comes back to that view, and a thumb that goes down before it is back gets it at once.
 
@@ -244,7 +251,7 @@ WebGL2 draws the green where a device keeps up. The 2D view draws it everywhere 
 | Textures, with their smaller copies | 8 MB |
 | Buffers | 2 MB |
 | Files in `gl/`, unpacked | 90 KB, and no library |
-| From the start of loading to the 3D view | 4 s, or the putt stays 2D |
+| From the start of loading to the 3D view | 4 s, or the hole stays 2D |
 | New memory for each frame of a roll | 10 KB |
 
 - Shaders are built and textures are up before the 3D view shows. Nothing of it is built during a roll.
@@ -262,7 +269,7 @@ WebGL2 draws the green where a device keeps up. The 2D view draws it everywhere 
 While one of these runs, `#game` has `data-show="fireworks"` or `data-show="opening"`. It is gone when the show is over.
 
 - **Fireworks** for two moments and no other: a one-putt on the famous 9th of the regular nine, and a counted round with fewer putts than every counted round of that game before it. A first round is no best round, and a tie is none. Neither is the first round under easier rules: a best needs an earlier round under the same rules, and it beats the rounds under the others too. The result then says "Your fewest putts yet." Never in a replay, an example, another day's nine or Practice.
-- **The opening.** On hole 1 of today's nine, once a day for each browser, survey lines turn into grass in the 3D view. It takes about a second, 1.5 at most. A thumb, a click or a key ends it at once, and a pull that starts during it is a putt like any other. The 2D view has none, and it never waits for the 3D view.
+- **The opening.** On hole 1 of today's nine, once a day for each browser, survey lines turn into grass in the 3D view. It takes about a second, 1.5 at most. A thumb, a click or a key ends it at once, and a pull that starts during it is a putt like any other. The 2D view has none. The lines are the first picture of the hole: no finished green shows before them.
 - Neither covers a button, the words or the ball for longer than it runs, and fireworks last 4 seconds at most. "Next hole" and "See my score" work from the first moment.
 - Reduced motion: neither runs.
 - The share card, the page's still and the home page's still show the view as players now see it.
@@ -379,7 +386,7 @@ The spec's "Page outline", "How a round goes" and "The result" stand. The gate a
 8. Storage blocked: the game plays and forgets.
 9. Before the calendar's first day the page shows the first day. On a Saturday the course line, the result and the share text all speak of the mix.
 10. Without JavaScript: the question, a plain sentence and the table of putts for handicaps 0 to 30.
-11. The first-screen limit of 12 controls holds in play, after a round, in The Major and in Practice. The row of help holds the switch for cups or inches.
+11. The first-screen limit of 12 controls holds in play, after a round, in The Major and in Practice. The row of help holds the switch for cups or inches. After a hole, "Next hole" is on the green and on the first screen at every size.
 12. On the day a row of rules starts, from row 2 on, scores from both games can sit in the service's totals. So for that day the page shows no rank line, no chart of everyone's putts, no one-putt counts on the card and no "Top N%" in the share text, in every mode. The round still counts, goes out once with the four fields and joins the streak. The day after, all of it is back. A friend's card still compares putts, on any day.
 
 What the page must say: the slopes are an estimate from a survey with 1 m steps; the hole locations are ours; the ground is drawn 2.5 times steeper; what is sent, beside the rank, with the switch; the credits and the license link; "Not connected with any golf course." What it must never say: that the game measures real putting, what the reader's handicap is ("your handicap is 12", "you are a 12"), that the scale comes from data on golfers, that a rank is data on real golf, or what a putt plays like. In play the rise reads "Uphill 3 in", "Downhill 4 in", "Level", or "Level" with the side it breaks to. Practice may say where to pull the dot and why.

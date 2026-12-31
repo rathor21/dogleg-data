@@ -135,6 +135,7 @@ const cases = [];
 const add = (name, run) => cases.push([name, run]);
 const isFlat = async (v, faults, why) => { const s = await seen(v); if (s.view !== "2d") faults.push(`it shows ${s.view} after ${why}`); if (s.land !== 1) faults.push(`${s.land} canvases are left on the green`); return s; };
 
+const SMALL = [320, 568, true]; // at this size the machine draws quick enough to be given 3D
 /** The page as a phone with a graphics chip gets it, with nothing asked for in the address. `window.__stage` lists what the green showed, frame after frame, as [hole, "2d" or "3d"]. */
 const CHIP = `(() => {
   const get = HTMLCanvasElement.prototype.getContext, ask = WebGL2RenderingContext.prototype.getParameter;
@@ -151,22 +152,13 @@ const CHIP = `(() => {
   };
   look();
 })();`;
-const LATE = `(() => {
-  const P = WebGL2RenderingContext.prototype, { getExtension, getProgramParameter } = P; // shaders that take 8 seconds to build
-  P.getExtension = function (name) { return name === "KHR_parallel_shader_compile" ? { COMPLETION_STATUS_KHR: 0x91B1 } : getExtension.call(this, name); };
-  P.getProgramParameter = function (p, k) { return k === 0x91B1 ? performance.now() > 8000 : getProgramParameter.call(this, p, k); };
-})();`;
-for (const [what, before, want] of [
-  ["the first hole comes up in 3D, with no 2D picture before it", "", ["1 3d"]],
-  ["3D that is late leaves the hole in 2D and comes with the next one", LATE, ["1 2d", "2 3d"]],
-]) add(what, async (faults) => {
-  const v = await site.visitor({ day: DAY, before: CHIP + before, size: [320, 568, true], kept: memoryOf() }); // a small green, or this machine is too slow for 3D
-  await v.open("?fps=1"); // a level in the address would ask for 3D, and that is waited for however late
+add("the first hole comes up in 3D, with no 2D picture before it", async (faults) => {
+  const v = await site.visitor({ day: DAY, before: CHIP, size: SMALL, kept: memoryOf() });
+  await v.open("?fps=1");
   await v.until(["aim"]);
-  await sleep(before ? 9500 : 4000);
-  if (before) { const me = await player(m, v, { day: DAY }); while (!me.card.length) await me.onward((await me.putt()).down); await sleep(1000); faults.push(...me.faults); }
+  await sleep(1000);
   const stage = await v.page.evaluate(() => window.__stage);
-  if (stage.join() !== want.join()) faults.push(`the green showed ${stage.join(", then ")}, not ${want.join(", then ")}`);
+  if (stage.join() !== "1 3d") faults.push(`the green showed ${stage.join(", then ")}`);
   faults.push(...v.errors);
   await v.close();
   return stage.join(", then ");
@@ -266,23 +258,26 @@ add("falls back: the 3D files do not load, and the round starts without them", a
   faults.push(...me.faults, ...v.errors);
   await broken.close();
 });
-add("the 3D view comes late: the putt on screen stays 2D, and a pull is never cut into", async (faults) => {
-  const slow = await openBrowser(root, { args, extra: { "/nine-greens/gl/view3d.js": { late: 5000 } } });
-  const v = await slow.visitor({ day: DAY, before: SPY, kept: memoryOf({ rounds: { [`${DAY}:regular`]: roundOf("212", { rules: m.rulesFor(DAY).key }) } }) });
-  await v.page.goto(`${v.base}/nine-greens/?view=3d&fps=1&q=1`, { waitUntil: "load" });
+add("the 3D view comes late: it waits for a new hole, and no hole changes its look", async (faults) => {
+  const slow = await openBrowser(root, { args, extra: { "/nine-greens/gl/view3d.js": { late: 7000 } } });
+  const v = await slow.visitor({ day: DAY, before: SPY + CHIP, size: SMALL, kept: memoryOf({ rounds: { [`${DAY}:regular`]: roundOf("212", { rules: m.rulesFor(DAY).key }) } }) });
+  await v.page.goto(`${v.base}/nine-greens/?fps=1`, { waitUntil: "load" }); // ?view=3d would wait for 3D without a limit
   await v.until(["aim"]);
-  const me = await player(m, v, { day: DAY, holes: [2, 1, 2] }), now = async () => (await seen(v)).view, at = [];
+  const me = await player(m, v, { day: DAY, holes: [2, 1, 2] });
   // The thumb is down while the file arrives and the view is built.
-  const first = await me.putt({ turn: 0.09, pace: 0.8, held: async () => { for (let n = 0; n < 16; n++) { at.push(await now()); await sleep(500); } } });
-  if (at.includes("3d")) faults.push("the view changed under a pull");
-  await sleep(300);
-  if (await now() === "3d") faults.push("the view changed in mid-roll");
-  await me.onward(first.down);
-  await live(v, "3d", 20000).catch(() => faults.push("the 3D view never came"));
+  let got = await me.putt({ turn: 0.09, pace: 0.8, held: () => sleep(8000) });
+  while (!got.down) { await me.onward(false); got = await me.putt(); }
+  if (!(await seen(v)).gl.contexts) faults.push("3D was not even begun, so this says nothing");
+  await me.onward(true);
+  await sleep(3000); // loading rests while a thumb is down or a ball rolls, so 3D may be ready in the middle of this hole
   await goOn(me);
-  if (await now() !== "3d") faults.push("the round did not go on in 3D");
+  await sleep(300);
+  const stage = await v.page.evaluate(() => window.__stage), holes = stage.map((x) => x[0]);
+  if (stage[0] !== "4 2d" || new Set(holes).size < holes.length) faults.push(`the green showed ${stage.join(", then ")}`);
+  if ((await seen(v)).view !== "3d") faults.push(`the round did not go on in 3D: ${(await seen(v)).why}`);
   faults.push(...me.faults, ...v.errors);
   await slow.close();
+  return stage.join(", then ");
 });
 add("falls back: the context is lost with the thumb down, and the pull goes on", async (faults) => {
   const { v, me } = await table({ query: "?view=3d&fps=1&q=1" });

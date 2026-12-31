@@ -25,7 +25,7 @@ const still = matchMedia("(prefers-reduced-motion: reduce)");
 
 const memory = openMemory(), set = memory.settings;
 const scene = createScene($("view"), $("tag")), sound = createSound({ on: set.sound });
-const finale = createFinish({ scene, sound, view: $("view"), quiet: () => phase === "aim" && !aim });
+const finale = createFinish({ scene, sound, quiet: () => phase === "aim" && !aim });
 const dayOf = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
 const localDay = () => dayOf(new Date());
 const later = (day, n) => new Date(+day.slice(0, 4), day.slice(4, 6) - 1, +day.slice(6) + n);
@@ -253,7 +253,7 @@ function hit({ a, m }) {
   cancelAnimationFrame(frame);
   enter("roll");
   aim = null;
-  $("game").classList.remove("is-fresh"); // the headline goes, so "Next hole" fits a short phone
+  $("game").classList.remove("is-fresh"); // the headline goes, and the view takes its room
   $("first").hidden = true;
   tools();
   say("");
@@ -290,6 +290,7 @@ function settle({ r, path, a, m, strokes, lie, left, gimme, picked, stop, side, 
     calm = performance.now() + 700;
     $("next").hidden = false;
     $("next").focus({ preventScroll: true });
+    $("next").scrollIntoView({ block: "nearest" });
     setTimeout(() => { if (turn === run) $("call").hidden = true; }, matched ? 3000 : 1600);
     return;
   }
@@ -438,7 +439,7 @@ function tools() {
 // ---------------------------------------------------------------- the controls
 
 const hands = listen($("view"), {
-  view: () => (phase === "aim" && !shown("tale") ? { cam: scene.cam, height: scene.height, rules: row() } : null),
+  view: () => (phase === "aim" && !scene.waits && !shown("tale") ? { cam: scene.cam, height: scene.height, rules: row() } : null),
   onAim(next, byKey) {
     aim = next;
     if (!set.grid || mode === "major" || still.matches) redraw();
@@ -625,6 +626,8 @@ document.addEventListener("visibilitychange", () => {
 // ---------------------------------------------------------------- start
 
 async function begin() {
+  const asks = new URLSearchParams(location.search);
+  $("game").classList.toggle("is-fresh", newcomer() && !asks.has("m") && !asks.has("r") && !memory.round(asks.get("d") ?? localDay(), "regular")); // the heading of a first visit, before the greens are here to push it down
   try {
     [calendar, famous] = await Promise.all([loadJson("days"), loadJson("famous").catch(() => ({ putts: [] }))]);
   } catch {
