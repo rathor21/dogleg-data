@@ -525,6 +525,77 @@ add("12 controls at most on the first screen, and each a thumb's size", async (i
   is.note = `${Math.max(...most)} at most`;
 });
 
+// ---------------------------------------------------------------- the finish (PR 3)
+
+/** Notes each show from the moment the page starts, with how long it ran. */
+const SHOWS = `(() => { window.__shows = []; let now = null; const look = () => { const s = document.getElementById("game")?.dataset.show ?? null; if (s !== now?.name) { if (now) now.ms = performance.now() - now.at; now = s ? { name: s, at: performance.now(), ms: null } : null; if (now) window.__shows.push(now); } requestAnimationFrame(look); }; requestAnimationFrame(look); })()`;
+const shows = (v) => v.page.evaluate(() => window.__shows.map((s) => ({ ...s, ms: s.ms ?? performance.now() - s.at })));
+const before = (...cards) => cards.map((s, i) => ({ d: step(NOW, i - cards.length), m: "regular", s: [...s].map(Number), h: 15 }));
+for (const [name, want, { list = [], digits = "21222122", off = {}, more = {}, query = "" }] of [
+  ["a one-putt on the famous 9th", 1, {}],
+  ["two putts on the famous 9th", 0, { off: { pace: 0.6 }, list: before("111111111") }],
+  ["a new best round", 1, { off: { pace: 0.6 }, list: before("222222222", "222222232") }],
+  ["a round that ties the best", 0, { off: { pace: 0.6 }, digits: "22222222", list: before("222222222") }],
+  ["a one-putt with less motion asked for", 0, { more: { still: true } }],
+  ["a one-putt on another day's nine", 0, { query: `?d=${step(NOW, -1)}` }],
+]) add(`fireworks: ${name}`, async (is) => {
+  const day = query ? step(NOW, -1) : NOW, v = await site.visitor({ day: NOW, before: SHOWS, kept: memoryOf({ list, rounds: { [`${day}:regular`]: roundOf(digits, { rules: m.rulesFor(day).key }) } }), ...more });
+  await v.open(q(query));
+  const me = await player(m, v, { day, holes: [...digits].map(Number) });
+  let first = await me.putt(off);
+  if (off.pace && first.down && first.r.holed) is(false, "the putt was meant to miss");
+  await me.onward(first.down); // the button works while the show runs
+  await me.finish();
+  await sleep(4500);
+  const ran = (await shows(v)).filter((s) => s.name === "fireworks");
+  is(want ? ran.length >= 1 : !ran.length, `${ran.length} shows, not ${want}`);
+  is(ran.every((s) => s.ms < 4300), `they ran for ${ran.map((s) => Math.round(s.ms))} ms`);
+  is(!(await v.page.$("#game[data-show]")), "a show is still on");
+  is.faults.push(...me.faults, ...v.errors);
+  await v.close();
+});
+add("no fireworks for a one-putt on holes 1 to 8", async (is) => {
+  const v = await site.visitor({ day: NOW, before: SHOWS, kept: memoryOf() });
+  await v.open(q());
+  const me = await player(m, v, { day: NOW });
+  for (let n = 0; n < 2; n++) { const { down } = await me.putt(); await me.onward(down); }
+  is(me.card.includes(1), "no one-putt to look at");
+  is(!(await shows(v)).some((s) => s.name === "fireworks"), "fireworks on an early hole");
+  is.faults.push(...me.faults, ...v.errors);
+  await v.close();
+});
+for (const [name, want, { query = "", more = {}, digits = "", list = [] }] of [
+  ["the first hole of the day", 1, {}], ["less motion asked for", 0, { more: { still: true } }], ["hole 3", 0, { digits: "22" }], ["Practice", 0, { query: "?m=practice" }], ["another day's nine", 0, { query: `?d=${step(NOW, -1)}` }],
+]) add(`opening, in 3D: ${name}`, async (is) => {
+  if (view === "2d") return void (is.note = "3D only");
+  const v = await site.visitor({ day: NOW, before: SHOWS, kept: memoryOf({ list, rounds: digits ? { [`${NOW}:regular`]: roundOf(digits, { rules: m.rulesFor(NOW).key }) } : {} }), ...more }), go = `${query}${query ? "&" : "?"}view=3d&fps=1`;
+  await v.open(go);
+  await v.page.waitForFunction(() => window.nineView?.view === "3d", { timeout: 45000 }).catch(() => is(false, "no 3D view"));
+  await sleep(2500);
+  const ran = (await shows(v)).filter((s) => s.name === "opening");
+  is(ran.length === want, `${ran.length} openings, not ${want}`);
+  is(ran.every((s) => s.ms < 1700), `it ran for ${ran.map((s) => Math.round(s.ms))} ms`);
+  if (want) {
+    await v.open(go);
+    await v.page.waitForFunction(() => window.nineView?.view === "3d", { timeout: 45000 }).catch(() => {});
+    await sleep(2000);
+    is(!(await shows(v)).some((s) => s.name === "opening"), "it runs again on the same day");
+  }
+  is.faults.push(...v.errors);
+  await v.close();
+});
+add("opening, in 3D: a pull that starts in the middle of it is a putt", async (is) => {
+  if (view === "2d") return void (is.note = "3D only");
+  const v = await site.visitor({ day: NOW, before: SHOWS, kept: memoryOf() });
+  await v.open("?view=3d&fps=1");
+  const began = await v.page.waitForSelector('#game[data-show="opening"]', { timeout: 45000 }).catch(() => null);
+  is(began, "no opening");
+  const me = await player(m, v, { day: NOW }), { down } = await me.putt({ held: async () => is(!(await v.page.$('#game[data-show="opening"]')), "it goes on under the thumb") });
+  await me.onward(down);
+  is.faults.push(...me.faults, ...v.errors);
+  await v.close();
+});
+
 // ---------------------------------------------------------------- the run
 
 const mine = cases.filter((c) => !only || only.split(",").some((w) => c.name.includes(w.trim()))), queue = [...mine];

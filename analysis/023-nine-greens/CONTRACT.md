@@ -67,6 +67,10 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - "The 3D view" below is new. The physics, the score, the aiming view and every word stay as they are.
 - Item 6 of "The page", the speed rule, now names what a player on a slow device gets. Item 7 covers the 3D view.
 
+**Amended 2026-12-31, PR 3, proposed by the build session for the evaluator**, for the finish Sunny asked for.
+
+- "The finish" below is new: fireworks for two rare moments, and an opening on the first hole of the day.
+
 ## Corrections to the spec
 
 1. **Expected putts above a 10 handicap.** The spec's table (16.73 / 16.93 / 17.18 / 17.24 at 15 to 30) does not follow from the rule it states. The source for three-putts from 20 feet and out (015 S11) prints three groups, 1-5, 6-10 and 11-15, and says "not given" past 15. The rule is now: put each group at its middle (3, 8, 13), draw straight lines between them, and hold the end values outside. The table under "Reference values" replaces the spec's.
@@ -252,6 +256,16 @@ WebGL2 draws the green where a device keeps up. The 2D view draws it everywhere 
 **Daylight** everywhere. The night look is for the famous 9th alone. The ball and the flag keep the colors the player picked.
 
 **What nobody has measured.** The gate runs on a machine with no graphics chip. It shows the budget, the step down and the fallback. It says nothing about how fast a real phone draws the 3D view, and the PR says so.
+
+### The finish
+
+While one of these runs, `#game` has `data-show="fireworks"` or `data-show="opening"`. It is gone when the show is over.
+
+- **Fireworks** for two moments and no other: a one-putt on the famous 9th of the regular nine, and a counted round with fewer putts than every counted round of that game before it. A first round is no best round, and a tie is none. Never in a replay, an example, another day's nine or Practice.
+- **The opening.** On hole 1 of today's nine, once a day for each browser, survey lines turn into grass in the 3D view. It takes about a second, 1.5 at most. A thumb, a click or a key ends it at once, and a pull that starts during it is a putt like any other. The 2D view has none, and it never waits for the 3D view.
+- Neither covers a button, the words or the ball for longer than it runs, and fireworks last 4 seconds at most. "Next hole" and "See my score" work from the first moment.
+- Reduced motion: neither runs.
+- The share card, the page's still and the home page's still show the view as players now see it.
 
 ### The level
 
