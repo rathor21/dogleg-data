@@ -29,7 +29,7 @@ export function wishes(search) {
 /** `flat` is the 2D view on `canvas`. Returns a view with the same parts that also knows 3D. */
 export function withDepth(canvas, flat) {
   const wish = wishes(location.search), stay = remembered(), still = matchMedia("(prefers-reduced-motion: reduce)");
-  let deep = null, land = null, live = false, look = null, frame = null, quality = null, last = 0, losses = 0, loading = false, begun = false, looping = 0;
+  let deep = null, land = null, live = false, look = null, frame = null, quality = null, last = 0, losses = 0, loading = false, begun = false, looping = 0, owed = false;
   const seen = { view: "2d", why: "", level: 0, frames: [], worst: 0, pace: 0, loadMs: 0, sliceMs: 0, trials: {}, counts: null, cam: null };
   const meter = wish.fps ? createMeter(canvas, seen, BUDGET) : null;
 
@@ -160,20 +160,21 @@ export function withDepth(canvas, flat) {
 
   // ---------------------------------------------------------------- frames
 
-  /** While the camera is on its way back, frames come from here. play.js sends one only when something of its own changes. */
+  /** Frames of our own: while the camera is on its way back, and for a picture that a timer asked for. That one waits for its turn, so no frame is drawn twice. */
   function loop() {
     if (looping) return;
     looping = requestAnimationFrame(function step(now) {
       looping = 0;
       if (!live) return;
       const fading = flat.fading();
-      if (!deep.settled()) paint(now);
+      if (owed || !deep.settled()) paint(now);
       else if (fading) flat.draw(frame);
       if (live && (fading || !deep.settled())) loop();
     });
   }
 
   function paint(now) {
+    owed = false;
     try {
       deep.draw(frame, now);
     } catch (e) {
@@ -232,8 +233,9 @@ export function withDepth(canvas, flat) {
       else if (live && rolled && !again) judge();
       if (live) {
         if (frame.phase === "aim" && frame.aim) deep.snap(); // the thumb is down: no waiting for the camera
-        if (frame.phase !== "aim" || deep.settled()) paint(now);
-        else loop(); // on its way back the camera has frames of its own
+        owed = frame.phase === "rest" || again;
+        if (owed || (frame.phase === "aim" && !deep.settled())) loop();
+        else paint(now);
       }
       meter?.();
     },
@@ -246,7 +248,8 @@ export function withDepth(canvas, flat) {
     if (level !== seen.level) setTimeout(() => {
       if (!live) return;
       change(level, "frames were slow at the plainest level");
-      if (live) paint(performance.now());
+      owed = true;
+      loop();
     }, REST_MS);
   }
 
