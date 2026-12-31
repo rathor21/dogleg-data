@@ -122,7 +122,6 @@ export function withDepth(canvas, flat) {
     flat.over(true, still.matches ? 0 : FADE_MS);
     flat.draw(frame);
     loop();
-    canvas.dispatchEvent(new CustomEvent("depth", { detail: "3d", bubbles: true }));
   }
 
   /** Back to the 2D view, now. `level` is what the next visit starts from, or null to leave that alone. */
@@ -140,7 +139,6 @@ export function withDepth(canvas, flat) {
     land = null;
     old?.end();
     if (level !== null && wish.pinned === null && !(wish.any && level === 0)) remember(level);
-    if (was) canvas.dispatchEvent(new CustomEvent("depth", { detail: "2d", bubbles: true }));
     return false;
   }
 
