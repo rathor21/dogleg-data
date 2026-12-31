@@ -1,8 +1,8 @@
 // The runs behind the rules, the arrow rule and the scale of levels. NOTES.md quotes them, and the page quotes the results files.
 //
 //   node analysis/023-nine-greens/tune.mjs count [9 | 10]   rules for the count at that green speed, on random putts and on the daily first putts
-//   node analysis/023-nine-greens/tune.mjs steps            one change at a time, from the first release to the rules of today: results/rules.csv
-//   node analysis/023-nine-greens/tune.mjs players          four simulated players, the first release and today, with their levels: results/players.csv
+//   node analysis/023-nine-greens/tune.mjs steps            one change at a time, from the first release to the rules of today: tuning/rules.csv
+//   node analysis/023-nine-greens/tune.mjs players          four simulated players, the first release and today, with their levels: tuning/players.csv
 //   node analysis/023-nine-greens/tune.mjs golfers [1 | 2]  where single rounds of real golfers would land, from their one-putt and three-putt rates
 //
 // The count: every putt is at the pace Practice teaches, the dot at the length plus the rise. The first rule was picked on the five courses in
@@ -110,7 +110,7 @@ const STEPS = [
   ["Stimp 9, gimme 4 ft, cup 1.15 at every length", with_({ ...speed(9), ...gimme(4), ...cup(1.15, true) })], ["Stimp 9, gimme 3 ft, cup 1.25 at every length", with_({ ...speed(9), ...gimme(3), ...cup(1.25, true) })],
   ["Stimp 9, gimme 3 ft, cup 1.3 on short putts: row 2", TODAY],
 ];
-const write = (name, head, rows) => writeFileSync(new URL(`results/${name}`, import.meta.url), `${[head, ...rows].map((r) => r.join(",")).join("\n")}\n`);
+const write = (name, head, rows) => writeFileSync(new URL(`tuning/${name}`, import.meta.url), `${[head, ...rows].map((r) => r.join(",")).join("\n")}\n`);
 const quoted = (text) => (text.includes(",") ? `"${text}"` : text);
 
 /** Putts, three-putts and perfect rounds of the first-timer and the good reader after each change. */

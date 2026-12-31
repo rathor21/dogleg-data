@@ -146,6 +146,7 @@ function tee(notice = "") {
   ball = round.ball ?? putt.ball;
   layout(false);
   showStatus();
+  for (const el of document.querySelectorAll("[data-gimme]")) el.textContent = row().gimmeFt.regular; // the folds say what this round's rules say
   showSign({ mode, k, hole });
   address();
   const first = newcomer() && !round.strokes && (mode === "famous" || k === 0), famed = hole.famous;

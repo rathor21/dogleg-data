@@ -11,7 +11,7 @@ Run it again after any change to greens.py or to site/nine-greens/data/. It writ
   results/published.json  what the page prints for each browser scenario in eval/nine-greens/cases.json, on launch day
   site/nine-greens/tests/parity_fixture.json   rows that tests/parity.mjs replays against greens.js
 
-The simulated players are in tune.mjs and thumb.mjs, which write rules.csv, players.csv and thumb.csv.
+The simulated players are in tune.mjs and thumb.mjs, which write to tuning/.
 
 Deterministic: fixed seeds, sorted keys, floats as Python repr. Under a minute on two processes.
 """

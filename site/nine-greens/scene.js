@@ -2,7 +2,7 @@
 // of the ground. play.js says what to show with show(), then calls draw() for each frame.
 // This file is the 2D view. gl/front.js puts the 3D green behind it where the device can keep up, and then only the lines, the arrows
 // and the numbers are drawn here. They stay as sharp as they were, whatever the 3D view leaves out to stay quick.
-import { FT, GIMME_FT, IN, RH, SQUARE, arrows, breakIn, height, squareSlope } from "./greens.js";
+import { FT, IN, RH, SQUARE, arrows, breakIn, height, squareSlope } from "./greens.js";
 import { STEEPER, behindBall, canSee, onGround, overCup, project } from "./camera.js";
 import { inside } from "./course.js";
 import { withDepth } from "./gl/front.js";
@@ -173,7 +173,7 @@ function createFlat(canvas, tag) {
   }
 
   function gimmeRing(zoom) {
-    const r = (look.rules?.gimmeFt ?? GIMME_FT) * FT, ring = Array.from({ length: 61 }, (_, k) => [look.cup[0] + r * Math.cos(k * Math.PI / 30), look.cup[1] + r * Math.sin(k * Math.PI / 30)]);
+    const r = look.rules.gimmeFt * FT, ring = Array.from({ length: 61 }, (_, k) => [look.cup[0] + r * Math.cos(k * Math.PI / 30), look.cup[1] + r * Math.sin(k * Math.PI / 30)]);
     line(ring, "rgba(255,255,255,.85)", 1.6, zoom, [5, 5]);
   }
 

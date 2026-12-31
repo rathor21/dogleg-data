@@ -380,7 +380,7 @@ html:has(.map-box[open]) { overflow: hidden; }
 }
 
 /* A small view: the chip stays clear of the ball, which lies low on a long putt. */
-@media (max-width: 620px), (max-height: 480px) { #speed span { display: none; } #sound { padding: 0; justify-content: center; } #sound span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 620px), (max-height: 480px) { #speed span { display: none; } #sound { padding: 0; justify-content: center; } #sound span { display: none; } }
 
 /* The smallest phones, either way up: a smaller tile, and the small map in the lower corner, so the flag stays clear. */
 @media (max-width: 359px), (max-height: 480px) and (min-width: 621px) and (max-width: 760px) {

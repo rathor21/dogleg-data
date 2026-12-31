@@ -6,6 +6,7 @@
 // The clock, the browser's memory and the score service are all stand-ins, so a run sends nothing anywhere. About three minutes. Exit 1 on any fault.
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { flag, kept, memoryOf, model, noon, openBrowser, player, roundOf, sleep } from "./page.mjs";
 
 const root = resolve(flag("root", new URL("../..", import.meta.url).pathname)), view = flag("view"), only = flag("only"), shots = flag("shots");
@@ -94,6 +95,29 @@ for (const [name, day, query, feet, mode] of [["3 feet under the easier rules", 
     is.faults.push(...me.faults, ...v.errors);
     await v.close();
   }
+});
+
+const { behindBall, onGround } = await import(pathToFileURL(join(root, "site/nine-greens/camera.js")).href);
+for (const [day, feet] of [[OLD, 2], [NOW, 3]]) add(`the dashed ring stands ${feet} feet from the cup under row ${feet - 1}`, async (is) => {
+  const v = await site.visitor({ day: NOW, still: true, kept: memoryOf({ grid: false }) });
+  await v.open(q(day === OLD ? `?d=${OLD}` : ""));
+  if (view === "3d") await sleep(8000);
+  const { h, ball, cup } = (await m.deal(day, "regular")).holes[0], { w, h: tall } = await v.where(), cam = behindBall(h, ball, cup, w, tall);
+  /** The share of a circle round the cup that is drawn white. A dashed one is about half white. */
+  const white = async (r) => {
+    const spots = Array.from({ length: 160 }, (_, k) => onGround(cam, cup[0] + r * G.FT * Math.cos(k * Math.PI / 80), cup[1] + r * G.FT * Math.sin(k * Math.PI / 80))).filter((p) => p && p[0] > 3 && p[0] < w - 3 && p[1] > 3 && p[1] < tall - 3);
+    const shot = await v.page.screenshot({ encoding: "base64", clip: { x: (await v.where()).x, y: (await v.where()).y, width: w, height: tall } });
+    return v.page.evaluate(async (src, at, wide) => {
+      const img = await createImageBitmap(await (await fetch(`data:image/png;base64,${src}`)).blob()), c = new OffscreenCanvas(img.width, img.height).getContext("2d"), k = img.width / wide;
+      c.drawImage(img, 0, 0);
+      return at.filter(([x, y]) => { const { data } = c.getImageData(Math.round(x * k) - 2, Math.round(y * k) - 2, 5, 5); let least = 0; for (let i = 0; i < data.length; i += 4) least = Math.max(least, Math.min(data[i], data[i + 1], data[i + 2])); return least > 205; }).length / at.length;
+    }, shot, spots.map((p) => [p[0], p[1]]), w);
+  };
+  const [mine, other] = [await white(feet), await white(5 - feet)];
+  is(mine > 0.35 && other < 0.2, `${Math.round(100 * mine)}% of the circle at ${feet} ft is white, and ${Math.round(100 * other)}% of the one at ${5 - feet} ft`);
+  is.note = `${Math.round(100 * mine)}% and ${Math.round(100 * other)}%`;
+  is.faults.push(...v.errors);
+  await v.close();
 });
 
 // ---------------------------------------------------------------- a putt that is interrupted
@@ -346,7 +370,7 @@ for (const size of ["phone", "desktop"]) add(`the aim reads in cups, or in inche
     await v.open(q());
     is(/inches/i.test(await v.text("#aim-unit")), "inches is forgotten after a reload");
     const miss = async (unit, words) => {
-      const { down } = await me.putt({ turn: 0.12, pace: 1.1 });
+      const { down } = await me.putt({ turn: 0.3, pace: 1.15 });
       is(!down, "the putt was meant to miss");
       const said = await v.text("#say");
       is(words.test(said), `after a miss, in ${unit}: "${said}"`);
@@ -361,7 +385,7 @@ for (const size of ["phone", "desktop"]) add(`the aim reads in cups, or in inche
 add("after a miss the advice is in cups, for the eye and the ear", async (is) => {
   const v = await site.visitor({ size: "desktop", day: NOW, still: true, kept: memoryOf({ rounds: { [`${NOW}:regular`]: roundOf("2", { rules: m.rulesFor(NOW).key }) } }) });
   await v.open(q());
-  const me = await player(m, v, { day: NOW, holes: [2] }), { down } = await me.putt({ turn: 0.12, pace: 1.1 }), said = await v.text("#say");
+  const me = await player(m, v, { day: NOW, holes: [2] }), { down } = await me.putt({ turn: 0.3, pace: 1.15 }), said = await v.text("#say");
   is(!down && /Aim: (½|\d+½?) cups? more (left|right)/.test(said), `after a miss: "${said}"`);
   await me.onward(down);
   await v.page.focus("#view");
