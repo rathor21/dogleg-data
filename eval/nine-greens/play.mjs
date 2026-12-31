@@ -620,6 +620,7 @@ await site.close();
 if (view === "3d") {
   const [all, deep] = ["all", "deep"].map((k) => visitors.reduce((n, v) => n + v.putts[k], 0));
   console.log(`${deep} of ${all} putts were hit with the 3D view on screen`);
+  for (const v of visitors) if (v.missed?.length) console.log(`not in 3D: ${v.missed.join("; ")}`);
   if (deep < 0.9 * all) { console.log("FAIL  too few of them to call this a 3D run"); bad++; }
 }
 console.log(`${mine.length} cases${view ? `, ${view} view` : ""}, ${bad} failed, ${Math.round((Date.now() - started) / 1000)} s. ${root}`);

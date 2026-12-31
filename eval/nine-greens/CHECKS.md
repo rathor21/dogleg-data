@@ -81,3 +81,15 @@ This machine draws WebGL in software. None of this says how fast a real phone is
 | speed --view 3d | slow rolls, memory that grows from round to round | not shown to fail: no slow version was at hand |
 
 Not covered: the slope colors of the night look on the famous 9th are judged by eye alone.
+
+## PR 3: the finish
+
+| Check | What it catches | Shown to fail on |
+|---|---|---|
+| play, fireworks: the 9th in one, a new best | a show that never comes or never ends | 9c81a2b, which has none. `faults.mjs --finish` |
+| play, fireworks: two putts, a tie, an early hole, another day, less motion | a show at the wrong moment | `faults.mjs --finish`. Two faults did nothing at first, since the page guards those moments twice |
+| play, opening: once a day, on hole 1, in 3D | an opening on each visit, or with less motion asked for | 9c81a2b, `faults.mjs --finish` |
+| play, opening: a thumb ends it | a first putt that has to wait | `faults.mjs --finish`. The case first looked after the opening was over by itself |
+| the size of gl/ | files over their limit | the builder's test caught 92,160 bytes, and green3d.mjs let exactly 90 KB through |
+
+A 3D run of play.mjs shows 140 of 141 putts in 3D. The one left over follows the page's own link to yesterday's round, which drops `?view=3d`.
