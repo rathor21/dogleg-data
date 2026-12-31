@@ -93,10 +93,10 @@ export function tip({ mode, k, keys, fresh = false, famous = null }) {
   return READ;
 }
 
-/** The story before a famous putt. */
-export function tale(row, { mode }) {
+/** The story before a famous putt. `now` is false for the putt of another day. */
+export function tale(row, { mode, now }) {
   return {
-    when: mode === "famous" ? "Today's famous putt" : "Your last hole is a famous putt", who: row.player, event: `${row.year} ${row.event}`,
+    when: mode === "famous" ? (now ? "Today's famous putt" : "A famous putt") : "Your last hole is a famous putt", who: row.player, event: `${row.year} ${row.event}`,
     what: `${row.ft} feet for ${row.for} on the ${nth(row.hole)} at ${row.course}.`, story: row.story,
   };
 }
