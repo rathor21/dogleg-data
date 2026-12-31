@@ -50,7 +50,7 @@ const keyOf = (d, m) => `${d}:${m}`;
 /** The putts of the round that stands when the one on screen is another. */
 const standing = () => (round.again ? memory.done(day, mode) : null);
 const newcomer = () => !set.practiced && !examples[mode] && !memory.list.length && !memory.before;
-/** The first putt of a player's first round: the ball, the flag and one line of help. */
+/** The first putt of a player's first round: the arrows and one line of help, without the help buttons and the green speed. */
 const fresh = () => mode === "regular" && k === 0 && !round.strokes && !round.holes.length && newcomer();
 const say = (text) => { $("say").innerHTML = V.keep(text); };
 function enter(next) {
@@ -176,7 +176,7 @@ function look(toward = null) {
 /** In play the arrows keep moving, so frames keep coming. Otherwise one frame for each change. */
 function redraw() {
   cancelAnimationFrame(frame);
-  const net = set.grid && mode !== "major" && !fresh(), moving = net && !still.matches;
+  const net = set.grid && mode !== "major", moving = net && !still.matches;
   let last = 0;
   const paint = (t) => {
     if (phase !== "aim") return;
@@ -408,7 +408,7 @@ const hands = listen($("view"), {
   view: () => (phase === "aim" && !shown("tale") ? { cam: scene.cam, height: scene.height } : null),
   onAim(next, byKey) {
     aim = next;
-    if (!set.grid || mode === "major" || still.matches || fresh()) redraw();
+    if (!set.grid || mode === "major" || still.matches) redraw();
     if (byKey) $("aim-said").textContent = V.aimSaid(next, ball, cup);
   },
   onPutt: hit,
