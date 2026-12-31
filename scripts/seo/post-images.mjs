@@ -36,6 +36,16 @@ const numbers = (text) => new Set([...(text.replace(/(\d),(?=\d{3})/g, "$1").mat
 const alt = ([, picture, big, line, facts, source], about) => [big ? `${big} ${line}` : line, ...facts.map(([n, what]) => `${n} ${what}`), source, picture && about && `Picture: ${about}`]
   .filter(Boolean).map((s) => s.trim().replace(/([^.?!])$/, "$1.")).join(" ");
 
+// Runs in the page before its own code. A game plays no day that is still to come, so a card with a later ?d= gets that day's noon.
+function setClock(y, m, d) {
+  const Real = Date, ahead = new Real(y, m, d, 12) - Real.now();
+  if (ahead <= 0) return;
+  globalThis.Date = class extends Real {
+    constructor(...a) { super(...(a.length ? a : [Real.now() + ahead])); }
+    static now() { return Real.now() + ahead; }
+  };
+}
+
 // Runs in the page: keeps the picture and builds the card around it.
 function compose({ picture, big, line, facts, source, photo }) {
   let host = picture === "board" ? document.querySelector(".board")?.closest(".picture, .stage, div:has(> .board)") ?? document.querySelector(".board") : picture && document.querySelector(picture);
@@ -96,6 +106,7 @@ const CSS = `
 async function photograph(page, picture) {
   const host = picture && picture !== "board" && await page.$(picture);
   if (!host || !(await host.evaluate((n) => n.matches("[data-photo]")))) return null;
+  await host.evaluate((n) => n.querySelectorAll("button").forEach((b) => { b.style.visibility = "hidden"; })); // nobody can press one in a post
   return { data: await host.screenshot({ encoding: "base64" }), about: await host.evaluate((n) => n.dataset.photo) };
 }
 
@@ -112,6 +123,8 @@ await Promise.all([1, 2, 3].map(async () => {
     page.on("pageerror", (e) => say(e.message));
     await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
     await page.setViewport({ width: 1440, height: 900 });
+    const day = path.match(/[?&]d=(\d{4})(\d{2})(\d{2})/);
+    if (day) await page.evaluateOnNewDocument(setClock, +day[1], day[2] - 1, +day[3]);
     await page.goto(`http://127.0.0.1:${server.address().port}/${path}`, { waitUntil: "networkidle0" });
     await page.evaluate(() => { document.querySelectorAll("details").forEach((d) => { d.open = true; }); return document.fonts.ready; });
     await new Promise((done) => setTimeout(done, 250));
