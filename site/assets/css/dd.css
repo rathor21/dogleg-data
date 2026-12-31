@@ -582,6 +582,7 @@ input[type="range"]::-moz-range-thumb { width: var(--knob); height: var(--knob);
 }
 
 /* Links to the parts of a long page, in the green band. */
+:where(h2[id]) { scroll-margin-top: 24px; }
 .jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .jump a { padding: 10px 14px; background: var(--gd); border-radius: 4px; font-weight: 600; text-decoration: none; }
 @media (hover: hover) { .jump a:hover { background: #000; } }
