@@ -227,18 +227,33 @@
 
 <section class="band " id="p-links">
   <div class="wrap">
-    <h2>Links in columns</h2>
-    <p class="lead">Questions first, tool names under them.</p>
+    <h2>Small cards in columns</h2>
+    <p class="lead">All the tools at a glance, on the home page.</p>
     <div class="demo">
       <div class="groups">
-        <section><h3>On the tee</h3><ul><li><a href="#p-links"><b>How high should I tee it?</b><span>Driver tee height lab</span></a></li><li><a href="#p-links"><b>How many yards is 5 mph worth?</b><span>Swing speed gain calculator</span></a></li></ul></section>
-        <section><h3>On the green</h3><ul><li><a href="#p-links"><b>What putts should I make?</b><span>Make-putt odds</span></a></li></ul></section>
+        <section><h3>On the tee</h3><ul class="cards"><li><a href="#p-links"><img src="../../site/assets/img/tools/tee-height.webp" width="400" height="225" alt=""><h4>How high should I tee it?</h4><span class="name">Driver tee height lab</span></a></li><li><a href="#p-links"><img src="../../site/assets/img/tools/swing-speed.webp" width="400" height="225" alt=""><h4>How many yards is 5&nbsp;mph worth?</h4><span class="name">Swing speed gain calculator</span></a></li></ul></section>
+        <section><h3>On the green</h3><ul class="cards"><li><a href="#p-links"><img src="../../site/assets/img/tools/make-putt.webp" width="400" height="225" alt=""><h4>What putts should I make?</h4><span class="name">Make-putt odds</span></a></li></ul></section>
       </div>
       <ol class="parts">
         <li><h3>Source log</h3><p>Short blocks in order.</p></li>
         <li><h3>Python model</h3><p>Three or four at most.</p></li>
         <li><h3>Parity check</h3><p>One sentence each.</p></li>
       </ol>
+    </div>
+  </div>
+</section>
+
+<!-- CARDS. For tools only. node scripts/design/tool-pictures.mjs makes the picture from the tool's own. -->
+<section class="band" id="p-cards">
+  <div class="wrap">
+    <h2>Tools as cards</h2>
+    <p class="lead">The tool's own picture, the question, then the tool's name on a green bar. The whole card is the link.</p>
+    <div class="demo">
+      <nav class="jump" style="color:#fff" aria-label="Parts of the page"><a href="#p-cards">On the tee</a><a href="#p-cards">On the green</a></nav>
+      <ul class="cards">
+        <li><a href="#p-cards"><img src="../../site/assets/img/tools/tee-height.webp" width="400" height="225" alt=""><h3>How high should I tee my driver?</h3><span class="name">Driver tee height lab</span></a></li>
+        <li><a href="#p-cards"><img src="../../site/assets/img/tools/make-putt.webp" style="object-position:20%" width="400" height="225" alt=""><h3>What percentage of putts should I make?</h3><span class="name">Make-putt odds</span></a></li>
+      </ul>
     </div>
   </div>
 </section>
