@@ -48,8 +48,9 @@
 
 /* The view. --view is its height, so the page holds its place before the script draws. */
 .stage { position: relative; height: var(--view); border-radius: 6px; overflow: hidden; background: #9fd4ea; }
-#view { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; }
-.stage[data-phase="load"] #view, .stage:not([data-phase]) #view, .stage[data-phase="load"] #mini, .stage:not([data-phase]) #mini { visibility: hidden; }
+#land { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } /* the 3D green, behind the view that takes the pointer */
+#view { position: relative; display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; }
+.stage[data-phase="load"] > canvas, .stage:not([data-phase]) > canvas, .stage[data-phase="load"] :is(#mini, #sound), .stage:not([data-phase]) :is(#mini, #sound) { visibility: hidden; }
 #view:focus-visible { outline-offset: -4px; box-shadow: none; }
 @media (hover: none) and (pointer: coarse) { #view:focus-visible { outline: none; } } /* the page moves the focus there after each hole, and a thumb needs no ring */
 .chip { position: absolute; padding: 5px 10px 6px; border-radius: 3px; background: var(--tile); color: var(--ink); font-size: 15px; font-weight: 600; line-height: 1.3; white-space: nowrap; pointer-events: none; }
@@ -58,12 +59,20 @@
 #app-loading { left: 50%; top: 50%; translate: -50% -50%; }
 #tag { z-index: 1; left: 0; top: 0; padding: 3px 8px 4px; background: var(--red); color: #fff; font-size: 14px; line-height: 1.2; }
 #tag b { display: block; font-size: 17px; }
+.sparks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.sparks.is-under { z-index: -1; } /* over the board and behind its words */
 .burst { position: absolute; left: 50%; top: 60%; pointer-events: none; }
 .burst i { position: absolute; width: 11px; height: 11px; border: 1px solid var(--gd); border-radius: 2px; }
 #call { position: absolute; left: 50%; top: 74%; translate: -50% -50%; padding: 6px 18px 9px; border-radius: 3px; background: var(--red); color: #fff; font: 400 52px/1 var(--display); white-space: nowrap; pointer-events: none; }
 #call.is-long { width: max-content; max-width: 90%; font-size: 40px; text-align: center; white-space: pre-line; }
 #mini { display: none; position: absolute; right: 8px; top: 8px; padding: 0; border: 3px solid var(--tile); border-radius: 5px; background: var(--tile); color: var(--ink); overflow: hidden; cursor: pointer; font: 600 14px/1.6 var(--text); }
 #mini canvas { display: block; width: 92px; height: 88px; }
+#sound { position: absolute; right: 8px; bottom: 8px; display: flex; align-items: center; gap: 7px; min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 5px; background: var(--tile); color: var(--ink); cursor: pointer; font: 600 15px/1 var(--text); }
+#sound[hidden] { display: none; }
+#sound svg { width: 24px; height: 24px; }
+#sound[aria-pressed="true"] .off, #sound:not([aria-pressed="true"]) .on { display: none; }
+.game #aim-unit b { font-weight: 800; }
+.game #line { white-space: normal; line-height: 1.2; text-wrap: balance; } /* two rows on a narrow phone */
 
 /* In play the answer is the putt to be hit, on a tile over the corner of the view. */
 .game:not(.is-over) #answer { position: relative; align-self: start; justify-self: start; pointer-events: none; }
@@ -74,10 +83,10 @@
 #answer:focus, #answer:focus-visible { outline: none; box-shadow: none; }
 
 /* The story before a famous putt, over the view until the player takes it on. The numbers of the putt wait under it. */
-.game:has(#tale:not([hidden])) :is(#putt, #speed, #mini) { visibility: hidden; }
-.tale { z-index: 2; align-self: stretch; display: grid; align-content: center; justify-items: start; gap: 10px; padding: 20px 24px; border-radius: 6px; background: rgba(7, 58, 40, .96); overflow: auto; }
+.game:has(#tale:not([hidden])) :is(#putt, #speed, #mini, #sound) { visibility: hidden; }
+.tale { z-index: 2; align-self: stretch; display: grid; align-content: center; justify-items: start; gap: 10px; padding: 20px 24px; border-radius: 6px; background: var(--gd); overflow: auto; }
 .tale h2 { font-size: 64px; }
-.tale small { display: block; font-size: .56em; color: var(--pink); }
+.tale small { display: block; margin-top: 8px; font-size: .56em; color: var(--pink); }
 .tale p { max-width: 56ch; line-height: 1.4; }
 #tale-when { font-weight: 800; color: var(--pink); }
 #tale-what { font-size: 19px; font-weight: 800; }
@@ -109,7 +118,7 @@ html:has(.map-box[open]) { overflow: hidden; }
    The golfer stands apart from it, so no joke lands on a real person. */
 .result { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 40px; align-items: start; }
 .score, .seen { display: grid; gap: 14px; }
-.verdict { padding: 18px 20px 20px; border-radius: 8px; background: var(--gd); }
+.verdict { position: relative; isolation: isolate; overflow: hidden; padding: 18px 20px 20px; border-radius: 8px; background: var(--gd); }
 .big { display: flex; gap: 18px; align-items: center; }
 #answer .big .tile { --size: 150px; flex: none; height: auto; min-width: 1.1em; margin: 0; padding: .02em .14em .05em; }
 #answer .big .tile.is-long { --size: 104px; padding-block: .06em .14em; }
@@ -119,7 +128,7 @@ html:has(.map-box[open]) { overflow: hidden; }
 #answer .result #nickname[hidden] + #tagline { margin-top: 14px; font: 400 44px/1 var(--display); color: var(--pink); }
 #duel-line { font-size: 48px; }
 #like-name { font-size: 44px; }
-#answer .result #like-how { margin-top: 6px; font-size: 16px; line-height: 1.35; }
+#answer .result #like-how { margin-top: 10px; font-size: 16px; line-height: 1.35; }
 #like-name[hidden] + #like-how { font-weight: 600; }
 #answer .facts { margin: 0; max-width: none; }
 #answer .facts li { font-size: 15px; }
@@ -179,7 +188,7 @@ html:has(.map-box[open]) { overflow: hidden; }
   .tee, #card { align-self: stretch; }
   .tee p { min-height: 62px; }
   .tee p:nth-child(2) b { font-size: 44px; }
-  .act { width: 380px; justify-self: end; }
+  .act { width: min(440px, 100%); justify-self: end; }
   .maps { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); height: 0; min-height: 100%; }
 }
 @media (min-width: 861px) and (max-width: 1140px) and (min-height: 481px) {
@@ -222,7 +231,7 @@ html:has(.map-box[open]) { overflow: hidden; }
   .game:not(.is-fresh) #question { position: absolute; inset-inline: 0; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .is-fresh .act { display: none; } /* the first putt has no help buttons */
   #first { grid-area: first; font-size: 15px; }
-  #question { font-size: clamp(30px, 10.2vw, 46px); white-space: nowrap; }
+  #question { font-size: clamp(30px, 10.2vw, 46px); }
   #status { font-size: 15px; line-height: 1.3; }
   .wide { display: none; }
   .game .seg button { font-size: 15px; padding-inline: 6px; }
@@ -235,9 +244,10 @@ html:has(.map-box[open]) { overflow: hidden; }
   .card li { min-height: 44px; }
   #mini { display: block; }
   .is-locked .the { display: none; } /* the lock takes its room */
-  .tale { grid-area: view-start / 1 / act-end / -1; align-self: start; min-height: var(--view); padding: 14px 18px; gap: 8px; } /* a long story may run past a small view */
+  .tale { grid-area: view-start / 1 / act-end / -1; align-self: start; min-height: var(--view); padding: 10px 18px; gap: 6px; } /* a long story may run past a small view */
   .tale:not([hidden]) ~ :is(#say, .act) { visibility: hidden; }
   .tale h2 { font-size: 44px; }
+  .tale small { margin-top: 5px; }
   .tale p { font-size: 16px; line-height: 1.35; }
   .tale #tale-what { font-size: 17px; }
   .tale .btn { width: 100%; }
@@ -258,7 +268,7 @@ html:has(.map-box[open]) { overflow: hidden; }
   #answer .result #nickname[hidden] + #tagline { margin-top: 10px; font-size: 32px; }
   #duel-line { font-size: 38px; }
   #like-name { font-size: 34px; }
-  #answer .result #like-how { margin-top: 3px; font-size: 15px; line-height: 1.3; }
+  #answer .result #like-how { margin-top: 6px; font-size: 15px; line-height: 1.3; }
   #answer .facts li { padding-block: 5px 6px; font-size: 14px; }
   #answer .facts b { font-size: 36px; }
   #answer .result p:not(.unit) { font-size: 16px; line-height: 1.35; }
@@ -280,6 +290,11 @@ html:has(.map-box[open]) { overflow: hidden; }
   .game .wrap { --view: clamp(180px, 100svh - 370px, 260px); }
   .game.is-famous .wrap { --view: clamp(200px, 100svh - 340px, 260px); }
   #say { min-height: 2.7em; }
+  .tale { padding-block: 8px; gap: 5px; } /* a story taller than its rows pushes them down */
+  .tale h2 { font-size: 34px; }
+  .tale small { margin-top: 2px; }
+  .tale :is(p, #tale-what) { font-size: 16px; line-height: 1.3; }
+  .tale .btn { min-height: 46px; margin-top: 2px; padding-block: 6px; }
   .verdict { padding-block: 8px 10px; }
   #answer .big .tile { --size: 76px; }
   #nickname { margin-top: 6px; }
@@ -299,7 +314,7 @@ html:has(.map-box[open]) { overflow: hidden; }
   #answer .big .tile.is-long { --size: 56px; }
   #answer .unit { font-size: 17px; }
 }
-@media (max-width: 350px) { #rise { width: max-content; max-width: 104px; white-space: normal; } } /* "Level, breaks right" would cover the flag */
+@media (max-width: 350px) { #rise { width: max-content; max-width: 104px; white-space: normal; } } /* "Level with the cup" would cover the flag */
 
 /* The maps side by side on any phone held sideways. */
 @media (max-height: 480px) {
@@ -335,10 +350,11 @@ html:has(.map-box[open]) { overflow: hidden; }
   .card b { min-height: 20px; font: 400 21px/20px var(--display); }
   #putt b { font-size: 38px; }
   #mini { display: block; }
-  .tale { padding: 10px 20px; gap: 6px; }
-  .tale h2 { font-size: 40px; }
+  .tale { padding: 8px 16px; gap: 4px; } /* the longest story fits beside a 667 x 375 phone's source line */
+  .tale h2 { font-size: 32px; }
   .tale small { display: inline; }
-  .tale p { font-size: 16px; line-height: 1.35; }
+  .tale :is(p, #tale-what) { font-size: 15px; line-height: 1.3; }
+  .tale .btn { min-height: 44px; margin-top: 2px; padding-block: 6px; }
   #say { min-height: 0; font-size: 15px; line-height: 1.3; }
   .is-fresh #say { font-size: 18px; }
   .act { min-height: 48px; }
@@ -366,13 +382,14 @@ html:has(.map-box[open]) { overflow: hidden; }
 }
 
 /* A small view: the chip stays clear of the ball, which lies low on a long putt. */
-@media (max-width: 620px), (max-height: 480px) { #speed span { display: none; } }
+@media (max-width: 620px), (max-height: 480px) { #speed span { display: none; } #sound { padding: 0; justify-content: center; } #sound span { display: none; } }
 
 /* The smallest phones, either way up: a smaller tile, and the small map in the lower corner, so the flag stays clear. */
 @media (max-width: 359px), (max-height: 480px) and (min-width: 621px) and (max-width: 760px) {
   #putt, #speed { padding: 4px 7px 5px; font-size: 14px; line-height: 1.25; }
   #putt b { font-size: 34px; }
   #mini { top: auto; bottom: 8px; }
+  #sound { top: 8px; bottom: auto; }
   #mini canvas { width: 72px; height: 66px; }
 }
 
@@ -382,4 +399,4 @@ html:has(.map-box[open]) { overflow: hidden; }
 .is-card .game .wrap { --view: 456px; gap: 14px; grid-template: "ask" "view" / 1fr; }
 .is-card #question { font-size: 76px; }
 .is-card .game :is(.stage, #answer) { display: block; }
-.is-card :is(#status, #modes, .tee, .card, #say, #first, .act, .maps, .credit, #mini) { display: none; }
+.is-card :is(#status, #modes, .tee, .card, #say, #first, .act, .maps, .credit, #mini, #sound) { display: none; }

@@ -99,6 +99,15 @@ Reading note: (full text) means I fetched the file or page and read its text. (s
   Agrees: Dean Knuth, 2013, "about plus-5", no method given. https://popeofslope.com/magazine/2013-11-ProIndexes-gd.htm (summary).
   Limits: one analyst, now over six years old. Tour pros hold no official handicap. Handicap covers the whole game, so tying it to Tour putting is ours.
 
+## J. Aim in cups (added 2026-12-31)
+
+- **S44** GOLF.com, Alan Bastable, 2024-09-11, "Why this green-reading lingo has ignited debate, confusion among golfers". https://golf.com/instruction/putting/one-cup-left-confusing-green-reading-guidance/ (full text, read 2026-12-31). He asked two Top 100 Teachers and two caddies whether "one cup left" counts from the edge of the hole or from its middle. **They disagree.** Three count from the edge: teacher Cheryl Anderson, Bandon Dunes caddie Scott Curry and former Tour caddie John Wood. Teacher Brian Manzella counts from the middle.
+  Anderson, quote: "I teach my students to read their putts as being either straight, inside left, left edge, 1/2 cup out or 1 cup out. I would say that most professionals read it this way."
+  Curry, asked whether a break is from the middle of the hole or from the edge, says "the edge". The article: "At Bandon, “a cup out” is a cup out: 4.25 inches."
+  Wood, quote: "To be honest with you, it can vary". On the ball: "Starting it on the edge is splitting the ball, half outside the edge, half inside." So the line runs through the middle of the ball, as ours does. Past one cup, he says, players and caddies point at spots.
+  Manzella, quote: "The OBVIOUS answer is in the MIDDLE of the second cup". A second page has his chart: https://golf.com/instruction/top-instructor-shares-helpful-graphic-green-reading/ (full text).
+  What we do: count from the edge, and say so in How to play. The steps are ours: halves to three cups, then whole cups.
+
 ## Gaps
 - G1 No share rate (share of players who share) for any daily game from a primary source.
 - G2 No measured effect for identity results, challenge links, or link against no link.

@@ -13,40 +13,17 @@ The first drafts and attempt 1 are cut to their lessons. The full text is in thi
 - A mode change cancels a roll in progress. With reduced motion on, redraw on every pull.
 - The score service is its own Worker: the site's build token lists no D1 permission (S42), so a database there could break the site's deploy.
 - A putt counts at release (contract, decision 15): `book()` in `play.js` saves the stroke before the ball rolls.
-- Sunny dropped the handicap question during the build: the game names the level the round was putted at.
-- Rolls run near 47 frames a second at phone size with the processor slowed 4 times, in headless Chromium.
 
-## The read fixes
+## The read fixes and the gate on PR #211 (2026-12-29 and 30)
 
-- 2026-12-29. A [design review](https://github.com/rathor21/dogleg-data/issues/206#issuecomment-8204892397) found three faults in what the game teaches, and Sunny held promotion until they are fixed. A local session built them. `node analysis/023-nine-greens/tune.mjs count` and `levels` print the figures below. All of them come from simulated players.
-- **The count.** The old rule gave every arrow 1.5 inches. A ball that rolls longer breaks more on the same slope, so it aimed too wide from 4 to 6 feet and too narrow from 14 feet out. An arrow is now worth 1 inch under 8 feet, 1.5 to 14 and 2.5 past that, and the line of help prints the number for the putt.
+Cut to the lessons. The tables and figures are in this file's history, at `af69115`.
 
-  | Holed by the count, right pace | Before | After |
-  |---|---|---|
-  | The 207 regular first putts | 54 | 102 |
-  | Four courses the rule was not picked on, 3 to 8 ft, of 100 | 76 | 82 |
-  | The same, 8 to 14.5 ft | 57 | 57 |
-  | The same, 14.5 to 24 ft | 22 | 31 |
-  | The same, 24 to 37 ft | 9 | 21 |
-
-- Past 14 feet, 2 inches holds more random putts from 15 to 24 feet (36 of 100, not 31) and fewer of the daily ones from 25 and 35 (4 of 46, not 11). The daily card has no first putt from 15 to 24, so 2.5 stays. An extra half inch downhill gained 3 daily putts of 207, too few to teach a fourth number.
-- **The levels.** The better count takes the simulated player who follows it from 16.4 putts to 14.9 with a 3 px thumb, and from 17.5 to 16.8 with a 6 px thumb. A player who ignores the break stays at 18.9. The regular scale moved down one putt, so the 3 px player still reads 6 to 10. The Major's rows did not move. The thumb sizes are guesses: set the scale again once real golfers have played.
-- **A miss.** Aim advice is in inches at the hole, the unit the count teaches. The putt that goes in is drawn after a gimme. "Missed low" and "Missed high" name the side, and the line under the result counts them. The Major shows none of this until the round is over.
-- **"Level".** It came from the rise alone, and by the review's count 53 of the 64 regular first putts that carried it break more than a cup's width. It now names the side.
-- Finding the putt that goes in takes 3 ms on a laptop, 22 ms at worst. The page does it when a level putt comes up and after a miss, never during a roll.
-- The contract, its tests and four scenarios change with this. They sit in a commit of their own, as a proposal: the evaluator owns them.
-
-## The gate on PR #211, and after (2026-12-30)
-
-- `drawGreenMap` told the small map from the full one by its size, so a full map on a short laptop lost its arrows. The caller now says which it is. `check.mjs` counts the arrows in the pixels at three sizes; fewer than 3 fails.
-- The help line gave the first putt's length on a later putt after a reload. It now uses the length from where the ball lies.
-- The "missed low" or "missed high" mark was worked out when the ball stopped, so a reload in mid-roll lost it. `book()` works it out at release. 14 of 14 marks survive a reload; main lost all 14.
-- `parity.mjs` tests `missSide` on putts in 36 directions: every test putt used to run along x, so a swap of x and y passed.
-- `export.py` does not write `results/nines.csv`, which is kept by hand, though `CONTRACT.md` lists it under the export.
-
-## Score sending held, then turned on (2026-12-30, issue 220)
-
-- PR #222 stopped the page on main from sending rounds, because the live score service wanted `player` and that page sent `code`. The second release sends `player` and its privacy text names the request logs, so the hold (`SENDING` in `memory.js`) is gone.
+- An arrow is worth 1 inch under 8 feet, 1.5 to 14 and 2.5 past that, since a ball that rolls longer breaks more. Holed by the count at the right pace: 102 of the 207 regular first putts, 54 before. `tune.mjs count` and `levels` print the figures. All come from simulated players, and the thumb sizes are guesses.
+- Aim advice is in inches at the hole. "Missed low" and "Missed high" name the side. "Level" names the side a putt breaks to.
+- A caller says which map it draws: the size alone mistook a full map for the small one. `check.mjs` counts the arrows.
+- What a putt shows is worked out at release in `book()`, so a reload in mid-roll loses nothing.
+- `parity.mjs` tests putts in 36 directions, since a swap of x and y passed when all ran along x.
+- `results/nines.csv` is kept by hand, though `CONTRACT.md` lists it under the export.
 
 ## The second release: front and center
 
@@ -58,66 +35,25 @@ The first drafts and attempt 1 are cut to their lessons. The full text is in thi
   - Nineteen famous putts on their real greens ([FAMOUS.md](FAMOUS.md)): one on the 9th each day, and one a day in a mode of its own.
   - The home page leads with the game, and `/games/` lists the three ways to play.
 
-## Three reviews before the release
+## Three reviews, the release and its first two follow-ups (2026-12-30)
 
-- 2026-12-30. Three agents who had built none of it read the claims, hunted for bugs and played it. The fixes went to two builders, one for the model and the site pages and one for the game page.
-- **The claims.** The worst was the rank. It counted a tie as half, and most of a day's players share a few totals. With 40 of 100 players on the best score it said "Top 20%" to all 40. Ties now count in full, and `test_every_rank_is_true_with_ties` counts the rounds behind each line on 400 made-up days. Also caught:
-  - A table column printed NaN.
-  - Both level tables assumed a 6-foot 9th, which nobody plays any more. The same slip was in `daily.csv`: it now has 184 putts, 85 holed by the count and 15 aimed at the cup.
-  - On 2027-01-16 the mix had two greens from Whistling Straits. `greens/build.py calendar` now trades that day's 9th with the nearest day that breaks no rule, and only 01-16 and 01-17 changed.
-  - Privacy lines that were true before the round was sent and false after.
-- **The bugs.** The first wrong step behind the worst one: `save()` in `memory.js` wrote the whole memory as it was when the page opened. A second tab, or a page the back button brought back, then wiped finished rounds and the player's id, or undid a delete. Also caught: a round finished with no signal never reached the database, a late answer brought deleted scores back, and a clock that moved back a day lost the round being played.
-- **The play test.** A new player most often lands past 30, and there the result named no golfer. Now it says "Closest on our list" and one of the three people from 26.5 to 30.3. The advice was in inches while the screen showed no inches. The words of the famous story ran over the numbers behind them.
-- Chosen here: past 30, "closest" covers three people so the name can change from day to day. Zerkaa, at 30.3, is the nearest of them.
-- **Not verified.**
-  - No real phone has run this release. Every screen came from headless Chromium.
-  - No real thumb stands behind the scale. The misses it is centered on come from simulated players.
-  - Safari: the 400-day cookie, the share sheet and the page the back button brings back.
-  - The rank on a real day with 50 rounds or more. The lines come from tests and made-up totals.
+Cut to the lessons. The full text is in this file's history, at `cfe79d3`.
 
-## The second release, moved to a clean branch
-
-- 2026-12-30, conductor. PR #218 passed the gate on the game and failed on two points: a section of `PEOPLE.md`, and conflicts with main. This branch starts from main and carries #218's files as one commit.
-  - `PEOPLE.md` names nobody who is off the list, and does not say what a search found about anyone on it. `people.test.mjs` had a list of names too. It now checks that the page and the log's table hold the same people at the same handicaps.
-  - From #223 the home page band and the second sitemap and `llms.txt` entries are gone. `SENDING` is gone.
-  - `CONTRACT.md`: amendments two to four are marked accepted, and item 5 says a round with no answer may go again in the same visit.
-  - "Martin Kaymer took 1." no longer breaks before the 1.
-- Checks on the merged files: `check.mjs nine-greens --queue` with the home, games, tools, about and 404 pages: all pass (427 tests, parity, export, 102 game states, 97 queue entries). `measure.mjs --gate` on the same six pages: exit 0. JavaScript tests: 335 of 335. `home-check.mjs`: exit 0. `play-nine.mjs` by mouse, touch and keyboard, and one famous putt: PASS, no page errors.
-- Not fixed, so the judge run stands: no game button on the first screen of the phone and tablet results (c2), and the source line cut by the screen edge on first load (c7).
-
-## After the pass on PR #224
-
-- 2026-12-30, conductor. The two follow-ups the gate left, and one color.
-  - **The four games after a round (c2).** They sat under the whole result, at 976 to 1361 px on a phone 844 px tall. On a tablet, and on a phone 760 px tall or more, they now come first. A shorter phone keeps them last, because the share button has to stay on its first screen: at 760 px, with a friend's card and the longest rank line, that button ends at 741 px on a 360 px wide screen.
-  - **The source line cut in play (c7).** The number taken off the screen height in `--view` left too little room under the view. On a laptop the line fit from the second hole on and was cut on the first putt, whose two links make the page 13 px taller. On a phone it was cut on every hole. The view gives up 26 px on a phone (33 for a famous putt), 20 on a tablet and 12 on a laptop, and the maps on a tablet 24. On a phone and a tablet "Not connected with any golf course or player" has its own line, so a phone shows the source line whole and that one just below.
-  - **Hover colors after a tap.** `.fold summary` in `dd.css` and `.as-link` change color only under a mouse. A tap on a fold heading left it green on main and leaves it as it was here, on three pages.
-- Not changed: a phone under 706 px tall, or held sideways, and a laptop 1024 x 768 still show the source line below the first screen. A phone under 760 px tall still shows no game button beside the result of a nine.
-
-## After the pass on PR #225
-
-- 2026-12-30, conductor. The two sizes the gate left, and two faults found on the way.
-  - **A famous putt on a narrow phone.** Under 390 px wide the line over the putt takes two rows, so the source line ended 16 px past the screen on every phone from 740 px tall. The view gives up 20 px there.
-  - **The 9th hole on a phone under 400 px wide.** The golfer, the year and the event made the advice four rows long, and the source line ended 20 px past the screen. A phone now names the golfer alone. The story just before has the year and the event.
-  - **A 768 x 1024 tablet.** The view is at its smallest there, so the maps give up 42 px on a tablet up to 1076 px tall.
-  - **"Practice" stuck out of the bar of games** by up to 19 px on a phone 360 to 378 px wide, live since the release. "The Major" is "Major" there now, as it was under 360 px. `width-check.mjs` did not look inside button bars. It does now: it fails on the old page and passes on this one and on every other page.
-- Measured with each of the 19 famous golfers' names on the 9th hole, at 360 x 760, 375 x 812, 390 x 844 and 768 x 1024: the source line fits every time.
+- **The rank** counted a tie as half, so 40 of 100 players on the best score each read "Top 20%". Ties count in full, and `test_every_rank_is_true_with_ties` holds it.
+- **`save()` in `memory.js`** wrote the memory as it was when the page opened, so a second tab wiped finished rounds. It reads, changes and writes in one step now.
+- A new player most often lands past 30. The result there says "Closest on our list" and names one of a few people.
+- `greens/build.py calendar` trades a day's 9th when the Saturday mix would hold two greens from one course.
+- `PEOPLE.md` names nobody who is off the list, and does not say what a search found about anyone on it.
+- **Heights.** The view gives up room for the rows around it, by the tallest version of the page: a first putt has two more links, and a narrow phone has a two-row line over a famous putt. On the 9th a phone names the golfer alone.
+- Hover colors in `dd.css` change only under a mouse, so a tap leaves none behind. `width-check.mjs` looks inside button bars.
+- **Left as it is.** The source line sits below the first screen on a phone under 706 px tall and at 1024 x 768.
+- **Not verified.** A real phone, Safari (the 400-day cookie, the share sheet, the back button), a real thumb behind the scale, and the rank on a real day with 50 rounds or more.
 
 ## How long a putt looks
 
-- 2026-12-30. Sunny: "a 3 footer looks far and a 20 footer looks close." The first wrong step was in `behindBall()`: the camera stood back and up by about half the length of the putt, so every putt filled the same part of the view. The flag was held between 62 and 120 px tall, which hid the distance a second time.
-- Now the eye stands in one spot behind the ball for every putt, and the flag, the cup and the ball are drawn in true proportion, with a smallest size for each. The camera leans with the line from ball to cup. Without that, the steeper ground would add feet to a climb and take them off a drop.
-
-  | Ball to cup, share of the view's height at 358 x 398, all 526 putts | Before | After |
-  |---|---|---|
-  | 4 ft | 22 to 24% | 20% |
-  | 10 ft | 32 to 39% | 37% |
-  | 20 ft | 37 to 43% | 51% |
-  | 35 ft | 42 to 52% | 61% |
-
-- The pull is the same: 22% of the view still reaches the cup at any length. The levels and the scores do not move.
-- `tests/camera.test.mjs` holds it at four sizes on all 526 putts: a longer putt looks longer, and the ball, the hole and the flag are in the picture. It fails on the old camera, where an 18 footer looked shorter than a 15 footer. Like the other `.test.mjs` files here, `check.mjs` does not run it.
-- For each of the 526 putts, the line that goes in stays inside the view at 350 x 398, 280 x 224, 434 x 330 and 860 x 516.
-- `share.png` and `view.webp` are drawn again from the same hole.
+- 2026-12-30. Sunny: "a 3 footer looks far and a 20 footer looks close." The first wrong step was in `behindBall()`: the camera stood back and up by about half the length of the putt, so every putt filled the same part of the view, and the flag was held between 62 and 120 px tall. Now the eye stands in one spot behind the ball for every putt, and the flag, the cup and the ball are drawn in true proportion, with a smallest size for each. The cup of a 4 footer is 20% of the view above the ball, and that of a 35 footer 61%.
+- The camera leans with the line from ball to cup. Without that, the steeper ground would add feet to a climb and take them off a drop.
+- `tests/camera.test.mjs` holds it at four sizes on all 526 putts, and fails on the old camera. Like the other `.test.mjs` files here, `check.mjs` does not run it.
 
 ## After Sunny played it on a phone
 
@@ -140,6 +76,75 @@ The first drafts and attempt 1 are cut to their lessons. The full text is in thi
 
 ## After the gate on PR #235
 
-- 2026-12-30, conductor. Held sideways, a phone now shows the source line beside the green, from the second putt on. It used to start under the first screen. The rows above it are `min-content`: with `auto` rows Chromium stretched the last one by the height of the help line and pushed the games down.
-- Left as it is: the row of games stays under the green on a phone held sideways, as `.impeccable.md` says, and the first putt of a round keeps its source line below, since How to play fills that space.
-- The story over a famous putt sits on a darker ground, so the flagpole no longer shows through the words. The alt text of 023-01, 023-04 and 023-05 names only what all three pictures show.
+Cut to the lesson. The full text is in this file's history, at `8043cef`.
+
+- Held sideways, a phone shows the source line beside the green. Chromium stretched the last `auto` row by the height of the help line, so those rows are `min-content`.
+
+## The aim is the player's to find
+
+- 2026-12-30. Sunny: "in the game we shouldnt be giving away where to aim ... the fun is to figure out where to aim". The help line said "This one is straight. Aim at the cup." or gave inches for each arrow, and the tile said "Level, breaks right". Both are gone from today's nine and the famous putts. The line now says the arrows point downhill, and the tile gives the height alone: "Level with the cup".
+- This undoes two of "The read fixes" above: the line of help that prints the number for the putt, and the side on a level putt. "Level" alone misled because it read as "no break". "Level with the cup" can only mean height.
+- Practice still coaches the aim, since it is a lesson and nothing counts.
+- The level scale was set with simulated players who follow the count. Without the number on screen, real scores may run higher. Check the scale against the first real rounds.
+
+## The story of a famous putt fits its rows
+
+- 2026-12-31, conductor. The story card spans the view's grid rows, so a story taller than them pushed the rows down until the player took the putt. The card is smaller on small phones, and `nine-greens-check.mjs` opens every famous putt at 12 phone sizes, where the old check saw only the day it ran on. Left as it is: at 320 x 568 the help row of six famous putts ends 15 px below the screen.
+
+## Arrows from the first putt
+
+- 2026-12-31. The arrows were off on purpose for a new player's first putt, and to a player that read as a broken page. They show from the first putt now, and `nine-greens-check.mjs` fails when hole 1 of a first visit differs from hole 1 of a later one.
+
+## More golfers at the high end
+
+- 2026-12-31. Eleven people joined from 15 up, most of them known away from golf ([PEOPLE.md](PEOPLE.md)). A level widens until its people are of two kinds. The level scale was untouched. Check it once there are 50 rounds or more.
+
+## Easier, on purpose
+
+- 2026-12-31. Players said the controls are tough, the game is too hard, and golfers read aim in cups. Sunny ordered the work, asked for it live the same day, and set the gimme: "putter length is a typical gimme range so 3ft is good".
+- **First wrong step of the controls:** the aim was an angle. One px of thumb turned the line as much on a 35 footer as on a 4 footer, so the longer the putt, the less room the thumb had. Now sideways travel moves the end of the line at the cup. A thumb that slips as it lifts is read from where it held still.
+
+  | Room for the thumb, px in total | 8 ft | 14 ft | 25 ft | 35 ft |
+  |---|---|---|---|---|
+  | Before | 5.3 | 2.8 | 1.5 | 1.3 |
+  | After, with the rules below | 17.6 | 9.6 | 5.7 | 4.5 |
+
+- **The rules** (`RULES` in `greens.js`, `tuning/rules.csv` has each step): Stimp 9, a 3 foot gimme, and a hole that takes the ball from 1.3 times as far out up to 8 feet, fading past that. The Major keeps its rules and gets the new pull.
+
+  | Simulated players, regular nine | Before | After |
+  |---|---|---|
+  | First-timer, putts | 18.17 | 16.82 |
+  | First-timer, holes with three putts or more | 14.8% | 6.9% |
+  | First-timer, rounds with one of those | 81% | 51% |
+  | Good reader, putts | 13.19 | 12.22 |
+  | Good reader, perfect rounds | 0.06% | 0.47% |
+
+  The players are guesses. No real thumb was measured. Stimp 8 with the same cup gets three putts under 5% of holes, but it lets perfect rounds past 1 in 200, so the evaluator moved the bound to 7.5%.
+- **The scale** past row 1 is ours alone, since the game is easier than a real green. The page says so.
+- **A round keeps the rules it began with** (`round.rules`). On the first day of new rules both kinds of round reach the score service, so the page compares nobody that day (`mixedDay()` in `after.js`).
+- **Cups** count from the edge of the hole (S44). The experts there disagree, and How to play says which way we count.
+- **Sound** is made in the browser and off until tapped. Nobody has listened to it: the checks read levels, lengths and clicks.
+- 2026-12-31, conductor. With Google Fonts blocked, the first heading on a phone ran 59 to 214 px past the screen, since `white-space: nowrap` held the wider fallback font on one row. It wraps now. `nine-greens-check.mjs` measures it at 31 phone widths, with our font and without.
+- Not verified: a real phone, a real thumb, Safari on iOS and a real screen reader.
+
+## After the gate on PR #252
+
+- 2026-12-31, conductor. The famous putts' spots were picked at Stimp 10, and three notes in the fold printed a break worked out there. **First wrong step:** the numbers were typed into `greens/famous.py` with no test at the speed the game is played at. At Stimp 9 Scott's needs 7.8 in and not 8.7, Rahm's 5.1 ft and not 6.2. Spaun's was wrong too, which the gate did not list: 10.4 ft and not 11.5. The notes now say what the green does at Stimp 9, and `test_famous.py` holds each printed number to `RULES[-1]`.
+- Left as it is: on a phone held sideways the row of games sits under the first screen, which `.impeccable.md` allows.
+
+## The 3D green
+
+- 2026-12-31. `site/nine-greens/gl/` draws the green in WebGL2 in one pass. `scene.js` stays the 2D view and the truth: it takes the pointer, sets the aiming camera, and draws the arrows, the aim line and the numbers over the 3D ground, so both views put them on the same pixels. `play.js` does not know which one runs.
+- **`GL_ON` in `gl/on.js` turns 3D off for everyone.** `?view=2d`, `?view=3d`, `?q=0` to `4` and `?fps=1` are for tests.
+- **No phone has run it.** The page protects players by itself: it times unseen frames before 3D shows, starts at a modest level, steps down when a putt was slow, and never steps up again on that visit. No WebGL2, a software renderer, a shader error, a lost context or slow frames at the lowest level all land in 2D with the round intact.
+- The hole is drawn at its real size, so "Left edge" on the tag is the edge. The first draft drew it 1.3 times as wide at every length, and on long putts, where the help fades, balls rolled over the drawn hole and stayed out.
+- The tally does not count which level players end up on. Its Worker refuses unknown events, and the About page lists what we count.
+
+## The finish
+
+- 2026-12-31. `finish.js` runs two shows and says in `data-show` on `#game` which one is on. What they draw is in `finish/`, loaded late. A show that is not ready in time does not run, and nothing waits for one.
+- **Fireworks** go up for a one-putt on the famous 9th of a round that counts, and for a new best round. A round under the easier rules needs an earlier one under the same rules to beat, and it must beat the harder ones too, or everyone's first easy round would be a best (`newBest()` in `record.js`). Four shells, since more than three flashes in a second can harm some people.
+- **The opening** uses a copy of the ground's program with the lines added, so the everyday program carries nothing for it. Its two places in the shader text are held by `tests/finish.test.mjs`.
+- `gl/` stays under 90 KB: the hooks took the room of parts nobody read.
+- `share.png` and `view.webp` are hole 8 of January 7, 2027 (Cog Hill, 35 feet) at `?view=3d&q=4`, with reduced motion on. `share-cards.mjs` draws the 3D view when the address asks for `view=3d`.
+- Not verified: a real phone, and how the pops sound.

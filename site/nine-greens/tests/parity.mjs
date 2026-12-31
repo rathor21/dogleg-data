@@ -9,16 +9,17 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as G from "../greens.js";
-import { byHandicap, byLength, countTable, levelTable, missLine, missSide, screen } from "../view.js";
+import { byHandicap, byLength, countTable, fromHere, levelTable, missLine, missSide, screen, tip } from "../view.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const json = (...p) => JSON.parse(readFileSync(join(HERE, ...p), "utf8"));
 const TOLERANCE = 1e-9;
 const FUNCTIONS = {
-  expected_putts: G.expectedPutts, level: G.level, result_line: G.resultLine, share_text: G.shareText, rank_line: G.rankLine, arrows: G.arrows,
+  expected_putts: G.expectedPutts, level: (mode, putts, missFt, shift, key) => G.level(mode, putts, missFt, shift, G.rulesFor("", key ?? 1)), result_line: G.resultLine, share_text: G.shareText, rank_line: G.rankLine, arrows: G.arrows,
   famous_shift: G.famousShift, band_putts: G.bandPutts, tile: G.tile, golfer: G.golfer, famous_line: G.famousLine, share_link: G.shareLink, top_share: G.topShare,
   count_in: G.countIn, break_in: G.breakIn, side_word: G.sideWord,
-  side_value: G.sideValue, plays_like_ft: G.playsLikeFt, dot_speed: G.dotSpeed, grade: G.grade, state_from_url: G.stateFromUrl, day_entry: G.dayEntry,
+  side_value: G.sideValue, plays_like_ft: G.playsLikeFt, dot_speed: G.dotSpeed, rules_for: G.rulesFor, game_rules: G.gameRules,
+  grade: (...args) => { const { paceText, offIn, ...more } = G.grade(...args); return { ...more, pace_text: paceText, off_in: offIn }; }, state_from_url: G.stateFromUrl, day_entry: G.dayEntry,
 };
 const fixture = json("parity_fixture.json"), published = json("..", "..", "..", "analysis", "023-nine-greens", "results", "published.json");
 
@@ -47,14 +48,15 @@ async function nine(name) {
   if (!nines.has(name)) nines.set(name, await G.decodeNine(json("..", "data", `${name}.json`)));
   return nines.get(name);
 }
-for (const r of [...fixture.roll, ...fixture.read]) {
-  const h = (await nine(r.nine)).holes[r.hole], { ball, hole } = h.putts[r.mode], where = `${r.nine} ${r.mode} ${r.hole + 1}`, stimp = G.STIMP[r.mode];
+for (const r of [...fixture.roll, ...fixture.wide, ...fixture.read]) {
+  const h = (await nine(r.nine)).holes[r.hole], { ball, hole } = h.putts[r.mode], rules = G.rulesFor("", r.rules ?? 1);
+  const where = `${r.nine} ${r.mode} ${r.hole + 1}, row ${rules.key}`, stimp = rules.stimp[r.mode], cup = r.cup ?? rules.cup[r.mode];
   if (r.v) {
-    const { holed, end, off_green, lie } = G.roll(h, ball, r.v, hole, stimp);
+    const { holed, end, off_green, lie } = G.roll(h, ball, r.v, hole, stimp, cup);
     same(`roll ${where}`, { holed, end, off_green, lie }, r.result);
   } else {
-    same(`solve ${where}`, G.solve(h, ball, hole, stimp), r.solve);
-    same(`count ${where}`, G.countRead(h, ball, hole), r.count_read);
+    same(`solve ${where}`, G.solve(h, ball, hole, stimp, cup), r.solve);
+    same(`count ${where}`, G.countRead(h, ball, hole, rules), r.count_read);
   }
 }
 
@@ -102,6 +104,10 @@ same("line: high", line("high", "high", "high", null), "3 of your 4 missed first
 same("line: no side leads", line("low", null, null, null, "high"), "5 of your 5 missed first putts went past or wide.");
 same("line: short", line("short", "short", "short", "low"), "3 of your 4 missed first putts came up short.");
 same("line: too few", line("low", "low", "low"), "");
+
+// Sunny, 2026-12-30: working out where to aim is the game, so no help over a putt names a side or an aim.
+const helps = ["regular", "major", "famous"].flatMap((mode) => [0, 1].flatMap((k) => [true, false].map((fresh) => tip({ mode, k, keys: false, fresh, famous: mode === "famous" ? [...rows.values()][0] : null }))));
+for (const text of [...helps, fromHere("")]) same(`no aim in "${text}"`, /\b(left|right|straight|aim|inch(es)?)\b/i.test(text), false);
 
 console.log(`${checks} checks, largest difference ${worst.toExponential(2)}`);
 if (wrong.length) {

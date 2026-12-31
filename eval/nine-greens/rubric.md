@@ -22,10 +22,10 @@ The game asks "What handicap do you putt like?" The player putts nine real green
 - The four games are visible, and the chosen one looks different from the others.
 
 ### c3 numbers_visible
-- In play: the hole number, the course, its city and state, the length, the rise or fall, and the green speed. A new player's first putt leaves the green speed and the arrows for later. After: the level, the putts, the one-putts and how far away the missed first putts stopped.
+- In play: the hole number, the course, its city and state, the length, the rise or fall, and the green speed. A new player's first putt leaves the green speed for later. After: the level, the putts, the one-putts and how far away the missed first putts stopped.
 
 ### c4 controls_reachable
-- In play the view itself is the control. One line of help says how to putt, and from the second hole on which way to aim and how far for each arrow. While the player pulls, the dot says how far to the side of the cup the line points. The help buttons are thumb sized on a phone.
+- In play the view itself is the control. One line of help says how to putt and that the arrows point downhill. It never says which way the putt breaks or where to aim: working that out is the game. Do not fail a page for leaving it out. Practice and How to play teach the count. While the player pulls, the tag says where the line points, in cups from the edge of the hole or in inches. The help buttons are thumb sized on a phone. One of them switches cups and inches, and a sound button on the green says whether it is on.
 - After a round, the share button is on the first screen.
 
 ### c5 no_defects

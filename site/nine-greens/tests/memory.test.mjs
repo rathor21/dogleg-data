@@ -410,3 +410,47 @@ test("deleting waits for a round on its way, which would land after it and stay"
   land();
   assert.equal(await gone, 1);
 });
+
+// ---------------------------------------------------------------- PR 1: the settings, and the rules a round began with
+
+test("cups and no sound for a new player, and what they pick is remembered", () => {
+  const m = openMemory();
+  assert.deepEqual([m.settings.unit, m.settings.sound], ["cups", false]);
+  m.set({ unit: "inches", sound: true });
+  const again = openMemory();
+  assert.deepEqual([again.settings.unit, again.settings.sound], ["inches", true]);
+});
+
+test("a damaged setting falls back to cups and no sound", () => {
+  for (const bad of [{ unit: "feet", sound: "yes" }, { unit: null, sound: 1 }, { unit: 7, sound: {} }]) {
+    const m = readMemory(bad);
+    assert.deepEqual([m.unit, m.sound], ["cups", false]);
+  }
+});
+
+const under = (key) => (r) => r.rules === key;
+test("a round half played on the old page began under the first rules", () => {
+  const half = { ...oldRound([1, 2, 3]), shot: null }, lie = { ...oldRound([2]), strokes: 1, ball: [1, 2], first: { holed: false, x: 0.4, y: 1 } };
+  const m = readMemory({ rounds: { "20261231:regular": half, "20261231:major": lie }, list: [] });
+  assert.ok(under(1)(m.rounds["20261231:regular"]), "three holes in");
+  assert.ok(under(1)(m.rounds["20261231:major"]), "one stroke in");
+});
+
+test("a round keeps the rules it began with through a reload and a day", () => {
+  store({ list: [] });
+  const m = openMemory();
+  m.keepRound("20270105", "regular", { ...freshRound(), rules: 2, holes: [hole(2)] });
+  m.keepRound("20270104", "regular", { ...freshRound(), rules: 1, holes: [hole(2)] });
+  const again = openMemory();
+  assert.ok(under(2)(again.round("20270105", "regular")));
+  assert.ok(under(1)(again.round("20270104", "regular")));
+});
+
+test("rounds that are over keep their level", () => {
+  const list = [entry("20261230", S, "regular", 8), entry("20261231", [2, 2, 2, 2, 2, 2, 2, 2, 2], "regular", 23), entry("20261231", S, "major", -2)];
+  store({ list, unit: "cups" });
+  const m = openMemory();
+  assert.deepEqual(m.list, list);
+  m.finish(entry("20270105", S, "regular", 3), true);
+  assert.deepEqual(openMemory().list, [...list, entry("20270105", S, "regular", 3)]);
+});

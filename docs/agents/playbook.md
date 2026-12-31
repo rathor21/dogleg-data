@@ -56,6 +56,8 @@ Any agent proposes a lesson through a PR. The evaluator merges it or rejects it;
 - A choice that stays on screen in use stays on the result's first screen too. Game 023 put its four games under the whole result and lost c2 in four phone and tablet cases. ([PR 218](https://github.com/rathor21/dogleg-data/pull/218))
 - A test calls the page's own code for every value it checks, not a copy of the value. Game 023's arrows sat on the cup on putts where a sum missed by a rounding error, and the test passed because it used the exact number. The screenshots showed it. ([PR 235](https://github.com/rathor21/dogleg-data/pull/235))
 - When the gate gets slow, profile it and look for work done twice before you skip or save a check. Tool 005's export flew each shot about 12 times. Then compare the exports with main's byte for byte. ([PR 238](https://github.com/rathor21/dogleg-data/pull/238))
+- A check on a page that changes by the day runs every day's content, not the content of the day it runs on. Game 023's layout check passed until a famous putt with a longer story came up, and 12 of the 19 did not fit one phone size. ([PR 247](https://github.com/rathor21/dogleg-data/pull/247#issuecomment-8242121022))
+- When a rule of the model changes, solve every number the page prints under the old rule again, the ones in stories and folds too. Game 023 went from Stimp 10 to 9, and three famous putts kept the break of the faster green. ([PR 252](https://github.com/rathor21/dogleg-data/pull/252#issuecomment-8258743794))
 
 ## Posting
 

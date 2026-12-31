@@ -1,9 +1,10 @@
 // Opens every game of Nine Greens on the first putt, in the middle of a round and on its result.
 // Run it with: node scripts/design/nine-greens-check.mjs
-// It fails if the row of games sits under the green or moves from one to another, or if the share button of a result
-// starts below the first screen, or if the source line leaves the screen of a phone held sideways. On a phone it also opens the maps, goes back to the putt, and holes a putt to tap on to the next.
+// It fails if a first visit has no arrows on hole 1, if the row of games sits under the green or moves from one to another, or if the share button of a result
+// starts below the first screen, or if the source line leaves the screen of a phone held sideways, or if the story of any famous putt moves the rows under it, or if the story of an old putt calls it today's,
+// or if the first heading of a phone leaves the screen when the web fonts do not load, or takes two rows when they do. On a phone it also opens the maps, goes back to the putt, and holes a putt to tap on to the next.
 
-import { openSite } from "./page-check.mjs";
+import { openSite, siteText } from "./page-check.mjs";
 
 const SIZES = [[320, 640], [359, 641], [375, 553], [360, 640], [375, 667], [390, 664], [390, 844], [430, 932], [621, 900], [660, 900], [768, 1024], [820, 1180], [1024, 768], [1440, 900]];
 const GAMES = ["", "?r=212", "?r=121121141", "?m=famous", "?m=famous&r=2", "?m=major&r=2", "?m=major&r=222222222", "?m=practice"];
@@ -55,6 +56,28 @@ for (const [width, height] of PHONES) {
   if (back.open || back.y !== from || back.on !== "view") say(`the button left ${JSON.stringify(back)}`);
 }
 
+// The first heading of a new player holds one row in our font. With the web fonts blocked it may wrap, and it stays on the screen.
+const HEADINGS = { "with our fonts": false, "with the web fonts blocked": true }, HEADING_WIDTHS = Array.from({ length: 31 }, (_, i) => 320 + i * 10);
+await Promise.all(Object.entries(HEADINGS).map(async ([fonts, blocked]) => {
+  const fresh = await site.open("nine-greens/", 390, async (p) => {
+    if (!blocked) return;
+    await p.setRequestInterception(true);
+    p.on("request", (r) => (/^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(r.url()) ? r.abort() : r.continue()));
+  });
+  await fresh.waitForSelector("#length:not(:empty)");
+  const loaded = await fresh.evaluate(() => [...document.fonts].some((f) => /League Gothic/.test(f.family) && f.status === "loaded"));
+  if (loaded === blocked) return site.problems.push(`${fonts}: League Gothic ${loaded ? "loaded" : "did not load"}, so the heading was not checked`);
+  for (const width of HEADING_WIDTHS) {
+    await fresh.setViewport({ width, height: 844 });
+    const { over, rows } = await fresh.evaluate(() => {
+      const h1 = document.getElementById("question");
+      return { over: Math.round(h1.getBoundingClientRect().left + h1.scrollWidth - innerWidth), rows: Math.round(h1.offsetHeight / parseFloat(getComputedStyle(h1).lineHeight)) };
+    });
+    if (over > 0) site.problems.push(`${width} wide, ${fonts}: the heading ends ${over} px past the screen`);
+    if (!blocked && rows !== 1) site.problems.push(`${width} wide, ${fonts}: the heading takes ${rows} rows`);
+  }
+}));
+
 // Held sideways, the source line sits beside the green, whole on the screen, in play after the first putt.
 const SIDEWAYS = [[667, 375], [740, 360], [844, 390], [932, 430]], PLAY = ["?r=2", "?m=famous", "?m=major&r=2", "?m=practice"];
 await Promise.all(PLAY.map(async (query) => {
@@ -66,6 +89,20 @@ await Promise.all(PLAY.map(async (query) => {
     if (line.bottom > height || line.top < help.bottom) site.problems.push(`${width} x ${height}, "${query}": the source line runs from ${Math.round(line.top)} to ${Math.round(line.bottom)} px, under help that ends at ${Math.round(help.bottom)}`);
   }
 }));
+
+// A first visit has the arrows on hole 1: the green looks as it does to a player who has practiced, and not as it does with the grid off.
+const VISITS = { first: null, practiced: { practiced: true }, gridOff: { practiced: true, grid: false } };
+const greens = Object.fromEntries(await Promise.all(Object.entries(VISITS).map(async ([visit, kept]) => {
+  const page = await site.open("nine-greens/", 390);
+  if (kept) {
+    await page.evaluate((k) => localStorage.setItem("dd-nine-greens", JSON.stringify(k)), kept);
+    await page.reload({ waitUntil: "networkidle0" });
+  }
+  await page.waitForSelector('#play[data-phase="aim"]');
+  return [visit, await page.evaluate(() => document.getElementById("view").toDataURL())];
+})));
+if (greens.practiced === greens.gridOff) site.problems.push("hole 1: turning the grid off changes nothing on the green");
+if (greens.first !== greens.practiced) site.problems.push("hole 1: a first visit does not show the arrows a later one does");
 
 // The first practice putt: 8 feet, straight and uphill.
 await page.setViewport({ width: 390, height: 844 });
@@ -82,4 +119,49 @@ await new Promise((done) => setTimeout(done, 750));
 await page.mouse.click(x, y, { count: 2, delay: 20 });
 const hole = await page.$eval("#sign-hole", (el) => el.textContent);
 if (hole !== "2") site.problems.push(`a tap on the green after a putt went in shows putt ${hole}, not 2`);
-await site.close("nine-greens", GAMES.length * SIZES.length + PHONES.length + PLAY.length * SIDEWAYS.length + 1);
+// The story over a famous putt changes by the day, so every one is opened on a day it is on, as its own game and as the 9th hole.
+// It fits when the rows under it stay where they are once the player takes the putt, and none of its words are cut off.
+const { days } = JSON.parse(siteText("nine-greens/data/days.json"));
+const stories = [["famous", "?m=famous"], ["ninth", "?r=22222222"]].flatMap(([key, query]) => [...new Map(days.filter((d) => d[key]).reverse().map((d) => [d[key], d.date]))].map(([id, date]) => ({ id, date, query })));
+const STORY_SIZES = SIZES.filter(([width]) => width < 621).concat(SIDEWAYS), waiting = [...stories];
+await Promise.all([1, 2, 3, 4].map(async () => {
+  for (let one; (one = waiting.shift());) {
+    const page = await site.open(`nine-greens/${one.query}`, 390, (fresh) => fresh.evaluateOnNewDocument((d) => {
+      const Real = Date, off = new Real(+d.slice(0, 4), d.slice(4, 6) - 1, +d.slice(6), 12) - Real.now();
+      window.Date = class extends Real { constructor(...a) { super(...(a.length ? a : [Real.now() + off])); } static now() { return Real.now() + off; } };
+    }, one.date));
+    await page.waitForSelector("#length:not(:empty)");
+    const read = async () => {
+      const at = [];
+      for (const [width, height] of STORY_SIZES) {
+        await page.setViewport({ width, height });
+        at.push(await page.evaluate(() => {
+          const tale = document.getElementById("tale"), end = (el) => Math.round(el.getBoundingClientRect().bottom + scrollY);
+          return { open: !tale.hidden, cut: tale.scrollHeight - tale.clientHeight, go: end(document.getElementById("tale-go")), act: end(document.getElementById("act")), credit: end(document.querySelector(".credit")) };
+        }));
+      }
+      return at;
+    };
+    const story = await read();
+    await page.evaluate(() => document.getElementById("tale-go").click());
+    const putt = await read();
+    STORY_SIZES.forEach(([width, height], i) => {
+      const say = (what) => site.problems.push(`${width} x ${height}, the story of ${one.id}, "${one.query}": ${what}`), a = story[i], b = putt[i];
+      if (!a.open || b.open) return say("it did not open and close");
+      if (a.cut > 0) say(`${a.cut} px of it are cut off`);
+      if (a.go > height) say(`its button ends at ${a.go} px`);
+      if (a.act > b.act + 2 || a.credit > b.credit + 2) say(`it pushes the rows down, from ${b.act} and ${b.credit} px to ${a.act} and ${a.credit}`);
+    });
+    await page.browserContext().close();
+  }
+}));
+// A link to the putt of another day says so: only the putt of the day is called today's.
+const clock = new Date(), dayText = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+const yesterday = dayText(new Date(clock.getFullYear(), clock.getMonth(), clock.getDate() - 1));
+await Promise.all([["", true], [`&d=${yesterday}`, false]].map(async ([query, now]) => {
+  const page = await site.open(`nine-greens/?m=famous${query}`, 390);
+  await page.waitForSelector("#tale:not([hidden])");
+  const when = await page.$eval("#tale-when", (el) => el.textContent);
+  if (/today/i.test(when) !== now) site.problems.push(`"?m=famous${query}": the story starts "${when}"`);
+}));
+await site.close("nine-greens", 2 + stories.length * STORY_SIZES.length * 2 + GAMES.length * SIZES.length + PHONES.length + PLAY.length * SIDEWAYS.length + Object.keys(VISITS).length + Object.keys(HEADINGS).length * HEADING_WIDTHS.length + 1);

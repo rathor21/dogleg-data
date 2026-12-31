@@ -2,7 +2,7 @@
 // record.js works out the streak, the average, the badges and the ball colors from the list, so none of them is stored.
 // Storage may be blocked, full or damaged. Then the game plays on and forgets.
 // Two tabs share the storage, and the back button shows a page as it was, so each change reads first and then writes.
-import { LENGTHS, dayNumber, level } from "./greens.js";
+import { LENGTHS, RULES, dayNumber, level } from "./greens.js";
 import { HOLES, TINTS, mergeHistory, missFeet, readList, stats } from "./record.js";
 
 export const KEY = "dd-nine-greens";
@@ -18,11 +18,11 @@ const digits = (scores) => scores.join("");
 const scoresOf = (round) => round.holes.map((h) => h.n);
 
 /** `shot` is the famous putt in the round, { id, ft }, from its first stroke on. The id is null when the nine's own 9th hole was played.
- *  `again` marks a round that cannot count. */
-export const freshRound = (again = false) => ({ holes: [], strokes: 0, ball: null, first: null, lineUsed: false, again, rank: null, shot: null });
+ *  `again` marks a round that cannot count. `rules` is the key of the row in RULES it is played by, from its first stroke on. */
+export const freshRound = (again = false) => ({ holes: [], strokes: 0, ball: null, first: null, lineUsed: false, again, rank: null, shot: null, rules: null });
 
-/** The level of a round as the list keeps it. */
-export const rankOf = (mode, putts, missFt, shift = 0) => level(mode, putts, missFt, shift).number ?? PAST_30;
+/** The level of a round as the list keeps it. `rules` is the row it was played by. */
+export const rankOf = (mode, putts, missFt, shift = 0, rules = RULES[0]) => level(mode, putts, missFt, shift, rules).number ?? PAST_30;
 
 // ---------------------------------------------------------------- reading what is stored
 
@@ -44,7 +44,9 @@ function goodRound(r, mode) {
   let shot = isObject(r.shot) && Number.isFinite(r.shot.ft) && (r.shot.id === null || typeof r.shot.id === "string") ? { id: r.shot.id, ft: r.shot.ft } : null;
   // A 9th hole begun before the famous putts came in is the nine's own.
   if (mode === "regular" && !shot && (r.holes.length === 9 || (r.holes.length === 8 && r.strokes))) shot = { id: null, ft: LENGTHS.regular[8] };
-  return { ...freshRound(r.again === true), holes: r.holes, strokes: r.strokes, ball: r.ball, first: r.strokes ? r.first : null, lineUsed: r.lineUsed === true, rank: goodTotals(r.rank, holes), shot };
+  // A round of the first release has no key.
+  const rules = RULES.some((row) => row.key === r.rules) ? r.rules : !("rules" in r) && (r.holes.length || r.strokes) ? 1 : null;
+  return { ...freshRound(r.again === true), rules, holes: r.holes, strokes: r.strokes, ball: r.ball, first: r.strokes ? r.first : null, lineUsed: r.lineUsed === true, rank: goodTotals(r.rank, holes), shot };
 }
 
 const SLOT = /^\d{8}:(regular|major|famous)(:again)?$/;
@@ -105,6 +107,7 @@ export function readMemory(raw) {
   return setAside({
     ...kept, rounds, done, player: /^[\w-]{16,64}$/.test(m.player) ? m.player : null, forget: m.forget === true,
     colors: m.colors !== false, grid: m.grid !== false, practiced: m.practiced === true, leaveOut: m.leaveOut === true,
+    unit: m.unit === "inches" ? "inches" : "cups", sound: m.sound === true,
     tint: TINTS.some((t) => t.key === m.tint) ? m.tint : "white",
   });
 }
