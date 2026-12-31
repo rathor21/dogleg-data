@@ -133,6 +133,13 @@ Cut to the lessons. The tables and figures are in this file's history, at `af691
 - The level scale was set with simulated players who follow the count. Without the number on screen, real scores may run higher. Check the scale against the first real rounds.
 - `node scripts/org/check.mjs nine-greens`: 57 data files match, parity OK, 427 tests passed, the page in 102 states. `nine-greens-check.mjs`: 139 states, 0 problems. `measure.mjs --gate` passed. Full rounds by phone and by keyboard ended in PASS, and the coached putts in Practice still go in.
 
+## The story of a famous putt fits its rows
+
+- 2026-12-31, conductor. The two slips #247 left (375 x 553 and 667 x 375) came from the story card, not from the putt. **First wrong step:** the card spans the view's grid rows, so a story taller than them stretched them and pushed the rows down until the player took the putt. The slip changed with the day's putt: at 667 x 375, 12 of the 19 famous putts had it.
+- The card has smaller type and gaps on a phone held sideways and on a phone up to 640 px tall, and 10 px less space on other phones. Its ground is solid now, so the flag no longer shows through.
+- `nine-greens-check.mjs` opens all the famous putts on a day each is on, as its own game and as the 9th hole, at 12 phone sizes. The old check saw only the day it ran on.
+- Left as it is: at 320 x 568 the help row of six famous putts ends 15 px below the screen, with or without the story. Main has the same.
+
 ## Arrows from the first putt
 
 - 2026-12-31. Sunny: "Sometimes the arrows don't load on hole 1 first when you hit play". They were off on purpose. `redraw()` hid the net while `fresh()` was true, which is the first putt of anyone who had not finished a round or Practice, so hole 1 had arrows for some visits and none for others. It was not a loading fault: 40 loads by a returning player with every file held up at random, half of them resized on the way, all drew the arrows.
@@ -140,10 +147,3 @@ Cut to the lessons. The tables and figures are in this file's history, at `af691
 - The touch line lost "on the green", so it stays on two rows on a 375 x 667 phone and the link to Practice stays on the first screen.
 - `nine-greens-check.mjs` now fails when hole 1 of a first visit differs from hole 1 of a later one. It fails on the old code.
 - Not from this change: the same script reports two slips on this day's famous putt, at 375 x 553 ("Next hole" ends at 561 px) and 667 x 375 (the source line ends at 383 px). They are there on the old code too.
-
-## The story of a famous putt fits its rows
-
-- 2026-12-31, conductor. The two slips #247 left (375 x 553 and 667 x 375) came from the story card, not from the putt. **First wrong step:** the card spans the view's grid rows, so a story taller than them stretched them and pushed the rows down until the player took the putt. The slip changed with the day's putt: at 667 x 375, 12 of the 19 famous putts had it.
-- The card has smaller type and gaps on a phone held sideways and on a phone up to 640 px tall, and 10 px less space on other phones. Its ground is solid now, so the flag no longer shows through.
-- `nine-greens-check.mjs` opens all the famous putts on a day each is on, as its own game and as the 9th hole, at 12 phone sizes. The old check saw only the day it ran on.
-- Left as it is: at 320 x 568 the help row of six famous putts ends 15 px below the screen, with or without the story. Main has the same.
