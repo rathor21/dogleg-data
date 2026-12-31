@@ -8,7 +8,7 @@ import { GL_ON } from "./on.js";
 import { BUDGET, over } from "./budget.js";
 import { KEY, LIMITS, TRIAL, createQuality, readLevel, writeLevel } from "./quality.js";
 
-const FADE_MS = 350, PACE_FRAMES = 14, REST_MS = 400, AGAIN_MS = 1500;
+const FADE_MS = 350, PACE_FRAMES = 14, REST_MS = 400, AGAIN_MS = 1500, SLICE_MS = 5;
 const today = () => Math.floor(Date.now() / 864e5);
 const nextFrame = () => new Promise((done) => requestAnimationFrame(done));
 
@@ -48,13 +48,16 @@ export function withDepth(canvas, flat) {
       land = Object.assign(document.createElement("canvas"), { id: "land" });
       land.setAttribute("aria-hidden", "true");
       land.addEventListener("webglcontextlost", lost);
-      canvas.before(land);
       deep = createDeep({ canvas: land, anyKind: wish.any, level: quality.level });
       deep.size(canvas.clientWidth, canvas.clientHeight);
       deep.show(look);
       const mine = deep;
+      let from = await calm();
       for (const wait of deep.warm()) {
-        await calm(wait === "wait");
+        const ms = performance.now() - from;
+        seen.sliceMs = Math.max(seen.sliceMs, ms);
+        if (ms < SLICE_MS && !wait) continue; // short steps share a frame
+        from = await calm();
         if (deep !== mine) return;
       }
       if (!(await rate(mine))) return;
@@ -63,7 +66,7 @@ export function withDepth(canvas, flat) {
       do await calm(); while (deep === mine && late && look.ball === putt);
       if (deep === mine) enter();
     } catch (e) {
-      leave(e.message, losses ? null : 0);
+      leave(e.message, losses || land?.getContext("webgl2")?.isContextLost() ? null : 0);
     } finally {
       loading = false;
     }
@@ -81,14 +84,12 @@ export function withDepth(canvas, flat) {
   }
 
   /** Waits for a frame in which the player is doing nothing. Never works on the 3D view while a ball rolls or a thumb pulls. */
-  async function calm(only = false) {
-    const t = performance.now();
-    if (!only && calm.from) seen.sliceMs = Math.max(seen.sliceMs, t - calm.from);
+  async function calm() {
     do await nextFrame(); while (!quiet());
-    calm.from = performance.now();
+    return performance.now();
   }
 
-  /** Times real frames behind the 2D picture, at one level after the other. False when none is quick enough. */
+  /** Times real frames nobody sees yet, at one level after the other. False when none is quick enough. */
   async function rate(mine) {
     for (;;) {
       const costs = [];
@@ -100,7 +101,6 @@ export function withDepth(canvas, flat) {
         costs.push(Math.max(cost, before ? now - before - seen.pace : 0));
         before = now;
       }
-      calm.from = 0;
       seen.trials[deep.level] = Math.round(costs.slice(2).sort((a, b) => a - b)[(TRIAL - 2) >> 1] * 10) / 10;
       const settled = quality.trial(costs);
       if (quality.level === 0) return leave(`a frame takes ${seen.trials[deep.level]} ms at the plainest level`, 0);
@@ -114,6 +114,7 @@ export function withDepth(canvas, flat) {
   }
 
   function enter() {
+    canvas.before(land);
     live = true;
     Object.assign(seen, { view: "3d", why: "", level: deep.level, counts: deep.counts, cam: deep.cam });
     deep.size(canvas.clientWidth, canvas.clientHeight);
