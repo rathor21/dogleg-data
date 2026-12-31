@@ -56,6 +56,8 @@ The first round of the day counts. After it: play today's again, or yesterday's 
 
 ## Practice
 
+*Amended 2026-12-31: players see this as the Tutorial, with one short lesson a putt and no count of the arrows. CONTRACT.md has the words that stand.*
+
 A third button beside Regular and The Major. A new player's first line of text points to it. Three putts at Stimp 10, on greens outside the regular nine, and nothing counts. Regular is one tap away at any time.
 
 1. **Uphill, 8 feet.** "Each inch up costs about a foot of roll. Pull until the dot reads 12 ft."

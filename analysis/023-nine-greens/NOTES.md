@@ -149,3 +149,9 @@ Cut to the lesson. The full text is in this file's history, at `8043cef`.
 - `gl/` stays under 90 KB: the hooks took the room of parts nobody read.
 - `share.png` and `view.webp` are hole 8 of January 7, 2027 (Cog Hill, 35 feet) at `?view=3d&q=4`, with reduced motion on. `share-cards.mjs` draws the 3D view when the address asks for `view=3d`.
 - Not verified: a real phone, and how the pops sound.
+
+## First-time players and replays, 2026-12-31
+
+- Sunny's words: a tutorial that teaches the basics fast in place of practice, a line that says what it is and that it is spent once, switches that look like switches, and a replay and the other games under the share button.
+- The tutorial dropped the count of the arrows. It took four lines, and a new player needs three moves first. The ring still sits where the count says to aim, so `test_practice_goes_in_when_the_player_follows_the_coaching` still holds it.
+- The mode is still `practice` in the code, the address and the daily counts, so old links work and the counts stay comparable.

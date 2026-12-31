@@ -110,7 +110,7 @@
    "phone",
    "practice"
   ],
-  "scenario": "A new player opens Practice for the first uphill putt.",
+  "scenario": "A new player opens the Tutorial for the first uphill putt.",
   "viewport": {
    "w": 390,
    "h": 844,
@@ -118,7 +118,7 @@
    "mobile": true
   },
   "url": "m=practice",
-  "focus": "The 8 ft putt marked uphill with its rise; the coaching line that says where to pull the dot and why; a line that nothing counts; Practice marked as the chosen game above the view, with a way back to today's nine."
+  "focus": "The 8 ft putt marked uphill with its rise; the coaching line that says where to pull the dot and why; a line that nothing counts; Tutorial marked as the chosen game above the view, with a way back to today's nine."
  },
  {
   "id": "phone-by-handicap",

@@ -76,6 +76,13 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - "The 3D view" and "The opening": the first green stays covered until its 3D view is ready, and no hole changes view while it is played.
 - "Next hole" sits on the green. Item 11 of "The page".
 
+**Amended 2026-12-31, asked for by Sunny**, for first-time players and replays.
+
+- Practice is the **Tutorial** on screen. The code, the address (`?m=practice`), the counts and this contract keep the name practice. Each of its three putts teaches one thing: pull and let go, pull less downhill, aim to the high side at the pink ring. After a miss it coaches the next putt too. The count of the arrows is in the fold "Read a green" only.
+- A player's first putt offers the tutorial as a button, on the first screen of every phone from 320 x 640.
+- "Show the line" is the **Start line hint**. It says "1 time use", then "Used this round", and stands apart from the switches. Colors and Grid carry a switch that shows on or off.
+- The result has "Replay these, for fun" as a button under the share button, then a button for each of today's other games that is open and has no score yet.
+
 ## Corrections to the spec
 
 1. **Expected putts above a 10 handicap.** The spec's table (16.73 / 16.93 / 17.18 / 17.24 at 15 to 30) does not follow from the rule it states. The source for three-putts from 20 feet and out (015 S11) prints three groups, 1-5, 6-10 and 11-15, and says "not given" past 15. The rule is now: put each group at its middle (3, 8, 13), draw straight lines between them, and hold the end values outside. The table under "Reference values" replaces the spec's.

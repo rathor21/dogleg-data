@@ -105,6 +105,21 @@ const greens = Object.fromEntries(await Promise.all(Object.entries(VISITS).map(a
 if (greens.practiced === greens.gridOff) site.problems.push("hole 1: turning the grid off changes nothing on the green");
 if (greens.first !== greens.practiced) site.problems.push("hole 1: a first visit does not show the arrows a later one does");
 
+// A first visit offers the tutorial on the first screen. The row of help holds its longest words at every size.
+for (const [kept, query, last] of [[null, "", "try-practice"], [{ practiced: true, unit: "inches" }, "", "line"]]) {
+  const page = await site.open(`nine-greens/${query}`, 390);
+  if (kept) {
+    await page.evaluate((k) => localStorage.setItem("dd-nine-greens", JSON.stringify(k)), kept);
+    await page.reload({ waitUntil: "networkidle0" });
+  }
+  await page.waitForSelector("#length:not(:empty)");
+  for (const [width, height] of [...SIZES, ...SIDEWAYS]) {
+    await page.setViewport({ width, height });
+    const at = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(), edge = document.getElementById("card").parentElement; return { right: r.right, bottom: r.bottom, edge: edge.getBoundingClientRect().right - parseFloat(getComputedStyle(edge).paddingRight), wide: document.documentElement.scrollWidth > innerWidth }; }, last);
+    if (at.right > at.edge + 1 || at.bottom > height || at.wide) site.problems.push(`${width} x ${height}: #${last} ends at ${Math.round(at.right)} of ${Math.round(at.edge)} px across and ${Math.round(at.bottom)} px down${at.wide ? ", and the page scrolls sideways" : ""}`);
+  }
+}
+
 // The first practice putt: 8 feet, straight and uphill.
 async function holeOut(on) {
   await on.setViewport({ width: 390, height: 844 });

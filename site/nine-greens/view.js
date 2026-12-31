@@ -1,6 +1,6 @@
 // Every sentence and number the page prints. No page access, so play.js, scripts/seo/prerender.mjs and
 // tests/parity.mjs all print the same words. analysis/023-nine-greens/export.py mirrors screen().
-import { FT, IN, LENGTHS, LEVELS, RH, RULES, breakIn, countIn, countRead, dayEntry, dayNumber, expectedPutts, famousLine, famousShift, gameRules, height, level, oneDecimal, onePuttPct, playsLikeFt, resultLine, rulesFor, sideWord, stateFromUrl, threePuttPct, tile } from "./greens.js";
+import { FT, IN, LENGTHS, LEVELS, RH, RULES, breakIn, countRead, dayEntry, dayNumber, expectedPutts, famousLine, famousShift, gameRules, height, level, oneDecimal, onePuttPct, playsLikeFt, resultLine, rulesFor, sideWord, stateFromUrl, threePuttPct, tile } from "./greens.js";
 import { missFeet } from "./record.js";
 import { aimWords, moveWords } from "./cups.js";
 
@@ -23,7 +23,7 @@ export const keep = (html) => html.replace(/(\d|½) (ft|in|inches|feet|cups?|put
 /** What the round on screen is worth, over the sign. `standing` is the putts of the round that already counts, `friend` the line from a friend's link. */
 export function status({ mode, course, day, today, standing = null, friend = "", example = false }) {
   if (example) return EXAMPLE;
-  if (mode === "practice") return "<b>Practice.</b> Three lessons. Nothing counts.";
+  if (mode === "practice") return "<b>Tutorial.</b> Three putts. Nothing counts.";
   const dare = friend ? `<b>${friend}</b> ` : "", famous = mode === "famous";
   if (day > today) return `${dare}This nine opens on ${dayWords(day)}. Until then nothing counts.`;
   if (day < today) {
@@ -38,7 +38,7 @@ export function status({ mode, course, day, today, standing = null, friend = "",
 /** A hole's number on the card. A famous putt keeps the place of the hole it stands in for: `number` is the hole it was hit on, `card` the one here. */
 export const onCard = (hole) => hole.card ?? hole.number;
 
-/** The sign over the view: which hole, on which course. Practice numbers its putts. */
+/** The sign over the view: which hole, on which course. The tutorial numbers its putts. */
 export const sign = ({ mode, k, hole }) => ({ word: mode === "practice" ? "Putt" : "Hole", number: String(mode === "practice" ? k + 1 : onCard(hole)), course: hole.famous?.course ?? hole.course });
 
 /** The putt to be hit. `ft` is the card's length for a first putt, null from any later lie. `rules` is the row of RULES the round is played by. */
@@ -58,8 +58,6 @@ export function tagText(ft, riseIn, aim) {
   const inches = halfUp(Math.abs(riseIn));
   return [aim, `${ft < 9.95 ? oneDecimal(ft) : halfUp(ft)} ft${inches ? ` ${riseIn > 0 ? "▲" : "▼"}${inches} in` : ", level"}`];
 }
-
-const INCHES = { 1: "an inch", 1.5: "an inch and a half", 2: "two inches", 2.5: "two and a half inches" }; // countIn(), in words
 
 const HOW = (keys) => (keys ? "Drag back anywhere on the green and let go, or use the arrow keys and Enter." : "Pull back anywhere, then let go.");
 
@@ -105,22 +103,17 @@ const surname = (name) => {
 /** What the golfer did beside what the player did. Every putt in famous.json went in. */
 export const beside = (row, putts) => `${surname(row.player)} holed it. ${putts === 1 ? "So did you" : `You took ${putts}`}.`;
 
-const half = (n) => String(n).replace("0.5", "½").replace(".5", "½");
+/** A famous putt in a few words, for the button that opens it. */
+export const puttLine = (row) => `${surname(row.player)}, ${row.ft} feet`;
 
-/** Practice: what to do on each of the three putts. The count is in inches, and in cups the words also say what the tag calls that. */
-export function coach({ k, ground, ball, cup, unit = "cups", rules = RULES[0] }) {
+/** The tutorial: one thing to learn on each of its three putts, then what to do. The third aims at the ring that scene.js draws. */
+export function coach({ k, ground, ball, cup, keys = false, rules = RULES[0] }) {
   const ft = Math.hypot(cup[0] - ball[0], cup[1] - ball[1]) / FT, rise = (height(ground, ...cup) - height(ground, ...ball)) / IN;
-  const like = Math.max(1, halfUp(playsLikeFt(ft, rise, rules.stimp.regular))), pull = `Pull until the dot reads ${like} ft`;
-  const read = countRead(ground, ball, cup, rules), n = Math.abs(read.count);
-  if (k < 2 || !n) {
-    if (rise >= 1) return `Uphill. Each inch up costs about a foot of roll. ${pull}.`;
-    if (rise <= -1) return `Downhill. Each inch down adds about a foot of roll. ${pull}.`;
-    return `Close to level. ${pull}.`;
-  }
-  const toward = Math.sign(read.count), terms = read.squares.slice().reverse().map((s) => s * toward);
-  const total = terms.map((s, i) => (i ? `${s < 0 ? "−" : "+"} ` : s < 0 ? "−" : "") + half(Math.abs(s))).join(" ");
-  const way = toward > 0 ? ["right", "left"] : ["left", "right"], all = terms.every((s) => s >= 0) ? "all to the" : "to the";
-  return `Count the arrows from ball to cup: ${total} = ${half(n)}, ${all} ${way[0]}. From ${halfUp(ft)} feet each is worth ${INCHES[countIn(ft, rules)]}, so aim ${half(Math.abs(read.aim_in))} inches ${unit === "cups" ? `("${aimWords(read.aim_in, unit)}")` : way[1]}, at the ring. ${pull}.`;
+  const pull = `Pull until the red dot reads ${Math.max(1, halfUp(playsLikeFt(ft, rise, rules.stimp.regular)))} ft.`;
+  const { aim_in: aim } = countRead(ground, ball, cup, rules);
+  if (k === 2 && aim) return `<b>Aim to the high side.</b> The arrows turn the ball ${aim > 0 ? "right" : "left"}. Slide sideways to aim ${aim > 0 ? "left" : "right"}, at the pink ring. ${pull}`;
+  const slope = rise >= 1 ? "Uphill takes more" : rise <= -1 ? "Downhill takes less" : "Close to level";
+  return k === 0 ? `<b>${keys ? "Drag back and let go, or use the arrow keys and Enter" : "Pull back, then let go"}.</b> ${slope}. ${pull}` : `<b>${slope}.</b> ${pull}`;
 }
 
 export function away(m) {
@@ -162,7 +155,7 @@ export const fromHere = (grade) => `${grade ? `Your last putt. ${graded(grade)} 
 export function afterHole({ mode, putts, gimme, picked, grade, last, famous = null }) {
   const said = `${famous ? `<b>${beside(famous, putts)}</b>` : putts === 1 ? "One putt." : `${putts} putts.`}${gimme ? ` Gimme: inside ${gimme} feet, so we add one putt.` : ""}${grade ? ` ${graded(grade)}` : ""}`;
   if (picked) return `${said} Nine is the most for one hole.`;
-  return mode === "practice" && last ? `${said} That is the whole read: count, aim, then pace.` : said;
+  return mode === "practice" && last ? `${said} Pull for distance, aim to the high side. That is the game.` : said;
 }
 
 export const soFar = (scores) => ({ putts: String(sum(scores)), word: sum(scores) === 1 ? "putt" : "putts" });

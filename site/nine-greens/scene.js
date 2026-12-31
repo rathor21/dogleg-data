@@ -177,18 +177,8 @@ function createFlat(canvas, tag) {
     line(ring, "rgba(255,255,255,.85)", 1.6, zoom, [5, 5]);
   }
 
-  /** Practice: the count on each square, and a ring where it says to aim. */
-  function drawLesson({ squares, aim_in }) {
-    c.textAlign = "center";
-    c.textBaseline = "middle";
-    c.font = '800 15px "Libre Franklin", sans-serif';
-    squares.forEach((n, k) => {
-      const s = onGround(cam, ...at(cam.L - k * SQUARE, -SQUARE * 0.62));
-      if (!s) return;
-      disc(s[0], s[1], 12, TILE);
-      c.fillStyle = DARK;
-      c.fillText(String(Math.abs(n)).replace("0.5", "½").replace(".5", "½"), s[0], s[1] + 1);
-    });
+  /** The tutorial: a ring where it says to aim. */
+  function drawLesson({ aim_in }) {
     const s = onGround(cam, ...at(cam.L, -aim_in * IN));
     if (!s) return;
     for (const [color, width] of [[DARK, 6], [PINK, 3]]) {

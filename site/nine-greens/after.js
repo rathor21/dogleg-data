@@ -96,9 +96,9 @@ export function tick({ calendar, rows, today, mode }) {
 }
 
 // In the order they are offered.
-const GAMES = { regular: ["Play today's nine", "./"], famous: ["Play the famous putt", "?m=famous"], major: ["Play The Major", "?m=major"] };
+const GAMES = { regular: ["Today's nine", "./"], famous: ["Famous putt", "?m=famous"], major: ["The Major", "?m=major"] };
 
-/** What comes next: tomorrow's course, the streak, what the round opened, and the first of today's games that has no score yet.
+/** What comes next: tomorrow's course, the streak, what the round opened, a replay, and each of today's games that is open and has no score yet.
  *  `best` is true for the fewest putts so far. `news` is false while the service may still send older rounds, which could have earned the badges before. */
 export function showNext({ memory, calendar, rows, mode, day, today, example, news, best }) {
   const now = day === today && !example, { list, before } = memory;
@@ -108,14 +108,12 @@ export function showNext({ memory, calendar, rows, mode, day, today, example, ne
   const [had, has] = [list.filter((e) => e.d !== day || e.m !== mode), list].map((l) => ({ badges: badges(l, { calendar, before }), days: stats(l, today, before).longest }));
   const tint = TINTS.findLast((t) => t.days > had.days && t.days <= has.days), won = newBadges(had.badges, has.badges);
   fill("opened", news && now ? [best ? V.BEST : "", won.length ? V.badgeLine(won) : "", tint ? V.unlockLine(tint) : ""].filter(Boolean).map((l) => `<span>${l}</span>`).join("") : "");
-  const open = { regular: true, famous: rows.has(dayEntry(calendar, today)?.famous), major: memory.done(today, "regular") !== null };
-  const next = now ? Object.keys(GAMES).find((m) => m !== mode && open[m] && memory.done(today, m) === null) : "regular";
-  $("onward").hidden = !next;
-  $("onward").dataset.mode = now && next ? next : "";
-  if (next) [$("onward").textContent, $("onward").href] = GAMES[next];
+  const entry = dayEntry(calendar, today), putt = rows.get(entry?.famous), open = { regular: true, famous: Boolean(putt), major: memory.done(today, "regular") !== null };
+  const about = { regular: entry?.course ?? "Nine greens, nine courses", famous: putt && V.puttLine(putt), major: "Fast, no gimmes" };
+  const next = now ? Object.keys(GAMES).filter((m) => m !== mode && open[m] && memory.done(today, m) === null) : ["regular"];
+  fill("onward", next.map((m) => `<a href="${GAMES[m][1]}"${now ? ` data-mode="${m}"` : ""}><b>${GAMES[m][0]}</b><span>${about[m]}</span></a>`).join(""));
   $("again").hidden = example;
   $("again").textContent = mode === "famous" ? "Replay it, for fun" : "Replay these, for fun";
-  $("again").className = mode === "famous" ? "btn is-plain" : "as-link"; // replays are half the fun of a famous putt
 }
 
 /** A phone opens its share sheet. Everywhere else dd.js copies the text. */

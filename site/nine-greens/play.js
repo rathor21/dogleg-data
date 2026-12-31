@@ -159,7 +159,7 @@ function tee(notice = "") {
   showSign({ mode, k, hole });
   address();
   const first = newcomer() && !round.strokes && (mode === "famous" || k === 0), famed = hole.famous;
-  const words = () => (mode === "practice" ? V.coach({ k, ground: hole, ball, cup, unit: set.unit, rules: row() }) : V.tip({ mode, k, keys, fresh: first, famous: famed }));
+  const words = () => (mode === "practice" ? V.coach({ k, ground: hole, ball, cup, keys, rules: row() }) : V.tip({ mode, k, keys, fresh: first, famous: famed }));
   help = () => (notice ? `${notice} ${words()}` : words());
   say(help());
   showTale(hole.famous && !round.strokes && !round.again ? V.tale(hole.famous, { mode, now: day === today }) : null);
@@ -170,7 +170,7 @@ function tee(notice = "") {
 function address() {
   aim = peek = lesson = answer = null;
   $("call").hidden = $("next").hidden = true;
-  if (mode === "practice" && k === 2 && !round.strokes) {
+  if (mode === "practice" && k === 2) {
     const read = countRead(hole, ball, cup, row());
     if (read.count) lesson = read;
   }
@@ -286,7 +286,7 @@ function settle({ r, path, a, m, strokes, lie, left, gimme, picked, stop, side, 
   card();
   if (down) {
     say(V.afterHole({ mode, putts: round.holes[k].n, gimme, picked, grade: said(), last, famous: hole.famous }));
-    $("next").textContent = !last ? (mode === "practice" ? "Next practice putt" : "Next hole") : mode === "practice" ? "Play today's nine" : mode === "famous" ? "See how you did" : "See my score";
+    $("next").textContent = !last ? (mode === "practice" ? "Next lesson" : "Next hole") : mode === "practice" ? "Play today's nine" : mode === "famous" ? "See how you did" : "See my score";
     calm = performance.now() + 700;
     $("next").hidden = false;
     $("next").focus({ preventScroll: true });
@@ -300,7 +300,7 @@ function settle({ r, path, a, m, strokes, lie, left, gimme, picked, stop, side, 
     ball = lie;
     address();
     if (mode === "major") return;
-    help = () => V.fromHere(said());
+    help = mode === "practice" ? () => V.coach({ k, ground: hole, ball, cup, rules: row() }) : () => V.fromHere(said());
     say(help());
   }, still.matches ? 1200 : 2100);
 }
@@ -433,7 +433,7 @@ function tools() {
   $("aim-unit").querySelector("b").textContent = set.unit;
   $("line").hidden = mode === "practice";
   $("line").setAttribute("aria-disabled", String(round.lineUsed));
-  $("line").textContent = round.lineUsed ? "Line used" : "Show the line, 1\u00a0left";
+  $("line-left").textContent = round.lineUsed ? "Used this round" : "1 time use";
 }
 
 // ---------------------------------------------------------------- the controls
@@ -526,7 +526,7 @@ $("line").addEventListener("click", () => {
   round.lineUsed = true;
   keep();
   peek = best.path.slice(0, Math.ceil(best.path.length / 2));
-  say("The pink line is the first half of a putt that goes in. You get one a round.");
+  say("Start your putt along the pink line. It is the first half of one that goes in. That was your one hint this round.");
   tools();
   redraw();
 });
@@ -536,7 +536,7 @@ function playToday(next) {
   open(next, { focus: true });
 }
 $("onward").addEventListener("click", (e) => {
-  const next = $("onward").dataset.mode;
+  const next = e.target.closest("a")?.dataset.mode;
   if (!next || e.metaKey || e.ctrlKey || e.shiftKey) return;
   e.preventDefault();
   playToday(next);
