@@ -135,6 +135,43 @@ const cases = [];
 const add = (name, run) => cases.push([name, run]);
 const isFlat = async (v, faults, why) => { const s = await seen(v); if (s.view !== "2d") faults.push(`it shows ${s.view} after ${why}`); if (s.land !== 1) faults.push(`${s.land} canvases are left on the green`); return s; };
 
+/** The page as a phone with a graphics chip gets it, with nothing asked for in the address. `window.__stage` lists what the green showed, frame after frame, as [hole, "2d" or "3d"]. */
+const CHIP = `(() => {
+  const get = HTMLCanvasElement.prototype.getContext, ask = WebGL2RenderingContext.prototype.getParameter;
+  HTMLCanvasElement.prototype.getContext = function (kind, o) { return get.call(this, kind, kind === "webgl2" ? { ...o, failIfMajorPerformanceCaveat: false } : o); };
+  WebGL2RenderingContext.prototype.getParameter = function (k) { return k === 0x9246 ? "A chip" : ask.call(this, k); };
+  window.__stage = [];
+  const look = () => { // once the frame is painted: the page draws in this frame too
+    const view = document.getElementById("view"), css = view && getComputedStyle(view);
+    if (css?.visibility === "visible" && css.opacity !== "0") {
+      const now = [document.getElementById("sign-hole").textContent, document.getElementById("land") ? "3d" : "2d"].join(" ");
+      if (now !== window.__stage.at(-1)) window.__stage.push(now);
+    }
+    requestAnimationFrame(() => setTimeout(look));
+  };
+  look();
+})();`;
+const LATE = `(() => {
+  const P = WebGL2RenderingContext.prototype, { getExtension, getProgramParameter } = P; // shaders that take 8 seconds to build
+  P.getExtension = function (name) { return name === "KHR_parallel_shader_compile" ? { COMPLETION_STATUS_KHR: 0x91B1 } : getExtension.call(this, name); };
+  P.getProgramParameter = function (p, k) { return k === 0x91B1 ? performance.now() > 8000 : getProgramParameter.call(this, p, k); };
+})();`;
+for (const [what, before, want] of [
+  ["the first hole comes up in 3D, with no 2D picture before it", "", ["1 3d"]],
+  ["3D that is late leaves the hole in 2D and comes with the next one", LATE, ["1 2d", "2 3d"]],
+]) add(what, async (faults) => {
+  const v = await site.visitor({ day: DAY, before: CHIP + before, size: [320, 568, true], kept: memoryOf() }); // a small green, or this machine is too slow for 3D
+  await v.open("?fps=1"); // a level in the address would ask for 3D, and that is waited for however late
+  await v.until(["aim"]);
+  await sleep(before ? 9500 : 4000);
+  if (before) { const me = await player(m, v, { day: DAY }); while (!me.card.length) await me.onward((await me.putt()).down); await sleep(1000); faults.push(...me.faults); }
+  const stage = await v.page.evaluate(() => window.__stage);
+  if (stage.join() !== want.join()) faults.push(`the green showed ${stage.join(", then ")}, not ${want.join(", then ")}`);
+  faults.push(...v.errors);
+  await v.close();
+  return stage.join(", then ");
+});
+
 /** What breaks before the 3D view is up, and must leave a player in 2D who never notices. */
 const BEFORE = [
   ["no WebGL2", { before: "window.__no = true;" }],
