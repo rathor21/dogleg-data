@@ -141,14 +141,14 @@ void main() {
   vec3 rd = normalize(fwd.xyz * eye.w + rgt.xyz * vN.x * fwd.w * .5 + upw.xyz * (vN.y + .04) * rgt.w * .5);
   float el = rd.z, az = atan(rd.y, rd.x) / 6.2832;
   vec3 c = mix(haze.rgb, zen.rgb, ss(0., mix(.30, .42, sun.w), el));
-  float cloud = texture(uGrass, vec2(az * 3., el * 2.2 + .1)).a * .6 + texture(uGrass, vec2(az * 8., el * 6.)).a * .4;
+  float cloud = textureLod(uGrass, vec2(az * 3., el * 2.2 + .1), 0.).a * .6 + textureLod(uGrass, vec2(az * 8., el * 6.), 0.).a * .4;
   c = mix(c, vec3(1.), ss(.54, .82, cloud) * ss(.02, .16, el) * .6 * (1. - sun.w));
   if (sun.w > .5 && el > .03) {
     vec2 s = vec2(az * 440., asin(el) * 70.), id = floor(s); float r = hash(id + 3.7), dd = length(fract(s) - vec2(hash(id + 1.3), hash(id + 8.1)) * .7 - .15);
     c += vec3(.5, .56, .54) * ss(.09, 0., dd) * step(.87, r) * ss(.03, .15, el);
   }
   float tree = .007 + .017 * texture(uGrass, vec2(az * 5., .3)).a + .010 * texture(uGrass, vec2(az * 23., .7)).a + .003 * texture(uGrass, vec2(az * 60., .1)).r, aw = fwidth(el) + 1e-5;
-  vec3 wood = mix(haze.rgb, mix(sq(vec3(.38, .54, .29)), vec3(.0025, .012, .009), sun.w), mix(.50, .93, sun.w)); // the far land, as thick with air as the last of the ground
+  vec3 wood = mix(haze.rgb, mix(sq(vec3(.38, .54, .29)), vec3(.0025, .012, .009), sun.w), mix(.50, .93, sun.w)); // the far land, as thick with air as the ground's end
   wood = mix(wood, mix(haze.rgb, vec3(.07, .15, .08), .60), ss(-.002, .006, el) * (1. - sun.w));
   c = mix(wood, c, ss(-aw, aw, el - tree));
   o = vec4(finish(c, 0.), 1.);
@@ -205,7 +205,7 @@ export const BALL_V = `${HEAD}${PLACE}
 out vec3 vP;
 void main() {
   vec2 c = (vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.) * (ball.w * 1.35 + 2. * distance(ball.xyz, eye.xyz) / eye.w);
-  vP = ball.xyz + rgt.xyz * c.x + upw.xyz * c.y - fwd.xyz * ball.w; gl_Position = place(vP); gl_Position.z -= .08; // the rough land past the survey must not swallow it
+  vP = ball.xyz + rgt.xyz * c.x + upw.xyz * c.y - fwd.xyz * ball.w; gl_Position = place(vP); gl_Position.z -= .08; // the rough land past the survey must not hide it
 }`;
 export const BALL_F = `${HEAD}${LIGHT}
 in vec3 vP; out vec4 o; uniform mat3 uRot; uniform sampler2D uSkin; uniform vec3 uTint; uniform vec3 uIn; // how much of the skin shows, 1 in the cup, light down there
