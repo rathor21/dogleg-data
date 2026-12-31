@@ -713,7 +713,7 @@ h2 + .text { margin-top: 20px; }
   /* Games and Tools stay. The rest move to the footer, which lists every page. */
   .site-nav a:nth-child(n + 3) { display: none; }
   .site-nav { gap: 16px; }
-  .site-head .wrap { gap: 12px; }
+  .site-head .wrap { flex-wrap: wrap; gap: 0 12px; } /* the menu drops to a second row when the web fonts do not load */
   .groups, .parts, .parts.is-two { grid-template-columns: minmax(0, 1fr); }
   .band { padding-block: 44px; }
   .board thead th { padding-inline: 0; white-space: nowrap; }
