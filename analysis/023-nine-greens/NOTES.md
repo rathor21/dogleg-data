@@ -54,13 +54,7 @@ Cut to the lessons. The full text is in this file's history, at `cfe79d3`.
 - 2026-12-30. Sunny: "a 3 footer looks far and a 20 footer looks close." The first wrong step was in `behindBall()`: the camera stood back and up by about half the length of the putt, so every putt filled the same part of the view. The flag was held between 62 and 120 px tall, which hid the distance a second time.
 - Now the eye stands in one spot behind the ball for every putt, and the flag, the cup and the ball are drawn in true proportion, with a smallest size for each. The camera leans with the line from ball to cup. Without that, the steeper ground would add feet to a climb and take them off a drop.
 
-  | Ball to cup, share of the view's height at 358 x 398, all 526 putts | Before | After |
-  |---|---|---|
-  | 4 ft | 22 to 24% | 20% |
-  | 10 ft | 32 to 39% | 37% |
-  | 20 ft | 37 to 43% | 51% |
-  | 35 ft | 42 to 52% | 61% |
-
+  A 4 footer now fills 20% of the view's height, a 10 footer 37%, a 20 footer 51% and a 35 footer 61%. The table is in this file's history, at `cb78f8a`.
 - The pull is the same: 22% of the view still reaches the cup at any length. The levels and the scores do not move.
 - `tests/camera.test.mjs` holds it at four sizes on all 526 putts: a longer putt looks longer, and the ball, the hole and the flag are in the picture. It fails on the old camera, where an 18 footer looked shorter than a 15 footer. Like the other `.test.mjs` files here, `check.mjs` does not run it.
 - For each of the 526 putts, the line that goes in stays inside the view at 350 x 398, 280 x 224, 434 x 330 and 860 x 516.
@@ -140,6 +134,11 @@ Cut to the lesson. The full text is in this file's history, at `8043cef`.
 - **Cups** count from the edge of the hole (S44). The experts there disagree, and How to play says which way we count.
 - **Sound** is made in the browser and off until tapped. Nobody has listened to it: the checks read levels, lengths and clicks.
 - Not verified: a real phone, a real thumb, Safari on iOS and a real screen reader.
+
+## After the gate on PR #252
+
+- 2026-12-31, conductor. The famous putts' spots were picked at Stimp 10, and three notes in the fold printed a break worked out there. **First wrong step:** the numbers were typed into `greens/famous.py` with no test at the speed the game is played at. At Stimp 9 Scott's needs 7.8 in and not 8.7, Rahm's 5.1 ft and not 6.2. Spaun's was wrong too, which the gate did not list: 10.4 ft and not 11.5. The notes now say what the green does at Stimp 9, and `test_famous.py` holds each printed number to `RULES[-1]`.
+- Left as it is: on a phone held sideways the row of games sits under the first screen, which `.impeccable.md` allows.
 
 ## The 3D green
 
