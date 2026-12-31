@@ -130,6 +130,11 @@ Cut to the lesson. The full text is in this file's history, at `8043cef`.
 - **Sound** is made in the browser and off until tapped. Nobody has listened to it: the checks read levels, lengths and clicks.
 - Not verified: a real phone, a real thumb, Safari on iOS and a real screen reader.
 
+## After the gate on PR #252
+
+- 2026-12-31, conductor. The famous putts' spots were picked at Stimp 10, and three notes in the fold printed a break worked out there. **First wrong step:** the numbers were typed into `greens/famous.py` with no test at the speed the game is played at. At Stimp 9 Scott's needs 7.8 in and not 8.7, Rahm's 5.1 ft and not 6.2. Spaun's was wrong too, which the gate did not list: 10.4 ft and not 11.5. The notes now say what the green does at Stimp 9, and `test_famous.py` holds each printed number to `RULES[-1]`.
+- Left as it is: on a phone held sideways the row of games sits under the first screen, which `.impeccable.md` allows.
+
 ## The 3D green
 
 - 2026-12-31. `site/nine-greens/gl/` draws the green in WebGL2 in one pass. `scene.js` stays the 2D view and the truth: it takes the pointer, sets the aiming camera, and draws the arrows, the aim line and the numbers over the 3D ground, so both views put them on the same pixels. `play.js` does not know which one runs.

@@ -87,6 +87,34 @@ def test_break_agrees_with_the_reports(i):
     assert lo <= math.tan(turn) * BY_ID[i]["ft"] <= hi
 
 
+# Our own numbers in `placed`, and the feet of aim that make each one true. The spots were picked at Stimp 10, so a new green speed moves these.
+PRINTED = {"spaun-2025": ("Stimp 9, the putt has to start about 10 feet to the left", 9.5, 10.5),
+           "scott-2013": ("Stimp 9, so ours breaks less than two cups", 0.18, 8.5 / 12),
+           "rahm-2021": ("Stimp 9, so ours breaks about 5 feet", 4.5, 5.5)}
+
+
+def aim_ft(i, rules):
+    """Feet left of the hole that the line in starts, by the day's rules. It must go in."""
+    _, h, putt = hole_of(BY_ID[i])
+    ball, hole, stimp, cup = putt["ball"], putt["hole"], rules["stimp"]["regular"], rules["cup"]["regular"]
+    v = g.solve(h, ball, hole, stimp, cup)
+    assert g.roll(h, ball, v, hole, stimp, cup)["holed"]
+    return g.break_in(ball, hole, v) / 12
+
+
+@pytest.mark.parametrize("i", PRINTED)
+def test_the_page_prints_the_break_of_the_green_as_played(i):
+    said, lo, hi = PRINTED[i]
+    assert said in BY_ID[i]["placed"]
+    assert g.RULES[-1]["stimp"]["regular"] == 9
+    assert lo <= aim_ft(i, g.RULES[-1]) <= hi
+
+
+@famous_putt
+def test_a_line_goes_in_by_todays_rules(p):
+    aim_ft(p["id"], g.RULES[-1])
+
+
 def test_calendar():
     n = len(DAYS)
     assert next(d for d in DAYS if d["date"] == "20261231")["ninth"] == "spaun-2025"

@@ -14,25 +14,25 @@ Nineteen putts on 13 courses. No report gives an exact spot for a ball or a hole
 
 ## Reported break against ours
 
-"Ours" is how far to the side of the hole the solved putt starts, measured at the hole. L to R means it starts left. Tour greens are faster than Stimp 10, so a real putt on the same line breaks more than ours.
+"Ours" is how far to the side of the hole the solved putt starts, measured at the middle of the hole. L to R means it starts left. The spots were chosen at Stimp 10. The game has run at Stimp 9 since 2026-12-31, so its putts break less, and the page prints the Stimp 9 numbers. Tour greens are faster than both, so a real putt on the same line breaks more than ours.
 
-| Putt | Reports say | Ours |
-|---|---|---|
-| Spaun 2025, 64 ft | L to R, at least 5 ft, crest about halfway | L to R, 11.5 ft, crest at 50% |
-| Woods 2008, 12 ft | an inch or two to the left, fast | 2 in to the left, 4 in downhill |
-| Nicklaus 1986, 18 ft | slight, to the left, downhill | 4 in to the left, 5 in downhill |
-| Leonard 1999, 45 ft | 4 to 5 ft by others that day, side not given | L to R, 4.8 ft, 30 in uphill |
-| Rose 2012, 35 ft | downhill. One weak source says slight, L to R | L to R, 0.7 ft, 9 in downhill |
-| Schauffele 2024, 6 ft | "relatively straight", a drift to the left | 2 in to the left |
-| Mickelson 2004, 18 ft | downhill, to the left at the end, no figure | 1.4 ft to the left, 5 in downhill |
-| Scott 2013, 12 ft | L to R, at least two cups (8.5 in) | L to R, 9 in |
-| Kaymer 2012, 6 ft | uphill, inside the right edge | 1 in right of center, 1 in uphill |
-| Rahm 2021, 25 ft | L to R, about 6 ft | L to R, 6.2 ft |
-| Vu 2023, 14 ft | right to left, into the left corner of the cup ([Irish Times](https://www.irishtimes.com/sport/golf/2023/04/24/lilia-vu-wins-first-major-title-at-chevron-championship)) | R to L, 9 in, 5 in downhill |
-| Pak 1998, 18 ft | straight and uphill ([Mail & Guardian](https://mg.co.za/news/south-africa/1998-08-14-leader-of-the-pak/)) | straight, 5 in uphill |
-| Morikawa, Lowry, Reed, Scheffler, Green, Kaymer 2010, Kupcho | nothing found | 1 in to 4.4 ft, `placed` says we chose |
+| Putt | Reports say | Ours at Stimp 10, where the spots were chosen | Ours at Stimp 9, as played |
+|---|---|---|---|
+| Spaun 2025, 64 ft | L to R, at least 5 ft, crest about halfway | L to R, 11.5 ft, crest at 50% | 10.4 ft |
+| Woods 2008, 12 ft | an inch or two to the left, fast | 2 in to the left, 4 in downhill | 2 in |
+| Nicklaus 1986, 18 ft | slight, to the left, downhill | 4 in to the left, 5 in downhill | 4 in |
+| Leonard 1999, 45 ft | 4 to 5 ft by others that day, side not given | L to R, 4.8 ft, 30 in uphill | 4.4 ft |
+| Rose 2012, 35 ft | downhill. One weak source says slight, L to R | L to R, 0.7 ft, 9 in downhill | 0.6 ft |
+| Schauffele 2024, 6 ft | "relatively straight", a drift to the left | 2 in to the left | 2 in |
+| Mickelson 2004, 18 ft | downhill, to the left at the end, no figure | 1.4 ft to the left, 5 in downhill | 1.2 ft |
+| Scott 2013, 12 ft | L to R, at least two cups (8.5 in) | L to R, 9 in | 7.8 in |
+| Kaymer 2012, 6 ft | uphill, inside the right edge | 1 in right of center, 1 in uphill | 1 in |
+| Rahm 2021, 25 ft | L to R, about 6 ft | L to R, 6.2 ft | 5.1 ft |
+| Vu 2023, 14 ft | right to left, into the left corner of the cup ([Irish Times](https://www.irishtimes.com/sport/golf/2023/04/24/lilia-vu-wins-first-major-title-at-chevron-championship)) | R to L, 9 in, 5 in downhill | 7 in |
+| Pak 1998, 18 ft | straight and uphill ([Mail & Guardian](https://mg.co.za/news/south-africa/1998-08-14-leader-of-the-pak/)) | straight, 5 in uphill | straight |
+| Morikawa, Lowry, Reed, Scheffler, Green, Kaymer 2010, Kupcho | nothing found | 1 in to 4.4 ft, `placed` says we chose | 1 in to 3.9 ft |
 
-**Spaun.** The far left ball, the crest and the drop to the right side of the green all fit one shelf-to-shelf line. The first spot we built started 17.5 ft left, from a 9% slope where no ball would stop. A second search tried every spot with 64 ft, a climb, a crest in the middle and a lie under 6.5%: 1,105 putts. The least aim among them is 11.1 ft. We took 11.5 ft, with a flatter hole. Lines that start 9 to 10 ft left exist, but they climb almost all the way and have no crest near the middle. "At least 5 feet" is a floor, and another report calls it "heavily-breaking", so 11.5 does not go against them. Reports disagree on the slope: AOL says it climbed, one Substack says downhill. Ours rises 2 in, then drops 10.
+**Spaun.** The far left ball, the crest and the drop to the right side of the green all fit one shelf-to-shelf line. The first spot we built started 17.5 ft left, from a 9% slope where no ball would stop. A second search tried every spot with 64 ft, a climb, a crest in the middle and a lie under 6.5%: 1,105 putts. The least aim among them is 11.1 ft. We took 11.5 ft, with a flatter hole. Those figures are at Stimp 10. We did not run the search again at Stimp 9, so the page no longer says these spots need the least aim. Lines that start 9 to 10 ft left exist, but they climb almost all the way and have no crest near the middle. "At least 5 feet" is a floor, and another report calls it "heavily-breaking", so 11.5 does not go against them. Reports disagree on the slope: AOL says it climbed, one Substack says downhill. Ours rises 2 in, then drops 10.
 
 ## Does the survey show the green as played?
 
