@@ -10,7 +10,7 @@ import { LEVELS } from "./quality.js";
 import * as S from "./shaders.js";
 
 const BALL = 0.0213, LEAST_BALL = 4, LEAST_CUP = 3, POLE_M = 2.1, CLOTH_M = 0.55; // meters and pixels, as the 2D view has them
-const MOST_TREES = 700, BLADES = 5200, GRASS = 512, SKIN = 128;
+const MOST_TREES = 700, BLADES = 11000, GRASS = 512, SKIN = 128;
 const DEEP = 0.112, LANDS = 0.55; // meters to the bed of the cup, and when in the fall the ball gets there
 
 const rgb = (hex) => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2);
@@ -20,8 +20,8 @@ const smooth = (t) => t * t * (3 - 2 * t);
 
 // The two looks of one shader. Light and sky are squared colors. `haze` ends in how thick the air is.
 const SUN = unit([0.75, -0.66, 0.92]); // from the southeast, as the 2D picture is shaded
-const DAY = { night: 0, key: [0.80, 0.765, 0.655], amb: [0.235, 0.275, 0.30], haze: [0.76, 0.88, 0.92, 1.6e-5], zen: [0.16, 0.44, 0.72], edges: 0.16, slope: 0.62 };
-const NIGHT = { night: 1, key: [1.75, 1.66, 1.38], amb: [0.10, 0.175, 0.16], haze: [0.012, 0.040, 0.038, 2.2e-4], zen: [0.003, 0.012, 0.018], edges: 0.5, slope: 0.58 };
+const DAY = { night: 0, key: [0.80, 0.765, 0.655], amb: [0.235, 0.275, 0.30], haze: [0.70, 0.83, 0.88, 5e-6], zen: [0.16, 0.44, 0.72], edges: 0.14, slope: 0.66 };
+const NIGHT = { night: 1, key: [0.98, 0.93, 0.76], amb: [0.035, 0.085, 0.075], haze: [0.012, 0.036, 0.034, 9e-5], zen: [0.002, 0.009, 0.014], edges: 0.45, slope: 0.6 };
 const WHITE = [1, 1, 1, 0.95], PINK = [...[0xf6, 0xb3, 0xc6].map((v) => v / 255), 0.95], RING = [1, 1, 1, 0.85];
 
 /**
@@ -40,6 +40,8 @@ export function createDeep({ canvas, anyKind, level: first }) {
   const numbers = new Float32Array(S.FRAME.length * 4), slot = Object.fromEntries(S.FRAME.map((name, i) => [name, numbers.subarray(i * 4, i * 4 + 4)]));
   const programs = {}, shapes = {}, buffers = {}, textures = {}, ribbons = { trail: createRibbon(), right: createRibbon(), ring: createRibbon() }, laid = { trail: null, right: null, ring: null };
   const ground = { hole: null, box: { near: null, far: null }, reach: {}, counts: { survey: 0, land: 0 }, trees: 0, planted: false, level: 0, low: 0, rise: 1, line: null };
+
+  const flag = { tall: POLE_M, wide: CLOTH_M };
 
   // ---------------------------------------------------------------- the work before the first picture
 
@@ -171,6 +173,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
     if (!buffers.survey || !W) return;
     if (!same) for (const _ of survey(next.hole));
     home = behindBall(next.hole, next.ball, next.cup, W, H);
+    sizeFlag();
     ground.line ??= [...next.ball, home.ux, home.uy]; // the mowing keeps its lines for the whole hole
     if (!same || !ground.planted) plantTrees(next, home.eye);
     if (!same) laid.trail = laid.right = laid.ring = null;
@@ -183,10 +186,19 @@ export function createDeep({ canvas, anyKind, level: first }) {
     dirty = true;
   }
 
+  /** The flag has the height and the length on screen that it has in the 2D view, seen from where the player aims. It keeps that size on the way. */
+  function sizeFlag() {
+    const { cup, hole } = look, q = (height(hole, ...cup) * STEEPER - home.eye[2]) * home.f[2] + (cup[0] - home.eye[0]) * home.f[0] + (cup[1] - home.eye[1]) * home.f[1], px = home.k / q;
+    const tall = Math.max(30, POLE_M * px), wide = Math.max(16, CLOTH_M * px);
+    flag.tall = tall * q / (home.k * home.u[2] - tall * home.f[2]);
+    flag.wide = wide * (q + flag.tall * home.f[2]) / home.k;
+  }
+
   /** The view has a new size: the same place on the ground, seen through a new window. A putt under way goes on from where it is. */
   function refit() {
     if (!home) return;
     home = behindBall(look.hole, look.ball, look.cup, W, H);
+    sizeFlag();
     const path = planned;
     if (path && frame) {
       planned = null;
@@ -299,7 +311,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
     const hasBall = placeBall(cz);
     if (!hasBall) four("ball", 0, 0, -99, 0.01);
     else rollBall();
-    const tall = Math.max(POLE_M, 30 * q / cam.k), wide = Math.max(CLOTH_M, 16 * q / cam.k), gap = poleGap(cam, cup), shown = smooth(clamp((gap - 0.65) / 0.7));
+    const gap = poleGap(cam, cup), shown = smooth(clamp((gap - 0.65) / 0.7));
     four("eye", cam.eye[0], cam.eye[1], cam.eye[2], cam.k);
     four("fwd", cam.f[0], cam.f[1], cam.f[2], W);
     four("rgt", cam.r[0], cam.r[1], cam.r[2], H);
@@ -314,7 +326,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
     four("haze", ...mood.haze);
     four("zen", ...mood.zen, ratio);
     four("wind", home.r[0], home.r[1], 0, shown);
-    four("pool", (look.ball[0] + cup[0]) / 2, (look.ball[1] + cup[1]) / 2, 11 + home.L * 0.6, wave);
+    four("pool", (look.ball[0] + cup[0]) / 2, (look.ball[1] + cup[1]) / 2, 9 + home.L * 0.5, wave);
 
     spent.draws = spent.triangles = 0;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -354,7 +366,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
     if (hasBall && frame.phase !== "cup") drawBall(0);
     if (shown > 0.01) {
       const to = use("flag"), tint = rgbOf(look.tint.flag);
-      gl.uniform3f(to.uSize, tall, wide, Math.max(0.0095, 1 * q / cam.k));
+      gl.uniform3f(to.uSize, flag.tall, flag.wide, Math.max(0.0095, 1 * q / cam.k));
       gl.uniform3f(to.uTint, tint[0], tint[1], tint[2]);
       paint(shapes.flag, gl.TRIANGLES, shapes.flagCount);
     }
@@ -384,7 +396,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
     bind(0, textures.skin);
     gl.uniformMatrix3fv(at.uRot, false, rot);
     gl.uniform3f(at.uTint, tint[0] * 0.96, tint[1] * 0.96, tint[2] * 0.95);
-    gl.uniform3f(at.uIn, clamp(1.5 - spin * 1.3), inside, 1 - deep * 0.45);
+    gl.uniform3f(at.uIn, clamp(1.5 - spin * 1.3), inside, 1 - deep * 0.3);
     paint(shapes.none, gl.TRIANGLE_STRIP, 4);
   }
 

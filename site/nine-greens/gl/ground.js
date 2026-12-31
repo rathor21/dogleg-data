@@ -8,7 +8,7 @@ import { height } from "../greens.js";
 import { STEEPER } from "../camera.js";
 
 export const FLOATS = 4; // of a point: x, y, height as drawn, and the slope both ways in two halves
-const RINGS = [1.5, 4, 9, 18, 34, 60, 110, 200, 420]; // meters past the edge of the survey
+const RINGS = [1.5, 4, 9, 18, 34, 60, 120, 280, 900]; // meters past the edge of the survey
 const LEVEL_BY = 60; // the land out there runs level from this far on
 const REACH = { near: 0.625, far: 2.5 }; // meters: how far from an edge the masks still count. Whole in binary, since maskOf() looks for them in a Float32Array
 export const MASK = 512; // points to a side

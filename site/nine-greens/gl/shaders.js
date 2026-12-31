@@ -19,9 +19,9 @@ layout(std140) uniform Frame { vec4 ${FRAME.join(", ")}; };
 const PLACE = `
 vec4 place(vec3 p) {
   vec3 d = p - eye.xyz; float q = dot(d, fwd.xyz);
-  return vec4(2. * eye.w * dot(d, rgt.xyz) / fwd.w, 2. * eye.w * dot(d, upw.xyz) / rgt.w - .04 * q, q * 1.000267 - .16002, q);
+  return vec4(2. * eye.w * dot(d, rgt.xyz) / fwd.w, 2. * eye.w * dot(d, upw.xyz) / rgt.w - .04 * q, q * 1.000133 - .16001, q);
 }
-`; // the same picture as project() in camera.js, from 8 cm to 600 m
+`; // the same picture as project() in camera.js, from 8 cm to 1200 m
 const LIGHT = `
 vec3 sq(vec3 c) { return c * c; }
 /* The light at a spot: the sun by day, the pool of the floodlight at night. */
@@ -30,11 +30,10 @@ vec3 lit(vec3 p, float d, float shade) {
   return key.rgb * d * pooled * shade + amb.rgb;
 }
 vec3 finish(vec3 c, float dist) {
-  float h = 1. - exp(-dist * dist * haze.w);
+  float h = (1. - exp(-dist * dist * haze.w)) * mix(.52, 1., sun.w); // the last of the land is never lost in the air
   c = mix(c, haze.rgb, h);
   vec2 v = gl_FragCoord.xy / vec2(fwd.w, rgt.w) / zen.w - .5;
   c *= 1. - rel.w * ss(.16, .62, dot(v, v) * 1.25);
-  c = mix(c, 1. - exp(-c * 1.35), sun.w);
   return sqrt(max(c, 0.));
 }
 `;
@@ -50,11 +49,11 @@ export const GROUND_F = `${HEAD}${LIGHT}
 in vec3 vP; in vec2 vG; out vec4 o;
 uniform sampler2D uMask, uGrass; uniform vec4 uBox; uniform vec2 uReach; // meters the mask reaches, and 1 for the land past the survey
 vec3 ramp(float p) {
-  vec3 c = mix(vec3(.60, .83, .50), vec3(.42, .76, .36), ss(0., 1.5, p));
-  c = mix(c, vec3(.66, .80, .22), ss(1.5, 3., p));
-  c = mix(c, vec3(.96, .77, .20), ss(3., 4.2, p));
-  c = mix(c, vec3(.94, .50, .17), ss(4.2, 6., p));
-  return mix(c, vec3(.86, .34, .13), ss(6., 9., p));
+  vec3 c = mix(vec3(.66, .90, .60), vec3(.50, .82, .42), ss(0., 1.5, p));
+  c = mix(c, vec3(.72, .85, .30), ss(1.5, 3., p));
+  c = mix(c, vec3(1., .82, .27), ss(3., 4.2, p));
+  c = mix(c, vec3(.98, .56, .22), ss(4.2, 6., p));
+  return mix(c, vec3(.90, .38, .16), ss(6., 9., p));
 }
 float edge(float d, float soft) { float w = max(fwidth(d), soft); return ss(-w, w, d); }
 void main() {
@@ -68,9 +67,9 @@ void main() {
   vec3 g = vec3(.5); float long_ = 1. - max(putt, max(collar, mown));
   if (opt.x > .5) {
     vec3 wide = texture(uGrass, vec2(vP.x * .8 - vP.y * .6, vP.x * .6 + vP.y * .8) * 1.55 + .2).rgb;
-    g = opt.x > 1.5 ? mix(texture(uGrass, vP.xy * 4.).rgb, wide, mix(.34, .85, long_)) : wide;
+    g = opt.x > 1.5 ? mix(texture(uGrass, vP.xy * 4.).rgb, wide, mix(.24, .85, long_)) : wide;
   }
-  float blade = (g.r - .5) * 2.;
+  float blade = (g.r - .437) * 2.2;
   vec2 tilt = (g.gb - .5) * 2.;
 
   // What the ground is made of.
@@ -79,7 +78,7 @@ void main() {
   vec3 c = vec3(.40, .60, .30) + patch_ * vec3(.16, .13, .08);
   c = mix(c, vec3(.44, .70, .36) + patch_ * .06, mown);
   c = mix(c, vec3(.37, .66, .36), collar);
-  vec3 green = mix(vec3(.33, .69, .39), ramp(pct), opt.z);
+  vec3 green = mix(vec3(.35, .71, .40), ramp(pct), opt.z * mix(.55, 1., ss(1., 3., dist))); // under the player's nose it is grass first. The aiming view is all past that
   green *= 1. + stripe * .055 * ss(.6, .2, sw);
   c = mix(c, green + patch_ * .035, putt);
   float grassy = (1. - sand) * (1. - wet);
@@ -91,7 +90,7 @@ void main() {
   float l = (-vG.x * .75 + vG.y * .66) * mix(2.4, rel.x, putt);
   l += putt * ((vP.z - rel.y) * rel.z - .5) * .26;
   l = clamp(l, -.42, .4) * (1. - wet);
-  c = mix(c, l > 0. ? vec3(1., 1., .86) : vec3(.01, .16, .12), abs(l));
+  c = mix(c, l > 0. ? vec3(1., 1., .86) : vec3(.03, .17, .10), abs(l) * mix(1., .85, putt));
 
   // A line for every 10 cm of height, on the green.
   float z = vP.z * ${f(10 / STEEPER)}, w = fwidth(z) + 1e-5, near = abs(fract(z + .5) - .5);
@@ -147,8 +146,10 @@ void main() {
     vec2 s = vec2(az * 440., asin(el) * 70.), id = floor(s); float r = hash(id + 3.7), dd = length(fract(s) - vec2(hash(id + 1.3), hash(id + 8.1)) * .7 - .15);
     c += vec3(.5, .56, .54) * ss(.09, 0., dd) * step(.87, r) * ss(.03, .15, el);
   }
-  float tree = .010 + .016 * texture(uGrass, vec2(az * 5., .3)).a + .010 * texture(uGrass, vec2(az * 23., .7)).a + .003 * texture(uGrass, vec2(az * 60., .1)).r, aw = fwidth(el) + 1e-5;
-  c = mix(mix(haze.rgb, vec3(.10, .22, .12) * (amb.rgb + key.rgb * .5), mix(.42, .9, sun.w)), c, ss(-aw, aw, el - tree));
+  float tree = .007 + .017 * texture(uGrass, vec2(az * 5., .3)).a + .010 * texture(uGrass, vec2(az * 23., .7)).a + .003 * texture(uGrass, vec2(az * 60., .1)).r, aw = fwidth(el) + 1e-5;
+  vec3 wood = mix(haze.rgb, mix(sq(vec3(.38, .54, .29)), vec3(.0025, .012, .009), sun.w), mix(.50, .93, sun.w)); // the far land, as thick with air as the last of the ground
+  wood = mix(wood, mix(haze.rgb, vec3(.07, .15, .08), .60), ss(-.002, .006, el) * (1. - sun.w));
+  c = mix(wood, c, ss(-aw, aw, el - tree));
   o = vec4(finish(c, 0.), 1.);
 }`;
 
@@ -215,9 +216,9 @@ void main() {
   vec3 P = eye.xyz + rd * (mid - sqrt(max(0., R * R - miss * miss))), s = normalize(P - ball.xyz), skin = s * uRot; // the skin turns with the ball
   vec4 t = texture(uSkin, fold(skin)); vec3 n = normalize(mix(s, uRot * normalize(t.xyz * 2. - 1.), uIn.x));
   vec3 c = uTint * mix(1., .25, ss(.35, .65, 1. - t.a) * uIn.x);
-  float d = max(0., dot(n, sun.xyz) * .82 + .18), sky = .5 + .5 * n.z;
+  float d = max(0., dot(n, sun.xyz) * .62 + .38), sky = .5 + .5 * n.z;
   vec3 up = vec3(.10, .20, .07) * (key.rgb * .8 + amb.rgb) * max(0., .6 - n.z);
-  vec3 light = lit(P, d, 1. - uIn.y * .75) * 1.0 + amb.rgb * sky * .45 + up;
+  vec3 light = lit(P, d, 1. - uIn.y * .75) * 1.0 + amb.rgb * sky * .7 + up;
   vec3 h = normalize(sun.xyz - rd);
   c = c * light * uIn.z + key.rgb * pow(max(0., dot(n, h)), 60.) * .30 * uIn.z * (1. - uIn.y);
   c *= 1. - .35 * ss(R * .86, R, miss) * (1. - uIn.y);
@@ -251,11 +252,11 @@ void main() {
   vec3 rd = normalize(vP - eye.xyz); float dist = distance(vP, eye.xyz), a; vec3 c;
   if (vU.z < .5) {
     float x = vU.x * 1.5, aw = fwidth(x); a = ss(1. + aw, 1. - aw * .2, abs(x)); vec3 n = normalize(vN * x - fwd.xyz * sqrt(max(.05, 1. - x * x)));
-    c = vec3(.86, .87, .83) * (key.rgb * (max(0., dot(n, sun.xyz)) * .6 + .3) + amb.rgb);
+    c = vec3(.86, .87, .83) * (key.rgb * (max(0., dot(n, sun.xyz)) * .45 + .5) + amb.rgb);
   } else {
     float in_ = .5 - .5 * vU.x - abs(vU.y - .5), aw = fwidth(in_); a = ss(-aw * .2, aw, in_);
     vec3 n = normalize(vN); if (dot(n, rd) > 0.) n = -n;
-    c = uTint * (key.rgb * (.52 + .48 * dot(n, sun.xyz)) + amb.rgb) * (1. - .45 * ss(aw * 2.2, aw * .8, in_));
+    c = uTint * (key.rgb * (.80 + .22 * dot(n, sun.xyz)) + amb.rgb) * (1. - .45 * ss(aw * 2.2, aw * .8, in_));
   }
   o = vec4(finish(c, dist), a * wind.w); if (o.a < .01) discard;
 }`;
@@ -292,19 +293,19 @@ float soft(vec2 p, float n) { vec2 i = floor(p), f = fract(p); f = f * f * (3. -
 `;
 /** Soft patches in the last color of the grass texture. They meet at the sides. */
 export const PATCH = [FILL_V, `${NOISE}
-void main() { float n = soft(v * 6., 6.) * .5 + soft(v * 13. + 3., 13.) * .28 + soft(v * 29. + 7., 29.) * .22; o = vec4(.40, .5, .5, clamp((n - .5) * 1.7 + .5, 0., 1.)); }`];
+void main() { float n = soft(v * 6., 6.) * .5 + soft(v * 13. + 3., 13.) * .28 + soft(v * 29. + 7., 29.) * .22; o = vec4(.20, .5, .5, clamp((n - .5) * 1.7 + .5, 0., 1.)); }`];
 /** Blades: thin bent leaves laid over each other, light ones last. Red is how light, green and blue are the lean. */
 export const BLADE = [`#version 300 es
 precision highp float; precision highp int; out vec3 vC; out float vS;
-float r(float n) { return fract(sin(n * 12.9898 + float(gl_InstanceID) * 78.233) * 43758.5453); }
+float r(uint n) { uint h = (uint(gl_InstanceID) * 8u + n) * 747796405u + 2891336453u; h = ((h >> ((h >> 28u) + 4u)) ^ h) * 277803737u; return float((h >> 22u) ^ h) / 4294967296.; } // whole numbers, so every GPU lays the same blades
 uniform float uCount; uniform vec2 uShift; // how many there are, and a whole step aside so blades that cross a side come back in on the other
 void main() {
-  float a = r(1.) * 6.2832, len = .030 + r(2.) * .055, t = float(gl_VertexID >> 1) / 3., s = float(gl_VertexID & 1) * 2. - 1., up = float(gl_InstanceID) / uCount;
-  vec2 at = vec2(r(3.), r(4.));
+  float a = r(1u) * 6.2832, len = .020 + r(2u) * .036, t = float(gl_VertexID >> 1) / 3., s = float(gl_VertexID & 1) * 2. - 1., up = float(gl_InstanceID) / uCount;
+  vec2 at = vec2(r(3u), r(4u));
   vec2 w = vec2(cos(a), sin(a)), n = vec2(-w.y, w.x);
-  vec2 p = at + w * (t - .5) * len + n * (t * t - t) * (r(5.) - .5) * .06 + n * s * (.0036 + r(6.) * .0026) * (1. - t * t * .8);
+  vec2 p = at + w * (t - .5) * len + n * (t * t - t) * (r(5u) - .5) * .04 + n * s * (.0024 + r(6u) * .0016) * (1. - t * t * .8);
   p = fract(at) + (p - at); vS = s;
-  float shade = .20 + up * .42 + (r(7.) - .5) * .30;
+  float shade = .24 + up * .40 + (r(7u) - .5) * .28;
   vC = vec3(shade * (.82 + .3 * t), .5 - w.y * .36, .5 + w.x * .36);
   gl_Position = vec4((p + uShift) * 2. - 1., 0., 1.);
 }`, `#version 300 es
