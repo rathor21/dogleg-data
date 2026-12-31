@@ -1,0 +1,409 @@
+mode,putts,miss_ft,key,number,name
+regular,9,,better,-10,The Cheat Code
+regular,9,0,better,-10,The Cheat Code
+regular,9,0.9,better,-10,The Cheat Code
+regular,9,1,better,-10,The Cheat Code
+regular,9,1.14,better,-10,The Cheat Code
+regular,9,1.32,better,-10,The Cheat Code
+regular,9,1.5,better,-10,The Cheat Code
+regular,9,1.68,better,-10,The Cheat Code
+regular,9,1.86,better,-10,The Cheat Code
+regular,9,2.1,better,-9,The Cheat Code
+regular,9,2.5,better,-9,The Cheat Code
+regular,9,9,better,-9,The Cheat Code
+regular,10,,better,-8,The Cheat Code
+regular,10,0,better,-9,The Cheat Code
+regular,10,0.9,better,-9,The Cheat Code
+regular,10,1,better,-9,The Cheat Code
+regular,10,1.14,better,-9,The Cheat Code
+regular,10,1.32,better,-9,The Cheat Code
+regular,10,1.5,better,-8,The Cheat Code
+regular,10,1.68,better,-8,The Cheat Code
+regular,10,1.86,better,-8,The Cheat Code
+regular,10,2.1,better,-8,The Cheat Code
+regular,10,2.5,better,-8,The Cheat Code
+regular,10,9,better,-8,The Cheat Code
+regular,11,,tour,-7,Tour Pro
+regular,11,0,tour,-7,Tour Pro
+regular,11,0.9,tour,-7,Tour Pro
+regular,11,1,tour,-7,Tour Pro
+regular,11,1.14,tour,-7,Tour Pro
+regular,11,1.32,tour,-7,Tour Pro
+regular,11,1.5,tour,-7,Tour Pro
+regular,11,1.68,tour,-6,Tour Pro
+regular,11,1.86,tour,-6,Tour Pro
+regular,11,2.1,tour,-6,Tour Pro
+regular,11,2.5,tour,-6,Tour Pro
+regular,11,9,tour,-6,Tour Pro
+regular,12,,tour,-5,Tour Pro
+regular,12,0,tour,-6,Tour Pro
+regular,12,0.9,tour,-6,Tour Pro
+regular,12,1,tour,-6,Tour Pro
+regular,12,1.14,tour,-5,Tour Pro
+regular,12,1.32,tour,-5,Tour Pro
+regular,12,1.5,tour,-5,Tour Pro
+regular,12,1.68,tour,-4,Tour Pro
+regular,12,1.86,tour,-4,Tour Pro
+regular,12,2.1,plus,-3,The Ringer
+regular,12,2.5,plus,-3,The Ringer
+regular,12,9,plus,-3,The Ringer
+regular,13,,scratch,0,Scratch
+regular,13,0,plus,-2,The Ringer
+regular,13,0.9,plus,-2,The Ringer
+regular,13,1,plus,-2,The Ringer
+regular,13,1.14,plus,-1,The Ringer
+regular,13,1.32,plus,-1,The Ringer
+regular,13,1.5,scratch,0,Scratch
+regular,13,1.68,1-5,1,The Stick
+regular,13,1.86,1-5,1,The Stick
+regular,13,2.1,1-5,2,The Stick
+regular,13,2.5,1-5,2,The Stick
+regular,13,9,1-5,2,The Stick
+regular,14,,1-5,5,The Stick
+regular,14,0,1-5,3,The Stick
+regular,14,0.9,1-5,3,The Stick
+regular,14,1,1-5,3,The Stick
+regular,14,1.14,1-5,4,The Stick
+regular,14,1.32,1-5,4,The Stick
+regular,14,1.5,1-5,5,The Stick
+regular,14,1.68,6-10,6,The Sandbagger
+regular,14,1.86,6-10,6,The Sandbagger
+regular,14,2.1,6-10,7,The Sandbagger
+regular,14,2.5,6-10,7,The Sandbagger
+regular,14,9,6-10,7,The Sandbagger
+regular,15,,6-10,10,The Sandbagger
+regular,15,0,6-10,8,The Sandbagger
+regular,15,0.9,6-10,8,The Sandbagger
+regular,15,1,6-10,8,The Sandbagger
+regular,15,1.14,6-10,9,The Sandbagger
+regular,15,1.32,6-10,9,The Sandbagger
+regular,15,1.5,6-10,10,The Sandbagger
+regular,15,1.68,11-15,11,The Weekend Warrior
+regular,15,1.86,11-15,11,The Weekend Warrior
+regular,15,2.1,11-15,12,The Weekend Warrior
+regular,15,2.5,11-15,12,The Weekend Warrior
+regular,15,9,11-15,12,The Weekend Warrior
+regular,16,,11-15,15,The Weekend Warrior
+regular,16,0,11-15,13,The Weekend Warrior
+regular,16,0.9,11-15,13,The Weekend Warrior
+regular,16,1,11-15,13,The Weekend Warrior
+regular,16,1.14,11-15,14,The Weekend Warrior
+regular,16,1.32,11-15,14,The Weekend Warrior
+regular,16,1.5,11-15,15,The Weekend Warrior
+regular,16,1.68,16-20,16,The Bogey Machine
+regular,16,1.86,16-20,16,The Bogey Machine
+regular,16,2.1,16-20,17,The Bogey Machine
+regular,16,2.5,16-20,17,The Bogey Machine
+regular,16,9,16-20,17,The Bogey Machine
+regular,17,,16-20,20,The Bogey Machine
+regular,17,0,16-20,18,The Bogey Machine
+regular,17,0.9,16-20,18,The Bogey Machine
+regular,17,1,16-20,18,The Bogey Machine
+regular,17,1.14,16-20,19,The Bogey Machine
+regular,17,1.32,16-20,19,The Bogey Machine
+regular,17,1.5,16-20,20,The Bogey Machine
+regular,17,1.68,21-25,21,The Hack
+regular,17,1.86,21-25,21,The Hack
+regular,17,2.1,21-25,22,The Hack
+regular,17,2.5,21-25,22,The Hack
+regular,17,9,21-25,22,The Hack
+regular,18,,21-25,25,The Hack
+regular,18,0,21-25,23,The Hack
+regular,18,0.9,21-25,23,The Hack
+regular,18,1,21-25,23,The Hack
+regular,18,1.14,21-25,24,The Hack
+regular,18,1.32,21-25,24,The Hack
+regular,18,1.5,21-25,25,The Hack
+regular,18,1.68,26-30,26,The Certified Hack
+regular,18,1.86,26-30,26,The Certified Hack
+regular,18,2.1,26-30,27,The Certified Hack
+regular,18,2.5,26-30,27,The Certified Hack
+regular,18,9,26-30,27,The Certified Hack
+regular,19,,26-30,30,The Certified Hack
+regular,19,0,26-30,28,The Certified Hack
+regular,19,0.9,26-30,28,The Certified Hack
+regular,19,1,26-30,28,The Certified Hack
+regular,19,1.14,26-30,29,The Certified Hack
+regular,19,1.32,26-30,29,The Certified Hack
+regular,19,1.5,26-30,30,The Certified Hack
+regular,19,1.68,30+,,The Lawn Mower
+regular,19,1.86,30+,,The Lawn Mower
+regular,19,2.1,30+,,The Lawn Mower
+regular,19,2.5,30+,,The Lawn Mower
+regular,19,9,30+,,The Lawn Mower
+regular,20,,30+,,The Lawn Mower
+regular,20,0,30+,,The Lawn Mower
+regular,20,0.9,30+,,The Lawn Mower
+regular,20,1,30+,,The Lawn Mower
+regular,20,1.14,30+,,The Lawn Mower
+regular,20,1.32,30+,,The Lawn Mower
+regular,20,1.5,30+,,The Lawn Mower
+regular,20,1.68,30+,,The Lawn Mower
+regular,20,1.86,30+,,The Lawn Mower
+regular,20,2.1,30+,,The Lawn Mower
+regular,20,2.5,30+,,The Lawn Mower
+regular,20,9,30+,,The Lawn Mower
+regular,21,,30+,,The Lawn Mower
+regular,21,0,30+,,The Lawn Mower
+regular,21,0.9,30+,,The Lawn Mower
+regular,21,1,30+,,The Lawn Mower
+regular,21,1.14,30+,,The Lawn Mower
+regular,21,1.32,30+,,The Lawn Mower
+regular,21,1.5,30+,,The Lawn Mower
+regular,21,1.68,30+,,The Lawn Mower
+regular,21,1.86,30+,,The Lawn Mower
+regular,21,2.1,30+,,The Lawn Mower
+regular,21,2.5,30+,,The Lawn Mower
+regular,21,9,30+,,The Lawn Mower
+regular,22,,30+,,The Lawn Mower
+regular,22,0,30+,,The Lawn Mower
+regular,22,0.9,30+,,The Lawn Mower
+regular,22,1,30+,,The Lawn Mower
+regular,22,1.14,30+,,The Lawn Mower
+regular,22,1.32,30+,,The Lawn Mower
+regular,22,1.5,30+,,The Lawn Mower
+regular,22,1.68,30+,,The Lawn Mower
+regular,22,1.86,30+,,The Lawn Mower
+regular,22,2.1,30+,,The Lawn Mower
+regular,22,2.5,30+,,The Lawn Mower
+regular,22,9,30+,,The Lawn Mower
+regular,23,,30+,,The Lawn Mower
+regular,23,0,30+,,The Lawn Mower
+regular,23,0.9,30+,,The Lawn Mower
+regular,23,1,30+,,The Lawn Mower
+regular,23,1.14,30+,,The Lawn Mower
+regular,23,1.32,30+,,The Lawn Mower
+regular,23,1.5,30+,,The Lawn Mower
+regular,23,1.68,30+,,The Lawn Mower
+regular,23,1.86,30+,,The Lawn Mower
+regular,23,2.1,30+,,The Lawn Mower
+regular,23,2.5,30+,,The Lawn Mower
+regular,23,9,30+,,The Lawn Mower
+regular,24,,30+,,The Lawn Mower
+regular,24,0,30+,,The Lawn Mower
+regular,24,0.9,30+,,The Lawn Mower
+regular,24,1,30+,,The Lawn Mower
+regular,24,1.14,30+,,The Lawn Mower
+regular,24,1.32,30+,,The Lawn Mower
+regular,24,1.5,30+,,The Lawn Mower
+regular,24,1.68,30+,,The Lawn Mower
+regular,24,1.86,30+,,The Lawn Mower
+regular,24,2.1,30+,,The Lawn Mower
+regular,24,2.5,30+,,The Lawn Mower
+regular,24,9,30+,,The Lawn Mower
+regular,25,,30+,,The Lawn Mower
+regular,25,0,30+,,The Lawn Mower
+regular,25,0.9,30+,,The Lawn Mower
+regular,25,1,30+,,The Lawn Mower
+regular,25,1.14,30+,,The Lawn Mower
+regular,25,1.32,30+,,The Lawn Mower
+regular,25,1.5,30+,,The Lawn Mower
+regular,25,1.68,30+,,The Lawn Mower
+regular,25,1.86,30+,,The Lawn Mower
+regular,25,2.1,30+,,The Lawn Mower
+regular,25,2.5,30+,,The Lawn Mower
+regular,25,9,30+,,The Lawn Mower
+major,9,,better,-10,The Cheat Code
+major,9,0,better,-10,The Cheat Code
+major,9,0.9,better,-10,The Cheat Code
+major,9,1,better,-10,The Cheat Code
+major,9,1.14,better,-10,The Cheat Code
+major,9,1.32,better,-10,The Cheat Code
+major,9,1.5,better,-10,The Cheat Code
+major,9,1.68,better,-10,The Cheat Code
+major,9,1.86,better,-10,The Cheat Code
+major,9,2.1,better,-10,The Cheat Code
+major,9,2.5,better,-10,The Cheat Code
+major,9,9,better,-10,The Cheat Code
+major,10,,better,-10,The Cheat Code
+major,10,0,better,-10,The Cheat Code
+major,10,0.9,better,-10,The Cheat Code
+major,10,1,better,-10,The Cheat Code
+major,10,1.14,better,-10,The Cheat Code
+major,10,1.32,better,-10,The Cheat Code
+major,10,1.5,better,-10,The Cheat Code
+major,10,1.68,better,-10,The Cheat Code
+major,10,1.86,better,-10,The Cheat Code
+major,10,2.1,better,-10,The Cheat Code
+major,10,2.5,better,-10,The Cheat Code
+major,10,9,better,-10,The Cheat Code
+major,11,,better,-10,The Cheat Code
+major,11,0,better,-10,The Cheat Code
+major,11,0.9,better,-10,The Cheat Code
+major,11,1,better,-10,The Cheat Code
+major,11,1.14,better,-10,The Cheat Code
+major,11,1.32,better,-10,The Cheat Code
+major,11,1.5,better,-10,The Cheat Code
+major,11,1.68,better,-10,The Cheat Code
+major,11,1.86,better,-10,The Cheat Code
+major,11,2.1,better,-9,The Cheat Code
+major,11,2.5,better,-9,The Cheat Code
+major,11,9,better,-9,The Cheat Code
+major,12,,better,-8,The Cheat Code
+major,12,0,better,-9,The Cheat Code
+major,12,0.9,better,-9,The Cheat Code
+major,12,1,better,-9,The Cheat Code
+major,12,1.14,better,-9,The Cheat Code
+major,12,1.32,better,-9,The Cheat Code
+major,12,1.5,better,-8,The Cheat Code
+major,12,1.68,better,-8,The Cheat Code
+major,12,1.86,better,-8,The Cheat Code
+major,12,2.1,better,-8,The Cheat Code
+major,12,2.5,better,-8,The Cheat Code
+major,12,9,better,-8,The Cheat Code
+major,13,,tour,-7,Tour Pro
+major,13,0,tour,-7,Tour Pro
+major,13,0.9,tour,-7,Tour Pro
+major,13,1,tour,-7,Tour Pro
+major,13,1.14,tour,-7,Tour Pro
+major,13,1.32,tour,-7,Tour Pro
+major,13,1.5,tour,-7,Tour Pro
+major,13,1.68,tour,-6,Tour Pro
+major,13,1.86,tour,-6,Tour Pro
+major,13,2.1,tour,-6,Tour Pro
+major,13,2.5,tour,-6,Tour Pro
+major,13,9,tour,-6,Tour Pro
+major,14,,tour,-5,Tour Pro
+major,14,0,tour,-6,Tour Pro
+major,14,0.9,tour,-6,Tour Pro
+major,14,1,tour,-6,Tour Pro
+major,14,1.14,tour,-5,Tour Pro
+major,14,1.32,tour,-5,Tour Pro
+major,14,1.5,tour,-5,Tour Pro
+major,14,1.68,tour,-4,Tour Pro
+major,14,1.86,tour,-4,Tour Pro
+major,14,2.1,plus,-3,The Ringer
+major,14,2.5,plus,-3,The Ringer
+major,14,9,plus,-3,The Ringer
+major,15,,scratch,0,Scratch
+major,15,0,plus,-2,The Ringer
+major,15,0.9,plus,-2,The Ringer
+major,15,1,plus,-2,The Ringer
+major,15,1.14,plus,-1,The Ringer
+major,15,1.32,plus,-1,The Ringer
+major,15,1.5,scratch,0,Scratch
+major,15,1.68,1-5,1,The Stick
+major,15,1.86,1-5,1,The Stick
+major,15,2.1,1-5,2,The Stick
+major,15,2.5,1-5,2,The Stick
+major,15,9,1-5,2,The Stick
+major,16,,1-5,5,The Stick
+major,16,0,1-5,3,The Stick
+major,16,0.9,1-5,3,The Stick
+major,16,1,1-5,3,The Stick
+major,16,1.14,1-5,4,The Stick
+major,16,1.32,1-5,4,The Stick
+major,16,1.5,1-5,5,The Stick
+major,16,1.68,6-10,6,The Sandbagger
+major,16,1.86,6-10,6,The Sandbagger
+major,16,2.1,6-10,7,The Sandbagger
+major,16,2.5,6-10,7,The Sandbagger
+major,16,9,6-10,7,The Sandbagger
+major,17,,6-10,10,The Sandbagger
+major,17,0,6-10,8,The Sandbagger
+major,17,0.9,6-10,8,The Sandbagger
+major,17,1,6-10,8,The Sandbagger
+major,17,1.14,6-10,9,The Sandbagger
+major,17,1.32,6-10,9,The Sandbagger
+major,17,1.5,6-10,10,The Sandbagger
+major,17,1.68,11-15,11,The Weekend Warrior
+major,17,1.86,11-15,11,The Weekend Warrior
+major,17,2.1,11-15,12,The Weekend Warrior
+major,17,2.5,11-15,12,The Weekend Warrior
+major,17,9,11-15,12,The Weekend Warrior
+major,18,,11-15,15,The Weekend Warrior
+major,18,0,11-15,13,The Weekend Warrior
+major,18,0.9,11-15,13,The Weekend Warrior
+major,18,1,11-15,13,The Weekend Warrior
+major,18,1.14,11-15,14,The Weekend Warrior
+major,18,1.32,11-15,14,The Weekend Warrior
+major,18,1.5,11-15,15,The Weekend Warrior
+major,18,1.68,16-20,16,The Bogey Machine
+major,18,1.86,16-20,16,The Bogey Machine
+major,18,2.1,16-20,17,The Bogey Machine
+major,18,2.5,16-20,17,The Bogey Machine
+major,18,9,16-20,17,The Bogey Machine
+major,19,,16-20,20,The Bogey Machine
+major,19,0,16-20,18,The Bogey Machine
+major,19,0.9,16-20,18,The Bogey Machine
+major,19,1,16-20,18,The Bogey Machine
+major,19,1.14,16-20,19,The Bogey Machine
+major,19,1.32,16-20,19,The Bogey Machine
+major,19,1.5,16-20,20,The Bogey Machine
+major,19,1.68,21-25,21,The Hack
+major,19,1.86,21-25,21,The Hack
+major,19,2.1,21-25,22,The Hack
+major,19,2.5,21-25,22,The Hack
+major,19,9,21-25,22,The Hack
+major,20,,21-25,25,The Hack
+major,20,0,21-25,23,The Hack
+major,20,0.9,21-25,23,The Hack
+major,20,1,21-25,23,The Hack
+major,20,1.14,21-25,24,The Hack
+major,20,1.32,21-25,24,The Hack
+major,20,1.5,21-25,25,The Hack
+major,20,1.68,26-30,26,The Certified Hack
+major,20,1.86,26-30,26,The Certified Hack
+major,20,2.1,26-30,27,The Certified Hack
+major,20,2.5,26-30,27,The Certified Hack
+major,20,9,26-30,27,The Certified Hack
+major,21,,26-30,30,The Certified Hack
+major,21,0,26-30,28,The Certified Hack
+major,21,0.9,26-30,28,The Certified Hack
+major,21,1,26-30,28,The Certified Hack
+major,21,1.14,26-30,29,The Certified Hack
+major,21,1.32,26-30,29,The Certified Hack
+major,21,1.5,26-30,30,The Certified Hack
+major,21,1.68,30+,,The Lawn Mower
+major,21,1.86,30+,,The Lawn Mower
+major,21,2.1,30+,,The Lawn Mower
+major,21,2.5,30+,,The Lawn Mower
+major,21,9,30+,,The Lawn Mower
+major,22,,30+,,The Lawn Mower
+major,22,0,30+,,The Lawn Mower
+major,22,0.9,30+,,The Lawn Mower
+major,22,1,30+,,The Lawn Mower
+major,22,1.14,30+,,The Lawn Mower
+major,22,1.32,30+,,The Lawn Mower
+major,22,1.5,30+,,The Lawn Mower
+major,22,1.68,30+,,The Lawn Mower
+major,22,1.86,30+,,The Lawn Mower
+major,22,2.1,30+,,The Lawn Mower
+major,22,2.5,30+,,The Lawn Mower
+major,22,9,30+,,The Lawn Mower
+major,23,,30+,,The Lawn Mower
+major,23,0,30+,,The Lawn Mower
+major,23,0.9,30+,,The Lawn Mower
+major,23,1,30+,,The Lawn Mower
+major,23,1.14,30+,,The Lawn Mower
+major,23,1.32,30+,,The Lawn Mower
+major,23,1.5,30+,,The Lawn Mower
+major,23,1.68,30+,,The Lawn Mower
+major,23,1.86,30+,,The Lawn Mower
+major,23,2.1,30+,,The Lawn Mower
+major,23,2.5,30+,,The Lawn Mower
+major,23,9,30+,,The Lawn Mower
+major,24,,30+,,The Lawn Mower
+major,24,0,30+,,The Lawn Mower
+major,24,0.9,30+,,The Lawn Mower
+major,24,1,30+,,The Lawn Mower
+major,24,1.14,30+,,The Lawn Mower
+major,24,1.32,30+,,The Lawn Mower
+major,24,1.5,30+,,The Lawn Mower
+major,24,1.68,30+,,The Lawn Mower
+major,24,1.86,30+,,The Lawn Mower
+major,24,2.1,30+,,The Lawn Mower
+major,24,2.5,30+,,The Lawn Mower
+major,24,9,30+,,The Lawn Mower
+major,25,,30+,,The Lawn Mower
+major,25,0,30+,,The Lawn Mower
+major,25,0.9,30+,,The Lawn Mower
+major,25,1,30+,,The Lawn Mower
+major,25,1.14,30+,,The Lawn Mower
+major,25,1.32,30+,,The Lawn Mower
+major,25,1.5,30+,,The Lawn Mower
+major,25,1.68,30+,,The Lawn Mower
+major,25,1.86,30+,,The Lawn Mower
+major,25,2.1,30+,,The Lawn Mower
+major,25,2.5,30+,,The Lawn Mower
+major,25,9,30+,,The Lawn Mower

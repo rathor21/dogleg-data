@@ -4,6 +4,7 @@
 //
 // --root plays another checkout's greens.js and pull.js. --day picks the row of RULES, the newest by default. A checkout with no rulesFor() plays
 // the rules it has. One run takes about a minute on two threads. Fixed seeds, so the same code prints the same numbers.
+// --swap '{"stimp":{"regular":8}}' plays the row with other values in it. --mode regular and --who "First,Good" run a part.
 //
 // These are guesses about people. No real thumb was measured. Each player:
 //   reads a share of the break that solve() needs, and a share of the rise into the pace, and has an error in pace;
@@ -27,10 +28,11 @@ const flag = (name, or) => { const i = process.argv.indexOf(`--${name}`); return
 
 // ---------------------------------------------------------------- the checkout under test
 
-async function game(root, day) {
+async function game(root, day, swap) {
   const at = (path) => pathToFileURL(resolve(root, "site/nine-greens", path)).href;
   const G = await import(at("greens.js")), P = await import(at("pull.js"));
-  const rules = G.rulesFor?.(day) ?? { key: 1, stimp: { regular: 10, major: 12 }, gimmeFt: { regular: 2, major: 0 }, cup: 1 };
+  const row = G.rulesFor?.(day) ?? { key: 1, stimp: { regular: 10, major: 12 }, gimmeFt: { regular: 2, major: 0 }, cup: 1 }, rules = { ...row };
+  for (const [name, v] of Object.entries(swap)) rules[name] = v !== null && typeof v === "object" && !Array.isArray(v) ? { ...row[name], ...v } : v;
   /** A value of the row, kept by mode or one for all. The famous putts play by the regular nine's. */
   const value = (name, mode) => {
     const m = mode === "major" ? "major" : "regular", v = rules[name] ?? rules[m]?.[name];
@@ -141,7 +143,7 @@ function playHole(g, t, mode, start, who, normal) {
 
 async function rounds(g, mode, name, each) {
   const who = PLAYERS[name], t = table(g, mode), cards = await g.cards(mode), normal = dice(1000 * (1 + Object.keys(PLAYERS).indexOf(name)) + MODES.indexOf(mode));
-  const sum = (v) => v.reduce((a, b) => a + b, 0), all = { weight: 0, putts: 0, spread: 0, threes: 0, ones: 0, perfect: 0, holes: 0, misses: 0, missed: 0, without: 0 }, levels = {}, totals = {};
+  const sum = (v) => v.reduce((a, b) => a + b, 0), all = { weight: 0, putts: 0, spread: 0, threes: 0, ones: 0, perfect: 0, holes: 0, byHole: [], misses: 0, missed: 0, without: 0 }, levels = {}, totals = {};
   for (const card of cards) {
     const w = card.weight, plays = card.holes.map((s) => Array.from({ length: each }, () => playHole(g, t, mode, s, who, normal)));
     const sums = Array.from({ length: each }, (_, i) => sum(plays.map((p) => p[i].putts))), mean = sum(sums) / each;
@@ -150,6 +152,7 @@ async function rounds(g, mode, name, each) {
     all.putts += w * mean;
     all.spread += w * w * sum(sums.map((v) => (v - mean) ** 2)) / (each - 1) / each;
     all.threes += w * sum(share((h) => h.putts >= 3));
+    share((h) => h.putts >= 3).forEach((x, k) => { all.byHole[k] = (all.byHole[k] ?? 0) + w * x; });
     all.ones += w * sum(one);
     all.holes += w * plays.length;
     all.perfect += w * one.reduce((a, b) => a * b, 1); // the holes are played apart, so their odds multiply
@@ -163,7 +166,7 @@ async function rounds(g, mode, name, each) {
   }
   const part = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, +(v / all.weight).toFixed(4)]));
   return { player: name, mode, cards: cards.length, rounds: cards.length * each, putts: all.putts / all.weight, error: Math.sqrt(all.spread) / all.weight, ones: all.ones / all.holes, threesAHole: all.threes / all.holes,
-    threesARound: all.threes / all.weight, roundsWithThree: 1 - all.without / all.weight, perfect: all.perfect / all.weight, missFt: all.misses / all.missed, totals: part(totals), levels: part(levels) };
+    threesByHole: all.byHole.map((x) => x / all.weight), threesARound: all.threes / all.weight, roundsWithThree: 1 - all.without / all.weight, perfect: all.perfect / all.weight, missFt: all.misses / all.missed, totals: part(totals), levels: part(levels) };
 }
 
 // ---------------------------------------------------------------- the thumb's room
@@ -209,7 +212,7 @@ function print({ root, day, rules, scheme, thumb, rounds: played, seconds }) {
 }
 
 if (!isMainThread) {
-  const { root, day, each, tries } = workerData, g = await game(root, day);
+  const { root, day, swap, each, tries } = workerData, g = await game(root, day, swap);
   parentPort.on("message", async (job) => {
     if (!job) return process.exit(0);
     parentPort.postMessage({ got: job.ft ? await room(g, job.ft, tries) : await rounds(g, job.mode, job.name, job.mode === "famous" ? each * 8 : each) });
@@ -217,17 +220,19 @@ if (!isMainThread) {
   parentPort.postMessage({ ready: { rules: g.rules, scheme: g.scheme } });
 } else {
   const root = resolve(flag("root", fileURLToPath(new URL("../..", import.meta.url)))), day = flag("day", "20270110"), started = Date.now(), names = Object.keys(PLAYERS);
-  const jobs = [...MODES.flatMap((mode) => names.map((name) => ({ mode, name }))), ...LENGTHS.map((ft) => ({ ft }))], got = [];
+  const part = flag("mode") || flag("who"), who = names.filter((n) => flag("who", "").split(",").some((w) => n.startsWith(w)));
+  const jobs = [...MODES.filter((m) => !flag("mode") || m === flag("mode")).flatMap((mode) => who.map((name) => ({ mode, name }))), ...(part ? [] : LENGTHS.map((ft) => ({ ft })))], got = [];
   let ready;
   await Promise.all([0, 1].map(() => new Promise((done, failed) => {
-    const w = new Worker(fileURLToPath(import.meta.url), { argv: process.argv.slice(2), workerData: { root, day, each: Number(flag("each", 16)), tries: 40 } });
+    const w = new Worker(fileURLToPath(import.meta.url), { argv: process.argv.slice(2), workerData: { root, day, swap: JSON.parse(flag("swap", "{}")), each: Number(flag("each", 16)), tries: 40 } });
     w.on("message", (m) => { if (m.ready) ready = m.ready; else got.push(m.got); w.postMessage(jobs.shift() ?? null); });
     w.on("error", failed);
     w.on("exit", done);
   })));
   const by = (r) => MODES.indexOf(r.mode) * 10 + names.indexOf(r.player);
   const out = { root, day, ...ready, view: VIEW, thumb: got.filter((r) => r.ft).sort((a, b) => a.ft - b.ft), rounds: got.filter((r) => r.mode).sort((a, b) => by(a) - by(b)), seconds: Math.round((Date.now() - started) / 1000) };
-  print(out);
+  if (part) for (const r of out.rounds) console.log(`${r.mode}, ${r.player}: ${r.putts.toFixed(2)} putts (${r.error.toFixed(3)}), three or more on ${(100 * r.threesAHole).toFixed(1)}% of holes, by hole ${r.threesByHole.map((x) => Math.round(100 * x)).join(" ")}, perfect ${(100 * r.perfect).toFixed(2)}%`);
+  else print(out);
   const { root: _, seconds: __, ...kept } = out;
   if (flag("json")) writeFileSync(flag("json"), `${JSON.stringify(kept, (k, v) => (typeof v === "number" ? +v.toFixed(4) : v), 1)}\n`);
 }

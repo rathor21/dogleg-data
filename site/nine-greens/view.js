@@ -1,6 +1,6 @@
 // Every sentence and number the page prints. No page access, so play.js, scripts/seo/prerender.mjs and
 // tests/parity.mjs all print the same words. analysis/023-nine-greens/export.py mirrors screen().
-import { FT, IN, LENGTHS, LEVELS, RH, STIMP, breakIn, countIn, countRead, dayEntry, dayNumber, expectedPutts, famousLine, famousShift, height, level, oneDecimal, onePuttPct, playsLikeFt, resultLine, sideWord, stateFromUrl, threePuttPct, tile } from "./greens.js";
+import { FT, IN, LENGTHS, LEVELS, RH, RULES, breakIn, countIn, countRead, dayEntry, dayNumber, expectedPutts, famousLine, famousShift, gameRules, height, level, oneDecimal, onePuttPct, playsLikeFt, resultLine, rulesFor, sideWord, stateFromUrl, threePuttPct, tile } from "./greens.js";
 import { missFeet } from "./record.js";
 import { aimWords, moveWords } from "./cups.js";
 
@@ -41,9 +41,9 @@ export const onCard = (hole) => hole.card ?? hole.number;
 /** The sign over the view: which hole, on which course. Practice numbers its putts. */
 export const sign = ({ mode, k, hole }) => ({ word: mode === "practice" ? "Putt" : "Hole", number: String(mode === "practice" ? k + 1 : onCard(hole)), course: hole.famous?.course ?? hole.course });
 
-/** The putt to be hit. `ft` is the card's length for a first putt, null from any later lie. */
-export function puttWords({ mode, ground, ball, cup, ft }) {
-  const stimp = STIMP[mode] ?? STIMP.regular;
+/** The putt to be hit. `ft` is the card's length for a first putt, null from any later lie. `rules` is the row of RULES the round is played by. */
+export function puttWords({ mode, ground, ball, cup, ft, rules = RULES[0] }) {
+  const { stimp } = gameRules(rules, mode);
   const real = Math.hypot(cup[0] - ball[0], cup[1] - ball[1]) / FT, rise = (height(ground, ...cup) - height(ground, ...ball)) / IN;
   const inches = halfUp(Math.abs(rise));
   return {
@@ -59,7 +59,7 @@ export function tagText(ft, riseIn, aim) {
   return [aim, `${ft < 9.95 ? oneDecimal(ft) : halfUp(ft)} ft${inches ? ` ${riseIn > 0 ? "▲" : "▼"}${inches} in` : ", level"}`];
 }
 
-const INCHES = { 1: "an inch", 1.5: "an inch and a half", 2.5: "two and a half inches" }; // countIn(), in words
+const INCHES = { 1: "an inch", 1.5: "an inch and a half", 2: "two inches", 2.5: "two and a half inches" }; // countIn(), in words
 
 const HOW = (keys) => (keys ? "Drag back anywhere on the green and let go, or use the arrow keys and Enter." : "Pull back anywhere, then let go.");
 
@@ -108,10 +108,10 @@ export const beside = (row, putts) => `${surname(row.player)} holed it. ${putts 
 const half = (n) => String(n).replace("0.5", "½").replace(".5", "½");
 
 /** Practice: what to do on each of the three putts. The count is in inches, and in cups the words also say what the tag calls that. */
-export function coach({ k, ground, ball, cup, unit = "cups" }) {
+export function coach({ k, ground, ball, cup, unit = "cups", rules = RULES[0] }) {
   const ft = Math.hypot(cup[0] - ball[0], cup[1] - ball[1]) / FT, rise = (height(ground, ...cup) - height(ground, ...ball)) / IN;
-  const like = Math.max(1, halfUp(playsLikeFt(ft, rise, STIMP.regular))), pull = `Pull until the dot reads ${like} ft`;
-  const read = countRead(ground, ball, cup), n = Math.abs(read.count);
+  const like = Math.max(1, halfUp(playsLikeFt(ft, rise, rules.stimp.regular))), pull = `Pull until the dot reads ${like} ft`;
+  const read = countRead(ground, ball, cup, rules), n = Math.abs(read.count);
   if (k < 2 || !n) {
     if (rise >= 1) return `Uphill. Each inch up costs about a foot of roll. ${pull}.`;
     if (rise <= -1) return `Downhill. Each inch down adds about a foot of roll. ${pull}.`;
@@ -120,7 +120,7 @@ export function coach({ k, ground, ball, cup, unit = "cups" }) {
   const toward = Math.sign(read.count), terms = read.squares.slice().reverse().map((s) => s * toward);
   const total = terms.map((s, i) => (i ? `${s < 0 ? "−" : "+"} ` : s < 0 ? "−" : "") + half(Math.abs(s))).join(" ");
   const way = toward > 0 ? ["right", "left"] : ["left", "right"], all = terms.every((s) => s >= 0) ? "all to the" : "to the";
-  return `Count the arrows from ball to cup: ${total} = ${half(n)}, ${all} ${way[0]}. From ${halfUp(ft)} feet each is worth ${INCHES[countIn(ft)]}, so aim ${half(Math.abs(read.aim_in))} inches ${unit === "cups" ? `("${aimWords(read.aim_in, unit)}")` : way[1]}, at the ring. ${pull}.`;
+  return `Count the arrows from ball to cup: ${total} = ${half(n)}, ${all} ${way[0]}. From ${halfUp(ft)} feet each is worth ${INCHES[countIn(ft, rules)]}, so aim ${half(Math.abs(read.aim_in))} inches ${unit === "cups" ? `("${aimWords(read.aim_in, unit)}")` : way[1]}, at the ring. ${pull}.`;
 }
 
 export function away(m) {
@@ -158,9 +158,9 @@ export function afterMiss({ left, offGreen, grade, side }) {
 /** Over the next putt: how the last one went. */
 export const fromHere = (grade) => `${grade ? `Your last putt. ${graded(grade)} ` : ""}${READ}`;
 
-/** After a hole: how it went and nothing else. The putts so far have their own place. */
+/** After a hole: how it went and nothing else. The putts so far have their own place. `gimme` is how near one is given in feet, or 0 for a putt that was not. */
 export function afterHole({ mode, putts, gimme, picked, grade, last, famous = null }) {
-  const said = `${famous ? `<b>${beside(famous, putts)}</b>` : putts === 1 ? "One putt." : `${putts} putts.`}${gimme ? " Gimme: inside 2 feet, so we add one putt." : ""}${grade ? ` ${graded(grade)}` : ""}`;
+  const said = `${famous ? `<b>${beside(famous, putts)}</b>` : putts === 1 ? "One putt." : `${putts} putts.`}${gimme ? ` Gimme: inside ${gimme} feet, so we add one putt.` : ""}${grade ? ` ${graded(grade)}` : ""}`;
   if (picked) return `${said} Nine is the most for one hole.`;
   return mode === "practice" && last ? `${said} That is the whole read: count, aim, then pace.` : said;
 }
@@ -169,12 +169,12 @@ export const soFar = (scores) => ({ putts: String(sum(scores)), word: sum(scores
 
 // ---------------------------------------------------------------- after a round
 
-/** `missFt` is null on an example round, which has no real first putts. `shift` is for a famous putt on hole 9. */
-export function result({ mode, scores, missFt, course, shift = 0, famous = null }) {
+/** `missFt` is null on an example round, which has no real first putts. `shift` is for a famous putt on hole 9. `rules` is the row the round was played by. */
+export function result({ mode, scores, missFt, course, shift = 0, famous = null, rules = RULES[0] }) {
   const putts = sum(scores);
   if (mode === "famous") return { tile: String(putts), line: famousLine(putts, famous.player), name: "", tagline: "", number: null, putts: String(putts), ones: "" };
-  const lv = level(mode, putts, missFt, shift);
-  return { tile: tile(lv.number), line: resultLine(mode, putts, missFt, course, shift), name: lv.name, tagline: lv.tagline, number: lv.number, putts: String(putts), ones: `${scores.filter((n) => n === 1).length} of 9` };
+  const lv = level(mode, putts, missFt, shift, rules);
+  return { tile: tile(lv.number), line: resultLine(mode, putts, missFt, course, shift, rules), name: lv.name, tagline: lv.tagline, number: lv.number, putts: String(putts), ones: `${scores.filter((n) => n === 1).length} of 9` };
 }
 
 export function facts({ putts, ones, left }) {
@@ -234,9 +234,9 @@ const LEVEL_NAME = { scratch: "Scratch", "30+": "30+" };
 const MISSES = Array.from({ length: 31 }, (_, i) => i / 10); // feet a missed first putt can leave, past both ends of what moves a level
 
 /** The putts that give each level, over every famous putt that can end the nine and any misses: key -> { fewest, most }. */
-export function levelPutts(famous) {
+export function levelPutts(famous, rules = RULES.at(-1)) {
   const got = new Map(LEVELS.map(([, , key]) => [key, []])), shifts = [...new Set(famous.map((p) => famousShift(p.ft)))];
-  for (let n = 9; n <= 40; n++) for (const key of new Set(shifts.flatMap((shift) => MISSES.map((ft) => level("regular", n, ft, shift).key)))) got.get(key).push(n);
+  for (let n = 9; n <= 40; n++) for (const key of new Set(shifts.flatMap((shift) => MISSES.map((ft) => level("regular", n, ft, shift, rules).key)))) got.get(key).push(n);
   return new Map([...got].map(([key, ns]) => [key, { fewest: ns[0], most: ns.at(-1) }]));
 }
 
@@ -300,14 +300,14 @@ export function famousList(putts, flown) {
 
 /** What the page prints for an address on a day. `nine` holds the nine holes played, the famous 9th among them. `rows` are the famous putts by id. */
 export function screen({ query, launch, today, calendar, nine, rows }) {
-  const s = stateFromUrl(query, launch, today), entry = dayEntry(calendar, s.d), scores = [...s.r].map(Number), k = scores.length;
+  const s = stateFromUrl(query, launch, today), entry = dayEntry(calendar, s.d), rules = rulesFor(s.d), scores = [...s.r].map(Number), k = scores.length;
   const mode = s.m, practice = mode === "practice", famous = mode === "famous" ? rows.get(entry.famous) : null, last = mode === "regular" ? rows.get(entry.ninth) : null;
   const out = {
     file: practice ? "practice" : famous ? `famous-${famous.id}` : entry[mode], card: scores,
     status: status({ mode, course: entry.course, day: s.d, today, friend: s.c ? "friend" : "", example: k > 0 }),
   };
-  if (k === (famous ? 1 : 9)) return { ...out, result: result({ mode, scores, missFt: null, course: entry.course, shift: last ? famousShift(last.ft) : 0, famous }) };
+  if (k === (famous ? 1 : 9)) return { ...out, result: result({ mode, scores, missFt: null, course: entry.course, shift: last ? famousShift(last.ft) : 0, famous, rules }) };
   const h = nine.holes[k], { ball, hole: cup } = h.putts[mode === "major" ? "major" : "regular"];
   const ft = practice ? [8, 8, 12][k] : famous ? famous.ft : k === 8 && last ? last.ft : LENGTHS[mode][k];
-  return { ...out, sign: sign({ mode, k, hole: h }), putt: puttWords({ mode, ground: h, ball, cup, ft }), coach: practice ? coach({ k, ground: h, ball, cup }) : "" };
+  return { ...out, sign: sign({ mode, k, hole: h }), putt: puttWords({ mode, ground: h, ball, cup, ft, rules }), coach: practice ? coach({ k, ground: h, ball, cup, rules }) : "" };
 }

@@ -1032,17 +1032,18 @@ function nineGreens() {
   const files = [...new Set(calendar.flatMap((d) => [d.regular, d.major]))];
   const surveys = new Map([...flown.values(), ...files.flatMap((f) => readJson(`nine-greens/data/${f}.json`).surveys)].map((s) => [s.course, s]));
   // The levels on the page are the ones export.py wrote.
-  for (const r of results("levels.csv")) {
-    const lv = Nine.level(r.mode, Number(r.putts), r.miss_ft === "" ? null : Number(r.miss_ft));
+  const today = Nine.RULES.at(-1);
+  for (const [name, rules] of [["levels.csv", Nine.RULES[0]], ["levels_2.csv", today]]) for (const r of results(name)) {
+    const lv = Nine.level(r.mode, Number(r.putts), r.miss_ft === "" ? null : Number(r.miss_ft), 0, rules);
     mustMatch(`nine-greens level ${r.mode} ${r.putts} ${r.miss_ft}`, [lv.key, lv.number ?? "", lv.name].join(), [r.key, r.number, r.name].join());
   }
   // The two distances the levels fold names are where a miss stops counting.
-  const tops = (ft) => JSON.stringify([15, 16, 17, 18].map((n) => Nine.level("regular", n, ft).number));
+  const tops = (ft) => JSON.stringify([13, 15, 16, 17, 18].map((n) => Nine.level("regular", n, ft, 0, today).number));
   mustMatch("nine-greens 0.9 ft", tops(0.9), tops(0));
   mustMatch("nine-greens 2.1 ft", tops(2.1), tops(20));
   const need = NineView.levelPutts(famous);
   const answer =
-    `Putt nine real greens in Nine Greens, a free daily game, and your round gets a handicap: ${need.get("tour").most} putts can read like a Tour pro, ${need.get("scratch").fewest} like a scratch golfer, ${need.get("11-15").most} like a 15 handicap and ${need.get("30+").fewest + 1} is past 30. ` +
+    `Putt nine real greens in Nine Greens, a free daily game, and your round gets a handicap: ${need.get("tour").most - 1} putts can read like a Tour pro, ${need.get("scratch").fewest} like a scratch golfer, ${need.get("11-15").most} like a 15 handicap and ${need.get("30+").fewest + 1} is past 30. ` +
     `From eight of those distances and a 6-footer, a real 15 handicap takes about ${putts("regular", 15)} putts, a scratch golfer ${putts("regular", 0)}, a 30 handicap ${putts("regular", 30)} and a Tour pro ${putts("regular", "tour")}, estimates from Arccos averages and PGA Tour shot data.`;
   const section = answersSection({
     title: NineView.QUESTION,

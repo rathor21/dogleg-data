@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Shows that the checks can fail: puts one fault at a time into a copy of the site and runs the case that should catch it.
 //
-//   node eval/nine-greens/faults.mjs [--root <checkout>] [--only <words in a fault>]
+//   node eval/nine-greens/faults.mjs [--root <checkout>] [--only <words in a fault>] [--deep]
 //
 // Exit 1 when a fault goes by unseen, or when the line it changes is no longer in the code.
 import { execFile } from "node:child_process";
@@ -39,18 +39,32 @@ const NEW = [
   ["an old round takes the new rules", "half played on the old page", "memory.js", /rules: /, "rules: 2 || "],
 ];
 
-const mine = [...FAULTS, ...(/rulesFor/.test(readFileSync(join(root, "site/nine-greens/greens.js"), "utf8")) ? NEW : [])].filter(([name]) => name.includes(flag("only", "")));
+// Faults for the 3D view, seen by green3d.mjs. Run them with --deep.
+const DEEP = [
+  ["the eye sinks into the ground", "holes", "gl/camera.js", /const CLEAR = [\d.]+;/, "const CLEAR = -1.2;", "--files famous-s"],
+  ["a lost context is not noticed", "context is lost while the player aims", "gl/front.js", /land\.addEventListener\("webglcontextlost", lost\);/, ""],
+  ["a shader that fails stops the page", "a shader that does not link", "gl/front.js", /leave\(e\.message, losses \? null : 0\);/, "throw e;"],
+  ["slow frames change nothing", "frames turn slow", "gl/quality.js", /return late \? down\(\) : level;/, "return level;"],
+  ["failing frames change nothing", "frames fail in mid-roll", "gl/quality.js", /return failing >= LIMITS\.failRun \? down\(\) : level;/, "return level;"],
+  ["?view=2d is not heard", "the 2D view asked for", "gl/front.js", /off: view === "2d" \|\| level === 0/, "off: false"],
+  ["the off switch does nothing", "off switch", "gl/front.js", /!GL_ON \|\| /, ""],
+  ["it draws all the time", "only when something changes", "gl/view3d.js", /if \(dirty\) render\(\);/, "render();"],
+  ["the camera moves with less motion asked for", "reduced motion", "gl/view3d.js", /if \(!plan\) copyCam\(cam, home\);/, "if (!plan) { copyCam(cam, home); cam.eye[2] += Math.random(); }"],
+];
+
+const only = flag("only", ""), deep = process.argv.includes("--deep"), DEEP3D = fileURLToPath(new URL("green3d.mjs", import.meta.url));
+const mine = deep ? DEEP.filter(([name]) => name.includes(only)) : [...FAULTS, ...(/rulesFor/.test(readFileSync(join(root, "site/nine-greens/greens.js"), "utf8")) ? NEW : [])].filter(([name]) => name.includes(only));
 const queue = [...mine];
 let bad = 0;
-await Promise.all([1, 2].map(async () => {
+await Promise.all((deep ? [1] : [1, 2]).map(async () => {
   for (let fault; (fault = queue.shift());) {
-    const [name, seenBy, file, from, to] = fault, copy = mkdtempSync(join(tmpdir(), "nine-fault-"));
+    const [name, seenBy, file, from, to, more = ""] = fault, copy = mkdtempSync(join(tmpdir(), "nine-fault-"));
     cpSync(join(root, "site"), join(copy, "site"), { recursive: true, filter: (f) => !/\.(png|webp|jpg|mp4|pdf)$/.test(f) });
     const path = join(copy, "site/nine-greens", file), text = readFileSync(path, "utf8"), next = text.replace(from, () => to);
     if (next === text) { console.log(`GONE  ${name}: ${file} has no such line`); bad++; rmSync(copy, { recursive: true }); continue; }
     writeFileSync(path, next);
-    const out = await new Promise((done) => execFile(process.execPath, [PLAY, "--root", copy, "--only", seenBy], { timeout: 180000 }, (e, stdout, stderr) => done(stdout + stderr)));
-    const ran = /\d+ cases, /.test(out), caught = /^FAIL/m.test(out), why = out.match(/^FAIL.*\n\s+(.*)/m)?.[1] ?? "";
+    const out = await new Promise((done) => execFile(process.execPath, [deep ? DEEP3D : PLAY, "--root", copy, "--only", seenBy, ...more.split(" ").filter(Boolean)], { timeout: 240000 }, (e, stdout, stderr) => done(stdout + stderr)));
+    const ran = /\d+ (cases, |failed)/.test(out), caught = /^FAIL/m.test(out), why = out.match(/^FAIL.*\n\s+(.*)/m)?.[1] ?? "";
     if (!caught) bad++;
     if (!ran) console.log(out.slice(-600));
     console.log(`${caught ? "seen" : "MISSED"}  ${name} | ${seenBy} | ${why.slice(0, 150)}`);
