@@ -159,7 +159,7 @@ function tee(notice = "") {
   showSign({ mode, k, hole });
   address();
   const first = newcomer() && !round.strokes && (mode === "famous" || k === 0), famed = hole.famous;
-  const words = () => (mode === "practice" ? V.coach({ k, ground: hole, ball, cup, unit: set.unit, rules: row() }) : V.tip({ mode, k, keys, fresh: first, famous: famed }));
+  const words = () => (mode === "practice" ? V.coach({ k, ground: hole, ball, cup, unit: set.unit, keys, rules: row() }) : V.tip({ mode, k, keys, fresh: first, famous: famed }));
   help = () => (notice ? `${notice} ${words()}` : words());
   say(help());
   showTale(hole.famous && !round.strokes && !round.again ? V.tale(hole.famous, { mode, now: day === today }) : null);
@@ -286,7 +286,7 @@ function settle({ r, path, a, m, strokes, lie, left, gimme, picked, stop, side, 
   card();
   if (down) {
     say(V.afterHole({ mode, putts: round.holes[k].n, gimme, picked, grade: said(), last, famous: hole.famous }));
-    $("next").textContent = !last ? (mode === "practice" ? "Next practice putt" : "Next hole") : mode === "practice" ? "Play today's nine" : mode === "famous" ? "See how you did" : "See my score";
+    $("next").textContent = !last ? (mode === "practice" ? "Next lesson" : "Next hole") : mode === "practice" ? "Play today's nine" : mode === "famous" ? "See how you did" : "See my score";
     calm = performance.now() + 700;
     $("next").hidden = false;
     $("next").focus({ preventScroll: true });
@@ -427,13 +427,14 @@ function call(text) {
 }
 
 function tools() {
-  $("tools").hidden = mode === "major" || phase !== "aim" || fresh();
+  const none = mode === "major" || phase !== "aim" || fresh();
+  $("tools").hidden = none;
   $("colors").setAttribute("aria-pressed", String(set.colors));
   $("grid").setAttribute("aria-pressed", String(set.grid));
   $("aim-unit").querySelector("b").textContent = set.unit;
-  $("line").hidden = mode === "practice";
+  $("line").hidden = none || mode === "practice";
   $("line").setAttribute("aria-disabled", String(round.lineUsed));
-  $("line").textContent = round.lineUsed ? "Line used" : "Show the line, 1\u00a0left";
+  $("line").querySelector("span").textContent = round.lineUsed ? "Used this round" : "1 time use";
 }
 
 // ---------------------------------------------------------------- the controls
@@ -526,7 +527,7 @@ $("line").addEventListener("click", () => {
   round.lineUsed = true;
   keep();
   peek = best.path.slice(0, Math.ceil(best.path.length / 2));
-  say("The pink line is the first half of a putt that goes in. You get one a round.");
+  say("The pink line is the first half of a putt that goes in. That was your one hint this round.");
   tools();
   redraw();
 });
@@ -535,9 +536,9 @@ function playToday(next) {
   delete examples[next];
   open(next, { focus: true });
 }
-$("onward").addEventListener("click", (e) => {
-  const next = $("onward").dataset.mode;
-  if (!next || e.metaKey || e.ctrlKey || e.shiftKey) return;
+$("more").addEventListener("click", (e) => {
+  const next = e.target.closest("[data-next]")?.dataset.next;
+  if (!next || day !== today || e.metaKey || e.ctrlKey || e.shiftKey) return; // from another day the link goes to today's games
   e.preventDefault();
   playToday(next);
 });

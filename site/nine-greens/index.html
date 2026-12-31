@@ -113,7 +113,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
       <button type="button" data-mode="regular" aria-pressed="true">Today's nine</button>
       <button type="button" data-mode="famous" aria-pressed="false"><span>Famous<span class="wide"> putt</span></span></button>
       <button type="button" data-mode="major" aria-pressed="false"><span><svg class="lock" viewBox="0 0 12 14" role="img" aria-label="Locked:"><path d="M3 6V4a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="1" y="6" width="10" height="7" rx="1.2" fill="currentColor"/></svg><span class="the">The </span>Major</span></button>
-      <button type="button" data-mode="practice" aria-pressed="false">Practice</button>
+      <button type="button" data-mode="practice" aria-pressed="false">Tutorial</button>
     </div>
     <div class="tee needs-js" id="sign" role="group" aria-label="Where you are putting">
       <p><span id="sign-word">Hole</span><b id="sign-hole">1</b></p>
@@ -157,6 +157,12 @@ greens.js is the model. The parts between "slot" comments and the search answers
           <ul class="facts is-three" id="facts"></ul>
           <p id="rank-line" hidden></p>
           <button class="btn is-pink" type="button" id="share" data-copy="">Share my score</button>
+          <div class="btns" id="more">
+            <button class="btn is-plain" type="button" id="again">Replay these, for fun</button>
+            <a class="btn is-plain" data-next="regular" href="./">Play today's nine</a>
+            <a class="btn is-plain" data-next="famous" href="?m=famous">Play the famous putt</a>
+            <a class="btn is-plain" data-next="major" href="?m=major">Play The Major</a>
+          </div>
           <p id="counted"></p>
         </div>
         <div class="seen">
@@ -164,10 +170,6 @@ greens.js is the model. The parts between "slot" comments and the search answers
             <p id="tomorrow"></p>
             <p id="streak"></p>
             <p id="opened" hidden></p>
-            <div class="btns">
-              <a class="btn is-plain" id="onward" href="./">Play the famous putt</a>
-              <button class="as-link" type="button" id="again">Replay these, for fun</button>
-            </div>
           </div>
           <div id="duel"></div>
           <div id="crowd"></div>
@@ -187,14 +189,14 @@ greens.js is the model. The parts between "slot" comments and the search answers
     </div>
 
     <p class="needs-js" id="say" role="status"></p>
-    <p class="needs-js" id="first" hidden>First time? <a id="try-practice" href="?m=practice">Try 3 practice putts</a> · <a href="#how">How to play</a></p>
+    <p class="needs-js" id="first" hidden><a class="btn is-pink" id="try-practice" href="?m=practice">First time? Play the quick tutorial</a></p>
     <div class="act needs-js" id="act">
       <div class="seg" id="tools" role="group" aria-label="Help on the green">
-        <button type="button" id="colors" aria-pressed="true">Colors</button>
-        <button type="button" id="grid" aria-pressed="true">Grid</button>
-        <button type="button" id="aim-unit" title="Show the aim in cups or in inches"><span>Aim: <b>cups</b></span></button>
-        <button type="button" id="line">Show the line, 1&nbsp;left</button>
+        <button type="button" id="colors" aria-pressed="true"><i class="switch" aria-hidden="true"></i>Colors</button>
+        <button type="button" id="grid" aria-pressed="true"><i class="switch" aria-hidden="true"></i>Grid</button>
+        <button type="button" id="aim-unit" title="Show the aim in cups or in inches"><svg viewBox="0 0 20 12" aria-hidden="true"><path d="M4 4h12l-3-3M16 8H4l3 3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Aim: <b>cups</b></span></button>
       </div>
+      <button type="button" id="line"><b>Start line hint</b><span>1 time use</span></button>
     </div>
 
     <div class="maps needs-js" id="maps">
@@ -268,11 +270,11 @@ greens.js is the model. The parts between "slot" comments and the search answers
           <li><b>With a keyboard.</b> Left and right arrows aim, up and down set the distance, Shift takes bigger steps, Enter putts and Escape cancels.</li>
           <li><b>A gimme is <span data-gimme>3</span> feet.</b> Stop inside the dashed ring and one putt is added. From farther away you putt again. Nine putts is the most for one hole.</li>
           <li><b>Easier than a real green, on purpose.</b> A thumb is not a putter. On putts up to 8 feet the hole takes a ball from 1.3 times as far out as a real hole does, so one that catches the edge can drop. That help fades on longer putts. The Major has a real hole.</li>
-          <li><b>Show the line</b> draws the first half of a putt that goes in, once a round.</li>
+          <li><b>Start line hint</b> draws the first half of a putt that goes in. You can use it one time in a round.</li>
           <li><b>After a miss</b> the pink dots show a putt that goes in. The words say how far off your pace and aim were, in feet and in cups or inches at the hole. Missed low means it broke away below the hole, so play more break. Missed high means the reverse.</li>
         </ul>
         <h3>The count</h3>
-        <p>Each square of the grid is 3 feet wide and holds one arrow for every 1% of slope, up to four. Count the squares from ball to cup. A sideways arrow counts one and a diagonal one counts half. An arrow along your line counts nothing. Then aim to the high side of the cup for each arrow: an inch inside 8 feet, an inch and a half from 8 to 14, and two inches past that. A longer putt breaks more for the same slope. Practice walks you through it on three putts.</p>
+        <p>Each square of the grid is 3 feet wide and holds one arrow for every 1% of slope, up to four. Count the squares from ball to cup. A sideways arrow counts one and a diagonal one counts half. An arrow along your line counts nothing. Then aim to the high side of the cup for each arrow: an inch inside 8 feet, an inch and a half from 8 to 14, and two inches past that. A longer putt breaks more for the same slope. The third putt of the tutorial shows the count on the grid.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Putts that go in, by the count and without it">
           <table class="data"><caption>Putts that go in, of 100, at the right pace. An estimate from <!-- slot:count-n -->2,400<!-- /slot:count-n --> random putts in this game.</caption><!-- slot:count --><thead><tr><th scope="col">Putt</th><th scope="col">Aimed by the count</th><th scope="col">Aimed at the cup</th></tr></thead>
 <tbody><tr><th scope="row">4 to 8 ft</th><td>92</td><td>41</td></tr>
@@ -289,7 +291,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
 
       <details class="fold" id="scoring"><summary>What counts, the streak and the rank</summary>
         <ul>
-          <li><b>What counts.</b> Your first round of today's nine joins your record. Practice, a replay and another day's nine do not. A putt counts when you let go, so closing the page does not take it back.</li>
+          <li><b>What counts.</b> Your first round of today's nine joins your record. The tutorial, a replay and another day's nine do not. A putt counts when you let go, so closing the page does not take it back.</li>
           <li><b>The level</b> is for this one round. Fewer putts, lower handicap. Take complaints to the putter.</li>
           <li><b>The golfer</b> plays off a handicap near your level. The same level names another golfer on another day.</li>
           <li><b>The streak</b> counts the days you play today's nine. One missed day in any seven does not end it.</li>
