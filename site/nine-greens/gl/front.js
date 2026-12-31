@@ -42,7 +42,7 @@ export function withDepth(canvas, flat) {
     try {
       const began = performance.now();
       seen.pace = await pace();
-      if (seen.pace > LIMITS.mostMs && wish.pinned === null) return leave("the 2D view is slow here too");
+      if (seen.pace > LIMITS.mostMs && !wish.any) return leave("the 2D view is slow here too");
       const { createDeep } = await import("./view3d.js");
       quality = createQuality({ start: stay, pinned: wish.pinned, pace: seen.pace });
       land = Object.assign(document.createElement("canvas"), { id: "land" });
