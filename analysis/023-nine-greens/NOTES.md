@@ -101,17 +101,11 @@ Cut to the lesson. The full text is in this file's history, at `8043cef`.
 
 ## The story of a famous putt fits its rows
 
-- 2026-12-31, conductor. The two slips #247 left (375 x 553 and 667 x 375) came from the story card, not from the putt. **First wrong step:** the card spans the view's grid rows, so a story taller than them stretched them and pushed the rows down until the player took the putt. The slip changed with the day's putt: at 667 x 375, 12 of the 19 famous putts had it.
-- The card has smaller type and gaps on a phone held sideways and on a phone up to 640 px tall, and 10 px less space on other phones. Its ground is solid now, so the flag no longer shows through.
-- `nine-greens-check.mjs` opens all the famous putts on a day each is on, as its own game and as the 9th hole, at 12 phone sizes. The old check saw only the day it ran on.
-- Left as it is: at 320 x 568 the help row of six famous putts ends 15 px below the screen, with or without the story. Main has the same.
+- The story card spans the rows of the view, so a tall story stretched them and pushed the page down. It has smaller type on small screens. `nine-greens-check.mjs` opens all the famous putts at 12 phone sizes. At 320 x 568 the help row of six of them still ends 15 px below the screen.
 
 ## Arrows from the first putt
 
-- 2026-12-31. Sunny: "Sometimes the arrows don't load on hole 1 first when you hit play". They were off on purpose. `redraw()` hid the net while `fresh()` was true, which is the first putt of anyone who had not finished a round or Practice, so hole 1 had arrows for some visits and none for others. It was not a loading fault: 40 loads by a returning player with every file held up at random, half of them resized on the way, all drew the arrows.
-- **First wrong step:** the contract's rule that a new player's first hole shows no arrows. To a player it reads as a broken page. The arrows now show from the first putt, and the line of help says what they mean. The help buttons and the green speed still wait for the second hole or the first miss.
-- The touch line lost "on the green", so it stays on two rows on a 375 x 667 phone and the link to Practice stays on the first screen.
-- `nine-greens-check.mjs` now fails when hole 1 of a first visit differs from hole 1 of a later one. It fails on the old code.
+- Arrows show from the first putt of a first visit. They were off on purpose, and to a player that read as a broken page. `nine-greens-check.mjs` compares hole 1 of a first visit with a later one.
 
 ## More golfers at the high end
 
@@ -147,3 +141,11 @@ Cut to the lesson. The full text is in this file's history, at `8043cef`.
 - **Cups** count from the edge of the hole (S44). The experts there disagree, and How to play says which way we count.
 - **Sound** is made in the browser and off until tapped. Nobody has listened to it: the checks read levels, lengths and clicks.
 - Not verified: a real phone, a real thumb, Safari on iOS and a real screen reader.
+
+## The 3D green
+
+- 2026-12-31. `site/nine-greens/gl/` draws the green in WebGL2 in one pass. `scene.js` stays the 2D view and the truth: it takes the pointer, sets the aiming camera, and draws the arrows, the aim line and the numbers over the 3D ground, so both views put them on the same pixels. `play.js` does not know which one runs.
+- **`GL_ON` in `gl/on.js` turns 3D off for everyone.** `?view=2d`, `?view=3d`, `?q=0` to `4` and `?fps=1` are for tests.
+- **No phone has run it.** The page protects players by itself: it times unseen frames before 3D shows, starts at a modest level, steps down when a putt was slow, and never steps up again on that visit. No WebGL2, a software renderer, a shader error, a lost context or slow frames at the lowest level all land in 2D with the round intact.
+- The hole is drawn as wide as it plays, in both views, so a ball that drops off the edge does not look like a mistake.
+- The tally does not count which level players end up on. Its Worker refuses unknown events, and the About page lists what we count.
