@@ -52,6 +52,7 @@ test("the fireworks end in time, after their last spark", () => {
   assert.ok(last * 1000 <= SHOW_MS && SHOW_MS <= 3000, `${last} s and ${SHOW_MS} ms`);
   assert.ok(Math.min(...SHELLS.map((s) => s.t)) >= RISE, "a shell climbs before the show begins");
   assert.ok(glow(-0.1) === 0 && glow(LIFE) < 1e-9 && glow(0) > glow(0.5));
+  for (const { t } of SHELLS) assert.ok(SHELLS.filter((s) => s.t >= t && s.t < t + 1).length <= 3, `more than three flashes in the second from ${t}`);
   assert.ok(OPENING_MS >= 900 && OPENING_MS <= 1500);
 });
 

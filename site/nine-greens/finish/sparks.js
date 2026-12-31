@@ -6,12 +6,12 @@ export const LIFE = 1.35; // seconds the longest spark burns
 const DRAG = 2.6, FALL = 0.46; // how soon a spark slows down, and how far it falls, for a shell of size 1
 
 // When, s. Across, -1 to 1 of half the picture. Up, 0 to 1 of the sky. Size, of the shorter side of the picture. And the color, by its place in palette().
+// No more than three go off in any one second, the limit for flashes that are safe for everyone.
 export const SHELLS = [
   { t: 0.42, x: -0.08, y: 0.60, size: 0.40, color: 0, core: 1 },
-  { t: 0.74, x: 0.56, y: 0.66, size: 0.30, color: 2, core: 1 },
-  { t: 0.98, x: -0.62, y: 0.70, size: 0.31, color: 3, core: 1 },
-  { t: 1.22, x: 0.34, y: 0.40, size: 0.27, color: 1, core: 0 },
-  { t: 1.48, x: -0.22, y: 0.72, size: 0.40, color: 0, core: 3 },
+  { t: 0.80, x: 0.54, y: 0.64, size: 0.31, color: 2, core: 1 },
+  { t: 1.18, x: -0.60, y: 0.66, size: 0.33, color: 3, core: 1 },
+  { t: 1.54, x: 0.12, y: 0.70, size: 0.44, color: 0, core: 3 },
 ];
 
 const SITE = ["#fbfbf6", "#f6b3c6", "#c8141e", "#f3e7cd", "#9fd4ea"]; // tile white, azalea, the red of the answer, sand and water
@@ -96,7 +96,7 @@ export function lightShow(box, flag, { under = false } = {}) {
         c.stroke();
       }
       if (s < 0 || s > LIFE) continue;
-      const left = 1 - (s / LIFE) ** 2.2, wide = Math.max(1.4, size / 48) * (0.6 + 0.4 * left);
+      const left = (1 - (s / LIFE) ** 2.2) * (under ? 0.7 : 1), wide = Math.max(1.4, size / 48) * (0.6 + 0.4 * left);
       sparks(INNER, EACH, s, x, y, size, inks[color], wide, left);
       sparks(0, INNER, s, x, y, size, inks[core], wide, left * 0.9);
     }

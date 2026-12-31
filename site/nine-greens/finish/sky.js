@@ -21,7 +21,7 @@ void main() {
   if (i == 0) { // the glow in the air around it
     if (s < 0. || s > ${LIFE}) return;
     vec2 c = vec2(side, row * 2. - 1.); vRound = 1.; vU = c;
-    vC = hue.rgb * (.95 * exp(-11. * s) + .16 * exp(-2.2 * s)) * (1. - s / ${LIFE});
+    vC = hue.rgb * (.62 * exp(-9. * s) + .16 * exp(-2.2 * s)) * (1. - s / ${LIFE});
     gl_Position = place(at.xyz + (rgt.xyz * c.x + upw.xyz * c.y) * R * 1.25); return;
   }
   vec3 a, b; float wide = max(R * .011, 1.0 * px), lit;
