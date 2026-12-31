@@ -20,7 +20,7 @@ const smooth = (t) => t * t * (3 - 2 * t);
 
 // The two looks of one shader. Light and sky are squared colors. `haze` ends in how thick the air is.
 const SUN = unit([0.75, -0.66, 0.92]); // from the southeast, as the 2D picture is shaded
-const DAY = { night: 0, key: [0.80, 0.765, 0.655], amb: [0.235, 0.275, 0.30], haze: [0.70, 0.83, 0.88, 5e-6], zen: [0.16, 0.44, 0.72], edges: 0.14, slope: 0.66 };
+const DAY = { night: 0, key: [0.80, 0.765, 0.655], amb: [0.235, 0.275, 0.30], haze: [0.62, 0.80, 0.90, 5e-6], zen: [0.10, 0.36, 0.70], edges: 0.14, slope: 0.66 };
 const NIGHT = { night: 1, key: [0.98, 0.93, 0.76], amb: [0.035, 0.085, 0.075], haze: [0.012, 0.036, 0.034, 9e-5], zen: [0.002, 0.009, 0.014], edges: 0.45, slope: 0.6 };
 const WHITE = [1, 1, 1, 0.95], PINK = [...[0xf6, 0xb3, 0xc6].map((v) => v / 255), 0.95], RING = [1, 1, 1, 0.85];
 
@@ -189,10 +189,10 @@ export function createDeep({ canvas, anyKind, level: first }) {
 
   /** The flag has the height and the length on screen that it has in the 2D view, seen from where the player aims. It keeps that size on the way. */
   function sizeFlag() {
-    const { cup } = look, q = (surface(...cup) - home.eye[2]) * home.f[2] + (cup[0] - home.eye[0]) * home.f[0] + (cup[1] - home.eye[1]) * home.f[1], px = home.k / q;
-    const tall = Math.max(30, POLE_M * px), wide = Math.max(16, CLOTH_M * px);
-    flag.tall = tall * q / (home.k * home.u[2] - tall * home.f[2]);
-    flag.wide = wide * (q + flag.tall * home.f[2]) / home.k;
+    const { eye, f, u, k } = home, foot = [look.cup[0] - eye[0], look.cup[1] - eye[1], surface(...look.cup) - eye[2]], along = (v) => v[0] * foot[0] + v[1] * foot[1] + v[2] * foot[2];
+    const q = along(f), tall = Math.max(30, POLE_M * k / q) / k, wide = Math.max(16, CLOTH_M * k / q) / k; // of the picture, at one meter
+    flag.tall = tall * q / (u[2] - (tall + along(u) / q) * f[2]);
+    flag.wide = wide * (q + flag.tall * f[2]);
   }
 
   /** The view has a new size: the same place on the ground, seen through a new window. A putt under way goes on from where it is. */

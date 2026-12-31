@@ -140,9 +140,9 @@ float hash(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345
 void main() {
   vec3 rd = normalize(fwd.xyz * eye.w + rgt.xyz * vN.x * fwd.w * .5 + upw.xyz * (vN.y + .04) * rgt.w * .5);
   float el = rd.z, az = atan(rd.y, rd.x) / 6.2832;
-  vec3 c = mix(haze.rgb, zen.rgb, ss(0., mix(.32, .42, sun.w), el));
+  vec3 c = mix(haze.rgb, zen.rgb, ss(0., mix(.30, .42, sun.w), el));
   float cloud = texture(uGrass, vec2(az * 3., el * 2.2 + .1)).a * .6 + texture(uGrass, vec2(az * 8., el * 6.)).a * .4;
-  c = mix(c, vec3(1.), ss(.50, .78, cloud) * ss(.02, .16, el) * .55 * (1. - sun.w));
+  c = mix(c, vec3(1.), ss(.54, .82, cloud) * ss(.02, .16, el) * .6 * (1. - sun.w));
   if (sun.w > .5 && el > .03) {
     vec2 s = vec2(az * 440., asin(el) * 70.), id = floor(s); float r = hash(id + 3.7), dd = length(fract(s) - vec2(hash(id + 1.3), hash(id + 8.1)) * .7 - .15);
     c += vec3(.5, .56, .54) * ss(.09, 0., dd) * step(.87, r) * ss(.03, .15, el);

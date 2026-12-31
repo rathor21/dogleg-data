@@ -278,7 +278,7 @@ function createFlat(canvas, tag) {
     const s = onGround(cam, x, y), size = Math.max(4, BALL * cam.k / s[2] * 2), [bx, by] = onGround(cam, x, y, size * s[2] / cam.k), scale = cam.k / cup[2];
     const top = cup[1] - flagHeight(scale), wide = flagWide(scale), pole = Math.max(2, 0.019 * scale);
     c.globalCompositeOperation = "destination-out";
-    disc(bx, by, size, "#000");
+    disc(bx, by, size + 1.5, "#000"); // and a hair more, so a white line does not run into a white ball
     c.fillRect(cup[0] - pole / 2, top, pole, cup[1] - top);
     c.beginPath();
     c.moveTo(cup[0], top);

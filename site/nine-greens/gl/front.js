@@ -59,7 +59,7 @@ export function withDepth(canvas, flat) {
       }
       if (!(await rate(mine))) return;
       seen.loadMs = Math.round(performance.now() - began);
-      const putt = look.ball, late = seen.loadMs > BUDGET.loadMs; // too late for the putt on screen: that one stays 2D
+      const putt = look.ball, late = !wish.any && seen.loadMs > BUDGET.loadMs; // too late for the putt on screen: that one stays 2D
       do await calm(); while (deep === mine && late && look.ball === putt);
       if (deep === mine) enter();
     } catch (e) {
