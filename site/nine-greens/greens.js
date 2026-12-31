@@ -4,12 +4,13 @@ import { make, S3 } from "../make-putt/makeputt.js";
 import { decelLevel, FT, G, IN, RH, VC0 } from "../putting-speed/putt.js";
 
 export { FT, IN, RH };
+const EASIER_FROM = "20261231"; // the first day of the easier rules. greens.py has the same line
 export const LENGTHS = { regular: [8, 14, 5, 25, 10, 4, 12, 35, 6], major: [10, 20, 6, 30, 14, 8, 25, 12, 40] };
-export const STIMP = { regular: 10, major: 12 };
+export const STIMP = { regular: 10, major: 12 }; // of the first rules, as are the two below: RULES has today's
 export const GIMME_FT = 2;
 const MOST = 9; // putts on one hole
 export const COUNT_IN = 1.5; // inches of aim for each sideways arrow, on a putt of 8 to 14 ft
-const COUNT_STEPS = [[7.95, 1], [14.5, COUNT_IN], [Infinity, 2.5]]; // below this many feet, inches an arrow: a longer putt breaks more
+const COUNT_TO = [7.95, 14.5]; // feet: an arrow is worth more on a longer putt, which breaks more
 export const SQUARE = 3 * FT;
 export const DT = 1 / 200;
 
@@ -44,6 +45,7 @@ const STRETCH = [[17.6, 20], [18.6, 25], [19.5, 30]]; // past 15 real golfers si
 const MAJOR_EXTRA = 2; // putts: real golfers take about one more from The Major's distances, and it has no grid to count
 const MISS_BEST = 0.9, MISS_SPAN = 1.2, MISS_WORTH = 0.9; // feet, feet, putts. The middle, 1.5 ft, is a typical miss here (tune.mjs). Under one putt, so a miss never outweighs a putt
 const TOP_SHOWN = 25; // percent: a better rank than this is worth bragging about
+const LONG_FT = 13.5; // a first putt from 14 feet or more has the wider gimme
 const NINTH_FT = 6; // what hole 9 of the regular nine is when no famous putt stands in for it
 const SITE = "https://doglegdata.com/nine-greens/";
 
@@ -87,20 +89,42 @@ export function expectedPutts(mode, who) {
 /** Rows of putts and handicap. To 15 they are what real golfers take from the regular nine. */
 const CURVE = [[9, BEST], ...["tour", 0, 5, 10, 15].map((who) => [expectedPutts("regular", who), who === "tour" ? TOUR_HCP : who]), ...STRETCH];
 
+function freeze(v) {
+  if (v !== null && typeof v === "object") Object.values(Object.freeze(v)).forEach(freeze);
+  return v;
+}
+/**
+ * What makes a putt easy or hard, by day: each row holds from its first day until the next row's. Only this game uses them.
+ * `cup` is how many times the real hole's radius takes the ball. `gimmeFt` and `longGimmeFt` are how near the next putt is given, the second when the
+ * first putt was 14 feet or more. `countIn` is inches of aim for each arrow. `curve` is the scale of levels, putts and handicap.
+ * Row 1 is the first release. Row 2 was picked with analysis/023-nine-greens/tune.mjs, and results/rules.csv has the steps.
+ */
+export const RULES = freeze([
+  { key: 1, from: "20261230", stimp: STIMP, gimmeFt: { regular: GIMME_FT, major: 0 }, longGimmeFt: { regular: GIMME_FT, major: 0 }, cup: { regular: 1, major: 1 }, countIn: [1, COUNT_IN, 2.5], curve: CURVE },
+  { key: 2, from: EASIER_FROM, stimp: { regular: 8, major: 12 }, gimmeFt: { regular: 3, major: 0 }, longGimmeFt: { regular: 6, major: 0 }, cup: { regular: 1, major: 1 }, countIn: [1, 1.25, 2], curve: [[9, BEST], [12, -5], [13, 0], [19, 30]] },
+]);
+/** The row a day is played by, or the row named by `key`: a round keeps the rules it began with. */
+export const rulesFor = (day, key = null) => RULES.find((r) => r.key === key) ?? RULES.findLast((r) => r.from <= day) ?? RULES[0];
+/** The row's values for one hole, whose first putt was `ft` feet: { key, stimp, cup, gimmeFt }. Famous putts and Practice play by the regular nine's. */
+export function holeRules(rules, mode, ft) {
+  const m = mode === "major" ? mode : "regular";
+  return { key: rules.key, stimp: rules.stimp[m], cup: rules.cup[m], gimmeFt: (ft >= LONG_FT ? rules.longGimmeFt : rules.gimmeFt)[m] };
+}
+
 /** The curve at `x` putts, in straight lines. Outside the rows the end lines run on. */
-function handicap(x) {
+function handicap(curve, x) {
   let k = 1;
-  while (k < CURVE.length - 1 && x > CURVE[k][0]) k++;
-  const [a, p] = CURVE[k - 1], [b, q] = CURVE[k];
+  while (k < curve.length - 1 && x > curve[k][0]) k++;
+  const [a, p] = curve[k - 1], [b, q] = curve[k];
   return p + (q - p) * (x - a) / (b - a);
 }
 
 /** The putts and the average distance left by the first putts that missed make the number. The number picks the name.
- *  `shift` is `famousShift` of the putt on hole 9. */
-export function level(mode, putts, missFt = null, shift = 0) {
+ *  `shift` is `famousShift` of the putt on hole 9. `rules` is the row the round was played by. */
+export function level(mode, putts, missFt = null, shift = 0, rules = RULES[0]) {
   const t = missFt === null ? 0.5 : Math.max(0, Math.min(1, (missFt - MISS_BEST) / MISS_SPAN));
   const x = putts - (checkMode(mode) === "major" ? MAJOR_EXTRA : 0) - shift + MISS_WORTH * (t - 0.5);
-  let number = Math.max(BEST, halfUp(handicap(x)));
+  let number = Math.max(BEST, halfUp(handicap(rules.curve, x)));
   if (number > WORST) number = null;
   const [, , key, name, tagline] = number === null ? LEVELS.at(-1) : LEVELS.find(([, worst]) => number <= worst);
   return { key, number, name, tagline };
@@ -113,11 +137,11 @@ export function famousShift(ft) {
 }
 
 /** The fewest and most putts that can land in each group, over any misses. For the table on the page. */
-export function bandPutts(mode) {
+export function bandPutts(mode, rules = RULES[0]) {
   return LEVELS.map(([lo, hi, key]) => {
     const fits = [];
     for (let n = 9; n <= 9 * MOST; n++) {
-      const [a, b] = [MISS_BEST, MISS_BEST + MISS_SPAN].map((ft) => level(mode, n, ft).number);
+      const [a, b] = [MISS_BEST, MISS_BEST + MISS_SPAN].map((ft) => level(mode, n, ft, 0, rules).number);
       if (lo === null ? b === null : a !== null && a <= hi && (b === null || b >= lo)) fits.push(n);
     }
     return { key, fewest: fits[0], most: fits.at(-1) };
@@ -135,8 +159,8 @@ export function golfer({ number }) {
   if (number === null) return "a 30-plus handicap";
   return number === 0 ? "a scratch golfer" : `${[8, 11, 18].includes(number) ? "an" : "a"} ${tile(number)} handicap`;
 }
-export function resultLine(mode, putts, missFt = null, course = null, shift = 0) {
-  return `You putted like ${golfer(level(mode, putts, missFt, shift))} ${course ? `at ${course}.` : "on today's mix."}`;
+export function resultLine(mode, putts, missFt = null, course = null, shift = 0, rules = RULES[0]) {
+  return `You putted like ${golfer(level(mode, putts, missFt, shift, rules))} ${course ? `at ${course}.` : "on today's mix."}`;
 }
 /** One famous putt, beside the golfer who hit it. */
 export function famousLine(putts, player, took = 1) {
@@ -148,7 +172,7 @@ export const shareLink = (mode, day, scores) => `${SITE}?d=${day}${mode === "reg
 
 /** Five lines, words before the squares. `person` is the known golfer at this level, and past 30 the nickname stands instead. `top` is topShare.
  *  `famous` is the row of famous.json: the putt itself in Famous putts, the 9th in the regular nine. Holing that 9th adds a line. */
-export function shareText(mode, scores, day, missFt = null, course = null, shift = 0, person = null, top = null, famous = null) {
+export function shareText(mode, scores, day, missFt = null, course = null, shift = 0, person = null, top = null, famous = null, rules = RULES[0]) {
   const squares = scores.map((s) => (s === 1 ? "⛳" : s === 2 ? "🟢" : "⚪")).join("");
   let what, said, dare = "Beat that:";
   if (mode === "famous") {
@@ -157,7 +181,7 @@ export function shareText(mode, scores, day, missFt = null, course = null, shift
     said = n === 1 ? "I holed it in 1." : `I took ${n}.`;
     if (n === 1) dare = "Match that:";
   } else {
-    const major = checkMode(mode) === "major", putts = scores.reduce((a, b) => a + b, 0), lv = level(mode, putts, missFt, shift);
+    const major = checkMode(mode) === "major", putts = scores.reduce((a, b) => a + b, 0), lv = level(mode, putts, missFt, shift, rules);
     const where = course ? `${major ? ", The Major" : ""} at ${course}` : major ? ", The Major on the Saturday mix" : ", the Saturday mix";
     what = `Nine Greens${where}: ${putts} putts`;
     said = `I putted like ${golfer(lv)}.${person && lv.number !== null ? ` Like ${person}.` : lv.key === "scratch" ? "" : ` ${lv.name}.`}`;
@@ -197,7 +221,8 @@ export const sideValue = (deg) => (deg < 22.5 ? 0 : deg < 67.5 ? 0.5 : 1);
 export const playsLikeFt = (ft, riseIn, stimp) => ft + riseIn * KG * IN / decelLevel(stimp) / FT;
 export const dotSpeed = (dotFt, stimp) => Math.sqrt(2 * decelLevel(stimp) * (dotFt + PAST_FT) * FT);
 
-/** Pace and aim, each against the putt that goes in. Degrees count up to the left. The words give inches at the hole. */
+/** Pace and aim, each against the putt that goes in. Degrees count up to the left. The words give inches at the hole.
+ *  `offIn` is how far the aim has to move there, plus is left, 0 when it was good and null when it was far off. */
 export function grade(holeFt, pullFt, pullDeg, rightFt, rightDeg, reached) {
   const pull = `pull to ${halfUp(rightFt)} ft`;
   let pace = "good", said = "good", aim = "good", turn = "good";
@@ -213,7 +238,8 @@ export function grade(holeFt, pullFt, pullDeg, rightFt, rightDeg, reached) {
     aim = d > 0 ? "left" : "right";
     turn = `${off === Infinity ? "far" : `${halfUp(off)} in`} more ${aim}`;
   }
-  return { pace, aim, text: `Pace: ${said}. Aim: ${turn}.` };
+  const paceText = `Pace: ${said}.`;
+  return { pace, aim, text: `${paceText} Aim: ${turn}.`, paceText, offIn: aim === "good" ? 0 : off === Infinity ? null : aim === "left" ? off : -off };
 }
 
 // ---------------------------------------------------------------- the ground
@@ -239,9 +265,9 @@ export function onGreen(g, x, y) {
   return c;
 }
 
-/** The ball from `ball` at velocity `v`, m/s, to a stop or the cup. Path rows are t, x, y, speed. */
-export function roll(ground, ball, v, hole = null, stimp = 10) {
-  const dec = decelLevel(stimp);
+/** The ball from `ball` at velocity `v`, m/s, to a stop or the cup. Path rows are t, x, y, speed. `cup` is how many times the real hole's radius takes the ball. */
+export function roll(ground, ball, v, hole = null, stimp = 10, cup = 1) {
+  const dec = decelLevel(stimp), R = RH * cup;
   let [x, y] = ball, [vx, vy] = v, t = 0, on = true, lie = null, holed = false;
   const path = [[t, x, y, hyp(vx, vy)]];
   for (let n = 0; n < MAX_STEPS; n++) {
@@ -268,7 +294,7 @@ export function roll(ground, ball, v, hole = null, stimp = 10) {
       q = q === 0 ? 0 : ((hole[0] - x) * dx + (hole[1] - y) * dy) / q;
       q = q < 0 ? 0 : q > 1 ? 1 : q;
       const off = hyp(x + q * dx - hole[0], y + q * dy - hole[1]);
-      if (off < RH && sp <= VC0 * (1 - (off / RH) * (off / RH))) {
+      if (off < R && sp <= VC0 * (1 - (off / R) * (off / R))) {
         holed = true;
         [x, y] = hole;
         path.push([t + DT, x, y, 0]);
@@ -322,7 +348,7 @@ function lineUp(ground, ball, hole, stimp, v, start) {
 }
 
 /** The launch velocity that goes in near the middle and would finish 18 in past an open hole. Null if none does. */
-export function solve(ground, ball, hole, stimp) {
+export function solve(ground, ball, hole, stimp, cup = 1) {
   const dx = hole[0] - ball[0], dy = hole[1] - ball[1], d = hyp(dx, dy);
   const rise = (height(ground, hole[0], hole[1]) - height(ground, ball[0], ball[1])) / IN;
   let level = Math.max((playsLikeFt(d / FT, rise, stimp) + SOLVE_PAST / FT) * FT, d / 4);
@@ -337,7 +363,7 @@ export function solve(ground, ball, hole, stimp) {
       continue;
     }
     const [a, r] = got, past = hyp(r.end[0] - hole[0], r.end[1] - hole[1]);
-    if (roll(ground, ball, [v * Math.cos(a), v * Math.sin(a)], hole, stimp).holed) {
+    if (roll(ground, ball, [v * Math.cos(a), v * Math.sin(a)], hole, stimp, cup).holed) {
       if (!best || Math.abs(past - SOLVE_PAST) < best[0]) best = [Math.abs(past - SOLVE_PAST), a, v];
       if (best[0] < 0.05) break;
     }
@@ -362,7 +388,7 @@ export function squareSlope(ground, ball, ux, uy, along, right) {
 }
 
 /** Inches of aim for each sideways arrow, on a putt this long. */
-export const countIn = (ft) => COUNT_STEPS.find(([below]) => ft < below)[1];
+export const countIn = (ft, rules = RULES[0]) => rules.countIn[COUNT_TO.filter((to) => ft >= to).length];
 
 /** Inches left of the hole that the start line `v` points at. Minus is right of it. */
 export function breakIn(ball, hole, v) {
@@ -374,7 +400,7 @@ export function breakIn(ball, hole, v) {
 export const sideWord = (aimIn) => (Math.abs(aimIn) < CUP_IN ? null : aimIn > 0 ? "right" : "left");
 
 /** The lesson: arrows in the squares from the cup's back to the ball's. Plus means aim left. */
-export function countRead(ground, ball, hole) {
+export function countRead(ground, ball, hole, rules = RULES[0]) {
   const dx = hole[0] - ball[0], dy = hole[1] - ball[1], d = hyp(dx, dy), ux = dx / d, uy = dy / d;
   const squares = [];
   for (let c = d; c + SQUARE / 2 > 0; c -= SQUARE) {
@@ -384,7 +410,7 @@ export function countRead(ground, ball, hole) {
     squares.push(across > 0 || s === 0 ? s : -s);
   }
   const count = squares.reduce((a, b) => a + b, 0);
-  return { squares, count, aim_in: count * countIn(d / FT) };
+  return { squares, count, aim_in: count * countIn(d / FT, rules) };
 }
 
 // ---------------------------------------------------------------- the day and the address
