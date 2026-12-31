@@ -168,7 +168,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
   }
 
   function show(next) {
-    const same = look?.hole.z_mm === next.hole.z_mm && ground.hole === next.hole.z_mm, moved = same && planned && (next.ball[0] !== look.ball[0] || next.ball[1] !== look.ball[1]);
+    const is = (a, b) => a[0] === b[0] && a[1] === b[1], same = look?.hole.z_mm === next.hole.z_mm && ground.hole === next.hole.z_mm, moved = same && planned && is(next.cup, look.cup) && !is(next.ball, look.ball); // the next putt at the same cup
     look = next;
     if (!ready) return;
     if (!same) for (const _ of survey(next.hole));

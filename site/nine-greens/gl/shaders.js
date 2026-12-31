@@ -217,12 +217,12 @@ void main() {
   vec3 P = eye.xyz + rd * (mid - sqrt(max(0., R * R - miss * miss))), s = normalize(P - ball.xyz), skin = s * uRot; // the skin turns with the ball
   vec4 t = texture(uSkin, fold(skin)); vec3 n = normalize(mix(s, uRot * normalize(t.xyz * 2. - 1.), uIn.x));
   vec3 c = uTint * mix(1., .25, ss(.35, .65, 1. - t.a) * uIn.x);
-  float d = max(0., dot(n, sun.xyz) * .62 + .38), sky = .5 + .5 * n.z;
+  float d = max(0., dot(n, sun.xyz) * .5 + .5), sky = .5 + .5 * n.z;
   vec3 up = vec3(.10, .20, .07) * (key.rgb * .8 + amb.rgb) * max(0., .6 - n.z);
-  vec3 light = lit(P, d, 1. - uIn.y * .75) * 1.0 + amb.rgb * sky * .7 + up;
+  vec3 light = lit(P, d, 1. - uIn.y * .75) * 1.0 + amb.rgb * (.3 + sky * .6) + up;
   vec3 h = normalize(sun.xyz - rd);
   c = c * light * uIn.z + key.rgb * pow(max(0., dot(n, h)), 60.) * .30 * uIn.z * (1. - uIn.y);
-  c *= 1. - .35 * ss(R * .86, R, miss) * (1. - uIn.y);
+  c *= 1. - .25 * ss(R * .88, R, miss) * (1. - uIn.y);
   if (uIn.y > .5) { // under the rim only what the mouth of the cup shows
     float t2 = (cup.z - eye.z) / min(-1e-4, rd.z); vec2 m = eye.xy + rd.xy * t2 - cup.xy; float under = ss(cup.z + .002, cup.z - .002, P.z);
     a *= mix(1., ss(cup.w + px, cup.w - px, length(m)), under);
