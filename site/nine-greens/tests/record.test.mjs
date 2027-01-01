@@ -302,6 +302,7 @@ test("the next color is a goal a player can count", () => {
   assert.equal(line(2), "Play tomorrow to open the yellow ball and flag.");
   assert.equal(line(3), "Play 4 more days in a row to open the blue ball and flag.");
   assert.equal(line(30), "");
+  assert.equal(nextColorLine([nine("20270108"), nine("20270109"), { d: today, m: "famous", s: [2], h: null }], today), "", "today's nine is still to play");
 });
 
 test("the hat trick takes all three games on one day", () => {

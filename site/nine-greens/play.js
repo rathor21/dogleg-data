@@ -220,6 +220,7 @@ const teaches = () => newcomer() && mode !== "major" && !round.strokes && !round
 
 /** The ghost thumb at this moment. Gives the line that goes with it, or null. */
 function demo(now) {
+  if (scene.waits) demoFrom = now + DEMO_WAIT_MS; // the 3D green is on its way, and the thumb starts once it shows
   const on = !aim && now > demoFrom && teaches(), thumb = $("thumb");
   if (!on) {
     thumb.hidden = true;

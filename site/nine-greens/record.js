@@ -245,10 +245,10 @@ export function streakLine(list, today, before) {
   return streak > 1 ? `Your streak: ${streak} days.` : rounds ? `${count(rounds, "round")} played.` : "";
 }
 
-/** The next color a streak opens, and how near it is. "" once every color is open. */
+/** The next color a streak opens, and how near it is. "" once every color is open, and until today's nine is in: today would still count. */
 export function nextColorLine(list, today, before) {
   const { streak, longest } = stats(list, today, before), next = TINTS.find((t) => t.days > longest);
-  if (!next || !streak) return "";
+  if (!next || !streak || !readList(list).some((e) => e.d === today && e.m === "regular")) return "";
   const days = next.days - streak, prize = `the ${next.name.toLowerCase()} ball and flag`;
   return days === 1 ? `Play tomorrow to open ${prize}.` : `Play ${days} more days in a row to open ${prize}.`;
 }
