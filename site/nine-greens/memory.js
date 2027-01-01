@@ -18,8 +18,9 @@ const digits = (scores) => scores.join("");
 const scoresOf = (round) => round.holes.map((h) => h.n);
 
 /** `shot` is the famous putt in the round, { id, ft }, from its first stroke on. The id is null when the nine's own 9th hole was played.
- *  `again` marks a round that cannot count. `rules` is the key of the row in RULES it is played by, from its first stroke on. */
-export const freshRound = (again = false) => ({ holes: [], strokes: 0, ball: null, first: null, lineUsed: false, again, rank: null, shot: null, rules: null });
+ *  `again` marks a round that cannot count. `rules` is the key of the row in RULES it is played by, from its first stroke on.
+ *  `began` is the time of that stroke, in ms since 1970. `secs` is how long the round took, once it is over. */
+export const freshRound = (again = false) => ({ holes: [], strokes: 0, ball: null, first: null, lineUsed: false, again, rank: null, shot: null, rules: null, began: null, secs: null });
 
 /** The level of a round as the list keeps it. `rules` is the row it was played by. */
 export const rankOf = (mode, putts, missFt, shift = 0, rules = RULES[0]) => level(mode, putts, missFt, shift, rules).number ?? PAST_30;
@@ -46,7 +47,7 @@ function goodRound(r, mode) {
   if (mode === "regular" && !shot && (r.holes.length === 9 || (r.holes.length === 8 && r.strokes))) shot = { id: null, ft: LENGTHS.regular[8] };
   // A round of the first release has no key.
   const rules = RULES.some((row) => row.key === r.rules) ? r.rules : !("rules" in r) && (r.holes.length || r.strokes) ? 1 : null;
-  return { ...freshRound(r.again === true), rules, holes: r.holes, strokes: r.strokes, ball: r.ball, first: r.strokes ? r.first : null, lineUsed: r.lineUsed === true, rank: goodTotals(r.rank, holes), shot };
+  return { ...freshRound(r.again === true), rules, holes: r.holes, strokes: r.strokes, ball: r.ball, first: r.strokes ? r.first : null, lineUsed: r.lineUsed === true, rank: goodTotals(r.rank, holes), shot, began: Number.isFinite(r.began) ? r.began : null, secs: Number.isFinite(r.secs) ? r.secs : null };
 }
 
 const SLOT = /^\d{8}:(regular|major|famous)(:again)?$/;
