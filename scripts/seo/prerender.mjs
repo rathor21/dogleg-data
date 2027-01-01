@@ -73,6 +73,7 @@ import { words as shuffleWords } from "../../site/practice-shuffler/words.js";
 import * as Nine from "../../site/nine-greens/greens.js";
 import * as NineView from "../../site/nine-greens/view.js";
 import { PEOPLE as NineGolfers } from "../../site/nine-greens/people.js";
+import { fileList } from "./game-files.mjs";
 import { createTeeShot, dataIn as teeShotData } from "../../site/tee-shot-distance/teeshot.js";
 import { DEFAULTS as TEE_SHOT_START, createView as createTeeShotView } from "../../site/tee-shot-distance/view.js";
 import { createWorth, dataIn as worthData } from "../../site/fairway-vs-rough/worth.js";
@@ -1062,6 +1063,7 @@ function nineGreens() {
     surveys: NineView.surveyTable([...surveys.values()].sort((a, b) => a.course.localeCompare(b.course))),
     golfers: NineView.golferTable(NineGolfers), "famous-putts": NineView.famousList(famous, new Map([...flown].map(([id, s]) => [id, s.flown]))),
   };
+  slots.files = fileList(SITE);
   return { file: "nine-greens/index.html", section, slots, answer, anchor: afterMain };
 }
 
