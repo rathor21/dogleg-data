@@ -144,7 +144,7 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`.
 - A version in the address does not help. The live host answers `service.js?v=test1` with the same file, so an old server answers a new address with the old script.
 - The page now holds the SHA-256 of each script in an import map, and the browser refuses one that does not match. The page loads again after 2, 4, 8 and 16 seconds, then takes the scripts as they come, so a wrong hash costs 30 seconds and never the game. A browser that knows no hashes still loads again on a missing export, but runs the quiet kind of mix.
 - **After an edit to a script of the game, `dd.js`, `makeputt.js` or `putt.js`, run `node scripts/seo/game-files.mjs`.** That covers `GL_ON` too. `npm run test:org` fails without it, in CI as well.
-- `scripts/design/nine-greens-deploy-check.mjs` plays six deploys. The old page fails five of them.
+- `scripts/design/nine-greens-deploy-check.mjs` plays six deploys. The old page fails four of them.
 - Not covered: `nine.css` and the files in `data/` carry no hash.
 - The levels fold: the sum, then the table, then the two other paragraphs, so the 11 to 15 row shows at 390 x 844. The columns stand at least 11 px apart from 320 px up, and no phone scrolls the table.
 - The share box held sideways: the picture on the left, the buttons on the right.
