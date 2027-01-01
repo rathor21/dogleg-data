@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HELIOS</title>
+<meta name="claude:search" content="HELIOS: a full-screen, Jarvis-style command display of an AI agent org at work. A glowing 3D particle core, three orbiting agents and a ring of shipped tools replay the org's real run history with sound and a spoken briefing. Press keys to trigger a surge, focus an agent or change the core's shape.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Saira+Condensed:wght@300;500;600&family=Saira+Semi+Condensed:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>/*STYLE*/</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body class="off">
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<div id="tags" aria-hidden="true"></div>
+
+<main id="hud">
+  <header id="brand">
+    <h1>HELIOS</h1>
+    <p>Agent orchestration</p>
+  </header>
+
+  <p id="mode" role="status"><b id="mode-word"></b><span id="mode-when"></span></p>
+
+  <div id="clock">
+    <time id="clock-time"></time>
+    <p id="clock-date"></p>
+    <p id="clock-year" hidden></p>
+  </div>
+
+  <section id="agents" aria-label="Agents"></section>
+
+  <section id="feed" aria-label="Activity">
+    <h2>Activity</h2>
+    <ol id="feed-list"></ol>
+  </section>
+
+  <dl id="totals"></dl>
+
+  <div id="caption" aria-live="polite"><p id="caption-kicker"></p><p id="caption-text"></p></div>
+
+  <section id="history" aria-label="Every run since the org switched on">
+    <canvas id="history-bars"></canvas>
+    <div id="history-days"></div>
+  </section>
+
+  <p id="keys"><span><kbd>Space</kbd>Surge</span><span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd>Agents</span><span><kbd>0</kbd>Overview</span><span><kbd>T</kbd>Transform</span><span><kbd>B</kbd>Briefing</span><span><kbd>G</kbd>Greet guests</span><span><kbd>M</kbd>Mute</span><span><kbd>H</kbd>Panels</span><span><kbd>F</kbd>Full screen</span></p>
+</main>
+
+<button id="start" type="button">
+  <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="r1" cx="100" cy="100" r="94"/><circle class="r2" cx="100" cy="100" r="84"/><circle class="r3" cx="100" cy="100" r="72"/></svg>
+  <span>Initialize</span>
+</button>
+<div id="flash" aria-hidden="true"></div>
+
+<script type="module">
+/*SCRIPT*/
+</script>
+</body>
+</html>
