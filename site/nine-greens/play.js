@@ -239,7 +239,7 @@ function right() {
 /** The putt counts at release, before the ball rolls: a reload or a mode change comes back to where it left the round. */
 function book(r, path, { a, m }) {
   round.rules ??= row().key;
-  const { ux, uy, L } = lineTo(), strokes = round.strokes + 1, ft = L / FT;
+  const { ux, uy, L } = lineTo(), strokes = round.strokes + 1;
   if (strokes === 1 && !round.holes.length) round.began = Date.now();
   const lie = r.holed ? cup : r.lie, left = Math.hypot(lie[0] - cup[0], lie[1] - cup[1]);
   const { gimmeFt } = rules(), gimme = !r.holed && left <= gimmeFt * FT ? gimmeFt : 0, picked = !r.holed && !gimme && strokes >= MOST;
@@ -248,7 +248,7 @@ function book(r, path, { a, m }) {
   let marks = null;
   if (best) {
     const deg = a * 180 / Math.PI, turnTo = deg + ((best.deg - deg + 540) % 360 + 360) % 360 - 180;
-    marks = grade(ft, m / FT, deg, best.ft, turnTo, path.some((p) => past(p) >= 0));
+    marks = grade(L / FT, m / FT, deg, best.ft, turnTo, path.some((p) => past(p) >= 0));
   }
   const stop = { holed: r.holed, x: (r.end[0] - cup[0]) * uy - (r.end[1] - cup[1]) * ux, y, side, ft: nine.lengths[k], pace: best ? m / FT - best.ft : null, aim: marks?.offIn ?? null };
   const first = round.first ?? stop;
@@ -263,10 +263,9 @@ function book(r, path, { a, m }) {
     Object.assign(round, { strokes: 0, ball: null, first: null });
   } else Object.assign(round, { strokes, first, ball: lie });
   const last = down && round.holes.length === count();
-  if (last) {
-    if (round.began !== null) round.secs = Math.round((Date.now() - round.began) / 1000);
-    complete();
-  } else keep();
+  if (last && round.began !== null) round.secs = Math.round((Date.now() - round.began) / 1000);
+  if (last) complete();
+  else keep();
   return { strokes, lie, left, gimme, picked, stop, side, marks, down, last };
 }
 
