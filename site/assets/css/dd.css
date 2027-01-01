@@ -542,6 +542,8 @@ input[type="range"]::-moz-range-thumb { width: var(--knob); height: var(--knob);
 /* One row each: a headline link on the left, a sentence on the right. */
 .rows { margin-top: 20px; }
 .rows > li { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 6px 24px; align-items: center; padding: 20px 0; border-top: 1px solid var(--line); position: relative; }
+.rows.is-games > li { grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) auto; }
+.rows .btn { min-width: 132px; }
 .rows h3 { font-size: clamp(30px, 3.2vw, 44px); line-height: 1; }
 .rows h3 a { text-decoration: none; }
 .rows h3 a::after { content: ""; position: absolute; inset: 0; } /* the whole row is the link */
@@ -712,7 +714,8 @@ a.shot { display: block; position: relative; } /* a.shot, because a scorecard ce
 @media (max-width: 860px) {
   .duo, .duo.is-side, .duo.is-even { grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .stats, .parts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .rows > li { grid-template-columns: minmax(0, 1fr); }
+  .rows > li, .rows.is-games > li { grid-template-columns: minmax(0, 1fr); }
+  .rows .btn { margin-top: 6px; }
   .board { padding: 7px; }
   .board table { border-spacing: 4px; }
   .board td, .board tbody th { height: 60px; }

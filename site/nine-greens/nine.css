@@ -26,9 +26,24 @@
 .game.is-major :is(.seg, .card, .tee, .verdict, .tale) { background: #04251a; }
 .game .seg { display: flex; flex-wrap: nowrap; }
 .game .seg button { flex: 1 1 auto; min-height: 44px; padding: 4px 12px; font-size: 16px; white-space: nowrap; }
-.lock { display: none; width: 11px; height: 13px; margin-right: 5px; vertical-align: -1px; }
-.is-locked .lock { display: inline; }
-.game .seg :is(.is-locked, [aria-disabled="true"]) { color: #b9cfc4; }
+
+/* The row of games. Each is a raised button with its name and what a tap does, or how it went today. A pink edge and a pink arrow mean play me. */
+.games { display: flex; gap: 5px; }
+.games button { flex: 1 1 auto; display: grid; align-content: center; justify-items: center; min-width: 0; min-height: 51px; margin-bottom: 1px; padding: 1px 3px 3px; border: 2px solid var(--pink); border-radius: 6px; background: var(--gd); box-shadow: 0 3px 0 #04251a; color: #fff; font: 600 14px/1.2 var(--text); white-space: nowrap; cursor: pointer; }
+.games b { font: 400 24px/1 var(--display); }
+.games i { font-style: normal; }
+.games span { display: flex; align-items: center; gap: 4px; }
+.games span::before { content: ""; flex: none; width: 10px; height: 12px; background: var(--pink); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.games [data-mode="practice"], .games [data-state="done"] { border-color: #6f978a; }
+.games [data-state="done"] span::before { width: 13px; height: 11px; clip-path: polygon(0 52%, 15% 36%, 38% 62%, 84% 0, 100% 16%, 39% 100%); }
+.games [data-state="locked"] { border-style: dashed; border-color: #6f978a; box-shadow: none; color: #b9cfc4; }
+.games [data-state="locked"] span::before { width: 11px; height: 13px; clip-path: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 14'%3E%3Cpath d='M3 6V4a3 3 0 0 1 6 0v2' fill='none' stroke='%23b9cfc4' stroke-width='1.8'/%3E%3Crect x='1' y='6' width='10' height='7' rx='1.2' fill='%23b9cfc4'/%3E%3C/svg%3E") center / contain no-repeat; }
+.games [aria-pressed="true"] { border-color: var(--tile); background: var(--tile); box-shadow: 0 3px 0 #b9b9ae; color: var(--ink); }
+.games [aria-pressed="true"] span::before { background: var(--g); }
+.games [data-state="on"] span::before { width: 9px; height: 9px; border-radius: 50%; clip-path: none; }
+.games button:active { translate: 0 2px; box-shadow: 0 1px 0 #04251a; }
+@media (hover: hover) { .games button:not([aria-pressed="true"]):hover { background: #000; } }
+.game .seg [aria-disabled="true"] { color: #b9cfc4; }
 
 /* The sign at the tee: the hole, the course and where it is, and the putts so far. */
 .tee { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px; padding: 4px; background: var(--gd); border-radius: 5px; }
@@ -68,6 +83,9 @@
 @keyframes run { from { transform: translateX(-76px); } to { transform: translateX(calc(100cqi + 76px)); } }
 #tag { z-index: 1; left: 0; top: 0; padding: 3px 8px 4px; background: var(--red); color: #fff; font-size: 14px; line-height: 1.2; }
 #tag b { display: block; font-size: 17px; }
+/* The ghost thumb that shows a new player the pull. demo.js says where it is. */
+#thumb { position: absolute; z-index: 2; left: -26px; top: -26px; width: 52px; height: 52px; border: 3px solid var(--gd); border-radius: 50%; background: #f6b3c6d9; box-shadow: 0 0 0 3px var(--tile); pointer-events: none; }
+#thumb[hidden] { display: none; }
 .sparks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .sparks.is-under { z-index: -1; } /* over the board and behind its words */
 .burst { position: absolute; left: 50%; top: 60%; pointer-events: none; }
@@ -194,12 +212,21 @@ html:has(.map-box[open]) { overflow: hidden; }
 #share { width: 100%; min-height: 60px; font-size: 20px; }
 .ahead p + p { margin-top: 4px; }
 .ahead:not(:has(> :not([hidden]))) { display: none; }
-/* Today's other games, side by side under the replay. */
-.onward { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
-.onward a { position: relative; display: grid; align-content: center; gap: 2px; min-height: 64px; padding: 8px 34px 10px 14px; border-radius: 4px; background: var(--gd); color: #fff; text-decoration: none; }
-.onward a::after { content: ""; position: absolute; right: 14px; top: 50%; translate: 0 -50%; border: solid transparent; border-width: 8px 0 8px 12px; border-left-color: var(--pink); }
-.onward b { font: 400 30px/1 var(--display); color: var(--pink); }
-.onward span { font-size: 15px; font-weight: 600; line-height: 1.25; }
+/* Today's other games, side by side right under the share button, and how many are played. */
+.onward { display: flex; flex-wrap: wrap; gap: 8px; }
+.onward[hidden] { display: none; }
+.onward p { flex: 1 0 100%; display: flex; align-items: center; gap: 10px; }
+.onward a b { font: 400 30px/1 var(--display); color: var(--pink); }
+.onward p b { color: var(--pink); }
+.pips { display: flex; gap: 4px; }
+.pips i { width: 13px; height: 13px; border: 2px solid var(--pink); border-radius: 50%; }
+.pips .is-done { background: var(--pink); }
+.onward a { position: relative; flex: 1 1 0; min-width: 0; display: grid; align-content: center; gap: 2px; min-height: 68px; margin-bottom: 3px; padding: 8px 52px 10px 14px; border: 2px solid var(--pink); border-radius: 6px; background: var(--gd); box-shadow: 0 3px 0 #04251a; color: #fff; text-decoration: none; }
+.onward a::before { content: ""; position: absolute; right: 10px; top: 50%; width: 34px; height: 34px; border-radius: 50%; background: var(--pink); translate: 0 -50%; }
+.onward a::after { content: ""; position: absolute; right: 19px; top: 50%; width: 13px; height: 16px; background: var(--gd); clip-path: polygon(0 0, 100% 50%, 0 100%); translate: 0 -50%; }
+.onward a:active { translate: 0 2px; box-shadow: 0 1px 0 #04251a; }
+#other-day.is-spare { display: none; }
+.onward a span { font-size: 15px; font-weight: 600; line-height: 1.25; }
 @media (hover: hover) { .onward a:hover { background: #000; } }
 .is-major .onward a { background: #04251a; }
 #tomorrow { font-weight: 800; }
@@ -248,6 +275,8 @@ html:has(.map-box[open]) { overflow: hidden; }
   }
   .game.is-over .wrap { grid-template: "ask modes modes" "view view view" "credit credit credit" / minmax(0, 5fr) minmax(0, 4fr) 280px; }
   #modes { justify-self: end; }
+  .games button { min-height: 58px; padding-inline: 16px; font-size: 15px; }
+  .games b { font-size: 30px; }
   #status { margin-top: -6px; }
   .tee, #card { align-self: stretch; }
   .tee p { min-height: 62px; }
@@ -259,6 +288,8 @@ html:has(.map-box[open]) { overflow: hidden; }
   .game .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 240px; }
   .game .wrap { --view: clamp(320px, 100svh - 372px, 660px); }
   #question { font-size: 40px; }
+  .games button { min-height: 51px; padding-inline: 9px; }
+  .tee p:nth-child(2) b { font-size: 32px; } /* "TPC Harding Park" on one row */
   .game .seg button { padding-inline: 8px; font-size: 15px; }
 }
 
@@ -307,7 +338,6 @@ html:has(.map-box[open]) { overflow: hidden; }
   .card { gap: 3px; min-height: 52px; }
   .card li { min-height: 44px; }
   #mini { display: block; }
-  .is-locked .the { display: none; } /* the lock takes its room */
   .tale { grid-area: view-start / 1 / act-end / -1; align-self: start; min-height: var(--view); padding: 10px 18px; gap: 6px; } /* a long story may run past a small view */
   .tale:not([hidden]) ~ :is(#say, .act) { visibility: hidden; }
   .tale h2 { font-size: 44px; }
@@ -339,15 +369,19 @@ html:has(.map-box[open]) { overflow: hidden; }
   #answer .result #rank-line { font-size: 19px; }
   #share { min-height: 52px; }
   #again { min-height: 46px; padding-block: 8px; }
-  .onward a { min-height: 56px; padding-block: 5px 7px; }
+  .onward a { min-height: 60px; padding-block: 5px 7px; }
   #stops { height: 230px; }
   #yours[hidden] + #how { padding-top: 44px; }
   #yours .wrap { gap: 44px; }
 }
-/* A narrow phone: the line over a famous putt takes two rows, so the view gives up one. "Major" alone, so the four games fit their bar. */
+/* A narrow phone: the line over a famous putt takes two rows, so the view gives up one. The four games sit closer. */
 @media (max-width: 389px) {
   .game.is-famous .wrap { --view: clamp(260px, 100svh - 414px, 540px); }
-  .the { display: none; }
+  .games { gap: 4px; }
+  .games button { padding-inline: 1px; }
+  .onward a { padding: 5px 40px 7px 9px; }
+  .onward a::before { right: 6px; width: 30px; height: 30px; }
+  .onward a::after { right: 14px; width: 11px; height: 14px; }
   .game .seg button { padding-inline: 4px; }
 }
 /* A short phone: the row of help stays on the first screen. */
@@ -373,6 +407,16 @@ html:has(.map-box[open]) { overflow: hidden; }
   .card b { min-height: 20px; font: 400 21px/20px var(--display); }
 }
 @media (max-width: 359px) {
+  .games { gap: 3px; }
+  .games button { border-width: 1px; }
+  .games b i { display: none; } /* "Famous" alone */
+  .games span { gap: 3px; }
+  .games [data-state="done"] span::before { display: none; } /* "20 putts" says it */
+  .pips, .onward a::before { display: none; }
+  .onward a { padding-right: 20px; }
+  .onward a::after { right: 7px; background: var(--pink); }
+  .onward a b { font-size: 26px; white-space: nowrap; }
+  .onward a span { font-size: 14px; }
   .game .wrap { --view: clamp(180px, max(100svh - 446px, min(260px, 100svh - 424px)), 480px); }
   .game .seg button { padding-inline: 2px; font-size: 14px; }
   .tee b { font-size: 28px; }
@@ -381,6 +425,11 @@ html:has(.map-box[open]) { overflow: hidden; }
   .big { gap: 10px; }
   #answer .big .tile.is-long { --size: 56px; }
   #answer .unit { font-size: 17px; }
+}
+/* A long city takes two rows, so the view gives up one on the shortest. */
+@media (max-width: 359px) and (max-height: 640px) {
+  .game .wrap { --view: clamp(180px, 100svh - 432px, 260px); }
+  .game.is-fresh .wrap { --view: clamp(180px, 100svh - 398px, 260px); }
 }
 @media (max-width: 350px) { #rise { width: max-content; max-width: 104px; white-space: normal; } } /* "Level with the cup" would cover the flag */
 
@@ -398,6 +447,7 @@ html:has(.map-box[open]) { overflow: hidden; }
 /* A phone held sideways: the view on the left, the rest beside it. */
 @media (max-height: 480px) and (min-width: 621px) {
   .site-head .wrap { padding-block: 0; }
+  .stage { align-self: start; }
   .site-head .logo { padding-block: 4px; font-size: 26px; }
   .site-nav a { padding-block: 4px; }
   .band.game { padding-block: 0 10px; }

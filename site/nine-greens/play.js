@@ -4,8 +4,9 @@
 import { tally } from "../assets/js/dd.js";
 import { FT, breakIn, countRead, dayEntry, dayNumber, dotSpeed, gameRules, grade, roll, rulesFor, solve, stateFromUrl } from "./greens.js";
 import { drawStops, showField, showNext, showResult, tick } from "./after.js";
-import { burst, showCard, showSign, showTale } from "./board.js";
+import { burst, showCard, showGames, showSign, showTale } from "./board.js";
 import { loadGame, loadJson } from "./course.js";
+import { START, demoAt } from "./demo.js";
 import { createFinish } from "./finish.js";
 import { showTints } from "./folds.js";
 import { drawMaps } from "./maps.js";
@@ -41,6 +42,8 @@ let help = () => ""; // the line of help over the putt on screen, in the unit of
 let calm = 0; // a tap on the green before this time is one too many
 let run = 0; // goes up when a roll or a pause must not go on
 let frame = 0;
+let demoFrom = Infinity; // when the ghost thumb starts, in ms of performance.now()
+const DEMO_WAIT_MS = 1600, DEMO_AGAIN_MS = 2600; // after the putt is up, and after a thumb that made no putt
 let best = false; // the round on the result screen has fewer putts than any before it
 const examples = {}; // rounds opened with r=, by mode. Never saved, never sent.
 const replaying = { ...history.state?.replaying }; // the games whose replay is on screen: a reload comes back to it, a new visit to the round that counts
@@ -81,6 +84,7 @@ function remark(text) {
 function enter(next) {
   phase = next;
   $("play").dataset.phase = next;
+  if (next !== "aim") $("thumb").hidden = true;
 }
 
 // ---------------------------------------------------------------- opening a game
@@ -121,7 +125,7 @@ async function open(next, { notice = "", focus = false } = {}) {
   $("game").classList.toggle("is-major", mode === "major");
   $("game").classList.toggle("is-famous", mode === "famous");
   for (const b of $("modes").children) b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
-  lockMajor();
+  games();
   if (finished(round)) {
     finish();
     if (focus) $("answer").focus({ preventScroll: true });
@@ -152,7 +156,14 @@ function keepAddress() {
 }
 
 const majorOpen = () => Boolean(examples.major) || memory.done(day, "regular") !== null;
-const lockMajor = () => $("modes").querySelector('[data-mode="major"]').classList.toggle("is-locked", !majorOpen()); // it still answers a tap, to say why
+/** Each game's button says where that game stands today. A locked one still answers a tap, to say why. */
+function games() {
+  const state = (m) => {
+    const under = m === "practice" || examples[m] ? null : memory.round(day, m);
+    return V.gameState({ mode: m, on: m === mode, putts: m === "practice" || examples[m] ? null : memory.done(day, m), holes: under?.holes.length, strokes: under?.strokes, locked: m === "major" && !majorOpen(), example: Boolean(examples[m]) });
+  };
+  showGames(Object.fromEntries([...$("modes").children].map((b) => [b.dataset.mode, state(b.dataset.mode)])));
+}
 
 function showStatus() {
   $("status").innerHTML = V.keep(V.status({ mode, course: entry.course, day, today, standing: standing(), friend: friend?.mode === mode ? duelIntro(friend.card) : "", example: Boolean(examples[mode]) }));
@@ -200,7 +211,26 @@ function address() {
   drawMaps({ hole, ball, cup, tint: memory.tint() });
   tools();
   card();
+  demoFrom = performance.now() + DEMO_WAIT_MS;
   redraw();
+}
+
+/** A player who has never putted sees the pull done once before they try it. */
+const teaches = () => newcomer() && mode !== "major" && !round.strokes && !round.holes.length && !shown("tale") && !scene.waits;
+
+/** The ghost thumb at this moment. Gives the line that goes with it, or null. */
+function demo(now) {
+  if (scene.waits) demoFrom = now + DEMO_WAIT_MS; // the 3D green is on its way, and the thumb starts once it shows
+  const on = !aim && now > demoFrom && teaches(), thumb = $("thumb");
+  if (!on) {
+    thumb.hidden = true;
+    return null;
+  }
+  const { ux, uy, L } = lineTo(), { down, show, aim: ghost } = demoAt(now - demoFrom, { height: scene.height, L, rules: row() });
+  thumb.hidden = false;
+  thumb.style.opacity = show;
+  thumb.style.transform = `translate(${Math.round(START[0] * $("view").clientWidth)}px, ${(START[1] * scene.height + down).toFixed(1)}px)`;
+  return ghost && { a: Math.atan2(uy, ux) + ghost.a, m: ghost.m };
 }
 
 function look(toward = null) {
@@ -214,9 +244,10 @@ function redraw() {
   let last = 0;
   const paint = (t) => {
     if (phase !== "aim") return;
-    if (!moving || aim || t - last > 30) {
+    const ghost = moving ? demo(performance.now()) : null;
+    if (!moving || aim || ghost || t - last > 30) {
       last = t;
-      scene.draw({ phase, at: ball, aim, peek, lesson, grid: net, beat: moving ? (t / 2000) % 1 : null });
+      scene.draw({ phase, at: ball, aim: aim ?? ghost, peek, lesson, grid: net, beat: moving ? (t / 2000) % 1 : null });
     }
     if (moving) frame = requestAnimationFrame(paint);
   };
@@ -390,7 +421,7 @@ function catchUp() {
 function yours() {
   showYours(memory, { calendar, famous, today });
   showTints(memory);
-  lockMajor();
+  games();
 }
 
 function finish() {
@@ -484,6 +515,7 @@ $("modes").addEventListener("click", (e) => {
 /** A tap on the green goes on too, since the thumb is there. It waits until the words have been up a moment, and it never
  *  ends the round: a second tap would land on the result. */
 let tapped = false;
+for (const type of ["pointerdown", "pointerup", "pointercancel", "keydown"]) $("view").addEventListener(type, () => { demoFrom = type === "pointerdown" ? Infinity : performance.now() + DEMO_AGAIN_MS; });
 $("view").addEventListener("pointerdown", () => { tapped = shown("next") && performance.now() > calm && round.holes.length < count(); });
 $("view").addEventListener("click", () => {
   if (!tapped || !shown("next")) return;
@@ -505,6 +537,7 @@ $("next").addEventListener("click", () => {
 });
 $("tale-go").addEventListener("click", () => {
   showTale(null);
+  demoFrom = performance.now() + DEMO_WAIT_MS / 2;
   $("view").focus({ preventScroll: true });
 });
 for (const key of ["colors", "grid"]) $(key).addEventListener("click", () => {

@@ -93,12 +93,13 @@ greens.js is the model. The parts between "slot" comments and the search answers
  "integrity": {
   "../assets/js/dd.js": "sha256-G4TVrONw8mG6JZM4VBbzOF9h11Qy3yeWmqE4YJtD+Og=",
   "../make-putt/makeputt.js": "sha256-dY6F24YoowqeLgj0/aQUz9DFoUYAqKz6/ofp7o8Z1u8=",
-  "./after.js": "sha256-nsPgXtPur3vQ5sOWhZyqbQo7TQGg8/GFxscMr8h/Kc0=",
-  "./board.js": "sha256-dA4EDyGGya8GF2DWhYpYt0qWWmZeQ6xw0fdsK3Jh9Zo=",
+  "./after.js": "sha256-JDECtnZTHsg+U+8gED1hJr0H9juOagJr0LBPoysFXlw=",
+  "./board.js": "sha256-mpeRBVe5ZOH28pSNviSZjoLbU39V4pakyCfPCWAm9SQ=",
   "./camera.js": "sha256-ecuZ325okQjkPZWeVQeMi2SQLDZChDYotcgxYE97E8c=",
   "./card.js": "sha256-pY3by/FDF5vGjl1CgTWk/5rPVQ4pg5kPeNl/gLuthk0=",
   "./course.js": "sha256-VRPXwGHXcjRoupUYN+eSVmoumAFL4QCFiMlr5+uMl4g=",
   "./cups.js": "sha256-4oJQl95812gbgk8MjtJhov601FQfnVk2QLebYpFxdF8=",
+  "./demo.js": "sha256-GJPEr+YJABxKWrLbWrOIfXA03/DNSB/T3E5fFlqFVk8=",
   "./finish.js": "sha256-6ZBt7Jf9Lu5rsezot9MrywEDya5HmfJbblfpG+HF354=",
   "./finish/opening.js": "sha256-16iYgr3j7bbeywm8B4x+eoMOOuSHM2BSHY0S3jOLO0s=",
   "./finish/sky.js": "sha256-onNkpZZtkQQqlgSiF4u7E2Ccx5TUwzUEAMN72OEgyek=",
@@ -119,9 +120,9 @@ greens.js is the model. The parts between "slot" comments and the search answers
   "./memory.js": "sha256-zd2dvZJ9s1fSTI9Z2tsEprLXE9gW7S45NKgT/tsokoM=",
   "./people.js": "sha256-xW22com7nouwcFmSWpsOJwjXMPB5RhdYDvERJFtkRwY=",
   "./places.js": "sha256-kGoo253nHxiBOm1GRrwk+Js72+giRyZDedsOBaPKeK0=",
-  "./play.js": "sha256-If4/ehrbJToqbM3F0iybwnT2T3Vaus1OzQPDr+fj99U=",
+  "./play.js": "sha256-8OG0zjsK+0YFxQgcIPnRSUp5gOej3csanevDLRQiVd4=",
   "./pull.js": "sha256-FO/EMDYQ9Tmot11ZOquEPQG0UGvrISHPFTXW6IeXjgM=",
-  "./record.js": "sha256-bMSTNhUyxFWzfnpIGVKZnUOd03T8NyfNr+TiR1UEIig=",
+  "./record.js": "sha256-Yow/X4ZVWB+hZcWczHgrhKP1jEtN72tJTN488wPiMfE=",
   "./rolling.js": "sha256-VPcdmCIpyHAl5XrUQFZ6F2mt4TqpKKnIdEFSyf0T0LI=",
   "./scene.js": "sha256-F+bZaAr2IeSgbz4gMxArPt1AB9f5FRnKq+sePx2MVcE=",
   "./service.js": "sha256-dh7pEOqvZ3hriKRLNZtdsquqr6vrYctXSnQLFrTY+yw=",
@@ -129,7 +130,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
   "./sound.js": "sha256-iNcOPMNBqQlsUQoFT0ESVjzEmLDUXyJMVSCXOjRXdf0=",
   "./terrain.js": "sha256-EE5dOcVo0Vg8HXsE91GUWVpFuW4bvNFsrVqTgs6TTh4=",
   "./versus.js": "sha256-frZggLUKRjyYPrlpRyU7ZBYc/aRD/0eGWXnnlrJ0ITk=",
-  "./view.js": "sha256-nKK+4c/2NFJGNQJaoACQfbJAZMRd9t+Z+reIUNRyLl4=",
+  "./view.js": "sha256-W2QgMBEa+mu5ml8oPH//6CKJxBmxVAJNY86Gy/7ak58=",
   "./yours.js": "sha256-bM2rIg8NLluBW/GizXTfpZxmd7LKxIMcw6+9aCYATeg=",
   "../putting-speed/putt.js": "sha256-JyaHJjmeB3u1ECtrWc/puGw1SOmQxXTcW/6e/5oBLp0="
  }
@@ -189,11 +190,11 @@ greens.js is the model. The parts between "slot" comments and the search answers
   <div class="wrap">
     <h1 id="question">What handicap do you putt like?</h1>
     <p id="status">Putt nine real greens. The same nine for everyone, and a new nine each day.</p>
-    <div class="seg needs-js" id="modes" role="group" aria-label="Game">
-      <button type="button" data-mode="regular" aria-pressed="true">Today's nine</button>
-      <button type="button" data-mode="famous" aria-pressed="false"><span>Famous<span class="wide"> putt</span></span></button>
-      <button type="button" data-mode="major" aria-pressed="false"><span><svg class="lock" viewBox="0 0 12 14" role="img" aria-label="Locked:"><path d="M3 6V4a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="1" y="6" width="10" height="7" rx="1.2" fill="currentColor"/></svg><span class="the">The </span>Major</span></button>
-      <button type="button" data-mode="practice" aria-pressed="false">Tutorial</button>
+    <div class="games needs-js" id="modes" role="group" aria-label="Pick a game">
+      <button type="button" data-mode="regular" data-state="play" aria-pressed="true"><b>Today's nine</b><span>Play</span></button>
+      <button type="button" data-mode="famous" data-state="play" aria-pressed="false"><b>Famous<i> putt</i></b><span>Play</span></button>
+      <button type="button" data-mode="major" data-state="locked" aria-pressed="false"><b>The Major</b><span>Locked</span></button>
+      <button type="button" data-mode="practice" data-state="play" aria-pressed="false"><b>Tutorial</b><span>Learn</span></button>
     </div>
     <div class="tee needs-js" id="sign" role="group" aria-label="Where you are putting">
       <p><span id="sign-word">Hole</span><b id="sign-hole">1</b></p>
@@ -206,6 +207,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
       <canvas id="view" tabindex="0" role="application" aria-label="The green from behind the ball. Left and right arrows aim, up and down set the distance, Enter putts." aria-describedby="say"></canvas>
       <div id="app-loading"><div class="run"><span><img src="../assets/brand/mascot-run.png" width="344" height="175" alt=""></span></div><p class="chip">Loading today's greens.</p></div>
       <p class="chip" id="speed"></p>
+      <span id="thumb" aria-hidden="true" hidden></span>
       <p class="chip" id="tag" aria-hidden="true" hidden><b></b><span></span></p>
       <p id="call" aria-hidden="true" hidden></p>
       <button type="button" id="sound" aria-label="Sound" aria-pressed="false" title="Turn the sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.6 5.6a9 9 0 0 1 0 12.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="off" d="M16.5 9l5 6M21.5 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Sound</span></button>
@@ -238,14 +240,15 @@ greens.js is the model. The parts between "slot" comments and the search answers
           <p id="adds-up"></p>
           <p id="rank-line" hidden></p>
           <button class="btn is-pink" type="button" id="share" data-copy="">Share my score</button>
+          <div class="onward" id="onward" role="group" aria-label="Play another game" hidden></div>
           <p id="counted"></p>
           <button class="btn is-plain" type="button" id="again">Replay these, for fun</button>
-          <div class="onward" id="onward" role="group" aria-label="Play another game" hidden></div>
         </div>
         <div class="seen">
           <div class="ahead">
             <p id="tomorrow"></p>
             <p id="streak"></p>
+            <p id="next-color"></p>
             <p id="opened" hidden></p>
           </div>
           <div id="duel"></div>
@@ -382,7 +385,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
           <li><b>What counts.</b> Your first round of today's nine joins your record. The tutorial, a replay and another day's nine do not. A putt counts when you let go, so closing the page does not take it back.</li>
           <li><b>The level</b> is for this one round. Add your putts and your average miss in feet. 15 is scratch, and each point over it adds 3. Take complaints to the putter.</li>
           <li><b>The golfer</b> plays off a handicap near your level. The same level names another golfer on another day.</li>
-          <li><b>The streak</b> counts the days you play today's nine. One missed day in any seven does not end it.</li>
+          <li><b>The streak</b> counts the days you play today's nine. One missed day in any seven does not end it. A longer streak opens new colors for your ball and flag.</li>
           <li><b>The rank</b> compares today's rounds of this game. It starts at 50 rounds a day, and we show it to the better half of the field. Rounds with the same putts share a rank. Everyone else gets their rarest one-putt, or the day's average.</li>
           <li><b>A friend's link</b> holds the day, the game and the putts on each hole, nothing else.</li>
         </ul>

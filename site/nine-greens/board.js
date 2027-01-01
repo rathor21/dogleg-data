@@ -41,6 +41,16 @@ export function showCard({ mode, nine, round, k, ones = null }) {
   }).join("");
 }
 
+/** The row of games. Each button says what a tap does or how its game went today: `states` holds what gameState() gave, by mode. */
+export function showGames(states) {
+  for (const b of $("modes").children) {
+    const { state, words } = states[b.dataset.mode], opened = b.dataset.state === "locked" && state !== "locked", label = b.querySelector("span");
+    b.dataset.state = state;
+    if (label.textContent !== words) label.textContent = words;
+    if (opened) flip(b);
+  }
+}
+
 const BURST_MS = 900;
 
 /** One short burst over the view, in the color of the flag. */

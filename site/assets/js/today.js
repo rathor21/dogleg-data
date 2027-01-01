@@ -4,6 +4,7 @@
  *   ninth, ninth-at   the famous putt on today's 9th hole: who and how far, then where
  *   famous, famous-at, famous-story   the putt in Famous putts today
  *   status, play      a line and a button label for a reader who has played before. A streak in the line links to the record
+ *   next              a link to the game: once today's nine is done it names and opens the next of today's games with no score
  *   week              a tbody, one row for each of the next seven days
  * The HTML holds words that are true on any day. They stay when a file is missing, storage is blocked or JavaScript is off.
  */
@@ -31,12 +32,19 @@ export function played({ putts = null, streak = 0, rounds = 0 } = {}) {
   return rounds ? { status: `You have played ${rounds} ${rounds === 1 ? "round" : "rounds"}. Today's nine is open.` } : {};
 }
 
+/** The button for a reader with today's nine behind them: the first of today's games with no score. `go` is what the game's address takes. */
+export function nextGame({ putts = null, famous = false, major = false } = {}, hasFamous = true) {
+  if (putts === null) return {};
+  if (!famous && hasFamous) return { next: "Play the famous putt", go: "?m=famous" };
+  return major ? { next: "See my card" } : { next: "Play The Major", go: "?m=major" };
+}
+
 /** Words by name. A name with nothing to say is undefined, and the page keeps its own words. `entryOn` is dayEntry() in greens.js. */
 export function wordsFor({ day, entryOn, places, famous, mine }) {
   const entry = entryOn(day), ninth = putt(famous, entry.ninth), today = putt(famous, entry.famous);
   const { course, city = "The same nine for everyone" } = where(entry, places);
   return {
-    course, city, ...played(mine),
+    course, city, ...played(mine), ...nextGame(mine, Boolean(today.who)),
     ninth: ninth.who, "ninth-at": ninth.at, famous: today.who, "famous-at": today.at, "famous-story": today.story,
     week: Array.from({ length: 7 }, (_, i) => {
       const date = later(day, i);
@@ -81,13 +89,14 @@ async function start() {
     let mine = {};
     try {
       const { list, before, done } = game.readMemory(JSON.parse(raw)), { streak, rounds } = record.stats(list, day, before);
-      mine = { putts: list.find((e) => e.d === day && e.m === "regular")?.s.reduce((a, b) => a + b, 0) ?? done[`${day}:regular`] ?? null, streak, rounds };
+      mine = { putts: list.find((e) => e.d === day && e.m === "regular")?.s.reduce((a, b) => a + b, 0) ?? done[`${day}:regular`] ?? null, streak, rounds, ...Object.fromEntries(["famous", "major"].map((m) => [m, list.some((e) => e.d === day && e.m === m)])) };
     } catch { /* damaged */ }
     const words = wordsFor({ day, entryOn, places: places?.PLACES, famous, mine });
     for (const { el, name, own } of marks) {
       if (name === "week") el.replaceChildren(...words.week.map(weekRow));
       else if (name === "status" && words.record) el.replaceChildren(...lineWith(words.status, words.record));
       else el.textContent = words[name] ?? own;
+      if (name === "next") el.href = new URL(words.go ?? "", GAME);
     }
   };
   show();
