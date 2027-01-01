@@ -154,3 +154,11 @@ Cut to the lesson. The full text is in this file's history, at `8043cef`.
 - The Famous putt button broke "12 feet" in two on phones: `puttLine` went on the page without `keep()`. It has it now. Do not use a no-break space there: the page reads it back as `&nbsp;`, so `showNext` would make the buttons again each time and lose the keyboard's place.
 - Of the 19 famous putts, the break showed on 11 at 360 px and 6 at 390 px, and shows on none now from 320 to 1280 px. `play.mjs` checks it, and `faults.mjs` plants the fault.
 - The planted fault "it draws all the time" matches the code again and is seen.
+
+## Cups again, and a picture to share, 2027-01-01
+
+- Sunny: "The aim should default to cups not inches." **First wrong step:** the default was cups all along. The switch is one tap, and the tap was kept for good under `unit`, with no way to tell a pick from a slip. The setting is now `aimIn`, so every stored "inches" is dropped once and a later pick stays. The count in How to play is now given in cups too.
+- Sunny: the share button should put an image on the clipboard, for iMessage and Messenger, in the way of Spotify Wrapped. Three designs ran on one brief with eight real rounds: a type poster, a green as a contour poster, and a board of nine tiles. The contour poster won at the size of a message bubble: its picture changes with the day, and the scores stay numbers.
+- Safari takes a picture only as a promise handed over during the tap, so `share.js` awaits nothing before `clipboard.write`. Where the clipboard takes no picture, the box says to press and hold it. A phone also gets "Send the picture", which opens the share sheet with the picture and the friend's link.
+- `scripts/design/nine-greens-share-check.mjs` reads the real clipboard. Planted faults it caught: words on the clipboard in place of the picture, and `dd.js` copying at the same time.
+- Not verified: a real iPhone, a paste into iMessage or Messenger, and the browsers inside X and Facebook.
