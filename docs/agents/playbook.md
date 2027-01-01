@@ -58,6 +58,7 @@ Any agent proposes a lesson through a PR. The evaluator merges it or rejects it;
 - When the gate gets slow, profile it and look for work done twice before you skip or save a check. Tool 005's export flew each shot about 12 times. Then compare the exports with main's byte for byte. ([PR 238](https://github.com/rathor21/dogleg-data/pull/238))
 - A check on a page that changes by the day runs every day's content, not the content of the day it runs on. Game 023's layout check passed until a famous putt with a longer story came up, and 12 of the 19 did not fit one phone size. ([PR 247](https://github.com/rathor21/dogleg-data/pull/247#issuecomment-8242121022))
 - When a rule of the model changes, solve every number the page prints under the old rule again, the ones in stories and folds too. Game 023 went from Stimp 10 to 9, and three famous putts kept the break of the faster green. ([PR 252](https://github.com/rathor21/dogleg-data/pull/252#issuecomment-8258743794))
+- Test the premise of a suggested fix on the live host before you build it. A version in each import would not have kept a page of game 023 to one deploy: the host answered `service.js?v=test1` with the same file, so an old server answers a new address with old code. A hash in the page does. ([PR 267](https://github.com/rathor21/dogleg-data/pull/267))
 
 ## Posting
 

@@ -9,6 +9,7 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:f
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { stamp } from "../../scripts/seo/game-files.mjs";
 
 const flag = (name, or) => { const i = process.argv.indexOf(`--${name}`); return i < 0 ? or : process.argv[i + 1]; };
 const root = resolve(flag("root", fileURLToPath(new URL("../..", import.meta.url)))), PLAY = fileURLToPath(new URL("play.mjs", import.meta.url));
@@ -41,7 +42,7 @@ const NEW = [
   ["a round finished on the old page is scored again", "finished on the old page", "memory.js", /strokes\) \? 1 : null/, "strokes) ? 2 : null"],
   ["a round takes the rules of the day it is on screen", "past midnight", "play.js", /rulesFor\(day, round\.rules\)/, "rulesFor(localDay())"],
   ["the ring keeps its old size", "ring stands 3 feet", "scene.js", /look\.rules\.gimmeFt \* FT, ring/, "2 * FT, ring"],
-  ["the day of the change ranks players", "no rank, regular", "after.js", /RULES\.some\(\(r\) => r\.key > 1 && r\.from === day\)/, "false"],
+  ["the day of the change ranks players", "no rank, regular", "after.js", /RULES\.some\(\(r\) => r\.key > 1 && r\.key === r\.plays && r\.from === day\)/, "false"],
   ["the words keep 2 feet", "gimme is 3 feet under", "play.js", /textContent = row\(\)\.gimmeFt\.regular/, "textContent = 2"],
 ];
 
@@ -83,6 +84,7 @@ await Promise.all((deep ? [1] : [1, 2]).map(async () => {
     const path = join(copy, "site/nine-greens", file), text = readFileSync(path, "utf8"), next = text.replace(from, typeof to === "function" ? to : () => to);
     if (next === text) { console.log(`GONE  ${name}: ${file} has no such line`); bad++; rmSync(copy, { recursive: true }); continue; }
     writeFileSync(path, next);
+    if (/slot:files/.test(readFileSync(join(copy, "site/nine-greens/index.html"), "utf8"))) stamp(join(copy, "site")); // or the page refuses the changed script
     const out = await new Promise((done) => execFile(process.execPath, [deep ? DEEP3D : PLAY, "--root", copy, "--only", seenBy, ...more.split(" ").filter(Boolean)], { timeout: 240000 }, (e, stdout, stderr) => done(stdout + stderr)));
     const ran = /\d+ (cases, |failed)/.test(out), caught = /^FAIL/m.test(out), why = out.match(/^FAIL.*\n\s+(.*)/m)?.[1] ?? "";
     if (!caught) bad++;

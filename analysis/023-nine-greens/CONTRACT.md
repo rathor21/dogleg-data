@@ -91,7 +91,7 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - "Show the line" is the **Start line hint**. It says "1 time use", then "Used this round", and stands apart from the switches. Colors and Grid carry a switch that shows on or off.
 - The result has "Replay these, for fun" as a button under the share button, then a button for each of today's other games that is open and has no score yet. The result of another day offers today's games the same way.
 
-**Proposed 2027-01-01, asked for by Sunny**, for the evaluator to accept: more players should find and play the other games.
+**Accepted by the evaluator, 2027-01-01, asked for by Sunny**: more players should find and play the other games.
 
 - **The row of games** is four raised buttons, each with the game's name and its state: Play, Playing, Hole 4 (a nine left on the 4th), 16 putts, Locked, Example, or Learn for the Tutorial. Same place and order as before. Under 360 px "Famous putt" is "Famous", and a finished game drops its check.
 - **After a round** the day's other games come right under the share button, ahead of the replay, with a line over them: "1 of 3 played. The Major is open." This replaces the order in the amendment of 2026-12-31. With all three played the line gives the day's putts, and the button offers yesterday's nine, or the day before's when that one is played. Neither counts.
