@@ -1,6 +1,6 @@
 // Every sentence and number the page prints. No page access, so play.js, scripts/seo/prerender.mjs and
 // tests/parity.mjs all print the same words. analysis/023-nine-greens/export.py mirrors screen().
-import { FT, IN, LENGTHS, LEVELS, RH, RULES, breakIn, countRead, dayEntry, dayNumber, expectedPutts, famousLine, famousShift, gameRules, height, level, oneDecimal, onePuttPct, playsLikeFt, resultLine, rulesFor, sideWord, stateFromUrl, threePuttPct, tile } from "./greens.js";
+import { FT, IN, LENGTHS, LEVELS, RH, RULES, breakIn, countRead, dayEntry, dayNumber, expectedPutts, famousLine, famousShift, gameRules, height, level, oneDecimal, onePuttPct, playsLikeFt, resultLine, rulesFor, sideWord, stateFromUrl, sumLine, threePuttPct, tile } from "./greens.js";
 import { missFeet } from "./record.js";
 import { aimWords, moveWords } from "./cups.js";
 
@@ -174,6 +174,8 @@ export function facts({ putts, ones, left }) {
   return `<li><b>${putts}</b>putts</li><li><b>${ones}</b>one-putts</li>` +
     `<li><b>${left === null ? "None" : `${oneDecimal(left)} ft`}</b>${left === null ? "missed first putts" : "average miss"}</li>`;
 }
+/** The sum behind the level. `left` is null when every first putt went in. */
+export const addsUp = (mode, putts, left, rules) => keep(sumLine(mode, putts, left ?? 0, rules));
 export const famousFacts = (row) => `<li><b>${row.ft} ft</b>for ${row.for}</li><li><b>${nth(row.hole)}</b>at ${row.course}</li>`;
 
 /** First putts that fit the digits of an example round. They were never hit, so they sit where the middle number does: 1.5 feet away on average. */
@@ -225,26 +227,27 @@ const range = (a, b) => (a === b ? a : `${a} to ${b}`);
 
 const LEVEL_NAME = { scratch: "Scratch", "30+": "30+" };
 
-const MISSES = Array.from({ length: 31 }, (_, i) => i / 10); // feet a missed first putt can leave, past both ends of what moves a level
-
-/** The putts that give each level, over every famous putt that can end the nine and any misses: key -> { fewest, most }. */
-export function levelPutts(famous, rules = RULES.at(-1)) {
-  const got = new Map(LEVELS.map(([, , key]) => [key, []])), shifts = [...new Set(famous.map((p) => famousShift(p.ft)))];
-  for (let n = 9; n <= 40; n++) for (const key of new Set(shifts.flatMap((shift) => MISSES.map((ft) => level("regular", n, ft, shift, rules).key)))) got.get(key).push(n);
-  return new Map([...got].map(([key, ns]) => [key, { fewest: ns[0], most: ns.at(-1) }]));
+/** The scores that give each level in the regular nine, putts plus feet of average miss: key -> { low, high }, in tenths. */
+export function levelScores(rules = RULES.at(-1)) {
+  const got = new Map(LEVELS.map(([, , key]) => [key, null]));
+  for (let t = 90; t <= 400; t++) {
+    const { key } = level("regular", 9, (t - 90) / 10, 0, rules);
+    got.set(key, { low: got.get(key)?.low ?? t, high: t });
+  }
+  return got;
 }
 
-/** The scale, beside what real golfers of each level take from our first eight distances and a 6-footer. `famous` holds the putts of famous.json. */
-export function levelTable(famous) {
-  const putts = levelPutts(famous);
+/** The scale, beside the putts real golfers of each level take from our first eight distances and a 6-footer. */
+export function levelTable() {
+  const scores = levelScores(), tenths = (t) => oneDecimal(t / 10);
   const row = ([best, worst, key, name], i) => {
-    const { fewest, most } = putts.get(key), need = !i ? `${most} or fewer` : worst === null ? `${fewest} or more` : range(fewest, most);
+    const { low, high } = scores.get(key), need = !i ? `${tenths(high)} or less` : worst === null ? `${tenths(low)} or more` : range(tenths(low), tenths(high));
     const who = key === "tour" ? ["tour"] : best !== null && best >= 0 ? [best, worst] : null;
     const real = who ? range(...[who[0], who.at(-1)].map((w) => oneDecimal(expectedPutts("regular", w)))) : "No data";
     const title = LEVEL_NAME[key] ?? range(tile(best), tile(worst));
     return `<tr><th scope="row">${title}${name === title ? "" : `<small>${name}</small>`}</th>${td(need)}${td(real)}</tr>`;
   };
-  return `<thead><tr><th scope="col">Level</th><th scope="col">Putts here</th><th scope="col">Real golfers, estimate</th></tr></thead>\n<tbody>${LEVELS.map(row).join("\n")}</tbody>`;
+  return `<thead><tr><th scope="col">Level</th><th scope="col">Your score</th><th scope="col">Real putts, estimate</th></tr></thead>\n<tbody>${LEVELS.map(row).join("\n")}</tbody>`;
 }
 
 /** Expected putts for the Tour and every handicap from 0 to 30. */

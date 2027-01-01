@@ -1,7 +1,7 @@
 // What thumb.mjs and tune.mjs share: the greens, a fixed-seed random number, and the players who putt on them.
 // The players are guesses about people. No real thumb was measured.
 import { readFileSync, readdirSync } from "node:fs";
-import { FT, IN, breakIn, decodeNine, dotSpeed, famousShift, gameRules, height, playsLikeFt, roll, solve } from "../../site/nine-greens/greens.js";
+import { FT, IN, averageMiss, breakIn, decodeNine, dotSpeed, famousShift, gameRules, height, playsLikeFt, roll, solve } from "../../site/nine-greens/greens.js";
 import { pullAim } from "../../site/nine-greens/pull.js";
 
 const DATA = new URL("../../site/nine-greens/data/", import.meta.url);
@@ -107,7 +107,7 @@ export function playRound(holes, mode, p, rules, pull = pullAim) {
       ball = putt.lie;
     }
   }
-  return { card, putts: card.reduce((a, b) => a + b, 0), missFt: left.length ? mean(left) : null };
+  return { card, putts: card.reduce((a, b) => a + b, 0), missFt: averageMiss(left, rules), left };
 }
 
 /** Each nine of the calendar once, with how many days it is played. Hole 9 of the regular nine is that day's famous putt. */

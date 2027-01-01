@@ -9,8 +9,8 @@ import * as V from "./view.js";
 
 const $ = (id) => document.getElementById(id);
 const ENOUGH = 50; // rounds before the day's numbers say something
-/** The first day of new rules: some of its scores come from the old ones, so the page compares nobody. */
-const mixedDay = (day) => RULES.some((r) => r.key > 1 && r.from === day);
+/** The first day of easier putts: some of its scores come from the old ones, so the page compares nobody. */
+const mixedDay = (day) => RULES.some((r) => r.key > 1 && r.key === r.plays && r.from === day);
 const sum = (xs) => xs.reduce((a, b) => a + b, 0);
 const fill = (id, html) => {
   $(id).innerHTML = html;
@@ -26,7 +26,7 @@ const golferFor = (number, day, mode, scores) => playedLike(number, `${day}${mod
  * rules: the row of RULES the round was played by. A standing entry comes with its own.
  */
 export function showResult({ mode, day, course, nine, round, example, standing, note, friend, tint, rules }) {
-  const scores = round.holes.map((h) => h.n), famous = mode === "famous" ? nine.famous : null, missFt = example ? null : missFeet(round.holes);
+  const scores = round.holes.map((h) => h.n), famous = mode === "famous" ? nine.famous : null, left = missFeet(round.holes, rules), missFt = example ? null : left;
   const r = V.result({ mode, scores, missFt, course, shift: nine.shift, famous, rules });
   $("level").textContent = r.tile;
   $("level").classList.toggle("is-long", r.tile.length > 3);
@@ -41,7 +41,8 @@ export function showResult({ mode, day, course, nine, round, example, standing, 
     fill("like-name", likeLine(person));
     fill("like-how", `${person.known_for ? `<b>${person.known_for}.</b> ` : ""}${matchLine(person)}`);
   }
-  $("facts").innerHTML = famous ? V.famousFacts(famous) : V.facts({ ...r, left: missFeet(round.holes) });
+  $("facts").innerHTML = famous ? V.famousFacts(famous) : V.facts({ ...r, left });
+  fill("adds-up", famous ? "" : V.addsUp(mode, sum(scores), left, rules));
   fill("misses", famous ? "" : V.missLine(round.holes));
   fill("counted", V.keep(note));
   const match = friend && duel(standing?.s ?? scores, friend); // the round that counts meets the friend's

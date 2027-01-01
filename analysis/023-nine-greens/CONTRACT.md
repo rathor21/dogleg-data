@@ -53,6 +53,14 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - The line of help over a putt never names a side, a distance to aim or a straight putt. This drops the read in words past 50 feet from the third amendment.
 - Unchanged: the coaching in Practice, the count in How to play, "Show the line" once a round, the dot's own numbers, and the grade after a miss.
 
+**Amended 2027-01-01, the level adds up, proposed by the build session for the evaluator**, for a change Sunny asked for after a friend's round: 17 putts with a 2.3-foot average miss read 21, and 15 putts with 2.5 feet read 11. Sunny picked the sum below on 2027-01-01 and asked for it that day.
+
+- Row 3 of `RULES` is new, from 20270101. It putts as row 2 does. Its level is putts plus the average miss in feet, less 15, times 3. "The level" below has the rule and the reasons.
+- New: `average_miss`, `sum_line`, `scratch_score`, and `plays`, the key of the first row whose putts are as hard. "Your fewest putts yet" and the day without a rank go by `plays`, since a change of scale leaves putts comparable.
+- **Dropped for row 3, by Sunny's decision:** "a round with more putts never reads better than one with fewer". It now can, when its misses stopped closer. Rows 1 and 2 keep the old line, and so do the tests for them.
+- `shift` moves nothing under row 3. Everyone putts the same famous 9th, and a player can check the sum by hand.
+- The result prints the sum under the numbers: "17 putts + 2.3 ft = 19.3. Scratch is 15, and each point over it is 3 more."
+
 **Amended 2026-12-31, PR 1, proposed by the build session for the evaluator**, for the easier game Sunny asked for. The numbers of the new rules are row 2 of `RULES`, pinned at the gate on 2026-12-31.
 
 - "The rules of a round" below is new: two rows of rules, and which of them a round is played by. `rules_for` is new. `roll`, `solve` and `level` take a rule's values as last arguments. Left out, they are row 1's, so every older figure in this file stands.
@@ -153,14 +161,14 @@ An `h` in the address is ignored, like any unknown key.
 
 A row of `RULES` is `{key, from, stimp, gimmeFt, cup, ...}` and the points of the level scale. `stimp`, `gimmeFt` and `cup` hold a value for `regular` and one for `major`. Famous putts and Practice use `regular`. `cup` is a factor on the radius that catches the ball. Python has the same rows with the same keys.
 
-| | Row 1, from 20261230 | Row 2, from the day PR 1 goes live |
+| | Row 1, from 20261230 | Row 2, from 20261231. Row 3, from 20270101, has all of it but the scale |
 |---|---|---|
 | Stimp, regular and Major | 10, 12 | 9, 12 |
 | Gimme, regular and Major | 2 ft, none | 3 ft, none |
 | Cup, regular and Major | 1, 1 | 1.3 to 8 ft and less past that, 1 |
 | The pull | 22% of the view reaches the cup, and the line turns 0.6 as much as the pull | a longer pull and a finer line, by `pullAim` under row 2 |
 | Inches of aim for each arrow, by length | 1, 1.5, 2.5 | 1, 1.5, 2 |
-| The level scale | "The level" below | putts 9, 12, 13, 19 read -10, -5, 0, 30, in straight lines |
+| The level scale | "The level" below | putts 9, 12, 13, 19 read -10, -5, 0, 30, in straight lines. Row 3: the sum in "The level" |
 
 - **The gimme is 3 feet under row 2**, one length for every putt, in the regular nine, Famous putts and Practice. Sunny, 2026-12-31: "putter length is a typical gimme range so 3ft is good". A ball that stops 3 feet away or less is given and adds one putt. A round under row 1 keeps 2 feet. The dashed ring, the words after a hole, How to play and the fold on reading a green say the distance of the round on screen.
 - **The bigger cup** holds in full for a putt from 8 feet or less. From `d` feet past that the extra is `(8 / d)²` of it: 1.3 at 8 feet, 1.1 at 14 and 1.02 at 35. So a short putt is kinder than a real one and a long one is not. The size on the picture is the real hole's.
@@ -282,6 +290,22 @@ While one of these runs, `#game` has `data-show="fireworks"` or `data-show="open
 - The share card, the page's still and the home page's still show the view as players now see it.
 
 ### The level
+
+**Row 3, from 20270101:**
+
+```
+miss   = the average of min(6, feet) over the first putts that missed, to one decimal. Unknown is 1.5
+score  = putts + miss
+number = half up of 3 * (score - 15), or 3 * (score - 17) in The Major. At least -10. Past 30 it is None
+```
+
+- **Why the sum.** A player can work it out from the two numbers on the screen. Over 18,000 simulated rounds of the regular nine it gives the better of two players the better number 88.9% of the time, and row 2 does 87.6% (`scale.mjs`, `tuning/scale.csv`). Counting the miss twice gives 89.2%, too small a gain for a longer rule. The players are guesses about people.
+- **Why 15 and 3.** They are ours. They put a simulated expert's typical round at +2 and a beginner's at 15 (`tuning/scale_land.csv`). On 2027-01-01 the 12 rounds the score service had under row 2 averaged 17.9 putts, a putt worse than the simulated first-timer, and row 2 read three of them past 30. The service kept no misses, so these numbers want a second look once it has a few hundred rounds with them.
+- **Why 6 feet.** A round has about six missed first putts, so one is a sixth of the average. Without the limit one bad putt moves a round by several handicaps.
+- **Why one decimal.** The number on the tile has to match the sum on the screen.
+- More putts at the same miss never read better, and neither does a farther miss at the same putts.
+
+**Rows 1 and 2:**
 
 ```
 t = clamp((miss_ft - 0.9) / 1.2, 0, 1), or 0.5 when miss_ft is None

@@ -18,6 +18,8 @@ Sunny asked for this on 2026-12-30. It builds on [SPEC.md](SPEC.md) and [CONTRAC
 
 ## 1. The level
 
+Replaced on 2027-01-01 by putts plus average miss: [CONTRACT.md](CONTRACT.md), "The level". Older rounds keep this one.
+
 A handicap better than 0 is a "plus" handicap. Golfers write it +3. In code it is -3. The page prints `+3`.
 
 The putts and the average first-putt miss make one number, `x`, and a curve turns `x` into a handicap.

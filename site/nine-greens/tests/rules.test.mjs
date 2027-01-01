@@ -22,7 +22,7 @@ test("a day picks the last row that has started", () => {
     assert.ok(row.from > RULES[i].from && row.key > RULES[i].key, "the rows are out of order");
     assert.equal(rulesFor(dayBefore(row.from)).key, RULES[i].key);
     assert.equal(rulesFor(row.from).key, row.key);
-    assert.equal(rulesFor(dayAfter(row.from)).key, row.key);
+    assert.equal(rulesFor(RULES[i + 2] ? dayBefore(RULES[i + 2].from) : dayAfter(row.from)).key, row.key);
   });
   assert.equal(rulesFor("20991231").key, RULES.at(-1).key);
 });
@@ -57,6 +57,12 @@ test("a gimme is 3 feet from the second row on, and 2 before it", () => {
   assert.equal(G.rulesFor("20261230").gimmeFt.regular, 2);
   assert.equal(G.rulesFor("20991231", 2).gimmeFt.regular, 3);
   assert.equal(G.rulesFor("20991231", 2).gimmeFt.major, 0);
+});
+
+test("rows that share `plays` have the same putts, so their rounds compare", () => {
+  const putts = ({ stimp, gimmeFt, cup, countIn }) => JSON.stringify({ stimp, gimmeFt, cup, countIn });
+  for (const row of G.RULES) assert.equal(putts(row), putts(G.rulesFor("20991231", row.plays)), `row ${row.key}`);
+  assert.equal(G.rulesFor("20270101").plays, 2);
 });
 
 test("the newest rules are easier than the first", () => {

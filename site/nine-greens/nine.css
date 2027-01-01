@@ -223,6 +223,7 @@ html:has(.map-box[open]) { overflow: hidden; }
 .data.is-long th small { display: block; font-weight: 400; white-space: nowrap; }
 .data:not(.is-stack) th[scope="row"] { white-space: nowrap; }
 .data.is-tight-rows :where(th, td) { padding-block: 4px; }
+.data.is-levels :is(th, td) + td, .data.is-levels th + th { padding-inline: 6px 0; }
 .tints { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 8px; }
 .tints button { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 14px; border: 2px solid var(--line); border-radius: 4px; background: #fff; color: var(--ink); font-weight: 600; text-align: left; cursor: pointer; }
 .tints button[aria-pressed="true"] { border-color: var(--g); box-shadow: inset 0 0 0 2px var(--g); }

@@ -2,6 +2,7 @@
 
 import datetime as dt
 import json
+import math
 import os
 
 import pytest
@@ -30,10 +31,11 @@ def holes(name):
 def test_a_day_picks_the_last_row_that_has_started():
     assert len(g.RULES) >= 2 and g.RULES[1]["from"] >= "20261231"
     assert g.rules_for("20200101")["key"] == g.rules_for("20261230")["key"] == 1
-    for before, row in zip(g.RULES, g.RULES[1:]):
+    for before, row, after in zip(g.RULES, g.RULES[1:], (*g.RULES[2:], None)):
         assert before["from"] < row["from"] and before["key"] < row["key"]
         assert g.rules_for(shift_day(row["from"], -1))["key"] == before["key"]
-        assert g.rules_for(row["from"])["key"] == g.rules_for(shift_day(row["from"], 1))["key"] == row["key"]
+        last = shift_day(after["from"], -1) if after else shift_day(row["from"], 1)
+        assert g.rules_for(row["from"])["key"] == g.rules_for(last)["key"] == row["key"]
     assert g.rules_for("20991231")["key"] == newest()["key"]
 
 
@@ -75,8 +77,8 @@ def test_every_old_roll_stands(named):
 
 
 @pytest.mark.parametrize("mode", ["regular", "major"])
-def test_the_new_scale_keeps_its_order(mode):
-    rules, misses = newest(), (0, 0.9, 1.5, 2.1, 3)
+def test_the_scale_of_row_2_keeps_its_order(mode):
+    rules, misses = g.rules_for("20991231", 2), (0, 0.9, 1.5, 2.1, 3)
     for putts in range(9, 30):
         here = [order(g.level(mode, putts, ft, 0, rules)) for ft in misses]
         assert here == sorted(here), "a closer miss reads worse"
@@ -84,9 +86,51 @@ def test_the_new_scale_keeps_its_order(mode):
     assert g.level(mode, 81, None, 0, rules)["number"] is None
 
 
+@pytest.mark.parametrize("mode,putts,miss_ft,number", [
+    ("regular", 15, 2.5, 8), ("regular", 17, 2.3, 13), ("regular", 13, 2, 0), ("regular", 17, 2, 12), ("regular", 18, 2, 15), ("regular", 22, 3, 30),
+    ("regular", 12, 1, -6), ("regular", 9, None, -10), ("regular", 22, 3.2, None), ("regular", 18, None, 14), ("major", 15, 2, 0), ("major", 20, 4, 21)])
+def test_row_3_adds_the_putts_and_the_average_miss(mode, putts, miss_ft, number):
+    """Sunny, 2027-01-01: putts plus average miss in feet, less 15, times 3. The Major takes 17."""
+    for shift in (0, g.famous_shift(64)):  # everyone putts the same famous 9th, so it moves nobody
+        assert g.level(mode, putts, miss_ft, shift, g.rules_for("20270101"))["number"] == number
+
+
+@pytest.mark.parametrize("mode", ["regular", "major"])
+def test_row_3_never_rewards_a_worse_putt(mode):
+    rules, misses = g.rules_for("20991231", 3), [i / 20 for i in range(121)]
+    for putts in range(9, 30):
+        here = [order(g.level(mode, putts, ft, 0, rules)) for ft in misses]
+        assert here == sorted(here), "a closer miss reads worse"
+        assert all(a <= order(g.level(mode, putts + 1, ft, 0, rules)) for a, ft in zip(here, misses)), "a putt more reads better"
+
+
+def test_row_3_reads_the_miss_as_the_page_prints_it():
+    rules = g.rules_for("20991231", 3)
+    for i in range(600):
+        ft = i / 100
+        assert g.level("regular", 15, ft, 0, rules) == g.level("regular", 15, math.floor(ft * 10 + 0.5) / 10, 0, rules)
+
+
+def test_row_3_counts_no_miss_past_6_feet():
+    rules = g.rules_for("20991231", 3)
+    assert g.average_miss([2, 4, 30], rules) == 4 and g.average_miss([2, 4, 30]) == 12 and g.average_miss([], rules) is None
+
+
+def test_row_3_says_how_the_number_adds_up():
+    rules = g.rules_for("20991231", 3)
+    assert g.sum_line("regular", 17, 2.3, rules) == "17 putts + 2.3 ft = 19.3. Scratch is 15, and each point over it is 3 more."
+    assert g.sum_line("major", 14, 1.5, rules) == "14 putts + 1.5 ft = 15.5. Scratch is 17, and each point under it is 3 better."
+    assert g.sum_line("regular", 17, 2.3, g.rules_for("20991231", 2)) == ""
+
+
+def test_row_3_putts_like_row_2():
+    two, three = (g.rules_for("20991231", key) for key in (2, 3))
+    assert all(two[k] == three[k] for k in ("stimp", "gimmeFt", "cup", "countIn", "plays"))
+
+
 def test_the_names_all_have_a_place_on_the_new_scale():
     rules = newest()
-    names = {g.level("regular", putts, ft, 0, rules)["key"] for putts in range(9, 40) for ft in (0.5, 0.9, 1.2, 1.5, 1.8, 2.1)}
+    names = {g.level("regular", putts, ft, 0, rules)["key"] for putts in range(9, 40) for ft in (0.5, 0.9, 1.2, 1.5, 1.8, 2.1, 3, 4)}
     assert names >= {"tour", "1-5", "6-10", "11-15", "16-20", "21-25", "26-30", "30+"}
 
 

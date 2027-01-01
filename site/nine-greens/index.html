@@ -58,7 +58,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
       "url": "https://doglegdata.com/nine-greens/",
       "name": "Nine Greens: a free daily golf putting game \u00b7 Dogleg Data",
       "description": "Putt nine real greens a day in Nine Greens, a free golf game. End on a famous putt, get a handicap for your round, and see which golfer you putted like.",
-      "abstract": "Putt nine real greens in Nine Greens, a free daily game, and your round gets a handicap: 12 putts can read like a Tour pro, 13 like a scratch golfer, 17 like a 15 handicap and 20 is past 30. From eight of those distances and a 6-footer, a real 15 handicap takes about 16.7 putts, a scratch golfer 15.7, a 30 handicap 17.2 and a Tour pro 14.3, estimates from Arccos averages and PGA Tour shot data.",
+      "abstract": "Putt nine real greens in Nine Greens, a free daily game, and your round gets a handicap. Add your putts to your average miss in feet: 15 is a scratch golfer, 20 is a 15 handicap and 25 is a 30 handicap. From eight of those distances and a 6-footer, a real 15 handicap takes about 16.7 putts, a scratch golfer 15.7, a 30 handicap 17.2 and a Tour pro 14.3, estimates from Arccos averages and PGA Tour shot data.",
       "primaryImageOfPage": "https://doglegdata.com/nine-greens/share.png",
       "mainEntity": {
         "@id": "https://doglegdata.com/nine-greens/#game"
@@ -155,6 +155,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
             <p id="like-how"></p>
           </div>
           <ul class="facts is-three" id="facts"></ul>
+          <p id="adds-up"></p>
           <p id="rank-line" hidden></p>
           <button class="btn is-pink" type="button" id="share" data-copy="">Share my score</button>
           <p id="counted"></p>
@@ -291,7 +292,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
       <details class="fold" id="scoring"><summary>What counts, the streak and the rank</summary>
         <ul>
           <li><b>What counts.</b> Your first round of today's nine joins your record. The tutorial, a replay and another day's nine do not. A putt counts when you let go, so closing the page does not take it back.</li>
-          <li><b>The level</b> is for this one round. Fewer putts, lower handicap. Take complaints to the putter.</li>
+          <li><b>The level</b> is for this one round. Add your putts and your average miss in feet. 15 is scratch, and each point over it adds 3. Take complaints to the putter.</li>
           <li><b>The golfer</b> plays off a handicap near your level. The same level names another golfer on another day.</li>
           <li><b>The streak</b> counts the days you play today's nine. One missed day in any seven does not end it.</li>
           <li><b>The rank</b> compares today's rounds of this game. It starts at 50 rounds a day, and we show it to the better half of the field. Rounds with the same putts share a rank. Everyone else gets their rarest one-putt, or the day's average.</li>
@@ -324,24 +325,25 @@ greens.js is the model. The parts between "slot" comments and the search answers
 
       <details class="fold" id="by-handicap"><summary>The levels, and what real golfers take</summary>
         <p>The number is a handicap. Lower is better, and a golfer better than 0 has a plus handicap, written with a plus sign: +3 is three strokes better than scratch.</p>
-        <p>Your putts do most of the work. How far away your missed first putts stopped, on average, moves the level by less than one putt: 0.9 feet or closer helps the most, 2.1 feet or farther the least. The Major allows two putts more at every level. A famous putt on the last hole takes off what its length costs over the 6-footer it stands in for.</p>
+        <p><b>Add your putts and your average miss in feet.</b> A score of 15 is scratch. Each point over it adds 3 to the handicap, and each point under it takes off 3. So 17 putts and a 2-foot average miss make 19, which is a 12 handicap.</p>
+        <p>The average miss is how far from the hole your first putts stopped, over the ones that missed. No miss counts as more than 6 feet, so one bad putt does not sink a round. In The Major scratch is 17.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="The levels and the putts for each">
-          <table class="data is-long is-levels"><!-- slot:levels --><thead><tr><th scope="col">Level</th><th scope="col">Putts here</th><th scope="col">Real golfers, estimate</th></tr></thead>
-<tbody><tr><th scope="row">+10 to +8<small>The Cheat Code</small></th><td>11 or fewer</td><td>No data</td></tr>
-<tr><th scope="row">+7 to +4<small>Tour Pro</small></th><td>10 to 13</td><td>14.3</td></tr>
-<tr><th scope="row">+3 to +1<small>The Ringer</small></th><td>12 to 13</td><td>No data</td></tr>
-<tr><th scope="row">Scratch</th><td>13 to 14</td><td>15.7</td></tr>
-<tr><th scope="row">1 to 5<small>The Stick</small></th><td>13 to 15</td><td>15.7 to 16.0</td></tr>
-<tr><th scope="row">6 to 10<small>The Sandbagger</small></th><td>14 to 16</td><td>16.1 to 16.4</td></tr>
-<tr><th scope="row">11 to 15<small>The Weekend Warrior</small></th><td>15 to 17</td><td>16.5 to 16.7</td></tr>
-<tr><th scope="row">16 to 20<small>The Bogey Machine</small></th><td>16 to 18</td><td>16.7 to 16.9</td></tr>
-<tr><th scope="row">21 to 25<small>The Hack</small></th><td>17 to 19</td><td>16.9 to 17.1</td></tr>
-<tr><th scope="row">26 to 30<small>The Certified Hack</small></th><td>18 to 20</td><td>17.1 to 17.2</td></tr>
-<tr><th scope="row">30+<small>The Lawn Mower</small></th><td>19 or more</td><td>No data</td></tr></tbody><!-- /slot:levels --></table>
+          <table class="data is-long is-levels"><!-- slot:levels --><thead><tr><th scope="col">Level</th><th scope="col">Your score</th><th scope="col">Real putts, estimate</th></tr></thead>
+<tbody><tr><th scope="row">+10 to +8<small>The Cheat Code</small></th><td>12.4 or less</td><td>No data</td></tr>
+<tr><th scope="row">+7 to +4<small>Tour Pro</small></th><td>12.5 to 13.8</td><td>14.3</td></tr>
+<tr><th scope="row">+3 to +1<small>The Ringer</small></th><td>13.9 to 14.8</td><td>No data</td></tr>
+<tr><th scope="row">Scratch</th><td>14.9 to 15.1</td><td>15.7</td></tr>
+<tr><th scope="row">1 to 5<small>The Stick</small></th><td>15.2 to 16.8</td><td>15.7 to 16.0</td></tr>
+<tr><th scope="row">6 to 10<small>The Sandbagger</small></th><td>16.9 to 18.4</td><td>16.1 to 16.4</td></tr>
+<tr><th scope="row">11 to 15<small>The Weekend Warrior</small></th><td>18.5 to 20.1</td><td>16.5 to 16.7</td></tr>
+<tr><th scope="row">16 to 20<small>The Bogey Machine</small></th><td>20.2 to 21.8</td><td>16.7 to 16.9</td></tr>
+<tr><th scope="row">21 to 25<small>The Hack</small></th><td>21.9 to 23.4</td><td>16.9 to 17.1</td></tr>
+<tr><th scope="row">26 to 30<small>The Certified Hack</small></th><td>23.5 to 25.1</td><td>17.1 to 17.2</td></tr>
+<tr><th scope="row">30+<small>The Lawn Mower</small></th><td>25.2 or more</td><td>No data</td></tr></tbody><!-- /slot:levels --></table>
         </div>
-        <p><b>The scale is ours.</b> This game is easier than a real green, so the putts real golfers take do not set it. Thirteen putts is scratch. From there each putt more adds five handicaps. One putt fewer takes off five, and the next three take off five between them.</p>
-        <p><b>How we set it.</b> With simulated players, not real ones. One who sees half the break takes about 17 putts and most often lands from 16 to 25. One who reads nearly all of it takes about 12, and most often lands on Tour Pro.</p>
-        <p><b>Rounds before December 31, 2026</b> had faster greens and a shorter gimme. They keep the level they got.</p>
+        <p><b>The scale is ours.</b> This game is easier than a real green, so the putts real golfers take do not set it.</p>
+        <p><b>How we set it.</b> With simulated players, not real ones. One who sees half the break takes about 17 putts and most often lands from 11 to 15. One who reads nearly all of it takes about 12, and most often lands on Tour Pro.</p>
+        <p><b>Older rounds keep the level they got.</b> Before January 1, 2027 the putts set the level and the misses moved it by less than one putt. Before December 31, 2026 the greens were also faster and the gimme shorter.</p>
         <h3>What real golfers take</h3>
         <p><b>Every number here is an estimate,</b> from Arccos averages and PGA Tour shot data. No source prints three-putts from 20 feet and out past a 15 handicap, so the figures from 16 to 30 are likely low. By these figures a 30 handicap takes only <!-- slot:gap -->0.5<!-- /slot:gap --> putts more than a 15. The Major's figures come from greens of normal speed.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Putts for nine holes by handicap, an estimate">
@@ -631,23 +633,23 @@ greens.js is the model. The parts between "slot" comments and the search answers
 <!-- Generated by scripts/seo/prerender.mjs from this page's own model. Edit the script and rerun it; hand edits here are overwritten. -->
 <section class="answers" id="answers" aria-labelledby="answers-h">
   <h2 id="answers-h">What handicap do you putt like?</h2>
-  <p class="answers-lead">Putt nine real greens in Nine Greens, a free daily game, and your round gets a handicap: 12 putts can read like a Tour pro, 13 like a scratch golfer, 17 like a 15 handicap and 20 is past 30. From eight of those distances and a 6-footer, a real 15 handicap takes about 16.7 putts, a scratch golfer 15.7, a 30 handicap 17.2 and a Tour pro 14.3, estimates from Arccos averages and PGA Tour shot data.</p>
+  <p class="answers-lead">Putt nine real greens in Nine Greens, a free daily game, and your round gets a handicap. Add your putts to your average miss in feet: 15 is a scratch golfer, 20 is a 15 handicap and 25 is a 30 handicap. From eight of those distances and a 6-footer, a real 15 handicap takes about 16.7 putts, a scratch golfer 15.7, a 30 handicap 17.2 and a Tour pro 14.3, estimates from Arccos averages and PGA Tour shot data.</p>
   <h3>The levels in Nine Greens</h3>
   <div class="table-wrap" tabindex="0" role="region" aria-labelledby="answers-cap">
     <table class="data is-long">
-<caption id="answers-cap">Putts for nine greens, beside what real golfers of that level take from eight of those distances and a 6-footer. A plus handicap is better than 0. The last column is an estimate.</caption>
-<thead><tr><th scope="col">Level</th><th scope="col">Putts here</th><th scope="col">Real golfers, estimate</th></tr></thead>
-<tbody><tr><th scope="row">+10 to +8<small>The Cheat Code</small></th><td>11 or fewer</td><td>No data</td></tr>
-<tr><th scope="row">+7 to +4<small>Tour Pro</small></th><td>10 to 13</td><td>14.3</td></tr>
-<tr><th scope="row">+3 to +1<small>The Ringer</small></th><td>12 to 13</td><td>No data</td></tr>
-<tr><th scope="row">Scratch</th><td>13 to 14</td><td>15.7</td></tr>
-<tr><th scope="row">1 to 5<small>The Stick</small></th><td>13 to 15</td><td>15.7 to 16.0</td></tr>
-<tr><th scope="row">6 to 10<small>The Sandbagger</small></th><td>14 to 16</td><td>16.1 to 16.4</td></tr>
-<tr><th scope="row">11 to 15<small>The Weekend Warrior</small></th><td>15 to 17</td><td>16.5 to 16.7</td></tr>
-<tr><th scope="row">16 to 20<small>The Bogey Machine</small></th><td>16 to 18</td><td>16.7 to 16.9</td></tr>
-<tr><th scope="row">21 to 25<small>The Hack</small></th><td>17 to 19</td><td>16.9 to 17.1</td></tr>
-<tr><th scope="row">26 to 30<small>The Certified Hack</small></th><td>18 to 20</td><td>17.1 to 17.2</td></tr>
-<tr><th scope="row">30+<small>The Lawn Mower</small></th><td>19 or more</td><td>No data</td></tr></tbody>
+<caption id="answers-cap">Putts on nine greens plus the average miss in feet, beside the putts real golfers of that level take from eight of those distances and a 6-footer. A plus handicap is better than 0. The last column is an estimate.</caption>
+<thead><tr><th scope="col">Level</th><th scope="col">Your score</th><th scope="col">Real putts, estimate</th></tr></thead>
+<tbody><tr><th scope="row">+10 to +8<small>The Cheat Code</small></th><td>12.4 or less</td><td>No data</td></tr>
+<tr><th scope="row">+7 to +4<small>Tour Pro</small></th><td>12.5 to 13.8</td><td>14.3</td></tr>
+<tr><th scope="row">+3 to +1<small>The Ringer</small></th><td>13.9 to 14.8</td><td>No data</td></tr>
+<tr><th scope="row">Scratch</th><td>14.9 to 15.1</td><td>15.7</td></tr>
+<tr><th scope="row">1 to 5<small>The Stick</small></th><td>15.2 to 16.8</td><td>15.7 to 16.0</td></tr>
+<tr><th scope="row">6 to 10<small>The Sandbagger</small></th><td>16.9 to 18.4</td><td>16.1 to 16.4</td></tr>
+<tr><th scope="row">11 to 15<small>The Weekend Warrior</small></th><td>18.5 to 20.1</td><td>16.5 to 16.7</td></tr>
+<tr><th scope="row">16 to 20<small>The Bogey Machine</small></th><td>20.2 to 21.8</td><td>16.7 to 16.9</td></tr>
+<tr><th scope="row">21 to 25<small>The Hack</small></th><td>21.9 to 23.4</td><td>16.9 to 17.1</td></tr>
+<tr><th scope="row">26 to 30<small>The Certified Hack</small></th><td>23.5 to 25.1</td><td>17.1 to 17.2</td></tr>
+<tr><th scope="row">30+<small>The Lawn Mower</small></th><td>25.2 or more</td><td>No data</td></tr></tbody>
     </table>
   </div>
   <h3>How many putts real golfers take, by handicap</h3>

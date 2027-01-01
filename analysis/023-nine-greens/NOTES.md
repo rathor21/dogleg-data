@@ -143,6 +143,12 @@ Cut to the lesson. The full text is in this file's history, at `8043cef`.
 - The tutorial dropped the count of the arrows. It took four lines, and a new player needs three moves first. The ring still sits where the count says to aim, so `test_practice_goes_in_when_the_player_follows_the_coaching` still holds it.
 - The mode is still `practice` in the code, the address and the daily counts, so old links work and the counts stay comparable.
 
+## The level adds up, 2027-01-01
+
+- Sunny's friend asked why 21 and not 11 with two putts more and a closer miss. The code was right: a putt was worth 5, and both misses were past the 2.1 feet where a miss stopped counting. The rule was the fault, since the page printed a number that no longer moved the answer.
+- Row 3 is putts plus average miss. Their rounds read 13 and 8 on it. `scale.mjs` compares it with the older scales, and `tuning/scale.csv` has the figures.
+- A test took each row of rules to last two days. Row 2 lasted one.
+
 ## After the check of #258, 2026-12-31
 
 - The Famous putt button broke "12 feet" in two on phones: `puttLine` went on the page without `keep()`. It has it now. Do not use a no-break space there: the page reads it back as `&nbsp;`, so `showNext` would make the buttons again each time and lose the keyboard's place.
