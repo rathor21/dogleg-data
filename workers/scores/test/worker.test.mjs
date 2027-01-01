@@ -331,7 +331,7 @@ test("a bad extra never loses the round, and nothing of it is kept", async () =>
     assert.deepEqual([res.status, got.counted, kept(env)], [200, true, [NONE]], JSON.stringify(extra));
   }
   const endless = setup();
-  await send(endless, JSON.stringify(round()).replace("}", ',"extra":{"rules":2,"miss_ft":1e999}}'));
+  await send(endless, `${JSON.stringify(round()).slice(0, -1)},"extra":{"rules":2,"miss_ft":1e999}}`);
   assert.deepEqual(kept(endless), [NONE]);
   const famous = setup();
   await send(famous, round({ mode: "famous", scores: [1], extra: { rules: 2, level: 4 } }));
