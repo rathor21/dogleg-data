@@ -3,7 +3,7 @@ import { RULES, dayEntry, rankLine, shareLink, shareText, topShare } from "./gre
 import { stopsPicture } from "./maps.js";
 import { likeLine, matchLine, playedLike } from "./people.js";
 import { PLACES } from "./places.js";
-import { TINTS, badges, missFeet, newBadges, stats, streakLine } from "./record.js";
+import { TINTS, badges, missFeet, newBadges, nextColorLine, stats, streakLine } from "./record.js";
 import { setShare } from "./share.js";
 import { crowd, duel, rarest, tomorrowLine } from "./versus.js";
 import * as V from "./view.js";
@@ -104,20 +104,35 @@ export function tick({ calendar, rows, today, mode }) {
 // In the order they are offered.
 const GAMES = { regular: ["Today's nine", "./"], famous: ["Famous putt", "?m=famous"], major: ["The Major", "?m=major"] };
 
-/** What comes next: tomorrow's course, the streak, what the round opened, a replay, and each of today's games that is open and has no score yet.
+const PAST_DAYS = 2; // as far back as the browser keeps what was played
+
+/** The newest nine of the last days with no score here, or null. It never counts, so it is for a player with no game left today. */
+function catchUp(memory, calendar, today) {
+  const day = Array.from({ length: PAST_DAYS }, (_, i) => dayOf(new Date(+today.slice(0, 4), today.slice(4, 6) - 1, +today.slice(6) - 1 - i))).find((d) => d >= calendar.days[0].date && memory.done(d, "regular") === null);
+  return day && { day, course: dayEntry(calendar, day)?.course ?? "Nine courses" };
+}
+
+/** What comes next: each of today's games that is open and has no score yet, then a replay, tomorrow's course, the streak and what the round opened.
  *  `best` is true for the fewest putts so far. `news` is false while the service may still send older rounds, which could have earned the badges before. */
 export function showNext({ memory, calendar, rows, mode, day, today, example, news, best }) {
   const now = day === today && !example, { list, before } = memory;
   if (now) tick({ calendar, rows, today, mode });
   $("tomorrow").hidden = !now;
   fill("streak", now ? V.keep(streakLine(list, today, before)) : "");
+  fill("next-color", now ? V.keep(nextColorLine(list, today, before)) : "");
   const [had, has] = [list.filter((e) => e.d !== day || e.m !== mode), list].map((l) => ({ badges: badges(l, { calendar, before }), days: stats(l, today, before).longest }));
   const tint = TINTS.findLast((t) => t.days > had.days && t.days <= has.days), won = newBadges(had.badges, has.badges);
   fill("opened", news && now ? [best ? V.BEST : "", won.length ? V.badgeLine(won) : "", tint ? V.unlockLine(tint) : ""].filter(Boolean).map((l) => `<span>${l}</span>`).join("") : "");
   const entry = dayEntry(calendar, today), putt = rows.get(entry?.famous), open = { regular: true, famous: Boolean(putt), major: memory.done(today, "regular") !== null };
-  const about = { regular: entry?.course ?? "Nine greens, nine courses", famous: putt && V.keep(V.puttLine(putt)), major: "Fast, no gimmes" };
+  const about = { regular: entry?.course ?? "Nine greens, nine courses", famous: putt && V.keep(V.puttLine(putt)), major: "Faster greens" };
   const left = Object.keys(GAMES).filter((m) => !(now && m === mode) && open[m] && memory.done(today, m) === null), next = now || left.length ? left : ["regular"]; // another day's result always has a way back
-  const html = next.map((m) => `<a href="${GAMES[m][1]}"${now ? ` data-mode="${m}"` : ""}><b>${GAMES[m][0]}</b><span>${about[m]}</span></a>`).join("");
+  const all = Object.keys(GAMES).filter((m) => m !== "famous" || putt), todo = all.filter((m) => memory.done(today, m) === null), past = todo.length ? null : catchUp(memory, calendar, today);
+  const links = next.map((m) => `<a href="${GAMES[m][1]}"${now ? ` data-mode="${m}"` : ""}><b>${GAMES[m][0]}</b><span>${about[m]}</span></a>`);
+  if (past) links.push(`<a href="?d=${past.day}"><b>${V.pastNine(past.day, today)}</b><span>${past.course}, for fun</span></a>`);
+  const line = now ? V.keep(V.dayLine({ left: todo.length, of: all.length, opened: mode === "regular" && todo.includes("major"), putts: sum(all.map((m) => memory.done(today, m) ?? 0)) })) : "";
+  const pips = now ? `<span class="pips" aria-hidden="true">${all.map((m) => `<i${todo.includes(m) ? "" : ' class="is-done"'}></i>`).join("")}</span>` : "";
+  const html = (line && `<p>${pips}<span>${line}</span></p>`) + links.join("");
+  $("other-day").classList.toggle("is-spare", Boolean(past)); // the button above goes there
   if (html !== $("onward").innerHTML) fill("onward", html); // the same buttons keep the keyboard's place
   $("again").hidden = example;
   $("again").textContent = mode === "famous" ? "Replay it, for fun" : "Replay these, for fun";

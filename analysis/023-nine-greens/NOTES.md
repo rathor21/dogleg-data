@@ -162,3 +162,11 @@ Cut to the lesson. The full text is in this file's history, at `8043cef`.
 - Safari takes a picture only as a promise handed over during the tap, so `share.js` awaits nothing before `clipboard.write`. Where the clipboard takes no picture, the box says to press and hold it. A phone also gets "Send the picture", which opens the share sheet with the picture and the friend's link.
 - `scripts/design/nine-greens-share-check.mjs` reads the real clipboard. Planted faults it caught: words on the clipboard in place of the picture, and `dd.js` copying at the same time.
 - Not verified: a real iPhone, a paste into iMessage or Messenger, and the browsers inside X and Facebook.
+
+## Getting people to the other games, 2027-01-01
+
+- Sunny: the buttons for the games do not read as buttons or as games, and a player who finishes today's nine should be asked to play the famous putt or The Major. New tools are on hold; the game is the focus.
+- **Where we stood**, from the tally and the score service on 2027-01-01, about three days in, our own visits among them. 116 views of the page, 57 starts of any game, 26 of them today's nine, 16 of those finished. 12 players: 7 played a famous putt, 4 The Major, 5 neither. 2 shares. Too few to rank anything. About half the views led to no putt, some of them by players back to look at a result.
+- **What we expect to move:** starts for each view of the page (the ghost thumb), famous and Major starts for each finished nine (the row and the buttons under the result), and players with a second day (the next color). Read them on the Monday scoreboard once 30 players finish a nine in a week.
+- The old bar used the switch part from `dd.css`, which everywhere else picks a setting. That is why it read as tabs.
+- `done` keeps three days, so the older nines on offer stop at the day before yesterday. Going further back would offer a nine again after it was played.

@@ -148,6 +148,7 @@ export function badges(list, { calendar = null, before = null } = {}) {
   const n = regular.length + (before?.regular?.rounds ?? 0), { have, of } = collections(rounds, calendar, null).courses;
   return [
     ["first-tee", "First Tee Jitters", "Finish today's nine for a score that counts.", n, 1],
+    ["hat-trick", "Hat Trick", "Play all three games in one day. Cancel your meetings.", Math.max(0, ...[...new Set(rounds.map((e) => e.d))].map((d) => rounds.filter((e) => e.d === d).length)), 3],
     ["regular", "The Regular", "Play today's nine on 10 days. The starter knows your name.", n, 10],
     ["season-ticket", "Season Ticket", "Play today's nine on 50 days. They gave you a locker.", n, 50],
     ["fixture", "Part of the Furniture", "Play today's nine on 100 days. The crew mows around you.", n, 100],
@@ -242,6 +243,14 @@ export function monthPanel(list, today, month = today.slice(0, 6)) {
 export function streakLine(list, today, before) {
   const { streak, rounds } = stats(list, today, before);
   return streak > 1 ? `Your streak: ${streak} days.` : rounds ? `${count(rounds, "round")} played.` : "";
+}
+
+/** The next color a streak opens, and how near it is. "" once every color is open. */
+export function nextColorLine(list, today, before) {
+  const { streak, longest } = stats(list, today, before), next = TINTS.find((t) => t.days > longest);
+  if (!next || !streak) return "";
+  const days = next.days - streak, prize = `the ${next.name.toLowerCase()} ball and flag`;
+  return days === 1 ? `Play tomorrow to open ${prize}.` : `Play ${days} more days in a row to open ${prize}.`;
 }
 
 /** The "Your record" block. `month` is "202612" and starts at this month. */

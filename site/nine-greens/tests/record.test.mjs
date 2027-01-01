@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { badgePanel, badges, collectionPanel, collections, mergeHistory, monthPanel, newBadges, readList, recordPanel, stats, streakLine } from "../record.js";
+import { badgePanel, badges, collectionPanel, collections, mergeHistory, monthPanel, newBadges, nextColorLine, readList, recordPanel, stats, streakLine } from "../record.js";
 import { crowd, duel, duelIntro, nextIn, rarest, readCard, tomorrowLine } from "../versus.js";
 
 const TWOS = [2, 2, 2, 2, 2, 2, 2, 2, 2];
@@ -293,4 +293,19 @@ test("tomorrow's line names the course, the city and the time left", () => {
   assert.equal(tomorrowLine({ course: "Torrey Pines South" }, null, now), "Tomorrow: Torrey Pines South. Opens in 5 h 12 min.");
   assert.equal(tomorrowLine({ course: null }, null, now), "Tomorrow: nine greens from nine courses. Opens in 5 h 12 min.");
   assert.equal(tomorrowLine(null, null, now), "Next nine in 5 h 12 min.");
+});
+
+test("the next color is a goal a player can count", () => {
+  const today = "20270110", line = (days) => nextColorLine(Array.from({ length: days }, (_, i) => nine(dayAfter(today, i - days + 1))), today);
+  assert.equal(line(0), "");
+  assert.equal(line(1), "Play 2 more days in a row to open the yellow ball and flag.");
+  assert.equal(line(2), "Play tomorrow to open the yellow ball and flag.");
+  assert.equal(line(3), "Play 4 more days in a row to open the blue ball and flag.");
+  assert.equal(line(30), "");
+});
+
+test("the hat trick takes all three games on one day", () => {
+  const of = (...rounds) => badge(badges(rounds, { calendar: calendar() }), "hat-trick"), major = (d) => ({ ...nine(d), m: "major" }), one = (d) => ({ d, m: "famous", s: [2], h: null });
+  assert.equal(of(nine("20270110"), major("20270110"), one("20270111")).have, 2);
+  assert.ok(of(nine("20270110"), major("20270110"), one("20270110")).earned);
 });

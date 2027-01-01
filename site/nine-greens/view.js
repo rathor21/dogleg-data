@@ -35,6 +35,26 @@ export function status({ mode, course, day, today, standing = null, friend = "",
   return `${dare}<b>This one counts.</b>${friend ? "" : ` ${what}`}`;
 }
 
+/** What the button of a game says: the state picks its look, the words say it too. `putts` is today's finished round or null, `holes` and `strokes`
+ *  how far one under way has come. */
+export function gameState({ mode, on, putts = null, holes = 0, strokes = 0, locked = false, example = false }) {
+  if (locked) return { state: "locked", words: "Locked" };
+  if (on && example) return { state: "on", words: "Example" };
+  if (putts !== null) return { state: "done", words: count(putts, "putt") };
+  if (on) return { state: "on", words: "Playing" };
+  if (mode === "practice") return { state: "play", words: "Learn" };
+  return { state: "play", words: holes ? `Hole ${holes + 1}` : strokes ? "Go on" : "Play" };
+}
+
+/** The line over the buttons to the next games. `left` counts today's games with no score yet, of `of`. `opened` is true when today's nine has just opened The Major. */
+export function dayLine({ left, of, opened = false, putts = 0 }) {
+  if (!left) return `<b>All ${of} played today:</b> ${count(putts, "putt")}.`;
+  return `<b>${of - left} of ${of} played.</b> ${opened ? "The Major is open." : left === 1 ? "One to go." : `${left} to go.`}`;
+}
+
+/** An older nine, for a player with no game left today. */
+export const pastNine = (day, today) => `${dayNumber(today) - dayNumber(day) === 1 ? "Yesterday" : WEEKDAYS[dayNumber(day) % 7]}'s nine`;
+
 /** A hole's number on the card. A famous putt keeps the place of the hole it stands in for: `number` is the hole it was hit on, `card` the one here. */
 export const onCard = (hole) => hole.card ?? hole.number;
 

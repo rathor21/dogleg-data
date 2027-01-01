@@ -91,6 +91,14 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - "Show the line" is the **Start line hint**. It says "1 time use", then "Used this round", and stands apart from the switches. Colors and Grid carry a switch that shows on or off.
 - The result has "Replay these, for fun" as a button under the share button, then a button for each of today's other games that is open and has no score yet. The result of another day offers today's games the same way.
 
+**Proposed 2027-01-01, asked for by Sunny**, for the evaluator to accept: more players should find and play the other games.
+
+- **The row of games** is four raised buttons, each with the game's name and its state: Play, Playing, Hole 4 (a nine left on the 4th), 16 putts, Locked, Example, or Learn for the Tutorial. Same place and order as before. Under 360 px "Famous putt" is "Famous", and a finished game drops its check.
+- **After a round** the day's other games come right under the share button, ahead of the replay, with a line over them: "1 of 3 played. The Major is open." This replaces the order in the amendment of 2026-12-31. With all three played the line gives the day's putts, and the button offers yesterday's nine, or the day before's when that one is played. Neither counts.
+- **The ghost thumb** (`demo.js`) shows the pull before the first putt of a player who has never finished a nine or the tutorial. It is no putt, and nothing is saved or counted. A touch or a key ends it. It comes back 2.6 seconds after one that made no putt. Reduced motion leaves it out.
+- **The next color.** Under the streak: "Play 2 more days in a row to open the yellow ball and flag." Gone when every color is open.
+- **Hat Trick**, a badge for all three games on one day.
+
 ## Corrections to the spec
 
 1. **Expected putts above a 10 handicap.** The spec's table (16.73 / 16.93 / 17.18 / 17.24 at 15 to 30) does not follow from the rule it states. The source for three-putts from 20 feet and out (015 S11) prints three groups, 1-5, 6-10 and 11-15, and says "not given" past 15. The rule is now: put each group at its middle (3, 8, 13), draw straight lines between them, and hold the end values outside. The table under "Reference values" replaces the spec's.
