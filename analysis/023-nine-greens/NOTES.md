@@ -114,7 +114,6 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 
 - Sunny's friend asked why 21 and not 11 with two putts more and a closer miss. The code was right: a putt was worth 5, and both misses were past the 2.1 feet where a miss stopped counting. The rule was the fault, since the page printed a number that no longer moved the answer.
 - Row 3 is putts plus average miss. Their rounds read 13 and 8 on it. `scale.mjs` compares it with the older scales, and `tuning/scale.csv` has the figures.
-- A test took each row of rules to last two days. Row 2 lasted one.
 
 ## After the check of #258, 2026-12-31
 
@@ -135,6 +134,7 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 - **What we expect to move:** starts for each view of the page (the ghost thumb), famous and Major starts for each finished nine (the row and the buttons under the result), and players with a second day (the next color). Read them on the Monday scoreboard once 30 players finish a nine in a week.
 - The old bar used the switch part from `dd.css`, which everywhere else picks a setting. That is why it read as tabs.
 - `done` keeps three days, so the older nines on offer stop at the day before yesterday. Going further back would offer a nine again after it was played.
+- Conductor, the three notes from the gate on #270. **Before the fonts load:** the names used a wider font and ran up to 47 px past their buttons on a phone. A stand-in at 58% is as wide as League Gothic. **Held sideways:** the first putt left 47 px blank over the row of games. It now starts right under the green. Its states still need a flick, since showing them would take 57 px of the green's 330. **The laptop's first help line was right.** It says "Drag back" and names the keys when the browser reports a mouse. Headless Chrome reports none without `--blink-settings`, as in `page.mjs`.
 
 ## One version for each deploy, 2027-01-01
 
