@@ -108,7 +108,8 @@ const eachHole = (test) => HOLES.map((h) => `(substr(scores, ${h}, 1) ${test})`)
 
 const GROUPS = `
   SELECT mode, rules, count(*) AS rounds, count(DISTINCT player) AS players,
-    avg(miss_ft) AS miss_ft, sum(length(scores)) AS holes,
+    avg(miss_ft) AS miss_ft, count(miss_ft) AS missed, count(DISTINCT CASE WHEN miss_ft IS NOT NULL THEN player END) AS missers,
+    sum(length(scores)) AS holes,
     sum(${eachHole("= '1'")}) AS ones, sum(${eachHole(">= '3'")}) AS threes
   FROM rounds GROUP BY mode, rules`;
 
@@ -131,6 +132,7 @@ const LENGTHS = `
   )
   SELECT mode, rules, ft, count(DISTINCT player || day) AS rounds, count(DISTINCT player) AS players,
     count(*) AS holes, sum(putts) AS putts, sum(putts = 1) AS ones, sum(putts >= 3) AS threes, sum(NOT holed) AS misses,
+    count(DISTINCT CASE WHEN NOT holed THEN player END) AS missers,
     avg(CASE WHEN NOT holed THEN sqrt(past * past + wide * wide) END) AS leave_ft, sum(NOT holed AND past < 0) AS short
   FROM firsts GROUP BY mode, rules, ft ORDER BY ft`;
 
@@ -349,28 +351,33 @@ async function makeStats(db, now) {
 }
 
 const to3 = (x) => (x === null ? null : Math.round(x * 1000) / 1000);
-const bigEnough = (g) => g.rounds >= LEAST_ROUNDS && g.players >= LEAST_PLAYERS;
+const bigEnough = ({ rounds, players }) => rounds >= LEAST_ROUNDS && players >= LEAST_PLAYERS;
 
 /** The answer to /stats from the rows of GROUPS, SPREADS and LENGTHS. */
 function statsFrom(groups, spreads, lengths) {
   const [kept, small] = [groups.filter(bigEnough), groups.filter((g) => !bigEnough(g))];
   const isIn = (g) => (row) => row.mode === g.mode && row.rules === g.rules;
-  const spread = (g, of) => Object.fromEntries(spreads.filter(isIn(g)).filter((s) => s.spread === of).map((s) => [s.at, s.n]));
+  const group = (g) => {
+    const mine = spreads.filter(isIn(g)), spread = (of) => Object.fromEntries(mine.filter((s) => s.spread === of).map((s) => [s.at, s.n]));
+    const missed = bigEnough({ rounds: g.missed, players: g.missers });
+    return {
+      mode: g.mode, rules: g.rules, rounds: g.rounds, players: g.players,
+      putts: spread("putts"), levels: spread("level"), miss_ft: missed ? spread("miss") : {}, average_miss_ft: missed ? to3(g.miss_ft) : null,
+      one_putt_rate: to3(g.ones / g.holes), three_putt_rate: to3(g.threes / g.holes),
+      lengths: lengths.filter(isIn(g)).filter(bigEnough).map(length),
+    };
+  };
+  const length = (l) => {
+    const missed = bigEnough({ rounds: l.misses, players: l.missers });
+    return {
+      ft: l.ft, rounds: l.rounds, players: l.players, misses: l.misses,
+      average_putts: to3(l.putts / l.holes), one_putt_rate: to3(l.ones / l.holes), three_putt_rate: to3(l.threes / l.holes),
+      leave_ft: missed ? to3(l.leave_ft) : null, short_rate: missed ? to3(l.short / l.misses) : null,
+    };
+  };
   return {
     made: null,
-    groups: kept.map((g) => ({
-      mode: g.mode, rules: g.rules, rounds: g.rounds, players: g.players,
-      putts: spread(g, "putts"), levels: spread(g, "level"), miss_ft: spread(g, "miss"),
-      average_miss_ft: to3(g.miss_ft), one_putt_rate: to3(g.ones / g.holes), three_putt_rate: to3(g.threes / g.holes),
-      lengths: lengths.filter(isIn(g)).filter(bigEnough).map((l) => {
-        const missed = l.misses >= LEAST_ROUNDS;
-        return {
-          ft: l.ft, rounds: l.rounds, players: l.players, misses: l.misses,
-          average_putts: to3(l.putts / l.holes), one_putt_rate: to3(l.ones / l.holes), three_putt_rate: to3(l.threes / l.holes),
-          leave_ft: missed ? to3(l.leave_ft) : null, short_rate: missed ? to3(l.short / l.misses) : null,
-        };
-      }),
-    })),
+    groups: kept.map(group),
     left_out: {
       groups: small.length, rounds: small.reduce((n, g) => n + g.rounds, 0),
       lengths: lengths.filter((l) => !bigEnough(l) && kept.some((g) => isIn(g)(l))).length,

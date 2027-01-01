@@ -1,14 +1,16 @@
 # Score service for Nine Greens
 
-Live since 2026-12-30, 04:11 UTC, with Sunny's go-ahead. The database id is in `wrangler.jsonc`. To ship a change, run steps 1, 2 and 6 of the setup.
+Live since 2026-12-30, 04:11 UTC, with Sunny's go-ahead. The database id is in `wrangler.jsonc`. To ship a change, run steps 1, 2 and 6 of the setup. When the change has a new file in `migrations/`, run step 5 before step 6.
 
 A Cloudflare Worker with a D1 database at `scores.doglegdata.com`. After a round that counts, the game sends it here. The service keeps one round a day for each player and mode, and answers with the day's totals and that player's past rounds. The page turns them into "Top 5% of players today", the chart of everyone's putts and the player's record.
 
 It deploys apart from the site, as the X relay does, so a fault here cannot take a page down. The rules come from [SPEC_2.md](../../analysis/023-nine-greens/SPEC_2.md), section 3, and [CONTRACT.md](../../analysis/023-nine-greens/CONTRACT.md), "The score service".
 
+The service also keeps what the page worked out about the round: its level, its misses, its time and each first putt. We use that to tune the scoring and to find what is worth a post or a page. `GET /stats` gives it back as totals over many players.
+
 ## API
 
-Both paths take a JSON `POST` from `https://doglegdata.com` or `https://www.doglegdata.com`, with credentials included.
+`/round` and `/forget` take a JSON `POST` from `https://doglegdata.com` or `https://www.doglegdata.com`, with credentials included.
 
 ### `POST /round`
 
@@ -19,6 +21,24 @@ Both paths take a JSON `POST` from `https://doglegdata.com` or `https://www.dogl
 - `day` is yesterday, today or tomorrow in UTC.
 - `mode` is `regular` or `major` with nine scores, or `famous` with one. Each score is 1 to 9.
 - `player` is the random id the browser made: 16 to 64 letters, digits, `-` or `_`.
+- `extra` is optional, and the answer is the same with it or without it:
+
+```json
+"extra": { "rules": 2, "level": 8, "miss_ft": 1.94, "secs": 212,
+  "detail": [[8, 0, 0, 1, null, null], [14, 1.24, 2.46, 0, -0.28, 19.45], ...] }
+```
+
+| Field | Holds | Limits |
+|---|---|---|
+| `rules` | Key of the row in `RULES`, `site/nine-greens/greens.js`. Needed, or nothing in `extra` is kept | 1 to 99 |
+| `level` | The level the page showed. 31 is past 30. Null for a famous putt | -10 to 31 |
+| `miss_ft` | How far from the hole the first putts that missed stopped, on average, as the level counts it. Null when none missed | 0 to 999 |
+| `secs` | From the first stroke to the last, breaks and all. Null when the page does not know | 0 to 86,400 |
+| `detail` | One entry a hole, about its first putt: length in feet, feet past the hole (minus is short), feet right of it (minus is left), 1 if holed, pace, aim | Length 1 to 200, the rest within 999 |
+
+Pace is how many feet the pull was past the one that goes in, minus when it was less. Aim is how many inches the line had to move at the hole, plus to the left, and 0 when it was good. Both are null for a holed putt and when the page found no line that goes in. Aim is null too when it was more than 45 degrees off.
+
+One bad value drops all of `extra`, and the round is stored without it. When a round is already stored with no extras, a repeat with the same scores fills them in. Extras that are there never change. The page keeps its whole body under 1,000 bytes, and a test holds it to that.
 
 ```json
 { "rounds": 412, "totals": { "15": 31, "16": 58 }, "one_putts": [201, 55, 240, 90, 77, 130, 61, 8, 215],
@@ -36,6 +56,28 @@ Both paths take a JSON `POST` from `https://doglegdata.com` or `https://www.dogl
 
 The day's totals keep the count. That holds for a round the minute job has not read yet: it waits in a queue with no player id, and the job counts it once. So the totals come out the same whichever ran first. A player who deletes their scores and then plays the same day again is a new player to the service, and both rounds are in that day's totals.
 
+### `GET /stats`
+
+Public, for any site or program, and the same for everyone. It holds totals and averages, with no id and no single round.
+
+```json
+{ "made": "2027-02-01T10:00:12.000Z",
+  "groups": [{ "mode": "regular", "rules": 2, "rounds": 412, "players": 120,
+    "putts": { "15": 31, "16": 58 }, "levels": { "-3": 4, "8": 22, "31": 9 }, "miss_ft": { "1": 80, "1.5": 140 },
+    "average_miss_ft": 1.62, "one_putt_rate": 0.31, "three_putt_rate": 0.042,
+    "lengths": [{ "ft": 4, "rounds": 405, "players": 118, "misses": 71, "average_putts": 1.18, "one_putt_rate": 0.825,
+      "three_putt_rate": 0.002, "leave_ft": 1.3, "short_rate": 0.21 }] }],
+  "left_out": { "groups": 2, "rounds": 15, "lengths": 3 } }
+```
+
+- There is one group for each mode and `rules`. Rounds stored without extras have `rules: null`.
+- `putts`, `levels` and `miss_ft` map a value to its number of rounds. `miss_ft` goes in steps of half a foot, by the low end. Rates are shares of holes, 0 to 1.
+- `lengths` has one row for each length of first putt. `leave_ft` and `short_rate` are about the misses: how far they stopped, and the share that stopped short of the hole. The rest ran past it. Both are null under 20 misses or 10 players who missed, and so is the average miss of a group.
+- A group or a length with fewer than 20 rounds or 10 players stays out. `left_out` counts them: the small groups with their rounds, and the small lengths inside the groups that are shown.
+- The minute job works it out once an hour at most and keeps it as one row. Each call reads that row. A browser may keep the answer for 15 minutes. Before the first run `made` is null.
+
+`node scripts/scores/report.mjs` turns it into a short report: how rounds spread over the levels, whether the scale is off, which lengths cost the most putts, and facts worth a post.
+
 ### The cookie
 
 `/round` answers with a cookie, `__Host-player`, that holds the player's id. It lasts 400 days and each round renews it. Page scripts cannot read it, and the browser sends it to this host only. It is there because Safari can clear a page's own storage after seven days without a visit. When the cookie and the body name different players, the cookie wins. A damaged cookie counts as none.
@@ -48,7 +90,7 @@ The id works like a password: whoever holds it can read or delete that player's 
 |---|---|
 | 400 | Bad JSON, a content type other than `application/json`, a field that breaks a rule, or no good player id in the cookie or the body |
 | 403 | The call came from another site |
-| 404, 405 | Wrong path or method |
+| 404, 405 | Wrong path or method. `/stats` takes only `GET` |
 | 413 | Body over 1,024 bytes |
 | 429 | More than ten calls in a minute from one address |
 | 503 | The database failed. The answer gives no detail |
@@ -57,15 +99,16 @@ Any program can fake the origin header, so a made-up score can get in. The game 
 
 ## What it stores
 
-- One row for each player, day and mode: the random player id, the day, the mode and the scores. **The id joins a player's days**, so the rows show how one browser scored over time. They do not say who it was.
+- One row for each player, day and mode: the random player id, the day, the mode, the scores and the extras above, which are null for a round stored before migration 0002. **The id joins a player's days**, so the rows show how one browser scored over time. They do not say who it was.
 - A queue of rounds the minute job has yet to count: the day, the mode and the scores. The job empties it.
 - One summary row for each day and mode, with the counts.
+- One row with the answer to `/stats`.
 
-"Delete my scores" removes the player's rows from the live database at once. Cloudflare keeps a copy of the past 7 days on the free plan, or 30 on the paid one, for repairs, and [it cannot be turned off](https://developers.cloudflare.com/d1/reference/time-travel/). The call to `/forget` leaves a log like any other, see below.
+"Delete my scores" removes the player's rows from the live database at once, extras and all. `/stats` drops them the next time it is worked out. Cloudflare keeps a copy of the past 7 days on the free plan, or 30 on the paid one, for repairs, and [it cannot be turned off](https://developers.cloudflare.com/d1/reference/time-travel/). The call to `/forget` leaves a log like any other, see below.
 
 ## What it does not store
 
-- A name, an email, an account or a handicap. The Worker ignores any extra field in the body.
+- A name, an email, an account or a handicap. The Worker ignores any field not named above.
 - The caller's internet address, in the database. The Worker hands it to the rate limiter as a key and uses it nowhere else. Cloudflare's request logs do hold it, see below.
 
 ## Request logs
@@ -167,26 +210,31 @@ Limits read on 2026-12-30 from Cloudflare's pages for [D1 pricing](https://devel
 
 | | Uses | Free allowance |
 |---|---|---|
-| Row writes for a round | 3: stored, queued, taken off the queue. A repeat writes 0 | 100,000 a day |
+| Row writes for a round | 3: stored, queued, taken off the queue. A repeat writes 0, or 1 when it fills in extras | 100,000 a day |
+| Row writes for `/stats` | 2 each time it is worked out, 48 a day at most | same 100,000 |
 | Row writes for a job | 1 for each day and mode with new rounds. A job with no new rounds writes 0 | same 100,000 |
-| Row reads for a round | 2, plus 1 for each round in the history it sends back | 5 million a day |
-| Row reads for a job | 3 with no new rounds, or about 3 for each new round | same 5 million |
+| Row reads for a round | 3, plus 1 for each round in the history it sends back | 5 million a day |
+| Row reads for a job | 3 with no new rounds, or about 3 for each new round. 2 more to see whether `/stats` is due | same 5 million |
+| Row reads to work out `/stats` | About 26 for each round stored. Past 2,666 rounds it waits longer than an hour, which keeps it under 1.92 million a day | same 5 million |
+| Row reads for `GET /stats` | 1 | same 5 million |
 | Requests | 2 for a round: the browser asks permission first, then sends | 100,000 a day |
-| Storage | About 62 bytes a round | 500 MB a database, near 8 million rounds |
+| Storage | About 395 bytes a round, 70 without extras | 500 MB a database, near 1.27 million rounds |
 
 A forget writes 1 row and reads about 3 for each round it deletes.
 
-**Writes run out first, near 30,000 rounds a day.** With three modes busy on two dates at once, the job writes 6 rows a minute, or 8,640 a day. The other 91,360 writes hold 30,453 rounds at 3 each. The request limit comes later, at 50,000 rounds. At 30,000 rounds a day the storage lasts about 9 months. At 1,000 a day it lasts 22 years.
+**Writes run out first, near 30,000 rounds a day.** With three modes busy on two dates at once, the job writes 6 rows a minute, or 8,640 a day. `/stats` writes 48. The other 91,312 writes hold 30,437 rounds at 3 each. The request limit comes later, at 50,000 rounds. At 30,000 rounds a day the storage lasts about 6 weeks. At 1,000 a day it lasts about 3.5 years.
 
-**400 rounds of history fits.** A round reads about 5 rows plus the player's history, and empty jobs read at most 4,320 rows a day.
+**`/stats` gets older as rounds add up.** With 10,000 rounds stored it is worked out about every 4 hours, and with 100,000 about every 38.
+
+**400 rounds of history fits.** A round reads about 6 rows plus the player's history. Empty jobs read at most 7,200 rows a day, and `/stats` at most 1.92 million.
 
 | Average history sent back | Rounds a day before reads run out |
 |---|---|
-| 30 | 142,733 |
-| 150 | 32,230 |
-| 400, every player full | 12,334 |
+| 30 | 85,355 |
+| 150 | 19,697 |
+| 400, every player full | 7,568 |
 
-So reads run out before writes only when the average player has more than about 159 rounds. A player who plays all three modes each day takes 134 days to reach 400. If the average ever passes 150 and the game is near 30,000 rounds a day, set `HISTORY` in `src/worker.mjs` to 150, or move to the paid plan, which has no daily limit.
+So reads run out before writes only when the average player has more than about 94 rounds. A player who plays all three modes each day takes 134 days to reach 400. If the average ever passes 90 and the game is near 30,000 rounds a day, set `HISTORY` in `src/worker.mjs` to 90, or move to the paid plan, which has no daily limit.
 
 Past a daily limit, calls fail until 00:00 UTC. The rank line drops out, and rounds finished in that time never reach the database. The request allowance covers the whole account, so a flood here could also stop the X relay until then.
 
@@ -204,7 +252,7 @@ From the repo root:
 node --test workers/scores/test/*.test.mjs
 ```
 
-`contract.test.mjs` belongs to the evaluator. `worker.test.mjs` covers what it leaves out. Both run the Worker against SQLite in memory, and no test calls Cloudflare.
+`contract.test.mjs` belongs to the evaluator. `worker.test.mjs` covers what it leaves out, and checks that the Worker takes the longest body the page can send. Both run the Worker against SQLite in memory, and no test calls Cloudflare.
 
 ## Checked on the live service
 

@@ -1,5 +1,5 @@
 -- What the page works out about a round besides its scores. Every column is null
--- for a round stored before 2027-01-01 and for one that came without them. They sit on
+-- for a round stored before this migration and for one that came without them. They sit on
 -- the row, so "Delete my scores" takes them too. rules is set whenever any is.
 ALTER TABLE rounds ADD COLUMN rules INTEGER; -- key of the row in RULES, greens.js
 ALTER TABLE rounds ADD COLUMN level INTEGER; -- -10 to 30, 31 past 30, null for a famous putt

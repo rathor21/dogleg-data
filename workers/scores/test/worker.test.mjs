@@ -424,6 +424,16 @@ test("a small group stays out, with a count of what was left out", async () => {
   assert.deepEqual(left_out, { groups: 2, rounds: 46, lengths: 9 });
 });
 
+test("misses by a few players stay out of a group that many played", async () => {
+  const env = setup(), holed = JSON.stringify([[18, 0, 0, 1, null, null]]), missed = JSON.stringify([[18, -2, 0, 0, -3, 0]]);
+  for (let i = 0; i < 20; i++) insert(env, id(i), { mode: "famous", scores: "1", level: null, miss_ft: null, detail: holed });
+  for (let i = 0; i < 27; i++) insert(env, id(i % 9), { mode: "famous", scores: "2", level: null, miss_ft: 2, detail: missed, day: `202702${i + 10}` });
+  await tick(env);
+  const { groups: [g] } = await (await readStats(env)).json();
+  assert.deepEqual([g.rounds, g.players, g.miss_ft, g.average_miss_ft], [47, 20, {}, null]);
+  assert.deepEqual(g.lengths, [{ ft: 18, rounds: 47, players: 20, misses: 27, average_putts: 1.574, one_putt_rate: 0.426, three_putt_rate: 0, leave_ft: null, short_rate: null }]);
+});
+
 test("before the first job the answer has the same shape and no numbers", async () => {
   const empty = { made: null, groups: [], left_out: { groups: 0, rounds: 0, lengths: 0 } };
   const env = setup();
