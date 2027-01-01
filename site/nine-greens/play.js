@@ -14,7 +14,7 @@ import { listen } from "./pull.js";
 import { HOLES, missFeet, newBest } from "./record.js";
 import { PACE_ZOOM, watch } from "./rolling.js";
 import { createScene } from "./scene.js";
-import { sendRound } from "./service.js";
+import { extraOf, sendRound } from "./service.js";
 import { createSound } from "./sound.js";
 import { duelIntro } from "./versus.js";
 import * as V from "./view.js";
@@ -237,14 +237,21 @@ function right() {
 }
 
 /** The putt counts at release, before the ball rolls: a reload or a mode change comes back to where it left the round. */
-function book(r, path) {
+function book(r, path, { a, m }) {
   round.rules ??= row().key;
-  const { ux, uy, L } = lineTo(), strokes = round.strokes + 1;
+  const { ux, uy, L } = lineTo(), strokes = round.strokes + 1, ft = L / FT;
+  if (strokes === 1 && !round.holes.length) round.began = Date.now();
   const lie = r.holed ? cup : r.lie, left = Math.hypot(lie[0] - cup[0], lie[1] - cup[1]);
   const { gimmeFt } = rules(), gimme = !r.holed && left <= gimmeFt * FT ? gimmeFt : 0, picked = !r.holed && !gimme && strokes >= MOST;
-  const y = r.holed ? 0 : (r.end[0] - ball[0]) * ux + (r.end[1] - ball[1]) * uy - L;
+  const past = (p) => (p[0] - ball[0]) * ux + (p[1] - ball[1]) * uy - L, y = r.holed ? 0 : past(r.end);
   const best = r.holed ? null : right(), side = best && V.missSide(path, ball, cup, breakIn(ball, cup, best.v));
-  const stop = { holed: r.holed, x: (r.end[0] - cup[0]) * uy - (r.end[1] - cup[1]) * ux, y, side }, first = round.first ?? stop;
+  let marks = null;
+  if (best) {
+    const deg = a * 180 / Math.PI, turnTo = deg + ((best.deg - deg + 540) % 360 + 360) % 360 - 180;
+    marks = grade(ft, m / FT, deg, best.ft, turnTo, path.some((p) => past(p) >= 0));
+  }
+  const stop = { holed: r.holed, x: (r.end[0] - cup[0]) * uy - (r.end[1] - cup[1]) * ux, y, side, ft: nine.lengths[k], pace: best ? m / FT - best.ft : null, aim: marks?.offIn ?? null };
+  const first = round.first ?? stop;
   const down = r.holed || gimme || picked;
   if (hole.famous || (mode === "regular" && k === 8)) round.shot = { id: hole.famous?.id ?? null, ft: nine.lengths[k] };
   // tally() counts how far a round got, never the score.
@@ -256,15 +263,17 @@ function book(r, path) {
     Object.assign(round, { strokes: 0, ball: null, first: null });
   } else Object.assign(round, { strokes, first, ball: lie });
   const last = down && round.holes.length === count();
-  if (last) complete();
-  else keep();
-  return { strokes, lie, left, gimme, picked, stop, side, down, last };
+  if (last) {
+    if (round.began !== null) round.secs = Math.round((Date.now() - round.began) / 1000);
+    complete();
+  } else keep();
+  return { strokes, lie, left, gimme, picked, stop, side, marks, down, last };
 }
 
 function hit({ a, m }) {
   const turn = ++run, { stimp, cup: wide } = rules(), v = dotSpeed(m / FT, stimp);
   const r = roll(hole, ball, [v * Math.cos(a), v * Math.sin(a)], cup, stimp, wide);
-  const path = r.path.map((p) => [p[1], p[2]]), putt = { r, path, a, m, ...book(r, path) };
+  const path = r.path.map((p) => [p[1], p[2]]), putt = { r, path, ...book(r, path, { a, m }) };
   cancelAnimationFrame(frame);
   enter("roll");
   aim = null;
@@ -281,16 +290,9 @@ function hit({ a, m }) {
 }
 
 /** The ball has stopped: show what book() wrote down. */
-function settle({ r, path, a, m, strokes, lie, left, gimme, picked, stop, side, down, last }) {
-  const turn = run, { ux, uy, L } = lineTo(), ft = L / FT;
-  const past = (p) => (p[0] - ball[0]) * ux + (p[1] - ball[1]) * uy - L;
-  let marks = null;
-  const best = r.holed ? null : right(), helped = best && mode !== "major";
-  if (helped) {
-    const deg = a * 180 / Math.PI, turnTo = deg + ((best.deg - deg + 540) % 360 + 360) % 360 - 180;
-    marks = grade(ft, m / FT, deg, best.ft, turnTo, path.some((p) => past(p) >= 0));
-  }
-  const said = () => (marks ? V.gradeWords(marks, set.unit) : "");
+function settle({ r, path, strokes, lie, left, gimme, picked, stop, side, marks, down, last }) {
+  const turn = run, ft = lineTo().L / FT, best = r.holed ? null : right(), helped = best && mode !== "major";
+  const said = () => (helped ? V.gradeWords(marks, set.unit) : "");
   enter("rest");
   if (r.holed && strokes === 1) sound.onePutt(still.matches ? 0.8 : 0);
   const matched = r.holed && strokes === 1 && hole.famous;
@@ -357,7 +359,7 @@ async function send(d, m) {
   if (set.leaveOut || asked.has(key) || !mine) return;
   asked.add(key);
   waiting.add(key);
-  const got = set.forget && (await forget(memory)) === null ? null : await sendRound(mine, memory.player());
+  const got = set.forget && (await forget(memory)) === null ? null : await sendRound(mine, memory.player(), extraOf(mine, memory.round(d, m)));
   waiting.delete(key);
   if (got) memory.merge(got, mine);
   else asked.delete(key);

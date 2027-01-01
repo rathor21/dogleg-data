@@ -6,6 +6,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 
+import { extraOf, sendRound } from "../../../site/nine-greens/service.js";
 import worker from "../src/worker.mjs";
 
 const SITE = "https://doglegdata.com";
@@ -335,6 +336,26 @@ test("a bad extra never loses the round, and nothing of it is kept", async () =>
   const famous = setup();
   await send(famous, round({ mode: "famous", scores: [1], extra: { rules: 2, level: 4 } }));
   assert.deepEqual(kept(famous), [NONE], "a famous putt has no level");
+});
+
+test("the longest round the page can send stays under 1,000 bytes, and the Worker keeps all of it", async () => {
+  const scores = Array(9).fill(9), far = -998.99, FT = 0.3048;
+  const holes = scores.map((n) => ({ holed: false, x: far * FT, y: far * FT, ft: 199.99, pace: far, aim: far, n }));
+  const entry = { d: ymd(), m: "regular", s: scores, h: -10 }, extra = extraOf(entry, { holes, rules: 99, secs: 86400 });
+  let body;
+  globalThis.location = { hostname: "doglegdata.com" };
+  globalThis.fetch = async (_, init) => { body = init.body; throw new Error("no network here"); };
+  await sendRound(entry, "x".repeat(64), extra);
+  const bytes = new TextEncoder().encode(body).length;
+  assert.ok(bytes < 1000, `${bytes} bytes`);
+  const env = setup();
+  assert.equal((await send(env, body)).status, 200);
+  assert.deepEqual(kept(env), [extra]);
+  assert.equal(extra.detail[0].join(), "199.99,-998.99,-998.99,0,-998.99,-998.99");
+  for (const key of ["x", "y", "ft"]) { // from a damaged storage
+    const broken = extraOf(entry, { holes: holes.map((h) => ({ ...h, [key]: 1.2345678901234567e300 })), rules: 99, secs: 86400 });
+    assert.equal(broken.detail, null, key);
+  }
 });
 
 test("sending the round again fills in extras once, for the same scores, and counts nothing", async () => {
