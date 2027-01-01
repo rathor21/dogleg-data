@@ -42,7 +42,7 @@ const NEW = [
   ["a round finished on the old page is scored again", "finished on the old page", "memory.js", /strokes\) \? 1 : null/, "strokes) ? 2 : null"],
   ["a round takes the rules of the day it is on screen", "past midnight", "play.js", /rulesFor\(day, round\.rules\)/, "rulesFor(localDay())"],
   ["the ring keeps its old size", "ring stands 3 feet", "scene.js", /look\.rules\.gimmeFt \* FT, ring/, "2 * FT, ring"],
-  ["the day of the change ranks players", "no rank, regular", "after.js", /RULES\.some\(\(r\) => r\.key > 1 && r\.from === day\)/, "false"],
+  ["the day of the change ranks players", "no rank, regular", "after.js", /RULES\.some\(\(r\) => r\.key > 1 && r\.key === r\.plays && r\.from === day\)/, "false"],
   ["the words keep 2 feet", "gimme is 3 feet under", "play.js", /textContent = row\(\)\.gimmeFt\.regular/, "textContent = 2"],
 ];
 
