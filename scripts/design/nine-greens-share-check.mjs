@@ -1,12 +1,12 @@
 // Presses "Share my score" in Nine Greens and reads what lands on the clipboard.
 // Run it with: node scripts/design/nine-greens-share-check.mjs [<query of one round>]
-// It fails if the clipboard does not hold a 1080 by 1350 PNG, if the box hides the picture or leaves the screen, if a browser without a picture clipboard
+// It fails if the clipboard does not hold a 1080 by 1350 PNG, if the box hides the picture, cuts "Close" off or leaves the screen, if a browser without a picture clipboard
 // does not say how to copy it, if the picture misses the day or the putts or has words under 56 px,
 // if the words lose the friend's link, or if the share sheet gets no picture.
 
 import { openSite } from "./page-check.mjs";
 
-const SIZES = [[320, 568], [375, 553], [390, 664], [390, 844], [844, 390], [820, 1180], [1440, 900]];
+const SIZES = [[320, 568], [375, 553], [390, 664], [390, 844], [568, 320], [844, 390], [820, 1180], [1440, 900]];
 const only = process.argv[2]; // one round, such as "?r=121222121&d=20270101"
 const ROUNDS = ["?r=121222121&d=20270101", "?r=111112111&d=20270106", "?r=232322332&d=20270107", "?r=222212222&d=20270102", "?m=major&r=221232212&d=20270104", "?m=famous&r=1&d=20270103", "?m=famous&r=9&d=20270105"];
 const site = await openSite();
@@ -35,7 +35,7 @@ const press = async (page) => {
 };
 const look = (page) => page.evaluate(() => {
   const box = document.getElementById("share-box").getBoundingClientRect(), image = document.getElementById("share-picture"), at = image.getBoundingClientRect();
-  return { said: document.getElementById("share-said").textContent, inside: box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight, size: [image.naturalWidth, image.naturalHeight], wide: at.width, ratio: at.width / at.height, send: !document.getElementById("share-send").hidden };
+  return { said: document.getElementById("share-said").textContent, inside: box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight, whole: document.getElementById("share-close").getBoundingClientRect().bottom <= box.bottom, size: [image.naturalWidth, image.naturalHeight], wide: at.width, ratio: at.width / at.height, send: !document.getElementById("share-send").hidden };
 });
 
 // One page at a time: a browser gives the clipboard to the page in front.
@@ -58,6 +58,10 @@ for (const query of only ? [only] : ROUNDS) {
   if (!/doglegdata\.com\/nine-greens\/\?d=\d{8}.*c=\d+$/.test(text)) say(`the words are "${text}"`);
   for (const [width, height] of SIZES) {
     await page.setViewport({ width, height });
+    for (const phone of [true, false]) { // a phone has one button more
+      await page.$eval("#share-send", (b, hide) => { b.hidden = hide; }, !phone);
+      if (!(await look(page)).whole) say(`${width} x ${height}: "Close" is cut off${phone ? ', with "Send the picture" above it' : ""}`);
+    }
     const at = await look(page);
     if (!at.inside || at.wide < 170 || Math.abs(at.ratio - 0.8) > 0.01) say(`${width} x ${height}: ${JSON.stringify(at)}`);
     states++;
