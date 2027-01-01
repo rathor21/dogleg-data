@@ -82,7 +82,7 @@ function view() {
 
 // ---------------------------------------------------------------- what the reader does
 
-/** In the capture phase, because the game stops a phone's share click before it gets here. */
+/** In the capture phase, because the game stops its share click before it gets here. */
 function listen() {
   let used = false;
   const use = (e) => {

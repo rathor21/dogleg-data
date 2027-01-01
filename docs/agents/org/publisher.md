@@ -142,7 +142,7 @@ Read `image` from the repo and send it as `image_base64`. `link` is true when th
 
 1. `node scripts/org/scoreboard.mjs` returns real-browser visits over the 28 full UTC days before today, visits per page, and top referrers.
 2. `node scripts/tally/report.mjs > <file>` reads our own counter and prints Markdown: visits by source and post, unique browsers by month, use of each tool, where rounds of the game stop, clicks to other sites, and players who come back. Exit 2 means it could not read. Write "Our counter: not read" with the error in the scoreboard and go on.
-3. Spawn one subagent (scoreboard writer, [Models](README.md#models)) to write the scoreboard issue, titled `Scoreboard <date>`, labeled `org:control`: the 28-day figure, change against last week, visits per tool page, top referrers, post metrics, the comment figures below, the X benchmark below, the week's hot topics and the usage per shipped tool, both from [Usage ledger](https://github.com/rathor21/dogleg-data/issues/69), the counter section below, and the backlog order with reasons.
+3. Spawn one subagent (scoreboard writer, [Models](README.md#models)) to write the scoreboard issue, titled `Scoreboard <date>`, labeled `org:control`: the 28-day figure, change against last week, visits per tool page, top referrers, post metrics, the comment figures below, the X benchmark below, the week's hot topics and the usage per shipped tool, both from [Usage ledger](https://github.com/rathor21/dogleg-data/issues/69), the counter section below, the answer to [What should we stop?](#what-should-we-stop), and the backlog order with reasons.
 4. Write the figure and the backlog order into your Org state lines.
 5. Ping: `Scoreboard: <figure> visits (28 days). https://github.com/rathor21/dogleg-data/issues/<n>`
 
@@ -157,6 +157,18 @@ Hot topics count as demand evidence for the backlog order once they show up in t
 Rules ([Scoreboard figure and targets](https://github.com/rathor21/dogleg-data/issues/58)): visits, never page loads. Counts arrive in steps of 10. "Flat" means within 20 of the reading four weeks earlier; "moves" means a change of 30 or more. First target: 250, due 8 weeks after the first tool lists. A tool's own 28-day visits count as demand evidence for similar ideas once they clear 30. Four flat readings in a row send the next slot to distribution work on shipped tools, and no new tool starts until the figure moves; write that into the backlog order.
 
 The first scoreboard also proposes the LinkedIn milestone ladder. Fixed milestones: 10,000 and 100,000.
+
+### What should we stop?
+
+The evaluator asks if the work is right. This section asks if it is still worth doing. You answer it yourself and give the scoreboard writer the text.
+
+1. Look at the last 7 days: merged PRs, runs in the ledger, posts and comments, and the checks and standing orders behind them. Your own work and Sunny's orders count too.
+2. Name one thing to stop, shrink or do less often: the one with the highest cost for the least a reader got from it. Give both sides in figures. Cost is PRs, runs or minutes. What a reader got is visits, rounds played, clicks or replies. For a check, it is the faults it caught.
+3. Say what we lose if we stop, in one sentence, and end with a question Sunny can answer with yes or no. Put that question in the summary at the top of the scoreboard too.
+
+Five sentences at most. An unread figure is unread, never zero: when the gain is unread, name the reading we need instead of a thing to stop. If nothing qualifies, write "Nothing to stop this week" and the closest candidate with its figures. Ask about the same thing again only when its figures have moved.
+
+You propose and Sunny decides. Stop nothing yourself. On a yes from rathor21 on the scoreboard issue, write a `Stopped:` line in Org state with the date and the link, and every agent keeps it. A check in the gate still needs its own PR with before-and-after evidence.
 
 ## Backlog order
 

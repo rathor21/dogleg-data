@@ -106,7 +106,7 @@ if (greens.practiced === greens.gridOff) site.problems.push("hole 1: turning the
 if (greens.first !== greens.practiced) site.problems.push("hole 1: a first visit does not show the arrows a later one does");
 
 // A first visit offers the tutorial on the first screen. The row of help holds its longest words at every size.
-for (const [kept, query, last] of [[null, "", "try-practice"], [{ practiced: true, unit: "inches" }, "", "line"]]) {
+for (const [kept, query, last] of [[null, "", "try-practice"], [{ practiced: true, aimIn: "inches" }, "", "line"]]) {
   const page = await site.open(`nine-greens/${query}`, 390);
   if (kept) {
     await page.evaluate((k) => localStorage.setItem("dd-nine-greens", JSON.stringify(k)), kept);

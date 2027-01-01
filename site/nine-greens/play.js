@@ -204,7 +204,7 @@ function address() {
 }
 
 function look(toward = null) {
-  scene.show({ hole, ball, cup, major: mode === "major", plain: !set.colors, tint: memory.tint(), unit: set.unit, rules: rules(), night: mode === "regular" && Boolean(hole.famous), toward });
+  scene.show({ hole, ball, cup, major: mode === "major", plain: !set.colors, tint: memory.tint(), unit: set.aimIn, rules: rules(), night: mode === "regular" && Boolean(hole.famous), toward });
 }
 
 /** In play the arrows keep moving, so frames keep coming. Otherwise one frame for each change. */
@@ -291,7 +291,7 @@ function hit({ a, m }) {
 /** The ball has stopped: show what book() wrote down. */
 function settle({ r, path, strokes, lie, left, gimme, picked, stop, side, marks, down, last }) {
   const turn = run, ft = lineTo().L / FT, best = r.holed ? null : right(), helped = best && mode !== "major";
-  const said = () => (helped ? V.gradeWords(marks, set.unit) : "");
+  const said = () => (helped ? V.gradeWords(marks, set.aimIn) : "");
   enter("rest");
   if (r.holed && strokes === 1) sound.onePutt(still.matches ? 0.8 : 0);
   const matched = r.holed && strokes === 1 && hole.famous;
@@ -446,7 +446,7 @@ function tools() {
   $("tools").hidden = mode === "major" || phase !== "aim" || fresh();
   $("colors").setAttribute("aria-pressed", String(set.colors));
   $("grid").setAttribute("aria-pressed", String(set.grid));
-  $("aim-unit").querySelector("b").textContent = set.unit;
+  $("aim-unit").querySelector("b").textContent = set.aimIn;
   $("line").hidden = mode === "practice";
   $("line").setAttribute("aria-disabled", String(round.lineUsed));
   $("line-left").textContent = round.lineUsed ? "Used this round" : "1 time use";
@@ -459,7 +459,7 @@ const hands = listen($("view"), {
   onAim(next, byKey) {
     aim = next;
     if (!set.grid || mode === "major" || still.matches) redraw();
-    if (byKey) $("aim-said").textContent = V.aimSaid(next, ball, cup, set.unit);
+    if (byKey) $("aim-said").textContent = V.aimSaid(next, ball, cup, set.aimIn);
   },
   onPutt: hit,
   onShort: () => { if (performance.now() > calm) remark("Pull back a little farther, then let go."); },
@@ -517,7 +517,7 @@ for (const key of ["colors", "grid"]) $(key).addEventListener("click", () => {
 $("aim-unit").addEventListener("click", () => {
   if (phase !== "aim") return;
   const before = help();
-  memory.set({ unit: set.unit === "cups" ? "inches" : "cups" });
+  memory.set({ aimIn: set.aimIn === "cups" ? "inches" : "cups" });
   if (help() !== before) say(help());
   tools();
   look();
@@ -620,7 +620,7 @@ new ResizeObserver(resized).observe($("stops"));
 document.fonts?.ready.then(() => { if (phase === "aim") redraw(); });
 /** Another tab wrote to the memory, or the back button brought this page back as it was. */
 function reread() {
-  const looks = () => JSON.stringify([set.colors, set.grid, set.tint, set.unit]), before = looks();
+  const looks = () => JSON.stringify([set.colors, set.grid, set.tint, set.aimIn]), before = looks();
   memory.refresh();
   catchUp();
   if (set.sound !== sound.on) sound.set(set.sound);
