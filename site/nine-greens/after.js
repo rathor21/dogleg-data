@@ -1,9 +1,10 @@
 // The screen after a round: the red tile, the golfer, the numbers, sharing, and how the round did against a friend and against everyone.
-import { RULES, dayEntry, rankLine, shareText, topShare } from "./greens.js";
+import { RULES, dayEntry, rankLine, shareLink, shareText, topShare } from "./greens.js";
 import { stopsPicture } from "./maps.js";
 import { likeLine, matchLine, playedLike } from "./people.js";
 import { PLACES } from "./places.js";
 import { TINTS, badges, missFeet, newBadges, stats, streakLine } from "./record.js";
+import { setShare } from "./share.js";
 import { crowd, duel, rarest, tomorrowLine } from "./versus.js";
 import * as V from "./view.js";
 
@@ -51,11 +52,15 @@ export function showResult({ mode, day, course, nine, round, example, standing, 
   drawStops(round, tint);
   // A round that does not count never goes out as today's score.
   const sent = standing ? { scores: standing.s, missFt: standing.missFt, rules: standing.rules } : { scores, missFt, rules };
-  const level = V.result({ mode, scores: sent.scores, missFt: sent.missFt, course, shift: nine.shift, famous, rules: sent.rules }).number;
-  const person = famous ? null : golferFor(level, day, mode, sent.scores);
+  const told = V.result({ mode, scores: sent.scores, missFt: sent.missFt, course, shift: nine.shift, famous, rules: sent.rules });
+  const person = famous ? null : golferFor(told.number, day, mode, sent.scores);
   $("share").textContent = standing ? `Share today's score: ${sum(sent.scores)}` : "Share my score";
-  const text = (top) => shareText(mode, sent.scores, day, sent.missFt, course, nine.shift, person?.name ?? null, top, nine.famous, sent.rules);
-  $("share").dataset.copy = text(standing || !round.rank || mixedDay(day) ? null : topShare(sum(scores), round.rank.totals));
+  const top = standing || !round.rank || mixedDay(day) ? null : topShare(sum(scores), round.rank.totals);
+  setShare({
+    card: { mode, day: V.dayWords(day), course: famous?.course ?? course, scores: sent.scores, ...told, top, famous: nine.famous, greens: nine.holes },
+    text: shareText(mode, sent.scores, day, sent.missFt, course, nine.shift, person?.name ?? null, top, nine.famous, sent.rules),
+    link: shareLink(mode, day, sent.scores),
+  });
 }
 
 export function drawStops(round, tint) {
@@ -116,10 +121,3 @@ export function showNext({ memory, calendar, rows, mode, day, today, example, ne
   $("again").hidden = example;
   $("again").textContent = mode === "famous" ? "Replay it, for fun" : "Replay these, for fun";
 }
-
-/** A phone opens its share sheet. Everywhere else dd.js copies the text. */
-$("share").addEventListener("click", (e) => {
-  if (!navigator.share || !matchMedia("(pointer: coarse)").matches) return;
-  e.stopPropagation();
-  navigator.share({ text: $("share").dataset.copy }).catch(() => {});
-});

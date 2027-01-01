@@ -45,7 +45,7 @@ const TOUR_HCP = -5.4; // what the average Tour pro's rounds would make, an esti
 const STRETCH = [[17.6, 20], [18.6, 25], [19.5, 30]]; // past 15 real golfers sit too close to tell apart, so the scale is ours
 const MAJOR_EXTRA = 2; // putts: real golfers take about one more from The Major's distances, and it has no grid to count
 const MISS_BEST = 0.9, MISS_SPAN = 1.2, MISS_WORTH = 0.9; // feet, feet, putts. The middle, 1.5 ft, is a typical miss here (tune.mjs). Under one putt, so a miss never outweighs a putt
-const TOP_SHOWN = 25; // percent: a better rank than this is worth bragging about
+export const TOP_SHOWN = 25; // percent: a better rank than this is worth bragging about
 const NINTH_FT = 6; // what hole 9 of the regular nine is when no famous putt stands in for it
 const SITE = "https://doglegdata.com/nine-greens/";
 

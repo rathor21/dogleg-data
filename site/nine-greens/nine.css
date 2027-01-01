@@ -160,6 +160,12 @@
 .map-box .btn { width: 100%; }
 .is-major .map-box { background: #04251a; }
 html:has(.map-box[open]) { overflow: hidden; }
+/* The picture a player shares, as it went on the clipboard. */
+.share-box { width: min(100% - 16px, 460px); height: fit-content; max-height: calc(100dvh - 16px); margin: auto; padding: 14px; overflow: auto; }
+.share-box[open] { grid-template-rows: none; gap: 10px; }
+.share-box h2 { font-size: 32px; text-align: center; color: #fff; text-wrap: balance; }
+.share-box img { display: block; justify-self: center; width: auto; max-width: 100%; height: auto; max-height: max(220px, 100dvh - 290px); border-radius: 12px; }
+.share-box .btn { min-height: 48px; }
 .credit { font-size: 14px; line-height: 1.4; }
 @media (max-width: 860px) { .credit span { display: block; } }
 

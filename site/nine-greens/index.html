@@ -205,6 +205,14 @@ greens.js is the model. The parts between "slot" comments and the search answers
       <button class="btn is-pink is-big" type="button" id="back">Back to the putt</button>
     </dialog>
 
+    <dialog class="map-box share-box" id="share-box" aria-labelledby="share-said">
+      <h2 id="share-said"></h2>
+      <img id="share-picture" width="1080" height="1350" alt="Your score as a picture, with your level, your putts on each hole and the course.">
+      <button class="btn is-pink" type="button" id="share-send">Send the picture</button>
+      <button class="btn is-plain" type="button" id="share-text" data-copy="">Copy the words and link</button>
+      <button class="btn is-plain" type="button" id="share-close">Close</button>
+    </dialog>
+
     <p class="sr-only" id="aim-said" aria-live="polite"></p>
     <p class="msg is-error needs-js" id="app-error" role="alert" hidden>The greens did not load. Reload the page, or try a newer browser.</p>
     <noscript><p class="msg">The game needs JavaScript. Turn it on to putt. The levels and the table of putts by handicap below work without it.</p></noscript>
