@@ -415,16 +415,24 @@ test("deleting waits for a round on its way, which would land after it and stay"
 
 test("cups and no sound for a new player, and what they pick is remembered", () => {
   const m = openMemory();
-  assert.deepEqual([m.settings.unit, m.settings.sound], ["cups", false]);
-  m.set({ unit: "inches", sound: true });
+  assert.deepEqual([m.settings.aimIn, m.settings.sound], ["cups", false]);
+  m.set({ aimIn: "inches", sound: true });
   const again = openMemory();
-  assert.deepEqual([again.settings.unit, again.settings.sound], ["inches", true]);
+  assert.deepEqual([again.settings.aimIn, again.settings.sound], ["inches", true]);
+});
+
+test("inches stored by the first release are dropped once, and a later pick stays", () => {
+  store({ list: [], unit: "inches" });
+  const m = openMemory();
+  assert.equal(m.settings.aimIn, "cups");
+  m.set({ aimIn: "inches" });
+  assert.equal(openMemory().settings.aimIn, "inches");
 });
 
 test("a damaged setting falls back to cups and no sound", () => {
-  for (const bad of [{ unit: "feet", sound: "yes" }, { unit: null, sound: 1 }, { unit: 7, sound: {} }]) {
+  for (const bad of [{ aimIn: "feet", sound: "yes" }, { aimIn: null, sound: 1 }, { aimIn: 7, sound: {} }]) {
     const m = readMemory(bad);
-    assert.deepEqual([m.unit, m.sound], ["cups", false]);
+    assert.deepEqual([m.aimIn, m.sound], ["cups", false]);
   }
 });
 
@@ -448,7 +456,7 @@ test("a round keeps the rules it began with through a reload and a day", () => {
 
 test("rounds that are over keep their level", () => {
   const list = [entry("20261230", S, "regular", 8), entry("20261231", [2, 2, 2, 2, 2, 2, 2, 2, 2], "regular", 23), entry("20261231", S, "major", -2)];
-  store({ list, unit: "cups" });
+  store({ list, aimIn: "cups" });
   const m = openMemory();
   assert.deepEqual(m.list, list);
   m.finish(entry("20270105", S, "regular", 3), true);
