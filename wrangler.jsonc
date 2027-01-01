@@ -8,6 +8,10 @@
   "observability": {
     "enabled": true
   },
+  // A pull request gets a test link on workers.dev. The live site has its own addresses only.
+  // A test link counts no visits and sends no scores: both services take doglegdata.com alone.
+  "workers_dev": false,
+  "preview_urls": true,
   "routes": [
     { "pattern": "doglegdata.com", "custom_domain": true },
     { "pattern": "www.doglegdata.com", "custom_domain": true }
