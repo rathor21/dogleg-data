@@ -76,7 +76,7 @@ Public, for any site or program, and the same for everyone. It holds totals and 
 - A group or a length with fewer than 20 rounds or 10 players stays out. `left_out` counts them: the small groups with their rounds, and the small lengths inside the groups that are shown.
 - The minute job works it out once an hour at most and keeps it as one row. Each call reads that row. A browser may keep the answer for 15 minutes. Before the first run `made` is null.
 
-`node scripts/scores/report.mjs` turns it into a short report: how rounds spread over the levels, whether the scale is off, which lengths cost the most putts, and facts worth a post.
+`node scripts/scores/report.mjs` turns it into a short report: how rounds spread over the levels, whether the scale is off, which lengths cost the most putts, and facts worth a post. It judges the newest row of `RULES` only, since the totals hold every round ever played.
 
 ### The cookie
 

@@ -10,8 +10,11 @@ import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { RULES } from "../../../site/nine-greens/greens.js";
 import worker from "../../../workers/scores/src/worker.mjs";
-import { format } from "../report.mjs";
+import { format as report } from "../report.mjs";
+
+const format = (answer, newest = 2) => report(answer, newest); // the made-up rounds are under rules 2
 
 const length = (ft, over = {}) => ({ ft, rounds: 200, players: 60, misses: 150, average_putts: 1.9, one_putt_rate: 0.25, three_putt_rate: 0.02, leave_ft: 2.04, short_rate: 0.4, ...over });
 const group = (over = {}) => ({
@@ -66,6 +69,26 @@ test("draws no conclusion from too little data", () => {
   assert.match(format(stats([])), /Worth a post or a page\n\nToo little data\./);
 });
 
+test("judges the newest rules only, and takes facts from them only", () => {
+  const off = { 31: 200 }, scales = (text) => text.match(/\*\*(The scale|Old rules)[^*]*\*\*/g), posts = (text) => text.split("## Worth a post or a page")[1];
+  const both = format(stats([group({ levels: off }), group({ rules: 3, putts: { 14: 200 } }), group({ rules: null, levels: {} })]), 3);
+  assert.deepEqual(scales(both), ["**The scale fits:**", "**Old rules, not judged:**"]);
+  assert.match(both, /not judged:\*\* the game now has rules 3\./);
+  assert.match(both, /\| past 30, The Lawn Mower \| 200 \| 100% \|/);
+  assert.equal(posts(both).match(/the most common score is/g).length, 1);
+  assert.match(posts(both), /the most common score is 14 putts/);
+  const waiting = format(stats([group({ levels: off })], { groups: 1, rounds: 12, lengths: 0 }), 3); // the new row is still too small for /stats to show
+  assert.deepEqual(scales(waiting), ["**Old rules, not judged:**"]);
+  assert.match(posts(waiting), /^\n\nToo little data\. It takes 100 rounds and 30 players in one game under rules 3, the newest\./);
+});
+
+test("takes the newest rules from the game", () => {
+  const { key } = RULES.at(-1);
+  assert.equal(key, Math.max(...RULES.map((r) => r.key)));
+  assert.match(report(stats([group({ rules: key })])), /The scale fits/);
+  assert.match(report(stats([group({ rules: key - 1 })])), /Old rules, not judged/);
+});
+
 test("old rounds and famous putts have no levels, and the newest rules come first", () => {
   const text = format(stats([group({ mode: "famous", levels: {}, putts: { 2: 200 } }), group({ rules: null, levels: {}, lengths: [], average_miss_ft: null }), group({ rules: 3 }), group()]));
   assert.deepEqual(text.match(/^## .*/gm), ["## Today's nine, rules 3", "## Today's nine, rules 2", "## Today's nine, rounds stored without their rules", "## Famous putt, rules 2", "## Worth a post or a page"]);
@@ -77,7 +100,7 @@ test("reads what the Worker answers, from a file, and exits 2 on no file", async
   const db = new DatabaseSync(":memory:"), sql = new URL("../../../workers/scores/migrations/", import.meta.url);
   for (const file of readdirSync(sql).sort()) db.exec(readFileSync(new URL(file, sql), "utf8"));
   const env = { DB: { prepare: (text) => ({ text, args: [], bind: (...args) => ({ text, args }) }), batch: async (list) => list.map(({ text, args }) => ({ results: db.prepare(text).all(...args) })) } };
-  const add = db.prepare("INSERT INTO rounds (player, day, mode, scores, rules, level, miss_ft, secs, detail) VALUES (?, ?, 'famous', ?, 2, NULL, ?, 9, ?)");
+  const add = db.prepare(`INSERT INTO rounds (player, day, mode, scores, rules, level, miss_ft, secs, detail) VALUES (?, ?, 'famous', ?, ${RULES.at(-1).key}, NULL, ?, 9, ?)`);
   for (let i = 0; i < 120; i++) add.run(`player-${i % 40}`, `202701${10 + Math.floor(i / 40)}`, i % 4 ? "2" : "1", i % 4 ? 2 : null, i % 4 ? "[[18,-2,0,0,-3,0]]" : "[[18,0,0,1,null,null]]");
   await worker.scheduled({}, env);
   const dir = mkdtempSync(join(tmpdir(), "scores-")), file = join(dir, "stats.json"), run = (path) => spawnSync(process.execPath, [fileURLToPath(new URL("../report.mjs", import.meta.url)), "--file", path], { encoding: "utf8" });
