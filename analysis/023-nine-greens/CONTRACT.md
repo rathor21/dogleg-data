@@ -53,7 +53,7 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - The line of help over a putt never names a side, a distance to aim or a straight putt. This drops the read in words past 50 feet from the third amendment.
 - Unchanged: the coaching in Practice, the count in How to play, "Show the line" once a round, the dot's own numbers, and the grade after a miss.
 
-**Amended 2027-01-01, the level adds up, proposed by the build session for the evaluator**, for a change Sunny asked for after a friend's round: 17 putts with a 2.3-foot average miss read 21, and 15 putts with 2.5 feet read 11. Sunny picked the sum below on 2027-01-01 and asked for it that day.
+**Amended 2027-01-01, the level adds up, accepted by the evaluator**, for a change Sunny asked for after a friend's round: 17 putts with a 2.3-foot average miss read 21, and 15 putts with 2.5 feet read 11. Sunny picked the sum below on 2027-01-01 and asked for it that day.
 
 - Row 3 of `RULES` is new, from 20270101. It putts as row 2 does. Its level is putts plus the average miss in feet, less 15, times 3. "The level" below has the rule and the reasons.
 - New: `average_miss`, `sum_line`, `scratch_score`, and `plays`, the key of the first row whose putts are as hard. "Your fewest putts yet" and the day without a rank go by `plays`, since a change of scale leaves putts comparable.

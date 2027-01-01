@@ -87,6 +87,23 @@
   "focus": "The red tile 14 with 'You putted like a 14 handicap', The Weekend Warrior and its tagline; the golfer they putted like, apart from the joke; 17 putts and 1 one-putt of 9; the share button."
  },
  {
+  "id": "phone-result-sum",
+  "page": "nine-greens/",
+  "tags": [
+   "phone",
+   "result"
+  ],
+  "scenario": "A golfer finishes a round under the rules of January 1, 2027 and wants to know how the level adds up.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "d=20270101&r=221222322",
+  "focus": "The red tile 14 with 'You putted like a 14 handicap', The Weekend Warrior and its tagline; 18 putts, 1 one-putt of 9 and a 1.5 ft average miss; under them the sum, 18 putts + 1.5 ft = 19.5, with scratch at 15 and 3 more for each point over it; the share button; a label says this is an example round."
+ },
+ {
   "id": "phone-land-play",
   "page": "nine-greens/",
   "tags": [
@@ -135,7 +152,7 @@
    "mobile": true
   },
   "url": "",
-  "focus": "What a plus handicap is; the scale of levels with the putts each one needs in this game, beside what real golfers take, marked estimate: 1 to 5 takes 13 to 15 putts here, 6 to 10 takes 14 to 16, 11 to 15 is The Weekend Warrior at 15 to 17, and real golfers there take 16.5 to 16.7. That the scale is ours and why, then the table for every handicap from 0 to 30, a scroll further down.",
+  "focus": "What a plus handicap is; how a level adds up, putts plus the average miss in feet with 15 as scratch; the scale of levels with the score for each, beside the putts real golfers take, marked estimate: 1 to 5 is a score of 15.2 to 16.8, 6 to 10 is 16.9 to 18.4, 11 to 15 is The Weekend Warrior at 18.5 to 20.1, and real golfers there take 16.5 to 16.7 putts. That the scale is ours and why, then the table for every handicap from 0 to 30, a scroll further down.",
   "actions": [
    "scrollTo:#by-handicap"
   ]
