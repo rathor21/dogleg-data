@@ -84,7 +84,7 @@
 #tag { z-index: 1; left: 0; top: 0; padding: 3px 8px 4px; background: var(--red); color: #fff; font-size: 14px; line-height: 1.2; }
 #tag b { display: block; font-size: 17px; }
 /* The ghost thumb that shows a new player the pull. demo.js says where it is. */
-#thumb { position: absolute; z-index: 1; left: -26px; top: -26px; width: 52px; height: 52px; border: 3px solid var(--gd); border-radius: 50%; background: #f6b3c6d9; box-shadow: 0 0 0 3px var(--tile); pointer-events: none; }
+#thumb { position: absolute; z-index: 2; left: -26px; top: -26px; width: 52px; height: 52px; border: 3px solid var(--gd); border-radius: 50%; background: #f6b3c6d9; box-shadow: 0 0 0 3px var(--tile); pointer-events: none; }
 #thumb[hidden] { display: none; }
 .sparks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .sparks.is-under { z-index: -1; } /* over the board and behind its words */
