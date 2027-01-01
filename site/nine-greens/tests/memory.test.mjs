@@ -5,8 +5,8 @@ import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 
 import { KEY, freshRound, openMemory, readMemory } from "../memory.js";
-import { stats } from "../record.js";
-import { forgetScores, sendRound } from "../service.js";
+import { missFeet, stats } from "../record.js";
+import { extraOf, forgetScores, sendRound } from "../service.js";
 
 let box, broken;
 beforeEach(() => {
@@ -351,6 +351,47 @@ test("a round goes out once, with the day, the game, the scores and the id", asy
   assert.equal(got.rank.rounds, 61); // the service adds this round within a minute, so the page adds it now
   assert.equal(got.rank.totals[16], 5);
   assert.deepEqual(got.rank.one_putts, [10, 8, 8, 6, 5, 5, 3, 2, 2]);
+});
+
+const FT = 0.3048;
+/** A hole as the page writes it: a first putt of 14 ft that stopped 3 ft short and 4 ft right, or one holed. */
+const putted = (n) => (n === 1 ? { holed: true, x: 0, y: 0, side: null, ft: 8, pace: null, aim: null, n } : { holed: false, x: 4 * FT, y: -3 * FT, side: "low", ft: 14, pace: -3.14159, aim: 4.5678, n });
+const putRound = (s, more = {}) => ({ ...freshRound(), holes: s.map(putted), rules: 2, began: 1000, secs: 212, ...more });
+const MADE = [8, 0, 0, 1, null, null], MISSED = [14, -3, 4, 0, -3.14, 4.57];
+
+test("beside the scores go the rules, the level, the miss, the time and each first putt", async () => {
+  const round = putRound(S), extra = extraOf(entry("20270105"), round);
+  assert.deepEqual(extra, { rules: 2, level: 8, miss_ft: Math.round(missFeet(round.holes) * 100) / 100, secs: 212, detail: S.map((n) => (n === 1 ? MADE : MISSED)) });
+  const calls = network(ok(answer));
+  await sendRound(entry("20270105"), ID, extra);
+  assert.deepEqual(calls[0].body, { day: "20270105", mode: "regular", scores: S, player: ID, extra });
+});
+
+test("the miss goes out as the round's own rules count it", () => {
+  const far = (rules) => { const round = putRound(S, { rules }); Object.assign(round.holes[1], { x: 0, y: 30 * FT }); return extraOf(entry("20270105"), round); };
+  assert.ok(far(2).miss_ft > far(3).miss_ft, "row 3 counts no miss past 6 feet");
+  assert.equal(far(3).detail[1][1], 30, "the putt itself is kept as it was");
+});
+
+test("what the page does not know it leaves out, and never guesses", () => {
+  const e = entry("20270105"), of = (round) => extraOf(e, round);
+  assert.equal(of(null), undefined, "the round is gone from this browser");
+  assert.equal(of(putRound([2, 2, 2, 2, 2, 2, 2, 2, 2])), undefined, "another round stands");
+  assert.equal(of(putRound(S, { rules: null })), undefined);
+  const old = putRound(S, { began: null, secs: null });
+  for (const key of ["ft", "pace", "aim"]) delete old.holes[1][key]; // begun before the page kept them
+  assert.deepEqual([of(old).detail, of(old).secs, of(old).level], [null, null, 8]);
+  assert.deepEqual([of(putRound(S, { secs: -5 })).secs, of(putRound(S, { secs: 1e6 })).secs], [null, null]); // a clock that was set, a tab left open for days
+  const wild = putRound(S);
+  wild.holes[1].aim = null;
+  assert.deepEqual(of(wild).detail[1], [14, -3, 4, 0, -3.14, null]);
+  assert.equal(extraOf(entry("20270105", [2], "famous", null), putRound([2])).level, null);
+});
+
+test("a reload keeps how long the round has taken", () => {
+  store({ list: [], rounds: { "20270105:regular": putRound(S), "20270104:regular": putRound(S, { began: "x", secs: {} }), "20270103:regular": oldRound(S) } });
+  const m = openMemory(), times = (d) => [m.round(d, "regular").began, m.round(d, "regular").secs];
+  assert.deepEqual([times("20270105"), times("20270104"), times("20270103")], [[1000, 212], [null, null], [null, null]]);
 });
 
 test("a round the service already has is not added twice", async () => {

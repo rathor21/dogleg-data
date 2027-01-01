@@ -476,7 +476,7 @@ for (const mode of ["regular", "major", "famous"]) for (const [when, day, hidden
   await look("the result");
   const rounds = v.sent.filter((s) => s.path === "/round" && s.body.mode === mode);
   is(rounds.length === 1, `${rounds.length} requests went out, not 1`);
-  is(rounds[0] && Object.keys(rounds[0].body).sort().join() === "day,mode,player,scores" && rounds[0].body.scores.join("") === me.card.join(""), `the round went out as ${JSON.stringify(rounds[0]?.body)}`);
+  is(rounds[0] && Object.keys(rounds[0].body).sort().join() === "day,extra,mode,player,scores" && rounds[0].body.scores.join("") === me.card.join(""), `the round went out as ${JSON.stringify(rounds[0]?.body)}`);
   if (hidden) {
     await v.open(q(mode === "regular" ? "" : `?m=${mode}`));
     await sleep(500);
