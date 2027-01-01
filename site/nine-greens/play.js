@@ -337,9 +337,9 @@ function complete() {
   if (examples[mode]) return;
   let counted = false;
   if (!round.again) {
-    const s = scoresOf(round), h = mode === "famous" ? null : rankOf(mode, s.reduce((a, b) => a + b, 0), missFeet(round.holes), nine.shift, row());
+    const s = scoresOf(round), h = mode === "famous" ? null : rankOf(mode, s.reduce((a, b) => a + b, 0), missFeet(round.holes, row()), nine.shift, row());
     counted = memory.finish({ d: day, m: mode, s, h }, live());
-    best = counted && newBest(memory.list, { d: day, m: mode, s }, row().key, (e) => memory.round(e.d, e.m)?.rules ?? rulesFor(e.d).key, memory.before);
+    best = counted && newBest(memory.list, { d: day, m: mode, s }, row().plays, (e) => rulesFor(e.d, memory.round(e.d, e.m)?.rules).plays, memory.before);
     round.again = live() && !counted; // another tab finished first
   }
   keep();
@@ -407,12 +407,12 @@ function finish() {
 
 function score() {
   const example = Boolean(examples[mode]), theirs = example || !round.again ? null : memory.standing(day, mode), first = theirs && memory.round(day, mode);
-  const same = first && scoresOf(first).join("") === theirs.s.join("");
+  const same = first && scoresOf(first).join("") === theirs.s.join(""), standingRules = rulesFor(day, same ? first.rules : null);
   // The card in the player's own link is no friend's. One famous putt is too short to tell.
   const card = friend?.mode === mode && (mode === "famous" || friend.card !== (memory.standing(day, mode)?.s ?? []).join("")) ? friend.card : "";
   showResult({
     mode, day, course: entry.course, nine, round, example, friend: card, tint: memory.tint(), rules: row(),
-    standing: theirs && { ...theirs, missFt: same ? missFeet(first.holes) : null, rules: rulesFor(day, same ? first.rules : null) },
+    standing: theirs && { ...theirs, missFt: same ? missFeet(first.holes, standingRules) : null, rules: standingRules },
     note: example ? V.EXAMPLE : V.notCounted({ mode, day, today, standing: theirs && memory.done(day, mode), kept: Boolean(first) }),
   });
   const busy = waiting.has(keyOf(day, mode));

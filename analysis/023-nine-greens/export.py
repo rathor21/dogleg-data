@@ -5,7 +5,7 @@
 Run it again after any change to greens.py or to site/nine-greens/data/. It writes:
   results/expected.csv    expected putts by mode, for handicaps 0 to 30 and the Tour
   results/levels.csv      the level for each number of putts, by mode and by how far the first putts missed, on the first rules
-  results/levels_2.csv    the same on row 2 of RULES
+  results/levels_2.csv    the same on row 2 of RULES, and levels_3.csv on row 3
   results/count.csv       random putts on the shipped greens by the newest rules, holed by the count and holed aimed at the cup
   results/daily.csv       the same for the first putts on holes 1 to 8 of every regular nine, at the pace Practice teaches
   results/published.json  what the page prints for each browser scenario in eval/nine-greens/cases.json, on launch day
@@ -181,6 +181,9 @@ def daily_rows(pool, days):
 MISSES = (None, 0, 0.9, 1, 1.14, 1.32, 1.5, 1.68, 1.86, 2.1, 2.5, 9)  # feet, over the stretch that moves the number and past it
 
 
+TENTHS = (0.05, 1.25, 1.95, 2, 2.349, 2.35, 3.5, 6)  # feet, where one decimal turns over
+
+
 def level_rows(rules):
     """Without a famous putt on hole 9."""
     out = []
@@ -281,11 +284,13 @@ def fixture(pool, days):
                             + [(m, n, ft, "Bethpage Black", 0, NEW) for m in modes for n in range(9, 24) for ft in (None, 1.7)]),
         "share_text": rows("share_text", shared),
         "level": rows("level", [(m, n, ft, sh) for m in modes for n in range(9, 26) for sh in shifts for ft in (*MISSES, *(rnd.uniform(0, 5) for _ in range(4)))])
-        + [dict(r, args=[*r["args"][:4], NEW["key"]]) for r in rows("level", [(m, n, ft, sh, NEW) for m in modes for n in range(9, 26) for sh in shifts[:2] for ft in MISSES])],
-        "rules_for": rows("rules_for", [(d, k) for d in ("20200101", "20261230", g.EASIER_FROM, "20270115", "20991231") for k in (None, 1, 2, 9)]),
+        + [dict(r, args=[*r["args"][:4], row["key"]]) for row in g.RULES[1:] for r in rows("level", [(m, n, ft, sh, row) for m in modes for n in range(9, 26) for sh in shifts[:2] for ft in (*MISSES, *TENTHS)])],
+        "average_miss": rows("average_miss", [([rnd.uniform(0, 12) for _ in range(n)], row) for n in range(10) for row in g.RULES]),
+        "sum_line": rows("sum_line", [(m, n, ft, row) for row in g.RULES for m in modes for n in (9, 13, 15, 17, 21) for ft in (None, *TENTHS)]),
+        "rules_for": rows("rules_for", [(d, k) for d in ("20200101", "20261230", g.EASIER_FROM, g.SUM_FROM, "20270115", "20991231") for k in (None, 1, 2, 3, 9)]),
         "game_rules": rows("game_rules", [(r, m) for r in g.RULES for m in (*modes, "famous", "practice")]),
         "famous_shift": rows("famous_shift", [(ft,) for ft in (2, 3, 4.5, 6, 8, 12, 14, 14.5, 18, 24, 25, 45, 64, 100)]),
-        "band_putts": rows("band_putts", [(m, *r) for r in ((), (NEW,)) for m in modes]),
+        "band_putts": rows("band_putts", [(m, *r) for r in ((), *((row,) for row in g.RULES[1:])) for m in modes]),
         "tile": rows("tile", [(n,) for n in (None, *range(-10, 31))]),
         "golfer": rows("golfer", [({"number": n},) for n in (None, *range(-10, 31))]),
         "famous_line": rows("famous_line", [(n, "J.J. Spaun", took) for n in (1, 2, 3, 9) for took in (1, 2)]),
@@ -413,7 +418,7 @@ def main():
     os.makedirs(RESULTS, exist_ok=True)
     os.makedirs(os.path.join(SITE, "tests"), exist_ok=True)
     write_csv("expected.csv", ("mode", "who", "putts"), [(m, w, f"{g.expected_putts(m, w):.4f}") for m in ("regular", "major") for w in WHO])
-    for name, rules in (("levels.csv", g.RULES[0]), ("levels_2.csv", NEW)):
+    for name, rules in (("levels.csv", g.RULES[0]), ("levels_2.csv", g.RULES[1]), ("levels_3.csv", g.RULES[2])):
         write_csv(name, ("mode", "putts", "miss_ft", "key", "number", "name"), level_rows(rules))
     write_json(os.path.join(RESULTS, "published.json"), published(calendar))
     with ProcessPoolExecutor(2) as pool:

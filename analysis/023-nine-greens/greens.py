@@ -29,7 +29,8 @@ for _p in ("012-putting-speed", "015-make-putt"):
 import makeputt  # noqa: E402
 import putt  # noqa: E402
 
-EASIER_FROM = "20261231"  # the first day of the easier rules. greens.js has the same line
+EASIER_FROM = "20261231"  # the first day of the easier rules. greens.js has the same lines
+SUM_FROM = "20270101"  # the first day a level is putts plus the average miss
 LENGTHS = {"regular": (8, 14, 5, 25, 10, 4, 12, 35, 6), "major": (10, 20, 6, 30, 14, 8, 25, 12, 40)}
 STIMP = {"regular": 10, "major": 12}  # of the first rules, as are GIMME_FT and COUNT_IN: RULES has today's
 GIMME_FT = 2
@@ -152,14 +153,18 @@ def _handicap(curve, x):
 
 CURVE = _curve()
 
+SUM = {"scratch": 15, "each": 3, "missMost": 6, "missUnknown": 1.5}  # row 3: putts plus feet of average miss. CONTRACT.md, "The level", has the reasons
+
 # What makes a putt easy or hard, by day: each row holds from its first day until the next row's. Only this game uses them. The keys are greens.js's.
 # `cup` is how many times the real hole's radius takes a ball from inside 8 feet: see _catches. `gimmeFt` is how near the next putt is given.
-# `countIn` is inches of aim for each arrow, by length. `curve` is the scale of levels, putts and handicap.
+# `countIn` is inches of aim for each arrow, by length. `plays` is the key of the first row whose putts are as hard, so rows that share it compare putt for putt.
+# The level comes from `curve`, a scale of putts and handicap, or from `sum`, where putts plus feet of average miss over `scratch` cost `each` a point.
+EASIER = {"plays": 2, "stimp": {"regular": 9, "major": 12}, "gimmeFt": {"regular": 3, "major": 0}, "cup": {"regular": 1.3, "major": 1}, "countIn": (1, 1.5, 2)}
 RULES = (
-    {"key": 1, "from": "20261230", "stimp": STIMP, "gimmeFt": {"regular": GIMME_FT, "major": 0}, "cup": {"regular": 1, "major": 1},
+    {"key": 1, "from": "20261230", "plays": 1, "stimp": STIMP, "gimmeFt": {"regular": GIMME_FT, "major": 0}, "cup": {"regular": 1, "major": 1},
      "countIn": (1, COUNT_IN, 2.5), "curve": CURVE},
-    {"key": 2, "from": EASIER_FROM, "stimp": {"regular": 9, "major": 12}, "gimmeFt": {"regular": 3, "major": 0}, "cup": {"regular": 1.3, "major": 1},
-     "countIn": (1, 1.5, 2), "curve": ((9, BEST), (12, -5), (13, 0), (19, 30))},
+    {"key": 2, "from": EASIER_FROM, **EASIER, "curve": ((9, BEST), (12, -5), (13, 0), (19, 30))},
+    {"key": 3, "from": SUM_FROM, **EASIER, "sum": SUM},
 )
 
 
@@ -175,14 +180,43 @@ def game_rules(rules, mode):
     return {"key": rules["key"], **{k: rules[k][m] for k in ("stimp", "gimmeFt", "cup")}}
 
 
+def _on_curve(mode, putts, miss_ft, shift, curve):
+    """Rows 1 and 2: the putts set the handicap, and the misses move it by less than one putt."""
+    t = 0.5 if miss_ft is None else max(0, min(1, (miss_ft - MISS_BEST) / MISS_SPAN))
+    return _handicap(curve, putts - (MAJOR_EXTRA if mode == "major" else 0) - shift + MISS_WORTH * (t - 0.5))
+
+
+def average_miss(feet, rules=RULES[0]):
+    """How far from the hole the first putts that missed stopped, on average, in feet, or None when none did. Row 3 counts no miss past `missMost`."""
+    most = rules["sum"]["missMost"] if "sum" in rules else math.inf
+    total = 0
+    for ft in feet:
+        total += min(most, ft)
+    return total / len(feet) if feet else None
+
+
+def _score_tenths(putts, miss_ft, rules):
+    """Row 3's score in tenths: putts plus the average miss as the page prints it, so a player can add it up. The Major's two putts stay in."""
+    return 10 * putts + _half_up(10 * (rules["sum"]["missUnknown"] if miss_ft is None else miss_ft))
+
+
+def scratch_score(mode, rules):
+    """The score of a scratch golfer under row 3."""
+    return rules["sum"]["scratch"] + (MAJOR_EXTRA if _mode(mode) == "major" else 0)
+
+
 def level(mode, putts, miss_ft=None, shift=0, rules=RULES[0]):
     """The putts and the average distance left by the first putts that missed make the number. The number picks the name.
 
-    `shift` is `famous_shift` of the putt on hole 9. `rules` is the row the round was played by.
+    `miss_ft` is `average_miss`, None when unknown. `shift` is `famous_shift` of the putt on hole 9, and row 3 has no use for it: everyone putts the same nine.
+    `rules` is the row the round was played by.
     """
-    t = 0.5 if miss_ft is None else max(0, min(1, (miss_ft - MISS_BEST) / MISS_SPAN))
-    x = putts - (MAJOR_EXTRA if _mode(mode) == "major" else 0) - shift + MISS_WORTH * (t - 0.5)
-    number = max(BEST, _half_up(_handicap(rules["curve"], x)))
+    _mode(mode)
+    if "sum" in rules:
+        x = rules["sum"]["each"] * (_score_tenths(putts, miss_ft, rules) - 10 * scratch_score(mode, rules)) / 10
+    else:
+        x = _on_curve(mode, putts, miss_ft, shift, rules["curve"])
+    number = max(BEST, _half_up(x))
     if number > WORST:
         number = None
     _, _, key, name, tagline = LEVELS[-1] if number is None else next(r for r in LEVELS if number <= r[1])
@@ -202,7 +236,7 @@ def band_putts(mode, rules=RULES[0]):
     for lo, hi, key, _, _ in LEVELS:
         fits = []
         for n in range(9, 9 * MOST + 1):
-            a, b = (level(mode, n, ft, 0, rules)["number"] for ft in (MISS_BEST, MISS_BEST + MISS_SPAN))
+            a, b = (level(mode, n, ft, 0, rules)["number"] for ft in ((0, rules["sum"]["missMost"]) if "sum" in rules else (MISS_BEST, MISS_BEST + MISS_SPAN)))
             if (b is None) if lo is None else a is not None and a <= hi and (b is None or b >= lo):
                 fits.append(n)
         out.append({"key": key, "fewest": fits[0], "most": fits[-1]})
@@ -214,6 +248,15 @@ def band_putts(mode, rules=RULES[0]):
 def tile(number):
     """The number as the page prints it. A handicap better than 0 takes a plus."""
     return "30+" if number is None else "Scratch" if number == 0 else f"+{-number}" if number < 0 else str(number)
+
+
+def sum_line(mode, putts, miss_ft, rules):
+    """How a round's number adds up, under row 3. "" under an older row."""
+    if "sum" not in rules:
+        return ""
+    tenths, base, one = _score_tenths(putts, miss_ft, rules), scratch_score(mode, rules), lambda t: f"{t // 10}.{t % 10}"
+    way, what = ("over", "more") if tenths >= 10 * base else ("under", "better")
+    return f"{putts} putts + {one(tenths - 10 * putts)} ft = {one(tenths)}. Scratch is {base}, and each point {way} it is {rules['sum']['each']} {what}."
 
 
 def golfer(lv):

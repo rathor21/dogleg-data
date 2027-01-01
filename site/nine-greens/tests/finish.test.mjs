@@ -13,7 +13,7 @@ import { TINTS, newBest } from "../record.js";
 const nine = (total) => Array.from({ length: 9 }, (_, k) => Math.floor(total / 9) + (k < total % 9 ? 1 : 0));
 const round = (d, total, m = "regular") => ({ d, m, s: nine(total) });
 const byDay = (e) => (e.d < "20261231" ? 1 : 2);
-const best = (list, total, { m = "regular", rules = 2, rulesOf = byDay, before = null } = {}) => newBest([...list, round("20270110", total, m)], round("20270110", total, m), rules, rulesOf, before);
+const best = (list, total, { m = "regular", plays = 2, playsOf = byDay, before = null } = {}) => newBest([...list, round("20270110", total, m)], round("20270110", total, m), plays, playsOf, before);
 
 test("fewer putts than every round before it is a best round, a tie and a first round are none", () => {
   const list = [round("20270108", 18), round("20270109", 16)];
@@ -37,7 +37,7 @@ test("the first round of the easier game does not beat the harder one, and a har
 test("a round begun under the old rules on the first day of the new ones is an old one", () => {
   const list = [round("20261231", 18)];
   assert.equal(best(list, 13), true);
-  assert.equal(best(list, 13, { rulesOf: () => 1 }), false);
+  assert.equal(best(list, 13, { playsOf: () => 1 }), false);
 });
 
 test("sums from the first release count by their best level", () => {

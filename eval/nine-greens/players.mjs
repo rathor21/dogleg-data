@@ -71,7 +71,7 @@ function table({ G, rules, value, pullAim }, mode) {
   const extra = cup === 1 ? [] : [cup]; // row 1 is the default, so an old checkout gets the arguments it knows
   const aimOf = (right, back, L) => pullAim({ right, back, height: VIEW, L, rules });
   return {
-    gimme, stimp, cup, aimOf,
+    gimme, stimp, cup, aimOf, mostMiss: rules.key > 2 ? 6 : Infinity,
     roll: (s, a, dotFt) => { const v = G.dotSpeed(dotFt, stimp); return G.roll(s.h, s.ball, [v * Math.cos(a), v * Math.sin(a)], s.cup, stimp, ...extra); },
     solve: (s) => G.solve(s.h, s.ball, s.cup, stimp, ...extra),
     level: (putts, missFt, shift) => G.level(mode, putts, missFt, shift, ...(G.rulesFor ? [rules] : [])),
@@ -157,7 +157,7 @@ async function rounds(g, mode, name, each) {
     all.holes += w * plays.length;
     all.perfect += w * one.reduce((a, b) => a * b, 1); // the holes are played apart, so their odds multiply
     for (let i = 0; i < each; i++) {
-      const left = plays.map((p) => p[i].left).filter((v) => v !== null), missFt = left.length ? sum(left) / left.length : null;
+      const left = plays.map((p) => p[i].left).filter((v) => v !== null), missFt = left.length ? sum(left.map((ft) => Math.min(t.mostMiss, ft))) / left.length : null;
       totals[sums[i]] = (totals[sums[i]] ?? 0) + w / each;
       if (missFt !== null) { all.misses += w * missFt; all.missed += w; }
       if (plays.every((p) => p[i].putts < 3)) all.without += w / each;

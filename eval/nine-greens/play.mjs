@@ -372,7 +372,7 @@ add("a round finished on the old page keeps its level after the change", async (
   await v.close();
 });
 add("a round begun under the new rules ends under them", async (is) => {
-  const { v } = await last(is, { today: CHANGE, round: eight(2), rules: m.rulesFor(CHANGE) });
+  const { v } = await last(is, { today: CHANGE, round: eight(m.rulesFor(CHANGE).key), rules: m.rulesFor(CHANGE) });
   await v.close();
 });
 add("a new round on the day of the change is the easier one", async (is) => {
@@ -430,7 +430,7 @@ add("a round left open past midnight keeps its day and its rules", async (is) =>
 });
 add("old rounds in the record keep their level", async (is) => {
   const list = [{ d: OLD, m: "famous", s: [2], h: null }, { d: OLD, m: "regular", s: [2, 1, 2, 2, 2, 2, 2, 2, 2], h: 14 }];
-  const v = await site.visitor({ day: NOW, still: true, kept: memoryOf({ list, rounds: { [`${NOW}:regular`]: eight(2) } }) });
+  const v = await site.visitor({ day: NOW, still: true, kept: memoryOf({ list, rounds: { [`${NOW}:regular`]: eight(m.rulesFor(NOW).key) } }) });
   await v.open(q());
   const me = await player(m, v, { day: NOW, holes: EIGHT }), had = JSON.stringify((await v.kept()).list ?? list);
   await me.finish();
@@ -458,7 +458,7 @@ const crowd = (holes) => (body) => ({ rounds: 60, totals: holes === 1 ? { 1: 5, 
 const RANKS = { "#rank-line": /top|better|first 50|of 100|average|did/i, "#crowd": /./, "#rank-more": /./, "#card-after": /of 100/ };
 for (const mode of ["regular", "major", "famous"]) for (const [when, day, hidden] of [["the day the rules change shows no rank", CHANGE, true], ["the day after shows it again", step(CHANGE, 1), false]]) add(`${when}, ${mode}`, async (is) => {
   const done = mode === "major" ? { list: [{ d: day, m: "regular", s: [2, 2, 2, 2, 2, 2, 2, 2, 2], h: 20, sent: true }] } : {}, holes = mode === "famous" ? 1 : 9;
-  const v = await site.visitor({ day, still: true, service: crowd(holes), kept: memoryOf({ ...done, rounds: mode === "famous" ? {} : { [`${day}:${mode}`]: eight(2) } }) });
+  const v = await site.visitor({ day, still: true, service: crowd(holes), kept: memoryOf({ ...done, rounds: mode === "famous" ? {} : { [`${day}:${mode}`]: eight(m.rulesFor(day).key) } }) });
   await v.open(q(mode === "regular" ? "" : `?m=${mode}`));
   const me = await player(m, v, { day, mode, holes: mode === "famous" ? [] : EIGHT });
   await me.finish();

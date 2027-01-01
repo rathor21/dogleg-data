@@ -98,7 +98,7 @@ function play(cards, mode, p, rules, rounds) {
 }
 
 const both = (regular, major = 0) => ({ regular, major });
-const [FIRST, TODAY] = RULES;
+const [FIRST, TODAY] = RULES; // the two rows with their own putts. Row 3 putts as row 2 does
 const PULL = { ...FIRST, key: 2 }; // the new pull and the first release's putts
 const with_ = (more) => ({ ...PULL, ...more });
 const cup = (wide, everywhere = false) => ({ cup: both(wide, 1), everywhere }), gimme = (near) => ({ gimmeFt: both(near) }), speed = (stimp) => ({ stimp: both(stimp, 12) });

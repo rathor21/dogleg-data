@@ -4,7 +4,8 @@ import { make, S3 } from "../make-putt/makeputt.js";
 import { decelLevel, FT, G, IN, RH, VC0 } from "../putting-speed/putt.js";
 
 export { FT, IN, RH };
-const EASIER_FROM = "20261231"; // the first day of the easier rules. greens.py has the same line
+const EASIER_FROM = "20261231"; // the first day of the easier rules. greens.py has the same lines
+const SUM_FROM = "20270101"; // the first day a level is putts plus the average miss
 export const LENGTHS = { regular: [8, 14, 5, 25, 10, 4, 12, 35, 6], major: [10, 20, 6, 30, 14, 8, 25, 12, 40] };
 export const STIMP = { regular: 10, major: 12 }; // of the first rules, as are the two below: RULES has today's
 export const GIMME_FT = 2;
@@ -48,6 +49,7 @@ const MISS_BEST = 0.9, MISS_SPAN = 1.2, MISS_WORTH = 0.9; // feet, feet, putts. 
 const TOP_SHOWN = 25; // percent: a better rank than this is worth bragging about
 const NINTH_FT = 6; // what hole 9 of the regular nine is when no famous putt stands in for it
 const SITE = "https://doglegdata.com/nine-greens/";
+const SUM = { scratch: 15, each: 3, missMost: 6, missUnknown: 1.5 }; // row 3: putts plus feet of average miss. CONTRACT.md, "The level", has the reasons
 
 const halfUp = (x) => Math.floor(x + 0.5);
 const hyp = (x, y) => Math.sqrt(x * x + y * y);
@@ -93,15 +95,18 @@ function freeze(v) {
   if (v !== null && typeof v === "object") Object.values(Object.freeze(v)).forEach(freeze);
   return v;
 }
+const EASIER = { plays: 2, stimp: { regular: 9, major: 12 }, gimmeFt: { regular: 3, major: 0 }, cup: { regular: 1.3, major: 1 }, countIn: [1, 1.5, 2] };
 /**
  * What makes a putt easy or hard, by day: each row holds from its first day until the next row's. Only this game uses them.
  * `cup` is how many times the real hole's radius takes a ball from inside 8 feet: see catches(). `gimmeFt` is how near the next putt is given.
- * `countIn` is inches of aim for each arrow, by length. `curve` is the scale of levels, putts and handicap.
- * Row 1 is the first release. Row 2 was picked with analysis/023-nine-greens/tune.mjs, and tuning/rules.csv has the steps.
+ * `countIn` is inches of aim for each arrow, by length. `plays` is the key of the first row whose putts are as hard, so rows that share it compare putt for putt.
+ * The level comes from `curve`, a scale of putts and handicap, or from `sum`, where putts plus feet of average miss over `scratch` cost `each` a point.
+ * Row 1 is the first release. Row 2 was picked with analysis/023-nine-greens/tune.mjs, and tuning/rules.csv has the steps. Row 3 is row 2 with a new level.
  */
 export const RULES = freeze([
-  { key: 1, from: "20261230", stimp: STIMP, gimmeFt: { regular: GIMME_FT, major: 0 }, cup: { regular: 1, major: 1 }, countIn: [1, COUNT_IN, 2.5], curve: CURVE },
-  { key: 2, from: EASIER_FROM, stimp: { regular: 9, major: 12 }, gimmeFt: { regular: 3, major: 0 }, cup: { regular: 1.3, major: 1 }, countIn: [1, 1.5, 2], curve: [[9, BEST], [12, -5], [13, 0], [19, 30]] },
+  { key: 1, from: "20261230", plays: 1, stimp: STIMP, gimmeFt: { regular: GIMME_FT, major: 0 }, cup: { regular: 1, major: 1 }, countIn: [1, COUNT_IN, 2.5], curve: CURVE },
+  { key: 2, from: EASIER_FROM, ...EASIER, curve: [[9, BEST], [12, -5], [13, 0], [19, 30]] },
+  { key: 3, from: SUM_FROM, ...EASIER, sum: SUM },
 ]);
 /** The row a day is played by, or the row named by `key`: a round keeps the rules it began with. */
 export const rulesFor = (day, key = null) => RULES.find((r) => r.key === key) ?? RULES.findLast((r) => r.from <= day) ?? RULES[0];
@@ -119,12 +124,29 @@ function handicap(curve, x) {
   return p + (q - p) * (x - a) / (b - a);
 }
 
-/** The putts and the average distance left by the first putts that missed make the number. The number picks the name.
- *  `shift` is `famousShift` of the putt on hole 9. `rules` is the row the round was played by. */
-export function level(mode, putts, missFt = null, shift = 0, rules = RULES[0]) {
+/** Rows 1 and 2: the putts set the handicap, and the misses move it by less than one putt. */
+function onCurve(mode, putts, missFt, shift, curve) {
   const t = missFt === null ? 0.5 : Math.max(0, Math.min(1, (missFt - MISS_BEST) / MISS_SPAN));
-  const x = putts - (checkMode(mode) === "major" ? MAJOR_EXTRA : 0) - shift + MISS_WORTH * (t - 0.5);
-  let number = Math.max(BEST, halfUp(handicap(rules.curve, x)));
+  return handicap(curve, putts - (mode === "major" ? MAJOR_EXTRA : 0) - shift + MISS_WORTH * (t - 0.5));
+}
+
+/** How far from the hole the first putts that missed stopped, on average, in feet, or null when none did. Row 3 counts no miss past `missMost`. */
+export function averageMiss(feet, rules = RULES[0]) {
+  const most = rules.sum?.missMost ?? Infinity;
+  return feet.length ? feet.reduce((a, ft) => a + Math.min(most, ft), 0) / feet.length : null;
+}
+
+/** Row 3's score in tenths: putts plus the average miss as the page prints it, so a player can add it up. The Major's two putts stay in. */
+const scoreTenths = (putts, missFt, { sum }) => 10 * putts + halfUp(10 * (missFt ?? sum.missUnknown));
+/** The score of a scratch golfer under row 3. */
+export const scratchScore = (mode, rules) => rules.sum.scratch + (checkMode(mode) === "major" ? MAJOR_EXTRA : 0);
+
+/** The putts and the average distance left by the first putts that missed make the number. The number picks the name.
+ *  `missFt` is `averageMiss`, null when unknown. `shift` is `famousShift` of the putt on hole 9, and row 3 has no use for it: everyone putts the same nine.
+ *  `rules` is the row the round was played by. */
+export function level(mode, putts, missFt = null, shift = 0, rules = RULES[0]) {
+  checkMode(mode);
+  let number = Math.max(BEST, halfUp(rules.sum ? rules.sum.each * (scoreTenths(putts, missFt, rules) - 10 * scratchScore(mode, rules)) / 10 : onCurve(mode, putts, missFt, shift, rules.curve)));
   if (number > WORST) number = null;
   const [, , key, name, tagline] = number === null ? LEVELS.at(-1) : LEVELS.find(([, worst]) => number <= worst);
   return { key, number, name, tagline };
@@ -141,7 +163,7 @@ export function bandPutts(mode, rules = RULES[0]) {
   return LEVELS.map(([lo, hi, key]) => {
     const fits = [];
     for (let n = 9; n <= 9 * MOST; n++) {
-      const [a, b] = [MISS_BEST, MISS_BEST + MISS_SPAN].map((ft) => level(mode, n, ft, 0, rules).number);
+      const [a, b] = (rules.sum ? [0, rules.sum.missMost] : [MISS_BEST, MISS_BEST + MISS_SPAN]).map((ft) => level(mode, n, ft, 0, rules).number);
       if (lo === null ? b === null : a !== null && a <= hi && (b === null || b >= lo)) fits.push(n);
     }
     return { key, fewest: fits[0], most: fits.at(-1) };
@@ -149,6 +171,12 @@ export function bandPutts(mode, rules = RULES[0]) {
 }
 
 // ---------------------------------------------------------------- words
+/** How a round's number adds up, under row 3: "17 putts + 2.3 ft = 19.3. Scratch is 15, and each point over it is 3 more." "" under an older row. */
+export function sumLine(mode, putts, missFt, rules) {
+  if (!rules.sum) return "";
+  const tenths = scoreTenths(putts, missFt, rules), base = scratchScore(mode, rules), over = tenths >= 10 * base;
+  return `${putts} putts + ${oneDecimal(tenths / 10 - putts)} ft = ${oneDecimal(tenths / 10)}. Scratch is ${base}, and each point ${over ? "over" : "under"} it is ${rules.sum.each} ${over ? "more" : "better"}.`;
+}
 export const oneDecimal = (x) => (halfUp(x * 10) / 10).toFixed(1);
 
 /** The number as the page prints it. A handicap better than 0 takes a plus. */

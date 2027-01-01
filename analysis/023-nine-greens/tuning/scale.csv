@@ -1,0 +1,13 @@
+mode,score,match_with_usual_putts,better_player_wins_pct
+regular,putts alone,0.800,85.6
+regular,row 2,0.825,87.6
+regular,putts + half the miss,0.818,88.2
+regular,putts + the miss,0.811,88.9
+regular,putts + the miss to 6 ft: row 3,0.830,88.9
+regular,putts + twice the miss,0.830,89.2
+major,putts alone,0.776,85.9
+major,row 2,0.834,86.5
+major,putts + half the miss,0.807,88.4
+major,putts + the miss,0.784,89.3
+major,putts + the miss to 6 ft: row 3,0.828,89.0
+major,putts + twice the miss,0.851,89.8

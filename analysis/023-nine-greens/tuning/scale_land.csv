@@ -1,0 +1,17 @@
+mode,skill,rules,rounds,putts,miss_ft,p10,median,p90,past_30_pct
+regular,beginner,2,1440,17.6,2.6,15,25,31,15
+regular,beginner,3,1440,17.6,2.6,10,15,21,0
+regular,below the middle,2,2280,16.5,2.3,9,18,27,4
+regular,below the middle,3,2280,16.5,2.3,5,11,18,0
+regular,middle,2,1860,15.1,2.0,2,10,20,0
+regular,middle,3,1860,15.1,2.0,1,6,12,0
+regular,expert,2,2400,12.9,1.5,-7,-2,6,0
+regular,expert,3,2400,12.9,1.5,-7,-2,4,0
+major,beginner,2,1680,20.9,3.5,17,31,31,50
+major,beginner,3,1680,20.9,3.5,13,21,31,12
+major,below the middle,2,1260,19.3,3.2,12,22,31,22
+major,below the middle,3,1260,19.3,3.2,8,15,25,5
+major,middle,2,1440,17.4,2.7,2,12,27,4
+major,middle,3,1440,17.4,2.7,2,9,17,1
+major,expert,2,2160,14.5,1.6,-8,-3,7,0
+major,expert,3,2160,14.5,1.6,-9,-3,4,0

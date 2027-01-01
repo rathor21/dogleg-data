@@ -16,7 +16,7 @@ const json = (...p) => JSON.parse(readFileSync(join(HERE, ...p), "utf8"));
 const TOLERANCE = 1e-9;
 const FUNCTIONS = {
   expected_putts: G.expectedPutts, level: (mode, putts, missFt, shift, key) => G.level(mode, putts, missFt, shift, G.rulesFor("", key ?? 1)), result_line: G.resultLine, share_text: G.shareText, rank_line: G.rankLine, arrows: G.arrows,
-  famous_shift: G.famousShift, band_putts: G.bandPutts, tile: G.tile, golfer: G.golfer, famous_line: G.famousLine, share_link: G.shareLink, top_share: G.topShare,
+  average_miss: G.averageMiss, sum_line: G.sumLine, famous_shift: G.famousShift, band_putts: G.bandPutts, tile: G.tile, golfer: G.golfer, famous_line: G.famousLine, share_link: G.shareLink, top_share: G.topShare,
   count_in: G.countIn, break_in: G.breakIn, side_word: G.sideWord,
   side_value: G.sideValue, plays_like_ft: G.playsLikeFt, dot_speed: G.dotSpeed, rules_for: G.rulesFor, game_rules: G.gameRules,
   grade: (...args) => { const { paceText, offIn, ...more } = G.grade(...args); return { ...more, pace_text: paceText, off_in: offIn }; }, state_from_url: G.stateFromUrl, day_entry: G.dayEntry,
@@ -75,7 +75,7 @@ for (const [id, { query, today, screen: want }] of [...Object.entries(published.
 checks++;
 const count = readFileSync(join(HERE, "..", "..", "..", "analysis", "023-nine-greens", "results", "count.csv"), "utf8").trim().split("\n").map((l) => l.split(","));
 const countRows = count.slice(1).map((r) => Object.fromEntries(count[0].map((k, i) => [k, r[i]])));
-for (const [name, table] of Object.entries({ byHandicap, byLength, levelTable: () => levelTable([...rows.values()]), countTable: () => countTable(countRows) })) {
+for (const [name, table] of Object.entries({ byHandicap, byLength, levelTable, countTable: () => countTable(countRows) })) {
   try {
     if (/NaN|undefined|Infinity|null/.test(table())) wrong.push(`${name}: a code value`);
   } catch (e) {
