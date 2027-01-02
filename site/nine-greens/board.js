@@ -17,13 +17,13 @@ export function showSign({ mode, k, hole }) {
   if (was && was !== s.course) flip($("sign-course").parentElement);
 }
 
-/** The gauge beside the length: arrows up or down as on the green, as many and in the same color, and a word. `climb` is from slopes.js. None for a level putt. */
-export function showClimb({ up, step }) {
-  $("climb").hidden = !step;
-  $("putt").dataset.step = step;
-  if (!step) return;
+/** The gauge beside the length, all there is to know of the slope in one place: arrows up or down as on the green, as many and in the same color, the inches, and a word. `climb` is from slopes.js, `words` from view.js. A level putt has its one word and no arrows. */
+export function showClimb({ up, step }, words) {
   const arrow = (k) => `<path d="M${k * 13 + 3} ${up > 0 ? 11 : 3}l5 ${up > 0 ? -8 : 8} 5 ${up > 0 ? 8 : -8}"${k < step ? ` stroke="${ARROW[step]}"` : ""}/>`;
-  $("climb").innerHTML = `<svg viewBox="0 0 55 14" aria-hidden="true">${Array.from({ length: MOST_ARROWS }, (_, k) => arrow(k)).join("")}</svg><span>${V.STEEP[step]}</span>`;
+  $("climb").firstElementChild.innerHTML = step ? Array.from({ length: MOST_ARROWS }, (_, k) => arrow(k)).join("") : "";
+  $("rise").textContent = words.rise;
+  $("rise-said").textContent = words.said;
+  $("steep").textContent = V.STEEP[step];
 }
 
 /** The story before a famous putt lies over the view until the player takes the putt on. Null takes it away. */
