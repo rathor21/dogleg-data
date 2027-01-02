@@ -12,7 +12,6 @@ const WEEKDAYS = ["Thursday", "Friday", "Saturday", "Sunday", "Monday", "Tuesday
 
 export const LOADING = "Loading today's greens.";
 export const EXAMPLE = "Example round. It does not count.";
-export const QUESTION = "What handicap do you putt like?";
 export const dayWords = (day) => `${MONTHS[+day.slice(4, 6) - 1]} ${+day.slice(6)}`;
 export const nth = (n) => `${n}${["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] ?? "th"}`;
 /** Numbers stay beside their unit: "8 ft", "Stimp 10". */
@@ -301,22 +300,6 @@ const isoWords = (iso) => `${MONTHS[+iso.slice(5, 7) - 1]} ${+iso.slice(8)}, ${i
 export function surveyTable(surveys) {
   const line = (s) => `<tr><th scope="row">${s.course}</th><td data-label="Survey" class="l">${s.dataset.replaceAll("_", " ")}</td><td data-label="Flown">${isoWords(s.flown)}</td></tr>`;
   return `<thead><tr><th scope="col">Course</th><th scope="col" class="l">Survey</th><th scope="col">Flown</th></tr></thead>\n<tbody>${surveys.map(line).join("\n")}</tbody>`;
-}
-
-const linked = (url, text) => `<a href="${url}">${text}</a>`;
-const site = (url) => new URL(url).hostname.replace(/^www\./, "");
-
-/** The golfers in people.js, best first, each with a source and a date. */
-export function golferTable(people) {
-  const source = (p) => `${linked(p.source, p.by === p.name ? "Own word" : p.by ?? "Ours, from DataGolf")}, ${MONTHS[+p.as_of.slice(5, 7) - 1].slice(0, 3)} ${p.as_of.slice(0, 4)}`;
-  const line = (p) => `<tr><th scope="row">${p.name}${p.known_for ? `<small>${p.known_for}</small>` : ""}</th>${td(`${p.basis === "estimate" ? "about " : ""}${p.hcp ? tile(p.hcp) : 0}<small>${source(p)}</small>`)}</tr>`;
-  return `<thead><tr><th scope="col">Golfer</th><th scope="col">Handicap, and who says so</th></tr></thead>\n<tbody>${[...people].sort((a, b) => a.hcp - b.hcp || a.name.localeCompare(b.name)).map(line).join("\n")}</tbody>`;
-}
-
-/** The famous putts, newest first: what we know, what we chose, when the green was surveyed, and who reported it. */
-export function famousList(putts, flown) {
-  const line = (p) => `<li><b>${p.player}, ${p.year} ${p.event}.</b> ${p.ft} feet for ${p.for} on the ${nth(p.hole)} at ${p.course}. ${p.placed} Survey flown ${isoWords(flown.get(p.id))}. Sources: ${p.sources.map((s) => linked(s.url, site(s.url))).join(", ")}.</li>`;
-  return [...putts].sort((a, b) => b.year - a.year || a.player.localeCompare(b.player)).map(line).join("\n");
 }
 
 // ---------------------------------------------------------------- the whole screen, for the checks

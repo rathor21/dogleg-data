@@ -272,10 +272,6 @@ html:has(.map-box[open]) { overflow: hidden; }
 
 #courses .data :is(th, td) { background: none; }
 #courses .data tr.is-on > * { background: #fff; }
-.putts { display: grid; gap: 14px; }
-.data.is-golfers { table-layout: fixed; }
-.data.is-golfers :is(th, td, small) { white-space: normal; }
-.data.is-golfers small { display: block; }
 .keep-out { display: grid; gap: 12px; justify-items: start; margin-top: 16px; }
 #forget-ask .btns { margin-top: 12px; }
 #forget-said:empty { display: none; }
