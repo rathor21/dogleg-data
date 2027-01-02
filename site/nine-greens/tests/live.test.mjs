@@ -1,7 +1,7 @@
 // A live match: what goes out again after a dropped line, and who has a part in it. Run with: node --test site/nine-greens/tests/live.test.mjs
 import assert from "node:assert/strict";
 import test from "node:test";
-import { owed, seatsOf } from "../live.js";
+import { openHole, owed, seatsOf } from "../live.js";
 import { liveLine } from "../match.js";
 
 const room = (strikes, { again = false, blue = true } = {}) => ({ m: 9, strikes, players: [{ seat: 0, here: true, in: true, again }, { seat: 1, here: true, in: blue, again: false }] });
@@ -35,4 +35,12 @@ test("the line of help says who has putted and who is still to, and never how it
   assert.equal(liveLine({ struck: [1], waits: [], mine: false }), "Blue has putted.");
   assert.equal(liveLine({ struck: [], waits: [1, 2], mine: true }), "Blue and Yellow are lining up.");
   assert.equal(liveLine({ struck: [1], waits: [], mine: true }), "");
+});
+
+test("the open hole is the first one somebody in the match has no strike on, and a skip counts as one", () => {
+  assert.equal(openHole(room([])), 0);
+  assert.equal(openHole(room([[0, 0, "a"]])), 0);
+  assert.equal(openHole(room([[0, 0, "a"], [1, 0, null]])), 1);
+  assert.equal(openHole(room([[0, 0, "a"], [1, 0, "b"], [1, 1, "c"]])), 1, "one of them is a hole ahead");
+  assert.equal(openHole(room([[0, 0, "a"]], { blue: false })), 1, "nobody waits for a player with no part in it");
 });

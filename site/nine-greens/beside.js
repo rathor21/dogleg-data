@@ -1,6 +1,6 @@
 // Friends' balls that roll beside the player's own in a live match, drawn on the 2D canvas for the camera of either view. Up to seven on every frame.
 // A frame costs next to nothing new in memory, however many there are: everything counted for each ball is a whole number, since a browser makes a new
-// object for each fraction until it has compiled the code, and a putt can be over by then. So a ball's way is turned into whole numbers once.
+// object for each fraction until it has compiled the code, and a putt can be over by then. So a ball's way is turned into whole numbers ahead of time.
 import { BALL, STEEPER, topOf } from "./camera.js";
 import { height } from "./greens.js";
 
@@ -12,10 +12,15 @@ const DARK = "#073a28";
 // The size of a ball by its depth, as ballSize() in camera.js has it. The radius is in 16ths of a part of a meter.
 const SMALL = Math.round(BALL * ONE * 16), GROWS = Math.round(1.3 * ONE), GROWN = Math.round(2.4 * ONE);
 
-/** The way of a ball over the ground as x, y and the height as drawn at each step, in parts of a meter. */
-function trackOf(path, ground) {
+/** The way of a ball over the ground as x, y and the height as drawn at each step, in parts of a meter. It takes hundreds of steps, so it is worked out with the strike and not as the balls begin to roll. */
+export function trackOf(path, ground) {
   const track = new Int32Array(3 * path.length);
-  path.forEach(([x, y], i) => track.set([Math.round(x * ONE), Math.round(y * ONE), Math.round(height(ground, x, y) * STEEPER * ONE)], 3 * i));
+  for (let i = 0; i < path.length; i++) {
+    const p = path[i], n = 3 * i;
+    track[n] = Math.round(p[0] * ONE);
+    track[n + 1] = Math.round(p[1] * ONE);
+    track[n + 2] = Math.round(height(ground, p[0], p[1]) * STEEPER * ONE);
+  }
   return track;
 }
 
@@ -68,12 +73,12 @@ function skinOf(color) {
 
 /** `c` is the canvas to draw on. place() first, then draw(). */
 export function createBeside(c) {
-  const spots = new Int32Array(4 * MOST), skin = new Array(MOST).fill(null), order = new Uint8Array(MOST), skins = new Map(), tracks = new WeakMap(); // spots: x, y and radius in parts of a pixel, and the depth
+  const spots = new Int32Array(4 * MOST), skin = new Array(MOST).fill(null), order = new Uint8Array(MOST), skins = new Map(); // spots: x, y and radius in parts of a pixel, and the depth
   const view = new Int32Array(12); // the camera: the eye, then the ways forward, right and up
   let many = 0;
   return {
     /**
-     * Works out where the balls are at a step, farthest first, and gives how many there are. `others` is { balls: [{ path, holed, ball }], step }, and a ball that has dropped is gone.
+     * Works out where the balls are at a step, farthest first, and gives how many there are. `others` is { balls: [{ track, holed, ball }], step }, and a ball that has dropped is gone.
      * `cam` is a camera with its ground and the size of the view. `least` is the smallest radius in px. `solid` leaves out the balls behind a rise in the ground.
      */
     place({ balls, step }, cam, least, solid) {
@@ -87,10 +92,8 @@ export function createBeside(c) {
       const whole = Math.floor(step), part = Math.floor((step - whole) * 256), top = Math.ceil(topOf(ground) / STEEPER * 1000 * MM);
       many = 0;
       for (let i = 0; i < balls.length && many < MOST; i++) {
-        const { path, holed, ball } = balls[i], last = path.length - 1;
+        const { track, holed, ball } = balls[i], last = track.length / 3 - 1;
         if (holed && whole >= last) continue;
-        let track = tracks.get(path);
-        if (!track) tracks.set(path, track = trackOf(path, ground));
         const a = 3 * Math.min(last, whole), b = 3 * Math.min(last, whole + 1);
         const x = track[a] + ((track[b] - track[a]) * part >> 8), y = track[a + 1] + ((track[b + 1] - track[a + 1]) * part >> 8), z = track[a + 2] + ((track[b + 2] - track[a + 2]) * part >> 8);
         const dx = x - view[0], dy = y - view[1], dz = z - view[2], q = dx * view[3] + dy * view[4] + dz * view[5] >> FINE;

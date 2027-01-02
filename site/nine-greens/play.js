@@ -6,6 +6,7 @@ import { FT, IN, RH, breakIn, countRead, dayEntry, dayNumber, dotSpeed, gameRule
 import { drawStops, revealResult, showField, showNext, showNote, showResult, tick } from "./after.js";
 import { golferFor } from "./album.js";
 import { showCard, showClimb, showGames, showSign, showTale } from "./board.js";
+import { trackOf } from "./beside.js";
 import { burst } from "./burst.js";
 import { loadGame, loadJson, loadMatch, loadRun } from "./course.js";
 import { START, demoAt } from "./demo.js";
@@ -496,7 +497,7 @@ function settle(putt) {
 
 /** The picture of a putt that is over, and what it shows. One that dropped keeps the view into the cup. */
 /** Balls that lie still, for scene.js, which draws them as it draws balls on their way. */
-const lie = (balls) => (balls.length ? { balls: balls.map(({ at, ball }) => ({ path: [at], holed: false, ball })), step: 0 } : undefined);
+const atRest = (balls) => (balls.length ? { balls: balls.map(({ at, ball }) => ({ path: [at], track: trackOf([at], hole), holed: false, ball })), step: 0 } : undefined);
 function showEnd({ r, path }, good, others) {
   const rest = { phase, at: r.end, trail: path, right: good, holed: r.holed, others };
   sight = inSight({ r, path });
@@ -611,7 +612,7 @@ function strike(r, path, p) {
 /** A ball of a match has stopped. The next player gets a clean green: where this one went would give the read away. After the last, all of them show. */
 function settleMatch(hit) {
   const { putt, last, close } = hit, called = duel.puttCall(putt, close);
-  showEnd(hit, null, duel.me === null ? undefined : lie(duel.lying(k).filter((b) => !b.holed && b.at !== putt.at)));
+  showEnd(hit, null, duel.me === null ? undefined : atRest(duel.lying(k).filter((b) => !b.holed && b.at !== putt.at)));
   call(called);
   say(V.forEars(`${called.text}. ${called.sub}`));
   if (putt.holed) sound.onePutt(still.matches ? 0.8 : 0, 1);
@@ -627,7 +628,7 @@ let resting = false; // this player has putted, every ball here lies still, and 
 function showLying() {
   const list = duel.lying(k), own = duel.own(k);
   look();
-  scene.draw({ phase, at: own?.at ?? cup, holed: !own || own.holed, theirs: list, others: lie(list.filter((b) => !b.holed && b.at !== own?.at)) });
+  scene.draw({ phase, at: own?.at ?? cup, holed: !own || own.holed, theirs: list, others: atRest(list.filter((b) => !b.holed && b.at !== own?.at)) });
 }
 
 /** After a ball has stopped: the next friend's, or the end of the hole, or the wait for who is still to putt. */
@@ -663,7 +664,7 @@ function rollTheirs(list) {
   look();
   sound.tap(1.5);
   watch({ scene, path: first.path, holed: first.holed, cup, look, heard: { roll: sound.roll, drop: sound.drop }, alive: () => turn === run, next: (fn) => { frame = requestAnimationFrame(fn); },
-    over() { duel.show(duel.me); stopped(); }, others: [...rest, ...(lie(lain)?.balls ?? [])] });
+    over() { duel.show(duel.me); stopped(); }, others: [...rest, ...(atRest(lain)?.balls ?? [])] });
 }
 
 /** Somebody has not putted for a long time: the others may go on. */
@@ -706,7 +707,7 @@ function arrived() {
 /** Every ball of the hole where it lies, then whose hole it is, then the next one. */
 function settleHole() {
   const turn = run, balls = duel.balls(k), { at, holed } = balls.at(-1) ?? { at: cup, holed: true }; // none when everybody was skipped
-  const picture = { phase, at, holed, theirs: balls, others: lie(balls.slice(0, -1).filter((b) => !b.holed)) };
+  const picture = { phase, at, holed, theirs: balls, others: atRest(balls.slice(0, -1).filter((b) => !b.holed)) };
   quit();
   look();
   scene.draw({ ...picture, flag: duel.plain });

@@ -14,13 +14,29 @@ const WAIT_MS = 5000, OFF = "Live matches are off right now."; // how long a pla
 const COUNT_MS = 3000; // from a new match to its first hole, as the server counts
 const OVER = { full: "This match is full.", old: "Reload the page to play.", day: "Check the date on your phone.", moved: "This match is open in another tab.", bad: "The match has ended." };
 
+/** Whether the server has a strike, or a skip, of `seat` on hole h. */
+function struck(strikes, seat, h) {
+  for (let i = 0; i < strikes.length; i++) if (strikes[i][0] === seat && strikes[i][1] === h) return true;
+  return false;
+}
+/** The hole that is open, as the server counts: the first one somebody in the match has no strike on. Asked for each strike of a friend, and those come while a ball rolls. */
+export function openHole({ players, strikes }) {
+  let least = Infinity;
+  for (const p of players) if (p.in) {
+    let h = 0;
+    while (struck(strikes, p.seat, h)) h++;
+    least = Math.min(least, h);
+  }
+  return least === Infinity ? 0 : least;
+}
+
 /**
  * What the server has not heard of ours, after a line that dropped, as frames to send again: the strike for the hole it waits on, and the wish for a
  * rematch. `sent` is our last strike { m, h, p } or null, `asked` whether the player wants another match. A strike for any other hole would only be refused.
  */
 export function owed({ m, strikes, players }, seat, { sent, asked }) {
-  const has = (s, h) => strikes.some(([a, b]) => a === s && b === h), inside = players.filter((p) => p.in).map((p) => p.seat), me = players.find((p) => p.seat === seat), frames = [];
-  const waited = sent?.m === m && me?.in && !has(seat, sent.h) && Array.from({ length: sent.h }, (_, h) => h).every((h) => inside.every((s) => has(s, h)));
+  const me = players.find((p) => p.seat === seat), frames = [];
+  const waited = sent?.m === m && me?.in && !struck(strikes, seat, sent.h) && openHole({ players, strikes }) === sent.h;
   if (waited) frames.push({ t: "strike", ...sent });
   if (asked && me && !me.again) frames.push({ t: "again", m });
   return frames;
@@ -68,12 +84,11 @@ export function createLive({ begin, put, changed, moved, isOver, ended, alone })
     if (frame.seat === room.seat) changed(); // the receipt of our own
     else put(frame.seat, frame.h, frame.p);
   }
-  /** The hole that is open, as the server counts: the first one somebody in the match has no strike on. */
-  const open = () => { let h = 0; const inside = room.players.filter((p) => p.in); while (inside.length && inside.every((p) => room.strikes.some(([s, at]) => s === p.seat && at === h))) h++; return h; };
   let was = -1;
   function opened() {
-    if (open() === was) return;
-    was = open();
+    const h = openHole(room);
+    if (h === was) return;
+    was = h;
     quietFrom = performance.now();
   }
 
@@ -159,9 +174,9 @@ export function createLive({ begin, put, changed, moved, isOver, ended, alone })
     /** A hole this seat has no part in. */
     pass(h) { live.strike(h, NO_PUTT); },
     /** Who the server waits for on hole h, this seat left out. */
-    waits: (h) => (room?.players ?? []).filter((p) => p.in && p.seat !== room.seat && !room.strikes.some(([s, at]) => s === p.seat && at === h)).map((p) => p.seat),
+    waits: (h) => (room?.players ?? []).filter((p) => p.in && p.seat !== room.seat && !struck(room.strikes, p.seat, h)).map((p) => p.seat),
     /** True once the server has everybody's strike for hole h, this seat's too. */
-    closed: (h) => !room || open() > h,
+    closed: (h) => !room || openHole(room) > h,
     left: (seat) => !room?.players.some((p) => p.seat === seat && p.in),
     /** Ms until the others may go on without a seat. 0 or less: now. */
     patience: (seat) => SKIP_MS - (performance.now() - Math.min(quietFrom, away.get(seat) ?? Infinity)),

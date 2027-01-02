@@ -2,6 +2,7 @@
 // Which putts a match has, who won what, whose turn it is, and the words. No page access. A strike may come from a thumb on this phone or from
 // anywhere else: the state is worked out from the strikes alone, so a page can be rebuilt from nothing.
 import { FT, dotSpeed, roll } from "./greens.js";
+import { trackOf } from "./beside.js";
 import { deal } from "./sudden.js";
 import { unpack } from "./theirs.js";
 import { away } from "./view.js";
@@ -23,12 +24,13 @@ const nameOf = (seat) => PLAYERS[seat].name;
 /** The putts of a match, the same for a seed in every browser. */
 export const dealMatch = (holes, seed) => deal(holes, seed, LENGTHS);
 
-/** A strike as theirs.js packs it, rolled from its spot: { p, r, path, at, holed, left }, or null for one no hand can hit. `left` is meters from the cup. */
+/** A strike as theirs.js packs it, rolled from its spot: { p, r, path, track, at, holed, left }, or null for one no hand can hit. `left` is meters from the cup, and `track` the path as beside.js draws it. */
 export function rolled(p, { hole, ball, cup }, { stimp, cup: wide }) {
   const aim = unpack(p, ball, cup);
   if (!aim) return null;
   const v = dotSpeed(aim.m / FT, stimp), r = roll(hole, ball, [v * Math.cos(aim.a), v * Math.sin(aim.a)], cup, stimp, wide);
-  return { p, r, path: r.path.map((q) => [q[1], q[2]]), at: r.end, holed: r.holed, left: r.holed ? 0 : Math.hypot(r.end[0] - cup[0], r.end[1] - cup[1]) };
+  const path = r.path.map((q) => [q[1], q[2]]);
+  return { p, r, path, track: trackOf(path, hole), at: r.end, holed: r.holed, left: r.holed ? 0 : Math.hypot(r.end[0] - cup[0], r.end[1] - cup[1]) };
 }
 
 // ---------------------------------------------------------------- who won what

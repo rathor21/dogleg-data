@@ -72,7 +72,7 @@ export function createFlat(canvas, tag, size = onPage) {
   let lens = { a: 1, d: 1, e: 0, f: 0 }; // how the last picture was zoomed
   let W = 0, H = 0, dpr = 1, look = null, cam = null, still = null, net = null, frame = null;
   let names = []; // the boxes of the names beside the balls of a match, in the last picture
-  const aimed = steadyAim(), friends = createBeside(c);
+  const aimed = steadyAim(), friends = createBeside(c), through = {}; // through: the camera of the 3D view with its ground, one object for every frame
   let tagSpot = null; // where the dot's numbers sit: left, right, under or over it
   let stood = 0, passing = null, plan = null; // how far along the line the eye is, 0 at the ball, the ground it moves over, and the net on it
   let flat = new WeakMap(); // a path on the ground to its points on screen, for this camera
@@ -369,26 +369,29 @@ export function createFlat(canvas, tag, size = onPage) {
    * cut out of a ball behind them.
    */
   function beside(f, eye) {
-    const through = { ...eye, ground: look.hole, W, H }, [cx, cy] = look.cup;
+    Object.assign(through, eye, { ground: look.hole, W, H });
     if (!friends.place(f.others, through, 4, true)) return;
     clean = false;
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const own = f.holed || f.phase === "cup" ? null : onGround(through, ...f.at), pole = Math.hypot(eye.eye[0] - cx, eye.eye[1] - cy) > POLE_FADES ? onGround(through, cx, cy) : null;
+    const [x, y] = look.cup, own = f.holed || f.phase === "cup" ? null : onGround(through, ...f.at), pole = Math.hypot(eye.eye[0] - x, eye.eye[1] - y) > POLE_FADES ? onGround(through, x, y) : null;
     let last = Infinity;
-    for (const spot of own && pole && own[2] < pole[2] ? [pole, own] : [own, pole]) { // from the back to the front
-      if (!spot) continue;
-      if (friends.draw(last, spot[2])) {
-        c.globalCompositeOperation = "destination-out";
-        if (spot === pole) cutFlag(spot, eye.k / spot[2]);
-        else {
-          const size = eye.k * ballSize(spot[2], eye.k) / spot[2];
-          disc(spot[0], spot[1] - size, size, "#000");
-        }
-        c.globalCompositeOperation = "source-over";
-      }
-      last = spot[2];
-    }
+    if (pole && !(own && own[2] > pole[2])) last = uncover(pole, pole, last); // from the back to the front
+    if (own) last = uncover(own, pole, last);
+    if (pole && own && own[2] > pole[2]) last = uncover(pole, pole, last);
     friends.draw(last);
+  }
+  /** Draws the balls behind a `spot` and lets it show through them: the pole and the flag, or the player's own ball. */
+  function uncover(spot, pole, last) {
+    if (friends.draw(last, spot[2])) {
+      c.globalCompositeOperation = "destination-out";
+      if (spot === pole) cutFlag(spot, through.k / spot[2]);
+      else {
+        const size = through.k * ballSize(spot[2], through.k) / spot[2];
+        disc(spot[0], spot[1] - size, size, "#000");
+      }
+      c.globalCompositeOperation = "source-over";
+    }
+    return spot[2];
   }
   /** The same in the 2D view, which has no ground to hide them. */
   function drawBeside(others, zoom) {
@@ -503,7 +506,7 @@ export function createFlat(canvas, tag, size = onPage) {
 
   /**
    * f: { phase: "aim" | "roll" | "rest" | "cup", at, holed, aim, peek, lesson, grid, beat, walk, trail, upTo, right, zoom, focus, drop, theirs, others, flag }
-   * `others` are friends' balls beside the player's own, { balls: [{ path, holed, ball }], step }: where each is at that step of its way.
+   * `others` are friends' balls beside the player's own, { balls: [{ track, holed, ball }], step }: where each is at that step of its way.
    * `flag` is a color for the flag in place of the tint's. `walk` is the camera stand() gave, while the player walks to the hole. Points are meters on the ground. The camera zooms by `zoom` toward `focus` and never moves its eye.
    */
   function draw(f = frame) {
