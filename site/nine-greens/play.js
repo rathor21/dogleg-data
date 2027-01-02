@@ -64,6 +64,7 @@ let dare = null, seed = 0, longest = 0; // Sudden Death: the run in a friend's l
 let dealt = "", daily = false; // the day whose greens that run is on, and whether it is the first one of that day, which everybody gets
 let wish = null; // the game on screen while the friend's own is not open yet. The address keeps asking for theirs
 let mode = "regular", nine = null, round = null, k = 0; // nine is what loadGame gave, k the hole on screen
+const UNITS = ["cups", "inches"]; // of the aim. Each has its own button, so a tap picks what it says
 let hole = null, ball = null, cup = null, aim = null, peek = null, lesson = null, answer = null;
 let phase = "load"; // load, aim, roll, rest, over
 let covered = ""; // the words that a pull back at its start covers up
@@ -326,7 +327,7 @@ function demo(now) {
 }
 
 function look(toward = null) {
-  scene.show({ hole, ball, cup, major: mode === "major", plain: !set.colors, tint: tint(), unit: set.aimIn, rules: rules(), night: mode === "regular" && Boolean(hole.famous), toward });
+  scene.show({ hole, ball, cup, major: mode === "major", plain: !set.colors, tint: tint(), unit: set.aimUnit, rules: rules(), night: mode === "regular" && Boolean(hole.famous), toward });
 }
 
 /** In play the arrows keep moving, and so does a player on a walk, so frames keep coming. Otherwise one frame for each change. */
@@ -793,7 +794,7 @@ function tools() {
   $("walk").hidden = phase !== "aim" || fresh() || lineTo().L < WALK_FROM;
   $("colors").setAttribute("aria-pressed", String(set.colors));
   $("grid").setAttribute("aria-pressed", String(set.grid));
-  $("aim-unit").querySelector("b").textContent = set.aimIn;
+  for (const unit of UNITS) $(`aim-${unit}`).setAttribute("aria-pressed", String(set.aimUnit === unit));
   for (const b of document.querySelectorAll(".in-play")) b.hidden = mode === "major"; // it gives no such help
   $("line").hidden = free() || mode === "major";
   $("line").setAttribute("aria-disabled", String(round.lineUsed));
@@ -809,7 +810,7 @@ const hands = listen($("view"), {
     aim = next;
     if (mode === "match") $("call").hidden = true;
     if (!set.grid || mode === "major" || still.matches) redraw();
-    if (byKey) $("aim-said").textContent = V.aimSaid(next, ball, cup, set.aimIn);
+    if (byKey) $("aim-said").textContent = V.aimSaid(next, ball, cup, set.aimUnit);
   },
   onPutt: hit,
   onShort: () => { if (performance.now() > calm) remark("Pull back a little farther, then let go."); },
@@ -878,8 +879,8 @@ for (const key of ["colors", "grid"]) $(key).addEventListener("click", () => {
   memory.set({ [key]: !set[key] });
   shows();
 });
-$("aim-unit").addEventListener("click", () => {
-  memory.set({ aimIn: set.aimIn === "cups" ? "inches" : "cups" });
+for (const unit of UNITS) $(`aim-${unit}`).addEventListener("click", () => {
+  memory.set({ aimUnit: unit });
   shows();
 });
 /** The button on the green and the one in the settings are one switch. */
@@ -1006,7 +1007,7 @@ new ResizeObserver(resized).observe($("stops"));
 document.fonts?.ready.then(() => { if (phase === "aim") redraw(); });
 /** Another tab wrote to the memory, or the back button brought this page back as it was. */
 function reread() {
-  const looks = () => JSON.stringify([set.colors, set.grid, set.tint, set.aimIn]), before = looks();
+  const looks = () => JSON.stringify([set.colors, set.grid, set.tint, set.aimUnit]), before = looks();
   memory.refresh();
   catchUp();
   friends.reread();

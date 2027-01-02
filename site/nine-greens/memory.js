@@ -129,7 +129,7 @@ export function readMemory(raw) {
   return setAside({
     ...kept, rounds, done, player: /^[\w-]{16,64}$/.test(m.player) ? m.player : null, forget: m.forget === true,
     colors: m.colors !== false, grid: m.grid !== false, practiced: m.practiced === true, leaveOut: m.leaveOut === true,
-    aimIn: m.aimIn === "inches" ? "inches" : "cups", sound: m.sound === true, // the first release stored `unit`. It is left unread, so a player it had in inches starts in cups again
+    aimUnit: m.aimUnit === "inches" ? "inches" : "cups", sound: m.sound === true, // `unit` and `aimIn` of older releases are left unread: a tap on a row that said "cups" stored inches there
     tint: TINTS.some((t) => t.key === m.tint) ? m.tint : "white",
     sudden: Math.max(whole(m.sudden, 0, 99) ? m.sudden : 0, daily?.made ?? 0), // the longest run of Sudden Death. It stays in this browser. A page closed in mid-roll wrote down the putt and not yet the best
     daily, // today's run of Sudden Death. It stays in this browser too
