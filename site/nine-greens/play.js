@@ -346,8 +346,8 @@ function look(toward = null) {
   scene.show({ hole, ball, cup, major: mode === "major", plain: !set.colors, tint: tint(), heat, unit: set.aimUnit, rules: rules(), night: mode === "regular" && Boolean(hole.famous), toward });
 }
 
-/** In play the arrows keep moving, and so does a player on a walk, so frames keep coming. Otherwise one frame for each change. */
-function redraw() {
+/** In play the arrows keep moving, and so does a player on a walk, so frames keep coming. Otherwise one frame for each change. `now` draws the first one at once. */
+function redraw(now = false) {
   cancelAnimationFrame(frame);
   const net = set.grid && mode !== "major", moving = net && !still.matches;
   let last = 0;
@@ -361,7 +361,7 @@ function redraw() {
     }
     if (moving || walk.moving) frame = requestAnimationFrame(paint);
   };
-  if (moving) frame = requestAnimationFrame(paint);
+  if (moving && !now) frame = requestAnimationFrame(paint);
   else paint(0);
 }
 
