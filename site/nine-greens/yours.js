@@ -1,22 +1,28 @@
-// The trophy room: the badges, the record and the collections in a box over the game. And the way to delete it all.
-import { badgePanel, badges, collectionPanel, monthPanel, recordPanel } from "./record.js";
+// The trophy room: the streak, the medals, the golfers, the collections and the stats, in a box over the game. And the way to delete it all.
+import { album, metIn } from "./album.js";
+import { medals, nextPrize } from "./medals.js";
+import { monthPanel, nextTint, recordPanel, stats } from "./record.js";
 import { forgetScores, reachable } from "./service.js";
+import { albumPanel, collectionPanel, medalCard, medalPanel, streakPanel } from "./shelf.js";
 
 const $ = (id) => document.getElementById(id);
 
-let now = null, drawn = ""; // what the room would show, and what it was last drawn from
+let now = null; // what the room shows
 
-/** Keeps the room up to date. It is drawn while it is open, and only for a change, so a reader keeps the month and the list they opened. */
+/** Keeps the room up to date. It is drawn while it is open. */
 export function showYours(memory, { calendar, famous, today }) {
   now = { memory, calendar, famous, today };
+  if (memory.met === null) memory.meet(...metIn(memory.list)); // a player from before the album
   if ($("yours").open) draw();
 }
 
-export function openRoom() {
+/** `at` is the id of the part to start at. */
+export function openRoom(at = "") {
   if (!now || $("yours").open) return;
   draw();
   $("yours").showModal();
   $("yours").querySelector(".room").scrollTop = 0;
+  if (at) $(at).scrollIntoView({ block: "center" });
 }
 
 /** Each button for the room, the links to #yours, and the ways out. */
@@ -26,26 +32,42 @@ export function wireRoom() {
     const way = e.target.closest?.('[data-room], a[href="#yours"]');
     if (!way) return;
     e.preventDefault();
-    openRoom();
+    openRoom(way.dataset.room);
   });
   $("room-close").addEventListener("click", () => room.close());
   let beside = false; // a drag that starts in the box and ends beside it is no tap beside it
   room.addEventListener("pointerdown", (e) => { beside = e.target === room; });
   room.addEventListener("click", (e) => { if ((beside && e.target === room) || e.target.closest('a[href="#privacy"]')) room.close(); });
-  room.addEventListener("close", () => { // a reload does not open it again
-    if (location.hash === "#yours") history.replaceState(history.state, "", location.pathname + location.search);
+  room.addEventListener("close", (e) => {
+    if (e.target !== room) return; // the card of one medal
+    if (location.hash === "#yours") history.replaceState(history.state, "", location.pathname + location.search); // a reload does not open it again
     if (document.activeElement === document.body) (["next", "answer"].map($).find((el) => el.checkVisibility()) ?? $("view")).focus({ preventScroll: true }); // the game went on, and the button that opened the box is gone
   });
 }
 
+/** Draws a panel when it has changed, so the same buttons keep the keyboard's place and a reader keeps the month and the list they opened. */
+const shows = new Map();
+function fill(id, html) {
+  if (shows.get(id) === html) return;
+  shows.set(id, html);
+  $(id).innerHTML = html;
+}
+
 function draw() {
-  const { memory, calendar, famous, today } = now, { list, before } = memory, { sudden } = memory.settings;
-  const from = JSON.stringify([list.map(({ d, m, s, h }) => [d, m, s, h]), before, sudden, today]); // not `sent`: the score service's answer changes no number here
-  if (from === drawn) return;
-  drawn = from;
-  $("record-panel").innerHTML = recordPanel(list, today, undefined, before, { sudden });
-  $("badge-panel").innerHTML = badgePanel(badges(list, { calendar, before }));
-  $("collection-panel").innerHTML = collectionPanel(list, calendar, famous);
+  const { memory, calendar, famous, today } = now, { list, before, met } = memory, { sudden } = memory.settings;
+  const s = stats(list, today, before), all = medals({ list, before, calendar, famous, met, sudden, today });
+  fill("streak-panel", streakPanel(s, today));
+  fill("medal-panel", medalPanel(all, nextPrize({ medals: all, streak: s.streak, tint: nextTint(s) })));
+  fill("album-panel", albumPanel(album(list, met), today));
+  fill("collection-panel", collectionPanel(list, calendar, famous));
+  fill("record-panel", recordPanel(list, today, undefined, before, { sudden }));
+  $("medal-panel").onclick = (e) => {
+    const id = e.target.closest("[data-medal]")?.dataset.medal;
+    if (!id) return;
+    $("medal-card").innerHTML = medalCard(all.find((m) => m.id === id));
+    $("medal-box").showModal();
+  };
+  $("medal-box").onclick = (e) => { if (e.target === $("medal-box") || e.target.closest("button")) $("medal-box").close(); };
   $("record-panel").onclick = (e) => {
     const month = e.target.closest("[data-month]")?.dataset.month;
     if (!month) return;

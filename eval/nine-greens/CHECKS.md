@@ -60,15 +60,21 @@ At phone size with the processor slowed 4 times, five rolls ran at a median of 6
 | memory.test: settings, the rules a round keeps | a forgotten switch, a half-played round that changes its rules | old page: undefined |
 | test_contract_parity: rolls and levels under each row | Python and JavaScript apart on the new rules | old page: no `RULES` |
 | play: rounds by touch, mouse, keyboard on four screens | a wrong count, an aim that is not `pullAim`, a wrong gimme | faults: a putt added, a turn of 0.02, a gimme from 4 ft, a gimme in The Major |
+| play: How it works gives today's gimme | a page of rules that no longer fits the game | fault: "A gimme is 2 feet" |
 | play: reload in mid-roll, on the last putt | a putt taken back | fault: kept when the ball stops |
 | play: called off, phone and desk | a pull with no way out | old page: it scolds, and Escape putts |
 | play: turning the phone, a hidden tab | a lost or doubled stroke | faults: the hole starts again, the roll is dropped |
 | play: the day of the change, a friend's link, past midnight | mixed rules, a lost card, a lost round | old page keeps no rules. Faults: card dropped, past day counts, round thrown away |
 | play: old rounds keep their level | history worked out again | fault: `h` made again |
 | play: no rank that day, all of it the day after, sent once | a mixed ranking, a round lost or sent twice | old page ranks. Faults: never comes back, sent twice |
-| play: the tag, the switch, the words after a miss | a tag that is not the player's own line | old page: inches, no switch |
+| play: the tag and its switch | a tag that is not the player's own line | old page: inches, no switch |
+| play: the words fix the putt | advice that points the wrong way, in more than plain words | fault: left and right swapped |
+| play: the next putt in about a second, sooner at a tap or a key | a wait that a player cannot skip | fault: the tap does nothing |
+| play: the call over the green is true | a made-up near miss, a run counted wrong | fault: every miss is a near one |
+| play: the sound is offered once | a question that comes back | fault: it forgets it asked |
+| tests/rolling: a near ball slows down, in or out | a view that gives the outcome away | the old rolling.js slowed down for a holed putt alone |
 | play: sound | sound before the tap, a setting forgotten, a download | old page: no button |
-| play: no words give the aim away, 27 holes | the hint in any line of help | faults: "It breaks to the left", "Level, breaks right" |
+| play: no words give the aim away, 27 holes | the hint in any line of help | faults: "It breaks to the left", "Flat, breaks right" |
 | play: 12 controls, thumb-sized help | a crowded first screen | fault: five more buttons |
 | play: blocked storage, Practice counts for nothing | a page that needs storage, a lesson in the record | faults: storage trusted, Practice kept |
 | speed | slow rolls, a growing heap | shown with PR 2 |

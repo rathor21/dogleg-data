@@ -43,8 +43,8 @@ test("on every putt the gauge shows when the tile names a rise, and only then", 
   for (const { name, hole, ball, cup } of putts) {
     const { up, step } = climb(hole, ball, cup), { rise } = puttWords({ mode: "regular", ground: hole, ball, cup, ft: null });
     steps.add(step);
-    assert.equal(step > 0, rise !== "Level with the cup", `${name}: ${rise}, step ${step}`);
-    if (step) assert.equal(up > 0, rise.startsWith("Uphill"), name);
+    assert.equal(step > 0, /[▲▼]/.test(rise), `${name}: ${rise}, step ${step}`);
+    if (step) assert.equal(up > 0, rise.startsWith("▲"), name);
     assert.ok(sideWords(up).includes(step ? `${rise.match(/\d+/)[0]} in ${up > 0 ? "above" : "below"} the ball` : "level with the ball"), `${name}: ${sideWords(up)}`);
   }
   assert.equal(steps.size, MOST_ARROWS + 1, "the calendar has putts of every step");

@@ -114,12 +114,10 @@ function lines(group, { waiting, rows, closed }, today, now) {
 
 const isOver = (today, now) => now >= new Date(+today.slice(0, 4), today.slice(4, 6) - 1, +today.slice(6) + 1);
 
-/** One group as a white card. `unseen` is true when the player's own score stays in this browser. `buttons` is the HTML of its buttons. */
-export function groupHtml(group, { today, mine, now, unseen = false, buttons = "" }) {
+/** One group as a strip that says who leads and folds its board away. `unseen` is true when the player's own score stays in this browser.
+ *  `buttons` is the HTML of the buttons in the fold, `main` that of the one a player has to see. */
+export function groupHtml(group, { today, mine, now, unseen = false, buttons = "", main = "" }) {
   const board = standings(group, today, mine, isOver(today, now)), { rows } = board, near = rows.length > SHOWN + 1 ? rows.filter((r, i) => i < SHOWN || r.you) : rows, rest = rows.filter((r) => !near.includes(r));
-  return `<h3>${headline(board)}</h3>${[...lines(group, board, today, now), ...(unseen ? ["<b>Your friends do not see your score.</b> Untick Leave my score out to send it."] : [])].map((l) => `<p>${l}</p>`).join("")}${table(near)}` +
-    `${rest.length ? `<details><summary>Show ${rest.length} more</summary>${table(rest)}</details>` : ""}<div class="btns">${buttons}</div>`;
+  return `<section class="group${board.played.length > 1 && board.played[0].you ? " is-won" : ""}"><details id="group-${group.code}"><summary><h3>${headline(board)}</h3></summary>${[...lines(group, board, today, now), ...(unseen ? ["<b>Your friends do not see your score.</b> Open More and untick Leave my score out to send it."] : [])].map((l) => `<p>${l}</p>`).join("")}${table(near)}` +
+    `${rest.length ? `<details><summary>Show ${rest.length} more</summary>${table(rest)}</details>` : ""}${buttons && `<div class="btns">${buttons}</div>`}</details>${main}</section>`;
 }
-
-/** The same group in one line, for a player who is in more than one. */
-export const groupLine = (group, { today, mine, now }) => headline(standings(group, today, mine, isOver(today, now)));
