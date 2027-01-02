@@ -149,4 +149,4 @@ export function shareText(state, seats) {
 }
 
 /** What a tile of the board says: how close, short enough for a phone. */
-export const closeness = (putt) => (!putt ? "–" : putt.holed ? "In" : inches(putt) < 24 ? `${inches(putt)}″` : `${Math.round(inches(putt) / 12)}′`);
+export const closeness = (putt) => (!putt ? "–" : putt.holed ? "In" : inches(putt) < 24 ? `${inches(putt)}"` : `${Math.round(inches(putt) / 12)}'`);

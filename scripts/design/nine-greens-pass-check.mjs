@@ -57,7 +57,7 @@ async function match(size, n, plan, { still = false, keys = false, most = M.MOST
     await until(`hole ${h + 1}, ${who}'s turn`, async () => await v.phase() === "aim" && await v.text("#sign-hole") === String(h + 1) && (await score(v)).find((p) => p.now)?.name === who);
     await until(`the words for ${who}`, async () => (await calls(v)).at(-1)?.text === `${who}'s turn`, 15000).catch((e) => faults.push(`${name}, hole ${h + 1}: ${e.message}`));
     if (h < 2) await shot(v, `${tag}-${h + 1}-${who}-turn`);
-    is(`hole ${h + 1} is ${M.LENGTHS[h]} ft for ${who}`, (await v.text("#length")) === `${M.LENGTHS[h]} ft`, await v.text("#length"));
+    is(`hole ${h + 1} is ${M.LENGTHS[h]} ft for ${who}`, (await v.text("#length")) === `${M.LENGTHS[h]} ft`, await v.text("#length")); // also while the call is up
     is(`hole ${h + 1}, what ${who} has to beat`, (await v.words("#say")).includes(M.toBeat(seats.map((s) => mine.at(s, h)))) || (h === 0 && first), await v.words("#say"));
     if (reload && h === 1 && !first) {
       await v.open("?m=match" + view);

@@ -550,6 +550,7 @@ function callTurn() {
     if (phase !== "aim" || aim) return;
     sight = inSight({ r: { end: ball }, path: [] });
     call(duel.turnCall());
+    $("game").classList.remove("makes-room"); // the length of the putt stays
     setTimeout(() => { if (turn === run && phase === "aim") $("call").hidden = true; }, 1500);
   });
   say(`${V.forEars(`${duel.turnCall().text}.`)}${help()}`);

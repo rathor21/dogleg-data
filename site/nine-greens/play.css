@@ -259,7 +259,8 @@
   .game { --head: 61px; --least: 250px; --gap: 6px; }
   .game:not(.is-over) .wrap { grid-template: "view modes" auto "view ask" auto "view status" auto "view sign" auto "view card" auto "view say" 1fr "view act" auto / minmax(0, 1fr) 270px; }
   .game:not(.is-over) .wrap > :is(#modes, .stage, #answer, .tale) { margin-top: 0; }
-  .game:not(.is-over) .games { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .game:not(.is-over) .games { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .game:not(.is-over) .games b i { display: none; }
   .games button { min-height: 44px; }
   .game:not(.is-over) .games b { font-size: 21px; line-height: 1; }
   .game:not(.is-fresh) #question { position: absolute; inset-inline: 0; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
