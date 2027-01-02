@@ -107,6 +107,12 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - `/tally` takes `sudden start` and `sudden 1` to `sudden 9`. Until the counter's Worker is deployed again, it drops those and keeps the rest.
 - The checks: `site/nine-greens/tests/sudden.test.mjs` and `scripts/design/nine-greens-sudden-check.mjs`.
 
+**Proposed 2027-01-02, for the evaluator to accept or change**: no luck in a putt ([#283](https://github.com/rathor21/dogleg-data/issues/283)).
+
+- On one putt under one row of rules, the same line and distance give the same roll, in every browser and both views, to the millimeter. No random call enters the pull, the roll, the playback or what they load.
+- How to play and the games page say so. They say "the same line and distance", since the same thumb travel reaches another distance on a screen of another height.
+- The checks: `site/nine-greens/tests/luck.test.mjs` and `scripts/design/nine-greens-luck-check.mjs`.
+
 **Accepted by the evaluator, 2027-01-01, asked for by Sunny**: more players should find and play the other games.
 
 - **The row of games** is four raised buttons, each with the game's name and its state: Play, Playing, Hole 4 (a nine left on the 4th), 16 putts, Locked, Example, or Learn for the Tutorial. Same place and order as before. Under 360 px "Famous putt" is "Famous", and a finished game drops its check.
