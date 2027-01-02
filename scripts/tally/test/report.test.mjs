@@ -135,9 +135,57 @@ test("players who come back are counted only when they had the days to do it", a
   assert.deepEqual(row(text, "Players who come back", "Played again within 7 days"), ["40% (16 of 40)"]);
 });
 
+const HABITS = "Other games, and coming back";
+const crowd = (name, n, ...rounds) => Array.from({ length: n }, (_, i) => rounds.map(([day, mode]) => [`${name}-${i}`, day, mode])).flat();
+
+test("other games count once for each finished nine, on the day it was played", async () => {
+  const text = await report([], { rounds: [
+    ...crowd("both", 10, ["20270105"], ["20270105", "famous"], ["20270105", "major"]), ...crowd("major", 5, ["20270106"], ["20270106", "major"]), ...crowd("nine", 25, ["20270107"]),
+    ...crowd("late", 3, ["20270108"], ["20270109", "famous"]), // another day's putt is not that day's
+    ...crowd("putt", 7, ["20270110", "famous"]), // no nine, so none to go on from
+  ] });
+  const since = (name) => row(text, HABITS, name)[1];
+  assert.deepEqual(["Finished nines", "Players who finished one", "New players"].map(since), ["43", "43", "50"]);
+  assert.deepEqual(["Also a famous putt that day", "Also The Major that day", "Also either one"].map(since), ["23% (10 of 43)", "35% (15 of 43)", "35% (15 of 43)"]);
+});
+
+test("many nines from few players are still too few", async () => {
+  const days = Array.from({ length: 10 }, (_, i) => [[String(20270105 + i)], [String(20270105 + i), "famous"]]).flat();
+  assert.equal(row(await report([], { rounds: crowd("fan", 5, ...days) }), HABITS, "Also a famous putt that day")[1], "too few to read (50 of 50)");
+});
+
+test("the days before the change stand apart from the days since, and new players go by their first day", async () => {
+  const text = await report([], { rounds: [
+    ...crowd("old", 40, ["20270101"]), ...crowd("old", 10, ["20270102"], ["20270102", "famous"]), // they came back after the change, and began before it
+    ...crowd("new", 30, ["20270102"]), ...crowd("new", 6, ["20270103"]), ...crowd("new", 9, ["20270109"]), ...crowd("fresh", 4, ["20270128"]),
+  ] });
+  assert.deepEqual(row(text, HABITS, "Finished nines"), ["40", "59"]);
+  assert.deepEqual(row(text, HABITS, "Also a famous putt that day"), ["0% (0 of 40)", "17% (10 of 59)"]);
+  assert.deepEqual(row(text, HABITS, "New players"), ["40", "34"]);
+  assert.deepEqual(row(text, HABITS, "Played again the next day"), ["25% (10 of 40)", "20% (6 of 30)"]); // the 4 of the last day had no next day yet
+  assert.deepEqual(row(text, HABITS, "Played again within 7 days"), ["25% (10 of 40)", "30% (9 of 30)"]);
+  assert.match(text, /Both sides have enough players to compare\..* not proof\./);
+  assert.deepEqual(row(text, HABITS, "2027-01-02"), ["30", "6 of 30", "9 of 30"]);
+  assert.deepEqual(row(text, HABITS, "2027-01-28"), ["4", "too early", "too early"]);
+});
+
+test("under 30 players on either side there is no conclusion, and no wait for days that are over", async () => {
+  const small = await report([], { rounds: [...crowd("old", 29, ["20270101"]), ...crowd("new", 30, ["20270102"])] });
+  assert.match(small, /\*\*No conclusion\.\*\* .*there are 29 before and 30 since\. The days before are over/);
+  const young = await report([], { rounds: [...crowd("old", 30, ["20270101"]), ...crowd("new", 29, ["20270102"])] });
+  assert.match(young, /\*\*No conclusion\.\*\* .*there are 30 before and 29 since\.\n/);
+});
+
+test("a counter from before this section is said to need a deploy", async () => {
+  const ask = async () => [], data = await gather(ask, windows(END));
+  delete data.habits;
+  assert.match(format({ ...data, visits: [{ days: 0 }], visitsBefore: [{ days: 0 }], players: { error: "x" } }), /older than this report: deploy/);
+});
+
 test("without the score database it says so and prints the rest", async () => {
   const text = await report([["2027-01-05", "visit", { detail: "first" }, 44]], { rounds: null });
   assert.match(text, /^Player retention: not read\. .*rounds/m);
+  assert.match(text.split(`## ${HABITS}`)[1], /^\s*Not read\. .*rounds/);
   assert.deepEqual(row(text, "Visits", "Visits"), ["44", "0"]);
 });
 
