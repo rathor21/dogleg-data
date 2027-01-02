@@ -179,3 +179,11 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 - The replay is a link at the end, beside "Play yesterday's nine". "Play your friends" comes after the card.
 - On a 390 px phone the card starts at about 800 px, one short scroll down. The share button and the games' heading keep the first screen.
 - **What we expect to move:** famous and Major starts for each finished nine, and players with a second day. Replays should fall. Read them on the Monday scoreboard, as in "Getting people to the other games".
+
+## Any nine from the past, 2027-01-02
+
+- Conductor, #284. `older.js` draws one list for two places, the fold under the game and the games page, so the two cannot differ.
+- The list of rounds knows the putts of every day that counted. A nine played late is known for about three days, since `done` is cut with the rounds. Then its row says "Play" again.
+- An older nine that counted in its day opens as a replay once the browser has dropped its holes. Its first score stands.
+- The courses repeat after 63 days and the list goes on by date. The check runs on March 5, past that point, with 65 nines.
+- Not verified: a real phone, a screen reader.

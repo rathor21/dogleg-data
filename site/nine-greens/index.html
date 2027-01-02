@@ -120,9 +120,10 @@ greens.js is the model. The parts between "slot" comments and the search answers
   "./groups.js": "sha256-fgoU3rHcFrmlIjUHbpg6vlBO4j+PYTdVSPnW1ISj83U=",
   "./maps.js": "sha256-piGjmAFTttmXUJPp6CasUePU61A3A2++aA8ihEAoXp0=",
   "./memory.js": "sha256-OYXpHT3f6dRPUhsST0zyW3YUM6zbe0rumUDcCbDWOsc=",
+  "./older.js": "sha256-R6ufsOC7V2cD1FkbptzKQkVskxJPQOBsj1jM6NG8/yY=",
   "./people.js": "sha256-xW22com7nouwcFmSWpsOJwjXMPB5RhdYDvERJFtkRwY=",
   "./places.js": "sha256-kGoo253nHxiBOm1GRrwk+Js72+giRyZDedsOBaPKeK0=",
-  "./play.js": "sha256-s5f7UqzHdK1y61RE+9F80SYoQjzHFlGe9UdyKdlwkAg=",
+  "./play.js": "sha256-/TAis9dqj7AY+9n8I5Bq1tVEJ+EaIq6+YZUoOyPS8TM=",
   "./pull.js": "sha256-FO/EMDYQ9Tmot11ZOquEPQG0UGvrISHPFTXW6IeXjgM=",
   "./record.js": "sha256-Yow/X4ZVWB+hZcWczHgrhKP1jEtN72tJTN488wPiMfE=",
   "./rolling.js": "sha256-VPcdmCIpyHAl5XrUQFZ6F2mt4TqpKKnIdEFSyf0T0LI=",
@@ -294,6 +295,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
           <div class="old">
             <button class="see" type="button" id="again">Replay these, for fun</button>
             <a class="see" id="other-day" href="./">Play yesterday's nine</a>
+            <a class="see" id="to-older" href="#older" hidden>Pick an older nine</a>
           </div>
         </div>
       </div>
@@ -714,6 +716,11 @@ greens.js is the model. The parts between "slot" comments and the search answers
 <tr><th scope="row">Zerkaa<small>One of the Sidemen</small></th><td>30.3<small><a href="https://handicap-tracker.com/players/josh">Handicap Tracker</a>, Dec 2026</small></td></tr>
 <tr><th scope="row">Kevin Hart<small>Comedian and actor</small></th><td>36<small><a href="https://handicap-tracker.com/players/kevin-hart">Handicap Tracker</a>, Dec 2026</small></td></tr></tbody><!-- /slot:golfers --></table>
         </div>
+      </details>
+
+      <details class="fold needs-js" id="older" hidden><summary>Play an older nine</summary>
+        <p>Every nine since the first day is here. They are for fun: none of them counts toward your streak or your record.</p>
+        <div class="older" id="older-list"></div>
       </details>
 
       <details class="fold needs-js" id="tint-fold"><summary>Ball and flag colors</summary>
