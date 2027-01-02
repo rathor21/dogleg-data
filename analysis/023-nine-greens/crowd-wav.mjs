@@ -1,10 +1,10 @@
-// Bakes each sound of the crowd (site/nine-greens/crowd.js) to a WAV, and prints what an ear would be asked about: how long, how loud, and where the sound lies.
+// Bakes each size of the applause (site/nine-greens/crowd.js) to a WAV, and prints what an ear would be asked about: how long, how loud, and where the sound lies.
 //   node analysis/023-nine-greens/crowd-wav.mjs <folder outside the repo> [times]
 // The bands are octaves in dB under the whole sound. Real applause peaks in 1000 to 2000 Hz and is 13 dB down or more by 4000. Rain and static do not fall off.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { CROWD } from "../../site/nine-greens/crowd.js";
+import { APPLAUSE } from "../../site/nine-greens/crowd.js";
 
 const RATE = 44100, BANDS = [125, 250, 500, 1000, 2000, 4000], [, , folder, times = "1"] = process.argv;
 if (!folder) throw new Error("which folder?");
@@ -37,15 +37,14 @@ function bands(x, rate) {
   return got.map((power) => db(power / all));
 }
 
-console.log(`sound    seconds  peak  loudness  bake ms  ${BANDS.map((hz) => String(hz).padStart(5)).join("")} Hz`);
+console.log(`size     seconds  peak  loudness  bake ms  ${BANDS.map((hz) => String(hz).padStart(5)).join("")} Hz`);
 let total = 0;
-for (let n = 0; n < Number(times); n++) for (const [name, { seconds, peak, rate = RATE, fill }] of Object.entries(CROWD)) {
-  const x = new Float32Array(Math.round(seconds * rate)), began = performance.now();
-  for (const _ of fill(x, rate));
+for (let n = 0; n < Number(times); n++) for (const [size, { seconds, fill }] of APPLAUSE.entries()) {
+  const name = `claps${size + 1}`, x = new Float32Array(Math.round(seconds * RATE)), began = performance.now();
+  for (const _ of fill(x, RATE));
   const ms = performance.now() - began, top = x.reduce((most, v) => Math.max(most, Math.abs(v)), 0);
   total += ms;
-  for (let i = 0; i < x.length; i++) x[i] *= peak / top;
-  writeFileSync(join(folder, `${name}-${n}.wav`), wav(x, rate));
-  if (!n) console.log(`${name.padEnd(8)} ${seconds.toFixed(2).padStart(7)} ${peak.toFixed(2).padStart(5)} ${db(x.reduce((sum, v) => sum + v * v, 0) / x.length).toFixed(1).padStart(6)} dB ${ms.toFixed(1).padStart(8)}  ${bands(x, rate).map((v) => v.toFixed(0).padStart(5)).join("")}`);
+  writeFileSync(join(folder, `${name}-${n}.wav`), wav(x, RATE));
+  if (!n) console.log(`${name.padEnd(8)} ${seconds.toFixed(2).padStart(7)} ${top.toFixed(2).padStart(5)} ${db(x.reduce((sum, v) => sum + v * v, 0) / x.length).toFixed(1).padStart(6)} dB ${ms.toFixed(1).padStart(8)}  ${bands(x, RATE).map((v) => v.toFixed(0).padStart(5)).join("")}`);
 }
 console.log(`baking all of them: ${(total / times).toFixed(1)} ms, the mean of ${times}`);

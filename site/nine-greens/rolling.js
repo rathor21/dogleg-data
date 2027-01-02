@@ -46,7 +46,7 @@ export function closest(path, [cx, cy]) {
  * Plays the path of a putt in real time. `look(way)` turns the scene to the cup, and back with no way. `alive()` is false once something else took
  * the screen, `next(fn)` asks for a frame and `over()` runs a moment after the ball has stopped or dropped.
  * `clock` has the wait at the end. film.js has one of its own, since it draws as fast as it can.
- * `heard` gets the speed the ball is seen to roll at on each frame, 0 when it stops, with whether it has come to the cup, and the moment it hits the cup.
+ * `heard` gets the speed the ball is seen to roll at on each frame, 0 when it stops, and the moment it hits the cup.
  */
 export function watch({ scene, path, holed, cup, look, alive, next, over, heard = SILENT, clock = REAL }) {
   const n = path.length - 1, near = nearCup(path, cup, holed);
@@ -86,7 +86,7 @@ export function watch({ scene, path, holed, cup, look, alive, next, over, heard 
       look(null);
     }
     draw();
-    heard.roll(drops || q >= n ? 0 : speed(q) * pace, near !== null && q >= near.from);
+    heard.roll(drops || q >= n ? 0 : speed(q) * pace);
     if (fall >= RATTLE && !rattled) {
       rattled = true;
       heard.drop();

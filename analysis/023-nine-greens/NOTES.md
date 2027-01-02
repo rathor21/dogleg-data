@@ -264,3 +264,14 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 - The count of heights is the whole-meter points on the green. Our files hold four times as many, since the service fills in between.
 - USGS pages refuse our reader. The fact sheet (S45) says lidar and nothing of planes, so neither does the page.
 - Not verified: a real phone, Safari, a screen reader.
+
+## The crowd, 2027-01-02
+
+Issue #315 asked for applause, an "ohhh" and a murmur, and for the applause alone if the rest is not plainly a crowd. The applause ships. Nobody has heard it.
+
+- **How it was judged.** Two classifiers trained on AudioSet, YAMNet and the Audio Spectrogram Transformer, scored WAV files of each sound. As controls, they gave recordings of real clapping from ESC-50 mostly applause or clapping, and real rain mostly rain.
+- **What set the knobs.** A search of 220 settings with YAMNet. One ring between 800 and 2400 Hz per clap beat two, and no echo beat an echo. The second classifier was not used in the search, and it agrees on the sizes that ship.
+- **Applause scores**, YAMNet over eight bakes, then the other over four: size 1 0.31 and 0.46, size 2 0.32 and 0.59, size 3 0.58 and 0.69, size 4 0.72 and 0.69. It is the top class for each. Rain and static stay at 0.01 or less with YAMNet.
+- **Loudness is set, not the peak.** Scaled by its loudest sample, one stray clap made size 2 quieter than size 1 in one test run. Each visit still bakes its own, and size 1 ran from 0.11 to 0.50 with YAMNet.
+- **What did not pass.** YAMNet called the murmur speech (0.61) and the "ohhh" a groan (0.29). The other called the murmur music (0.28) and the "ohhh" a sound effect (0.35), with groan at 0.02. Shouts mixed into the roar never raised cheering. The code for the murmur, the hush by the cup and the "ohhh" is at `4a5282d`, for someone who can listen.
+- `crowd-wav.mjs` writes each size to a WAV and prints its length, loudness and bands.
