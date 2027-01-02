@@ -1,6 +1,6 @@
 # ADR 0006: Groups in Nine Greens store a name the player types
 
-Date: 2027-01-01 · Status: proposed · Decider: Sunny
+Date: 2027-01-01 · Status: accepted 2027-01-02 · Decider: Sunny
 
 ## Context
 
