@@ -1,6 +1,6 @@
 // Bakes each size of the applause (site/nine-greens/crowd.js) to a WAV, and prints what an ear would be asked about: how long, how loud, and where the sound lies.
 //   node analysis/023-nine-greens/crowd-wav.mjs <folder outside the repo> [times]
-// The bands are octaves in dB under the whole sound. Real applause peaks in 1000 to 2000 Hz and is 13 dB down or more by 4000. Rain and static do not fall off.
+// The bands are octaves in dB under the whole sound. Real applause peaks in 1000 to 2000 Hz and is 12 dB down or more by 4000. Rain and static do not fall off.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
