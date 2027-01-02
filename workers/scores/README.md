@@ -2,7 +2,7 @@
 
 Live since 2026-12-30, 04:11 UTC, with Sunny's go-ahead. The database id is in `wrangler.jsonc`. To ship a change, run steps 1, 2 and 6 of the setup. When the change has a new file in `migrations/`, run step 5 before step 6.
 
-**Groups are built and not live yet.** [Ship the groups](#ship-the-groups) has the two commands.
+Groups are live since 2027-01-02, 01:58 UTC, with Sunny's go-ahead.
 
 A Cloudflare Worker with a D1 database at `scores.doglegdata.com`. After a round that counts, the game sends it here. The service keeps one round a day for each player and mode, and answers with the day's totals and that player's past rounds. The page turns them into "Top 5% of players today", the chart of everyone's putts and the player's record.
 
@@ -225,31 +225,11 @@ Do these in order on a Mac. Each block is one command. Wrangler may print a noti
 
 If step 7 gives a 403 with an HTML page, the zone's bot protection stopped curl, as it did on the X relay's domain. Open doglegdata.com in a browser and send the same round with `fetch` from its console. If the browser gets the challenge too, players will as well, and the zone's security settings need a change before scores can work.
 
-### Ship the groups
+### The groups (done on 2027-01-02)
 
-Not done yet. Do steps 1 and 2 of the setup above, then these two, in this order.
+The table went in first, then the Worker, both through the Cloudflare API. `0003_groups.sql` is on Wrangler's list, so step 5 finds nothing left to apply.
 
-1. Create the table. It should list `0003_groups.sql` and nothing else. Answer yes.
-
-   ```bash
-   npx wrangler d1 migrations apply dogleg-scores --remote
-   ```
-
-   If it lists `0002_details.sql` too and stops with "duplicate column name", nothing has changed. The columns are there and only Wrangler's list lacks them. Put the file on the list, then run step 1 again.
-
-   ```bash
-   npx wrangler d1 execute dogleg-scores --remote --command "INSERT INTO d1_migrations (name) VALUES ('0002_details.sql')"
-   ```
-
-2. Deploy.
-
-   ```bash
-   npx wrangler deploy
-   ```
-
-The order matters. The Worker that runs now takes no notice of the new table. The new Worker without the table answers 503 to every round.
-
-The page goes on without this change. Until the service lists `groups` in its answer to a round, the page offers no groups and the game is what it was. So the page can go live first.
+On a rebuild keep that order. This Worker without the table answers 503 to every round.
 
 To check, ask for the groups of nobody. It stores nothing.
 
@@ -258,6 +238,8 @@ curl -s https://scores.doglegdata.com/groups -H 'origin: https://doglegdata.com'
 ```
 
 Expect `{"groups":[]}`.
+
+To go back to the Worker from before the groups, roll back to version `82d6c267-7c4f-4650-9538-fbf37599ca5d`. The table can stay. The page then stops offering groups to new players.
 
 ## Turn it off
 
@@ -348,7 +330,9 @@ node --test workers/scores/test/*.test.mjs
 
 On 2026-12-30, from curl and from Chromium on doglegdata.com: the first round stands and a second is refused, the cookie wins over the body and lasts 400 days, another origin gets a 403, the minute job counted the test round once, and `/forget` removed the test player. The first job ran within 9 minutes of the deploy. One test round of 18 putts stays in the totals of 2026-12-29, a day before the game's calendar starts.
 
-The groups have run on Cloudflare's local runtime and not on the live service. There, on 2027-01-01, Wrangler applied the migration, two players joined and left a group, a name in Hindi came back whole, and the limit stopped the 61st group call in a minute while `/round` still answered.
+On 2027-01-02, from curl: two test players made and joined a group, a round showed on its board, somebody with only the link could read it, a name with `<` in it got a 400 and another site a 403. `/leave` and `/forget` removed both names, and the minute job counted the round. One test round of 18 putts stays in the totals of 2027-01-01.
+
+On Cloudflare's local runtime, on 2027-01-01, Wrangler applied the migration, two players joined and left a group, a name in Hindi came back whole, and the limit stopped the 61st group call in a minute while `/round` still answered.
 
 ## Not verified
 
