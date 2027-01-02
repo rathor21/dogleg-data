@@ -122,7 +122,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
   "./memory.js": "sha256-OYXpHT3f6dRPUhsST0zyW3YUM6zbe0rumUDcCbDWOsc=",
   "./people.js": "sha256-xW22com7nouwcFmSWpsOJwjXMPB5RhdYDvERJFtkRwY=",
   "./places.js": "sha256-kGoo253nHxiBOm1GRrwk+Js72+giRyZDedsOBaPKeK0=",
-  "./play.js": "sha256-s5f7UqzHdK1y61RE+9F80SYoQjzHFlGe9UdyKdlwkAg=",
+  "./play.js": "sha256-CK5noTBpWZzRjy/TVdHMrsKOS9VRYjsBtiX1ZfRLw4U=",
   "./pull.js": "sha256-FO/EMDYQ9Tmot11ZOquEPQG0UGvrISHPFTXW6IeXjgM=",
   "./record.js": "sha256-Yow/X4ZVWB+hZcWczHgrhKP1jEtN72tJTN488wPiMfE=",
   "./rolling.js": "sha256-VPcdmCIpyHAl5XrUQFZ6F2mt4TqpKKnIdEFSyf0T0LI=",
@@ -134,8 +134,8 @@ greens.js is the model. The parts between "slot" comments and the search answers
   "./sudden.js": "sha256-JgHld36KBBETfD2CnFatVZQxYzeQ5Zp+oOMBSy86iG8=",
   "./terrain.js": "sha256-EE5dOcVo0Vg8HXsE91GUWVpFuW4bvNFsrVqTgs6TTh4=",
   "./versus.js": "sha256-GoGB3r4L88TBb7/KWQ9HAmzZYbNwC3B1dlMYRpCP0bU=",
-  "./view.js": "sha256-qG0XiSlFrK6MkwU57akkxm5mFxUKFaj3uIGyuku5/gU=",
-  "./yours.js": "sha256-bM2rIg8NLluBW/GizXTfpZxmd7LKxIMcw6+9aCYATeg=",
+  "./view.js": "sha256-YUQ1k1vW3+lWETa7ePAI9vaHlT3bUYVgs3ih/Ob/Cw4=",
+  "./yours.js": "sha256-fdgbdbrQ034gqIxw8VXFUsPLENrVNNUHGyehAjH4P24=",
   "../putting-speed/putt.js": "sha256-JyaHJjmeB3u1ECtrWc/puGw1SOmQxXTcW/6e/5oBLp0="
  }
 }
@@ -216,6 +216,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
       <p class="chip" id="tag" aria-hidden="true" hidden><b></b><span></span></p>
       <p id="call" aria-hidden="true" hidden></p>
       <button type="button" id="sound" aria-label="Sound" aria-pressed="false" title="Turn the sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.6 5.6a9 9 0 0 1 0 12.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="off" d="M16.5 9l5 6M21.5 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Sound</span></button>
+      <button type="button" id="trophies" data-room aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6.5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H3.5v1.5A4 4 0 0 0 7.4 10.5M17 5h3.5v1.5A4 4 0 0 1 16.6 10.5M12 14v4.5M7.5 20.5h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Trophy room</span></button>
       <button type="button" id="mini"><canvas id="mini-map"></canvas><span>Maps</span></button>
       <button class="btn is-pink" type="button" id="next" hidden>Next hole</button>
     </div>
@@ -244,6 +245,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
           <p id="run-real">How many in a row real golfers would hole from these lengths, on average. Estimates from PGA Tour and Arccos data. This game is easier than a real green.</p>
           <button class="btn is-plain" type="button" id="run-dare" data-copy="">Dare a friend to beat it</button>
           <button class="btn is-plain" type="button" id="run-new" hidden>Play new putts</button>
+          <button class="btn is-plain" type="button" data-room aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6.5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H3.5v1.5A4 4 0 0 0 7.4 10.5M17 5h3.5v1.5A4 4 0 0 1 16.6 10.5M12 14v4.5M7.5 20.5h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Trophy room</button>
           <a class="see" id="run-today" href="./" hidden>Play today's nine</a>
         </div>
       </div>
@@ -274,6 +276,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
             <p id="next-color"></p>
           </div>
           <p id="opened" hidden></p>
+          <button class="btn is-plain" type="button" data-room aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6.5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H3.5v1.5A4 4 0 0 0 7.4 10.5M17 5h3.5v1.5A4 4 0 0 1 16.6 10.5M12 14v4.5M7.5 20.5h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Trophy room</button>
           <div id="friends" hidden>
             <h2>Play your friends</h2>
             <p>Send one link to a friend or a group chat. Everyone plays the same nine, and the fewest putts wins.</p>
@@ -353,13 +356,19 @@ greens.js is the model. The parts between "slot" comments and the search answers
   </div>
 </section>
 
-<section class="band needs-js" id="yours" hidden>
-  <div class="wrap">
-    <div id="record-panel"></div>
-    <div id="badge-panel"></div>
-    <div id="collection-panel"></div>
+<!-- The trophy room: yours.js fills it. A link to #yours opens it. -->
+<dialog id="yours" aria-labelledby="yours-title">
+  <div class="room-head">
+    <h2 id="yours-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6.5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H3.5v1.5A4 4 0 0 0 7.4 10.5M17 5h3.5v1.5A4 4 0 0 1 16.6 10.5M12 14v4.5M7.5 20.5h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Trophy room</h2>
+    <button class="btn is-pink" type="button" id="room-close">Close</button>
   </div>
-</section>
+  <div class="room" tabindex="0" role="region" aria-labelledby="yours-title">
+    <div id="badge-panel"></div>
+    <div id="record-panel"></div>
+    <div id="collection-panel"></div>
+    <p class="note"><a href="#privacy">What we keep, and how to delete it</a></p>
+  </div>
+</dialog>
 
 <section class="band" id="how">
   <div class="wrap">

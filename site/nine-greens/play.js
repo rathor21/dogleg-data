@@ -1,6 +1,6 @@
 // Nine Greens: the round. Holds what is being played, moves it from putt to putt and tells the other files what to show.
 // view.js writes the words, scene.js draws the view, rolling.js a putt on its way, maps.js the maps, board.js the sign and the card,
-// after.js the result, friends.js the groups, yours.js the record. pull.js reads the player, memory.js remembers and service.js talks to the score service.
+// after.js the result, friends.js the groups, yours.js the trophy room. pull.js reads the player, memory.js remembers and service.js talks to the score service.
 import { tally } from "../assets/js/dd.js";
 import { FT, breakIn, countRead, dayEntry, dayNumber, dotSpeed, gameRules, grade, roll, rulesFor, solve, stateFromUrl } from "./greens.js";
 import { drawStops, showField, showNext, showResult, tick } from "./after.js";
@@ -22,7 +22,7 @@ import { createSound } from "./sound.js";
 import * as Sudden from "./sudden.js";
 import { duelIntro } from "./versus.js";
 import * as V from "./view.js";
-import { forget, showYours, wireForget } from "./yours.js";
+import { forget, openRoom, showYours, wireForget, wireRoom } from "./yours.js";
 
 const $ = (id) => document.getElementById(id);
 const still = matchMedia("(prefers-reduced-motion: reduce)"), mouse = matchMedia("(pointer: fine)");
@@ -485,7 +485,7 @@ function catchUp() {
   tools();
 }
 
-/** What hangs on the list of rounds: the band under the game, the colors and The Major. */
+/** What hangs on the list of rounds: the trophy room, the colors and The Major. */
 function yours() {
   showYours(memory, { calendar, famous, today });
   showTints(memory);
@@ -716,6 +716,7 @@ for (const box of switches) box.addEventListener("change", () => {
   catchUp();
   sendWaiting();
 });
+wireRoom();
 wireForget(memory, () => {
   asked.clear();
   catchUp();
@@ -792,7 +793,7 @@ async function begin() {
   const notice = ahead ? V.notOpen(start.m) : astray ? V.noSuchDay(start.m) : locked ? V.majorWhy(day === today) : sudden ? "" : gone ? "The famous putt did not load. Here is today's nine."
     : left && !finished(left, start.m) ? V.leftOver(start.m, yesterday) : "";
   await open(sudden ? "sudden" : first, { notice });
-  if (location.hash === "#yours" && shown("yours")) $("yours").scrollIntoView(); // the link from the home page: this band was not there for the browser's own jump
+  if (location.hash === "#yours") openRoom(); // the link from the home page
   sendWaiting();
 }
 begin();
