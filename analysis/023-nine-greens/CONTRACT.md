@@ -120,6 +120,11 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - How to play and the games page say so. They say "the same line and distance", since the same thumb travel reaches another distance on a screen of another height.
 - The checks: `site/nine-greens/tests/luck.test.mjs` and `scripts/design/nine-greens-luck-check.mjs`.
 
+**Proposed 2027-01-02, for the evaluator to accept or change**: the red word leaves the green ([#299](https://github.com/rathor21/dogleg-data/issues/299)).
+
+- While the word shows, it covers neither the ball, the hole, the last foot of the putt, the button nor the help. It stays on the screen, and nothing moves when it goes.
+- The check: `scripts/design/nine-greens-word-check.mjs`.
+
 **Accepted by the evaluator, 2027-01-01, asked for by Sunny**: more players should find and play the other games.
 
 - **The row of games** is four raised buttons, each with the game's name and its state: Play, Playing, Hole 4 (a nine left on the 4th), 16 putts, Locked, Example, or Learn for the Tutorial. Same place and order as before. Under 360 px "Famous putt" is "Famous", and a finished game drops its check.

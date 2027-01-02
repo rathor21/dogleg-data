@@ -92,13 +92,12 @@
 .sparks.is-under { z-index: -1; } /* over the board and behind its words */
 .burst { position: absolute; left: 50%; top: 60%; pointer-events: none; }
 .burst i { position: absolute; width: 11px; height: 11px; border: 1px solid var(--gd); border-radius: 2px; }
-#call { z-index: 1; position: absolute; left: 50%; top: 74%; translate: -50% -50%; padding: 6px 18px 9px; border-radius: 3px; background: var(--red); color: #fff; font: 400 52px/1 var(--display); white-space: nowrap; pointer-events: none; }
-#call.is-long { width: max-content; max-width: 90%; font-size: 40px; text-align: center; white-space: pre-line; }
+/* The word when a ball stops. It takes the row of help, which is empty by then, so the ball, the hole and the line stay in sight. */
+#call { grid-area: act; align-self: start; justify-self: center; padding: 3px 16px 7px; border-radius: 3px; background: var(--red); color: #fff; font: 400 38px/1 var(--display); white-space: nowrap; pointer-events: none; }
+#call.is-long { font-size: 28px; line-height: 38px; }
 /* The way on sits on the green, where the thumb is, so no browser bar covers it and nobody scrolls to it. */
 #next { position: absolute; z-index: 1; left: 176px; right: 120px; bottom: 8px; min-height: 52px; max-width: 440px; margin-inline: auto; scroll-margin: 12px; }
 .stage:has(#next:not([hidden])) #speed { display: none; }
-.stage:has(#next:not([hidden])) #call { top: min(74%, 100% - 100px); }
-.stage:has(#next:not([hidden])) #call.is-long { top: min(74%, 100% - 116px); }
 #mini { display: none; position: absolute; right: 8px; top: 8px; padding: 0; border: 3px solid var(--tile); border-radius: 5px; background: var(--tile); color: var(--ink); overflow: hidden; cursor: pointer; font: 600 14px/1.6 var(--text); }
 #mini canvas { display: block; width: 92px; height: 88px; }
 /* The trophy room is one tap away all through a round, across from the sound. */
@@ -334,6 +333,8 @@ html:has(#yours[open]) { overflow: hidden; }
   .game .seg button { padding-inline: 8px; font-size: 15px; }
 }
 
+@media (min-width: 621px) and (min-height: 481px) { #call { justify-self: start; } } /* nearer the middle of the green than of its row */
+
 /* A tablet: the maps side by side under the view. */
 @media (min-width: 621px) and (max-width: 860px) and (min-height: 481px) {
   .game .wrap {
@@ -478,6 +479,8 @@ html:has(#yours[open]) { overflow: hidden; }
 /* A long city takes two rows, so the view gives up one on the shortest. */
 @media (max-width: 359px) and (max-height: 640px) {
   .game .wrap { --view: clamp(180px, 100svh - 432px, 260px); }
+  #call { z-index: 1; grid-area: sign; align-self: center; } /* the row of help is off the screen, so the word lies on the sign */
+  #call.is-long { padding-inline: 8px; font-size: 26px; }
   .game.is-fresh .wrap { --view: clamp(180px, 100svh - 398px, 260px); }
 }
 @media (max-width: 350px) { #rise { width: max-content; max-width: 104px; white-space: normal; } } /* "Level with the cup" would cover the flag */
