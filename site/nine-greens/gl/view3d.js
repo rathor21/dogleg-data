@@ -387,6 +387,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
     if (behind) drawBall(0);
     if (shown > 0.01) drawFlag(q);
     if (hasBall && !behind) drawBall(falls ? 1 : 0);
+    if (frame.others?.length) drawOthers();
     act?.paint?.(paint, shapes.none);
     gl.bindVertexArray(null);
   }
@@ -406,8 +407,18 @@ export function createDeep({ canvas, anyKind, level: first }) {
     gl.uniform3f(at.uTint, c[0], c[1], c[2]);
     paint(shapes.flag, gl.TRIANGLES, shapes.flagCount);
   }
-  function drawBall(inside) {
-    const at = use("ball"), c = tint.ball, deep = inside ? clamp((spot.z - slot.ball[2]) / 0.1) : 0;
+  /** The other balls of a match: the one shape again, with its place in the block of numbers written over. None throws a shadow. */
+  function drawOthers() {
+    gl.enable(gl.DEPTH_TEST);
+    for (const { at: [x, y], ball } of frame.others) {
+      const z = surface(x, y), away = depth(x, y, z), r = Math.max(BALL * clamp(1 + (away - 1.3) / 2.4, 1, 2), LEAST_BALL * away / cam.k);
+      four("ball", x, y, z + r, r);
+      gl.bufferSubData(gl.UNIFORM_BUFFER, 0, numbers);
+      drawBall(0, rgb(ball));
+    }
+  }
+  function drawBall(inside, c = tint.ball) {
+    const at = use("ball"), deep = inside ? clamp((spot.z - slot.ball[2]) / 0.1) : 0;
     bind(0, textures.skin);
     gl.uniformMatrix3fv(at.uRot, false, rot);
     gl.uniform3f(at.uTint, c[0] * 0.96, c[1] * 0.96, c[2] * 0.95);

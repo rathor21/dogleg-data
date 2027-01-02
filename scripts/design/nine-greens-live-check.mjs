@@ -1,0 +1,159 @@
+#!/usr/bin/env node
+// Two browsers play a live match against each other: the link, the start, whose ball shows when, who wins, a dropped line, a reload, a player who
+// goes silent, a rematch and leaving. The server is a stand-in on this machine, or a running one with --server <port>.
+//
+//   node scripts/design/nine-greens-live-check.mjs [--out <folder for pictures>] [--view 3d] [--server 8799] [--only whole,silence,absent]
+//
+// The real server wants to know the page: give it --port 8080 here and --var EXTRA_ORIGINS:http://127.0.0.1:8080 there.
+// About two minutes. Exit 1 when something is wrong. Nothing goes out.
+import { mkdirSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { standIn } from "../../eval/nine-greens/live-stand-in.mjs";
+import { flag, memoryOf, model, openBrowser, player, sleep } from "../../eval/nine-greens/page.mjs";
+
+const root = resolve(flag("root", new URL("../..", import.meta.url).pathname)), out = flag("out"), view = flag("view") ? `&view=${flag("view")}` : "", real = flag("server"), only = flag("only");
+if (out) mkdirSync(out, { recursive: true });
+const load = (name) => import(pathToFileURL(resolve(root, "site/nine-greens", name)).href), pad = (n) => String(n).padStart(2, "0"), now = new Date();
+const DAY = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`; // the server holds a day against its own clock
+const m = await model(root), M = await load("match.js"), S = await load("sudden.js"), site = await openBrowser(root, { port: Number(flag("port", 0)) }), server = real ? { port: real, close() {} } : await standIn(), faults = [];
+const entry = m.G.dayEntry(m.calendar, DAY), holes = (await Promise.all(S.ninesOf(entry).map(m.nine))).flatMap((n) => n.holes), rules = m.rulesFor(DAY), kept = memoryOf({ list: [{ d: "20270101", m: "regular", s: [2, 2, 2, 2, 2, 2, 2, 2, 2], h: 15 }] });
+const check = (name, ok, got = "") => { if (!ok) faults.push(`${name}${got === "" ? "" : `: ${JSON.stringify(got)}`}`); };
+const shot = (v, name) => (out ? v.page.screenshot({ path: join(out, `${name}.png`) }) : null);
+const until = async (what, fn, ms = 40000) => { for (const end = Date.now() + ms; Date.now() < end; await sleep(30)) { const got = await fn(); if (got) return got; } throw new Error(`${what} never came`); };
+/** Every call over the green, in order: a slow machine may look too late to see one. */
+const WATCH = `addEventListener("DOMContentLoaded", () => {
+  window.__calls = [];
+  const call = document.getElementById("call");
+  new MutationObserver(() => { const text = call.hidden ? "" : [...call.children].map((e) => e.textContent).filter(Boolean).join(" "); if (text !== (window.__calls.at(-1) ?? "")) window.__calls.push(text); }).observe(call, { subtree: true, childList: true, attributes: true, characterData: true });
+});`;
+const calls = (v) => v.page.evaluate(() => window.__calls.filter(Boolean)), hole = (v) => v.text("#sign-hole").then(Number), score = (v) => v.page.$$eval("#card li b", (all) => all.map((b) => Number(b.textContent)));
+const aims = (v, h) => until(`hole ${h + 1}`, async () => await v.phase() === "aim" && await hole(v) === h + 1);
+/** A player's hands: hits the putt of hole h, off by this much. */
+function hands(v, seed) {
+  const spots = M.dealMatch(holes, seed), me = player({ ...m, deal: async () => ({ holes: spots.map(({ hole: h, ball, cup }, k) => ({ h, ball, cup, ft: M.LENGTHS[k] })), shift: 0 }) }, v, { day: DAY, mode: "sudden", rules });
+  return async (h, off) => { const p = await me; Object.assign(p, { card: Array(h).fill(1), ball: null, strokes: 0 }); return (await p.putt({ check: false, ...off })).r; };
+}
+const WIDE = { pace: 0.7, turn: 0.06 }, NEAR = { pace: 1.12, turn: 0.03 };
+/** What the server tells this page. The seed goes by on the way. */
+async function listen(v) {
+  const seen = { seed: null, frames: [] }, cdp = await v.page.createCDPSession();
+  await cdp.send("Network.enable");
+  cdp.on("Network.webSocketFrameReceived", ({ response }) => { if (response.payloadData[0] !== "{") return; const f = JSON.parse(response.payloadData); seen.frames.push(f); if (f.seed) seen.seed = f.seed; });
+  return seen;
+}
+/** Opens the box, makes the link and takes the first seat. Gives the code. */
+async function host(v) {
+  await v.open(`?live=${server.port}${view}`);
+  await v.press('#modes [data-mode="match"]');
+  await v.press("#match-live");
+  await until("the first seat", async () => /You are Red/.test(await v.text("#live-box")));
+  return (await v.page.$eval("#live-send", (e) => e.dataset.copy)).match(/\?match=([a-z0-9]{12})$/)[1];
+}
+const guest = async (v, code, name) => { await v.open(`?match=${code}&live=${server.port}${view}`); await until(`the seat of ${name}`, async () => (await v.text("#live-box")).includes(`You are ${name}`)); };
+
+async function whole() {
+  const a = await site.visitor({ size: "phone", kept, before: WATCH }), b = await site.visitor({ size: "desktop", kept, before: WATCH }), ears = await listen(a), code = await host(a);
+  await shot(a, "1-alone");
+  check("the address has the match, so a phone that drops the page comes back", a.page.url().includes(`match=${code}`), a.page.url());
+  await a.page.reload();
+  await until("the same seat after a reload", async () => /You are Red/.test(await a.text("#live-box")));
+  await guest(b, code, "Blue");
+  await until("the friend", async () => /Blue/.test(await a.text("#live-box")));
+  await shot(a, "2-both");
+  await a.press("#live-go");
+  await Promise.all([aims(a, 0), aims(b, 0)]);
+  const red = hands(a, ears.seed), blue = hands(b, ears.seed), mine = M.createMatch({ seats: [0, 1] }), spots = M.dealMatch(holes, ears.seed), by = m.G.gameRules(rules, "regular"), first = ears.seed;
+  check("both have the same putt", await a.text("#rise") === await b.text("#rise") && await a.text("#sign-course") === await b.text("#sign-course"));
+  await shot(a, "3-first-putt");
+  const strikes = (h) => [...new Map(ears.frames.flatMap((f) => (f.t === "strike" ? [[f.seat, f.h, f.p]] : f.t === "room" ? f.strikes : [])).filter(([, at]) => at === h).map((s) => [s[0], s])).values()];
+  for (let h = 0; !mine.state().over && h < 9; h++) {
+    await Promise.all([aims(a, h), aims(b, h)]);
+    const [one, two, hitOne, hitTwo] = h % 2 ? [b, a, blue, red] : [a, b, red, blue], [name, other] = h % 2 ? ["Blue", "Red"] : ["Red", "Blue"], had = (await calls(two)).length;
+    check(`hole ${h + 1}, nobody has putted`, /Closest wins/.test(await two.words("#say")), await two.words("#say"));
+    await hitOne(h, h === 2 ? {} : h % 2 ? NEAR : WIDE);
+    await until(`the word that ${name} has putted`, async () => (await two.words("#say")).includes(`${name} has putted.`));
+    await until(`${name} sees who is lining up`, async () => (await one.words("#say")).includes(`${other} is lining up.`));
+    if (h === 0) { await shot(two, "4-friend-has-putted"); await shot(one, "5-waiting"); }
+    check(`hole ${h + 1}, the second player hears nothing of how it went`, (await calls(two)).slice(had).every((c) => /^You are/.test(c)), await calls(two));
+    if (h === 1) { server.cut?.(); await sleep(300); } // both lose the line in the middle of a hole
+    if (h === 2) { // the one who waits loads the page again
+      await one.page.reload();
+      await until("the wait after a reload", async () => await hole(one) === h + 1 && /is lining up/.test(await one.words("#say")));
+    }
+    await hitTwo(h, h % 2 ? WIDE : NEAR);
+    await until(`the strike of ${other}`, async () => strikes(h).length === 2);
+    for (const [seat, , p] of strikes(h)) mine.take(seat, h, M.rolled(p, spots[h], by));
+    const won = mine.state().rows[h], points = JSON.stringify([...mine.state().points.values()]);
+    for (const [v, seat] of [[a, 0], [b, 1]]) {
+      const { text, sub } = M.holeCall(won, seat), want = `${text} ${sub}`.trim();
+      await until(`hole ${h + 1}, "${want}" for ${M.PLAYERS[seat].name}`, async () => (await calls(v)).includes(want));
+      await until(`hole ${h + 1}, the score ${points} for ${M.PLAYERS[seat].name}`, async () => JSON.stringify(await score(v)) === points, 5000);
+      if (h === 0) await shot(v, `6-won-${seat}`);
+    }
+  }
+  const end = mine.state();
+  await Promise.all([a.until(["over"]), b.until(["over"])]);
+  await sleep(300);
+  await shot(a, "7-board-a");
+  await shot(b, "7-board-b");
+  check("the board of Red", await a.text("#match-line") === M.endLine(end, [0, 1], 0), await a.text("#match-line"));
+  check("the board of Blue", await b.text("#match-line") === M.endLine(end, [0, 1], 1), await b.text("#match-line"));
+  await a.press("#match-again");
+  await until("Blue hears of the rematch", async () => /Red wants a rematch/.test(await b.text("#match-again")));
+  check("Red waits for Blue", /Waiting for Blue/.test(await a.text("#match-again")), await a.text("#match-again"));
+  await b.press("#match-again");
+  await Promise.all([aims(a, 0), aims(b, 0)]);
+  check("the rematch has other putts and no score", ears.seed !== first && JSON.stringify(await score(a)) === "[0,0]", await score(a));
+  await b.press('#modes [data-mode="regular"]');
+  await until("Red hears that Blue left", async () => /Everybody else has left/.test(await a.text("#live-box")));
+  await shot(a, "8-left");
+  check("leaving takes the match out of the address", !/match=/.test(b.page.url()), b.page.url());
+  for (const [v, name] of [[a, "Red"], [b, "Blue"]]) {
+    const memory = await v.kept();
+    check(`${name}, the day's card and the list are left alone`, memory.list.length === 1 && !Object.keys(memory.rounds).length, memory);
+    check(`${name}, no errors`, !v.errors.length, v.errors);
+    await v.close();
+  }
+}
+
+/** Three play, one goes silent, and the others go on after 20 seconds. */
+async function silence() {
+  const all = await Promise.all([0, 1, 2].map(() => site.visitor({ kept, still: true, before: WATCH }))), [a, b, c] = all, ears = await listen(a), code = await host(a);
+  await guest(b, code, "Blue");
+  await guest(c, code, "Yellow");
+  await until("three", async () => /Yellow/.test(await a.text("#live-box")));
+  await shot(a, "9-three");
+  await b.press("#live-go");
+  await Promise.all(all.map((v) => aims(v, 0)));
+  const from = Date.now();
+  await c.page.goto("about:blank"); // the third phone goes into a pocket
+  await hands(a, ears.seed)(0, WIDE);
+  await hands(b, ears.seed)(0, {});
+  await until("the way on", async () => /Go on without Yellow/.test(await a.text("#match-skip")));
+  check("no way on before 20 seconds", Date.now() - from > 18000, Date.now() - from);
+  await shot(a, "10-go-on");
+  await a.press("#match-skip");
+  await Promise.all([aims(a, 1), aims(b, 1)]);
+  check("Blue won the hole that was skipped for Yellow", JSON.stringify(await score(a)) === "[0,1,0]", await score(a));
+  for (const v of all) { check("three players, no errors", !v.errors.length, v.errors); await v.close(); }
+}
+
+/** No server, no button. */
+async function absent() {
+  const v = await site.visitor({ kept });
+  for (const query of ["", "?live=1111"]) {
+    await v.open(query);
+    await v.press('#modes [data-mode="match"]');
+    await sleep(600);
+    check(`no server, "${query}": no button for a live match`, !(await v.text("#match-live")), await v.text("#match-box"));
+  }
+  check("no server, no errors", !v.errors.length, v.errors);
+  await v.close();
+}
+
+for (const [name, job] of Object.entries({ whole, silence, absent })) if (!only || only.split(",").includes(name)) await job().catch((e) => faults.push(`${name} stopped: ${e.stack.split("\n").slice(0, 3).join(" ")}`));
+await site.close();
+server.close();
+console.log(faults.length ? `${faults.length} wrong:\n  ${faults.join("\n  ")}` : `A live match: every check passes, against ${real ? `the server on port ${real}` : "the stand-in"}.`);
+process.exit(faults.length ? 1 : 0);

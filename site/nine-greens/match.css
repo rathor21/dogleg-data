@@ -6,7 +6,11 @@
 .how-many { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .how-many button { min-height: 96px; padding: 0 0 6px; border: 0; border-radius: 6px; background: var(--tile); color: var(--ink); font: 400 72px/1 var(--display); cursor: pointer; }
 .how-many button:active { translate: 0 2px; }
-#match-box p { font-size: 18px; font-weight: 600; text-align: center; color: #fff; }
+#live-who { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; margin: 0; padding: 0; list-style: none; font-size: 18px; font-weight: 600; color: #fff; }
+#live-who li { display: flex; align-items: center; gap: 7px; }
+#live-go { min-height: 64px; font: 400 32px/1 var(--display); }
+#match-again:disabled { background: #11573f; color: #fff; box-shadow: none; cursor: default; }
+:is(#match-box, #live-box) p { font-size: 18px; font-weight: 600; text-align: center; color: #fff; }
 
 /* In play: the players in one slim row. Nobody's card shows here. */
 .is-duel:not(.is-over) .tee { grid-template-columns: auto minmax(0, 1fr); }

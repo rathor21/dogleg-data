@@ -1,0 +1,160 @@
+// A live match: friends on phones of their own, on the same green at once. This file has the box where they meet, what the server has said and
+// what it still has to hear. live-service.js is the line, match.js the rules, match-page.js the score and play.js the putts.
+import { newCode } from "./groups.js";
+import { connect, liveUp } from "./live-service.js";
+import { PLAYERS, names } from "./match.js";
+import { goodCode } from "./memory.js";
+
+const $ = (id) => document.getElementById(id);
+const LINK = "https://doglegdata.com/nine-greens/?match=";
+/** What a seat sends on a hole it does not play: the server waits for everybody, and no hand can hit this one. */
+const NO_PUTT = "zzzzzz";
+const SKIP_MS = 20000; // of silence before the others may go on
+const OVER = { full: "This match is full.", old: "Reload the page to play.", day: "Check the date on your phone.", moved: "This match is open in another tab.", bad: "The match has ended." };
+
+/**
+ * What the server has not heard of ours, after a line that dropped, as frames to send again: the strike for the hole it waits on, and the wish for a
+ * rematch. `sent` is our last strike { m, h, p } or null, `asked` whether the player wants another match. A strike for any other hole would only be refused.
+ */
+export function owed({ m, strikes, players }, seat, { sent, asked }) {
+  const has = (s, h) => strikes.some(([a, b]) => a === s && b === h), inside = players.filter((p) => p.in).map((p) => p.seat), me = players.find((p) => p.seat === seat), frames = [];
+  const waited = sent?.m === m && me?.in && !has(seat, sent.h) && Array.from({ length: sent.h }, (_, h) => h).every((h) => inside.every((s) => has(s, h)));
+  if (waited) frames.push({ t: "strike", ...sent });
+  if (asked && me && !me.again) frames.push({ t: "again", m });
+  return frames;
+}
+
+/** Everybody with a part in the match: who was there at its start, and who has left since but has putts in it. */
+export const seatsOf = ({ players, strikes }) => [...new Set([...players.filter((p) => p.in).map((p) => p.seat), ...strikes.map(([seat]) => seat)])].sort((a, b) => a - b);
+
+/**
+ * `begin({ seats, me, seed, day, strikes })` opens a match, `put(seat, h, p)` takes a strike from elsewhere with p null for a skipped one, and `changed()`
+ * runs when something else did. `moved()` runs when the address should name another match, or none. Until join() nothing loads and nothing is asked.
+ */
+export function createLive({ begin, put, changed, moved }) {
+  let code = "", wire = null, room = null, playing = 0, up = false; // playing: the match on screen, by the server's m
+  let sent = null, quietFrom = 0, asked = false; // our last strike { m, h, p }, when the open hole opened, and whether we asked for a rematch
+  const away = new Map(); // seat -> since when its phone is gone
+  const box = $("live-box"), others = () => room?.players.filter((p) => p.here && p.seat !== room.seat) ?? [];
+
+  /** The box where friends meet. It closes by itself when the match starts. */
+  function lobby(words = "") {
+    const here = others(), ready = here.length > 0;
+    $("live-who").innerHTML = (room?.players ?? []).filter((p) => p.here).map(({ seat }) => `<li><i class="seat" style="--ball:${PLAYERS[seat].ball};--on:${PLAYERS[seat].ink}" aria-hidden="true">${PLAYERS[seat].letter}</i>${seat === room.seat ? `You are ${PLAYERS[seat].name}` : PLAYERS[seat].name}</li>`).join("");
+    $("live-said").textContent = words || (!room ? "Opening the match." : room.state === "play" ? "They are playing. You are in the next one." : ready ? "Everybody here?" : "Send the link. Your friend taps it.");
+    $("live-go").hidden = Boolean(words) || !ready || room.state === "play";
+    $("live-send").hidden = Boolean(words) || !room;
+    $("live-send").className = `btn ${ready ? "is-plain" : "is-pink"}`;
+    $("live-send").dataset.copy = `Putt against me, live. One putt each, closest wins.\n${LINK}${code}`;
+    if (!box.open) box.showModal();
+  }
+
+  function heard(frame) {
+    if (frame.t === "room") return seen(frame);
+    if (frame.t !== "strike" || !room || frame.m !== playing) return;
+    room.strikes.push([frame.seat, frame.h, frame.p]);
+    opened();
+    if (frame.seat === room.seat) changed(); // the receipt of our own
+    else put(frame.seat, frame.h, frame.p);
+  }
+  /** The hole that is open, as the server counts: the first one somebody in the match has no strike on. */
+  const open = () => { let h = 0; const inside = room.players.filter((p) => p.in); while (inside.length && inside.every((p) => room.strikes.some(([s, at]) => s === p.seat && at === h))) h++; return h; };
+  let was = -1;
+  function opened() {
+    if (open() === was) return;
+    was = open();
+    quietFrom = performance.now();
+  }
+
+  /** The whole state. It settles every doubt: what is on screen follows it, and what it lacks of ours goes out again. */
+  function seen(next) {
+    room = next;
+    for (const { seat, here } of room.players) if (here) away.delete(seat); else if (!away.has(seat)) away.set(seat, performance.now());
+    const me = room.players.find((p) => p.seat === room.seat), others = room.players.filter((p) => p.in && p.seat !== room.seat);
+    if (room.state !== "play") {
+      if (playing) return end("The match was lost. Start another.");
+      return lobby();
+    }
+    if (!me?.in) return lobby();
+    if (room.m !== playing) {
+      [playing, sent, asked, was] = [room.m, null, false, -1];
+      opened();
+      box.close();
+      return begin({ seats: seatsOf(room), me: room.seat, seed: room.seed, day: room.day, strikes: room.strikes.map((s) => [...s]) });
+    }
+    opened();
+    for (const frame of owed(room, room.seat, { sent, asked })) wire.send(frame);
+    for (const [seat, h, p] of room.strikes) put(seat, h, p, false); // all of them, then one look at what is new
+    if (!others.length) return end("Everybody else has left.");
+    changed();
+  }
+
+  function end(words) {
+    const ours = wire;
+    wire = null;
+    ours?.leave();
+    moved();
+    lobby(words);
+  }
+
+  const live = {
+    get on() { return Boolean(wire); },
+    get code() { return wire ? code : ""; },
+    get up() { return up; },
+    /** Shows the way into a live match while the server answers, and nothing otherwise. */
+    async offer(button) {
+      button.hidden = true;
+      button.hidden = !(await liveUp());
+    },
+    join(day, to = newCode()) {
+      if (wire) live.leave();
+      if (!goodCode(to)) return;
+      [code, room, playing, sent] = [to, null, 0, null];
+      lobby();
+      wire = connect({ code, day, heard, line(on) { up = on; changed(); }, over(why) { wire = null; moved(); lobby(OVER[why] ?? OVER.bad); } });
+      moved();
+    },
+    leave() {
+      const ours = wire;
+      [wire, room, playing] = [null, null, 0];
+      ours?.leave();
+      if (ours) moved();
+      if (box.open) box.close();
+    },
+    strike(h, p) {
+      sent = { m: playing, h, p };
+      wire?.send({ t: "strike", ...sent });
+    },
+    /** A hole this seat has no part in. */
+    pass(h) { live.strike(h, NO_PUTT); },
+    /** Who the server waits for on hole h, this seat left out. */
+    waits: (h) => (room?.players ?? []).filter((p) => p.in && p.seat !== room.seat && !room.strikes.some(([s, at]) => s === p.seat && at === h)).map((p) => p.seat),
+    /** True once the server has everybody's strike for hole h, this seat's too. */
+    closed: (h) => !room || open() > h,
+    left: (seat) => !room?.players.some((p) => p.seat === seat && p.in),
+    /** Ms until the others may go on without a seat. 0 or less: now. */
+    patience: (seat) => SKIP_MS - (performance.now() - Math.min(quietFrom, away.get(seat) ?? Infinity)),
+    skip(h, seat) { wire?.send({ t: "skip", m: playing, h, seat }); },
+    again() {
+      asked = true;
+      wire?.send({ t: "again", m: playing });
+      changed();
+    },
+    /** What the button for a rematch says: ours to tap, theirs to answer, or a friend who waits for us. */
+    rematch() {
+      const want = room?.players.filter((p) => p.again && p.here && p.seat !== room.seat).map((p) => PLAYERS[p.seat].name) ?? [], here = others().map((p) => PLAYERS[p.seat].name);
+      if (!here.length) return { words: "Nobody else is here", waits: true };
+      return asked ? { words: `Waiting for ${here.length > 1 ? "the others" : here[0]}`, waits: true } : { words: want.length ? `${names(want)} wants a rematch` : "Rematch", waits: false };
+    },
+  };
+
+  box.addEventListener("cancel", (e) => { e.preventDefault(); live.leave(); });
+  $("live-close").addEventListener("click", () => live.leave());
+  $("live-go").addEventListener("click", () => wire?.send({ t: "start" }));
+  $("live-send").addEventListener("click", (e) => {
+    if (!navigator.share || !matchMedia("(pointer: coarse)").matches) return; // dd.js copies the words
+    e.stopPropagation();
+    navigator.share({ text: e.currentTarget.dataset.copy }).catch(() => {}); // the player closed the list
+  });
+  return live;
+}
