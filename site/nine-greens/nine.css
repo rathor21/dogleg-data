@@ -92,7 +92,7 @@
 .sparks.is-under { z-index: -1; } /* over the board and behind its words */
 .burst { position: absolute; left: 50%; top: 60%; pointer-events: none; }
 .burst i { position: absolute; width: 11px; height: 11px; border: 1px solid var(--gd); border-radius: 2px; }
-#call { position: absolute; left: 50%; top: 74%; translate: -50% -50%; padding: 6px 18px 9px; border-radius: 3px; background: var(--red); color: #fff; font: 400 52px/1 var(--display); white-space: nowrap; pointer-events: none; }
+#call { z-index: 1; position: absolute; left: 50%; top: 74%; translate: -50% -50%; padding: 6px 18px 9px; border-radius: 3px; background: var(--red); color: #fff; font: 400 52px/1 var(--display); white-space: nowrap; pointer-events: none; }
 #call.is-long { width: max-content; max-width: 90%; font-size: 40px; text-align: center; white-space: pre-line; }
 /* The way on sits on the green, where the thumb is, so no browser bar covers it and nobody scrolls to it. */
 #next { position: absolute; z-index: 1; left: 176px; right: 120px; bottom: 8px; min-height: 52px; max-width: 440px; margin-inline: auto; scroll-margin: 12px; }
@@ -104,7 +104,7 @@
 /* The trophy room is one tap away all through a round, across from the sound. */
 #trophies { left: 8px; }
 #sound { right: 8px; }
-:is(#sound, #trophies) { position: absolute; bottom: 8px; display: flex; align-items: center; gap: 7px; min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 5px; background: var(--tile); color: var(--ink); cursor: pointer; font: 600 15px/1 var(--text); }
+:is(#sound, #trophies) { position: absolute; bottom: 8px; display: flex; align-items: center; gap: 7px; min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 5px; background: var(--tile); color: var(--ink); cursor: pointer; touch-action: none; font: 600 15px/1 var(--text); }
 #sound[hidden] { display: none; }
 :is(#sound, #trophies) svg { flex: none; width: 24px; height: 24px; }
 #trophies svg { color: var(--g); }
@@ -222,7 +222,8 @@ html:has(.map-box[open]) { overflow: hidden; }
 #answer .result p:not(.unit) { font-size: 17px; line-height: 1.4; }
 #answer .result #rank-line { font-size: 22px; font-weight: 800; line-height: 1.25; }
 #rank-line.is-waiting { min-height: 1.25em; }
-:is(#share, #run-again) { width: 100%; min-height: 60px; font-size: 20px; }
+:is(#share, #run-again) { flex: 1; min-height: 60px; font-size: 20px; }
+.lead-row { display: flex; gap: 8px; } /* the trophy room beside it, so nobody scrolls for it after a round */
 /* Why to come back: a new course every day, what is on tomorrow, and the time until it opens in a tile. */
 .come-back { display: grid; gap: 6px; padding: 14px 16px 16px; border-radius: 8px; background: var(--gd); }
 .come-back:not(:has(> :not([hidden]))) { display: none; }
@@ -282,8 +283,8 @@ html:has(#yours[open]) { overflow: hidden; }
 .room { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 40px; padding: 22px 24px 28px; overflow-y: auto; overscroll-behavior: contain; }
 .room:focus-visible { outline-offset: -4px; box-shadow: none; }
 #yours .room h2 { font-size: 44px; }
-/* On a result its button stays dark, so the share button and the next game lead. */
-[data-room].btn { display: flex; align-items: center; justify-content: center; gap: 10px; border: 2px solid #6f978a; background: var(--gd); color: #fff; }
+/* On a result its button stays small and dark, so the share button and the next game lead. */
+[data-room].btn { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; padding-inline: 12px; font-size: 16px; border: 2px solid #6f978a; background: var(--gd); color: #fff; }
 .is-major [data-room].btn { background: #04251a; }
 @media (hover: hover) { .game [data-room].btn:hover { background: #000; color: #fff; } }
 [data-room].btn svg { flex: none; width: 24px; height: 24px; color: var(--pink); }
@@ -553,8 +554,11 @@ html:has(#yours[open]) { overflow: hidden; }
 
 /* A small view: the chip stays clear of the ball, which lies low on a long putt. */
 @media (max-width: 620px), (max-height: 480px) { #speed span { display: none; } #sound { padding: 0; justify-content: center; } #sound span { display: none; }
-  #trophies { gap: 6px; padding: 0 8px 0 6px; } #trophies span { width: min-content; font-size: 14px; line-height: 1.1; text-align: left; } /* its name on two rows */
-  #next { left: 112px; right: 60px; padding-inline: 8px; } }
+  #trophies { gap: 6px; padding: 0 8px 0 6px; } #trophies span { font-size: 14px; }
+  [data-room] span { width: min-content; line-height: 1.1; text-align: left; } /* its name on two rows */
+  [data-room].btn { gap: 6px; padding-inline: 8px; font-size: 15px; }
+  #next { left: 104px; right: 58px; padding-inline: 4px; } }
+@media (max-width: 374px) { #next { font-size: 16px; } }
 
 /* The smallest phones, either way up: a smaller tile, and the small map in the lower corner, so the flag stays clear. */
 @media (max-width: 359px), (max-height: 480px) and (min-width: 621px) and (max-width: 760px) {

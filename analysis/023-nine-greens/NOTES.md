@@ -179,3 +179,13 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 - The replay is a link at the end, beside "Play yesterday's nine". "Play your friends" comes after the card.
 - On a 390 px phone the card starts at about 800 px, one short scroll down. The share button and the games' heading keep the first screen.
 - **What we expect to move:** famous and Major starts for each finished nine, and players with a second day. Replays should fall. Read them on the Monday scoreboard, as in "Getting people to the other games".
+
+## The trophy room, and less given away, 2027-01-02
+
+- Sunny: the page said the levels twice, listed the golfers a level can match, and told how each famous putt breaks. Players stay at the top, so badges and records belong in a box that opens there.
+- **Where the button sits.** Bottom left on the green. A row of its own would have taken 50 px from the green on every phone. The Stimp chip moved up over it, and "Next hole" got narrower to leave it room.
+- **Found by a second pair of eyes:** on a 360 px phone the button cut off the red "Missed low". The first check compared the button with the parts that stay, and not with the words that come and go. The words lie on top now, and `nine-greens-room-check.mjs` looks for it.
+- **An open box stands still.** The score service's answer marks rounds as sent and changes no number, so it draws nothing again. A new best run does.
+- The reports of the famous putts moved to `SOURCES.md`, part K, without the breaks. `placed` is still in `famous.json`, which the browser loads, so a player who reads the code can find it.
+- The Green Jacket carries no club's logo.
+- Not verified: Safari and Firefox, since neither is on the machine, and a real phone.

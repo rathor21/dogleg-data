@@ -29,15 +29,18 @@ export function wireRoom() {
     openRoom();
   });
   $("room-close").addEventListener("click", () => room.close());
-  room.addEventListener("click", (e) => { if (e.target === room || e.target.closest('a[href="#privacy"]')) room.close(); });
+  let beside = false; // a drag that starts in the box and ends beside it is no tap beside it
+  room.addEventListener("pointerdown", (e) => { beside = e.target === room; });
+  room.addEventListener("click", (e) => { if ((beside && e.target === room) || e.target.closest('a[href="#privacy"]')) room.close(); });
   room.addEventListener("close", () => { // a reload does not open it again
     if (location.hash === "#yours") history.replaceState(history.state, "", location.pathname + location.search);
+    if (document.activeElement === document.body) (["next", "answer"].map($).find((el) => el.checkVisibility()) ?? $("view")).focus({ preventScroll: true }); // the game went on, and the button that opened the box is gone
   });
 }
 
 function draw() {
   const { memory, calendar, famous, today } = now, { list, before } = memory, { sudden } = memory.settings;
-  const from = JSON.stringify([list, before, sudden, today]);
+  const from = JSON.stringify([list.map(({ d, m, s, h }) => [d, m, s, h]), before, sudden, today]); // not `sent`: the score service's answer changes no number here
   if (from === drawn) return;
   drawn = from;
   $("record-panel").innerHTML = recordPanel(list, today, undefined, before, { sudden });

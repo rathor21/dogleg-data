@@ -387,7 +387,10 @@ const made = () => round.holes.filter((h) => h.holed).length;
 function settleRun({ r, path, left, ft, stop, side, last, said, best }) {
   const turn = run, n = made(), pro = Math.ceil(Sudden.inARow("tour")), big = r.holed && (n === pro || n % 5 === 0 || (longest > 0 && n === longest + 1));
   scene.draw(r.holed && !still.matches ? undefined : { phase, at: r.end, trail: path, right: best?.path ?? null, holed: r.holed, zoom: still.matches ? 1 : 1 + PACE_ZOOM, focus: r.end });
-  if (n > set.sudden) memory.set({ sudden: n }); // at once, so closing the page does not lose it
+  if (n > set.sudden) { // at once, so closing the page does not lose it
+    memory.set({ sudden: n });
+    yours();
+  }
   card();
   if (r.holed) {
     const extra = longest > 0 && n === longest + 1 ? "Your best yet" : n === pro ? "Past a Tour pro" : "";

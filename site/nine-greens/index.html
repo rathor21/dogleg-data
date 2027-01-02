@@ -122,7 +122,7 @@ greens.js is the model. The parts between "slot" comments come from scripts/seo/
   "./memory.js": "sha256-OYXpHT3f6dRPUhsST0zyW3YUM6zbe0rumUDcCbDWOsc=",
   "./people.js": "sha256-xW22com7nouwcFmSWpsOJwjXMPB5RhdYDvERJFtkRwY=",
   "./places.js": "sha256-kGoo253nHxiBOm1GRrwk+Js72+giRyZDedsOBaPKeK0=",
-  "./play.js": "sha256-CK5noTBpWZzRjy/TVdHMrsKOS9VRYjsBtiX1ZfRLw4U=",
+  "./play.js": "sha256-9h9FDGHkGq0a3ZdMwbaRDhVs/ezfrVgd4rWX9mDgmC0=",
   "./pull.js": "sha256-FO/EMDYQ9Tmot11ZOquEPQG0UGvrISHPFTXW6IeXjgM=",
   "./record.js": "sha256-ZaQWTsVGEKEETn+f7SQU/gK+sTaeCW/r/fGOdyYg8Z0=",
   "./rolling.js": "sha256-VPcdmCIpyHAl5XrUQFZ6F2mt4TqpKKnIdEFSyf0T0LI=",
@@ -136,7 +136,7 @@ greens.js is the model. The parts between "slot" comments come from scripts/seo/
   "./trophies.js": "sha256-weZP6sELZIyh8eN0gf9aMcnNKK0AnfErszu8w+YHHko=",
   "./versus.js": "sha256-GoGB3r4L88TBb7/KWQ9HAmzZYbNwC3B1dlMYRpCP0bU=",
   "./view.js": "sha256-ZRt3O/bb2MGTzVNSwwjWZ62UwOvf6Dn6q0GKZ6kJzbM=",
-  "./yours.js": "sha256-fdgbdbrQ034gqIxw8VXFUsPLENrVNNUHGyehAjH4P24=",
+  "./yours.js": "sha256-Qg2vtRY/fygWirEbxPsTRHEn5JXYlphTaDARioud9FE=",
   "../putting-speed/putt.js": "sha256-JyaHJjmeB3u1ECtrWc/puGw1SOmQxXTcW/6e/5oBLp0="
  }
 }
@@ -239,14 +239,16 @@ greens.js is the model. The parts between "slot" comments come from scripts/seo/
             <h2 id="run-said"></h2>
             <p id="run-how"></p>
           </div>
-          <button class="btn is-pink" type="button" id="run-again">Go again</button>
+          <div class="lead-row">
+            <button class="btn is-pink" type="button" id="run-again">Go again</button>
+            <button class="btn is-plain" type="button" data-room aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6.5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H3.5v1.5A4 4 0 0 0 7.4 10.5M17 5h3.5v1.5A4 4 0 0 1 16.6 10.5M12 14v4.5M7.5 20.5h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Trophy room</span></button>
+          </div>
         </div>
         <div class="seen">
           <ul class="facts is-three" id="run-facts"></ul>
           <p id="run-real">How many in a row real golfers would hole from these lengths, on average. Estimates from PGA Tour and Arccos data. This game is easier than a real green.</p>
           <button class="btn is-plain" type="button" id="run-dare" data-copy="">Dare a friend to beat it</button>
           <button class="btn is-plain" type="button" id="run-new" hidden>Play new putts</button>
-          <button class="btn is-plain" type="button" data-room aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6.5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H3.5v1.5A4 4 0 0 0 7.4 10.5M17 5h3.5v1.5A4 4 0 0 1 16.6 10.5M12 14v4.5M7.5 20.5h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Trophy room</button>
           <a class="see" id="run-today" href="./" hidden>Play today's nine</a>
         </div>
       </div>
@@ -266,7 +268,10 @@ greens.js is the model. The parts between "slot" comments come from scripts/seo/
           <ul class="facts is-three" id="facts"></ul>
           <p id="adds-up"></p>
           <p id="rank-line" hidden></p>
-          <button class="btn is-pink" type="button" id="share" data-copy="">Share my score</button>
+          <div class="lead-row">
+            <button class="btn is-pink" type="button" id="share" data-copy="">Share my score</button>
+            <button class="btn is-plain" type="button" data-room aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6.5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H3.5v1.5A4 4 0 0 0 7.4 10.5M17 5h3.5v1.5A4 4 0 0 1 16.6 10.5M12 14v4.5M7.5 20.5h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Trophy room</span></button>
+          </div>
           <div class="onward" id="onward" role="group" aria-label="Play another game" hidden></div>
           <p id="counted"></p>
         </div>
@@ -277,7 +282,6 @@ greens.js is the model. The parts between "slot" comments come from scripts/seo/
             <p id="next-color"></p>
           </div>
           <p id="opened" hidden></p>
-          <button class="btn is-plain" type="button" data-room aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6.5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H3.5v1.5A4 4 0 0 0 7.4 10.5M17 5h3.5v1.5A4 4 0 0 1 16.6 10.5M12 14v4.5M7.5 20.5h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Trophy room</button>
           <div id="friends" hidden>
             <h2>Play your friends</h2>
             <p>Send one link to a friend or a group chat. Everyone plays the same nine, and the fewest putts wins.</p>
