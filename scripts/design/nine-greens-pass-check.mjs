@@ -27,7 +27,7 @@ const DRAWN = `{
   const on = (name, before) => { const was = P[name]; P[name] = function (...a) { if (this.canvas.id === "view") before.call(this, a); return was.apply(this, a); }; };
   const fresh = () => { Object.assign(drawn, { names: [], balls: [], flag: null }); };
   on("clearRect", fresh);
-  on("drawImage", fresh);
+  on("drawImage", ([, x, y]) => { if (x === 0 && y === 0) fresh(); }); // the ground. A ball is a picture too, and lies somewhere on it
   on("beginPath", () => { path = ""; arc = null; });
   for (const [name, sign] of [["moveTo", "M"], ["lineTo", "L"], ["closePath", "Z"]]) on(name, () => { path += sign; });
   on("arc", ([x, y, r]) => { arc = [x - r, y - r, x + r, y + r]; });
