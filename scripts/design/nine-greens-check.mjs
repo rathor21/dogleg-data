@@ -8,6 +8,7 @@
 // After that putt "Next hole" must sit on the green and on the screen, at every size.
 // The words over the green change with the day, so it sets the browser's clock: the rows are measured on a Saturday and on a weekday, and the first putt on every course.
 
+import { PLACES } from "../../site/nine-greens/places.js";
 import { openSite, siteText } from "./page-check.mjs";
 
 const SIZES = [[320, 640], [359, 641], [375, 553], [360, 640], [375, 667], [390, 664], [390, 844], [430, 932], [621, 900], [660, 900], [768, 1024], [820, 1180], [1024, 768], [1440, 900]];
@@ -106,15 +107,22 @@ await Promise.all(Object.entries(HEADINGS).map(async ([fonts, blocked]) => {
   }
 }));
 
-// Held sideways, the source line sits beside the green, whole on the screen, in play after the first putt.
+// Held sideways, the source line sits beside the green, whole on the screen, in play after the first putt. Sudden Death deals its greens
+// at random, so the sign takes the name of each course in turn there.
+const NAMES = Object.entries(PLACES).map(([course, { city }]) => [course, city]);
 const SIDEWAYS = [[667, 375], [740, 360], [844, 390], [932, 430]], PLAY = ["?r=2", "?m=famous", "?m=major&r=2", "?m=practice", "?m=sudden"];
 await each(DAYS.flatMap((day) => PLAY.map((query) => ({ ...day, query }))), async ({ course, date, query }) => {
   const page = await site.open(`nine-greens/${query}`, 844, onDay(date));
   await page.waitForSelector("#length:not(:empty)");
   for (const [width, height] of SIDEWAYS) {
     await page.setViewport({ width, height });
-    const [line, help] = await page.evaluate(() => [".credit", "#say"].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; }));
-    if (line.bottom > height || line.top < help.bottom) site.problems.push(`${width} x ${height}, ${course}, "${query}": the source line runs from ${Math.round(line.top)} to ${Math.round(line.bottom)} px, under help that ends at ${Math.round(help.bottom)}`);
+    for (const [name, city] of query === "?m=sudden" ? NAMES : [[course]]) {
+      const [line, help] = await page.evaluate((b, place) => {
+        if (place) { document.getElementById("sign-course").textContent = b; document.getElementById("sign-place").textContent = place; }
+        return [".credit", "#say"].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; });
+      }, name, city);
+      if (line.bottom > height || line.top < help.bottom) site.problems.push(`${width} x ${height}, ${name}, "${query}": the source line runs from ${Math.round(line.top)} to ${Math.round(line.bottom)} px, under help that ends at ${Math.round(help.bottom)}`);
+    }
   }
   await page.browserContext().close();
 });

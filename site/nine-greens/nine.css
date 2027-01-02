@@ -563,6 +563,7 @@ html:has(#yours[open]) { overflow: hidden; }
   .tee p { min-height: 46px; padding-inline: 8px; }
   .tee p:not(:nth-child(2)) { min-width: 46px; padding-inline: 5px; }
   .tee b { font-size: 25px; }
+  .roomy { display: none; } /* the course's name needs the width: on two rows it pushes the source line off a 740 x 360 screen */
   .card { gap: 2px; padding: 3px; min-height: 44px; }
   .card li { min-height: 38px; }
   .card b { min-height: 20px; font: 400 21px/20px var(--display); }
