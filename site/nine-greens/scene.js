@@ -54,7 +54,11 @@ export const arrowShapes = ({ mid, down: [dx, dy], n }, p) => Array.from({ lengt
 /** The view play.js draws with, in 2D or in 3D. It never needs to ask which. */
 export const createScene = (canvas, tag) => withDepth(canvas, createFlat(canvas, tag));
 
-function createFlat(canvas, tag) {
+/** What a canvas on the page measures, in CSS pixels, and how many of its own it gets for each. */
+const onPage = (canvas) => [canvas.clientWidth, canvas.clientHeight, Math.min(MOST_DPR, devicePixelRatio || 1)];
+
+/** The 2D view alone. film.js draws on a canvas that is not on the page, so it gives the `size` itself, and how `tall` the whole canvas is: its words go under the view. */
+export function createFlat(canvas, tag, size = onPage) {
   const c = canvas.getContext("2d");
   let above = false, clean = false; // drawn over the 3D view, and nothing on the canvas
   let W = 0, H = 0, dpr = 1, look = null, cam = null, still = null, net = null, frame = null;
@@ -65,18 +69,19 @@ function createFlat(canvas, tag) {
   function rebuild() {
     const { hole, ball, cup, major, plain, toward } = look;
     cam = toward ? overCup(hole, cup, toward, W, H) : behindBall(hole, ball, cup, W, H);
-    still = above ? null : paintGround(hole, cam, { scale: dpr > 1 ? 2.5 : 1.8, plain: plain || major, bare: major });
+    const spare = dpr > 1 ? (toward ? dpr : 2.5) : 1.8; // more pixels for the view that zooms in. The one of the cup never does, and at its own size each frame is a plain copy
+    still = above ? null : paintGround(hole, cam, { scale: spare, plain: plain || major, bare: major });
     net = toward || major ? null : layNet();
     flat = new WeakMap();
   }
 
   /** Reads the size of the canvas on the page. True when it changed. */
   function measure() {
-    const w = canvas.clientWidth, h = canvas.clientHeight, r = Math.min(MOST_DPR, devicePixelRatio || 1);
+    const [w, h, r, tall = h * r] = size(canvas);
     if (!w || !h || (w === W && h === H && r === dpr)) return false;
     [W, H, dpr] = [w, h, r];
     canvas.width = Math.round(w * r);
-    canvas.height = Math.round(h * r);
+    canvas.height = Math.round(tall);
     return true;
   }
 
@@ -300,6 +305,37 @@ function createFlat(canvas, tag) {
     c.stroke();
   }
 
+  /** The friend's ball with its name beside it, on the side away from the player's own. One that went in is a ring around the hole. */
+  function drawTheirs({ at, holed }, mine) {
+    const s = onGround(cam, ...(holed ? look.cup : at)), own = onGround(cam, ...mine);
+    if (!s) return;
+    const r = Math.max(5, BALL * cam.k / s[2] * 2), y = s[1] - (holed ? 0 : r * 0.7), words = holed ? "Friend: in" : "Friend", high = 24;
+    if (holed) {
+      for (const [color, width] of [[DARK, 6], [PINK, 3]]) {
+        c.strokeStyle = color;
+        c.lineWidth = width;
+        c.beginPath();
+        c.arc(s[0], y, 11, 0, 7);
+        c.stroke();
+      }
+    } else {
+      disc(s[0], y, r + 1.5, DARK);
+      disc(s[0], y, r, PINK);
+    }
+    c.font = '600 15px "Libre Franklin", sans-serif';
+    const wide = c.measureText(words).width + 16, gap = holed ? 18 : r + 7;
+    let x = own && own[0] > s[0] ? s[0] - gap - wide : s[0] + gap;
+    if (x < 4) x = s[0] + gap;
+    if (x + wide > W - 4) x = s[0] - gap - wide;
+    x = Math.max(4, Math.min(W - wide - 4, x));
+    const top = Math.max(4, Math.min(H - high - 4, y - high / 2));
+    c.fillStyle = DARK;
+    c.fillRect(x, top, wide, high);
+    c.fillStyle = PINK;
+    c.textBaseline = "middle";
+    c.fillText(words, x + 8, top + high / 2 + 1);
+  }
+
   // ---------------------------------------------------------------- the cup, close up
 
   function shadedBall(x, y, r) {
@@ -357,7 +393,7 @@ function createFlat(canvas, tag) {
   // ---------------------------------------------------------------- one frame
 
   /**
-   * f: { phase: "aim" | "roll" | "rest" | "cup", at, holed, aim, peek, lesson, grid, beat, trail, upTo, right, zoom, focus, drop }
+   * f: { phase: "aim" | "roll" | "rest" | "cup", at, holed, aim, peek, lesson, grid, beat, trail, upTo, right, zoom, focus, drop, theirs }
    * Points are meters on the ground. The camera zooms by `zoom` toward `focus` and never moves its eye.
    */
   function draw(f = frame) {
@@ -380,6 +416,7 @@ function createFlat(canvas, tag) {
     if (above) c.clearRect(0, 0, W, H);
     else c.drawImage(still, 0, 0, W, H);
     if (f.phase === "cup") return drawCup(f.at, f.drop);
+    if (above && f.theirs) return drawTheirs(f.theirs, f.at); // the rest is in the 3D view
     if (!look.major && f.phase !== "rest") gimmeRing(zoom);
     if (f.phase === "aim" && f.grid && net) drawNet(f.beat);
     if (f.phase === "aim" && f.lesson) drawLesson(f.lesson);
@@ -390,6 +427,7 @@ function createFlat(canvas, tag) {
     if (above) return cutOut(f.at, cup);
     drawFlag(cup[0], cup[1], cam.k / cup[2], zoom > 1.25);
     if (!f.holed) drawBall(f.at, zoom);
+    if (f.theirs) drawTheirs(f.theirs, f.at);
   }
 
   return {
