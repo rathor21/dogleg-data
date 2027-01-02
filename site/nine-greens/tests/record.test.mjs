@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { collections, mergeHistory, monthPanel, nextTint, openTints, readList, recordPanel, stats } from "../record.js";
+import { collectionPanel } from "../shelf.js";
 import { comeBack, crowd, duel, duelIntro, nextIn, rarest, readCard } from "../versus.js";
 
 const TWOS = [2, 2, 2, 2, 2, 2, 2, 2, 2];
@@ -295,4 +296,34 @@ test("a streak that outlived a missed day says so for a week, once a round has c
   assert.equal(saved("10", 1, 2, 3, 5, 6, 7, 8, 9, 10), true);
   assert.equal(saved("11", 1, 2, 3, 5, 6, 7, 8, 9, 10, 11), false);
   assert.equal(saved("20", 1, 2, 3, 5), false);
+});
+
+const words = (html) => html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
+
+test("a famous putt has no name until the player has met it", () => {
+  const html = (list) => words(collectionPanel(list, calendar(), famous));
+  assert.doesNotMatch(html([]), /Spaun|Woods|Oakmont|U\.S\. Open/);
+  assert.match(html([]), /Famous putts 0 of 2 2 to come/);
+  const one = html([famousRound("20261230", 2)]); // that day's putt is the 2008 one
+  assert.match(one, /0 of 2 .*Tiger Woods, 2008 .* Tried 1 more to come/);
+  assert.doesNotMatch(one, /Spaun|Oakmont/);
+  const both = html([famousRound("20261230", 2), famousRound("20261231", 1)]);
+  assert.match(both, /1 of 2 .*Spaun, 2025 .* Holed/);
+  assert.doesNotMatch(both, /to come/);
+  assert.match(html([]), /Courses 0 of 9 .* I Not yet/); // the courses stay listed
+});
+
+test("the best Sudden Death run has a tile, before the first nine too", () => {
+  const panel = (list, sudden) => words(recordPanel(list, "20261230", undefined, null, { sudden }));
+  assert.match(panel([nine("20261230")], 6), / 6 best run, Sudden Death/);
+  assert.match(panel([], 6), /to start your record.* 6 best run, Sudden Death/);
+  for (const html of [panel([], 0), panel([nine("20261230")], 0), words(recordPanel([nine("20261230")], "20261230"))]) assert.doesNotMatch(html, /Sudden Death/);
+});
+
+test("the record holds every number a player has", () => {
+  const list = [...run("20261228", 2), nine("20261230", [1, 1, 1, 1, 1, 1, 2, 3, 2], 4), nine("20261230", [3, ...TWOS.slice(1)], 12, "major"), famousRound("20261229", 2), famousRound("20261230", 1)];
+  const html = words(recordPanel(list, "20261230"));
+  for (const said of ["3 rounds", "16.3 putts a round", "13 fewest putts", "4 best level", "3 day streak", "3 longest streak", "22% one-putts", "1 three-putt", "1 round of The Major", "19.0 putts a round, The Major", "2 Famous putt rounds"]) assert.ok(html.includes(` ${said} `), `no "${said}" in ${html}`);
+  const major = words(recordPanel([nine("20261230", TWOS, 7, "major")], "20261230"));
+  assert.match(major, /to start your record.* 1 round of The Major 18\.0 putts a round, The Major 7 best level/);
 });

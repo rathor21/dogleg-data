@@ -64,12 +64,13 @@ export function albumPanel(met, today) {
 const pin = (on) => `<svg viewBox="0 0 20 28"><path d="M5 25V3" stroke="${on ? "#073a28" : "#8a968f"}" stroke-width="2.4" stroke-linecap="round"/><path d="M5 3l13 5-13 5z" fill="${on ? "#c8141e" : "#fff"}" stroke="${on ? "#c8141e" : "#8a968f"}" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="6" cy="26" rx="5" ry="1.6" fill="${on ? "#3f9c66" : "#cfd6d1"}"/></svg>`;
 const cup = (on) => `<svg viewBox="0 0 20 20">${on ? '<circle cx="10" cy="10" r="9" fill="#073a28"/><circle cx="10" cy="10" r="5.5" fill="#fff"/>' : '<circle cx="10" cy="10" r="8" fill="#fff" stroke="#8a968f" stroke-width="1.8"/>'}</svg>`;
 
-/** Courses played and famous putts holed in one: a row of flags, a row of cups, and each list in its fold. A half with nothing in it stays out. */
+/** Courses played and famous putts holed in one: a row of flags, a row of cups, and each list in its fold. A half with nothing in it stays out.
+ *  A famous putt is a surprise until its day, so the list holds only the ones met. */
 export function collectionPanel(list, calendar, famous) {
   const got = collections(list, calendar, famous);
-  const half = ({ have, of }, title, kind, marks, rows) => (of ? `<details class="fold find"><summary><span class="find-name">${title}</span> <span class="find-count"><b>${have}</b> of ${of}</span><span class="marks is-${kind}" aria-hidden="true">${marks.join("")}</span></summary>` +
-    `<ul class="met">${rows.map(({ name, line = "", state }) => `<li><b>${esc(name)}</b>${line && `<span>${esc(line)}</span>`}<em>${state}</em></li>`).join("")}</ul></details>` : "");
+  const half = ({ have, of }, title, kind, marks, rows, left = 0) => (of ? `<details class="fold find"><summary><span class="find-name">${title}</span> <span class="find-count"><b>${have}</b> of ${of}</span><span class="marks is-${kind}" aria-hidden="true">${marks.join("")}</span></summary>` +
+    `<ul class="met">${rows.map(({ name, line = "", state }) => `<li><b>${esc(name)}</b>${line && `<span>${esc(line)}</span>`}<em>${state}</em></li>`).join("")}</ul>${left ? `<p class="to-come">${left}${rows.length ? " more" : ""} to come. We're not saying who.</p>` : ""}</details>` : "");
   const { courses, famous: shots } = got, first = (xs, key) => xs.toSorted((a, b) => b[key] - a[key]);
   return `<div class="finds">${half(courses, "Courses", "pins", first(courses.list, "played").map((c) => pin(c.played)), courses.list.map((c) => ({ name: c.name, state: c.played ? "Played" : "Not yet" })))}` +
-    `${half(shots, "Famous putts", "cups", first(shots.list, "holed").map((p) => cup(p.holed)), shots.list.map((p) => ({ name: `${p.player}, ${p.year}`, line: `${p.ft} ft at ${p.course}`, state: p.holed ? "Holed" : p.tried ? "Tried" : "Not yet" })))}</div>`;
+    `${half(shots, "Famous putts", "cups", first(shots.list, "holed").map((p) => cup(p.holed)), shots.list.filter((p) => p.tried).map((p) => ({ name: `${p.player}, ${p.year}`, line: `${p.ft} ft at ${p.course}`, state: p.holed ? "Holed" : "Tried" })), shots.list.filter((p) => !p.tried).length)}</div>`;
 }

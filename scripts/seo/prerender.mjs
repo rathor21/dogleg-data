@@ -72,7 +72,6 @@ import { pageView as shuffleView } from "../../site/practice-shuffler/view.js";
 import { words as shuffleWords } from "../../site/practice-shuffler/words.js";
 import * as Nine from "../../site/nine-greens/greens.js";
 import * as NineView from "../../site/nine-greens/view.js";
-import { PEOPLE as NineGolfers } from "../../site/nine-greens/people.js";
 import { stamp } from "./game-files.mjs";
 import { createTeeShot, dataIn as teeShotData } from "../../site/tee-shot-distance/teeshot.js";
 import { DEFAULTS as TEE_SHOT_START, createView as createTeeShotView } from "../../site/tee-shot-distance/view.js";
@@ -1029,9 +1028,8 @@ function nineGreens() {
   const daily = results("daily.csv"), inAll = (key) => daily.reduce((n, r) => n + Number(r[key]), 0);
   // Each course once, from the files the game loads. The famous putts bring theirs.
   const calendar = readJson("nine-greens/data/days.json").days, famous = readJson("nine-greens/data/famous.json").putts;
-  const flown = new Map(famous.map((p) => [p.id, readJson(`nine-greens/data/famous-${p.id}.json`).surveys[0]]));
   const files = [...new Set(calendar.flatMap((d) => [d.regular, d.major]))];
-  const surveys = new Map([...flown.values(), ...files.flatMap((f) => readJson(`nine-greens/data/${f}.json`).surveys)].map((s) => [s.course, s]));
+  const surveys = new Map([...famous.map((p) => `famous-${p.id}`), ...files].flatMap((f) => readJson(`nine-greens/data/${f}.json`).surveys).map((s) => [s.course, s]));
   // The levels on the page are the ones export.py wrote.
   const today = Nine.RULES.at(-1);
   for (const [name, rules] of ["levels.csv", "levels_2.csv", "levels_3.csv"].map((name, i) => [name, Nine.RULES[i]])) for (const r of results(name)) {
@@ -1045,7 +1043,7 @@ function nineGreens() {
     `Putt nine real greens in Nine Greens, a free daily game, and your round gets a handicap. Add your putts to your average miss in feet: ${scratch} is a scratch golfer, 20 is a 15 handicap and 25 is a 30 handicap. ` +
     `From eight of those distances and a 6-footer, a real 15 handicap takes about ${putts("regular", 15)} putts, a scratch golfer ${putts("regular", 0)}, a 30 handicap ${putts("regular", 30)} and a Tour pro ${putts("regular", "tour")}, estimates from Arccos averages and PGA Tour shot data.`;
   const section = answersSection({
-    title: NineView.QUESTION,
+    title: "What handicap do you putt like?",
     lead: answer,
     tables: [{
       id: "answers-cap", long: true, title: "The levels in Nine Greens", caption: "Putts on nine greens plus the average miss in feet, beside the putts real golfers of that level take from eight of those distances and a 6-footer. A plus handicap is better than 0. The last column is an estimate.",
@@ -1061,8 +1059,7 @@ function nineGreens() {
     gap: Nine.oneDecimal(Nine.expectedPutts("regular", 30) - Nine.expectedPutts("regular", 15)), "by-length": NineView.byLength(), count: NineView.countTable(count), "count-n": n0(tried),
     "daily-n": n0(inAll("putts")), "daily-count": n0(inAll("count_holed")), "daily-straight": n0(inAll("straight_holed")),
     surveys: NineView.surveyTable([...surveys.values()].sort((a, b) => a.course.localeCompare(b.course))),
-    golfers: NineView.golferTable(NineGolfers), "famous-putts": NineView.famousList(famous, new Map([...flown].map(([id, s]) => [id, s.flown]))),
-  };
+  }; // none lists the golfers or the famous putts: finding out is the game (Sunny, 2027-01-02)
   return { file: "nine-greens/how/index.html", section, slots, answer, anchor: afterMain };
 }
 

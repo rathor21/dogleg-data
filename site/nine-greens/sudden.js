@@ -1,6 +1,7 @@
 // Sudden Death: hole a putt and the next one is a foot longer, miss and the run is over. Which putts a run has, what real golfers would hole
 // from the same lengths, the link that dares a friend, and the words. No page access. play.js runs it and run.js shows how it ended.
 import { FT, dayName, dayNumber, onePuttPct } from "./greens.js";
+import { readPulls } from "./theirs.js";
 
 export const FIRST_FT = 3, LAST_FT = 30;
 /** Feet of each putt. Holing the last one ends the run, and nobody is expected to. */
@@ -51,14 +52,14 @@ export function inARow(who) {
 
 // ---------------------------------------------------------------- a dare
 
-/** The run in a friend's link, { d, seed, made }, or null. A friend to the east may be a day ahead. Nothing typed into the address leaves here: each value is a number in range or a day of ours. */
+/** The run in a friend's link, { d, seed, made }, or null. With `pull`, the putt they missed as theirs.js packs it, when the link has one. A friend to the east may be a day ahead. Nothing typed into the address leaves here: each value is a number in range or a day of ours. */
 export function readDare(search, launch, today) {
   const q = new URLSearchParams(search), number = (k, most) => (/^\d{1,6}$/.test(q.get(k) ?? "") && +q.get(k) >= 1 && +q.get(k) <= most ? +q.get(k) : null);
-  const n = dayNumber(q.get("d") ?? ""), d = n === null ? "" : dayName(n), seed = number("s", MOST_SEED), made = number("b", LADDER.length);
-  return q.get("m") === "sudden" && d >= launch && n <= dayNumber(today) + 1 && seed && made ? { d, seed, made } : null;
+  const n = dayNumber(q.get("d") ?? ""), d = n === null ? "" : dayName(n), seed = number("s", MOST_SEED), made = number("b", LADDER.length), pull = readPulls(search, 1);
+  return q.get("m") === "sudden" && d >= launch && n <= dayNumber(today) + 1 && seed && made ? { d, seed, made, ...(pull && { pull }) } : null;
 }
 
-export const dareLink = ({ d, seed, made }) => `${LINK}?m=sudden${made ? `&d=${d}&s=${seed}&b=${made}` : ""}`;
+export const dareLink = ({ d, seed, made, pull = "" }) => `${LINK}?m=sudden${made ? `&d=${d}&s=${seed}&b=${made}${pull && `&p=${pull}`}` : ""}`;
 
 /** What the button shares. A run of none dares nobody, so its link only opens the game. */
 export function dareText(run) {

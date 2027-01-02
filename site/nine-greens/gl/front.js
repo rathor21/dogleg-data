@@ -193,7 +193,7 @@ export function withDepth(canvas, flat) {
     } catch (e) {
       return leave(e.message, 0);
     }
-    const clear = frame.phase === "aim" && deep.settled();
+    const clear = (frame.phase === "aim" || frame.theirs) && deep.settled();
     if (clear) flat.draw(frame);
     else flat.wipe();
   }

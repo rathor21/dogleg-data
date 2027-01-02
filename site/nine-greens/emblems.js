@@ -47,6 +47,7 @@ const EMBLEMS = {
   everybody: ["r", (c) => disc(-19, -2, 8, c.p) + fill("M-33 24C-33 6 -5 6 -5 24Z", c.p) + disc(19, -2, 8, c.p) + fill("M33 24C33 6 5 6 5 24Z", c.p) + disc(0, -2, 10.5, c.w) + fill("M-18 29C-18 6 18 6 18 29Z", c.w) + star(0, -24, 10, c.o)],
   "nine-for-nine": ["g", (c) => [-20, 0, 20].map((y) => [-20, 0, 20].map((x) => disc(x, y, 9.4, c.i) + disc(x, y - 0.6, 7.4, c.w)).join("")).join("")],
   unkillable: ["k", (c) => box(-13, 8, 26, 22, 5, c.w) + disc(0, -6, 25, c.w) + [[-6, -25], [6, -25], [-15, -19], [15, -19], [0, -18], [-21, -9], [21, -9]].map(([x, y]) => disc(x, y, 2.3, c.s)).join("") + oval(-9.5, -4, 6.5, 7.5, c.i) + oval(9.5, -4, 6.5, 7.5, c.i) + fill("M0 5L4 12H-4Z", c.i) + line("M-5 20v9M0 20v9M5 20v9", c.i, 2.4) + disc(-9.5, -4, 2.2, c.r) + disc(9.5, -4, 2.2, c.r)],
+  "green-jacket": ["p", (c) => turn(0, `<g transform="scale(.86)">${fill("M-12 -28L-26 -21Q-32 -17 -33 -5L-36 22H-25L-22 2V33H22V2L25 22H36L33 -5Q32 -17 26 -21L12 -28L0 8Z", c.n)}${fill("M-12 -28Q0 -21 12 -28L0 10Z", c.w)}${fill("M-3.5 -22H3.5L5 -6L0 5L-5 -6Z", c.r)}${[-1, 1].map((s) => fill(`M${12 * s} -29L${20 * s} -13L${14 * s} -10L${17 * s} -5L0 13L${6 * s} -10Z`, c.g)).join("")}${disc(0, 19, 2.8, c.o)}${disc(0, 27, 2.8, c.o)}${star(13, 4, 5, c.o)}</g>`)],
   lifer: ["d", (c) => disc(-21, -21, 8.5, "none", ` stroke="${c.o}" stroke-width="6"`) + line("M-6 -6L2 2", c.s, 4) + turn(45, box(-7, -4.5, 14, 9, 4.5, "none", ` stroke="${c.s}" stroke-width="3.4"`), -9.5, -9.5) + ball(c, 12, 12, 20)],
 };
 

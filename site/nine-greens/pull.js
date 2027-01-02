@@ -2,7 +2,8 @@
 
 const LEAST_PX = 10, LEAST_BACK = 5; // a shorter pull does nothing, and neither does one that is not behind where it began
 const KEY_TURN = 0.006, KEY_PACE = 0.08, BIG = 5; // radians and meters for one key press, and Shift
-const farthest = (L) => 2.8 * L + 1;
+/** Meters to the farthest dot, on a putt of L meters. */
+export const farthest = (L) => 2.8 * L + 1;
 
 /** Row 1: a pull of 22% of the view reaches the cup's distance, and the line turns 0.6 degrees for each degree of the pull. */
 function firstPull({ right, back, height, L }) {

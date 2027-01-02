@@ -41,7 +41,7 @@ def test_list_entry(p):
     assert set(p) == {"id", "player", "event", "year", "course", "place", "hole", "ft", "for", "why", "story", "placed", "sources"}
     assert p["id"].endswith(f"-{p['year']}") and 1 <= p["hole"] <= 18 and p["for"] in ("birdie", "par", "eagle")
     assert p["sources"] and all(s["title"] and s["url"].startswith("https://") for s in p["sources"])
-    assert "chose" in p["placed"], "the page must say the spots are ours"
+    assert "chose" in p["placed"], "the notes must say the spots are ours"
     assert not re.search("[—–]", p["why"] + p["story"] + p["placed"])
     assert len(p["why"].split()) <= 12  # one line over the putt
 
@@ -104,7 +104,7 @@ def aim_ft(i, rules):
 
 
 @pytest.mark.parametrize("i", PRINTED)
-def test_the_page_prints_the_break_of_the_green_as_played(i):
+def test_the_notes_give_the_break_of_the_green_as_played(i):
     said, lo, hi = PRINTED[i]
     assert said in BY_ID[i]["placed"]
     assert g.RULES[-1]["stimp"]["regular"] == 9

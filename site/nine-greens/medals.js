@@ -42,7 +42,9 @@ const MEDALS = [
   { id: "nine-for-nine", tier: "rare", name: "Nine for Nine", how: "One-putt every green. Nobody will believe you.", got: (s) => s.ones, need: 9, each: 50, skill: true, more: ONES },
   { id: "unkillable", tier: "rare", name: "Unkillable", how: "Hole 15 in a row in Sudden Death.", got: (s) => s.sudden, need: 15, each: 60, skill: true, more: ROW },
 ];
-const ROWS = new Map(MEDALS.map((m) => [m.id, m])), RANK = { easy: 0, hard: 1, rare: 2 };
+/** The honor for the rest of the shelf. It counts medals, so it is worked out after them and stands last until it is won. */
+const JACKET = { id: "green-jacket", tier: "rare", name: "Green Jacket", how: "Win 20 medals and it is yours. Dry clean only.", need: 20, each: 3, more: plural("medal") };
+const ROWS = new Map([...MEDALS, JACKET].map((m) => [m.id, m])), RANK = { easy: 0, hard: 1, rare: 2 };
 
 const most = (xs) => Math.max(0, ...xs);
 const inARow = (s) => most(s.join("").split(/[^1]/).map((r) => r.length));
@@ -71,7 +73,9 @@ export function medals(state) {
     const of = typeof need === "function" ? need(s) : need, have = Math.min(Number(got(s)), of);
     return { id, tier, name, how, earned: of > 0 && have >= of, have, need: of };
   }).filter((m) => m.need > 0);
-  return [...all.filter((m) => m.earned).sort((a, b) => RANK[b.tier] - RANK[a.tier]), ...all.filter((m) => !m.earned)];
+  const won = all.filter((m) => m.earned).length, { id, tier, name, how, need } = JACKET;
+  all.push({ id, tier, name, how, earned: won >= need, have: Math.min(won, need), need });
+  return [...all.filter((m) => m.earned).sort((a, b) => (b.id === JACKET.id) - (a.id === JACKET.id) || RANK[b.tier] - RANK[a.tier]), ...all.filter((m) => !m.earned)];
 }
 
 /** The state as it was before the round of a day and a game, to find what that round won. */

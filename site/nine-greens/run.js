@@ -2,12 +2,13 @@
 // sudden.js has the rules and the numbers. The button to go again is the big one, since that is what the player came to this screen for.
 import { prizeHtml } from "./prize.js";
 import { reveal } from "./reveal.js";
-import { LADDER, PERFECT, PRO, dareText, outFrom, said, versus } from "./sudden.js";
+import { openShare } from "./share.js";
+import { LADDER, PERFECT, PRO, dareLink, dareText, outFrom, said, versus } from "./sudden.js";
+import { dayWords } from "./view.js";
 
 const $ = (id) => document.getElementById(id);
-const touch = matchMedia("(pointer: coarse)");
-const canSend = () => touch.matches && Boolean(navigator.share);
 const SHOWN = 9; // tiles of the ladder, as on a card
+let offer = null; // what the button shares, for the run on screen
 
 const fill = (id, html) => {
   $(id).innerHTML = html;
@@ -22,9 +23,10 @@ function ladder(made) {
 
 /**
  * made: putts holed in a row. best: the most so far, this run included. isBest: this run set it. dare: the friend's run or null. open: today's nine has no score yet.
+ * pull: the putt that missed, as theirs.js packs it, or "". green: the one the run ended on, for the picture.
  * state: what medals() takes, this run included. before: the best before the run.
  */
-export function showRun({ made, best, isBest, dare, seed, day, open, state, before }) {
+export function showRun({ made, best, isBest, dare, seed, day, open, pull, green, state, before }) {
   $("run-made").textContent = String(made);
   $("run-unit").textContent = "in a row";
   $("run-best").textContent = isBest ? "New best!" : `Best: ${best}`;
@@ -36,7 +38,9 @@ export function showRun({ made, best, isBest, dare, seed, day, open, state, befo
   fill("run-duel", dare ? versus(made, dare.made) : "");
   $("run-duel").classList.toggle("is-won", Boolean(dare) && made > dare.made);
   fill("run-prize", prizeHtml({ state, was: { ...state, sudden: before }, next: false }));
-  $("run-dare").dataset.copy = dareText({ d: day, seed, made });
+  const run = { d: day, seed, made, pull };
+  offer = { text: dareText(run), link: dareLink(run), card: { mode: "sudden", made, day: dayWords(day), course: null, greens: [green] } };
+  $("run-dare").dataset.copy = offer.text;
   $("run-dare").textContent = made ? "Dare a friend" : "Send it to a friend";
   $("run-new").hidden = !dare;
   $("run-today").hidden = !open;
@@ -56,10 +60,9 @@ export function wireRun({ again, today }) {
     e.preventDefault();
     today();
   });
-  // A phone opens its share sheet. Elsewhere dd.js copies the words, and tally.js counts either by data-copy.
+  // tally.js counts the share by data-copy. The click stops here, or dd.js would copy the words at the same time.
   $("run-dare").addEventListener("click", (e) => {
-    if (!canSend()) return;
     e.stopPropagation();
-    navigator.share({ text: $("run-dare").dataset.copy }).catch(() => {}); // the player closed the sheet
+    openShare(offer);
   });
 }

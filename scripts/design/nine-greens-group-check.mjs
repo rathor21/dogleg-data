@@ -8,7 +8,7 @@ import { mkdirSync, readFileSync, readdirSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { flag, memoryOf, model, noon, openBrowser, player, roundOf, sleep } from "../../eval/nine-greens/page.mjs";
+import { flag, memoryOf, model, noon, openBrowser, player, roundOf, shareBox, sleep } from "../../eval/nine-greens/page.mjs";
 
 const root = resolve(flag("root", new URL("../..", import.meta.url).pathname)), only = flag("only"), shots = flag("shots");
 if (shots) mkdirSync(shots, { recursive: true });
@@ -92,6 +92,10 @@ add("two friends, one link, and both see who won", async (is) => {
   const { text, code } = await start(sunny, "Sunny");
   is(code && text.includes(`I took ${putts(sunny.total)}`) && !/Sunny/.test(text), `the message reads: ${text}`);
   await shot(sunny, "link");
+  /** Friends get the group's link. A story is public, so it gets the round's own link and the group's code stays out. */
+  const invites = (box) => box.messages.endsWith(text) && box.messenger.endsWith(`?g=${code}`) && !box.picture && box.story.note && /\?d=\d{8}&c=\d{9}&p=[0-9A-Za-z]{54}$/.test(box.story.link);
+  const made = await shareBox(sunny, "#group-share");
+  is(invites(made), `the box of a new group shares ${JSON.stringify(made)}`);
   await sunny.press("#group-close");
   is(await waitFor(sunny, "#groups h3", "Nobody else is here yet"), "a group of one does not say that it is");
 
@@ -114,6 +118,8 @@ add("two friends, one link, and both see who won", async (is) => {
   await again(sunny);
   is(await waitFor(sunny, "#groups h3", `You won by ${mike.total - sunny.total} putt`), `Sunny, back at the page, reads "${await sunny.text("#groups h3")}"`);
   is((await sunny.text("#groups")).includes("Mike"), "Mike is missing from Sunny's board");
+  const invited = await shareBox(sunny, "#group-invite");
+  is(invites(invited), `Invite friends shares ${JSON.stringify(invited)}`);
   for (const v of [sunny, mike]) is.faults.push(...v.errors);
   const asked = [...sunny.asked, ...mike.asked];
   is(asked.includes("/round"), "this check no longer sees the browser ask permission, so the next line proves nothing");

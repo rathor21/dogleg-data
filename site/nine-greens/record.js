@@ -8,7 +8,6 @@ import { FT, LENGTHS, RULES, averageMiss, dayEntry, dayNumber, level, oneDecimal
 export const HOLES = { regular: 9, major: 9, famous: 1 };
 const GAMES = { regular: "Today's nine", major: "The Major", famous: "Famous putt" };
 const CHART_ROUNDS = 30;
-const LONGEST_FT = Math.max(...LENGTHS.regular), LONGEST = LENGTHS.regular.indexOf(LONGEST_FT);
 
 const sum = (xs) => xs.reduce((a, b) => a + b, 0);
 const mean = (xs) => (xs.length ? sum(xs) / xs.length : null);
@@ -154,16 +153,29 @@ export function collections(list, calendar, famous) {
 
 const tile = (big, label) => `<li><b>${big}</b>${label}</li>`;
 
-function tiles(s) {
-  return `<ul class="facts record-facts">${[
-    tile(s.rounds, s.rounds === 1 ? "round" : "rounds"),
-    tile(oneDecimal(s.average), "putts a round"),
-    s.best !== null ? tile(levelTile(s.best), "best level") : s.low !== null ? tile(s.low, "fewest putts") : "",
-    s.streak > 1 ? tile(s.streak, "day streak") : "", // after a break the rounds lead, and the lost streak goes unsaid
-    s.longest > 1 ? tile(s.longest, "longest streak") : "",
-    s.holes ? tile(`${Math.round(100 * s.onePutts)}%`, "one-putts") : "",
-  ].join("")}</ul>`;
-}
+const facts = (items) => (items.some(Boolean) ? `<ul class="facts record-facts">${items.join("")}</ul>` : "");
+const bestTile = (s) => (s.best === null ? "" : tile(levelTile(s.best), "best level"));
+
+/** Today's nine. */
+const ownTiles = (s) => facts([
+  tile(s.rounds, s.rounds === 1 ? "round" : "rounds"),
+  tile(oneDecimal(s.average), "putts a round"),
+  s.low === null ? "" : tile(s.low, "fewest putts"),
+  bestTile(s),
+  s.streak > 1 ? tile(s.streak, "day streak") : "", // after a break the rounds lead, and the lost streak goes unsaid
+  s.longest > 1 ? tile(s.longest, "longest streak") : "",
+  s.holes ? tile(`${Math.round(100 * s.onePutts)}%`, "one-putts") : "",
+  s.holes ? tile(s.threePutts, s.threePutts === 1 ? "three-putt" : "three-putts") : "",
+]);
+
+/** The games beside it, each from its first round on. The best level stands here until today's nine has a round. */
+const otherTiles = (s, sudden) => facts([
+  s.majors ? tile(s.majors, `${s.majors === 1 ? "round" : "rounds"} of The Major`) : "",
+  s.majors ? tile(oneDecimal(s.majorAverage), "putts a round, The Major") : "",
+  s.rounds ? "" : bestTile(s),
+  s.famous ? tile(s.famous, `Famous putt ${s.famous === 1 ? "round" : "rounds"}`) : "",
+  sudden > 0 ? tile(sudden, "best run, Sudden Death") : "",
+]);
 
 /** Whole-number ticks, six at most. */
 function ticks(lo, hi) {
@@ -224,10 +236,9 @@ export function monthPanel(list, today, month = today.slice(0, 6)) {
 </div>`;
 }
 
-/** What the fold "Your stats" holds. `month` is "202612" and starts at this month. */
-export function recordPanel(list, today, month, before) {
-  const s = stats(list, today, before), regular = readList(list).filter((e) => e.m === "regular");
-  const more = [s.streak > 1 ? "One missed day in any seven does not end a streak." : "", !s.holes ? "" : s.threePutts ? `${s.threePutts} of your ${s.holes} holes took three putts or more.` : `No three-putts in ${s.holes} holes.`, s.majors ? `The Major: ${count(s.majors, "round")}, ${oneDecimal(s.majorAverage)} putts on average.` : ""].filter(Boolean).join(" ");
-  const top = s.rounds ? `${tiles(s)}<p class="note">${more}</p>` : `<p class="msg">Finish today's nine to start your record. One a day counts.</p>`;
-  return `<div class="record">${top}<div class="record-duo">${regular.length ? `<div>${chart(regular)}</div>` : ""}${monthPanel(list, today, month)}</div></div>`;
+/** What the fold "Your stats" holds. `month` is "202612" and starts at this month. `sudden` is the most putts holed in a row in Sudden Death. */
+export function recordPanel(list, today, month, before, { sudden = 0 } = {}) {
+  const s = stats(list, today, before), regular = readList(list).filter((e) => e.m === "regular"), others = otherTiles(s, sudden);
+  const top = s.rounds ? `${ownTiles(s)}${s.streak > 1 ? '<p class="note">One missed day in any seven does not end a streak.</p>' : ""}` : `<p class="msg">Finish today's nine to start your record. One a day counts.</p>`;
+  return `<div class="record">${top}${others && `<h3>Your other games</h3>${others}`}<div class="record-duo">${regular.length ? `<div>${chart(regular)}</div>` : ""}${monthPanel(list, today, month)}</div></div>`;
 }

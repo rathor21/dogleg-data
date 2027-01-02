@@ -12,11 +12,11 @@ export function prizeHtml({ state, was, next = true }) {
   const prizes = [...won.map((m) => [medalArt(m.id, { earned: true }), m.name]), ...colors.map((t) => [ballArt(t, true), `${t.name} ball`])], n = prizes.length;
   if (n) {
     const head = colors.length && won.length ? `${n} new prizes!` : colors.length ? "New ball color!" : n > 1 ? `${n} new medals!` : "New medal!";
-    return `<h2>${head}</h2><ul class="won">${prizes.slice(0, SHOWN).map(([art, name]) => `<li>${art}<b>${name}</b></li>`).join("")}</ul><a class="see" href="${won.length ? "#medal-panel" : "#tints"}">${n > SHOWN ? "See them all" : won.length ? "See your medals" : "Pick your color"}</a>`;
+    return `<h2>${head}</h2><ul class="won">${prizes.slice(0, SHOWN).map(([art, name]) => `<li>${art}<b>${name}</b></li>`).join("")}</ul><a class="see" href="#yours" data-room="${won.length ? "medal-panel" : "tints"}">${n > SHOWN ? "See them all" : won.length ? "See your medals" : "Pick your color"}</a>`;
   }
   const goal = next && nextPrize({ medals: has.all, streak: has.sums.streak, tint: nextTint(has.sums) });
   if (!goal) return "";
   const { kind, id, name, line, have, need } = goal;
-  return `<a class="goal" href="${kind === "color" ? "#tints" : "#medal-panel"}">${kind === "color" ? ballArt(TINTS.find((t) => t.key === id), true) : medalArt(id, { earned: false })}<span><small>Next prize</small><b>${name}</b><span>${line}</span>` +
+  return `<a class="goal" href="#yours" data-room="${kind === "color" ? "tints" : "medal-panel"}">${kind === "color" ? ballArt(TINTS.find((t) => t.key === id), true) : medalArt(id, { earned: false })}<span><small>Next prize</small><b>${name}</b><span>${line}</span>` +
     `${need > 1 ? `<span class="bar"><span style="width:${Math.round(100 * have / need)}%"></span></span><span class="sr-only">${have} of ${need}</span>` : ""}</span></a>`;
 }

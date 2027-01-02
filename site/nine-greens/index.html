@@ -46,7 +46,7 @@ greens.js is the model. The hashes in the "files" slot come from scripts/seo/gam
       "playMode": "https://schema.org/SinglePlayer",
       "isAccessibleForFree": true,
       "image": "https://doglegdata.com/nine-greens/share.png",
-      "description": "A daily putting game. The player putts nine greens drawn from U.S. Geological Survey heights and OpenStreetMap shapes, seen from behind the ball. The last is a famous putt from golf history. Each round gets a level, from a +10 handicap through scratch to past 30, and a well-known golfer near that handicap. A second mode plays one famous putt a day.",
+      "description": "A daily putting game. The player putts nine greens drawn from U.S. Geological Survey heights and OpenStreetMap shapes, seen from behind the ball. The last is a famous putt from golf history. Each round gets a level, from a +10 handicap through scratch to past 30, and a well-known golfer near that handicap. Three more modes: one famous putt a day, nine longer putts on faster greens, and Sudden Death, where one miss ends the run.",
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
       "publisher": {
         "@id": "https://doglegdata.com/#org"
@@ -93,59 +93,64 @@ greens.js is the model. The hashes in the "files" slot come from scripts/seo/gam
 <!-- slot:files --><script type="application/json" id="game-files">
 {
  "integrity": {
-  "../assets/js/dd.js": "sha256-BrnIH8HdSJOFjhumyOkHdexLoX7btybN16+u0sTz0Mk=",
+  "../assets/js/dd.js": "sha256-ZNSqEdPAZuV2OM+99KvgzDAeNsUn9lmfu6dOWDKl7kc=",
   "../make-putt/makeputt.js": "sha256-dY6F24YoowqeLgj0/aQUz9DFoUYAqKz6/ofp7o8Z1u8=",
-  "./after.js": "sha256-z3uz9NTBpbYMDxbid5kgho26QmkgthytDQMtN07FbRU=",
+  "./after.js": "sha256-KlCFT2ppS/t/vIEYEC6ubvam/mZbm9vSODo+eyAb7Dw=",
   "./album.js": "sha256-a+limTlkEAEjgySvClK263YIUGhUSPh8+pJ5+LfEHBA=",
   "./board.js": "sha256-SFeC/NAlndwmPTRi7ct8nAULA+/hHgZbt5IjUkXd/QA=",
   "./burst.js": "sha256-8Mt9zmew4uccqxg0dVYzv9tAmfZiYanIxEyor9vocXw=",
   "./camera.js": "sha256-ecuZ325okQjkPZWeVQeMi2SQLDZChDYotcgxYE97E8c=",
-  "./card.js": "sha256-pY3by/FDF5vGjl1CgTWk/5rPVQ4pg5kPeNl/gLuthk0=",
+  "./card.js": "sha256-P0XZeGxBHI2Dj6+mBNc4YPIb3IUqoNFYgPDO72WUPKE=",
+  "./clip.js": "sha256-OFJ9aCW+50S5V9C8HwD938XEfyauuPMStjlGOrNMKzM=",
   "./course.js": "sha256-uSLSl6Qnkg9Xc/mRxuXwfZSRz5K0EuBv5DupUn85iZs=",
   "./cups.js": "sha256-JjpxgwVeLs4sCnxGlQFEmGNwyHdpI+XPW/BpAKn3QpI=",
   "./demo.js": "sha256-GJPEr+YJABxKWrLbWrOIfXA03/DNSB/T3E5fFlqFVk8=",
-  "./emblems.js": "sha256-PpOVCtHT9nywZ4ryZriESly7gtx9cwc0CnxSC+F2Ozc=",
+  "./emblems.js": "sha256-Y2EQxVIsgYWI3u1Lk7whCd7Q1c49phuccEiiCnHNiJo=",
+  "./film.js": "sha256-M48U01c8QywgxtkpoJZVbm9t0O4zcPuAAMd0zgMXU3c=",
   "./finish.js": "sha256-6ZBt7Jf9Lu5rsezot9MrywEDya5HmfJbblfpG+HF354=",
   "./finish/opening.js": "sha256-16iYgr3j7bbeywm8B4x+eoMOOuSHM2BSHY0S3jOLO0s=",
   "./finish/sky.js": "sha256-onNkpZZtkQQqlgSiF4u7E2Ccx5TUwzUEAMN72OEgyek=",
   "./finish/sparks.js": "sha256-cN11laoD/bZogW5YCGxR0RXtlXui3LOysGkComLiSPQ=",
   "./folds.js": "sha256-SKPbiATwLK/9/Sv2GalDjLIxVvUp79GSWmkiEEBBStU=",
-  "./friends.js": "sha256-9MS+vLLO2Qdn09bIhbqJQ2GSp1PU+m70o0UA1U620bc=",
+  "./friends.js": "sha256-xE5FP13N8br8lA12EZ75mnh8K/gDKB3vHGg9cuAV/0I=",
   "./gl/budget.js": "sha256-F8DswFfbkjDZiGkDJirDOeUzsQB8sBQmhY6pWGXO4R4=",
   "./gl/camera.js": "sha256-GJnxmsiHDOdlKrOCM5yukQcUgrVCKVY6qEhnpRWZiuc=",
   "./gl/context.js": "sha256-SotzuJyeuS0jJ4cR26v25FKGPlVAFPtPQoISYMQvzww=",
-  "./gl/front.js": "sha256-eER+diTWKbhW6XSyAm5M4lTWWPrzYd8JE8yc3DUE0jI=",
+  "./gl/front.js": "sha256-xxFD+yR7blul+U4sY+LNPVyRgsJAfe24CQ9QbrZIBfA=",
   "./gl/ground.js": "sha256-te48qq7a0MOQ5vflwWo9Qlo9OwdKhP46cauC9j7MFAE=",
   "./gl/lines.js": "sha256-nskTHkmnwzohSJO0TNYVyQOWSY/XjCqWV5VdIeew17M=",
   "./gl/on.js": "sha256-tWEg4Kdji/U+yldoPQbZAGqzY6BR+oRtrzmOdKjH95A=",
   "./gl/quality.js": "sha256-45nr31TlYsm4LMNSqi0jUDY2X2zf4Ti8RqQI7pmCEbs=",
   "./gl/shaders.js": "sha256-vkuMY7bp9sh2BbwvYQ4fLoE+6GhHmydcZHb2j1N3L40=",
-  "./gl/view3d.js": "sha256-ZLs5XunT2y+wHpIp+/iOWdqODL14OKdQBtHgQFwLIB8=",
+  "./gl/view3d.js": "sha256-As20sBWW/IJHI0I47e96p4g0CutyBPqePLMVGx6Pt0E=",
   "./greens.js": "sha256-XLr9AlpNseyX8J5bR2nPViv254XVAolz8DgDcct+bDE=",
   "./groups.js": "sha256-1wVf/Lw6hdTpfoyv/IWXdsaPouJPnpCPutC2kNzCQZA=",
+  "./highlight.js": "sha256-2cZf+KXYXaBnOch6IvN/mXZXXZ2kXxLfbl7HPtL9a+s=",
   "./maps.js": "sha256-piGjmAFTttmXUJPp6CasUePU61A3A2++aA8ihEAoXp0=",
-  "./medals.js": "sha256-hDQb1sQWV9LtE7VlXUY7MYga73jZscWVr+OWdlmAlac=",
+  "./medals.js": "sha256-81NL/utld06qhl6qxn7JT083/CG+MdMjI0pLuqATho0=",
   "./memory.js": "sha256-sOpxwbba+1GBbOH5VZ08pkl+Asr6Fkfl+89wvv2imTQ=",
+  "./mp4.js": "sha256-7uFIXiEinb1HEA1Q6zOh1zol7IwrCjdyKr3bUqsiuAU=",
   "./older.js": "sha256-R6ufsOC7V2cD1FkbptzKQkVskxJPQOBsj1jM6NG8/yY=",
   "./people.js": "sha256-h9/QmxLBvEAiC5JfJ+lLJ6kqhTqp8ye/u7r5hKd96Vc=",
   "./places.js": "sha256-kGoo253nHxiBOm1GRrwk+Js72+giRyZDedsOBaPKeK0=",
-  "./play.js": "sha256-4lMzEEHo2H/p5Fw9dYom8u1xC274Lp4eEujBRGyc1bg=",
-  "./prize.js": "sha256-TAmWzw9Mf+n8y8zXlSyzNVvejIPK+NlFVGXdOAo2Tds=",
-  "./pull.js": "sha256-FO/EMDYQ9Tmot11ZOquEPQG0UGvrISHPFTXW6IeXjgM=",
-  "./record.js": "sha256-codw66MJjCx5064+8Ift9P+mlnqjuFTZood9m+tlrQI=",
+  "./play.js": "sha256-EykYyJFd7Ay7yFOoUYc+ov4da40OBLcuytiw9pxuPSY=",
+  "./prize.js": "sha256-NCoIASNQBEJZA2/JSKmZAcENTEfGYi4JSFr8w66L6g8=",
+  "./pull.js": "sha256-+9bxqvGLvvnu/1G3KM+bLSJyZW1LMi/2zVJka2gf5VI=",
+  "./record.js": "sha256-rqYvYOyd3mnji0/2j41nUJlupH/pFnT6AvWChmU8Ql4=",
   "./reveal.js": "sha256-i4C5WagY03X9vaESjiwz3UZ2sQStzfBDbBvyMPQYRao=",
-  "./rolling.js": "sha256-0iXnAWv2QwxnlsGdC5ic4VtMrDPVYWlQb4mJSJdUdMs=",
-  "./run.js": "sha256-1ZiQkuffdBlR3bzAqeWIU/DVS+oALNK3sqjcN7cXeho=",
-  "./scene.js": "sha256-InvpSYE2c3ZKQdLWxaVY7/JwaybEWOAF93MeuEMo8yE=",
+  "./rolling.js": "sha256-DjSeE5NSpXBcKqhtAhhXbiw4/gl/5Uu6jlW/uxS7SLE=",
+  "./run.js": "sha256-+gHMTu1y1W7V1sThrwvXRWtGZFRPLC5RjWqbfVfPWgQ=",
+  "./scene.js": "sha256-yD0SCm+cUl6raBq7jifDdhV+LWYmRLP9YADMuneSMtU=",
   "./service.js": "sha256-h3xVcuWhgTRxzcgsLTlh/64EOfsvmp815s2nSATYB/Y=",
-  "./share.js": "sha256-HFXvXAOItHam6bc0mIVLz5T9lvHVWaum0CVAYjg/GxA=",
-  "./shelf.js": "sha256-7ujXUHKCZQsVQ3RYomKte7NO38mhfXBM3OT4JnjdZLk=",
+  "./share.js": "sha256-BQqIiBZqftJH0L4p8kPB/i93kbn7oOsBCKBPB4ufzV4=",
+  "./shelf.js": "sha256-uJh0fDceGbnuHYUbNAfwIezAeXyyJ4DKdORu4hR/MXI=",
   "./sound.js": "sha256-wbPzmwHno05H0igtxZk39lB2YuWj9Tbdwgw1AiKOfbs=",
-  "./sudden.js": "sha256-F2q6RB6JeeCjG15uoZCEYiZOQHhKUvwUPojR+xEzYJ4=",
+  "./sudden.js": "sha256-MBRwgvSdmSnE1uMhdUgi6oB1LxYWPuqxYILmWaypB5Y=",
   "./terrain.js": "sha256-EE5dOcVo0Vg8HXsE91GUWVpFuW4bvNFsrVqTgs6TTh4=",
+  "./theirs.js": "sha256-sdhLgqXHMwqilQZaj38scrlBtDZo99QNU0jvK2NUNqQ=",
   "./versus.js": "sha256-aV96tLWGehL+wxa47hqHDKci9ZUfSqvk6uLefshJiWQ=",
-  "./view.js": "sha256-nMZc2/ERplL1lVX3ee/x+hjHbd+xrONmgvr3/suHGsU=",
-  "./yours.js": "sha256-gvEekddokNpqGIRUwI3ptRePL2vuWhcMaZ4DtXgTDyU=",
+  "./view.js": "sha256-N0T+bZLpYOnOG7FshOnqYHCGJHAY5N8kshUP47CK8/g=",
+  "./yours.js": "sha256-iDRrDL+ybdrCH58PQKpSUbNy9Cleni3SYdFsjtn/JO8=",
   "../putting-speed/putt.js": "sha256-JyaHJjmeB3u1ECtrWc/puGw1SOmQxXTcW/6e/5oBLp0="
  }
 }
@@ -209,7 +214,7 @@ greens.js is the model. The hashes in the "files" slot come from scripts/seo/gam
       <button type="button" data-mode="famous" data-state="play" aria-pressed="false"><b>Famous<i> putt</i></b><span>Play</span></button>
       <button type="button" data-mode="major" data-state="locked" aria-pressed="false"><b>The Major</b><span>Locked</span></button>
       <button type="button" data-mode="practice" data-state="play" aria-pressed="false"><b>Tutorial</b><span>Learn</span></button>
-      <button type="button" data-mode="sudden" data-state="play" aria-pressed="false" hidden><b>Sudden<i> Death</i></b><span>Play</span></button>
+      <button type="button" data-mode="sudden" data-state="play" aria-pressed="false"><b>Sudden<i> Death</i></b><span>Play</span></button>
     </div>
     <div class="tee needs-js" id="sign" role="group" aria-label="Where you are putting">
       <p><span id="sign-word">Hole</span> <b id="sign-hole">1</b></p>
@@ -225,6 +230,7 @@ greens.js is the model. The hashes in the "files" slot come from scripts/seo/gam
       <p class="chip" id="tag" aria-hidden="true" hidden><b></b><span></span></p>
       <p id="call" aria-hidden="true" hidden><b></b><small></small></p>
       <button type="button" id="sound" aria-label="Sound" aria-pressed="false" title="Turn the sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.6 5.6a9 9 0 0 1 0 12.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="off" d="M16.5 9l5 6M21.5 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <button type="button" id="trophies" data-room aria-haspopup="dialog" aria-label="Trophy room"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6.5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H3.5v1.5A4 4 0 0 0 7.4 10.5M17 5h3.5v1.5A4 4 0 0 1 16.6 10.5M12 14v4.5M7.5 20.5h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Trophy room</span></button>
       <button type="button" id="sound-ask" hidden>Sound on?</button>
       <button type="button" id="mini" aria-label="Maps of this hole"><canvas id="mini-map"></canvas></button>
       <button class="btn is-pink" type="button" id="next" hidden>Next hole</button>
@@ -252,7 +258,10 @@ greens.js is the model. The hashes in the "files" slot come from scripts/seo/gam
           <button class="btn is-pink" type="button" id="run-again">Go again</button>
         </div>
         <div class="seen">
-          <button class="btn is-plain" type="button" id="run-dare" data-copy="">Dare a friend</button>
+          <div class="lead-row">
+            <button class="btn is-plain" type="button" id="run-dare" data-copy="">Dare a friend</button>
+            <button class="btn is-plain" type="button" data-room aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6.5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H3.5v1.5A4 4 0 0 0 7.4 10.5M17 5h3.5v1.5A4 4 0 0 1 16.6 10.5M12 14v4.5M7.5 20.5h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Trophy room</span></button>
+          </div>
           <div class="prize" id="run-prize" hidden></div>
           <p class="old"><button class="see" type="button" id="run-new" hidden>Play new putts</button> <a class="see" id="run-today" href="./" hidden>Play today's nine</a></p>
         </div>
@@ -274,6 +283,10 @@ greens.js is the model. The hashes in the "files" slot come from scripts/seo/gam
             <p id="like-how"></p>
           </div>
           <button class="btn is-pink" type="button" id="share" data-copy="">Share my score</button>
+          <div class="lead-row">
+            <button class="btn is-plain" type="button" id="clip" aria-haspopup="dialog" hidden>Share my best putt</button>
+            <button class="btn is-plain" type="button" data-room aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6.5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H3.5v1.5A4 4 0 0 0 7.4 10.5M17 5h3.5v1.5A4 4 0 0 1 16.6 10.5M12 14v4.5M7.5 20.5h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Trophy room</span></button>
+          </div>
         </div>
         <div class="seen">
           <div class="onward" id="onward" role="group" aria-label="Play next" hidden></div>
@@ -340,12 +353,14 @@ greens.js is the model. The hashes in the "files" slot come from scripts/seo/gam
       <button class="btn is-pink" type="button" id="set-close">Done</button>
     </dialog>
 
-    <dialog class="map-box share-box" id="share-box" aria-labelledby="share-said">
-      <h2 id="share-said"></h2>
-      <img id="share-picture" width="1080" height="1350" alt="Your score as a picture, with your level, your putts on each hole and the course.">
-      <button class="btn is-pink" type="button" id="share-send">Send the picture</button>
-      <button class="btn is-plain" type="button" id="share-text" data-copy="">Copy the words and link</button>
-      <button class="btn is-plain" type="button" id="share-close">Close</button>
+    <dialog class="map-box share-box" id="clip-box" aria-labelledby="clip-said">
+      <h2 id="clip-said" role="status"></h2>
+      <progress id="clip-bar" max="1" value="0" aria-label="How far the clip is"></progress>
+      <video id="clip-video" width="1080" height="1350" muted loop playsinline controls hidden></video>
+      <p id="clip-tells">It shows how this putt breaks, so friends may want to play first.</p>
+      <button class="btn is-pink" type="button" id="clip-send">Send the clip</button>
+      <a class="btn is-pink" id="clip-save" download="nine-greens-putt.mp4">Save the clip</a>
+      <button class="btn is-plain" type="button" id="clip-close">Close</button>
     </dialog>
 
     <dialog class="map-box share-box" id="group-box" aria-labelledby="group-title">
@@ -366,6 +381,30 @@ greens.js is the model. The hashes in the "files" slot come from scripts/seo/gam
       <button class="btn is-plain" type="button" id="group-close">Close</button>
     </dialog>
 
+    <!-- After the group's box in the page, since it opens on top of it. -->
+    <dialog class="map-box share-box" id="share-box" aria-labelledby="share-said">
+      <h2 id="share-said" tabindex="-1"></h2>
+      <img id="share-picture" width="1080" height="1350" alt="Your result as a picture, with the name of the game and its address.">
+      <div id="share-ways">
+        <button class="btn is-pink" type="button" id="share-instagram" data-copy="">Instagram story</button>
+        <button class="btn is-pink" type="button" id="share-facebook" data-copy="">Facebook story</button>
+        <a class="btn is-pink" id="share-messenger" data-copy="">Messenger</a>
+        <a class="btn is-pink" id="share-messages" data-copy="">Messages</a>
+        <button class="btn is-plain" type="button" id="share-text" data-copy="">Copy the words</button>
+        <button class="btn is-plain" type="button" id="share-send">More apps</button>
+      </div>
+      <div id="share-steps" hidden>
+        <p id="share-address" hidden></p>
+        <ol id="share-list"></ol>
+        <p id="share-note" hidden>A story is public, so this link opens today's game and leaves your group out.</p>
+        <button class="btn is-pink" type="button" id="share-pick"></button>
+        <a class="btn is-pink" id="share-save" download="nine-greens.png" hidden>Save the picture</a>
+        <button class="btn is-plain" type="button" id="share-link" data-copy="">Copy the link</button>
+        <button class="btn is-plain" type="button" id="share-back">Back</button>
+      </div>
+      <button class="btn is-plain" type="button" id="share-close">Close</button>
+    </dialog>
+
     <p class="sr-only" id="aim-said" aria-live="polite"></p>
     <p class="msg is-error needs-js" id="app-error" role="alert" hidden>The greens did not load. Reload the page, or try a newer browser.</p>
     <noscript><p class="msg">The game needs JavaScript. Turn it on to putt. <a href="how/">How it works</a> reads without it.</p></noscript>
@@ -373,9 +412,13 @@ greens.js is the model. The hashes in the "files" slot come from scripts/seo/gam
   </div>
 </section>
 
-<section class="band needs-js" id="yours" hidden>
-  <div class="wrap">
-    <h2>Trophy room</h2>
+<!-- The trophy room: yours.js fills it. A link to #yours opens it. -->
+<dialog id="yours" aria-labelledby="yours-title">
+  <div class="room-head">
+    <h2 id="yours-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6.5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H3.5v1.5A4 4 0 0 0 7.4 10.5M17 5h3.5v1.5A4 4 0 0 1 16.6 10.5M12 14v4.5M7.5 20.5h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Trophy room</h2>
+    <button class="btn is-pink" type="button" id="room-close">Close</button>
+  </div>
+  <div class="room" tabindex="0" role="region" aria-labelledby="yours-title">
     <div class="front">
       <div id="streak-panel"></div>
       <div class="balls"><h3>Ball color</h3><div class="tints" id="tints" role="group" aria-label="Ball and flag color"></div><p id="tints-more">More rounds, more colors.</p></div>
@@ -388,7 +431,7 @@ greens.js is the model. The hashes in the "files" slot come from scripts/seo/gam
     <details class="fold" id="stats-fold"><summary>Your stats</summary><div id="record-panel"></div></details>
   </div>
   <dialog class="medal-box" id="medal-box" aria-labelledby="medal-name"><div id="medal-card"></div><button class="btn is-pink" type="button">Close</button></dialog>
-</section>
+</dialog>
 
 <section class="band" id="how">
   <div class="wrap">
@@ -420,6 +463,7 @@ greens.js is the model. The hashes in the "files" slot come from scripts/seo/gam
           <li><b>When.</b> Opening today's card sends it again, for your rank. With no signal it waits for your next visit, until the day after.</li>
           <li><b>What we never ask.</b> No email, and no name<span data-groups="on" hidden> unless you join a group</span>. We keep no internet address with your scores.</li>
           <li data-groups="on" hidden><b>If you join a group,</b> we keep the name you type. Its link shows that name and your last 8 days, never your id. Leaving deletes the name.</li>
+          <li><b>A friend's link</b> holds your putts on each hole and where each first putt went. The page shows your ball once they have putted.</li>
           <li><b>What stays here.</b> Your medals, golfers and best run of Sudden Death never leave this browser.</li>
           <li><b>Why.</b> To fix the scoring, improve the game and write about it. What we publish covers at least 20 rounds by 10 players, with no id.</li>
           <li><b>Logs.</b> Cloudflare runs our server. It logs your internet address and browser for up to 7 days, without your scores.</li>

@@ -1,22 +1,27 @@
 /* Nine Greens: the record, everyone's putts, the duel and the groups. Colors, type, tiles and folds are dd.css.
-   .record expects a white band. .crowd, .duel and .group bring a white card, so they sit on any band. */
+   .record expects white. It sits in a box much narrower than the screen, so its layout follows that box (@container) and starts from a phone's.
+   .crowd, .duel and .group bring a white card, so they sit on any band, and they follow the screen. */
 
 /* ---------------------------------------------------------------- the record, on white */
 
+#yours .room { container-type: inline-size; }
 .record { color: var(--ink); }
 .record > * + * { margin-top: 18px; }
 .record h3 { font-size: 30px; line-height: 1; color: var(--g); }
-.record-duo { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px 56px; align-items: start; }
+.record > .facts + h3 { margin-top: 24px; }
+.record > h3 + .facts { margin-top: 10px; }
+.record-duo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px 40px; align-items: start; }
+.record > * + .record-duo { margin-top: 28px; }
 .record-duo > :only-child { max-width: 520px; }
-.record-facts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: 940px; }
+.record-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 0; }
 .record-facts li { min-width: 0; padding-inline: 10px 6px; }
 
 /* One line over 30 rounds. --side is the room for the axis on the left, --end for the last number on the right. */
-.record-chart { --side: 30px; --end: 34px; }
+.record-chart { --side: 32px; --end: 34px; }
 .record-unit { margin-top: 8px; font-size: 16px; line-height: 1.35; }
-.record-plot { position: relative; height: 240px; margin: 12px var(--end) 0 var(--side); }
+.record-plot { position: relative; height: 210px; margin: 12px var(--end) 0 var(--side); }
 .record-line { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
-.record-line > span { position: absolute; right: calc(100% + 8px); top: 0; translate: 0 -50%; font-size: 14px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.record-line > span { position: absolute; right: calc(100% + 12px); top: 0; translate: 0 -50%; font-size: 14px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
 .record-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .record-plot polyline { fill: none; stroke: var(--you); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
 .record-dot { position: absolute; width: 12px; height: 12px; translate: -50% 50%; border: 2px solid #fff; border-radius: 50%; background: var(--you); }
@@ -32,6 +37,7 @@
 :is(.record-tip, .crowd-tip).is-start { left: 0; translate: none; }
 :is(.record-tip, .crowd-tip).is-end { left: auto; right: 0; translate: none; }
 .record-hit:hover :is(i, .record-tip), .crowd li:hover .crowd-tip { visibility: visible; }
+@container (max-width: 459px) { .record-tip { width: max-content; max-width: 120px; white-space: normal; } }
 .record-ends { display: flex; justify-content: space-between; margin: 10px var(--end) 0 var(--side); font-size: 14px; font-weight: 600; }
 .record-table { margin-top: 14px; border-bottom: 1px solid var(--line); }
 
@@ -41,14 +47,14 @@
 .record-head h3 { grid-column: 2; }
 .record-head button { width: 44px; height: 44px; padding: 0 0 5px; border: 0; border-radius: 4px; background: var(--g); color: #fff; font-size: 30px; font-weight: 600; line-height: 1; cursor: pointer; }
 @media (hover: hover) { .record-head button:hover { background: var(--gd); } }
-.record-month table { width: 100%; margin-top: 8px; table-layout: fixed; border-collapse: separate; border-spacing: 3px; }
+.record-month table { width: 100%; margin-top: 8px; table-layout: fixed; border-collapse: separate; border-spacing: 2px; }
 .record-month th { padding: 2px 0; font-size: 14px; font-weight: 600; }
-.record-month td { position: relative; height: 56px; padding: 3px 5px; border-radius: 3px; vertical-align: top; font-size: 14px; line-height: 1.1; color: var(--soft); }
+.record-month td { position: relative; height: 56px; padding: 3px; border-radius: 3px; vertical-align: top; font-size: 14px; line-height: 1.1; color: var(--soft); }
 .record-month td b { display: block; text-align: center; font: 400 30px/1 var(--display); color: var(--ink); }
 .record-month .is-played { background: var(--rough); color: var(--gd); }
 .record-month .is-today { box-shadow: inset 0 0 0 2px var(--g); }
 .record-month .is-today .record-day { font-weight: 800; color: var(--ink); }
-.record-month td svg { position: absolute; right: 5px; top: 4px; width: 10px; height: 12px; }
+.record-month td svg { position: absolute; right: 2px; top: 4px; width: 10px; height: 12px; }
 .record-month p { margin-top: 8px; font-size: 16px; line-height: 1.4; }
 .record-month p svg { width: 11px; height: 13px; margin: 0 2px -1px 4px; }
 
@@ -106,14 +112,7 @@
 .group summary { min-height: 32px; font-weight: 600; cursor: pointer; }
 details.group > summary { font: 400 28px/1.1 var(--display); }
 
-@media (max-width: 860px) {
-  .record-duo { grid-template-columns: minmax(0, 1fr); }
-  .record-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 520px; }
-}
 @media (max-width: 620px) {
-  .record-facts li { padding-inline: 8px 4px; font-size: 15px; }
-  .record-facts b { font-size: 40px; }
-  .record-plot { height: 210px; }
   .crowd, .duel, .group { padding: 14px 12px; }
   .group h3 { font-size: 32px; }
   .duel table { border-spacing: 2px; }
@@ -123,8 +122,6 @@ details.group > summary { font: 400 28px/1.1 var(--display); }
   .group :is(thead th, td):nth-child(3) { width: 54px; }
   .group :is(thead th, td):last-child { width: 46px; }
   .group :is(thead th, td):first-child { width: 24px; }
-  .record-facts b { font-size: 34px; }
-  .record-month td svg { right: 2px; }
   .duel th:first-child { width: 46px; }
   .duel tr > :last-child { width: 32px; }
 }

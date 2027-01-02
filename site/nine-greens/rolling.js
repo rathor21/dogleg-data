@@ -9,6 +9,7 @@ const NEAR_MS = 1.8; // and no faster, m/s: the cup takes nothing above 1.63, so
 const RATTLE = 0.4; // how far the ball has fallen when it is heard in the cup, of 1
 const FALL_MS = 420, DOWN_MS = 200, STOP_MS = 200; // the fall, and the breath after it or after a ball that stops
 const SILENT = { roll() {}, drop() {} };
+const REAL = { wait: (fn, ms) => setTimeout(fn, ms) };
 export const PACE_ZOOM = 0.7;
 
 /**
@@ -44,9 +45,10 @@ export function closest(path, [cx, cy]) {
 /**
  * Plays the path of a putt in real time. `look(way)` turns the scene to the cup, and back with no way. `alive()` is false once something else took
  * the screen, `next(fn)` asks for a frame and `over()` runs a moment after the ball has stopped or dropped.
+ * `clock` has the wait at the end. film.js has one of its own, since it draws as fast as it can.
  * `heard` gets the speed the ball is seen to roll at on each frame, 0 when it stops, and the moment it hits the cup.
  */
-export function watch({ scene, path, holed, cup, look, alive, next, over, heard = SILENT }) {
+export function watch({ scene, path, holed, cup, look, alive, next, over, heard = SILENT, clock = REAL }) {
   const n = path.length - 1, near = nearCup(path, cup, holed);
   const at = (q) => {
     const j = Math.min(n - 1, Math.floor(q)), w = q - j;
@@ -57,7 +59,7 @@ export function watch({ scene, path, holed, cup, look, alive, next, over, heard 
     const j = Math.min(n - 1, Math.floor(q));
     return Math.hypot(path[j + 1][0] - path[j][0], path[j + 1][1] - path[j][1]) / DT;
   };
-  const after = (ms) => setTimeout(() => alive() && over(), ms);
+  const after = (ms) => clock.wait(() => alive() && over(), ms);
   let q = 0, pace = 1, before = null, cut = false, fall = 0, rattled = false;
 
   function draw() {

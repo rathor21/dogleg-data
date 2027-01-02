@@ -1,8 +1,22 @@
 /* Nine Greens: the trophy room. HTML from shelf.js and folds.js, drawings from emblems.js. Colors, type and folds are dd.css.
    The cabinet is dark green with a shelf under each row, so the medals are the brightest thing on the page. */
 
-#yours .wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
-#yours h2 { font-size: clamp(44px, 5vw, 64px); }
+/* The trophy room: a white box over the game, with its name and the way out always on screen. */
+#yours { box-sizing: border-box; width: min(100% - 16px, 980px); max-width: none; max-height: calc(100dvh - 16px); margin: auto; padding: 0; border: 0; border-radius: 8px; background: #fff; color: var(--ink); overflow: hidden; }
+#yours[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+#yours::backdrop { background: rgba(4, 37, 26, .8); }
+html:has(#yours[open]) { overflow: hidden; }
+.room-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px 10px 20px; background: var(--g); }
+.room-head h2 { display: flex; align-items: center; gap: 12px; font-size: 40px; line-height: 1; color: #fff; }
+.room-head svg { width: 34px; height: 34px; color: var(--pink); }
+.room-head .btn { min-height: 44px; padding-block: 6px; }
+.room { position: relative; container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 28px; padding: 22px 24px 28px; overflow-y: auto; overscroll-behavior: contain; }
+.room:focus-visible { outline-offset: -4px; box-shadow: none; }
+/* On a result its button stays small and dark, so the share button and the next game lead. */
+[data-room].btn { display: flex; align-items: center; justify-content: center; gap: 8px; border: 2px solid #6f978a; background: var(--gd); color: #fff; }
+.is-major [data-room].btn { background: #04251a; }
+@media (hover: hover) { .game [data-room].btn:hover { background: #000; color: #fff; } }
+[data-room].btn svg { flex: none; width: 24px; height: 24px; color: var(--pink); }
 #yours h3 { font-size: 32px; line-height: 1; color: var(--g); }
 
 /* ---------------------------------------------------------------- the flame and the balls */
@@ -101,8 +115,7 @@ p.next-up { display: block; font-weight: 600; }
 .marks.is-pins svg { width: 24px; height: 34px; }
 #stats-fold { border-bottom: 1px solid var(--line); }
 
-@media (min-width: 761px) {
-  #yours .wrap { gap: 28px; }
+@container (min-width: 660px) {
   .front { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
   .cabinet { display: grid; grid-template-columns: auto minmax(0, 460px); justify-content: space-between; align-items: center; row-gap: 22px; padding: 24px 24px 12px; }
   .cabinet-top { justify-content: start; gap: 18px; }
@@ -115,9 +128,14 @@ p.next-up { display: block; font-weight: 600; }
   .shelf span { display: block; margin-top: 3px; color: var(--pink); }
   .names { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-@media (min-width: 1000px) {
+@container (min-width: 860px) {
   .finds-duo { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 56px; }
   .shelf p { font-size: 16px; }
+}
+@media (max-width: 620px) {
+  .room-head { padding: 6px 6px 6px 14px; }
+  .room-head h2 { font-size: 34px; }
+  .room { gap: 20px; padding: 14px 12px 24px; }
 }
 @media (max-width: 359px) {
   .streak-card { grid-template-columns: 80px minmax(0, 1fr); padding: 12px; }

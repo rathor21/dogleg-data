@@ -187,6 +187,16 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 - On a 390 px phone the card starts at about 800 px, one short scroll down. The share button and the games' heading keep the first screen.
 - **What we expect to move:** famous and Major starts for each finished nine, and players with a second day. Replays should fall. Read them on the Monday scoreboard, as in "Getting people to the other games".
 
+## The trophy room, and less given away, 2027-01-02
+
+- Sunny: the page said the levels twice, listed the golfers a level can match, and told how each famous putt breaks. Players stay at the top, so badges and records belong in a box that opens there.
+- **Where the button sits.** Bottom left on the green. A row of its own would have taken 50 px from the green on every phone. The Stimp chip moved up over it, and "Next hole" got narrower to leave it room.
+- **Found by a second pair of eyes:** on a 360 px phone the button cut off the red "Missed low". The first check compared the button with the parts that stay, and not with the words that come and go. The words lie on top now, and `nine-greens-room-check.mjs` looks for it.
+- **An open box stands still.** The score service's answer marks rounds as sent and changes no number, so it draws nothing again. A new best run does.
+- The reports of the famous putts moved to `SOURCES.md`, part K, without the breaks. `placed` is still in `famous.json`, which the browser loads, so a player who reads the code can find it.
+- The Green Jacket carries no club's logo.
+- Not verified: Safari and Firefox, since neither is on the machine, and a real phone.
+
 ## Any nine from the past, 2027-01-02
 
 - Conductor, #284. `older.js` draws one list for two places, the fold under the game and the games page, so the two cannot differ.
@@ -194,3 +204,42 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 - An older nine that counted in its day opens as a replay once the browser has dropped its holes. Its first score stands.
 - The courses repeat after 63 days and the list goes on by date. The check runs on March 5, past that point, with 65 nines.
 - Not verified: a real phone, a screen reader.
+
+## The red word leaves the green, 2027-01-02
+
+- Conductor, #299. The issue saw "Gimme" hide the ball and the hole on small phones. The check found more: on main "Missed high" covers the hole at 390 x 844, 844 x 390, 820 x 1180 and 1024 x 700 too.
+- So the word leaves the green on every screen. It takes the row of help, which is empty once the ball rolls. Nothing keeps room for it and nothing moves.
+- At 320 x 568 that row is off the screen, so the word lies on the name of the course.
+- With the web fonts blocked, a long course name takes two rows and pushes the word partly off a 390 x 664 screen. Left as it is: the line under the green still says how the putt ended.
+- Not verified: a real phone, Safari.
+
+## A friend's ball, 2027-01-02
+
+- Conductor, #285. The link holds each first putt as line and distance, 54 signs for a nine. The friend's page rolls them by the same rules, so nothing is stored.
+- **Rounding.** A ball near the lip can drop or stay out on a tenth of a millimeter. So the page rolls the rounded putt itself, and the two pages cannot differ.
+- Letters and digits alone: a chat app may drop a mark from the end of a link.
+- The friend's ball is drawn over the 3D view by `scene.js`. The camera only had to come back first, since `gl/` has about 10 bytes left of its 90 KB. The next change there has to take something out.
+- A Sudden Death link needs one putt, since a friend holed all the others.
+- Not verified: a real phone, Safari, a link sent through a message app. A round begun before this release has gaps in its link.
+
+## A clip of the best putt, 2027-01-02
+
+- Conductor, #286. The risky part came first: WebCodecs makes the file, where MediaRecorder would take as long as the putt does. `mp4.js` writes the MP4, about 60 lines, so no library came in.
+- `film.js` runs the game's own `watch()` on a clock of its own. The clip cannot drift from the game, and it is made faster than the putt rolls.
+- It needs the launch of each first putt, which #285 began to keep. Rounds from before that have no button.
+- **Where the time went.** With the processor slowed 4 times, a 30-footer took 6.7 s. Now 5.3 s. Drawing the green once, not twice, and not copying a picture that did not change: 5.8. The view of the cup painted at its own size: 5.3. What is left is the smoothing of the green while the view zooms, 4.5 ms a frame on this machine. It has no graphics chip, which does that work on a phone.
+- At full speed the same clip takes 1.4 s here, and 1 to 3 MB.
+- A clip shows the break of a green that others may not have played that day, so the box says so.
+- Not verified: an iPhone, an Android phone, Messages and X. The file is H.264 Baseline, which ffprobe and Chrome read. Not built: sound, the 3D view, Sudden Death.
+
+## Share to stories and chats, 2027-01-02
+
+- Sunny: every share button should post to an Instagram story, a Facebook story, Messenger or iMessage, with a link people can tap to play.
+- **One box.** `share.js` opens it for the score, the Sudden Death dare and a group's invitation. The last two went to the phone's share sheet before, with words and no picture.
+- **What a web page can do.** Meta documents sharing to a story for native apps only, with an app ID and the phone's clipboard or an Android intent ([Instagram](https://developers.facebook.com/docs/instagram-platform/sharing-to-stories), [Facebook](https://developers.facebook.com/docs/sharing/sharing-to-stories)). It documents no link a shared story could carry. So the share sheet hands over the picture, the link waits on the clipboard, and the player adds it with the Link sticker. Any Instagram account [can](https://buffer.com/resources/how-to-add-link-to-instagram-story/).
+- The picture goes to the sheet alone with `title: ""`. With words or a link beside it, [one report](https://zenn.dev/tgfjt/articles/befba855ee4095?locale=en) got a reel and no story.
+- Many personal Facebook accounts seem to have no Link sticker. We found no word from Meta on it. The step says so, and the picture shows the address.
+- `fb-messenger://share/?link=` is in wide use, and we found no page of Meta's that documents it. `sms:?&body=` is a common form for both phones and no standard. Both buttons copy the words first, so a player whose app does not open still has them.
+- A story of an invitation carries the player's own round. A group's link shows names and lets anyone in, as with Copy link at the foot of the page.
+- `copy()` in `dd.js` put its old-browser field behind an open dialog, where it cannot be selected, so a copy inside another app's browser would fail. The field goes in the dialog now.
+- Checked by the share, group and Sudden Death scripts in `scripts/design/`. Not verified: a real phone. Whether each app opens, and what Instagram and Facebook offer for the picture, needs a hand on an iPhone and an Android.

@@ -303,3 +303,19 @@ export const kept = (n) => (n === 1 ? { holed: true, x: 0, y: 0, n } : { holed: 
 /** A round under way or over, as this version keeps it. Leave `rules` out for one from the old page. */
 export const roundOf = (digits, more = {}) => ({ holes: [...digits].map((d) => kept(+d)), strokes: 0, ball: null, first: null, lineUsed: false, again: false, rank: null, shot: null, ...more });
 export const memoryOf = (more = {}) => ({ list: [], before: null, rounds: {}, done: {}, player: null, forget: false, colors: true, grid: true, practiced: true, leaveOut: false, tint: "white", ...more });
+
+/** Opens the share box by one of its buttons and gives the links each app would get. The box is closed again. */
+export async function shareBox(v, button) {
+  await v.press(button);
+  await v.page.waitForSelector("#share-box[open]", { timeout: 5000 });
+  const first = await v.page.evaluate(() => ({
+    said: document.getElementById("share-said").textContent, picture: document.getElementById("share-picture").checkVisibility() && document.getElementById("share-picture").naturalHeight,
+    messages: decodeURIComponent(document.getElementById("share-messages").getAttribute("href")), messenger: decodeURIComponent(document.getElementById("share-messenger").getAttribute("href")),
+  }));
+  await v.press("#share-instagram");
+  await v.page.waitForFunction(() => document.getElementById("share-picture").naturalHeight === 1920, { timeout: 5000 });
+  const story = await v.page.evaluate(() => ({ link: document.getElementById("share-link").dataset.copy, note: document.getElementById("share-note").checkVisibility() }));
+  await v.press("#share-back");
+  await v.press("#share-close");
+  return { ...first, story };
+}

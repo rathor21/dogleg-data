@@ -35,6 +35,7 @@
 .games [aria-pressed="true"] { border-color: var(--tile); background: var(--tile); box-shadow: 0 3px 0 #b9b9ae; color: var(--ink); }
 .games [aria-pressed="true"] span::before { background: var(--g); }
 .games [data-state="on"] span::before { width: 9px; height: 9px; border-radius: 50%; clip-path: none; }
+@media (max-width: 620px), (max-height: 480px) { .games [data-mode="practice"] { display: none; } } /* four fit. Settings has the tutorial */
 .games button:active { translate: 0 2px; box-shadow: 0 1px 0 #04251a; }
 @media (hover: hover) { .games button:not([aria-pressed="true"]):hover { background: #000; } }
 
@@ -59,12 +60,25 @@
 .map-box .btn { width: 100%; }
 .is-major .map-box { background: #04251a; }
 html:has(.map-box[open]) { overflow: hidden; }
-/* The picture a player shares, as it went on the clipboard. */
+/* The box of every share button: the picture, the apps, and the steps of a story. */
 .share-box { width: min(100% - 16px, 460px); height: fit-content; max-height: calc(100dvh - 16px); margin: auto; padding: 14px; overflow: auto; }
 .share-box[open] { grid-template-rows: none; gap: 10px; }
 .share-box h2 { font-size: 32px; text-align: center; color: #fff; text-wrap: balance; }
-.share-box img { display: block; justify-self: center; width: auto; max-width: 100%; height: auto; max-height: max(220px, 100dvh - 290px); border-radius: 12px; }
+.share-box img { display: block; justify-self: center; width: auto; max-width: 100%; height: auto; max-height: max(214px, 100dvh - 360px); border-radius: 12px; }
+.share-box video:not([hidden]) { display: block; justify-self: center; width: auto; max-width: 100%; height: auto; max-height: max(220px, 100dvh - 290px); border-radius: 12px; }
 .share-box .btn { min-height: 48px; }
+#share-said:focus { outline: none; box-shadow: none; }
+:is(#share-ways, #share-steps):not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#share-box .btn { padding-inline: 6px; font-size: 16px; }
+@media (max-width: 350px) { #share-ways .btn { padding-inline: 2px; font-size: 15px; } }
+#share-text:has(+ [hidden]), #share-steps > :not(#share-link, #share-back) { grid-column: 1 / -1; }
+#share-list { display: grid; gap: 4px; margin: 0; padding-left: 1.3em; list-style: decimal; font-size: 16px; line-height: 1.3; color: #fff; }
+#share-steps p { font-size: 16px; line-height: 1.3; color: #fff; }
+#share-steps #share-address { padding: 10px 12px; border-radius: 4px; background: #fff; color: var(--ink); font-weight: 600; overflow-wrap: anywhere; user-select: all; }
+.share-box:has(#share-steps:not([hidden])) img { max-height: max(150px, 100dvh - 380px); }
+#clip-tells { font-size: 16px; line-height: 1.35; text-align: center; color: #fff; text-wrap: balance; }
+#clip-bar { width: 100%; height: 14px; accent-color: var(--pink); }
+#clip-bar[hidden] { display: none; }
 #group-box[open] { grid-template: none; }
 #group-box p { font-size: 16px; line-height: 1.35; color: #fff; }
 #group-box :is(form, #group-send:not([hidden])) { display: grid; gap: 10px; }
@@ -76,8 +90,6 @@ html:has(.map-box[open]) { overflow: hidden; }
 .check { display: inline-flex; gap: 8px; align-items: center; min-height: 32px; font-weight: 600; cursor: pointer; }
 .check input { width: 20px; height: 20px; margin: 0; }
 .game .check input { accent-color: var(--pink); }
-
-#yours[hidden] + #how { padding-top: 56px; } /* the white band above it is not there yet */
 
 /* How to play: three pictures with a line each. */
 .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-block: 20px 44px; }
@@ -107,6 +119,8 @@ html:has(.map-box[open]) { overflow: hidden; }
   .games button { min-height: 51px; padding-inline: 9px; }
 }
 
+@media (min-width: 621px) and (min-height: 481px) { #call { justify-self: start; } } /* nearer the middle of the green than of its row */
+
 /* A tablet: the maps side by side under the view. */
 @media (min-width: 621px) and (max-width: 860px) and (min-height: 481px) {
   .game.is-over .wrap { grid-template: "ask ask" "modes modes" "view view" "credit credit" / minmax(0, 1fr) minmax(0, 1fr); }
@@ -123,7 +137,6 @@ html:has(.map-box[open]) { overflow: hidden; }
   .data :is(th, td):not(:first-child) { padding-inline: 8px 0; }
   .maps { display: none; }
   .map-box .maps { display: grid; grid-template-rows: minmax(0, 3fr) minmax(0, 2fr); }
-  #yours[hidden] + #how { padding-top: 44px; }
 }
 /* A narrow phone: the line over a famous putt takes two rows, so the view gives up one. The four games sit closer. */
 @media (max-width: 419px) { .games [data-mode="sudden"] b { font-size: 21px; line-height: 24px; } }
@@ -149,9 +162,12 @@ html:has(.map-box[open]) { overflow: hidden; }
   .map-box .btn { min-height: 52px; }
   /* The picture on the left, the words and the buttons on the right, so "Close" shows whole. */
   .share-box { width: min(100% - 16px, 620px); }
-  .share-box[open]:has(img:not([hidden])) { grid-template: 1fr / auto minmax(0, 1fr); column-gap: 16px; }
-  .share-box img { grid-row: 1 / span 4; max-height: calc(100dvh - 44px); }
+  .share-box[open]:has(:is(img, video):not([hidden])) { grid-template: 1fr / auto minmax(0, 1fr); column-gap: 16px; }
+  .share-box img, .share-box:has(#share-steps:not([hidden])) img { grid-row: 1 / span 3; max-height: calc(100dvh - 44px); }
+  .share-box video:not([hidden]) { grid-row: 1 / span 4; max-height: calc(100dvh - 44px); }
   .share-box h2 { align-self: center; font-size: 28px; }
+  #share-list { gap: 0; font-size: 15px; line-height: 1.25; }
+  #share-steps .btn { min-height: 44px; padding-block: 6px; }
 }
 
 /* A phone held sideways: the view on the left, the rest beside it. */

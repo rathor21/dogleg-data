@@ -11,6 +11,7 @@ Nine Greens is a daily putting game for the average golf fan, on a phone, with o
 - **In play.** The green is the thing you play and the largest thing on screen. Over it: how long the putt is and whether it goes uphill or down. Around it: the row of games, the hole, the course, the putts so far, one short line of help.
 - **The result.** The handicap in the red tile, its nickname and joke, the putts, the nine holes, "You putted like" a famous name, one big Share button. Then what to play next and what the player won or is close to.
 - **The trophy room.** Streak, medals, golfers to collect.
+- **What the page keeps to itself.** It does not list the golfers a level can match or say how a famous putt breaks before it is hit. Finding out is the game, so never fail a page for leaving them out.
 - **How it works** (`nine-greens/how/`) is for the curious. Judge that page by the shared claims alone.
 
 ## What the claims mean here

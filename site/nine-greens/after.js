@@ -1,7 +1,8 @@
 // The screen after a round: the red tile, the golfer, sharing, what to play next, and how the round did against a friend and against everyone.
 // docs/design/game-rules.md, "The result screen", says what may stand on it. The rest goes in the More fold.
 import { golferFor } from "./album.js";
-import { RULES, dayEntry, rankLine, shareLink, shareText, topShare } from "./greens.js";
+import { RULES, dayEntry, rankLine, rulesFor, shareLink, shareText, topShare } from "./greens.js";
+import { setClip } from "./clip.js";
 import { stopsPicture } from "./maps.js";
 import { stateBefore } from "./medals.js";
 import { prizeHtml } from "./prize.js";
@@ -9,6 +10,7 @@ import { missFeet, stats } from "./record.js";
 import { reveal } from "./reveal.js";
 import { setShare } from "./share.js";
 import { crowd, duel, comeBack, rarest } from "./versus.js";
+import { pullsOf } from "./theirs.js";
 import * as V from "./view.js";
 
 const $ = (id) => document.getElementById(id);
@@ -34,7 +36,7 @@ const holes = (scores) => scores.map((n, i) => `<li style="--i:${i}"${n === 1 ? 
 
 /**
  * The part that stands as soon as the last putt drops.
- * round: the finished round. nine: what loadGame gave. standing: the entry that counts when this round does not, else null. friend: a friend's card or "".
+ * round: the finished round. nine: what loadGame gave. standing: the entry that counts when this round does not, else null, with its `holes` when this browser has them. friend: a friend's card or "".
  * rules: the row of RULES the round was played by. A standing entry comes with its own. best: the fewest putts so far.
  */
 export function showResult({ mode, day, course, nine, round, example, standing, note, friend, tint, rules, best }) {
@@ -69,11 +71,14 @@ export function showResult({ mode, day, course, nine, round, example, standing, 
   const like = famous ? null : golferFor(told.number, day, mode, sent.scores);
   $("share").textContent = standing ? `Share today's score: ${sum(sent.scores)}` : "Share my score";
   const top = standing || !round.rank || mixedDay(day) ? null : topShare(putts, round.rank.totals);
+  // A friend's page rolls these by the rules of the day.
+  const pulls = example || sent.rules.plays !== rulesFor(day).plays ? "" : pullsOf(standing ? standing.holes ?? [] : round.holes);
   setShare({
     card: { mode, day: V.dayWords(day), course: famous?.course ?? course, scores: sent.scores, ...told, top, famous: nine.famous, greens: nine.holes },
-    text: shareText(mode, sent.scores, day, sent.missFt, course, nine.shift, like?.name ?? null, top, nine.famous, sent.rules),
-    link: shareLink(mode, day, sent.scores),
+    text: shareText(mode, sent.scores, day, sent.missFt, course, nine.shift, like?.name ?? null, top, nine.famous, sent.rules) + pulls, // the link is its last line
+    link: shareLink(mode, day, sent.scores) + pulls,
   });
+  setClip({ mode, nine, holes: example ? [] : standing ? standing.holes ?? [] : round.holes, rules: sent.rules, day: V.dayWords(day), tint, link: shareLink(mode, day, sent.scores) + pulls });
 }
 
 /** The result on screen arrives in beats. `landed` runs with the red tile. */

@@ -3,12 +3,10 @@
 import { MOST_GROUPS, MOST_MEMBERS, dare, goodName, groupHtml, groupLink, inviteText, newCode } from "./groups.js";
 import { goodCode } from "./memory.js";
 import { askGroups } from "./service.js";
+import { openShare } from "./share.js";
 import { forget } from "./yours.js";
 
 const $ = (id) => document.getElementById(id);
-const touch = matchMedia("(pointer: coarse)");
-const canSend = () => touch.matches && Boolean(navigator.share);
-const send = (text) => navigator.share({ text }).catch(() => {}); // the player closed the sheet
 
 /** `changed` runs when the boards did. `joined` runs once the player is in a group, whose board waits for today's round. */
 export function createFriends({ memory, changed, joined }) {
@@ -24,6 +22,9 @@ export function createFriends({ memory, changed, joined }) {
   /** The boards to show, the one in the address first. A group left in another tab is gone from here too. */
   const known = () => boards.filter((g) => g.members.length && (!g.joined || mine().includes(g.code))).sort((a, b) => (b.code === code) - (a.code === code));
   const words = (of) => inviteText(of, { course: on.course, putts: on.mine.reduce((a, b) => a + b, 0) });
+
+  /** The link stands alone on the last line of the words. */
+  const invite = (text) => openShare({ text, link: text.split("\n").at(-1), invite: true });
 
   /** The page speaks of groups once the service has said that it keeps them. */
   function tell() {
@@ -59,9 +60,9 @@ export function createFriends({ memory, changed, joined }) {
   // ---------------------------------------------------------------- the result
 
   const button = (kind, of, label, main) => `<button class="btn ${main ? "is-green" : "is-plain"}" type="button" data-${kind}="${of}">${label}</button>`;
-  const invite = (i) => `<button class="btn is-green" type="button" id="group-invite${i ? `-${i + 1}` : ""}" data-copy="">Invite friends</button>`;
+  const inviteButton = (i) => `<button class="btn is-green" type="button" id="group-invite${i ? `-${i + 1}` : ""}" data-copy="">Invite friends</button>`;
   /** What a guest or a player alone has to do next stands outside the fold. */
-  const buttons = (g, i) => (!g.joined ? { main: button("join", g.code, "Put my name on the board", true) } : g.members.length > 1 ? { buttons: invite(i) + button("name", g.code, "Name or leave") } : { main: invite(i), buttons: button("name", g.code, "Name or leave") });
+  const buttons = (g, i) => (!g.joined ? { main: button("join", g.code, "Put my name on the board", true) } : g.members.length > 1 ? { buttons: inviteButton(i) + button("name", g.code, "Name or leave") } : { main: inviteButton(i), buttons: button("name", g.code, "Name or leave") });
 
   /** What stands where the boards go when there is none to show. */
   function instead() {
@@ -93,9 +94,9 @@ export function createFriends({ memory, changed, joined }) {
     const b = e.target.closest("button");
     if (b?.dataset.join) return ask("join", b.dataset.join);
     if (b?.dataset.name) return ask("name", b.dataset.name);
-    if (!b?.dataset.copy || !canSend()) return; // dd.js copies the words
-    e.stopPropagation();
-    send(b.dataset.copy);
+    if (!b?.dataset.copy) return;
+    e.stopPropagation(); // dd.js would copy the words
+    invite(b.dataset.copy);
   });
   $("start-group").addEventListener("click", () => ask("start", newCode()));
 
@@ -153,11 +154,9 @@ export function createFriends({ memory, changed, joined }) {
     $("group-title").textContent = "Now send the link";
     $("group-address").textContent = groupLink(of).replace("https://", "");
     $("group-copy").dataset.copy = words(of);
-    $("group-share").hidden = !canSend();
-    $("group-copy").className = `btn ${canSend() ? "is-plain" : "is-pink"}`;
     $("group-form").hidden = true;
     $("group-send").hidden = false;
-    $(canSend() ? "group-share" : "group-copy").focus();
+    $("group-share").focus();
   });
   $("group-leave").addEventListener("click", async () => {
     const asked = box;
@@ -172,7 +171,7 @@ export function createFriends({ memory, changed, joined }) {
     if (box === asked) $("group-box").close();
     else changed();
   });
-  $("group-share").addEventListener("click", () => send($("group-copy").dataset.copy));
+  $("group-share").addEventListener("click", () => invite($("group-copy").dataset.copy));
   $("group-close").addEventListener("click", () => $("group-box").close());
   $("group-box").addEventListener("click", (e) => { if (e.target === $("group-box")) $("group-box").close(); });
   $("group-box").addEventListener("close", () => {
