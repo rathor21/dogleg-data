@@ -338,3 +338,10 @@ Issue #315 asked for applause, an "ohhh" and a murmur, and for the applause alon
 - `book()` sends `todays-run` at the first putt of today's run, after `puttDaily()` has taken it. Two browser cases in `workers/tally/test/browser.test.mjs`. Without the line, the first case fails.
 - One builder, 17 minutes, nothing done again. `check.mjs nine-greens --queue`, `game-rules-check.mjs` and `measure.mjs --gate` exit 0.
 - Not covered by a browser case: a second tab that putted first.
+
+## A live match: the score row (#333, 2027-01-02)
+
+- The gate failed because names ran over the scores with five or more players. The PR's session put the letter in place of the name. The conductor then read the row for two to eight players on 14 screens, 98 rows: 43 ran over before that fix and 5 after it, eight players at 320 px and seven or eight on a phone held sideways. There the badges lay on the scores. Smaller badges and digits on those screens fixed the rest.
+- The case is `crowd` in `nine-greens-live-check.mjs` and takes 5 seconds. It needs the real fonts.
+- **First wrong step:** the row was sized for a match of four, and tried only upright.
+- Not verified: a real phone.

@@ -1,15 +1,17 @@
 #!/usr/bin/env node
 // Two browsers play a live match against each other: the link, the start, whose ball shows when, who wins, a dropped line, a reload, a player who
-// goes silent, a rematch and leaving. The server is a stand-in on this machine, or a running one with --server <port>.
+// goes silent, the row with the score for two to eight players, a rematch and leaving. The server is a stand-in on this machine, or a running one with --server <port>.
 //
-//   node scripts/design/nine-greens-live-check.mjs [--out <folder for pictures>] [--view 3d] [--server 8799] [--only whole,silence,late,absent,off]
+//   node scripts/design/nine-greens-live-check.mjs [--out <folder for pictures>] [--view 3d] [--server 8799] [--only whole,silence,late,crowd,absent,off]
 //
 // The real server wants to know the page: give it --port 8080 here and --var EXTRA_ORIGINS:http://127.0.0.1:8080 there.
+// `crowd` measures words, so it needs the real fonts: export FONTS_FROM=$(node eval/nine-greens/fonts.mjs)
 // About three minutes. Exit 1 when something is wrong. Nothing goes out.
 import { mkdirSync } from "node:fs";
 import http from "node:http";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { WebSocket } from "ws";
 import { standIn } from "../../eval/nine-greens/live-stand-in.mjs";
 import { flag, memoryOf, model, openBrowser, player, sleep } from "../../eval/nine-greens/page.mjs";
 
@@ -159,6 +161,44 @@ async function late() {
   for (const v of all) { check("a late friend, no errors", !v.errors.length, v.errors); await v.close(); }
 }
 
+const SCREENS = [[320, 568], [360, 640], [375, 667], [390, 664], [390, 844], [430, 932], [568, 320], [667, 375], [844, 390], [768, 1024], [820, 1180], [1024, 768], [1280, 720], [1440, 900]];
+/** A friend with no page: takes a seat and keeps quiet. */
+const friendOf = (code, n) => new Promise((done, fail) => {
+  const ws = new WebSocket(`ws://127.0.0.1:${server.port}/match/${code}`, { origin: `http://127.0.0.1:${site.port}` });
+  ws.on("error", fail);
+  ws.on("open", () => ws.send(JSON.stringify({ t: "hi", v: 1, day: DAY, key: `friend${n}`.padEnd(16, "0") })));
+  ws.once("message", () => done(ws));
+});
+/** Two to eight players: on every screen each cell of the row holds who it is and their score, and nothing runs over its edge. */
+async function crowd() {
+  if (!process.env.FONTS_FROM) return check("crowd did not run, it needs the real fonts: export FONTS_FROM=$(node eval/nine-greens/fonts.mjs)", false);
+  await Promise.all([2, 3, 4, 5, 6, 7, 8].map(async (players) => {
+    const v = await site.visitor({ kept, still: true, before: WATCH }), code = await host(v), friends = [];
+    for (let n = 1; n < players; n++) friends.push(await friendOf(code, n));
+    await until(`${players} in the box`, async () => await v.page.$$eval("#live-who li", (all) => all.length) === players);
+    await v.press("#live-go");
+    await aims(v, 0);
+    for (const [width, height] of SCREENS) {
+      await v.page.setViewport({ width, height, isMobile: true, hasTouch: true });
+      const cells = await v.page.evaluate(async () => {
+        await document.fonts.ready;
+        return [...document.querySelectorAll("#card li")].map((li) => {
+          const seen = [...li.children].map((e) => ({ e, r: e.getBoundingClientRect() })).filter(({ r }) => r.width > 1), box = li.getBoundingClientRect(), by = (side, pick) => pick(...seen.map(({ r }) => r[side]));
+          return { who: seen.filter(({ e }) => e.tagName !== "B").map(({ e }) => e.textContent).join(" "), name: li.querySelector("span").textContent, score: seen.some(({ e }) => e.tagName === "B" && e.textContent === "0"), needs: Math.ceil(by("right", Math.max) - by("left", Math.min)), has: Math.floor(box.width), out: by("left", Math.min) < box.left || by("right", Math.max) > box.right || by("top", Math.min) < box.top - 1 || by("bottom", Math.max) > box.bottom + 1 };
+        });
+      }), at = `${players} players at ${width} x ${height}`;
+      check(`${at}, a cell for each`, cells.length === players, cells.length);
+      check(`${at}, who and how many in every cell`, cells.every((c) => c.score && c.who && c.name), cells);
+      const over = cells.filter((c) => c.out).map((c) => `${c.name} ${c.needs} of ${c.has}`);
+      check(`${at}, every cell holds what is in it`, !over.length, over);
+      if (out && [320, 390, 844, 1440].includes(width)) await shot(v, `12-row-${players}-${width}x${height}`);
+    }
+    check(`${players} players, no errors`, !v.errors.length, v.errors);
+    for (const ws of friends) ws.close();
+    await v.close();
+  }));
+}
+
 /** No server, no button. */
 async function absent() {
   const v = await site.visitor({ kept });
@@ -199,7 +239,7 @@ async function off() {
   mute.close();
 }
 
-for (const [name, job] of Object.entries({ whole, silence, late, absent, off })) if (!only || only.split(",").includes(name)) await job().catch((e) => faults.push(`${name} stopped: ${e.stack.split("\n").slice(0, 3).join(" ")}`));
+for (const [name, job] of Object.entries({ whole, silence, late, crowd, absent, off })) if (!only || only.split(",").includes(name)) await job().catch((e) => faults.push(`${name} stopped: ${e.stack.split("\n").slice(0, 3).join(" ")}`));
 await site.close();
 server.close();
 console.log(faults.length ? `${faults.length} wrong:\n  ${faults.join("\n  ")}` : `A live match: every check passes, against ${real ? `the server on port ${real}` : "the stand-in"}.`);
