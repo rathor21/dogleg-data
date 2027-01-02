@@ -204,6 +204,12 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - The collection names only the famous putts the player has met, and says how many are still to come.
 - The check: `scripts/design/nine-greens-room-check.mjs`.
 
+**Proposed 2027-01-02, for the evaluator to accept or change**: a pool of greens for tournaments ([#347](https://github.com/rathor21/dogleg-data/issues/347)), [SPEC_7.md](SPEC_7.md), "The greens".
+
+- `site/nine-greens/pool/` holds a file for each of the 162 greens of the course nines, with six fair putts of 4, 5, 6, 8, 10, 12, 14, 25 and 35 feet, and one for each famous putt. No page loads them yet, and `data/` is as it was.
+- **A file there never changes once it is on main**, since a tournament stores a putt as its green and its place in `pins`. Another set of putts or a better survey gets a new name. So does the roll: 200 strokes end where they did, to 1e-9.
+- The checks: `site/nine-greens/tests/pool.test.mjs` and `analysis/023-nine-greens/tests/test_pins.py`.
+
 ## Corrections to the spec
 
 1. **Expected putts above a 10 handicap.** The spec's table (16.73 / 16.93 / 17.18 / 17.24 at 15 to 30) does not follow from the rule it states. The source for three-putts from 20 feet and out (015 S11) prints three groups, 1-5, 6-10 and 11-15, and says "not given" past 15. The rule is now: put each group at its middle (3, 8, 13), draw straight lines between them, and hold the end values outside. The table under "Reference values" replaces the spec's.

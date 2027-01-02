@@ -280,3 +280,31 @@ Issue #315 asked for applause, an "ohhh" and a murmur, and for the applause alon
 - **Loudness is set, not the peak.** Scaled by its loudest sample, one stray clap made size 2 quieter than size 1 in one test run. Each visit still bakes its own, and size 1 ran from 0.11 to 0.50 with YAMNet.
 - **What did not pass.** YAMNet called the murmur speech (0.61) and the "ohhh" a groan (0.29). The other called the murmur music (0.28) and the "ohhh" a sound effect (0.35), with groan at 0.02. Shouts mixed into the roar never raised cheering. The code for the murmur, the hush by the cup and the "ohhh" is at `4a5282d`, for someone who can listen.
 - `crowd-wav.mjs` writes each size to a WAV and prints its length, loudness and bands.
+
+## The pool of greens, 2027-01-02
+
+- Conductor, #347. `greens/pins.py` writes `site/nine-greens/pool/`: 162 greens with 54 putts each, 8,748 in all, and the 19 famous ones. Every putt goes in by the rules of today. The middle green is 11,997 bytes, the largest 20,753, `index.json` 5,259, and all of it 2.2 MB. No page loads any of it yet.
+- **One condition of the issue is not met, since the six it asks for rule it out.** It wants the middle break of each length within a fifth of today's nines. Today's nines have one kind of putt at most lengths: every 25-footer runs across its slope, and every 35-footer goes up. Two up, two down and two across put the middle somewhere else. We kept the six as the issue spells them out. The right half of the table compares putts of one kind, by the steeper of a putt's two slopes, along its line or across it. That reading is ours.
+
+| Feet | Today, all | Pool, all | | Kind in today's nines | Today | Pool, same kind | |
+|---|---|---|---|---|---|---|---|
+| 4 | 3.8 in | 3.5 in | -7% | across | 3.8 in (18) | 3.5 in (971) | -7% |
+| 5 | 5.0 in | 4.9 in | +0% | across | 5.0 in (18) | 4.9 in (965) | +0% |
+| 6 | 7.0 in | 6.1 in | -13% | across | 7.0 in (18) | 6.5 in (737) | -7% |
+| 8 | 1.5 in | 3.2 in | +105% | up | 1.0 in (12) | 1.3 in (322) | +39% |
+| 10 | 2.3 in | 5.5 in | +140% | up | 2.3 in (18) | 2.4 in (322) | +5% |
+| 12 | 16.3 in | 7.1 in | -56% | across | 16.3 in (18) | 18.1 in (324) | +11% |
+| 14 | 20.6 in | 8.7 in | -58% | across | 20.6 in (18) | 22.3 in (323) | +8% |
+| 25 | 47.7 in | 20.6 in | -57% | across | 47.7 in (18) | 44.0 in (335) | -8% |
+| 35 | 18.1 in | 31.1 in | +72% | up | 18.1 in (18) | 13.4 in (307) | -26% |
+
+- Kind against kind, seven of nine lengths are within a fifth. The 8-footers differ by a third of an inch. The 35-footers differ by 5 inches, and a random 18 of the pool's 307 lie that far from its middle 16 times in 100. On the same 18 greens it is 18.1 against 16.5.
+- **So a tournament feels different from the daily nine:** its 12, 14 and 25-footers break less on most holes, and its 35-footers more. From 10 feet on, the six of every green but one stand in the file as up, up, down, down, across, across. So the deal (#350) can pick the daily nine's kinds if we want its feel.
+- **No green has an uphill or downhill putt of 4 or 5 feet.** A kind asks for 2.2 inches of rise, too much for them under the limits on slope. Those six all run across. At 6 feet, 12 greens have two of each kind. At 8 feet all but 4 do, and at 35 all but Cog Hill 3. Where a kind is missing, the putt with the most slope of its own kind stands in, so a flat one never gets in.
+- **The scarcest greens** are Torrey Pines South 5 and Cog Hill 3, with 30 and 38 fair putts of 35 feet in 24,000 tries. On Torrey Pines South 5 all 54 holes lie in one calm corner of 1.7 by 5.7 m, and what differs is where the ball lies.
+- **A published green never changes.** `pins.py` keeps the hash of each file and stops before it writes if one would come out different. The 200 strokes are written once and not again, so a change of the roll in Python cannot carry its own record along.
+- **Checked by planting:** a pin moved by a millimeter, a file gone, a file with no hash, a 35-footer laid across a steep bank, and gravity off by one part in a million, in `greens.js` and in `greens.py`. Each failed its test. A cup that catches a tenth as wide did not stop a putt, since `solve` aims within 3 mm of the middle. The 200 strokes guard that.
+- **Time.** `pins.py` takes 3 minutes 20 to 3 minutes 40 on 4 cores, two runs. Two thirds of it is the 4, 5 and 6-footers: all 24,000 spots are tried for uphill putts that are not there, and the slope around each hole takes the time. It runs once, so we left it. `pool.test.mjs` takes 11 to 14 seconds on 4 cores, and all but one of them go to solving the putts. `test_pins.py` takes 6.
+- **Principles.** Make-operations-idempotent: a run from nothing, on 3 cores and not 4, gave the same bytes. Build-the-lever: `pins.py breaks` prints the table above. Test-behavior-not-implementation: the rules are measured in the tests with code of their own, on the files that ship. Explain-the-number: the table by kind, which showed why the plain one misses.
+- **Pictures of 12 greens**, the smallest, the steepest and the scarcest among them: holes sit on the calm parts, no putt leaves the green, and the short ones crowd together where the calm part is small.
+- Not verified: Firefox and Safari, and the files on a phone. Nobody has played these putts.
