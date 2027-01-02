@@ -50,7 +50,7 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 
 ## The story of a famous putt fits its rows
 
-- 2026-12-31, conductor. `nine-greens-check.mjs` opens every famous putt at 12 phone sizes, where it used to see only the day it ran on. Left as it is: at 320 x 568 the help row of six famous putts ends 15 px below the screen.
+- 2026-12-31, conductor. `nine-greens-check.mjs` opens every famous putt at 12 phone sizes, where it used to see only the day it ran on. Left as it is: at 320 x 568 the help row of six famous putts ends 15 px below the screen. 2027-01-02: on Saturdays the line over the sign wrapped at 359 to 375 px and pushed the help row up to 16 px below short screens. **First wrong step:** the Saturday words were longer than the weekday's, and the check read only its own day. They are now as long, and the check sets the clock to a Saturday and to every course. Also left: at 320 x 568 the help row of a round under way ends 26 to 42 px below the screen on every day.
 
 ## Arrows from the first putt, and more golfers
 
