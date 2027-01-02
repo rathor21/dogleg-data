@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Finds X posts worth a comment, checks the comments the publisher wrote, and
-// puts them in front of Sunny with a link that opens the reply. Sunny sends it.
+// puts them in front of Sunny, who sends them: on a phone with one tap at
+// https://relay.doglegdata.com/send, or from the issue.
 // No command here sends anything to X: X's API refuses a reply to someone who
 // did not mention or quote us first, and its rules ban automating the browser.
 //
@@ -14,8 +15,10 @@
 //       Checks the slate. Exit 0: ok. Exit 1: problems, one per line.
 //
 //   node scripts/org/engage.mjs publish <slate.json>
-//       Checks the slate, then adds it to the issue "Comments to send". Items
-//       over a day old drop off. Prints the issue number and what is waiting.
+//       Checks the slate, then adds it to the issue "Comments to send", ahead
+//       of what waits there. Put the best first: the list keeps your order. All
+//       of it is shown, and an item drops off a day after its post went up.
+//       Prints the issue number and what is waiting.
 //
 //   node scripts/org/engage.mjs sync <hours>
 //       Reads what @doglegdata sent by hand in the last <hours>, writes each
@@ -23,11 +26,15 @@
 //
 // Exit 2 from any command: a read or a write failed.
 //
-// A slate is a JSON array. `post` is the post's own text: the check lets a
-// comment repeat its numbers, and nothing else reads it.
+// A slate is a JSON array with one item per post; one person may have several.
+// `post` is the post's own text: the check lets a comment repeat its numbers,
+// and nothing else reads it. `asked` is true when the post asks for what we
+// have, such as a putting game or a daily golf game: that comment may link to
+// doglegdata.com. No other comment carries a link.
 //   { "kind": "comment" | "answer" | "quote" | "repost", "target": "<post id>",
 //     "author": "<handle>", "posted_at": "<ISO time>", "post": "...",
-//     "why": "<one line for Sunny>", "entry": "015-02" | "none", "text": "..." }
+//     "why": "<one line for Sunny>", "entry": "015-02" | "none", "text": "...",
+//     "asked": true }
 
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -35,17 +42,16 @@ import { fileURLToPath } from "node:url";
 
 import { findLinks, findMentions } from "../../relay/x-post/src/policy.mjs";
 import { REPO } from "./org.mjs";
-import { GOLF_TERM, draftProblems, readQueue, searchX } from "./post.mjs";
+import { GOLF_TERM, draftProblems, ownLinks, readQueue, searchX } from "./post.mjs";
 
 const WATCHLIST = new URL("../../docs/agents/x-watchlist.json", import.meta.url);
 const ISSUE_TITLE = "Comments to send";
 const OWNER = "rathor21";
 const ACCOUNT = "doglegdata";
-export const MAX_WAITING = 10;
 export const FRESH_HOURS = 24;
 export const MAX_QUERY = 512; // X's limit for recent search on our plan
 const MIN_TOPIC_VIEWS = 1000; // a stranger's post below this brings no readers
-// An answer goes to someone who replied to us, so it is exempt from one a day per person and may carry its entry's link.
+// An answer goes to someone who replied to us, so it may carry its entry's link.
 const KINDS = { comment: "Comment", answer: "Answer", quote: "Quote post", repost: "Repost" };
 const HOUR = 3_600_000;
 
@@ -148,23 +154,23 @@ export function itemProblems(item, queue, never) {
   const text = item.text?.trim();
   if (!text) return [...problems, "text is missing"];
   if (!item.post?.trim()) problems.push("post is missing");
-  if (item.kind !== "answer" && findLinks(text).length) problems.push("a comment carries no link");
+  const asked = item.kind === "comment" && item.asked === true;
+  if (item.kind !== "answer" && !asked && findLinks(text).length) problems.push("a comment carries no link");
+  const links = asked ? ownLinks(text) : [];
   if (findMentions(text).length) problems.push("a comment tags nobody; X already tells the author");
   if (item.entry === "none") {
-    return [...problems, ...draftProblems(text, { text: "", facts: item.post }, text.replace(GOLF_TERM, " "))];
+    return [...problems, ...draftProblems(text, { text: "", facts: item.post, links }, text.replace(GOLF_TERM, " "))];
   }
   const entry = queue.find((e) => e.id === item.entry);
   if (!entry) return [...problems, `no queue entry ${item.entry}; write "none" for a comment with no number of ours`];
   const facts = `${entry.facts ?? ""} ${item.post ?? ""}`;
-  return [...problems, ...draftProblems(text, { ...entry, facts, link: false })];
+  return [...problems, ...draftProblems(text, { ...entry, facts, link: false, links })];
 }
-
-const slot = (item) => (item.kind === "answer" ? `answer to ${item.target}` : item.author?.toLowerCase());
 
 export function slateProblems(items, queue, never) {
   const problems = items.flatMap((item, i) => itemProblems(item, queue, never).map((p) => `item ${i + 1}: ${p}`));
   const repeated = (values) => [...new Set(values.filter((v, i) => v && values.indexOf(v) !== i))];
-  problems.push(...repeated(items.map(slot)).map((a) => `two items for ${a}; one a day`));
+  problems.push(...repeated(items.map((i) => i.target)).map((target) => `two items for post ${target}`));
   problems.push(...repeated(items.map((i) => i.text?.trim())).map((t) => `the same text twice: ${t}`));
   return problems;
 }
@@ -173,16 +179,13 @@ export function slateProblems(items, queue, never) {
 
 const isWaiting = (item) => !item.sent;
 
-// Earlier items win, so nobody gets a second comment in a day. A sent item stays
-// in the list, unseen, until its day is up. The newest MAX_WAITING are shown.
+// One item a post, and the earlier one wins. A sent item stays in the list,
+// unseen, until its day is up, so its post gets no second comment.
 export function mergeSlate(earlier, added, now = Date.now()) {
-  const slots = new Set();
-  const kept = [...earlier, ...added].filter((i) => {
-    if (now - Date.parse(i.posted_at) >= FRESH_HOURS * HOUR || slots.has(slot(i))) return false;
-    return slots.add(slot(i));
-  });
-  const newest = kept.filter(isWaiting).sort((a, b) => Date.parse(b.posted_at) - Date.parse(a.posted_at));
-  return [...newest.slice(0, MAX_WAITING), ...kept.filter((i) => i.sent)];
+  const posts = new Set();
+  const fresh = (items) => items.filter((i) => now - Date.parse(i.posted_at) < FRESH_HOURS * HOUR && !posts.has(i.target) && posts.add(i.target));
+  const old = fresh(earlier);
+  return [...fresh(added), ...old.filter(isWaiting), ...old.filter((i) => i.sent)];
 }
 
 const postUrl = (item) => `https://x.com/${item.author}/status/${item.target}`;
@@ -199,7 +202,7 @@ const DATA = /<!-- slate (.*) -->/g;
 
 export function slateBody(items) {
   const lines = [
-    "Comments the publisher drafted for the Dogleg Data account. Switch X to it, read the post, copy the draft, open the reply, paste and send. Put it in your own words where you can: X hides replies it takes for machine-written. Skip any you don't like: it drops off a day after the post went up.",
+    "Comments the publisher drafted for the Dogleg Data account, best first. **On your phone, open https://relay.doglegdata.com/send**: each button opens X with the words filled in. From here, switch X to the account, read the post, copy the draft, open the reply, paste and send. Put it in your own words where you can: X hides replies it takes for machine-written. Skip any you don't like: it drops off a day after the post went up.",
     "",
   ];
   const waiting = items.filter(isWaiting);
@@ -262,7 +265,7 @@ function publish(file) {
   const merged = mergeSlate(earlier, items);
   const added = merged.filter((m) => !earlier.some((e) => e.target === m.target)).map((m) => m.author);
   const number = saveSlate(issue, merged);
-  // An author missing from `added` had a comment in the last day, or the post was too old or past the cap.
+  // An author missing from `added` has an item on that post already, or the post is over a day old.
   console.log(JSON.stringify({ issue: number, added, waiting: merged.filter(isWaiting).length }));
   return 0;
 }

@@ -1,16 +1,19 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
+import { mergeSlate, slateBody } from "../../../scripts/org/engage.mjs";
 import {
-  checkCaps,
+  buildMail,
   checkEngagement,
   checkImage,
+  checkMail,
   checkText,
   checkVideo,
   findLinks,
   findMentions,
   weightedLength,
 } from "../src/policy.mjs";
+import { LOGIC } from "../src/send-page.mjs";
 import worker from "../src/worker.mjs";
 
 const RULES = { linkHosts: ["doglegdata.com", "www.doglegdata.com"], maxMentions: 1 };
@@ -89,23 +92,10 @@ describe("policy", () => {
     assert.match(checkVideo(new Uint8Array(0), 0).error, /empty/);
   });
 
-  it("applies the post, reply and link caps", () => {
-    const caps = { postCap: 3, replyCap: 2, linkCap: 1 };
-    const ok = (counts, kind, hasLink) => checkCaps({ posts: 0, replies: 0, links: 0, ...counts }, kind, hasLink, caps).ok;
-    assert.equal(ok({ posts: 2 }, "posts", false), true);
-    assert.equal(ok({ posts: 3 }, "posts", false), false);
-    assert.equal(ok({ posts: 3 }, "replies", false), true);
-    assert.equal(ok({ replies: 2 }, "replies", false), false);
-    assert.equal(ok({ replies: 2 }, "posts", false), true);
-    assert.equal(ok({ posts: 1, links: 1 }, "posts", true), false);
-    assert.equal(ok({ posts: 1, links: 1 }, "replies", true), false);
-    assert.equal(ok({ posts: 1, links: 1 }, "posts", false), true);
-  });
-
   it("accepts a post that replies to, quotes or mentions the account first", () => {
     const me = { id: "42", username: "doglegdata" };
     const reply = { id: "900", author_id: "7", in_reply_to_user_id: "42" };
-    assert.deepEqual(checkEngagement(reply, {}, me), { ok: true, authorId: "7" });
+    assert.equal(checkEngagement(reply, {}, me).ok, true);
 
     const quote = { id: "901", author_id: "7", referenced_tweets: [{ type: "quoted", id: "500" }] };
     assert.equal(checkEngagement(quote, { tweets: [{ id: "500", author_id: "42" }] }, me).ok, true);
@@ -115,15 +105,122 @@ describe("policy", () => {
     assert.equal(checkEngagement(mention, {}, me).ok, true);
   });
 
-  it("accepts the account's own original post, and refuses a cold post and its own reply", () => {
+  it("accepts the account's own posts, its replies included, and refuses a cold post", () => {
     const me = { id: "42", username: "doglegdata" };
     assert.match(checkEngagement({ id: "903", author_id: "7" }, {}, me).error, /did not reply to/);
-    const own = { id: "904", author_id: "42", in_reply_to_user_id: "42" };
-    assert.match(checkEngagement(own, {}, me).error, /own reply/);
-    const quoted = { id: "905", author_id: "42", referenced_tweets: [{ type: "replied_to", id: "1" }] };
-    assert.match(checkEngagement(quoted, {}, me).error, /own reply/);
-    assert.deepEqual(checkEngagement({ id: "906", author_id: "42" }, {}, me), { ok: true, own: true, authorId: "42" });
+    assert.equal(checkEngagement({ id: "904", author_id: "42", in_reply_to_user_id: "42" }, {}, me).ok, true);
+    assert.equal(checkEngagement({ id: "906", author_id: "42" }, {}, me).ok, true);
     assert.equal(checkEngagement(undefined, {}, me).ok, false);
+  });
+});
+
+describe("mail policy", () => {
+  const letter = (over = {}) => ({ to: "editor@example.com", subject: "A putting game", text: "Play it: https://doglegdata.com/nine-greens/", target: "golf-blog", ...over });
+  const error = (over) => checkMail(letter(over), RULES).error;
+
+  it("takes one plain letter to one plain address", () => {
+    assert.deepEqual(checkMail(letter(), RULES), { ok: true });
+    assert.equal(checkMail(letter({ to: "First.Last+tips@mail.example.co.uk" }), RULES).ok, true);
+  });
+
+  it("refuses more than one recipient, a display name and anything that is not an address", () => {
+    for (const to of ["a@example.com,b@example.com", "a@example.com b@example.com", "Ann <a@example.com>", ["a@example.com"], "example.com", "a@localhost", "", undefined]) {
+      assert.match(error({ to }), /^to must be one/, String(to));
+    }
+  });
+
+  it("refuses a line break that could add a header", () => {
+    for (const end of ["\r\nBcc: b@example.com", "\n", "\r", "\u2028"]) {
+      assert.match(error({ to: `a@example.com${end}` }), /^to must/);
+      assert.match(error({ subject: `Hello${end}` }), /^subject must/);
+    }
+  });
+
+  it("needs a subject, a text and a target id", () => {
+    for (const subject of ["", "  ", undefined, 7]) assert.match(error({ subject }), /^subject must/);
+    for (const text of ["", " \n", undefined]) assert.match(error({ text }), /^text must/);
+    for (const target of ["", "Golf Blog", "golf_blog", "-golf", undefined]) assert.match(error({ target }), /^target must/);
+    assert.equal(checkMail(null, RULES).ok, false);
+  });
+
+  it("links to our site alone, and reads an email address as no link", () => {
+    assert.equal(checkMail(letter({ text: "Write to sunny@doglegdata.com. Or tips@example.com, if you like." }), RULES).ok, true);
+    assert.match(error({ text: "See bit.ly/abc" }), /bit\.ly/);
+    assert.match(error({ subject: "About golf.example.com" }), /golf\.example\.com/);
+    assert.match(error({ text: "See sunny@evil.example/login" }), /evil\.example/);
+    for (const text of ["https://sunny@evil.example/x", "https://doglegdata.com@evil.example/", "http://1.2.3.4/"]) {
+      assert.match(error({ text }), /cannot read|allowlist/, text);
+    }
+  });
+
+  it("writes the same letter as text and as HTML, with the address and the way out under it", () => {
+    const text = "Hi <b>Ann</b> & co,\r\n\r\nPlay: https://doglegdata.com/nine-greens/?utm_source=email&utm_campaign=golf-blog.\nReply to sunny@doglegdata.com";
+    const mail = buildMail(letter({ text }), { from: "sunny@doglegdata.com", address: "1 Main St, Town", linkHosts: RULES.linkHosts });
+    assert.deepEqual(mail.sender, { name: "Sunny Rathor, Dogleg Data", email: "sunny@doglegdata.com" });
+    assert.deepEqual(mail.replyTo, mail.sender);
+    assert.deepEqual(mail.to.map((t) => t.email), ["editor@example.com"]);
+    assert.equal(mail.textContent, `${text.replaceAll("\r", "")}\n\n1 Main St, Town\nIf you would rather not hear from me, reply and say so.`);
+    const link = "https://doglegdata.com/nine-greens/?utm_source=email&amp;utm_campaign=golf-blog";
+    assert.equal(mail.htmlContent, `<html><body><p>Hi &lt;b&gt;Ann&lt;/b&gt; &amp; co,<br>\n<br>\nPlay: <a href="${link}">${link}</a>.<br>\nReply to sunny@doglegdata.com<br>\n<br>\n1 Main St, Town<br>\nIf you would rather not hear from me, reply and say so.</p></body></html>`);
+  });
+
+  it("gives a bare link of ours its https, and never links the postal address", () => {
+    const { htmlContent } = buildMail(letter({ text: 'Go to "doglegdata.com/nine-greens/"' }), { from: "sunny@doglegdata.com", address: "1 Main St.Louis", linkHosts: RULES.linkHosts });
+    assert.ok(htmlContent.includes('&quot;<a href="https://doglegdata.com/nine-greens/">doglegdata.com/nine-greens/</a>&quot;'), htmlContent);
+    assert.equal(htmlContent.split("<a ").length - 1, 1);
+  });
+});
+
+describe("the send page", () => {
+  // The very text the browser runs.
+  const { readSlate, waiting, openUrl, timeLeft } = new Function(`${LOGIC}; return { readSlate, waiting, openUrl, timeLeft };`)();
+  const now = Date.parse("2027-01-02T18:00:00Z");
+  const item = (over = {}) => ({ kind: "comment", target: "2139157482866135391", author: "GolfWRX", posted_at: "2027-01-02T12:30:00Z", why: "Asks about putting.", entry: "none", text: "Same bag all year.", ...over });
+  const issue = (body, login = "rathor21") => ({ user: { login }, body });
+  const fresh = (...items) => waiting(items, now).map((i) => i.target);
+
+  it("reads the list engage.mjs writes, whatever a comment holds", () => {
+    const text = 'Aim --> left <b>\n<!-- slate [] --> & "pray" @GolfWRX';
+    const [read] = readSlate(issue(`${slateBody([item({ text })])}\n\n---\n_Generated by Claude Code_`));
+    assert.equal(read.text, text);
+    assert.equal(read.author, "GolfWRX");
+  });
+
+  it("reads nothing from another author, a broken list or an issue with none", () => {
+    const body = slateBody([item()]);
+    assert.equal(readSlate(issue(body, "stranger")), null);
+    for (const bad of ["no list here", "<!-- slate [{ -->", '<!-- slate {"a":1} -->', null]) assert.equal(readSlate(issue(bad)), null);
+    assert.equal(readSlate(null), null);
+  });
+
+  it("shows what can still be sent, in the order of the list", () => {
+    const list = mergeSlate([], [item({ target: "3" }), item({ target: "1", posted_at: "2027-01-02T17:00:00Z" }), item({ target: "2" })], now);
+    assert.deepEqual(fresh(...list), ["3", "1", "2"]);
+    assert.deepEqual(fresh(item({ sent: "99" }), item({ posted_at: "2027-01-01T18:00:00Z" }), item({ posted_at: "soon" })), []);
+    assert.deepEqual(fresh(item({ kind: "repost", text: undefined, target: "7" })), ["7"]);
+  });
+
+  it("drops an item whose id, handle, kind or text could not go in a link", () => {
+    for (const over of [{ target: "1/../x" }, { target: "1&text=x" }, { author: "a/b" }, { author: "sixteen_letters_" }, { kind: "constructor" }, { text: "" }, { text: undefined }, { text: "half \ud83c" }]) {
+      assert.deepEqual(fresh(item(over)), [], JSON.stringify(over));
+    }
+    assert.deepEqual(waiting([null, 5], now), []);
+  });
+
+  it("opens X with the words filled in", () => {
+    const text = "50% & a 3-putt?\nYes ⛳ #golf + more";
+    const filled = "50%25%20%26%20a%203-putt%3F%0AYes%20%E2%9B%B3%20%23golf%20%2B%20more";
+    for (const kind of ["comment", "answer"]) assert.equal(openUrl(item({ kind, text })), `https://x.com/intent/post?in_reply_to=2139157482866135391&text=${filled}`);
+    assert.equal(openUrl(item({ kind: "quote", text })), `https://x.com/intent/post?text=${filled}&url=https%3A%2F%2Fx.com%2FGolfWRX%2Fstatus%2F2139157482866135391`);
+    assert.equal(openUrl(item({ kind: "repost", text: undefined })), "https://x.com/intent/retweet?tweet_id=2139157482866135391");
+  });
+
+  it("says how long an item has", () => {
+    const left = (posted_at) => timeLeft(item({ posted_at }), now);
+    assert.equal(left("2027-01-02T12:30:00Z"), "18 hours left");
+    assert.equal(left("2027-01-01T19:10:00Z"), "1 hour left");
+    assert.equal(left("2027-01-01T18:40:00Z"), "40 minutes left");
+    assert.equal(left("2027-01-01T18:00:10Z"), "1 minute left");
   });
 });
 
@@ -154,11 +251,12 @@ function makeEnv(overrides = {}) {
     X_CLIENT_ID: "client-id",
     X_CLIENT_SECRET: "client-secret",
     ALLOWED_USERNAME: "doglegdata",
-    DAILY_POST_CAP: "3",
-    DAILY_REPLY_CAP: "2",
-    DAILY_LINK_CAP: "1",
     MAX_MENTIONS: "1",
     LINK_HOSTS: "doglegdata.com,www.doglegdata.com",
+    MAIL_FROM: "sunny@doglegdata.com",
+    MAIL_TOKEN: "mail-token",
+    MAIL_ADDRESS: "1 Main St, Town",
+    BREVO_API_KEY: "brevo-key",
     DRY_RUN: "false",
     ...overrides,
   };
@@ -197,7 +295,6 @@ describe("worker", () => {
       902: { id: "902", author_id: "8", in_reply_to_user_id: "42" },
       903: { id: "903", author_id: "9", text: "a cold post" },
       910: { id: "910", author_id: "42", text: "our race" },
-      911: { id: "911", author_id: "42", text: "our other race" },
       912: { id: "912", author_id: "42", in_reply_to_user_id: "42", text: "our own reply" },
     };
     let nextId = 100;
@@ -242,6 +339,8 @@ describe("worker", () => {
         method: init.method ?? "GET",
         query: url.searchParams,
         auth: headers.get("authorization"),
+        host: url.hostname,
+        apiKey: headers.get("api-key"),
         body: String(init.body ?? ""),
         form: init.body instanceof FormData ? init.body : null,
       });
@@ -259,6 +358,25 @@ describe("worker", () => {
     assert.equal((await send(env, "/post", { method: "POST", token: "", body: { text: "hi" } })).status, 401);
     assert.equal((await send(env, "/health", { token: "wrong" })).status, 401);
     assert.equal(calls.length, 0);
+  });
+
+  it("serves the send page to anyone, locked down, and reads nothing for it", async () => {
+    const response = await worker.fetch(new Request("https://relay.doglegdata.com/send"), {});
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("content-type"), /^text\/html/);
+    assert.equal(response.headers.get("x-robots-tag"), "noindex");
+    assert.equal(response.headers.get("referrer-policy"), "no-referrer");
+    const rules = Object.fromEntries(response.headers.get("content-security-policy").split("; ").map((rule) => rule.split(/ (.*)/)));
+    assert.equal(rules["default-src"], "'none'");
+    assert.equal(rules["connect-src"], "https://api.github.com");
+    const page = await response.text();
+    const nonces = [...page.matchAll(/<(?:script|style)[^>]*>/g)].map(([tag]) => tag.match(/nonce="([^"]+)"/)[1]);
+    assert.equal(nonces.length, 2);
+    for (const nonce of nonces) assert.deepEqual([rules["script-src"], rules["style-src"]], [`'nonce-${nonce}'`, `'nonce-${nonce}'`]);
+    assert.doesNotMatch(page, /<[^>]+\s(?:style|on\w+)=/, "nothing the policy would block");
+    const second = await (await worker.fetch(new Request("https://relay.doglegdata.com/send"), {})).text();
+    assert.ok(!second.includes(nonces[0]), "a new nonce each time");
+    assert.equal((await send(makeEnv(), "/send", { method: "POST", body: {} })).status, 404);
   });
 
   it("hands traffic to its reader, and keeps the relay token to itself", async () => {
@@ -328,7 +446,7 @@ describe("worker", () => {
       assert.equal(calls[5].query.get("media_id"), "777");
     });
 
-    it("gives the slot back when X cannot process it", async () => {
+    it("does not count a video X cannot process", async () => {
       const env = makeEnv();
       states = [{ state: "failed", error: { message: "InvalidMedia" } }];
       const response = await worker.fetch(form({ text: "Tiger has 36.", video }), env);
@@ -357,9 +475,8 @@ describe("worker", () => {
       assert.equal(calls.length, 0);
       const noToken = new Request("https://relay.doglegdata.com/post", { method: "POST", body: new FormData() });
       assert.equal((await worker.fetch(noToken, env)).status, 401);
-      for (const text of ["one", "two", "three"]) assert.equal(await status({ text, video }), 201);
+      assert.equal(await status({ text: "one", video }), 201);
       assert.equal(await status({ text: "one", video }), 409);
-      assert.equal(await status({ text: "four", video }), 429);
     });
 
     it("uploads nothing in dry run, and says it takes video", async () => {
@@ -371,45 +488,30 @@ describe("worker", () => {
     });
   });
 
-  it("adds one reply with a link under each of its own posts, and keeps the day's link", async () => {
-    const env = makeEnv({ DAILY_REPLY_CAP: "3" });
+  it("writes a thread under its own post, one reply to each part", async () => {
+    const env = makeEnv();
     const reply = (id, text) => send(env, "/reply", { method: "POST", body: { in_reply_to: id, text } });
     assert.equal((await reply("910", "Play: doglegdata.com/a")).status, 201);
-    assert.equal((await reply("911", "Play: doglegdata.com/b")).status, 201);
+    assert.equal((await reply("912", "And the source: doglegdata.com/b")).status, 201, "912 is a reply of our own");
     assert.equal((await reply("910", "Again: doglegdata.com/c")).status, 409);
-    assert.equal((await reply("912", "Chain: doglegdata.com/d")).status, 403);
-    assert.deepEqual((await (await send(env, "/health")).json()).today, { posts: 0, replies: 2, links: 0 });
-    assert.equal((await send(env, "/post", { method: "POST", body: { text: "Clip: doglegdata.com/e" } })).status, 201);
-    assert.equal((await reply("900", "No link here.")).status, 201, "somebody else can still be answered");
-    assert.equal((await reply("902", "Nor here.")).status, 429, "all three count toward the reply cap");
   });
 
-  it("still holds a reply to somebody else to the day's one link", async () => {
+  it("posts as often as it is asked, links included", async () => {
     const env = makeEnv();
-    assert.equal((await send(env, "/post", { method: "POST", body: { text: "Clip: doglegdata.com/e" } })).status, 201);
-    const response = await send(env, "/reply", { method: "POST", body: { in_reply_to: "900", text: "Source: doglegdata.com/f" } });
-    assert.equal(response.status, 429);
-    assert.match((await response.json()).error, /link/);
-    assert.equal(calls.filter((c) => c.path === "/2/tweets").length, 1);
-  });
-
-  it("stops at the daily post cap", async () => {
-    const env = makeEnv();
-    for (const text of ["one", "two", "three"]) {
-      assert.equal((await send(env, "/post", { method: "POST", body: { text } })).status, 201);
+    for (let i = 0; i < 12; i++) {
+      assert.equal((await send(env, "/post", { method: "POST", body: { text: `Hole ${i}: doglegdata.com/a` } })).status, 201);
     }
-    const fourth = await send(env, "/post", { method: "POST", body: { text: "four" } });
-    assert.equal(fourth.status, 429);
-    assert.equal(calls.filter((c) => c.path === "/2/tweets").length, 3);
+    assert.equal(calls.filter((c) => c.path === "/2/tweets").length, 12);
   });
 
-  it("allows one link post a day", async () => {
+  it("answers for a post that went out even when KV refuses the count", async () => {
     const env = makeEnv();
-    const first = await send(env, "/post", { method: "POST", body: { text: "New: doglegdata.com/a" } });
-    assert.equal(first.status, 201);
-    const second = await send(env, "/post", { method: "POST", body: { text: "Also: doglegdata.com/b" } });
-    assert.equal(second.status, 429);
-    assert.equal((await send(env, "/post", { method: "POST", body: { text: "no link" } })).status, 201);
+    const put = env.STATE.put;
+    env.STATE.put = async (key, ...rest) => {
+      if (key.startsWith("count:")) throw new Error("KV PUT failed: 429 Too Many Requests");
+      return put(key, ...rest);
+    };
+    assert.equal((await send(env, "/post", { method: "POST", body: { text: "hello" } })).status, 201);
   });
 
   it("rejects a foreign link before any call to X", async () => {
@@ -427,7 +529,7 @@ describe("worker", () => {
     assert.equal(calls.filter((c) => c.path === "/2/tweets").length, 1);
   });
 
-  it("gives the slot back when X refuses the post", async () => {
+  it("does not count a post X refuses", async () => {
     const env = makeEnv();
     const ok = respond;
     respond = (path) => (path === "/2/tweets" ? [403, { detail: "restricted" }] : ok(path));
@@ -435,7 +537,7 @@ describe("worker", () => {
     assert.equal(response.status, 502);
     assert.match((await response.json()).error, /403: restricted/);
     const health = await (await send(env, "/health")).json();
-    assert.deepEqual(health.today, { posts: 0, replies: 0, links: 0 });
+    assert.deepEqual(health.today, { posts: 0, replies: 0, links: 0, mails: 0 });
   });
 
   it("refreshes an expired access token and stores the new pair", async () => {
@@ -558,41 +660,33 @@ describe("worker", () => {
     assert.equal(calls.length, 0);
   });
 
-  it("replies once per post and once per person a day", async () => {
+  it("replies once per post, and to one person as often as they engage", async () => {
     const env = makeEnv();
     assert.equal((await reply(env, { in_reply_to: "900", text: "one" })).status, 201);
     assert.equal((await reply(env, { in_reply_to: "900", text: "two" })).status, 409);
-    const sameAuthor = await reply(env, { in_reply_to: "901", text: "three" });
-    assert.equal(sameAuthor.status, 429);
-    assert.match((await sameAuthor.json()).error, /already replied to this person today/);
-    assert.equal((await reply(env, { in_reply_to: "902", text: "four" })).status, 201);
+    assert.equal((await reply(env, { in_reply_to: "901", text: "three" })).status, 201, "901 is by the same person");
   });
 
-  it("counts replies apart from posts, with one link between them", async () => {
+  it("reports what went out today, and holds no cap but the mentions", async () => {
     const env = makeEnv();
     assert.equal((await reply(env, { in_reply_to: "900", text: "Tool: doglegdata.com/a" })).status, 201);
-    assert.equal((await send(env, "/post", { method: "POST", body: { text: "doglegdata.com/b" } })).status, 429);
-    assert.equal((await reply(env, { in_reply_to: "902", text: "two" })).status, 201);
-    for (const text of ["one", "two", "three"]) {
-      assert.equal((await send(env, "/post", { method: "POST", body: { text } })).status, 201);
-    }
+    assert.equal((await reply(env, { in_reply_to: "910", text: "Play: doglegdata.com/b" })).status, 201);
+    assert.equal((await reply(env, { in_reply_to: "902", text: "no link" })).status, 201);
+    assert.equal((await send(env, "/post", { method: "POST", body: { text: "doglegdata.com/b" } })).status, 201);
     const health = await (await send(env, "/health")).json();
-    assert.deepEqual(health.today, { posts: 3, replies: 2, links: 1 });
-    assert.deepEqual(health.caps, { posts: 3, replies: 2, links: 1, mentions: 1 });
-    assert.equal((await send(env, "/post", { method: "POST", body: { text: "four" } })).status, 429);
-    const third = await reply(env, { in_reply_to: "901", text: "three" });
-    assert.equal(third.status, 429);
-    assert.match((await third.json()).error, /daily reply cap of 2/);
+    assert.deepEqual(health.today, { posts: 1, replies: 3, links: 3, mails: 0 });
+    assert.deepEqual(health.caps, { mentions: 1 });
+    assert.equal(health.own_replies, true);
   });
 
-  it("reads a count saved before replies had their own cap", async () => {
+  it("reads a day's count that began before mail was counted", async () => {
     const env = makeEnv();
-    env.STATE.store.set(`count:${new Date().toISOString().slice(0, 10)}`, JSON.stringify({ posts: 3, links: 0 }));
+    env.STATE.store.set(`count:${new Date().toISOString().slice(0, 10)}`, JSON.stringify({ posts: 3, replies: 0, links: 0 }));
     assert.equal((await reply(env, { in_reply_to: "900", text: "one" })).status, 201);
-    assert.deepEqual((await (await send(env, "/health")).json()).today, { posts: 3, replies: 1, links: 0 });
+    assert.deepEqual((await (await send(env, "/health")).json()).today, { posts: 3, replies: 1, links: 0, mails: 0 });
   });
 
-  it("frees the person and the post when X refuses the reply", async () => {
+  it("frees the post when X refuses the reply", async () => {
     const env = makeEnv();
     const ok = respond;
     respond = (path) => (path === "/2/tweets" ? [403, { detail: "reply restricted" }] : ok(path));
@@ -620,6 +714,163 @@ describe("worker", () => {
     const state = new URL(start.headers.get("location")).searchParams.get("state");
     await send(env, `/oauth/callback?state=${state}&code=c`, { token: "" });
     assert.equal(env.STATE.store.get("x:user_id"), "42");
+  });
+
+  // ---------- POST /mail ----------
+
+  describe("mail", () => {
+    const realTimeout = globalThis.setTimeout;
+    const letter = { to: "editor@example.com", subject: "A putting game", text: "Play it: https://doglegdata.com/nine-greens/\n\nSunny Rathor", target: "golf-blog" };
+    const mail = (env, over = {}, token) => send(env, "/mail", { method: "POST", token, body: { ...letter, ...over } });
+    const sends = () => calls.filter((c) => c.host === "api.brevo.com");
+    const mailed = (env) => [...env.STATE.store].filter(([key]) => key.startsWith("mailed:"));
+    let brevo;
+    let logged;
+    const real = { log: console.log, error: console.error };
+
+    beforeEach(() => {
+      const others = respond;
+      brevo = () => [201, { messageId: "<1@smtp-relay.example>" }];
+      respond = (path) => (path === "/v3/smtp/email" ? brevo() : others(path));
+      globalThis.setTimeout = (run) => realTimeout(run, 0);
+      logged = "";
+      for (const name of ["log", "error"]) console[name] = (...args) => void (logged += `${args.join(" ")}\n`);
+    });
+    afterEach(() => {
+      globalThis.setTimeout = realTimeout;
+      Object.assign(console, real);
+    });
+
+    it("sends one email through Brevo and counts it", async () => {
+      const env = makeEnv();
+      const response = await mail(env);
+      assert.equal(response.status, 201);
+      assert.deepEqual(await response.json(), { id: "<1@smtp-relay.example>", target: "golf-blog" });
+      const [call, ...more] = sends();
+      assert.equal(more.length, 0);
+      assert.equal(`${call.method} ${call.path}`, "POST /v3/smtp/email");
+      assert.equal(call.apiKey, "brevo-key");
+      const sent = JSON.parse(call.body);
+      assert.deepEqual(sent.to.map((t) => t.email), ["editor@example.com"]);
+      assert.equal(sent.subject, "A putting game");
+      assert.match(sent.textContent, /Sunny Rathor\n\n1 Main St, Town\nIf you would rather not/);
+      assert.match(sent.htmlContent, /<a href="https:\/\/doglegdata\.com\/nine-greens\/">/);
+      assert.equal((await (await send(env, "/health")).json()).today.mails, 1);
+    });
+
+    it("mails one address once, whatever the case or the target", async () => {
+      const env = makeEnv();
+      await mail(env);
+      const again = await mail(env, { to: "Editor@Example.com", target: "other-blog" });
+      assert.equal(again.status, 409);
+      const body = await again.json();
+      assert.equal(body.target, "golf-blog");
+      assert.equal(body.id, "<1@smtp-relay.example>");
+      assert.ok(Date.parse(body.at));
+      assert.equal((await mail(env, { to: "someone@example.com" })).status, 201);
+      assert.equal(sends().length, 2);
+    });
+
+    it("keeps both addresses out of the store, the log and every answer", async () => {
+      const env = makeEnv();
+      brevo = () => [400, { code: "invalid_parameter", message: "editor@example.com at 1 Main St, Town is not valid" }];
+      const refused = await (await mail(env)).text();
+      assert.match(refused, /invalid_parameter/);
+      brevo = () => [201, { messageId: "<1@smtp-relay.example>" }];
+      const answers = [refused];
+      for (let i = 0; i < 2; i++) answers.push(await (await mail(env)).text());
+      answers.push(await (await send(env, "/health")).text());
+      assert.match(logged, /mailed golf-blog/);
+      for (const text of [...answers, logged, JSON.stringify([...env.STATE.store])]) {
+        assert.doesNotMatch(text, /editor@example|Main St/i);
+      }
+      assert.match(mailed(env)[0][0], /^mailed:[0-9a-f]{64}$/);
+    });
+
+    it("frees the address when Brevo refuses the mail", async () => {
+      const env = makeEnv();
+      for (const answer of [[400, { code: "invalid_parameter", message: "bad" }], [500, { code: "internal_error", message: "bad" }], [429, {}]]) {
+        brevo = () => answer;
+        const response = await mail(env);
+        assert.equal(response.status, 502);
+        assert.match((await response.json()).error, new RegExp(`Brevo refused the mail \\(${answer[0]}`));
+        assert.equal(mailed(env).length, 0);
+      }
+      assert.equal((await (await send(env, "/health")).json()).today.mails, 0);
+      brevo = () => [201, { messageId: "<2@smtp-relay.example>" }];
+      assert.equal((await mail(env)).status, 201);
+    });
+
+    it("keeps the address closed when nobody can say whether the mail went out", async () => {
+      const lost = () => { throw new TypeError("network connection lost"); };
+      for (const answer of [lost, () => [504, "gateway timeout"]]) {
+        const env = makeEnv();
+        brevo = answer;
+        const response = await mail(env);
+        assert.equal(response.status, 502);
+        assert.match((await response.json()).error, /may have gone out/);
+        const again = await mail(env);
+        assert.equal(again.status, 409);
+        const body = await again.json();
+        assert.deepEqual([body.target, body.id], ["golf-blog", null]);
+      }
+      assert.equal(sends().length, 2);
+    });
+
+    it("outlasts KV's refusal of two writes to one key in a second", async () => {
+      const strict = (env) => {
+        const { put, delete: remove } = env.STATE;
+        const touched = new Map();
+        const guard = (write) => async (key, ...rest) => {
+          const seen = touched.get(key) ?? 0;
+          touched.set(key, seen + 1);
+          if (key.startsWith("mailed:") && seen === 1) throw new Error("KV PUT failed: 429 Too Many Requests");
+          return write(key, ...rest);
+        };
+        Object.assign(env.STATE, { put: guard(put), delete: guard(remove) });
+        return env;
+      };
+      const env = strict(makeEnv());
+      assert.equal((await mail(env)).status, 201);
+      assert.equal((await (await mail(env)).json()).id, "<1@smtp-relay.example>");
+      brevo = () => [400, { code: "invalid_parameter", message: "bad" }];
+      const refusing = strict(makeEnv());
+      assert.equal((await mail(refusing)).status, 502);
+      assert.equal(mailed(refusing).length, 0);
+    });
+
+    it("opens to the mail token or the relay token, and the mail token opens nothing else", async () => {
+      const env = makeEnv();
+      assert.equal((await mail(env, {}, "wrong")).status, 401);
+      assert.equal((await mail(env, {}, "")).status, 401);
+      assert.equal((await mail(env, {}, "mail-token")).status, 201);
+      for (const [path, options] of [["/health"], ["/metrics?ids=700"], ["/traffic/visits"], ["/post", { method: "POST", body: { text: "hi" } }], ["/reply", { method: "POST", body: { in_reply_to: "900", text: "hi" } }]]) {
+        assert.equal((await send(env, path, { ...options, token: "mail-token" })).status, 401, path);
+      }
+      assert.equal((await mail(makeEnv({ MAIL_TOKEN: undefined }), {}, "undefined")).status, 401);
+    });
+
+    it("says so when mail is not set up, here and in /health", async () => {
+      assert.equal((await (await send(makeEnv(), "/health")).json()).mail, true);
+      for (const name of ["BREVO_API_KEY", "MAIL_ADDRESS", "MAIL_FROM"]) {
+        const env = makeEnv({ [name]: undefined });
+        const response = await mail(env);
+        assert.equal(response.status, 503);
+        assert.match((await response.json()).error, new RegExp(`mail is not set up.*${name}`));
+        assert.equal((await (await send(env, "/health")).json()).mail, false);
+      }
+      assert.equal(sends().length, 0);
+    });
+
+    it("sends nothing for a bad letter or in dry run", async () => {
+      const env = makeEnv();
+      assert.equal((await mail(env, { text: "See evil.example" })).status, 422);
+      const dry = makeEnv({ DRY_RUN: "true" });
+      assert.equal((await mail(dry, { text: "See evil.example" })).status, 422);
+      assert.deepEqual(await (await mail(dry)).json(), { dry_run: true, would_mail: true });
+      assert.equal(sends().length, 0);
+      assert.equal(mailed(env).length + mailed(dry).length, 0);
+    });
   });
 
   // ---------- GET /metrics ----------
@@ -662,10 +913,10 @@ describe("worker", () => {
     assert.equal(calls.length, 0);
   });
 
-  it("does not count metrics reads toward the post caps", async () => {
+  it("does not count metrics reads", async () => {
     const env = makeEnv();
     await metrics(env, "700");
     const health = await (await send(env, "/health")).json();
-    assert.deepEqual(health.today, { posts: 0, replies: 0, links: 0 });
+    assert.deepEqual(health.today, { posts: 0, replies: 0, links: 0, mails: 0 });
   });
 });
