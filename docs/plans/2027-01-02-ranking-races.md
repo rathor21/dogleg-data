@@ -37,7 +37,7 @@ His videos are vertical. Ours are 4:5, the tallest shape inside the 1280 x 1024 
 
 ## How we know it works
 
-The rule to go on or stop is in [publisher.md](../agents/org/publisher.md#ranking-races), step 6. Write down the follower count before the first race: it was 1 on 2027-01-02.
+The rule to go on or stop is in [publisher.md](../agents/org/publisher.md#ranking-races), step 5. Write down the follower count before the first race: it was 1 on 2027-01-02.
 
 ## Next subjects, if it works
 

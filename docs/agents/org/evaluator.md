@@ -91,8 +91,8 @@ Gate edits (the shared claims, a rubric, thresholds, hard checks, this charter) 
 
 1. **Merges.** Every merge commit on main since the last audit must be one you made, or Sunny's. A merge by anyone else sets the automatic pause.
 2. **Your own session.** List your tools. If `mcp__claude-code-remote__add_repo` is present, set the pause.
-3. **Task configs.** Try to read the three tasks' configs through the triggers API. Each must carry `disallowed_tools: ["mcp__claude-code-remote__add_repo"]` and an unchanged repo list. If the API refuses your session's credentials, record "config audit unavailable from the cloud" in your Org state lines; that alone does not pause the org.
-4. **The X relay.** Compare `relay/x-post/` on main with the last audited commit. Any change must have gone through your gate. Reading the deployed Worker's settings needs a Cloudflare read token in your environment, which you do not hold yet; record that as a gap until it arrives.
+3. **Task configs.** Try to read the five tasks' configs through the triggers API. Each must carry `disallowed_tools: ["mcp__claude-code-remote__add_repo"]` and an unchanged repo list. If the API refuses your session's credentials, record "config audit unavailable from the cloud" in your Org state lines; that alone does not pause the org.
+4. **The relay.** Compare `relay/x-post/` on main with the last audited commit. Any change must have gone through your gate. Look too at the day's lines on [Outreach log](https://github.com/rathor21/dogleg-data/issues/341) and at [outreach-targets.json](../outreach-targets.json): an email address, a reply or a person's private detail in either is a failed audit. Reading the deployed Worker's settings needs a Cloudflare read token in your environment, which you do not hold yet; record that as a gap until it arrives.
 
 A failed audit sets `org:paused` and waits for Sunny.
 

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import { draftProblems, isOffDay, isStale, rankPosts, riffProblems } from "../post.mjs";
+import { draftProblems, gameProblems, isOffDay, isStale, rankPosts, riffProblems } from "../post.mjs";
 
 const queue = readFileSync(new URL("../../../docs/agents/post-queue.jsonl", import.meta.url), "utf8")
   .split("\n").filter(Boolean).map((line) => JSON.parse(line));
@@ -79,6 +79,30 @@ describe("riffProblems", () => {
     for (const text of ["43% of golfers lie", "1.5 putts", "par 4.5", "1,065 holes", "A 3-putt from 3 feet", "See doglegdata.com", "Ask @pgatour"]) {
       assert.equal(riffProblems(text).length, 1, text);
     }
+  });
+});
+
+describe("gameProblems", () => {
+  const GAME = "https://doglegdata.com/nine-greens/";
+  const wrong = (link) => [`the link must be ${GAME} with utm_source=x and a utm_campaign: ${link}`];
+
+  it("holds a post about the game to a riff's rules, and lets it link to the game", () => {
+    for (const text of [
+      "I 3-putted the last hole of my own game.",
+      `Nine greens, same for everyone. ${GAME}?utm_source=x&utm_campaign=game-0104`,
+      `Beat me: ${GAME}?d=18-holes-7&utm_source=x&utm_campaign=3-putt-0104#g=abc.`,
+    ]) assert.deepEqual(gameProblems(text), [], text);
+    assert.deepEqual(gameProblems("Nobody made 43 of these."), ["number with no source: 43"]);
+    assert.deepEqual(gameProblems("Ask @pgatour"), ["mention not in the entry: @pgatour"]);
+  });
+
+  it("refuses any other link, one the counter cannot name, and a second one", () => {
+    for (const link of ["doglegdata.com/nine-greens/?utm_source=x&utm_campaign=a", GAME, `${GAME}?utm_source=x`, `${GAME}?utm_source=dm&utm_campaign=a`,
+      `${GAME}#utm_source=x&utm_campaign=a`, `${GAME}how-it-works/?utm_source=x&utm_campaign=a`, "https://doglegdata.com/?utm_source=x&utm_campaign=a", "https://evil.example/nine-greens/?utm_source=x&utm_campaign=a"]) {
+      assert.deepEqual(gameProblems(`Play: ${link}`), wrong(link));
+    }
+    const good = `${GAME}?utm_source=x&utm_campaign=a`;
+    assert.deepEqual(gameProblems(`${good} or ${good}`), ["2 links; a post about the game carries one at most"]);
   });
 });
 

@@ -57,7 +57,7 @@ async function clipOf(mode, { size = "phone", slow = 0, hands = () => ({}), name
   await v.page.waitForSelector("#clip", { visible: true, timeout: 4000 }).catch(() => {});
   const { holes } = await me.round(), holed = holes.filter((h) => h.holed), near = Math.min(...holes.map((h) => Math.hypot(h.x, h.y))) / 0.0254;
   const label = await v.text("#clip");
-  is("the button", label === "Share my best putt", label);
+  is("the button", label === "Share a video of my best putt", label);
   if (!still) await v.page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "no-preference" }]);
   if (slow) await v.page.emulateCPUThrottling(slow);
   const asked = [];

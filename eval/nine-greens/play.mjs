@@ -36,7 +36,7 @@ for (const [name, size, more, how] of [
   await me.result();
   is.faults.push(...me.faults, ...v.errors);
   is(me.total() < 27, `${me.total()} putts by a player who reads the green: ${me.card.join("")}`);
-  is(/^Tomorrow, in \d/.test(await v.text("#tomorrow p")), "no word of tomorrow after a round that counts");
+  is(/^New course in \d.* Updates daily$/.test(await v.text("#daily")), "no word of when the next course comes after a round that counts");
   await shot(v, `result-${size}${how.keys ? "-keys" : ""}`);
   is.note = `${me.total()} putts, ${me.card.join("")}, ${await v.words("#level")}`;
   await v.close();
@@ -173,7 +173,7 @@ add("after a round: each game with no score yet", async (is) => {
     is(await v.page.evaluate(() => document.activeElement.matches("#onward a")), "the buttons are made again under the keyboard");
     is(got.line.startsWith(`${list.length} of 3 played today.`), `the line over the games says "${got.line}" after ${list.length}`);
     const card = await v.page.evaluate(() => { const top = (s) => document.querySelector(s).getBoundingClientRect().top; return { text: document.querySelector("#tomorrow").textContent, inOrder: top("#onward") < top("#tomorrow h2") && top("#tomorrow h2") < top("#more") }; });
-    is((query ? /^Next up: \w/ : /^See you at \w/).test(card.text) && /Tomorrow, in .*\d (h|min)$/.test(card.text) && card.inOrder, `the card for tomorrow: ${JSON.stringify(card)}`);
+    is((query ? /^Next up: \w/ : /^See you at \w/).test(card.text) && /Opens at midnight$/.test(card.text) && card.inOrder, `the card for tomorrow: ${JSON.stringify(card)}`);
     is(got.modes === want && got.inOrder, `"${query}" after ${list.map((e) => e.m)}: ${JSON.stringify(got)}, not ${want}`);
     const first = want.split(",")[0];
     await v.press(`#onward [data-mode="${first}"]`);
