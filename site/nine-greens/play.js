@@ -495,7 +495,9 @@ function settle(putt) {
 }
 
 /** The picture of a putt that is over, and what it shows. One that dropped keeps the view into the cup. */
-function showEnd({ r, path }, good, others = []) {
+/** Balls that lie still, for scene.js, which draws them as it draws balls on their way. */
+const lie = (balls) => (balls.length ? { balls: balls.map(({ at, ball }) => ({ path: [at], holed: false, ball })), step: 0 } : undefined);
+function showEnd({ r, path }, good, others) {
   const rest = { phase, at: r.end, trail: path, right: good, holed: r.holed, others };
   sight = inSight({ r, path });
   scene.draw(r.holed && !still.matches ? undefined : { ...rest, zoom: still.matches ? 1 : 1 + PACE_ZOOM, focus: r.end });
@@ -609,7 +611,7 @@ function strike(r, path, p) {
 /** A ball of a match has stopped. The next player gets a clean green: where this one went would give the read away. After the last, all of them show. */
 function settleMatch(hit) {
   const { putt, last, close } = hit, called = duel.puttCall(putt, close);
-  showEnd(hit, null, duel.me === null ? [] : duel.lying(k).filter((b) => !b.holed && b.at !== putt.at));
+  showEnd(hit, null, duel.me === null ? undefined : lie(duel.lying(k).filter((b) => !b.holed && b.at !== putt.at)));
   call(called);
   say(V.forEars(`${called.text}. ${called.sub}`));
   if (putt.holed) sound.onePutt(still.matches ? 0.8 : 0, 1);
@@ -625,11 +627,12 @@ let resting = false; // this player has putted, every ball here lies still, and 
 function showLying() {
   const list = duel.lying(k), own = duel.own(k);
   look();
-  scene.draw({ phase, at: own?.at ?? cup, holed: !own || own.holed, theirs: list, others: list.filter((b) => !b.holed && b.at !== own?.at) });
+  scene.draw({ phase, at: own?.at ?? cup, holed: !own || own.holed, theirs: list, others: lie(list.filter((b) => !b.holed && b.at !== own?.at)) });
 }
 
 /** After a ball has stopped: the next friend's, or the end of the hole, or the wait for who is still to putt. */
 function others() {
+  duel.catchUp();
   const list = duel.arriving(k);
   resting = false;
   $("match-skip").hidden = true;
@@ -643,7 +646,7 @@ function others() {
 }
 
 function rollTheirs(list) {
-  const turn = ++run, [first, ...rest] = list, lie = duel.lying(k).filter((b) => !b.holed && !list.some((n) => n.at === b.at));
+  const turn = ++run, [first, ...rest] = list, lain = duel.lying(k).filter((b) => !b.holed && !list.some((n) => n.at === b.at));
   const stopped = () => {
     enter("rest");
     const called = duel.stopLine(first.seat, first);
@@ -660,7 +663,7 @@ function rollTheirs(list) {
   look();
   sound.tap(1.5);
   watch({ scene, path: first.path, holed: first.holed, cup, look, heard: { roll: sound.roll, drop: sound.drop }, alive: () => turn === run, next: (fn) => { frame = requestAnimationFrame(fn); },
-    over() { duel.show(duel.me); stopped(); }, others: [...rest, ...lie.map((b) => ({ path: [b.at], holed: false, ball: b.ball }))] });
+    over() { duel.show(duel.me); stopped(); }, others: [...rest, ...(lie(lain)?.balls ?? [])] });
 }
 
 /** Somebody has not putted for a long time: the others may go on. */
@@ -687,7 +690,8 @@ function sitOut() {
 
 /** News from the other phones. */
 function arrived() {
-  if (mode !== "match" || phase === "load") return;
+  if (mode !== "match" || phase === "load" || phase === "roll") return; // others() asks once the balls lie still
+  duel.catchUp();
   if (phase === "over") return duel.board();
   if (phase === "aim" && duel.now !== k) { // the others went on without this phone
     duel.settle((duel.now ?? k + 1) - 1);
@@ -702,7 +706,7 @@ function arrived() {
 /** Every ball of the hole where it lies, then whose hole it is, then the next one. */
 function settleHole() {
   const turn = run, balls = duel.balls(k), { at, holed } = balls.at(-1) ?? { at: cup, holed: true }; // none when everybody was skipped
-  const picture = { phase, at, holed, theirs: balls, others: balls.slice(0, -1).filter((b) => !b.holed) };
+  const picture = { phase, at, holed, theirs: balls, others: lie(balls.slice(0, -1).filter((b) => !b.holed)) };
   quit();
   look();
   scene.draw({ ...picture, flag: duel.plain });

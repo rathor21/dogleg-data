@@ -52,6 +52,10 @@ export function overCup(ground, cup, [ux, uy], W, H) {
   return look(ground, eye, [cup[0] + ux * 0.06, cup[1] + uy * 0.06, z], Math.min(H * 1.18, W * 1.4), W, H, { L: 1, ux, uy, close: true });
 }
 
+export const BALL = 0.0213; // radius, m
+/** The radius a ball is drawn with, `q` meters from the eye: its real size up close, twice that from the aiming view, and never under `least` px. */
+export const ballSize = (q, k, least = 4) => Math.max(BALL * clamp(1 + (q - 1.3) / 2.4, 1, 2), least * q / k);
+
 export const depthOf = ({ eye, f }, x, y, z) => (x - eye[0]) * f[0] + (y - eye[1]) * f[1] + (z - eye[2]) * f[2];
 
 /** Screen x, y and depth, or null behind the eye. A `floor` holds the depth there and always gives a point. */
@@ -68,7 +72,7 @@ export function project(cam, x, y, z, floor = 0) {
 export const onGround = (cam, x, y, lift = 0, floor = 0) => project(cam, x, y, height(cam.ground, x, y) * STEEPER + lift, floor);
 
 const tops = new WeakMap(); // a ground's heights to the highest of them, as drawn
-function topOf({ z_mm }) {
+export function topOf({ z_mm }) {
   if (!tops.has(z_mm)) tops.set(z_mm, z_mm.reduce((a, b) => Math.max(a, b), -Infinity) / 1000 * STEEPER);
   return tops.get(z_mm);
 }

@@ -1,7 +1,7 @@
 // The 3D view: the green as a surface, one pass a frame, seen from where the player aims and then from behind the ball.
 // front.js loads it and decides when it shows. scene.js draws the arrows, the aim line and the numbers over it.
 import { DT, FT, RH, slope } from "../greens.js";
-import { STEEPER, behindBall, clamp, smooth } from "../camera.js";
+import { BALL, STEEPER, ballSize, behindBall, clamp, smooth } from "../camera.js";
 import { aimAt, copyCam, follow, freshCam, glide, planGlide, planRoll, poleGap } from "./camera.js";
 import { createKit, openContext } from "./context.js";
 import { FLAME, RIGHT, RING, TRAILS, flameOf } from "../heat.js";
@@ -10,7 +10,7 @@ import { FLOATS as LINE_FLOATS, circle, createRibbon } from "./lines.js";
 import { LEVELS } from "./quality.js";
 import * as S from "./shaders.js";
 
-const BALL = 0.0213, LEAST_BALL = 4, LEAST_CUP = 3, POLE_M = 2.1, CLOTH_M = 0.55; // meters and pixels, as the 2D view has them
+const LEAST_CUP = 3, POLE_M = 2.1, CLOTH_M = 0.55; // meters and pixels, as the 2D view has them
 const MOST_TREES = 700, BLADES = 11000, GRASS = 512, SKIN = 128;
 const BLUR = 1.15; // radians in a frame: the skin of the ball is a blur from here on
 const DEEP = 0.112, LANDS = 0.55; // meters to the bed of the cup, and when in the fall the ball gets there
@@ -301,7 +301,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
 
   /** Places the ball: its real size up close, twice that from the aiming view, as in 2D. Gives its depth. */
   function lie([x, y]) {
-    const z = surface(x, y), q = depth(x, y, z), r = Math.max(BALL * clamp(1 + (q - 1.3) / 2.4, 1, 2), LEAST_BALL * q / cam.k);
+    const z = surface(x, y), q = depth(x, y, z), r = ballSize(q, cam.k);
     four("ball", x, y, z + r, r);
     return q;
   }
@@ -393,11 +393,6 @@ export function createDeep({ canvas, anyKind, level: first }) {
     if (behind) drawBall(0);
     if (shown > 0.01) drawFlag(q);
     if (away && !behind) drawBall(+falls);
-    if (frame.others) for (const o of frame.others) {
-      lie(o.at);
-      gl.bufferSubData(gl.UNIFORM_BUFFER, 0, numbers);
-      drawBall(0, rgb(o.ball));
-    }
     act?.paint?.(paint, shapes.none);
     gl.bindVertexArray(null);
   }
@@ -417,11 +412,11 @@ export function createDeep({ canvas, anyKind, level: first }) {
     gl.uniform3fv(at.uTint, frame.flag ? rgb(frame.flag) : tint.flag);
     paint(shapes.flag, gl.TRIANGLES, shapes.flagCount);
   }
-  function drawBall(inside, c = tint.ball) {
+  function drawBall(inside) {
     const at = use("ball"), deep = inside * clamp((spot.z - slot.ball[2]) / 0.1);
     bind(0, textures.skin);
     gl.uniformMatrix3fv(at.uRot, false, rot);
-    gl.uniform3fv(at.uTint, c);
+    gl.uniform3fv(at.uTint, tint.ball);
     gl.uniform3f(at.uIn, clamp((BLUR - spin) / 0.75), inside, 1 - deep * 0.3);
     paint(shapes.none, gl.TRIANGLE_STRIP, 4);
   }

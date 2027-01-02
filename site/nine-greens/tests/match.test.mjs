@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { labels } from "../balls.js";
-import { FT, decodeNine, dotSpeed, gameRules, onGreen, rulesFor, solve } from "../greens.js";
+import { hides } from "../beside.js";
+import { STEEPER, behindBall, canSee } from "../camera.js";
+import { FT, decodeNine, dotSpeed, gameRules, height, onGreen, rulesFor, solve } from "../greens.js";
 import { HOLES, LENGTHS, MOST_HOLES, PLAYERS, closeness, consolation, createMatch, dealMatch, endLine, holeCall, puttCall, rolled, shareText, toBeat, winners } from "../match.js";
 import { ninesOf } from "../sudden.js";
 import { pack } from "../theirs.js";
@@ -157,4 +159,20 @@ test("the names of four balls in one spot do not lie on each other", () => {
       for (const [a, b, c, d] of boxes.slice(0, i)) assert.ok(x >= a + c || a >= x + w || y >= b + d || b >= y + h, "two names overlap");
     });
   }
+});
+
+test("a friend's ball is hidden by the same rises as the arrows", async () => {
+  let all = 0, off = 0, hid = 0;
+  for (const spot of dealMatch(await holesOf(days[0]), 3)) {
+    const { hole, ball, cup } = spot, high = behindBall(hole, ball, cup, 358, 398), L = Math.hypot(cup[0] - ball[0], cup[1] - ball[1]);
+    for (const drop of [0, 1.2, 1.9]) for (let n = 0; n < 60; n++) { // from the aiming view and from nearer the grass, as on the way to the cup
+      const cam = { ...high, eye: [high.eye[0], high.eye[1], high.eye[2] - drop] }, a = n * 0.7, r = L * (0.2 + n / 50), x = cup[0] + r * Math.cos(a), y = cup[1] + r * Math.sin(a), sees = canSee(cam, x, y);
+      if (height(hole, ...cam.eye) * STEEPER > cam.eye[2]) continue; // under the ground
+      all++;
+      hid += !sees;
+      off += sees === hides(hole, cam.eye, x, y);
+    }
+  }
+  assert.ok(all > 3000 && hid > 100, `${hid} of ${all} hidden`);
+  assert.ok(off / all < 0.01, `${off} of ${all} differ`);
 });

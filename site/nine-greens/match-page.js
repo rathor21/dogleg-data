@@ -15,6 +15,7 @@ export function createMatchPage({ play, arrived, moved, ended }) {
   let me = null, loaded = false, shown = new Set(); // me: the seat of this screen in a live match, null with one phone. shown: whose ball has rolled on this hole
   let up = null; // the seat at the ball, until the page brings up the next one
   let lit = null; // who won the hole that has just ended, lit in the row until the next one
+  let taken = 0; // how many of the strikes the match has
   let match = null, seed = 0, day = "", strikes = []; // strikes: [seat, hole, six signs], all it takes to come back
   let spots = [], rules = null, settled = 0; // settled: holes whose winner the page has shown. The score on screen stops there
 
@@ -32,9 +33,14 @@ export function createMatchPage({ play, arrived, moved, ended }) {
   function put(seat, h, p, news = true) {
     if (strikes.some(([s, at]) => s === seat && at === h)) return;
     strikes.push([seat, h, p]);
-    if (!loaded) return;
-    match.take(seat, h, p && rolled(p, spots[h], rules));
-    if (news) arrived();
+    if (loaded && news) arrived();
+  }
+  /** Rolls the strikes that have come in since the last time. Each is hundreds of steps to work out, so play.js calls this while nothing rolls. */
+  function catchUp() {
+    for (; taken < strikes.length; taken++) {
+      const [seat, h, p] = strikes[taken];
+      if (match.at(seat, h) === undefined) match.take(seat, h, p && rolled(p, spots[h], rules));
+    }
   }
   const live = createLive({ begin(of) { ready(of); play(); }, put, changed() { if (loaded && me !== null) arrived(); }, moved, ended, alone: () => ask(), isOver: () => loaded && match.state().over });
   /** Who left has no putt on the holes still to come. */
@@ -85,6 +91,7 @@ export function createMatchPage({ play, arrived, moved, ended }) {
       today = on;
       ask();
     },
+    catchUp,
     get me() { return me; },
     /** The code of the live match on screen or in its box, for the address. */
     get code() { return live.code; },
@@ -135,7 +142,8 @@ export function createMatchPage({ play, arrived, moved, ended }) {
     /** The greens are here: rolls the strikes that came back with a reload. Gives the hole to play, or null when the match is over. */
     begin(dealt, by) {
       [spots, rules] = [dealt, by];
-      for (const [seat, h, p] of strikes) match.take(seat, h, p && rolled(p, spots[h], rules));
+      taken = 0;
+      catchUp();
       loaded = true;
       if (me !== null) fill();
       const { h, over, rows } = match.state();
@@ -144,6 +152,7 @@ export function createMatchPage({ play, arrived, moved, ended }) {
     },
     /** Brings up the seat whose turn it is. Until then the ball on screen keeps its color. */
     next() {
+      catchUp();
       [up, lit] = [me ?? match.turn(), null];
       shown = new Set();
     },

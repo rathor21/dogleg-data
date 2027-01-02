@@ -195,7 +195,10 @@ export function withDepth(canvas, flat) {
     }
     const clear = (frame.phase === "aim" || frame.theirs) && deep.settled();
     if (clear) flat.draw(frame);
-    else flat.wipe();
+    else {
+      flat.wipe();
+      if (frame.others) flat.beside(frame, deep.cam); // friends' balls lie over the 3D picture, by its own camera
+    }
   }
 
   function time(now) {
@@ -259,7 +262,7 @@ export function withDepth(canvas, flat) {
         if (owed || (frame.phase === "aim" && !deep.settled())) loop();
         else paint(now);
       }
-      meter?.();
+      if (!rolls(frame)) meter?.(); // its own lists would count as the roll's
     },
   };
   return view;

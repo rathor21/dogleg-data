@@ -65,18 +65,14 @@ export function watch({ scene, path, holed, cup, look, alive, next, over, heard 
   let all = 0; // steps since the balls left, past the end of this one too
   let q = 0, pace = 1, before = null, cut = false, fall = 0, rattled = false;
 
-  /** The balls beside this one. One that has dropped is gone. */
-  const beside = () => others.filter((o) => !o.holed || all < o.path.length - 1).map((o) => {
-    const j = Math.min(o.path.length - 1, Math.floor(all)), a = o.path[j], b = o.path[Math.min(o.path.length - 1, j + 1)], w = Math.min(1, all - Math.floor(all));
-    return { at: [a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w], ball: o.ball };
-  });
+  const beside = others.length ? { balls: others, step: 0 } : undefined; // one object for the whole putt
 
   function draw() {
-    const more = others.length ? { others: beside() } : null;
+    if (beside) beside.step = all;
     const here = at(q), u = Math.min(1, q / n * 1.5); // the 2D view's zoom ends well before the ball does
-    if (fall) scene.draw({ phase: "cup", at: cup, trail: path, step: q, falls: true, drop: Math.min(1, fall), ...more });
-    else if (cut) scene.draw({ phase: "cup", at: here, trail: path, step: q, falls: holed, drop: null, ...more });
-    else scene.draw({ phase: "roll", at: here, trail: path, step: q, falls: holed, upTo: Math.floor(q) + 1, zoom: 1 + PACE_ZOOM * u * u * (3 - 2 * u), focus: here, ...more });
+    if (fall) scene.draw({ phase: "cup", at: cup, trail: path, step: q, falls: true, drop: Math.min(1, fall), others: beside });
+    else if (cut) scene.draw({ phase: "cup", at: here, trail: path, step: q, falls: holed, drop: null, others: beside });
+    else scene.draw({ phase: "roll", at: here, trail: path, step: q, falls: holed, upTo: Math.floor(q) + 1, zoom: 1 + PACE_ZOOM * u * u * (3 - 2 * u), focus: here, others: beside });
   }
 
   next(function step(t) {
