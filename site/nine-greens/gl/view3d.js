@@ -409,7 +409,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
   function drawFlag(q) {
     const at = use("flag");
     gl.uniform3f(at.uSize, flag.tall, flag.wide, Math.max(0.0095, q / cam.k));
-    gl.uniform3fv(at.uTint, tint.flag);
+    gl.uniform3fv(at.uTint, frame.flag ? rgb(frame.flag) : tint.flag);
     paint(shapes.flag, gl.TRIANGLES, shapes.flagCount);
   }
   function drawBall(inside) {
