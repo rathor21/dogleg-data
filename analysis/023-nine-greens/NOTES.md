@@ -147,3 +147,17 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 - Not covered: `nine.css` and the files in `data/` carry no hash.
 - The levels fold: the sum, then the table, then the two other paragraphs, so the 11 to 15 row shows at 390 x 844. The columns stand at least 11 px apart from 320 px up, and no phone scrolls the table.
 - The share box held sideways: the picture on the left, the buttons on the right.
+
+## Play your friends, 2027-01-01
+
+- Sunny: friends should be able to play each other, one to one and in a group chat. A stranger online waits until more people play.
+- **What was missing:** a shared score already carries the sender's card, but only the friend learns who won. A group of two closes that gap, so a challenge and a group chat are one thing with one link.
+- **What a board costs.** The first version joined the members to `rounds`, 219 rows for a board of eight. Boards, not rounds, then set how many people the free plan holds: 9,900 rounds a day, down from 30,437. Measured on D1, in order: one seek a day 148, the cards in the member's row 20, no sort in SQL 12, two seeks joined 10. One row a member is the floor. The cards are a copy, so `groups.test.mjs` plays 12 random histories and compares each board with `rounds`.
+- **Permission calls** were the next limit. A browser asks before each JSON call to another host, and never for `text/plain`.
+- **One owner for who is in what.** The first page kept it in four places and let `/round` and `/groups` both write it. A reviewer found ten faults, most from that: a late answer undid a join, a second tab kept a group it had left, a deletion left its board. Now the browser's list is the truth, only an answer about groups writes it, and the calls go one at a time.
+- **Who won is worked out on the page**, from the cards the service sends. The page ships with a merge and the service needs a deploy by hand, so the rules that may change sit on the page's side.
+- **The page waits for the service.** It offers groups once `/round` answers with `groups`. Merged before the deploy, it shows nothing new. Codes kept by the service also bring a player's groups back after Safari clears the browser.
+- **Found by the check:** the board can arrive before the greens do, and the first version stopped on a round that was not there yet.
+- Names are escaped on the page and limited by the service. The check has a service that sends HTML as a name.
+- Not built: playing a stranger, removing a member, a board that refreshes while it is on screen, messages when somebody plays. The chat does the last one.
+- Not verified: a real iPhone, the share sheet, and a link opened inside the browsers of iMessage, WhatsApp or Instagram. Those keep a memory of their own, so a player may be a stranger there until they join again.

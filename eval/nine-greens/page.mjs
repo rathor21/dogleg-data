@@ -67,12 +67,12 @@ export async function openBrowser(root = HERE, { args = [], extra = {} } = {}) {
     port,
     async close() { for (const b of Object.values(started)) await (await b).close(); server.close(); server.closeAllConnections(); },
     /**
-     * A visitor with a browser of their own. `day` sets the clock to noon there, `kept` is what the browser remembers, `service` answers a round
-     * sent to the score service (then the page believes it is on doglegdata.com). `blocked` shuts the storage. `before` is a script for the page.
+     * A visitor with a browser of their own. `day` sets the clock to noon there, `kept` is what the browser remembers, `service` answers a call
+     * to the score service, given its body and its path (then the page believes it is on doglegdata.com). `blocked` shuts the storage. `before` is a script for the page.
      */
     async visitor({ size = "phone", day, kept = null, service = null, blocked = false, still = false, before = "", slow = 0 } = {}) {
       const [width, height, touch] = Array.isArray(size) ? size : SIZES[size], context = await (await browser(!touch)).createBrowserContext(), page = await context.newPage();
-      const v = { page, touch, width, height, errors: [], sent: [], base: service ? "http://doglegdata.com" : `http://127.0.0.1:${port}`, close: () => context.close() };
+      const v = { page, touch, width, height, errors: [], sent: [], asked: [], base: service ? "http://doglegdata.com" : `http://127.0.0.1:${port}`, close: () => context.close() };
       page.on("pageerror", (e) => v.errors.push(String(e.message ?? e)));
       page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|ERR_NAME_NOT_RESOLVED/.test(m.text())) v.errors.push(m.text()); });
       await (await page.createCDPSession()).send("Emulation.setFocusEmulationEnabled", { enabled: true }); // several pages run side by side, each as if on top
@@ -86,10 +86,14 @@ export async function openBrowser(root = HERE, { args = [], extra = {} } = {}) {
         }
         if (!/^https:\/\/scores\.doglegdata\.com/.test(r.url())) return r.continue().catch(() => {});
         const headers = { "access-control-allow-origin": v.base, "access-control-allow-credentials": "true", "access-control-allow-headers": "content-type", "access-control-allow-methods": "POST" };
-        if (r.method() === "OPTIONS") return r.respond({ status: 204, headers });
+        if (r.method() === "OPTIONS") {
+          v.asked.push(new URL(r.url()).pathname); // the browser asks before it sends
+          return r.respond({ status: 204, headers });
+        }
         const body = JSON.parse(r.postData() ?? (await r.fetchPostData()) ?? "null");
-        v.sent.push({ path: new URL(r.url()).pathname, body });
-        const answer = service?.(body);
+        const { pathname } = new URL(r.url());
+        v.sent.push({ path: pathname, body });
+        const answer = await service?.(body, pathname);
         return r.respond(answer ? { status: 200, headers, contentType: "application/json", body: JSON.stringify(answer) } : { status: 500, headers, body: "" });
       });
       let clock = null;
