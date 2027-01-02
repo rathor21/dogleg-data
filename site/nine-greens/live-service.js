@@ -5,6 +5,7 @@ import { newCode } from "./groups.js";
 const HOST = "live.doglegdata.com", OURS = ["doglegdata.com", "www.doglegdata.com"], VERSION = 1;
 const ASK_MS = 3000; // for the answer to "are you up?"
 const PING_MS = 15000, SILENT_MS = 8000; // how often a quiet line is tried, and how long an answer may take
+const RECEIPT_MS = 4000; // the same right after a frame of ours
 const AGAIN_MS = [300, 1000, 2000, 4000, 8000]; // before each try to come back
 const NO = 4000; // the server's own close. Coming back would change nothing
 
@@ -51,16 +52,17 @@ export function connect({ code, day, heard, line = () => {}, over = () => {} }) 
   const send = (frame) => {
     if (ws?.readyState !== WebSocket.OPEN) return false;
     ws.send(JSON.stringify(frame));
+    watch(0, RECEIPT_MS); // a putt that went into a dead line goes out again in seconds
     return true;
   };
   /** A phone that changes from Wi-Fi to its carrier keeps a dead line that looks open. So a quiet one is tried. */
-  function watch(ms = PING_MS) {
+  function watch(ms = PING_MS, wait = SILENT_MS) {
     clearTimeout(quiet);
     const mine = ws;
     quiet = setTimeout(() => {
       if (mine !== ws || mine.readyState !== WebSocket.OPEN) return;
       mine.send("ping");
-      quiet = setTimeout(() => lost(mine), SILENT_MS);
+      quiet = setTimeout(() => lost(mine), wait);
     }, ms);
   }
   function lost(mine) {
@@ -79,7 +81,6 @@ export function connect({ code, day, heard, line = () => {}, over = () => {} }) 
     mine.onopen = () => {
       if (mine !== ws) return mine.close();
       send({ t: "hi", v: VERSION, day, key });
-      watch();
     };
     mine.onmessage = ({ data }) => {
       if (mine !== ws) return;
