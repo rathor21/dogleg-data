@@ -29,6 +29,8 @@ const SCREENS = [
   { name: "a good result", kind: "result", memory: played("regular", "111121121", -4) },
   { name: "a poor result", kind: "result", memory: played("regular", "333222333", 31) },
   { name: "a result of The Major", kind: "result", query: "?m=major", memory: played("major", "222122212", 8) },
+  { name: "a win over a friend", kind: "result", query: `?d=${today}&c=222222221`, memory: played("regular", "212122212", 15) },
+  { name: "a loss to a friend", kind: "result", query: `?d=${today}&c=112122121`, memory: played("regular", "212122212", 15) },
   { name: "an example round", kind: "result", query: "?r=222222222", example: true },
 ];
 

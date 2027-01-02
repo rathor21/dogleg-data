@@ -136,6 +136,16 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - The score service gets none of this. The fold on friends' links says what a link holds.
 - The checks: `site/nine-greens/tests/theirs.test.mjs` and `scripts/design/nine-greens-friend-check.mjs`.
 
+**Proposed 2027-01-02, for the evaluator to accept or change**: the result answers a friend ([#317](https://github.com/rathor21/dogleg-data/issues/317)).
+
+- After a friend's nine or Major, in a round that counts today, the big button says "Rub it in" for a win, "Ask for a rematch" for a loss and "Settle it" for a tie. "Share my score" stands under it, quiet, with the words, the link and the picture it has without a friend. The clip stands beside it at the same height, and the keyboard goes in the order of the screen. The next games show whole on a 393 by 715 screen.
+- A win sends both totals and the player's own link. The picture says "I won, 15 to 17" in the place of the golfer.
+- A loss or a tie opens a run of Sudden Death, and its board says "Send the rematch" once a putt is holed. The link is the one a dare sends, so both get the same putts. Like a friend's dare, the run leaves today's run waiting, and the board then offers "Play today's run". The words never claim a win the player did not have.
+- A replay, an older day, an example, a famous putt and the player's own link keep the old button.
+- The tap on a rematch counts as no share. The rematch sent counts as `run-dare`, and the quiet button as `share-plain`.
+- Nothing is stored. A reload in the middle of the run forgets the rematch.
+- The checks: `site/nine-greens/tests/answer.test.mjs` and `scripts/design/nine-greens-answer-check.mjs`.
+
 **Proposed 2027-01-02, for the evaluator to accept or change**: a shared score says itself in the chat ([#318](https://github.com/rathor21/dogleg-data/issues/318)).
 
 - A shared score links to a page that says it: `/nine-greens/beat/<putts>/` for 9 to 30 putts in a nine or The Major, `beat/famous-<putts>/` for 1 to 9 on a famous putt, and `beat/sudden-<made>/` for 1 to 28 in a row. What follows the question mark is as before. `BEAT` in `greens.js` lists them. Past 30 putts, and for a run of none, the link goes to `/nine-greens/` itself.

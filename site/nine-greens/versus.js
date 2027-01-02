@@ -88,7 +88,7 @@ export function duel(mine, theirs) {
   if (!a || !b || a.length !== b.length) return null;
   const [you, friend] = [sum(a), sum(b)], by = Math.abs(you - friend), winner = you < friend ? "you" : you > friend ? "friend" : "tie";
   const won = a.filter((n, i) => n < b[i]).length, lost = a.filter((n, i) => n > b[i]).length, even = a.length - won - lost;
-  const line = winner === "tie" ? `All square at ${count(you, "putt")}` : `${winner === "you" ? "You won" : "Your friend won"} by ${count(by, "putt")}`;
+  const line = winner === "tie" ? `All square at ${count(you, "putt")}` : `You ${winner === "you" ? "won" : "lost"} by ${by}`;
   return { winner, by, you, friend, won, lost, even, line, html: duelHtml({ a, b, you, friend, won, lost, even, line, winner }) };
 }
 

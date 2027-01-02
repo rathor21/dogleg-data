@@ -1,5 +1,6 @@
 // Sudden Death: hole a putt and the next one is a foot longer, miss and the run is over. The first run of a day is the same for everybody.
 // Which putts a run has, what real golfers would hole from the same lengths, the link that dares a friend, and the words. No page access. play.js runs it and run.js shows how it ended.
+import { rematch } from "./answer.js";
 import { FT, beatLink, dayName, dayNumber, onePuttPct } from "./greens.js";
 import { readPulls } from "./theirs.js";
 
@@ -32,9 +33,10 @@ export const waits = (kept, today) => !kept || kept.d < today || (kept.d === tod
 /**
  * The run that opens: { d, seed, made, daily }, from the greens of `d`, with `made` putts in already. A friend's comes first, then today's while it waits,
  * then any. A friend's link to today's run is today's run: on any other terms it would be free practice on the same putts.
+ * The run that sets the number of a rematch is a dare too, so it leaves today's waiting.
  */
 export function nextRun({ dare, kept, today }) {
-  const first = daySeed(today), daily = waits(kept, today) && (!dare || (dare.d === today && dare.seed === first));
+  const first = daySeed(today), daily = waits(kept, today) && !rematch() && (!dare || (dare.d === today && dare.seed === first));
   return { d: dare?.d ?? today, seed: dare?.seed ?? (daily ? first : newSeed()), made: daily && kept?.d === today ? kept.made : 0, daily };
 }
 
@@ -95,7 +97,7 @@ export function versus(made, theirs) {
 
 // ---------------------------------------------------------------- the words
 
-export const status = (dare) => (dare ? `<b>A friend holed ${dare.made} in a row.</b> Beat that.` : "");
+export const status = (dare) => (dare ? `<b>A friend holed ${dare.made} in a row.</b> Beat that.` : rematch() ? "<b>Rematch.</b> Your friend gets these same putts." : "");
 export const inRow = (n) => `${n} in a row`;
 export const outFrom = (k) => `Out from ${LADDER[k]} feet.`;
 /** How far a Tour pro gets, in whole putts either side of inARow(). */

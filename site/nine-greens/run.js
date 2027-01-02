@@ -1,5 +1,6 @@
 // The board after a run of Sudden Death: how many in a row, the player's best, a Tour pro and a friend, and the way back in.
 // sudden.js has the rules and the numbers. The button to go again is the big one, since that is what the player came to this screen for.
+import { askRematch, rematch } from "./answer.js";
 import { prizeOf } from "./prize.js";
 import { reveal } from "./reveal.js";
 import { openShare } from "./share.js";
@@ -46,11 +47,12 @@ export function showRun({ made, best, isBest, dare, daily, waits, seed, day, ope
   $("run-duel").classList.toggle("is-won", Boolean(dare) && made > dare.made);
   fill("run-prize", prizeOf({ state, was: { ...state, sudden: before }, next: false }).html);
   const run = { d: day, seed, made, pull, daily };
-  offer = { text: dareText(run), link: dareLink(run), card: { mode: "sudden", made, day: dayWords(day), course: null, greens: [green] } };
+  const back = made > 0 && rematch(); // a run of none has no number to beat, so the rematch waits for the next one
+  offer = { text: back ? `${back}\n${dareLink(run)}` : dareText(run), link: dareLink(run), card: { mode: "sudden", made, day: dayWords(day), course: null, greens: [green] } };
   $("run-dare").dataset.copy = offer.text;
-  $("run-dare").textContent = made ? "Dare a friend" : "Send it to a friend";
+  $("run-dare").textContent = back ? "Send the rematch" : made ? "Dare a friend" : "Send it to a friend";
   $("run-new").textContent = waits ? "Play today's run" : "Play new putts";
-  $("run-new").hidden = !dare;
+  $("run-new").hidden = !dare && !(rematch() && waits);
   $("run-today").hidden = !open;
 }
 
@@ -59,10 +61,13 @@ export function revealRun(made, landed) {
   reveal($("run"), { counter: $("run-made"), sums: Array.from({ length: made }, (_, i) => i + 1), landed });
 }
 
-/** `again(fresh)` starts a run, and without the friend's putts when `fresh`. `today()` opens today's nine. */
+/** `again(fresh)` starts a run, and without the friend's putts or a rematch when `fresh`. `today()` opens today's nine. */
 export function wireRun({ again, today }) {
   $("run-again").addEventListener("click", () => again(false));
-  $("run-new").addEventListener("click", () => again(true));
+  $("run-new").addEventListener("click", () => {
+    askRematch("");
+    again(true);
+  });
   $("run-today").addEventListener("click", (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();

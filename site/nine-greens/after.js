@@ -1,6 +1,7 @@
 // The screen after a round: the red tile, the golfer, sharing, what to play next, and how the round did against a friend and against everyone.
 // docs/design/game-rules.md, "The result screen", says what may stand on it. The rest goes in the More fold.
 import { golferFor } from "./album.js";
+import { answerTo, askRematch } from "./answer.js";
 import { RULES, dayEntry, rankLine, rulesFor, shareLink, shareText, topShare } from "./greens.js";
 import { setClip } from "./clip.js";
 import { stopsPicture } from "./maps.js";
@@ -71,16 +72,26 @@ export function showResult({ mode, day, course, nine, round, example, standing, 
   const sent = standing ? { scores: standing.s, missFt: standing.missFt, rules: standing.rules } : { scores, missFt, rules };
   const told = V.result({ mode, scores: sent.scores, missFt: sent.missFt, course, shift: nine.shift, famous, rules: sent.rules });
   const like = famous ? null : golferFor(told.number, day, mode, sent.scores);
-  $("share").textContent = standing ? `Share today's score: ${sum(sent.scores)}` : "Share my score";
+  // A friend's nine gets an answer, when the round is today's and counts. One famous putt is too short for one: the link may be the player's own.
+  const answer = match && !famous && !note && !round.again ? answerTo(match, { mode, day: V.dayWords(day) }) : null;
+  askRematch("");
+  $("share").textContent = answer ? answer.button : standing ? `Share today's score: ${sum(sent.scores)}` : "Share my score";
   const top = standing || !round.rank || mixedDay(day) ? null : topShare(putts, round.rank.totals);
   // A friend's page rolls these by the rules of the day.
   const pulls = example || sent.rules.plays !== rulesFor(day).plays ? "" : pullsOf(standing ? standing.holes ?? [] : round.holes);
-  setShare({
+  const offer = {
     card: { mode, day: V.dayWords(day), course: famous?.course ?? course, scores: sent.scores, ...told, top, famous: nine.famous, greens: nine.holes, like: like?.name ?? null },
     text: shareText(mode, sent.scores, day, sent.missFt, course, nine.shift, like?.name ?? null, top, nine.famous, sent.rules) + pulls, // the link is its last line
     link: shareLink(mode, day, sent.scores) + pulls,
-  });
+  };
+  setShare(offer, answer && (answer.rematch ? () => startRematch(answer.rematch) : { card: { ...offer.card, won: answer.picture }, text: `${answer.text}\n${offer.link}`, link: offer.link }));
   setClip({ mode, nine, holes: example ? [] : standing ? standing.holes ?? [] : round.holes, rules: sent.rules, day: V.dayWords(day), tint, link: shareLink(mode, day, sent.scores) + pulls });
+}
+
+/** Off to the run that sets the number, as if the player had tapped Sudden Death in the row of games. */
+function startRematch(words) {
+  askRematch(words);
+  $("onward").querySelector('[data-mode="sudden"]').click();
 }
 
 /** The result on screen arrives in beats. `landed` runs with the red tile. */
@@ -125,6 +136,7 @@ export function tick({ calendar, rows, today, mode }) {
 // In the order they are offered. Each picture is drawn in the color of its button.
 const draw = (path) => `<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
 const CLOCK = draw('<circle cx="24" cy="24" r="18"/><path d="M24 13v11l8 5"/>');
+const MEDAL = draw('<path d="M16 4l8 14 8-14"/><circle cx="24" cy="31" r="12"/>');
 const FLAG = draw('<path d="M19 38V7l17 8-17 8" fill="currentColor"/><ellipse cx="21" cy="40" rx="14" ry="4"/>');
 /** The streak on the board, as in the trophy room and on the home page. */
 const FLAME = '<svg viewBox="0 0 100 120" aria-hidden="true"><path d="M54 3C58 26 92 38 92 76A42 42 0 0 1 8 76C8 56 20 48 24 28C35 33 40 42 40 51C50 41 57 24 54 3Z" fill="#f6b3c6"/><path d="M52 36C55 51 79 58 79 82A29 29 0 0 1 21 82C21 69 29 63 32 51C38 55 41 60 42 66C49 59 53 48 52 36Z" fill="#fff"/></svg>';
@@ -156,9 +168,9 @@ export function showNext({ memory, calendar, famous, rows, mode, day, today, exa
 
   const state = { list, before, calendar, famous, met: memory.met, sudden: memory.settings.sudden, today };
   const was = news && !round.again ? stateBefore(state, { d: day, m: mode }) : null;
-  const { html, news: won } = now ? prizeOf({ state, was }) : { html: "", news: "" };
+  const { html, news: won, count } = now ? prizeOf({ state, was }) : { html: "", news: "" };
   fill("prize", html);
-  fill("won", won);
+  fill("won", won && !$("duel-line").hidden ? `${MEDAL}<span aria-hidden="true">+${count}</span><span class="sr-only">${won}</span>` : won); // the line over the board has the words there
   const miss = now && mode === "regular" && !round.again ? newMissLine(list, today) : ""; // what the trophy room says of the last rounds, on the day it changes
   fill("new-miss", miss && `These days: <b>${miss}</b>`);
 

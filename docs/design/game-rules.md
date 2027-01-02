@@ -38,7 +38,7 @@ What a player sees after the last putt, top to bottom. Nothing else goes here.
 1. The handicap, in the red tile, with the nickname and its one joke. A streak burns in a flame beside it, and "2 new medals!" sits on the edge of the board when the round won some.
 2. The putts, and the nine holes as a row of tiles.
 3. **You putted like** and a famous name.
-4. **Share**, the one big button, with the video of the best putt and a small one to the trophy room beside it.
+4. **Share**, the one big button, with the video of the best putt and a small one to the trophy room beside it. After a friend's nine the big button answers that friend, and **Share my score** is the quiet one under it.
 5. Friends, if the player is in a group or came from a friend's link.
 6. When the next course comes: the hours left, and that it is new every day.
 7. What is next: today's games not played yet, one tap each. On a phone it shows without a scroll (Sunny, 2027-01-02).
