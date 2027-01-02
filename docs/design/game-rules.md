@@ -87,7 +87,7 @@ Simple on screen does not mean loose underneath. These are what make the game fa
 
 ## Voice
 
-A funny friend in the group chat. Short, cocky, kind to the player. Jokes are about golf and never about the person. No em dashes.
+The guy in the group chat who gives you grief because he likes you. Short, dry, cocky. Aim at the putt, the excuse and your buddies: "Nobody was giving you that one." A good putt gets its due, and a miss gets a word or two and the next putt. Jokes are about golf and never about who the player is. Nothing cute, no puns, no swearing, no em dashes. The rest is in the [brand spec](../../Dogleg_Data_Brand_Spec.md#3-voice).
 
 ## The check
 
