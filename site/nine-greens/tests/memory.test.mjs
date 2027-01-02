@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 
-import { KEY, freshRound, openMemory, readMemory } from "../memory.js";
+import { KEY, RUN_PUTTS, freshRound, openMemory, readMemory } from "../memory.js";
 import { missFeet, stats } from "../record.js";
 import { extraOf, forgetScores, sendRound } from "../service.js";
 
@@ -553,4 +553,86 @@ test("the golfers met never go to the server", async () => {
     globalThis.fetch = was;
     if (was2 === undefined) delete globalThis.location; else globalThis.location = was2;
   }
+});
+
+// ---------------------------------------------------------------- today's run of Sudden Death
+
+const NOW = "20270105";
+/** Holes `n` putts of the run of a day. */
+const holes = (m, n, d = NOW) => { for (let made = 0; made < n; made++) assert.equal(m.puttDaily(d, made, true), true); };
+
+test("today's run is there after a reload, at the putt it was at, and then over", () => {
+  store({ sudden: 2 });
+  holes(openMemory(), 3);
+  assert.deepEqual(openMemory().settings.daily, { d: NOW, made: 3, out: false, before: 2 });
+  assert.equal(openMemory().puttDaily(NOW, 3, false), true);
+  assert.deepEqual(openMemory().settings.daily, { d: NOW, made: 3, out: true, before: 2 });
+});
+
+test("the first try at today's run stands", () => {
+  const m = openMemory();
+  holes(m, 1);
+  m.puttDaily(NOW, 1, false);
+  const first = stored();
+  for (const [made, holed] of [[0, true], [0, false], [1, true], [1, false], [2, true]]) assert.equal(openMemory().puttDaily(NOW, made, holed), false);
+  assert.deepEqual(stored().daily, first.daily);
+});
+
+test("a second tab that is behind writes nothing, and one that is level goes on", () => {
+  const a = openMemory(), b = openMemory();
+  holes(a, 2);
+  assert.equal(b.puttDaily(NOW, 0, false), false); // its first putt, with the run on its third
+  assert.equal(b.puttDaily(NOW, 1, true), false);
+  assert.deepEqual(stored().daily, { d: NOW, made: 2, out: false, before: 0 });
+  assert.deepEqual([0, 1, 2, 3].map((n) => b.atDaily(NOW, n)), [false, false, true, false]);
+  assert.equal(b.puttDaily(NOW, 2, false), true);
+  assert.equal(b.atDaily(NOW, 2), false);
+  assert.equal(a.puttDaily(NOW, 2, true), false); // out in the other tab
+  assert.equal(stored().daily.out, true);
+});
+
+test("a new day takes the place of an old one, and never the other way around", () => {
+  const m = openMemory();
+  holes(m, 2, "20270104");
+  assert.equal(m.puttDaily(NOW, 2, true), false); // a run of today starts at its first putt
+  assert.equal(m.puttDaily(NOW, 0, true), true);
+  assert.equal(m.puttDaily("20270104", 2, false), false); // the clock went back
+  assert.deepEqual(stored().daily, { d: NOW, made: 1, out: false, before: 2 });
+});
+
+test("holing the last putt ends today's run", () => {
+  holes(openMemory(), RUN_PUTTS);
+  assert.deepEqual(openMemory().settings.daily, { d: NOW, made: RUN_PUTTS, out: true, before: 0 });
+});
+
+test("a page closed in mid-roll still has its best run", () => {
+  holes(openMemory(), 4); // the page writes the best when the ball has stopped
+  assert.equal(openMemory().settings.sudden, 4);
+  assert.equal(openMemory().puttDaily("20270106", 0, false), true);
+  assert.deepEqual([openMemory().settings.sudden, openMemory().settings.daily.before], [4, 4]);
+});
+
+test("a damaged run reads as none", () => {
+  const good = { d: NOW, made: 3, out: false, before: 2 };
+  assert.deepEqual(readMemory({ daily: good }).daily, good);
+  assert.deepEqual(readMemory({ daily: { ...good, more: "<b>" } }).daily, good);
+  for (const daily of [undefined, null, 7, "x", [], {}, { ...good, d: "20270231" }, { ...good, d: 20270105 }, { ...good, made: -1 }, { ...good, made: 2.5 }, { ...good, made: "3" }, { ...good, made: RUN_PUTTS + 1 }, { ...good, made: RUN_PUTTS }, { ...good, out: 1 }, { ...good, before: undefined }]) assert.equal(readMemory({ daily }).daily, null, JSON.stringify(daily));
+});
+
+test("Delete my scores takes today's run, and a run under way in another tab does not bring it back", () => {
+  const m = openMemory(), other = openMemory();
+  holes(m, 3);
+  m.clear();
+  assert.equal(openMemory().settings.daily, null);
+  assert.equal(openMemory().settings.sudden, 0);
+  assert.equal(other.puttDaily(NOW, 3, true), false);
+  assert.equal(openMemory().settings.daily, null);
+});
+
+test("today's run is kept with the storage blocked", () => {
+  broken = "blocked";
+  const m = openMemory();
+  holes(m, 2);
+  assert.equal(m.puttDaily(NOW, 2, false), true);
+  assert.deepEqual(m.settings.daily, { d: NOW, made: 2, out: true, before: 0 });
 });

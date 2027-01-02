@@ -1,5 +1,5 @@
-// Sudden Death: hole a putt and the next one is a foot longer, miss and the run is over. Which putts a run has, what real golfers would hole
-// from the same lengths, the link that dares a friend, and the words. No page access. play.js runs it and run.js shows how it ended.
+// Sudden Death: hole a putt and the next one is a foot longer, miss and the run is over. The first run of a day is the same for everybody.
+// Which putts a run has, what real golfers would hole from the same lengths, the link that dares a friend, and the words. No page access. play.js runs it and run.js shows how it ended.
 import { FT, dayName, dayNumber, onePuttPct } from "./greens.js";
 import { readPulls } from "./theirs.js";
 
@@ -21,6 +21,25 @@ function dice(seed) {
 }
 
 export const newSeed = (random = Math.random) => 1 + Math.floor(random() * MOST_SEED);
+
+// ---------------------------------------------------------------- today's run
+
+/** What deals the first run of a day, in every browser. */
+export const daySeed = (day) => newSeed(dice(dayNumber(day)));
+
+/** Whether today's run still waits. `kept` is memory.js's { d, made, out }, the first run of the latest day it was played, or null. One kept for a later day means the clock went back, and that day's first try stands. */
+export const waits = (kept, today) => !kept || kept.d < today || (kept.d === today && !kept.out);
+
+/**
+ * The run that opens: { d, seed, made, daily }, from the greens of `d`, with `made` putts in already. A friend's comes first, then today's while it waits,
+ * then any. A friend's link to today's run is today's run: on any other terms it would be free practice on the same putts.
+ */
+export function nextRun({ dare, kept, today }) {
+  const first = daySeed(today), daily = waits(kept, today) && (!dare || (dare.d === today && dare.seed === first));
+  return { d: dare?.d ?? today, seed: dare?.seed ?? (daily ? first : newSeed()), made: daily && kept?.d === today ? kept.made : 0, daily };
+}
+
+// ---------------------------------------------------------------- the putts
 
 /** The course files a run is dealt from: both nines of the day. */
 export const ninesOf = (entry) => [...new Set([entry.regular, entry.major])];
@@ -61,9 +80,10 @@ export function readDare(search, launch, today) {
 
 export const dareLink = ({ d, seed, made, pull = "" }) => `${LINK}?m=sudden${made ? `&d=${d}&s=${seed}&b=${made}${pull && `&p=${pull}`}` : ""}`;
 
-/** What the button shares. A run of none dares nobody, so its link only opens the game. */
+/** What the button shares. A run of none dares nobody, so its link only opens the game, and there today's run waits for a friend as well. */
 export function dareText(run) {
-  const { made } = run, pro = inARow("tour");
+  const { made, daily } = run, pro = inARow("tour");
+  if (daily) return `Today's Sudden Death: ${made ? inRow(made) : `I missed the first one, from ${FIRST_FT} feet`}.\nSame putts for everyone. Your turn:\n${dareLink(run)}`;
   const line = made > pro ? PRO : "Each putt is a foot longer. Miss and you're out.";
   return `Sudden Death on Nine Greens: ${made ? `I holed ${made} in a row` : "I missed the first one, from 3 feet"}.\n${line}\n${made ? "Same putts, your turn:" : "Your turn:"}\n${dareLink(run)}`;
 }
