@@ -339,6 +339,7 @@ test("practice on any day, another day and a replay each count as their own kind
     await playHole(page);
     await press(page, "#next");
   }
+  await press(page, "#more > summary"); // the replay stands in the fold
   await press(page, "#again");
   await page.waitForFunction(() => document.getElementById("play").dataset.phase === "aim");
   await playHole(page);

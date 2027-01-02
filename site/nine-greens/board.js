@@ -1,6 +1,5 @@
 // The parts around the view: the sign with the course and the hole, the card of holes, the story before a famous putt.
 import { flip } from "../assets/js/dd.js";
-import { PLACES } from "./places.js";
 import { ARROW, MOST_ARROWS } from "./slopes.js";
 import * as V from "./view.js";
 
@@ -15,8 +14,6 @@ export function showSign({ mode, k, hole }) {
   $("sign-course").classList.toggle("is-long", s.course.length > 18);
   $("hole-said").textContent = `${s.word} ${s.number}, ${s.course}. `;
   if (was && was !== s.course) flip($("sign-course").parentElement);
-  $("hole-cap").innerHTML = V.keep(`${hole.famous ? `The ${V.nth(hole.number)} at ${s.course}` : `Hole ${hole.number}`}, par ${hole.par}, about ${Math.round(hole.yards / 5) * 5} yards.`);
-  $("fact").textContent = hole.famous ? "We set the ball and the hole from reports of the putt." : PLACES[s.course]?.fact ?? "";
 }
 
 /** The gauge beside the length: arrows up or down as on the green, as many and in the same color, and a word. `climb` is from slopes.js. None for a level putt. */

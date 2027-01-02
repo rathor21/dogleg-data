@@ -19,9 +19,9 @@ export function streakPanel(s, today) {
   const now = dayNumber(today), played = new Set(s.days), open = !played.has(now), week = Array.from({ length: 7 }, (_, i) => now - 6 + i);
   const line = !s.streak ? "Play today to light it." : s.saved ? "Saved your streak. One miss is free." : open ? `Play today to make it ${s.streak + 1}.` : s.streak === 1 ? "It's lit. See you tomorrow." : "See you tomorrow.";
   const on = week.filter((d) => played.has(d)).map((d) => WEEKDAYS[d % 7]);
-  const dots = week.map((d) => `<li class="${played.has(d) ? "is-played" : ""}${d === now ? " is-today" : ""}"><svg viewBox="0 0 32 32">${played.has(d) ? `<circle cx="16" cy="16" r="15" fill="#0c5239"/>${CHECK}` : '<circle cx="16" cy="16" r="13.5" fill="#fff" stroke="#0c5239" stroke-width="2"/>'}</svg>${WEEKDAYS[d % 7].charAt(0)}</li>`).join("");
+  const dots = week.map((d) => `<span class="${played.has(d) ? "is-played" : ""}${d === now ? " is-today" : ""}"><svg viewBox="0 0 32 32">${played.has(d) ? `<circle cx="16" cy="16" r="15" fill="#0c5239"/>${CHECK}` : '<circle cx="16" cy="16" r="13.5" fill="#fff" stroke="#0c5239" stroke-width="2"/>'}</svg>${WEEKDAYS[d % 7].charAt(0)}</span>`).join("");
   return `<div class="streak-card"><p class="flame${s.streak ? "" : " is-out"}">${FLAME(s.streak > 0)}${s.streak ? `<b class="${s.streak > 99 ? "is-long" : ""}">${s.streak}</b>` : ""}</p>` +
-    `<div><h3>${s.streak ? "Day streak" : "Start a streak"}</h3><p>${line}</p><ol class="week" role="img" aria-label="The last seven days. Played: ${on.length ? on.join(", ") : "none"}.">${dots}</ol></div></div>`;
+    `<div><h3>${s.streak ? "Day streak" : "Start a streak"}</h3><p>${line}</p><div class="week" role="img" aria-label="The last seven days. Played: ${on.length ? on.join(", ") : "none"}.">${dots}</div></div></div>`;
 }
 
 /** The one prize to go for. `prize` is what nextPrize() gave. */

@@ -9,6 +9,7 @@ Run it again after any change to greens.py or to site/nine-greens/data/. It writ
   results/sudden.csv      putts in a row a real golfer holes from 3 feet on, a foot longer each time, for the Tour and handicaps 0 to 30
   results/count.csv       random putts on the shipped greens by the newest rules, holed by the count and holed aimed at the cup
   results/daily.csv       the same for the first putts on holes 1 to 8 of every regular nine, at the pace Practice teaches
+  results/real_greens.csv the green with the most rise on each course's front nine, for site/real-greens/: its survey heights, its rise and its survey
   results/published.json  what the page prints for each browser scenario in eval/nine-greens/cases.json, on launch day
   site/nine-greens/tests/parity_fixture.json   rows that tests/parity.mjs replays against greens.js
 
@@ -426,6 +427,23 @@ def in_a_row(who):
     return total
 
 
+def real_green_rows():
+    """One row a course: the green of its front nine with the most rise. The survey has a height for each meter, so the heights are the
+    points of a 1 m lattice on the green. The rise is over our own 0.5 m points, after smoothing."""
+    out = []
+    for name in (n for n in nine_names() if n.endswith("-front") and not n.startswith("mix-")):
+        nine, best = g.load_nine(path(name)), None
+        for k, h in enumerate(nine["holes"]):
+            spots = [(i, j) for j in range(h["ny"]) for i in range(h["nx"]) if g.on_green(h, h["x0"] + i * h["step"], h["y0"] + j * h["step"])]
+            z = [h["z_mm"][j * h["nx"] + i] for i, j in spots]
+            row = (max(z) - min(z), k, sum(i % 2 == 0 and j % 2 == 0 for i, j in spots))
+            best = row if best is None or row[0] > best[0] else best
+        rise, k, count = best
+        s = nine["surveys"][0]
+        out.append((name.removesuffix("-front"), nine["course"], k, nine["holes"][k]["number"], count, half_up(rise / 25.4), s["dataset"], s["flown"]))
+    return out
+
+
 def main():
     with open(path("days")) as fh:
         calendar = json.load(fh)
@@ -433,6 +451,7 @@ def main():
     os.makedirs(os.path.join(SITE, "tests"), exist_ok=True)
     write_csv("expected.csv", ("mode", "who", "putts"), [(m, w, f"{g.expected_putts(m, w):.4f}") for m in ("regular", "major") for w in WHO])
     write_csv("sudden.csv", ("who", "in_a_row"), [(w, f"{in_a_row(w):.4f}") for w in WHO])
+    write_csv("real_greens.csv", ("slug", "course", "index", "hole", "heights", "rise_in", "survey", "flown"), real_green_rows())
     for name, rules in (("levels.csv", g.RULES[0]), ("levels_2.csv", g.RULES[1]), ("levels_3.csv", g.RULES[2])):
         write_csv(name, ("mode", "putts", "miss_ft", "key", "number", "name"), level_rows(rules))
     write_json(os.path.join(RESULTS, "published.json"), published(calendar))

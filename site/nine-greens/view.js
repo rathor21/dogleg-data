@@ -57,7 +57,7 @@ export const pastNine = (day, today) => `${dayNumber(today) - dayNumber(day) ===
 export const onCard = (hole) => hole.card ?? hole.number;
 
 /** The sign over the view: which hole, on which course. The tutorial numbers its putts. */
-export const sign = ({ mode, k, hole }) => ({ word: mode === "practice" || mode === "sudden" ? "Putt" : "Hole", number: String(mode === "practice" || mode === "sudden" ? k + 1 : onCard(hole)), course: hole.famous?.course ?? hole.course });
+export const sign = ({ mode, k, hole }) => ({ word: mode === "practice" || mode === "sudden" ? "Putt" : "Hole", number: String(mode === "practice" || mode === "sudden" ? k + 1 : onCard(hole)), course: mode === "practice" ? "Tutorial" : hole.famous?.course ?? hole.course });
 
 /** The putt to be hit: its length, its rise for the eye and the same for the ear. `ft` is the card's length for a first putt, null from any later lie. */
 export function puttWords({ ground, ball, cup, ft }) {

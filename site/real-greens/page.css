@@ -1,0 +1,31 @@
+/* The picture stays on screen while the steps scroll past it. */
+.is-top .btns { margin-top: 16px; }
+.story { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 0 44px; }
+.pinned { grid-column: 2; grid-row: 1; }
+.stops { grid-column: 1; grid-row: 1; }
+.pinned canvas { position: sticky; top: 24px; display: block; width: 100%; height: min(calc(100svh - 48px), 720px); border-radius: 6px; background: var(--gd); }
+.stop { min-height: 78svh; padding-bottom: 16svh; }
+.stop:last-child { min-height: 60svh; padding-bottom: 0; }
+.stop h2 { font-size: clamp(40px, 4vw, 60px); }
+.stop .btn { margin-top: 12px; }
+@media (max-width: 860px) {
+  .story { display: block; }
+  .pinned { position: sticky; top: 0; z-index: 1; margin-inline: calc(-1 * var(--pad)); padding: 10px var(--pad); background: var(--rough); }
+  .pinned canvas { position: static; height: 38svh; }
+  #story { padding-top: 0; }
+  .is-top { padding-block: 14px 16px; }
+  .is-top h1 { font-size: clamp(36px, 10vw, 64px); }
+  .is-top .btns { margin-top: 8px; }
+  .is-top .field { display: flex; align-items: center; gap: 10px; }
+  .stop { min-height: 62svh; padding-top: 12px; }
+}
+@media (max-height: 480px) and (max-width: 940px) { /* a phone held sideways keeps the two side by side */
+  .story { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
+  .pinned { position: static; margin: 0; padding: 0; }
+  .pinned canvas { position: sticky; top: 8px; height: calc(100svh - 16px); }
+  .stop { min-height: 110svh; }
+}
+.is-card .pinned.needs-js { display: block !important; }
+.is-card .pinned canvas { position: static; width: auto; max-width: 100%; height: auto; max-height: 560px; }
+.is-card .stop:not(:first-child) { display: none; }
+.is-card .stop { min-height: 0; padding-bottom: 0; }

@@ -255,3 +255,12 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 - `gl/` is a few bytes under its 90 KB. The walk lives in `walk.js`, `camera.js` and `scene.js`, and `view3d.js` only takes the camera it is given.
 - **The walk in 2D** took 200 ms a frame at phone size with the processor slowed 4 times. First wrong step: each frame painted the still picture again, and worked out the color, the slope, the light and the order of 13,700 squares that do not change on the way. `passing.js` works them out once, and a frame projects the corners and fills the 91,000 pixels itself. `scene.js` plans the net once, and `canSee()` stops where the line of sight is over the highest ground. A frame takes 50 ms now, 16 of them ours. One blank `fillRect` a frame takes 33 ms on this machine, so that is its floor. The 3D walk went from 67 to 50 ms, 4 of them ours and the rest WebGL drawn in software. No real phone was measured.
 - `share.png` and `view.webp` are the same putt as before, drawn again.
+
+## How a real green gets into the game, 2027-01-02
+
+- Conductor, #287. `site/real-greens/` draws the course files with the game's own camera and painter, so the last picture is the green of the game.
+- It opens on the green with the most rise on each course's front nine. After a putt in today's nine it opens on that course, but not on the hole just putted: the words come from `results/real_greens.csv`, which has one green a course.
+- The arrows take their colors from `slopes.js`, as the game does since #297.
+- The count of heights is the whole-meter points on the green. Our files hold four times as many, since the service fills in between.
+- USGS pages refuse our reader. The fact sheet (S45) says lidar and nothing of planes, so neither does the page.
+- Not verified: a real phone, Safari, a screen reader.

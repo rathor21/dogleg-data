@@ -4,6 +4,8 @@
 
 .result { --display: "League Gothic", "Games Stand-in", Impact, sans-serif; --tile-size: 160px; --name: 76px; --golfer: 88px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px 48px; align-items: start; padding-top: 8px; }
 .score, .seen { display: grid; gap: 18px; }
+/* With nothing but the next games to show, they stand under the board and not in an empty half. */
+.result:not(:has(:is(#prize, #come-back, #friends, #run-prize):not([hidden]))) { grid-template-columns: minmax(0, 560px); justify-content: center; }
 
 /* ---------------------------------------------------------------- the board */
 

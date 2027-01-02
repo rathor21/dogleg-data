@@ -6,6 +6,7 @@ import { setClip } from "./clip.js";
 import { stopsPicture } from "./maps.js";
 import { stateBefore } from "./medals.js";
 import { prizeOf } from "./prize.js";
+import { PLACES } from "./places.js";
 import { missFeet, stats } from "./record.js";
 import { reveal } from "./reveal.js";
 import { setShare } from "./share.js";
@@ -61,7 +62,7 @@ export function showResult({ mode, day, course, nine, round, example, standing, 
   fill("duel-line", match ? match.line : "");
   $("duel-line").classList.toggle("is-won", match?.winner === "you");
   fill("duel", match?.html ?? "");
-  fill("story", famous?.story ?? "");
+  fill("story", famous?.story ?? PLACES[course]?.fact ?? "");
   fill("misses", famous ? "" : V.missLine(round.holes));
   $("stops-box").hidden = Boolean(famous);
   drawStops(round, tint);

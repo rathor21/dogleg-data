@@ -1,9 +1,13 @@
 // The trophy room of Nine Greens: its button in play and on a result, and the box it opens.
 // Run it with: node scripts/design/nine-greens-room-check.mjs
 // It fails if the button covers the red word after a putt, if it is not on the first screen of a result, if it is not whole on the green in any game at any size, if it touches another part on the green or the middle where the ball lies,
-// if the box leaves the screen, scrolls sideways or cuts off its way out, if a way in or a way out does not work, or if the round under it moves.
+// if axe finds a serious fault in the box, if the box leaves the screen, scrolls sideways or cuts off its way out, if a way in or a way out does not work, or if the round under it moves.
 
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { openSite } from "./page-check.mjs";
+
+const AXE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 
 const SIZES = [[320, 568], [320, 640], [359, 641], [360, 640], [375, 553], [390, 664], [390, 844], [430, 932], [621, 900], [768, 1024], [820, 1180], [667, 375], [844, 390], [932, 430], [1024, 768], [1440, 900]];
 const GAMES = ["", "?r=2", "?m=famous", "?m=major&r=2", "?m=practice", "?m=sudden"];
@@ -79,6 +83,10 @@ await Promise.all([1, 2, 3, 4].map(async () => {
       }
       await page.evaluate(() => { document.getElementById("next").hidden = true; document.getElementById("trophies").click(); });
       for (const f of await page.evaluate(inRoom)) bad(`${width} x ${height}, "${query}", ${who} player: the box ${f}`);
+      if (!query && [320, 390, 820, 1440].includes(width)) { // the room is shut when a page loads, so measure.mjs never sees inside
+        await page.evaluate(AXE);
+        for (const id of await page.evaluate(async () => (await axe.run("#yours")).violations.filter((v) => /serious|critical/.test(v.impact)).map((v) => v.id))) bad(`${width} x ${height}, ${who} player: a serious axe failure in the box, ${id}`);
+      }
       await page.evaluate(() => document.getElementById("yours").close());
     }
     await page.browserContext().close();
