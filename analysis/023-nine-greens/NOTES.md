@@ -205,6 +205,14 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 - The courses repeat after 63 days and the list goes on by date. The check runs on March 5, past that point, with 65 nines.
 - Not verified: a real phone, a screen reader.
 
+## The red word leaves the green, 2027-01-02
+
+- Conductor, #299. The issue saw "Gimme" hide the ball and the hole on small phones. The check found more: on main "Missed high" covers the hole at 390 x 844, 844 x 390, 820 x 1180 and 1024 x 700 too.
+- So the word leaves the green on every screen. It takes the row of help, which is empty once the ball rolls. Nothing keeps room for it and nothing moves.
+- At 320 x 568 that row is off the screen, so the word lies on the name of the course.
+- With the web fonts blocked, a long course name takes two rows and pushes the word partly off a 390 x 664 screen. Left as it is: the line under the green still says how the putt ended.
+- Not verified: a real phone, Safari.
+
 ## A friend's ball, 2027-01-02
 
 - Conductor, #285. The link holds each first putt as line and distance, 54 signs for a nine. The friend's page rolls them by the same rules, so nothing is stored.
@@ -213,6 +221,16 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 - The friend's ball is drawn over the 3D view by `scene.js`. The camera only had to come back first, since `gl/` has about 10 bytes left of its 90 KB. The next change there has to take something out.
 - A Sudden Death link needs one putt, since a friend holed all the others.
 - Not verified: a real phone, Safari, a link sent through a message app. A round begun before this release has gaps in its link.
+
+## A clip of the best putt, 2027-01-02
+
+- Conductor, #286. The risky part came first: WebCodecs makes the file, where MediaRecorder would take as long as the putt does. `mp4.js` writes the MP4, about 60 lines, so no library came in.
+- `film.js` runs the game's own `watch()` on a clock of its own. The clip cannot drift from the game, and it is made faster than the putt rolls.
+- It needs the launch of each first putt, which #285 began to keep. Rounds from before that have no button.
+- **Where the time went.** With the processor slowed 4 times, a 30-footer took 6.7 s. Now 5.3 s. Drawing the green once, not twice, and not copying a picture that did not change: 5.8. The view of the cup painted at its own size: 5.3. What is left is the smoothing of the green while the view zooms, 4.5 ms a frame on this machine. It has no graphics chip, which does that work on a phone.
+- At full speed the same clip takes 1.4 s here, and 1 to 3 MB.
+- A clip shows the break of a green that others may not have played that day, so the box says so.
+- Not verified: an iPhone, an Android phone, Messages and X. The file is H.264 Baseline, which ffprobe and Chrome read. Not built: sound, the 3D view, Sudden Death.
 
 ## Share to stories and chats, 2027-01-02
 

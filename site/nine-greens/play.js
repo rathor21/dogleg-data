@@ -585,7 +585,7 @@ function layout(over) {
   if (!over) return;
   $("map-box").close(); // another tab may finish the round
   showTale(null);
-  $("first").hidden = true;
+  $("first").hidden = $("call").hidden = true;
 }
 
 const card = () => showCard({ mode, nine, round, k });

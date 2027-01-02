@@ -166,7 +166,7 @@ export function missSide(path, ball, cup, aimIn) {
   return Math.abs(right) < RH ? null : right > 0 === (way === "right") ? "low" : "high";
 }
 
-/** The word over the view when a ball stops. */
+/** The word under the view when a ball stops. */
 export function call({ holed, gimme, first, short, left, ft, side }) {
   if (holed) return first && ft >= 20 ? "Bomb!" : "In the hole";
   if (gimme) return "Gimme";

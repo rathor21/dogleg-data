@@ -1,6 +1,6 @@
 // What a player of Nine Greens sees of the slope, and the walk to the hole.
 // Run it with: node scripts/design/nine-greens-slopes-check.mjs
-// It fails if the tile, the buttons or the small map on the green touch each other, or if the tile covers the flagpole, or if the gauge is missing on a putt
+// It fails if the tile, the buttons or the small map on the green touch each other, or if the tile covers the flagpole, with our fonts or without them, or if the gauge is missing on a putt
 // that climbs or falls, or if the arrows on the green have no color, or if the walk does not reach the hole, hits a putt, or comes back to another view
 // than the one it left, or if the big map lacks its arrows, or if a short putt or a first visit offers the walk.
 
@@ -127,6 +127,24 @@ await Promise.all(["reduce", "no-preference"].flatMap((motion) => [2, 8].map(asy
   }
   await page.browserContext().close();
 }
+
+// Without the web fonts the tile still ends before the flagpole.
+await Promise.all([2, 4, 8].map(async (n) => {
+  const page = await site.open(`nine-greens/?view=2d&d=${days[0].date}&r=${"2".repeat(n - 1)}`, 390, async (fresh) => {
+    await ready(KEPT)(fresh);
+    await fresh.setRequestInterception(true);
+    fresh.on("request", (r) => (/^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(r.url()) ? r.abort() : r.continue()));
+  });
+  await page.waitForSelector('#play[data-phase="aim"]');
+  for (const [width, height] of SIZES.filter(([w]) => w < 621)) {
+    states++;
+    await page.setViewport({ width, height });
+    await pause(120);
+    const past = await page.evaluate(() => { const v = document.getElementById("view").getBoundingClientRect(); return document.getElementById("putt").getBoundingClientRect().right - (v.left + v.width / 2); });
+    if (past > -2) site.problems.push(`${width} x ${height}, hole ${n}, no web fonts: the tile ends ${Math.round(past)} px past the flagpole`);
+  }
+  await page.browserContext().close();
+}));
 
 // The arrows carry their colors, in 2D, on ground without slope colors.
 {

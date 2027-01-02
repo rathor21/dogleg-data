@@ -107,6 +107,15 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - Unchanged: no word on the page says what a putt plays like, which way it breaks or where to aim. The first screen has 12 controls at most, with the trophy room.
 - The checks: `site/nine-greens/tests/slopes.test.mjs` and `scripts/design/nine-greens-slopes-check.mjs`.
 
+**Proposed 2027-01-02, for the evaluator to accept or change**: a clip of the best putt ([#286](https://github.com/rathor21/dogleg-data/issues/286)).
+
+- A finished nine, Major or famous putt has "Share my best putt" under the share button. It is the longest first putt that went in, or the one that stopped nearest the hole when none did. A replay never takes the place of the round that counts.
+- The button shows only where the browser encodes H.264, and only for a round whose first putts this browser kept. An example round has none.
+- The file is an MP4 of 1080 by 1350 at 30 frames a second, without sound. The browser makes it and nothing is uploaded. It goes out through the share sheet with the friend's link, or is saved where there is none.
+- The words say how the putt ended only after the ball has stopped. The box says that the clip shows how the putt breaks.
+- A clip sent or saved counts as a share named `clip`. Opening the box does not.
+- The checks: `site/nine-greens/tests/clip.test.mjs` and `scripts/design/nine-greens-clip-check.mjs`.
+
 **Proposed 2027-01-02, for the evaluator to accept or change**: see a friend's ball ([#285](https://github.com/rathor21/dogleg-data/issues/285)).
 
 - A shared link of a round takes `&p=` after `c`: six letters and digits for the first putt of each hole, its line from the cup and its distance. `000000` is a putt the browser did not keep, and with none kept there is no `p`. A Sudden Death link takes one, the putt that missed. `share_link`, `share_text` and `state_from_url` do not change: the page adds `p` and reads it on its own.
@@ -137,6 +146,11 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - On one putt under one row of rules, the same line and distance give the same roll, in every browser and both views, to the millimeter. No random call enters the pull, the roll, the playback or what they load.
 - How to play and the games page say so. They say "the same line and distance", since the same thumb travel reaches another distance on a screen of another height.
 - The checks: `site/nine-greens/tests/luck.test.mjs` and `scripts/design/nine-greens-luck-check.mjs`.
+
+**Proposed 2027-01-02, for the evaluator to accept or change**: the red word leaves the green ([#299](https://github.com/rathor21/dogleg-data/issues/299)).
+
+- While the word shows, it covers neither the ball, the hole, the last foot of the putt, the button nor the help. It stays on the screen, and nothing moves when it goes.
+- The check: `scripts/design/nine-greens-word-check.mjs`.
 
 **Accepted by the evaluator, 2027-01-01, asked for by Sunny**: more players should find and play the other games.
 

@@ -59,7 +59,11 @@ export function createScene(canvas, tag) {
   return Object.assign(withDepth(canvas, flat), { stand: flat.stand });
 }
 
-function createFlat(canvas, tag) {
+/** What a canvas on the page measures, in CSS pixels, and how many of its own it gets for each. */
+const onPage = (canvas) => [canvas.clientWidth, canvas.clientHeight, Math.min(MOST_DPR, devicePixelRatio || 1)];
+
+/** The 2D view alone. film.js draws on a canvas that is not on the page, so it gives the `size` itself, and how `tall` the whole canvas is: its words go under the view. */
+export function createFlat(canvas, tag, size = onPage) {
   const c = canvas.getContext("2d");
   let above = false, clean = false; // drawn over the 3D view, and nothing on the canvas
   let W = 0, H = 0, dpr = 1, look = null, cam = null, still = null, net = null, frame = null;
@@ -71,7 +75,8 @@ function createFlat(canvas, tag) {
   function rebuild() {
     const { hole, ball, cup, major, plain, toward } = look;
     cam = toward ? overCup(hole, cup, toward, W, H) : behindBall(hole, ball, cup, W, H);
-    still = above ? null : paintGround(hole, cam, { scale: dpr > 1 ? 2.5 : 1.8, plain: plain || major, bare: major });
+    const spare = dpr > 1 ? (toward ? dpr : 2.5) : 1.8; // more pixels for the view that zooms in. The one of the cup never does, and at its own size each frame is a plain copy
+    still = above ? null : paintGround(hole, cam, { scale: spare, plain: plain || major, bare: major });
     plan = null;
     net = toward || major ? null : layNet();
     flat = new WeakMap();
@@ -98,11 +103,11 @@ function createFlat(canvas, tag) {
 
   /** Reads the size of the canvas on the page. True when it changed. */
   function measure() {
-    const w = canvas.clientWidth, h = canvas.clientHeight, r = Math.min(MOST_DPR, devicePixelRatio || 1);
+    const [w, h, r, tall = h * r] = size(canvas);
     if (!w || !h || (w === W && h === H && r === dpr)) return false;
     [W, H, dpr] = [w, h, r];
     canvas.width = Math.round(w * r);
-    canvas.height = Math.round(h * r);
+    canvas.height = Math.round(tall);
     return true;
   }
 

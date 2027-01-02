@@ -1,5 +1,6 @@
 // The screen after a round: the red tile, the golfer, the numbers, sharing, and how the round did against a friend and against everyone.
 import { RULES, dayEntry, rankLine, rulesFor, shareLink, shareText, topShare } from "./greens.js";
+import { setClip } from "./clip.js";
 import { stopsPicture } from "./maps.js";
 import { likeLine, matchLine, playedLike } from "./people.js";
 import { PLACES } from "./places.js";
@@ -65,6 +66,7 @@ export function showResult({ mode, day, course, nine, round, example, standing, 
     text: shareText(mode, sent.scores, day, sent.missFt, course, nine.shift, person?.name ?? null, top, nine.famous, sent.rules) + pulls, // the link is its last line
     link: shareLink(mode, day, sent.scores) + pulls,
   });
+  setClip({ mode, nine, holes: example ? [] : standing ? standing.holes ?? [] : round.holes, rules: sent.rules, day: V.dayWords(day), tint, link: shareLink(mode, day, sent.scores) + pulls });
 }
 
 export function drawStops(round, tint) {
