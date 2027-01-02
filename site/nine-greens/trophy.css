@@ -118,6 +118,11 @@ p.next-up { display: block; font-weight: 600; }
 .marks svg { width: 20px; height: 20px; }
 .marks.is-pins svg { width: 24px; height: 34px; }
 #stats-fold { border-bottom: 1px solid var(--line); }
+/* The line on the player's miss, over its picture. */
+.your-miss { max-width: 360px; margin-bottom: 28px; }
+#yours .your-miss h3 { margin: 4px 0 12px; font-size: 40px; color: var(--ink); text-wrap: balance; }
+.your-miss svg { display: block; width: 100%; }
+.your-miss p { margin-top: 10px; font-size: 20px; font-weight: 800; }
 
 @container (min-width: 660px) {
   .front { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
