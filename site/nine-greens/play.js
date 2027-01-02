@@ -3,7 +3,7 @@
 // after.js the result, friends.js the groups, yours.js the record. pull.js reads the player, memory.js remembers and service.js talks to the score service.
 import { tally } from "../assets/js/dd.js";
 import { FT, breakIn, countRead, dayEntry, dayNumber, dotSpeed, gameRules, grade, roll, rulesFor, solve, stateFromUrl } from "./greens.js";
-import { drawStops, showField, showNext, showResult, tick } from "./after.js";
+import { drawStops, revealResult, showField, showNext, showNote, showResult, tick } from "./after.js";
 import { golferFor } from "./album.js";
 import { burst, showCard, showGames, showSign, showTale } from "./board.js";
 import { loadGame, loadJson, loadRun } from "./course.js";
@@ -15,9 +15,10 @@ import { drawMaps } from "./maps.js";
 import { KEY, MOST, freshRound, openMemory, rankOf } from "./memory.js";
 import { showOlder } from "./older.js";
 import { listen } from "./pull.js";
+import { endReveal } from "./reveal.js";
 import { HOLES, missFeet, newBest } from "./record.js";
 import { PACE_ZOOM, watch } from "./rolling.js";
-import { showRun, wireRun } from "./run.js";
+import { revealRun, showRun, wireRun } from "./run.js";
 import { createScene } from "./scene.js";
 import { extraOf, sendRound } from "./service.js";
 import { createSound } from "./sound.js";
@@ -50,7 +51,6 @@ const later = (day, n) => new Date(+day.slice(0, 4), day.slice(4, 6) - 1, +day.s
 let calendar, famous, rows, launch, today, start; // the calendar, the famous putts (as the file and by id), the first day, the reader's day, and what the address asked for
 let day, entry, friend = null; // friend: the card in a friend's link, { mode, card }
 let dare = null, seed = 0, longest = 0; // Sudden Death: the run in a friend's link, what dealt the run on screen, and the best before it
-let lastMiss = ""; // what went wrong with the putt that ended the run
 let wish = null; // the game on screen while the friend's own is not open yet. The address keeps asking for theirs
 let mode = "regular", nine = null, round = null, k = 0; // nine is what loadGame gave, k the hole on screen
 let hole = null, ball = null, cup = null, aim = null, peek = null, lesson = null, answer = null;
@@ -124,6 +124,7 @@ async function open(next, { notice = "", focus = false } = {}) {
   hands.drop();
   sound.stop();
   finale.stop();
+  endReveal();
   if (phase === "over") scrollTo(0, 0);
   enter("load");
   mode = next;
@@ -399,13 +400,12 @@ function settleRun({ r, path, left, ft, stop, side, last, said, best }) {
     if (big && !still.matches) burst(memory.tint().flag);
   } else {
     call(V.call({ holed: false, gimme: 0, first: true, short: stop.y < 0, left, ft, side }));
-    lastMiss = said;
     say(`${V.away(left)} away. ${said}`);
   }
   setTimeout(() => {
     if (turn !== run) return;
     if (last) {
-      finish();
+      finish({ fresh: true });
       $("answer").focus({ preventScroll: true });
     } else {
       k = round.holes.length;
@@ -416,8 +416,9 @@ function settleRun({ r, path, left, ft, stop, side, last, said, best }) {
 
 /** The board of the run that has ended. */
 function board() {
-  const n = made(), at = Math.min(n, count() - 1);
-  showRun({ made: n, best: Math.max(n, set.sudden), isBest: n > longest, dare, seed, day: dare?.d ?? day, spot: nine.spots[at], how: lastMiss, open: memory.done(today, "regular") === null });
+  const n = made(), { list, before, met } = memory, best = Math.max(n, set.sudden);
+  showRun({ made: n, best, isBest: n > longest, dare, seed, day: dare?.d ?? day, open: memory.done(today, "regular") === null,
+    before: longest, state: { list, before, calendar, famous, met, sudden: best, today } });
 }
 
 function lineTo() {
@@ -496,7 +497,8 @@ function yours() {
   games();
 }
 
-function finish() {
+/** `fresh` is true when the last putt has just dropped. A round opened again shows its result as it stood. */
+function finish({ fresh = false } = {}) {
   finale.stop();
   enter("over");
   run++;
@@ -506,7 +508,13 @@ function finish() {
   if (!round.again && live()) send(day, mode);
   score();
   scrollTo(0, 0);
-  if (best) finale.fireworks({ box: $("level").closest(".verdict"), flag: memory.tint().flag });
+  if (!fresh) return;
+  const landed = () => { if (best) finale.fireworks({ box: $("level").closest(".verdict"), flag: memory.tint().flag }); };
+  if (mode === "sudden") {
+    yours(); // a run can win a medal
+    revealRun(made(), landed);
+  }
+  else revealResult(round, landed);
 }
 
 function score() {
@@ -516,15 +524,15 @@ function score() {
   // The card in the player's own link is no friend's. One famous putt is too short to tell.
   const card = friend?.mode === mode && (mode === "famous" || friend.card !== (memory.standing(day, mode)?.s ?? []).join("")) ? friend.card : "";
   showResult({
-    mode, day, course: entry.course, nine, round, example, friend: card, tint: memory.tint(), rules: row(),
+    mode, day, course: entry.course, nine, round, example, friend: card, tint: memory.tint(), rules: row(), best,
     standing: theirs && { ...theirs, missFt: same ? missFeet(first.holes, standingRules) : null, rules: standingRules },
     note: example ? V.EXAMPLE : V.notCounted({ mode, day, today, standing: theirs && memory.done(day, mode), kept: Boolean(first) }),
   });
   const counts = mode === "regular" && live() && memory.standing(day, mode); // null after "Delete my scores", with the round still on screen
   friends.show(counts ? { mine: counts.s, course: entry.course } : null);
   const busy = waiting.has(keyOf(day, mode));
-  showCard({ mode, nine, round, k, ones: showField(round, { day, waiting: busy, leaveOut: set.leaveOut && !example, sent: Boolean(set.player), named: Boolean(set.groups?.length) }) });
-  showNext({ memory, calendar, rows, mode, day, today, example, news: !example && !round.again && !busy, best });
+  showField(round, { day, lengths: nine.lengths, leaveOut: set.leaveOut && !example, sent: Boolean(set.player), named: Boolean(set.groups?.length) });
+  showNext({ memory, calendar, famous, rows, mode, day, today, example, news: !example && !busy, round });
 }
 
 
@@ -582,9 +590,7 @@ $("modes").addEventListener("click", (e) => {
   if (!next || !calendar || (next === mode && phase !== "load")) return;
   if (next === "major" && !majorOpen()) {
     if (phase !== "over") return say(V.majorWhy(day === today));
-    $("counted").textContent = V.majorWhy(day === today);
-    $("counted").hidden = false;
-    return;
+    return showNote(V.majorWhy(day === today));
   }
   open(next);
 });
@@ -607,7 +613,7 @@ $("next").addEventListener("click", () => {
     (shown("tale") ? $("tale-go") : $("view")).focus({ preventScroll: true });
   } else if (mode === "practice") playToday("regular");
   else {
-    finish();
+    finish({ fresh: true });
     $("answer").focus({ preventScroll: true });
   }
 });
@@ -731,7 +737,7 @@ function resized() {
   if (phase === "over") return drawStops(round, memory.tint());
   if (scene.resize()) drawMaps({ hole, ball, cup, tint: memory.tint() });
 }
-setInterval(() => { if (phase === "over" && shown("tomorrow")) tick({ calendar, rows, today, mode }); }, 20000);
+setInterval(() => { if (phase === "over" && shown("come-back")) tick({ calendar, rows, today, mode }); }, 20000);
 new ResizeObserver(resized).observe($("play"));
 new ResizeObserver(resized).observe($("stops"));
 document.fonts?.ready.then(() => { if (phase === "aim") redraw(); });

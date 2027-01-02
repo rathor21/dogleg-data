@@ -280,17 +280,16 @@ export async function player(m, v, { day, mode = "regular", rules = m.rulesFor(d
   me.finish = async (how = () => ({})) => { while (!me.over()) { const { down } = await me.putt(how(me)); await me.onward(down); } };
   /** The result on screen against my card and the scale of this round's rules. */
   me.result = async ({ counts = true } = {}) => {
-    const facts = await v.text("#facts"), first = (await me.round() ?? await me.round(true))?.holes ?? [], left = first.filter((h) => !h.holed).map((h) => Math.hypot(h.x, h.y) / G.FT);
+    const first = (await me.round() ?? await me.round(true))?.holes ?? [], left = first.filter((h) => !h.holed).map((h) => Math.hypot(h.x, h.y) / G.FT);
     if (mode === "famous") { if (await v.text("#level") !== String(me.total())) say(`the tile says ${await v.text("#level")}, I took ${me.total()}`); return; }
-    if (!facts.startsWith(`${me.total()} putts`)) say(`the result says "${facts}", I count ${me.total()}`);
+    if (await v.text("#total") !== `${me.total()} putts`) say(`the result says "${await v.text("#total")}", I count ${me.total()}`);
+    const tiles = await v.page.$$eval("#card-after b", (all) => all.map((b) => b.textContent).join(""));
+    if (tiles !== me.card.join("")) say(`the tiles say ${tiles}, and I took ${me.card.join("")}`);
     const most = rules.key > 2 ? 6 : Infinity, missFt = left.length ? left.reduce((a, b) => a + Math.min(most, b), 0) / left.length : null, lv = G.level(mode, me.total(), missFt, shift, ...(G.rulesFor ? [rules] : []));
     if ((await v.words("#level")) !== G.tile(lv.number)) say(`the tile says ${await v.words("#level")}, row ${rules.key} makes it ${G.tile(lv.number)}`);
-    if (rules.key > 2) { // the sum on screen, added up here
+    if (rules.key > 2) { // the sum behind the level, added up here
       const base = mode === "major" ? 17 : 15, miss = Math.round(10 * (missFt ?? 0)) / 10, number = Math.max(-10, Math.floor(3 * (10 * (me.total() - base) + Math.round(10 * miss)) / 10 + 0.5));
       if ((await v.words("#level")) !== G.tile(number > 30 ? null : number)) say(`the tile says ${await v.words("#level")}, and the sum makes it ${number}`);
-      const sum = await v.words("#adds-up"), want = `${me.total()} putts + ${miss.toFixed(1)} ft = ${(me.total() + miss).toFixed(1)}. Scratch is ${base}`;
-      if (!sum.startsWith(want)) say(`the sum reads "${sum}", and I make it "${want}"`);
-      if (missFt !== null && !facts.includes(`${miss.toFixed(1)} ft`)) say(`the average miss on screen is not ${miss.toFixed(1)}: "${facts}"`);
     }
     const entry = (await v.kept())?.list?.find((e) => e.d === day && e.m === mode);
     if (counts && (!entry || entry.s.join("") !== me.card.join("") || entry.h !== (lv.number ?? 31))) say(`the record holds ${JSON.stringify(entry)}, and the round was ${me.card.join("")} at ${lv.number}`);

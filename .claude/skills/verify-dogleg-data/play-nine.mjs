@@ -14,9 +14,7 @@ import { fileURLToPath } from "node:url";
 const flag = (name, or) => { const i = process.argv.indexOf(`--${name}`); return i < 0 ? or : process.argv[i + 1]; };
 const run = flag("run"), hands = flag("with", "drag"), shots = flag("shots"), most = Number(flag("holes", 9));
 const CONTROL = fileURLToPath(new URL("./control.mjs", import.meta.url));
-// Fewest and most putts for each name, from the table under "The levels" on the page. How close the misses stop and the famous 9th decide between two.
-const LEVELS = { "The Cheat Code": [9, 12], "Tour Pro": [12, 15], "The Ringer": [15, 16], Scratch: [16, 16], "The Stick": [16, 17], "The Sandbagger": [16, 17],
-  "The Weekend Warrior": [16, 17], "The Bogey Machine": [17, 18], "The Hack": [18, 19], "The Certified Hack": [19, 20], "The Lawn Mower": [20, 81] };
+const { LEVELS, RULES, bandPutts } = await import(new URL("../../../site/nine-greens/greens.js", import.meta.url).href);
 const faults = [];
 
 function c(...args) {
@@ -97,13 +95,14 @@ for (let played = 0; played < most && !/^See /.test(last); played++) {
   if (/Play today/.test(last)) { console.log("practice is over"); break; }
 }
 if (last === "See my score") {
-  const major = /Major/.test(read('#modes [aria-pressed="true"]')), facts = read("#facts").replace(/\s+/g, " "), putts = sum - (major ? 2 : 0);
+  const mode = /Major/.test(read('#modes [aria-pressed="true"]')) ? "major" : "regular", total = read("#total").replace(/\s+/g, " ");
   const shown = `${read("#level")} ${read("#unit")} ${look("#nickname") ?? ""}`.replace(/\s+/g, " ");
-  const name = Object.keys(LEVELS).find((n) => shown.toLowerCase().includes(n.toLowerCase())), [least, top] = LEVELS[name] ?? [];
-  if (!facts.startsWith(`${sum} putts`)) faults.push(`I counted ${sum}, the result says ${facts}`);
-  if (!name || (putts < least && name !== "The Cheat Code") || putts > top) faults.push(`${sum} putts cannot be ${shown}`);
-  if (!/^You putted like \S/.test(look("#like-name") ?? "")) faults.push(`no golfer is named: ${look("#like-name")}`);
-  console.log(`${major ? "The Major" : "Today's nine"}: ${sum} putts. ${shown}. ${look("#like-name")} ${facts}`);
+  // The fewest and most putts a level can take, over any misses, come from the page's own model. The count above is ours.
+  const level = LEVELS.find(([, , , name]) => shown.toLowerCase().includes(name.toLowerCase())), band = level && bandPutts(mode, RULES.at(-1)).find((b) => b.key === level[2]);
+  if (total !== `${sum} putts`) faults.push(`I counted ${sum}, the result says ${total}`);
+  if (!band || sum < band.fewest || sum > band.most) faults.push(`${sum} putts cannot be ${shown}`);
+  if (!/^You putted like\s+\S/.test(look("#like-name") ?? "")) faults.push(`no golfer is named: ${look("#like-name")}`);
+  console.log(`${mode === "major" ? "The Major" : "Today's nine"}: ${total}. ${shown}. ${look("#like-name")}`);
 }
 console.log(faults.length ? `FAIL\n${faults.join("\n")}` : "PASS the page counted what I counted");
 process.exitCode = faults.length ? 1 : 0;

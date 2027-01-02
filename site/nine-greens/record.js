@@ -224,19 +224,6 @@ export function monthPanel(list, today, month = today.slice(0, 6)) {
 </div>`;
 }
 
-/** The line for the result screen. After a break it gives the rounds played and leaves the lost streak out. */
-export function streakLine(list, today, before) {
-  const { streak, rounds } = stats(list, today, before);
-  return streak > 1 ? `Your streak: ${streak} days.` : rounds ? `${count(rounds, "round")} played.` : "";
-}
-
-/** The next color, and how near it is. "" once every color is open, and until today's nine is in: today would still count. */
-export function nextColorLine(list, today, before) {
-  const next = nextTint(stats(list, today, before));
-  if (!next || !readList(list).some((e) => e.d === today && e.m === "regular")) return "";
-  return `Play ${count(next.need - next.have, "more round")} to open the ${next.name.toLowerCase()} ball and flag.`;
-}
-
 /** What the fold "Your stats" holds. `month` is "202612" and starts at this month. */
 export function recordPanel(list, today, month, before) {
   const s = stats(list, today, before), regular = readList(list).filter((e) => e.m === "regular");
