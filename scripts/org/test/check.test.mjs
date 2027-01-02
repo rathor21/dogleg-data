@@ -95,6 +95,13 @@ describe("post queue", () => {
     assert.deepEqual(problems({ ...entry, text: "141 yards. doglegdata.com/weather-carry/" }), []);
   });
 
+  it("allows one link post a day to entries made for a day, and still one to the tool", () => {
+    const daily = (id, day) => ({ ...entry, id, day });
+    assert.deepEqual(problems(entry, daily("005-02", "2027-01-03"), daily("005-03", "2027-01-04")), []);
+    assert.match(problems(daily("005-02", "2027-01-03"), daily("006-01", "2027-01-03"))[0], /second link post for 2027-01-03/);
+    assert.match(problems(entry, { ...entry, id: "005-02" })[0], /second link post for 005/);
+  });
+
   it("names each fault", () => {
     assert.match(problems({ ...entry, link: false })[0], /link is false/);
     assert.match(problems(entry, { ...entry, id: "005-02" })[0], /second link post/);
@@ -104,6 +111,7 @@ describe("post queue", () => {
     assert.match(problems({ ...entry, video: "x.mp4" })[0], /no file at x.mp4/);
     assert.match(problems({ ...entry, video: "a.md", alt_text: "x" })[0], /goes out alone/);
     assert.match(problems({ ...entry, until: "January" })[0], /not a date/);
+    assert.match(problems({ ...entry, day: "Sunday" })[0], /not a date/);
     assert.deepEqual(problems({ ...entry, video: "a.md", until: "2027-01-16" }), []);
     assert.match(problems({ ...entry, text: "See golf.com", link: true })[0], /links to golf.com/);
   });

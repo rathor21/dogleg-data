@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import { draftProblems, isStale, rankPosts, riffProblems } from "../post.mjs";
+import { draftProblems, isOffDay, isStale, rankPosts, riffProblems } from "../post.mjs";
 
 const queue = readFileSync(new URL("../../../docs/agents/post-queue.jsonl", import.meta.url), "utf8")
   .split("\n").filter(Boolean).map((line) => JSON.parse(line));
@@ -54,6 +54,17 @@ describe("an entry with a last day", () => {
     assert.equal(isStale(entry, Date.parse("2027-01-16T23:59:00Z")), false);
     assert.equal(isStale(entry, Date.parse("2027-01-17T00:00:00Z")), true);
     assert.equal(isStale({}, Date.parse("2030-01-01")), false);
+  });
+});
+
+describe("an entry for one day", () => {
+  it("goes out on that day in New York and on no other", () => {
+    const entry = { day: "2027-01-03" };
+    assert.equal(isOffDay(entry, Date.parse("2027-01-03T04:59:00Z")), true); // 11:59 PM on the 2nd
+    assert.equal(isOffDay(entry, Date.parse("2027-01-03T05:00:00Z")), false);
+    assert.equal(isOffDay(entry, Date.parse("2027-01-04T04:59:00Z")), false);
+    assert.equal(isOffDay(entry, Date.parse("2027-01-04T05:00:00Z")), true);
+    assert.equal(isOffDay({}), false);
   });
 });
 
