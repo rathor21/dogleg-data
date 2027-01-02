@@ -212,6 +212,15 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 - At 320 x 568 that row is off the screen, so the word lies on the name of the course.
 - Not verified: a real phone, Safari.
 
+## A friend's ball, 2027-01-02
+
+- Conductor, #285. The link holds each first putt as line and distance, 54 signs for a nine. The friend's page rolls them by the same rules, so nothing is stored.
+- **Rounding.** A ball near the lip can drop or stay out on a tenth of a millimeter. So the page rolls the rounded putt itself, and the two pages cannot differ.
+- Letters and digits alone: a chat app may drop a mark from the end of a link.
+- The friend's ball is drawn over the 3D view by `scene.js`. The camera only had to come back first, since `gl/` has about 10 bytes left of its 90 KB. The next change there has to take something out.
+- A Sudden Death link needs one putt, since a friend holed all the others.
+- Not verified: a real phone, Safari, a link sent through a message app. A round begun before this release has gaps in its link.
+
 ## Share to stories and chats, 2027-01-02
 
 - Sunny: every share button should post to an Instagram story, a Facebook story, Messenger or iMessage, with a link people can tap to play.

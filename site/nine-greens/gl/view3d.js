@@ -169,7 +169,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
   }
 
   function show(next) {
-    const is = (a, b) => a[0] === b[0] && a[1] === b[1], same = look?.hole.z_mm === next.hole.z_mm && ground.hole === next.hole.z_mm, moved = same && planned && is(next.cup, look.cup) && !is(next.ball, look.ball); // the next putt at the same cup
+    const is = (a, b) => a[0] === b[0] && a[1] === b[1], same = look?.hole.z_mm === next.hole.z_mm && ground.hole === next.hole.z_mm, rolled = same && planned && frame.phase === "rest" && is(next.cup, look.cup); // a putt is over
     look = next;
     act = null;
     if (!ready) return;
@@ -180,8 +180,8 @@ export function createDeep({ canvas, anyKind, level: first }) {
     if (!same || !ground.planted) plantTrees(next, home.eye);
     if (!same) laid.trail = laid.right = laid.ring = null;
     layRing();
-    plan = planned = null;
-    back = moved ? planGlide({ ground: surface, ball: next.ball, from: cam, to: home }) : null;
+    plan = null;
+    back = rolled ? planGlide({ ground: surface, ball: next.ball, from: cam, to: home }) : null;
     began = null;
     setMood();
     if (!back) snapHome();
@@ -202,7 +202,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
     if (!home) return;
     home = behindBall(look.hole, look.ball, look.cup, W, H);
     sizeFlag();
-    const path = planned;
+    const path = plan && planned;
     if (path && frame) {
       startRoll(path, frame.falls);
       follow(plan, frame.step ?? path.length - 1, frame.drop ?? 0, cam);
@@ -259,8 +259,9 @@ export function createDeep({ canvas, anyKind, level: first }) {
     } else if (f.phase === "rest") {
       if (f.trail) lay("trail", f.trail);
       if (f.right) lay("right", f.right);
-      if (!plan) copyCam(cam, home); // a still view stays where it is
-    } else if (back) {
+      if (!plan && !back) copyCam(cam, home); // a still view stays where it is
+    }
+    if (back) {
       began ??= now;
       const t = clamp((now - began) / back.ms);
       glide(back, t, cam);
