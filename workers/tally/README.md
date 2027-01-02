@@ -14,7 +14,8 @@ One table, `counts`: day, event, page, detail, source, device, country and how m
 | `month` | This browser's first visit in a calendar month. Add them up for monthly unique browsers | |
 | `view` | A page load | The page before it on our site, or nothing |
 | `use` | First input or button press on a page. A copy button counts as a share and not a use, and a putt counts under `game` | |
-| `game` | A round started, or a hole finished | `regular start`, `regular 1` to `regular 9`, and the same for `major`, `famous`, `practice`, `past` and `again` |
+| `game` | A round started, or a hole finished | `regular start`, `regular 1` to `regular 9`, and the same for `major`, `famous`, `practice`, `past`, `again`, `sudden` and `match` |
+| `feature` | A button, a fold or a link with an id, on its first use in a page load | Its `data-feature` or its id, such as `walk`, `map` or `trophies` |
 | `share` | A press on a copy or share button | `link`, `cite` or the button's id |
 | `out` | A click to another site | Its host name |
 
@@ -61,6 +62,16 @@ node scripts/tally/report.mjs --days 28
 The publisher's environment attaches the relay token. Elsewhere, set `RELAY_TOKEN`.
 
 The script asks the X relay, and the relay asks this Worker's `reader`, a second entrypoint with no address. Only a Worker with a service binding can call it. It runs the fixed questions in `src/questions.mjs` on this database and on the score service's, and reads Cloudflare's own visit count. It takes no SQL. A change to `src/questions.mjs` shows in the report only after a deploy of this Worker. This way no agent holds a Cloudflare token: "D1 Read" lets a token write, tested on 2026-12-30.
+
+## Add a feature
+
+Do nothing but name it. `tally.js` counts the first press of every button, fold and link with an id in a page load, by its `data-feature` or its id, and the Worker takes any such name without a deploy. In a game, `scripts/org/test/features.test.mjs` fails on a button or a fold with no name. On every page it fails on a name that a script fills in, since an id can hold a group's code. Give those a fixed `data-feature`.
+
+A player who ticked "Leave my score out" in the game is not counted here, on the game or its other pages.
+
+A feature without a button, such as a drag, calls `tally("feature", "its-name")`.
+
+The report shows each feature of the game as a share of the page loads since its first use, and names the ones nobody used.
 
 ## Add an event
 

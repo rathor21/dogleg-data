@@ -2,7 +2,7 @@
 
 Sunny's order, 2027-01-02: put the agents on Nine Greens. Make it better, add features, make it more fun, make it a game that wins awards, and bring more players to it. New tools are paused.
 
-This file binds all four agents while the `THE GAME COMES FIRST` line in [Org control](https://github.com/rathor21/dogleg-data/issues/63) says ON. Where it differs from another charter, this file wins. The gate, the budget and "only the evaluator merges" do not change. Sunny turns the order off by editing that line. No agent does.
+This file binds all four agents while the `THE GAME COMES FIRST` line in [Org control](https://github.com/rathor21/dogleg-data/issues/63) says ON. Where it differs from another charter, this file wins. The gate and "only the evaluator merges" do not change. Sunny turns the order off by editing that line. No agent does.
 
 ## Build it as a game
 
@@ -20,10 +20,11 @@ Read [docs/design/game-rules.md](../../design/game-rules.md) before you touch th
 
 ## The loop
 
-1. **Study.** With fewer than three open issues that carry both `game` and `ready-for-agent`, the [game director](director.md) refills the queue from its plan or from a study, with one study a day at most. If its Org state lines are more than a day old, the conductor's next run is the study. The researcher reads what players did (the two reports), what players of rival games praise and complain about, and one game outside golf that people love. Log it in `analysis/023-nine-greens/`: GAMES_RESEARCH_2.md is the last one.
+1. **Study.** With fewer than three open issues that carry both `game` and `ready-for-agent`, the [game director](director.md) refills the queue from its plan or from a study. If its Org state lines are more than a day old, the conductor's next run is the study. The researcher reads what players did (the two reports), what players of rival games praise and complain about, and one game outside golf that people love. Log it in `analysis/023-nine-greens/`: GAMES_RESEARCH_2.md is the last one.
 2. **File.** Any agent that sees something broken in the game files `Game fault: <what is wrong>`, with the steps to see it. The game director files one issue for each idea worth building, four changes ready at once at most: `Game change: <what we try>`. Both carry `game` and `ready-for-agent`. Say what a player would notice, the evidence and how strong it is, the rate it should move, and what done looks like. An idea nobody can judge does not get filed.
 3. **Build.** After a tool or game in flight, a revert and a stuck PR, the conductor takes the open issues by rathor21 that carry both labels: `Game fault:` before `Game change:`, oldest first, one at a time. Work on `game/<issue>-<slug>` from main, one PR each, with the checks a tool runs. Remove `ready-for-agent` once the PR is open. A fault's PR says `Closes #<n>`. A change's says `Part of #<n>`, and the issue stays open until it is measured. Write a short spec in `analysis/023-nine-greens/` for a new mode. Propose the contract's new lines in the same PR.
 4. **Ship.** The game director plays the PR and leaves a `Design review:` comment. It is advice, and the gate does not wait for it. The evaluator gates game PRs ahead of everything but reverts and live checks.
+   A change ships with its data point: every button and fold has a name, and the PR says which number will show that it works. `features.test.mjs` holds the first half.
 5. **Tell people.** One post for each change a player would notice, at the top of the publisher's list. A clip of a putt beats a picture of a number.
 6. **Measure.** The publisher reads the change on the Monday scoreboard. On its first run each day it also leaves the counts from "The goal" as one comment on the game director's plan, edited in place, with the date. Under 30 cases, say "too few to read" and claim nothing. While players are few, build from what people say and from playing it, and keep every change easy to take out.
 

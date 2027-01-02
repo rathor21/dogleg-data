@@ -6,6 +6,7 @@ import { RULES, dayEntry, rankLine, rulesFor, shareLink, shareText, topShare } f
 import { setClip } from "./clip.js";
 import { stopsPicture } from "./maps.js";
 import { stateBefore } from "./medals.js";
+import { newMissLine } from "./miss.js";
 import { prizeOf } from "./prize.js";
 import { PLACES } from "./places.js";
 import { missFeet, stats } from "./record.js";
@@ -166,6 +167,8 @@ export function showNext({ memory, calendar, famous, rows, mode, day, today, exa
   const { html, news: won } = now ? prizeOf({ state, was }) : { html: "", news: "" };
   fill("prize", html);
   fill("won", won);
+  const miss = now && mode === "regular" && !round.again ? newMissLine(list, today) : ""; // what the trophy room says of the last rounds, on the day it changes
+  fill("new-miss", miss && `These days: <b>${miss}</b>`);
 
   const all = TODAY.filter((m) => m !== "famous" || rows.get(dayEntry(calendar, today)?.famous)), todo = all.filter((m) => memory.done(today, m) === null), majorOpen = memory.done(today, "regular") !== null;
   const left = todo.filter((m) => !(now && m === mode) && (m !== "major" || majorOpen)), next = now || left.length ? left : ["regular"]; // another day's result always has a way back

@@ -73,7 +73,7 @@ export function plan(race) {
     moving = next;
     out.push({ t, scale, leader, tied, flash: f - since < 1.6 * FPS, bars: [...moving].filter(([, b]) => b.y < ROWS + 0.5).map(([i, b]) => ({ i, ...b })) });
   }
-  for (const frame of out.slice(-Math.round((END - 1) * FPS))) frame.note = cutOff(race);
+  for (const frame of out.slice(-Math.round((END - 1) * FPS))) Object.assign(frame, { note: cutOff(race), invite: true });
   return out;
 }
 
@@ -151,6 +151,14 @@ export function draw(ctx, race, frame) {
   if (frame.note) put(frame.note, W / 2, 1188, C.dark, "center");
   else if (frame.tied) put("Tied at the top", W / 2, 1188, C.dark, "center");
   else if (who) put(frame.flash ? `New leader: ${who}` : `Leader: ${who}`, W / 2, 1188, C.dark, "center");
+  if (frame.invite) { // the last seconds send people to the game
+    box(0, 1210, W, 70, C.red);
+    ctx.font = gothic(42);
+    put("Now putt nine real greens, free", 36, 1259, "#fff");
+    ctx.font = text(800)(26);
+    put("doglegdata.com/nine-greens", 988, 1254, "#fff", "right");
+    return;
+  }
   box(0, 1210, W, 70, C.dark);
   ctx.font = text(600)(23);
   put(race.source, 36, 1253, "#fff");

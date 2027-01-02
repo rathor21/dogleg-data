@@ -334,7 +334,7 @@
    "mobile": true
   },
   "url": "c=121221241",
-  "focus": "'A friend took 16 putts here. Beat that.' over the first putt; the sign with the course and its city and state; one line on how to putt."
+  "focus": "'Beat 16 putts' as the heading over the first putt; the sign with the course and its city and state; one line on how to putt."
  },
  {
   "id": "laptop-rotation",
@@ -355,6 +355,23 @@
   "actions": [
    "scrollTo:#courses"
   ]
+ },
+ {
+  "id": "phone-match-ask",
+  "page": "nine-greens/",
+  "tags": [
+   "phone",
+   "match"
+  ],
+  "scenario": "Two friends at a bar share one phone and tap Match.",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3,
+   "mobile": true
+  },
+  "url": "m=match",
+  "focus": "'How many?' with three big numbers, 2, 3 and 4, and one short line that says to pass the phone and that closest wins. Nothing else to read or choose."
  },
  {
   "id": "phone-major-help",

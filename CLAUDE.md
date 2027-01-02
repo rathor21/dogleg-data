@@ -10,7 +10,7 @@ This binds you and every agent you dispatch. Paste the two paragraphs below into
 >
 > Push to the limits of physics. On hot paths and scale, never accept the first working result. Compute hardware limits in bandwidth, cycles, cores, or frame time, iterate hard until near them, and keep only measured gains. Leave cold bugfixes simple.
 
-"Limits, caps" means limits in code. The crew's usage budget, the gate and the charters in `docs/agents/org/` still stand.
+"Limits, caps" means limits in code. The gate and the charters in `docs/agents/org/` still stand. There is no usage budget: Sunny took it off on 2027-01-02, and agents may run as many helpers as the work splits into. See [Swarms](docs/agents/engineering-skills.md#swarms).
 
 ## Two sets of rules: games, and everything else
 
@@ -27,7 +27,8 @@ Never carry the tool rules into a game. What keeps a game fair (the physics, the
 - **Shared parts**: `site/assets/css/dd.css`, `site/assets/js/dd.js` and `site/assets/js/pictures/`. `docs/design/parts.html` shows every part with the markup to copy.
 - **Handicaps**: every tool gives handicaps 0 to 30 a number or a plain sentence saying we have no data. The default is 15.
 - **Gemini is for making images only** (Sunny, 2026-12-29). Use Claude for everything else: tests, experiments, research, writing, reading video. The Gemini key runs on prepaid credit, and one text test emptied it.
-- **Brand spec**: `Dogleg_Data_Brand_Spec.md` for the logo, voice, social images and sponsor rules. `Gemini_Image_Prompts.md` for generated art.
+- **Every feature is counted** (Sunny, 2027-01-02). A new feature ships with its data point, in the same PR. A button or a fold needs only a name: a fixed id, or `data-feature`. Anything else calls `tally("feature", "its-name")`. Say in the PR what number would show that it works, and read it in "What readers use" in `node scripts/tally/report.mjs`. `npm run test:org` fails on a game button without a name. What we store about a reader does not grow: names of features only, never a value. See [workers/tally/README.md](workers/tally/README.md#add-a-feature).
+- **Brand spec**: `Dogleg_Data_Brand_Spec.md`, before any post, ad, film or merch. The crowd is guys in their 30s; talk trash, bring receipts (Sunny, 2027-01-02). It also has the logo, social image and sponsor rules. `Gemini_Image_Prompts.md` for generated art.
 - **Launch strategy**: `Dogleg_Data_Launch_Strategy.md`, `launch/Launch_Day_Kit.md`, `launch/Launch_Plan_Monday_Jul6.md`.
 - **Per-analysis plans and peer review**: `docs/plans/`, `docs/sources/`.
 
@@ -47,6 +48,6 @@ Single-context layout — one `CONTEXT.md` (the binding glossary) + `docs/adr/` 
 
 ### Engineering skills
 
-**Always code in poteto mode** (Sunny, 2027-01-02): before the first edit to code, tests, scripts or a page, read "Coding in poteto mode" in `docs/agents/engineering-skills.md`. Agents may run a swarm inside the limits on that page.
+**Always code in poteto mode** (Sunny, 2027-01-02): before the first edit to code, tests, scripts or a page, read "Coding in poteto mode" in `docs/agents/engineering-skills.md`. Agents may run a swarm by the rules on that page.
 
 38 pstack skills live in `docs/agents/pstack/`. `docs/agents/engineering-skills.md` says which one to read and when. Before any PR that touches `site/`, `analysis/` or the post queue, run `node scripts/org/check.mjs` (usage at the top of the file). For a game, also run `node scripts/design/game-rules-check.mjs` and play a round. For a page, also run `node scripts/design/measure.mjs site /tmp/measure.json <page> --gate`.

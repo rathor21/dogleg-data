@@ -9,14 +9,14 @@ Built on 2027-01-02, after Sunny put the game first and asked for new features. 
 The first putt is 3 feet. Hole it and the next one is a foot longer. Miss and the run is over. The score is how many went in, in a row.
 
 - No gimmes and no start line hint. The colors, the grid and the maps stay. The greens play as in today's nine, by the day's row of `RULES`.
-- As many runs as the player likes. Nothing counts for the day, the streak or the level, and nothing goes to the score service. The best run stays in the browser, and "Delete my scores" clears it.
+- As many runs as the player likes. Nothing counts for the day, the streak or the level, and nothing goes to the score service. The best run and today's run stay in the browser, and "Delete my scores" clears them.
 - After the 30-foot putt there are no more.
 
 ## Which putts
 
 Both of the day's nines give 18 greens, and each green has two putts of its own. A run takes one that is long enough and moves the ball up along its line to the cup. So the ball is on the green, and a putt goes in: 980 of 980 tries from 3 to 25 feet had both. No green comes twice in a row.
 
-A seed deals the run. Each new run has a new one. A friend's link carries the seed, the day and the run to beat (`?m=sudden&d=20270106&s=4217&b=7`), so both play the same putts.
+A seed deals the run. The first run of a day takes its seed from the day, so everybody gets the same putts (added on 2027-01-02, [#319](https://github.com/rathor21/dogleg-data/issues/319)). Each run after it has a new one. A friend's link carries the seed, the day and the run to beat (`?m=sudden&d=20270106&s=4217&b=7`), so both play the same putts.
 
 ## Against real golfers
 

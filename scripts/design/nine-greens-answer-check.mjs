@@ -40,11 +40,11 @@ async function sends(v, button, name) {
   await v.press("#share-close");
   return words;
 }
-/** What a second browser shows over the first putt of a link. */
+/** What a second browser shows over the first putt of a link, which it opens through the page of the score. */
 async function opens(words, kept = memoryOf()) {
   const v = await visitor(kept);
-  await v.open(new URL(words.split("\n").at(-1)).search);
-  const status = await v.text("#status");
+  await v.open(words.split("\n").at(-1).replace("https://doglegdata.com/nine-greens/", ""));
+  const status = `${await v.text("#question")} ${await v.text("#status")}`.trim();
   await v.close();
   return status;
 }
@@ -58,7 +58,7 @@ for (const mode of ["regular", "major"]) {
   const words = await sends(v, "#share", `${mode}-win-box`), plain = await sends(v, "#share-plain", `${mode}-win-plain-box`);
   check(`${name}, the words`, words.startsWith(`15 putts to your 17. ${game}, January 6.\n`) && words === on.copies && words.split("\n").length === 2, words);
   check(`${name}, the plain words`, /I putted like/.test(plain) && plain === on.plainCopies, plain);
-  check(`${name}, the friend opens it`, /^A friend took 15 putts here/.test(await opens(words, mode === "major" ? finished({ regular: MINE }) : memoryOf())));
+  check(`${name}, the friend opens it`, /Beat 15 putts/.test(await opens(words, mode === "major" ? finished({ regular: MINE }) : memoryOf())));
   check(`${name}, no errors`, !v.errors.length, v.errors);
   await v.close();
 }
@@ -75,6 +75,7 @@ for (const [name, theirs, button, score] of [["a loss", BETTER, "Ask for a remat
   await v.until(["aim"]);
   await shot(v, `${name.slice(2)}-run`);
   check(`${name}, the run says what it is`, /^Rematch\./.test(await v.text("#status")), await v.text("#status"));
+  check(`${name}, it is not today's run`, !/Today's run/.test(await v.text("#say")), await v.text("#say"));
   check(`${name}, the keyboard is on the green`, await v.page.evaluate(() => document.activeElement.id === "view"));
   const spots = S.deal(holes, seed).map(({ hole, ball, cup }, k) => ({ h: hole, ball, cup, ft: S.LADDER[k] }));
   const me = await player({ ...m, deal: async () => ({ holes: spots, shift: 0 }) }, v, { day: DAY, mode: "sudden" });
@@ -89,13 +90,20 @@ for (const [name, theirs, button, score] of [["a loss", BETTER, "Ask for a remat
   check(`${name}, the button after the run`, await v.text("#run-dare") === "Send the rematch", await v.text("#run-dare"));
   const words = await sends(v, "#run-dare", `${name.slice(2)}-box`);
   check(`${name}, the words`, words.startsWith(`${score} Sudden Death, same putts for both. Your turn:\n`) && words.includes(`s=${seed}&b=${HOLED}`), words);
-  check(`${name}, the friend opens it`, new RegExp(`^A friend holed ${HOLED} in a row`).test(await opens(words)));
+  check(`${name}, the friend opens it`, new RegExp(`A friend holed ${HOLED} in a row`).test(await opens(words)));
+  check(`${name}, today's run is untouched`, !(await v.kept()).daily, (await v.kept()).daily);
+  check(`${name}, the way to today's run`, await v.text("#run-new") === "Play today's run", await v.text("#run-new"));
+  if (name === "a tie") {
+    await v.press("#run-new");
+    await v.until(["aim"]);
+    check(`${name}, today's run after the rematch`, /Today's run/.test(await v.text("#say")) && !/Rematch/.test(await v.text("#status")), [await v.text("#say"), await v.text("#status")]);
+  }
   await v.press('#modes [data-mode="regular"]'); // back at the nine, the rematch is over
   await v.until(["over"]);
   check(`${name}, back at the nine`, (await buttons(v)).big === button);
   await v.press('#modes [data-mode="sudden"]');
   await v.until(["aim"]);
-  check(`${name}, a run of the player's own`, !await v.text("#status"), await v.text("#status"));
+  check(`${name}, a run of the player's own is today's`, !await v.text("#status") && /Today's run/.test(await v.text("#say")), [await v.text("#status"), await v.text("#say")]);
   check(`${name}, no errors`, !v.errors.length, v.errors);
   await v.close();
 }

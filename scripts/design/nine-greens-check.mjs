@@ -4,6 +4,7 @@
 // starts below the first screen, or if the source line leaves the screen of a phone held sideways, or if the story of any famous putt moves the rows under it, or if the story of an old putt calls it today's,
 // or if a name or a state runs past its button in the row of games, with our fonts or without them, or if that row starts below the first screen of a phone held sideways,
 // or if the first heading of a phone leaves the screen when the web fonts do not load, or takes two rows when they do. On a phone it also opens the maps, goes back to the putt, and holes a putt to tap on to the next.
+// It also fails if the sign cuts off the name of a course or shrinks it under 14 px, if the game in play is not the one marked in the row of games, or if the source line takes two rows on a laptop.
 // After a nine, the words of the games on offer must fit their buttons.
 // After that putt "Next hole" must sit on the green and on the screen, at every size.
 // The words over the green change with the day, so it sets the browser's clock: the rows are measured on a Saturday and on a weekday, and the first putt on every course.
@@ -36,11 +37,15 @@ await each(DAYS.flatMap((day) => GAMES.map((query) => ({ ...day, query }))), asy
       const over = document.getElementById("game").classList.contains("is-over");
       const wide = ["modes", "tools"].filter((id) => { const bar = document.getElementById(id); return bar.scrollWidth > bar.clientWidth; });
     if (document.documentElement.scrollWidth > innerWidth) wide.push("page");
-    return { wide, games: top("modes"), main: top(over ? "result" : "play"), share: over ? top("share") : 0, next: over ? 0 : Math.round(document.getElementById("act").getBoundingClientRect().bottom) };
+    const on = [...document.querySelectorAll('#modes [aria-pressed="true"]')].filter((b) => b.getClientRects().length).length, credit = document.querySelector(".credit");
+    const rows = !over && innerWidth > 860 ? Math.round(credit.offsetHeight / parseFloat(getComputedStyle(credit).lineHeight)) : 1;
+    return { wide, on, rows, games: top("modes"), main: top(over ? "result" : "play"), share: over ? top("share") : 0, next: over ? 0 : Math.round(document.getElementById("act").getBoundingClientRect().bottom) };
     });
     const say = (what) => site.problems.push(`${width} x ${height}, ${course}, "${query}": ${what}`);
     if (seen.games > seen.main) say(`the row of games is under the ${seen.share ? "result" : "green"}, at ${seen.games} px`);
     if (seen.wide.length) say(`${seen.wide.join(", ")} wider than its box`);
+    if (seen.on !== 1) say(`${seen.on} buttons in the row of games show as chosen`);
+    if (seen.rows > 1) say(`the source line takes ${seen.rows} rows`);
     if (seen.share > height) say(`the share button starts at ${seen.share} px`);
     if (width < 861 && seen.next > height) say(`the row of help ends at ${seen.next} px`);
     tops.get(`${width} x ${height}, ${course}`).set(query, seen.games);
@@ -87,7 +92,7 @@ await Promise.all(Object.entries(HEADINGS).map(async ([fonts, blocked]) => {
     const { over, rows, past } = await fresh.evaluate(() => {
       const h1 = document.getElementById("question"), past = [];
       const all = [...document.getElementById("modes").children], now = all.map((b) => [b.dataset.state, b.querySelector("span").textContent]);
-      const finished = [["done", "20 putts"], ["done", "3 putts"], ["done", "20 putts"], now[3], ["play", "Best: 28"]];
+      const finished = [["done", "20 putts"], ["done", "3 putts"], ["done", "20 putts"], now[3], ["play", "Best: 28"], ["play", "Play"]];
       for (const states of [finished, now]) { // a finished day, then the page as it opened
         all.forEach((b, i) => { [b.dataset.state, b.querySelector("span").textContent] = states[i]; });
         const buttons = all.filter((b) => b.getClientRects().length);
@@ -115,6 +120,27 @@ await each(DAYS.flatMap((day) => PLAY.map((query) => ({ ...day, query }))), asyn
     await page.setViewport({ width, height });
     const [line, help] = await page.evaluate(() => [".credit", "#say"].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; }));
     if (line.bottom > height || line.top < help.bottom) site.problems.push(`${width} x ${height}, ${course}, "${query}": the source line runs from ${Math.round(line.top)} to ${Math.round(line.bottom)} px, under help that ends at ${Math.round(help.bottom)}`);
+  }
+  await page.browserContext().close();
+});
+
+// The sign over the green shows every course name whole, and the longest numbers beside it, at every size. The course changes by the day.
+const NAMES = [...new Set([...COURSES.map((d) => d.course), ...JSON.parse(siteText("nine-greens/data/famous.json")).putts.map((p) => p.course)])];
+await each(Object.entries({ "?r=2": ["Hole", "9", "18", "putts"], "?m=sudden": ["Putt", "18", "17", "in a row"] }), async ([query, words]) => {
+  const page = await site.open(`nine-greens/${query}`, 390);
+  await page.waitForSelector("#length:not(:empty)");
+  for (const [width, height] of [...SIZES, [861, 800], ...SIDEWAYS]) {
+    await page.setViewport({ width, height });
+    const cut = await page.evaluate((names, [word, hole, count, unit]) => {
+      const put = { "sign-word": word, "sign-hole": hole, "so-far": count, "so-far-word": unit }, sign = document.getElementById("sign-course");
+      for (const [id, text] of Object.entries(put)) document.getElementById(id).textContent = text;
+      return names.filter((name) => {
+        sign.textContent = name;
+        sign.style.setProperty("--len", name.length); // as board.js does
+        return parseFloat(getComputedStyle(sign).fontSize) < 14 || [...document.querySelectorAll(".tee p")].some((p) => p.scrollWidth > p.clientWidth) || document.documentElement.scrollWidth > innerWidth;
+      });
+    }, NAMES, words);
+    if (cut.length) site.problems.push(`${width} x ${height}, "${query}": the sign cuts off or shrinks under 14 px ${cut.join(", ")}`);
   }
   await page.browserContext().close();
 });
@@ -168,7 +194,7 @@ if (greens.practiced === greens.gridOff) site.problems.push("hole 1: turning the
 if (greens.first !== greens.practiced) site.problems.push("hole 1: a first visit does not show the arrows a later one does");
 
 // A first visit offers the tutorial on the first screen, and the hint stands there on every other. Both hold at every size, on every course and on a Saturday.
-const FIRSTS = COURSES.flatMap((day) => [{ ...day, kept: null, last: "practice" }, { ...day, kept: { practiced: true, aimIn: "inches" }, last: "line" }]);
+const FIRSTS = COURSES.flatMap((day) => [{ ...day, kept: null, last: "practice" }, { ...day, kept: { practiced: true, aimUnit: "inches" }, last: "line" }]);
 await each(FIRSTS, async ({ course, date, kept, last }) => {
   const page = await site.open("nine-greens/", 390, async (fresh) => {
     await onDay(date)(fresh);

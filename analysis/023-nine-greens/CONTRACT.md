@@ -140,11 +140,20 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 
 - After a friend's nine or Major, in a round that counts today, the big button says "Rub it in" for a win, "Ask for a rematch" for a loss and "Settle it" for a tie. "Share my score" stands under it, quiet, with the words, the link and the picture it has without a friend.
 - A win sends both totals and the player's own link. The picture says "I won, 15 to 17" in the place of the golfer.
-- A loss or a tie opens a run of Sudden Death, and its board says "Send the rematch" once a putt is holed. The link is the one a dare sends, so both get the same putts. The words never claim a win the player did not have.
+- A loss or a tie opens a run of Sudden Death, and its board says "Send the rematch" once a putt is holed. The link is the one a dare sends, so both get the same putts. Like a friend's dare, the run leaves today's run waiting, and the board then offers "Play today's run". The words never claim a win the player did not have.
 - A replay, an older day, an example, a famous putt and the player's own link keep the old button.
 - The tap on a rematch counts as no share. The rematch sent counts as `run-dare`, and the quiet button as `share-plain`.
 - Nothing is stored. A reload in the middle of the run forgets the rematch.
 - The checks: `site/nine-greens/tests/answer.test.mjs` and `scripts/design/nine-greens-answer-check.mjs`.
+
+**Proposed 2027-01-02, for the evaluator to accept or change**: a shared score says itself in the chat ([#318](https://github.com/rathor21/dogleg-data/issues/318)).
+
+- A shared score links to a page that says it: `/nine-greens/beat/<putts>/` for 9 to 30 putts in a nine or The Major, `beat/famous-<putts>/` for 1 to 9 on a famous putt, and `beat/sudden-<made>/` for 1 to 28 in a row. What follows the question mark is as before. `BEAT` in `greens.js` lists them. Past 30 putts, and for a run of none, the link goes to `/nine-greens/` itself.
+- Each page has its own `og:title`, such as "15 putts. Beat that.", and its own picture of 1200 by 630. A score nobody can beat says "Match that."
+- A browser goes on to the game at once, with the question mark and all after it kept, and Back leaves for where the player came from. Without scripts there is one button, Play.
+- The pages are `noindex`, stand in no sitemap, and have no `og:url` and no canonical link, since an app that followed one would lose the card.
+- Links from before work as they did.
+- The checks: `site/nine-greens/tests/beat.test.mjs`, `scripts/design/nine-greens-beat-check.mjs` and `scripts/design/nine-greens-friend-check.mjs`, which plays its links through these pages.
 
 **Proposed 2027-01-02, for the evaluator to accept or change**: play any nine from the past ([#284](https://github.com/rathor21/dogleg-data/issues/284)).
 
@@ -156,11 +165,27 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 **Proposed 2027-01-02, for the evaluator to accept or change**: Sudden Death, [SPEC_4.md](SPEC_4.md), under Sunny's order that the game comes first.
 
 - `?m=sudden` opens a run: putts of 3, 4, 5 feet and on to 30, no gimmes, no hint, and one miss ends it. `&d=`, `&s=` (1 to 999999) and `&b=` (1 to 28) together name a friend's run, and the same three deal the same putts in every browser. Any of them missing, out of range or from a day later than tomorrow gives a plain run.
-- A run is kept nowhere but as the longest one, `sudden` in the browser's memory. It sends nothing to the score service, and leaves the list, the rounds, the streak and today's nine as they were.
+- A run is kept nowhere but as the longest one, `sudden` in the browser's memory, and as today's run, `daily` (below). It sends nothing to the score service, and leaves the list, the rounds, the streak and today's nine as they were.
 - The average runs of real golfers are in `results/sudden.csv`, and the board calls them estimates and says that the game is easier than a real green.
 - The row of games has today's nine, the famous putt, The Major and Sudden Death for everyone. On a tablet or a laptop (wider than 620 px and taller than 480 px) it also has the tutorial, for a player with no finished round and no tutorial.
+- Proposed 2027-01-02 (conductor): on a phone the tutorial takes the place of The Major in that row while it is on, so the game in play is always the one marked.
+- Proposed 2027-01-02 (conductor): the sign shows every course name whole, at 14 px or more. In Sudden Death it has the course and the putts in a row, and the ladder under it shows which putt is up. A screen reader still hears "Putt 4".
+- Proposed 2027-01-02 (conductor, #319): **today's run**. The first run of Sudden Death on a day is the same in every browser: the day's greens, rules and seed, also from the page of an older nine. Each run after it is random. Before the first day it is the first day's.
+- Proposed 2027-01-02 (conductor, #319): the first try stands. Each putt counts at release, in `daily`: `d` the day the run began, `made` the putts holed, `out` whether it is over, `before` the longest run ahead of it. A reload or a change of game comes back to the same putt, and after a miss to another run. A second tab that is behind changes nothing. Past midnight a run goes on and stays under its day. "Delete my scores" takes it.
+- Proposed 2027-01-02 (conductor, #319): a friend's link opens first and leaves today's run waiting. A link to today's run is the exception: it plays today's run while that waits, and is a dare like any other after that.
+- Proposed 2027-01-02 (conductor, #319): the help line of the first putt says "Today's run." and nothing else in play does. Its board has the chip "Today's run", and after a friend's putts a link says "Play today's run" while it waits. The row of games says "Putt 4" when today's run is under way, "Today: 6" when it is over, and the best before that. No word of how a putt ends comes before the ball stops. The words to share begin "Today's Sudden Death: 6 in a row."
 - `/tally` takes `sudden start` and `sudden 1` to `sudden 9`. Until the counter's Worker is deployed again, it drops those and keeps the rest.
 - The checks: `site/nine-greens/tests/sudden.test.mjs` and `scripts/design/nine-greens-sudden-check.mjs`.
+
+**Proposed 2027-01-02, for the evaluator to accept or change**: a match with one phone, [SPEC_6.md](SPEC_6.md), under Sunny's order that the game comes first.
+
+- The row of games has a fifth button, "Match". It opens a box that asks how many play, 2 to 4, and a tap starts the match. `?m=match` opens the same box over today's nine. This replaces the row of four in the amendment on Sudden Death.
+- A match is five holes of 6, 10, 15, 20 and 30 feet, one putt each from the same spot. Holed beats not holed, then the nearest ball in whole inches wins. Level players each win the hole. Level after five, the players in front putt one more 20-footer at a time until somebody wins, 30 holes at most.
+- No gimmes and no hint. A new seed deals each match from the day's greens, and the same seed deals the same putts in every browser.
+- Who putts first moves on by one each hole and each rematch. Until the last player has struck, no ball, line or side of an earlier putt shows, only how close the best one is.
+- It sends nothing to the score service and changes neither the list, the rounds, the streak, the medals nor the best run. The tab keeps the match so that a reload comes back to the same putt.
+- `/tally` takes `match start` and `match 1` to `match 9`. Until the counter's Worker is deployed again, it drops those and keeps the rest.
+- The checks: `site/nine-greens/tests/match.test.mjs` and `scripts/design/nine-greens-pass-check.mjs`.
 
 **Proposed 2027-01-02, for the evaluator to accept or change**: no luck in a putt ([#283](https://github.com/rathor21/dogleg-data/issues/283)).
 
@@ -172,6 +197,17 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 
 - While the word shows, it covers neither the ball, the hole, the last foot of the putt, the button nor the help. It stays on the screen, and nothing moves when it goes.
 - The check: `scripts/design/nine-greens-word-check.mjs`.
+
+**Proposed 2027-01-02, for the evaluator to accept or change**: the trophy room knows your miss ([#320](https://github.com/rathor21/dogleg-data/issues/320)).
+
+- "Your stats" opens on one line and one picture: a green from above, the ball from the foot, an arrow to the downhill side on the right, and a red smudge where the missed first putts of the last 5 counted rounds of today's nine finished. Far ones are drawn nearer, so they stay on the green. No number stands in the panel but the 3 of the next point.
+- The line is "You leave it short.", "You hammer it.", "You miss low.", "You miss high." or "No pattern. Nice." Under 3 rounds it says "Play 3 rounds and we'll tell you your miss." with no smudge.
+- Over `miss-sim.mjs`, with 3 rounds and with 5, a player with no lean reads "No pattern. Nice." at least 95 times in 100, and one who is 15% short or hard, or half the break off, gets their own line at least 90 times.
+- "Closer than last week." shows when the first putts of the last 7 days finished a tenth closer than those of the 7 before, or more, with at least 3 rounds in each. One in the hole is no distance away. A worse week goes unsaid.
+- On the day a round that counts changes the line, the More fold of its result gives the new one, once. Nothing is stored for it.
+- An entry of today's nine in the browser's list may carry `f`, one item a hole: 0 for a first putt in the hole, else `[low, past]` in whole inches, 240 at most either way. `low` is plus on the side the ground falls to and 0 on a putt that does not break. `past` is minus for a putt that stopped short. An `f` that is damaged or does not fit the scores goes, and its round stays. A round begun before this release has none.
+- The score service gets what it got before, and "Delete my scores" takes all of it. `/tally` takes the feature `your-miss`, once a page load when the line shows, and never which line.
+- The checks: `site/nine-greens/tests/miss.test.mjs` and `node analysis/023-nine-greens/miss-sim.mjs`.
 
 **Accepted by the evaluator, 2027-01-01, asked for by Sunny**: more players should find and play the other games.
 
@@ -240,7 +276,7 @@ The tests put this folder on `sys.path` and import `greens`. Standard library on
 | `tile(number)`, `golfer({"number"})` | `+3`, `Scratch`, `12`, `30+`; "a +3 handicap", "a scratch golfer", "a 12 handicap", "a 30-plus handicap" |
 | `result_line(mode, putts, miss_ft=None, course=None, shift=0)` | "You putted like a 12 handicap at Bethpage Black." No course means "on today's mix" |
 | `famous_line(putts, player, took=1)` | "You holed it in 1, same as J.J. Spaun." or "You took 2. J.J. Spaun took 1." |
-| `share_link(mode, day, scores)` | the https address with `d`, `m` unless regular, and `c`, the card |
+| `share_link(mode, day, scores)` | the https address with `d`, `m` unless regular, and `c`, the card. Its path is the page of the score, by "a shared score says itself" above |
 | `share_text(mode, scores, day, miss_ft=None, course=None, shift=0, person=None, top=None, famous=None)` | five lines, by "The share text" below, and a sixth for a holed famous 9th. `mode` may be `"famous"`, with one score. `famous` is the row of `famous.json`: the putt in Famous putts, the 9th in the regular nine |
 | `top_share(putts, totals)` | the share of rounds with as many putts or fewer, ties in full, rounded up, 1 at least. `None` under 50 rounds |
 | `rank_line(putts, totals)` | `totals` maps a total to its rounds. Under 50 rounds, "You are one of the first 50 today." With `top_share` at 25 or less, "Top N% of players today". Else `b` is the share with as many putts or more, rounded down: from 50, "Level with or better than b% of players today", and below 50 `None` |
@@ -333,7 +369,7 @@ A target may move if it makes the game feel automatic. The PR gives the numbers 
 - Cups count from the edge of the hole, to the nearest half up to 3 and to a whole one past that. The right side is the mirror of the left.
 - `leftIn` null, a line that points away from the cup, is "Away". `moveWords` counts from where the aim was, so 4.25 is "1 cup more left". It is "good" for 0 and never "good" for null.
 - The tag on the dot, the words after a miss, Practice and the text for a screen reader use the same unit. They say where the player's own line points or pointed. The Major's tag keeps no numbers.
-- `#aim-unit` switches it from the help row, and the browser remembers. How to play explains the count in one line, with its source under the sources.
+- `#aim-cups` and `#aim-inches` in the settings pick it, the picked one lit, and the browser remembers. A tap on Cups always gives cups (Sunny, 2027-01-02). How to play explains the count in one line, with its source under the sources.
 
 ### Sound
 
@@ -451,7 +487,7 @@ Nine Greens at Bethpage Black: 17 putts
 I putted like a 15 handicap. Like Justin Rose.
 ⛳🟢⛳🟢🟢⛳🟢⚪🟢
 Top 20% today. Beat that:
-https://doglegdata.com/nine-greens/?d=20261230&c=121221242
+https://doglegdata.com/nine-greens/beat/17/?d=20261230&c=121221242
 ```
 
 - A flag is a one-putt, green is two, white is three or more. The rank goes in when `top` is 25 or less.

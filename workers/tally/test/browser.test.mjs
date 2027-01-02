@@ -102,6 +102,8 @@ async function reader(t, { device = LAPTOP, driven = false, script = "" } = {}) 
       for (let left = ms; left > 0 && JSON.stringify(read(columns, events)) !== JSON.stringify(expected); left -= 100) await pause(100);
       assert.deepEqual(read(columns, events), expected);
     },
+    /** The features counted so far, as [page, name]. */
+    features: () => read(["page", "detail"], ["feature"]).map(([, page, detail]) => [page, detail]),
     async nothing() {
       await pause(400);
       assert.deepEqual(read(["page", "detail"]), []);
@@ -159,6 +161,7 @@ test("a visit names its source in the Worker's letters", async (t) => {
     ["/?utm_source=", "https://www.bing.com/search", "bing.com"],
     [`/?utm_source=${"a".repeat(90)}`, undefined, "a".repeat(60)],
     ["/nine-greens/?d=20261230", "https://www.reddit.com/", "shared-game"],
+    ["/nine-greens/beat/15/?d=20261230&c=222221121", "https://www.reddit.com/", "shared-game"], // goes on to the game
     ["/nine-greens/?g=abcdefghij12", "https://www.reddit.com/", "group-link"],
     ["/nine-greens/", "https://www.reddit.com/", "reddit.com"],
     ["/nine-greens/?d=20261230&utm_source=x", undefined, "x"],
@@ -168,7 +171,7 @@ test("a visit names its source in the Worker's letters", async (t) => {
   for (const [url, referer] of from) await leave(await r.open(url, { referer }));
   await r.counts(["visit"], ["source"], [
     ["visit", "a".repeat(60), 1], ["visit", "bing.com", 1], ["visit", "direct", 3], ["visit", "golf-digest---co", 1], ["visit", "group-link", 1], ["visit", "reddit.com", 1],
-    ["visit", "shared-game", 1], ["visit", "x", 1],
+    ["visit", "shared-game", 2], ["visit", "x", 1],
   ]);
 });
 
@@ -222,12 +225,24 @@ test("a page Chrome loads early counts when the reader opens it", async (t) => {
   await r.counts(["visit", "view"], [], [["view", 1], ["visit", 1]]);
 });
 
+const HOPS = /^nine-greens\/beat\/[^/]+\/index\.html$/; // these send the reader on to the game before anything loads. The next test has them
 test("every page of the site counts its view", async (t) => {
   const r = await reader(t);
-  const pages = readdirSync(FILES, { recursive: true }).filter((f) => f.endsWith(".html") && f !== "404.html").map((f) => `/${f.replace(/(index)?\.html$/, "")}`).sort();
+  const pages = readdirSync(FILES, { recursive: true }).filter((f) => f.endsWith(".html") && f !== "404.html" && !HOPS.test(f)).map((f) => `/${f.replace(/(index)?\.html$/, "")}`).sort();
   assert.ok(pages.length > 30, "found too few pages");
   for (const page of pages) await leave(await r.open(page));
   await r.counts(["view"], ["page"], pages.map((page) => ["view", page, 1]));
+});
+
+test("a shared score counts as one view of the game, and its own page as none", async (t) => {
+  const hops = readdirSync(FILES, { recursive: true }).filter((f) => HOPS.test(f));
+  assert.ok(hops.length > 50, "found too few pages");
+  for (const f of hops) assert.match(readFileSync(path.join(FILES, f), "utf8"), /location\.replace\("\/nine-greens\/" \+ location\.search/, f);
+  const r = await reader(t);
+  const page = await r.open("/nine-greens/beat/15/?d=20270102&c=212122212");
+  await page.waitForURL(/\/nine-greens\/\?d=/);
+  await leave(page);
+  await r.counts(["view"], ["page"], [["view", "/nine-greens/", 1]]);
 });
 
 // ---------------------------------------------------------------- what the reader does
@@ -328,6 +343,56 @@ test("a hole of the game counts the start and the hole, and no score", async (t)
   await playHole(back);
   await leave(back);
   await r.counts(["game"], ["detail"], [["game", "regular 1", 1], ["game", "regular 2", 1], ["game", "regular start", 1]]);
+});
+
+test("each feature of the game counts once a page load, by its name alone", async (t) => {
+  const r = await reader(t, { device: PHONE });
+  const page = await game(r, "/nine-greens/?r=2"); // the second putt is long enough to walk
+  await press(page, "#mini");
+  await press(page, "#back");
+  await press(page, "#mini"); // twice is once
+  await press(page, "#back");
+  await press(page, "#walk");
+  await page.waitForFunction(() => document.getElementById("walk").classList.contains("is-back"));
+  await page.evaluate(() => document.getElementById("trophies").click()); // a script is no player
+  await page.evaluate(() => document.querySelector("#play").insertAdjacentHTML("beforeend", '<button type="button" class="nameless" style="position:absolute;z-index:9;left:50%;top:50%;width:60px;height:44px">x</button>'));
+  await page.evaluate(() => document.getElementById("yours").close());
+  await press(page, ".nameless");
+  await leave(page);
+  await r.counts(["feature"], ["page", "detail"], [["feature", "/nine-greens/", "back", 1], ["feature", "/nine-greens/", "map", 1], ["feature", "/nine-greens/", "walk", 1]]);
+  const again = await game(r, "/nine-greens/?r=2");
+  await press(again, "#mini");
+  await leave(again);
+  await r.counts(["feature"], ["detail"], [["feature", "back", 1], ["feature", "map", 2], ["feature", "walk", 1]]);
+});
+
+test("a player who leaves the score out has no button counted from then on, on any page of the game", async (t) => {
+  const r = await reader(t, { device: PHONE });
+  const page = await game(r, "/nine-greens/?r=2");
+  await press(page, "#mini");
+  await press(page, "#back");
+  await page.evaluate(() => { const box = document.querySelector("[data-leave-out]"); if (!box.checked) box.click(); });
+  await press(page, "#walk");
+  await leave(page);
+  const how = await r.open("/nine-greens/how/");
+  await press(how, "#by-handicap > summary");
+  await leave(how);
+  const tool = await r.open("/tee-height/"); // the box is the game's
+  await press(tool, "main details[id] > summary");
+  await leave(tool);
+  await pause(400);
+  const got = r.features();
+  assert.deepEqual(got.filter(([page]) => page !== "/tee-height/"), [["/nine-greens/", "back"], ["/nine-greens/", "map"]]);
+  assert.equal(got.length, 3);
+});
+
+test("a fold counts when it opens, and a copy button stays a share", async (t) => {
+  const r = await reader(t);
+  const page = await r.open("/nine-greens/how/");
+  await press(page, "#by-handicap > summary");
+  await press(page, '[data-copy="cite"]');
+  await leave(page);
+  await r.counts(["feature", "share"], ["detail"], [["feature", "by-handicap", 1], ["share", "cite", 1]]);
 });
 
 test("practice on any day, another day and a replay each count as their own kind", async (t) => {

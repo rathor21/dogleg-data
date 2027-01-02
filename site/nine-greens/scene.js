@@ -2,9 +2,11 @@
 // of the ground. play.js says what to show with show(), then calls draw() for each frame.
 // This file is the 2D view. gl/front.js puts the 3D green behind it where the device can keep up, and then only the lines, the arrows
 // and the numbers are drawn here. They stay as sharp as they were, whatever the 3D view leaves out to stay quick.
+import { drawBalls } from "./balls.js";
 import { FT, IN, RH, SQUARE, arrows, breakIn, height, squareSlope } from "./greens.js";
 import { STEEPER, behindBall, canSee, onGround, onTheWay, overCup, project } from "./camera.js";
 import { inside } from "./course.js";
+import { TRAILS, drawFlame, flameOf } from "./heat.js";
 import { withDepth } from "./gl/front.js";
 import { passingGround } from "./passing.js";
 import { ARROW, ARROW_EDGE } from "./slopes.js";
@@ -68,6 +70,7 @@ export function createFlat(canvas, tag, size = onPage) {
   let above = false, clean = false; // drawn over the 3D view, and nothing on the canvas
   let lens = { a: 1, d: 1, e: 0, f: 0 }; // how the last picture was zoomed
   let W = 0, H = 0, dpr = 1, look = null, cam = null, still = null, net = null, frame = null;
+  let names = []; // the boxes of the names beside the balls of a match, in the last picture
   const aimed = steadyAim();
   let tagSpot = null; // where the dot's numbers sit: left, right, under or over it
   let stood = 0, passing = null, plan = null; // how far along the line the eye is, 0 at the ball, the ground it moves over, and the net on it
@@ -224,6 +227,23 @@ export function createFlat(canvas, tag, size = onPage) {
     c.setLineDash([]);
   }
 
+  /** The way the ball came, in the color of its run. */
+  function drawTrail(trail, zoom, upTo) {
+    for (const { css, least } of TRAILS[look.heat ?? 0]) line(trail, css, 2 * least, zoom, [], upTo);
+  }
+
+  /** The flame behind a ball on fire, whose radius on screen is `r`. */
+  function burn(f, r) {
+    let left = flameOf(look.heat ?? 0, f);
+    if (left < 0.05) return;
+    const way = onScreen(f.trail), spots = [];
+    for (let i = Math.min(f.trail.length - 1, Math.floor(f.step)); i > 0 && left > 0 && way[i]; i--) {
+      spots.push(way[i]);
+      left -= Math.hypot(f.trail[i][0] - f.trail[i - 1][0], f.trail[i][1] - f.trail[i - 1][1]);
+    }
+    drawFlame(c, spots, r);
+  }
+
   function gimmeRing(zoom) {
     const r = look.rules.gimmeFt * FT, ring = Array.from({ length: 61 }, (_, k) => [look.cup[0] + r * Math.cos(k * Math.PI / 30), look.cup[1] + r * Math.sin(k * Math.PI / 30)]);
     line(ring, "rgba(255,255,255,.85)", 1.6, zoom, [5, 5]);
@@ -301,7 +321,7 @@ export function createFlat(canvas, tag, size = onPage) {
       c.lineTo(x, y - tall);
       c.stroke();
     }
-    c.fillStyle = look.tint.flag;
+    c.fillStyle = frame.flag ?? look.tint.flag;
     c.strokeStyle = DARK;
     c.lineWidth = 1.2;
     c.beginPath();
@@ -339,10 +359,11 @@ export function createFlat(canvas, tag, size = onPage) {
     aimed.clear();
   }
 
-  function drawBall([x, y], zoom) {
-    const s = onGround(cam, x, y);
+  function drawBall(f, zoom) {
+    const s = onGround(cam, ...f.at);
     if (!s) return;
     const r = Math.max(4 / Math.sqrt(zoom), BALL * cam.k / s[2] * 2);
+    burn(f, r);
     c.fillStyle = "rgba(3,40,30,.35)";
     c.beginPath();
     c.ellipse(s[0] + r * 0.5, s[1] + r * 0.1, r * 1.1, r * 0.5, 0, 0, 7);
@@ -352,6 +373,9 @@ export function createFlat(canvas, tag, size = onPage) {
     c.lineWidth = 1.4 / zoom;
     c.stroke();
   }
+
+  /** One friend's ball, or each ball of a match. */
+  const drawOthers = ({ theirs, at: mine }) => (Array.isArray(theirs) ? void (names = drawBalls(c, theirs, { where: (p) => onGround(cam, ...p), size: (depth) => BALL * cam.k / depth * 2, cup: look.cup, W, H })) : drawTheirs(theirs, mine));
 
   /** The friend's ball with its name beside it, on the side away from the player's own. One that went in is a ring around the hole. */
   function drawTheirs({ at, holed }, mine) {
@@ -396,8 +420,8 @@ export function createFlat(canvas, tag, size = onPage) {
   }
 
   /** `drop` is null while the ball rolls, then 0 to 1 as it falls below the rim. */
-  function drawCup(ball, drop) {
-    const [hx, hy] = look.cup, z = height(look.hole, hx, hy) * STEEPER, P = (x, y) => project(cam, hx + x, hy + y, z, 0.1);
+  function drawCup(f) {
+    const { at: ball, drop } = f, [hx, hy] = look.cup, z = height(look.hole, hx, hy) * STEEPER, P = (x, y) => project(cam, hx + x, hy + y, z, 0.1);
     const middle = P(0, 0), scale = cam.k / middle[2], ring = new Path2D();
     for (let k = 0; k <= 40; k++) {
       const s = P(RH * Math.cos(k * Math.PI / 20), -RH * Math.sin(k * Math.PI / 20)); // clockwise on screen, as rect() below runs
@@ -414,6 +438,7 @@ export function createFlat(canvas, tag, size = onPage) {
       const s = onGround(cam, ...ball);
       if (s) {
         const r = BALL * cam.k / s[2];
+        burn(f, r);
         c.fillStyle = "rgba(3,40,30,.35)";
         c.beginPath();
         c.ellipse(s[0] + r * 0.4, s[1], r * 1.1, r * 0.5, 0, 0, 7);
@@ -441,12 +466,13 @@ export function createFlat(canvas, tag, size = onPage) {
   // ---------------------------------------------------------------- one frame
 
   /**
-   * f: { phase: "aim" | "roll" | "rest" | "cup", at, holed, aim, peek, lesson, grid, beat, walk, trail, upTo, right, zoom, focus, drop, theirs }
-   * `walk` is the camera stand() gave, while the player walks to the hole. Points are meters on the ground. The camera zooms by `zoom` toward `focus` and never moves its eye.
+   * f: { phase: "aim" | "roll" | "rest" | "cup", at, holed, aim, peek, lesson, grid, beat, walk, trail, upTo, right, zoom, focus, drop, theirs, flag }
+   * `flag` is a color for the flag in place of the tint's. `walk` is the camera stand() gave, while the player walks to the hole. Points are meters on the ground. The camera zooms by `zoom` toward `focus` and never moves its eye.
    */
   function draw(f = frame) {
     if (!cam || !f) return;
     frame = f;
+    names = [];
     const zoom = f.zoom ?? 1, cup = onGround(cam, ...look.cup, 0, 0.1);
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     clean = false;
@@ -465,19 +491,19 @@ export function createFlat(canvas, tag, size = onPage) {
     if (above) c.clearRect(0, 0, W, H);
     else if (still) c.drawImage(still, 0, 0, W, H);
     else passing(c, cam);
-    if (f.phase === "cup") return drawCup(f.at, f.drop);
-    if (above && f.theirs) return drawTheirs(f.theirs, f.at); // the rest is in the 3D view
+    if (f.phase === "cup") return drawCup(f);
+    if (above && f.theirs) return drawOthers(f); // the rest is in the 3D view
     if (!look.major && f.phase !== "rest") gimmeRing(zoom);
     if (f.phase === "aim" && f.grid && net) drawNet(f.beat);
     if (f.phase === "aim" && f.lesson) drawLesson(f.lesson);
     if (f.phase === "aim" && f.peek) line(f.peek, PINK, 5, zoom);
     if (f.right) line(f.right, PINK, 4, zoom, [3, 8]);
-    if (f.trail) line(f.trail, "#fff", 4, zoom, [], f.upTo);
+    if (f.trail) drawTrail(f.trail, zoom, f.upTo);
     if (f.phase === "aim" && f.aim) drawAim(f.aim, f.at, cup);
     if (above) return cutOut(f.at, cup);
     drawFlag(cup[0], cup[1], cam.k / cup[2], zoom > 1.25);
-    if (!f.holed) drawBall(f.at, zoom);
-    if (f.theirs) drawTheirs(f.theirs, f.at);
+    if (!f.holed) drawBall(f, zoom);
+    if (f.theirs) drawOthers(f);
   }
 
   return {
@@ -489,12 +515,13 @@ export function createFlat(canvas, tag, size = onPage) {
     },
     get cam() { return cam; },
     get height() { return H; },
+    get names() { return names; },
     /** Where points of the ground are in the last picture, px from its top left corner. `through` is the camera of a 3D view. */
     where(points, through = null) {
       if (through) return points.map((p) => onGround({ ...through, ground: look.hole, W, H }, ...p, 0, 0.1).slice(0, 2));
       return points.map((p) => { const [x, y] = onGround(cam, ...p, 0, 0.1); return [(x * lens.a + lens.e) / dpr, (y * lens.d + lens.f) / dpr]; });
     },
-    /** { hole, ball, cup, major, plain, tint, unit, night, rules, toward }. `unit` is "cups" or "inches", `rules` the row of greens.js for this hole, `night` the look of the 3D view on the famous 9th. `toward` cuts to the cup, looking that way. */
+    /** { hole, ball, cup, major, plain, tint, heat, unit, night, rules, toward }. `unit` is "cups" or "inches", `rules` the row of greens.js for this hole, `night` the look of the 3D view on the famous 9th. `toward` cuts to the cup, looking that way. `heat` is how hot the ball is, as heat.js has it, and may be left out. */
     show(next) {
       look = next;
       measure();

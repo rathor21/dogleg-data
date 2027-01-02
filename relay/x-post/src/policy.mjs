@@ -140,9 +140,14 @@ export function checkCaps(counts, kind, hasLink, { postCap, replyCap, linkCap })
 // Issue 46 allows one reply to each person who engages first. A target post
 // qualifies when another account wrote it and it replies to, quotes or
 // mentions the relay's account. Takes the X v2 tweet object and its includes.
+// The account may also add one reply under its own original post (issue 46,
+// 2027-01-02), never under its own reply, so a thread cannot grow past two.
 export function checkEngagement(tweet, includes, me) {
   if (!tweet?.id || !tweet.author_id) return { ok: false, error: "post not found" };
-  if (tweet.author_id === me.id) return { ok: false, error: "the target is the account's own post" };
+  if (tweet.author_id === me.id) {
+    const isReply = tweet.in_reply_to_user_id || (tweet.referenced_tweets ?? []).some((ref) => ref.type === "replied_to");
+    return isReply ? { ok: false, error: "the target is the account's own reply" } : { ok: true, own: true, authorId: me.id };
+  }
   const repliedToUs = tweet.in_reply_to_user_id === me.id;
   const quoted = (tweet.referenced_tweets ?? [])
     .filter((ref) => ref.type === "quoted")

@@ -50,13 +50,36 @@ export function readCard(card) {
   return (s.length === 9 || s.length === 1) && s.every((n) => Number.isInteger(n) && n >= 1 && n <= 9) ? s : null;
 }
 
-/** The line before play, for a friend's digits. "" when the digits are bad. */
-export function duelIntro(digits) {
-  const s = readCard(digits);
-  if (!s) return "";
-  const putts = sum(s);
-  if (putts === s.length) return s.length === 1 ? "A friend holed this in one. Match that." : `A friend took ${putts} putts here, one on every hole. Match that.`;
-  return `A friend took ${putts} putts here. Beat that.`;
+/** The heading of a match, before a putt is hit: "Beat Mike's 15", or "Beat 15 putts" for a friend with no name here. A card that nobody can beat is one to match.
+ *  "" when the digits are bad. */
+export function dareHead({ card, name = "" }) {
+  const s = readCard(card);
+  return s ? `${sum(s) === s.length ? "Match" : "Beat"} ${name ? `${name}'s ${sum(s)}` : count(sum(s), "putt")}` : "";
+}
+
+/**
+ * How the match stands after the holes the player has finished, and `strokes` putts into the next one. Null when the cards do not fit.
+ * up: putts ahead of the friend over those holes, minus is behind, null before the first is done. taken: the last of them put somebody new in front.
+ * toWin: the putt to come wins if it drops, and only if it drops. Before a player's first stroke the heading has said so.
+ */
+export function standingAfter(mine, theirs, strokes = 0) {
+  const b = readCard(theirs);
+  if (!b || mine.length > b.length) return null;
+  let up = 0, front = 0, taken = false;
+  for (const [i, n] of mine.entries()) {
+    up += b[i] - n;
+    taken = up !== 0 && Math.sign(up) !== front;
+    if (taken) front = Math.sign(up);
+  }
+  const toWin = mine.length === b.length - 1 && mine.length + strokes > 0 && up + b.at(-1) - strokes === 2;
+  return { up: mine.length ? up : null, taken, toWin };
+}
+
+/** "1 up on Mike", "All square", "2 down", "Hole this to win", or "" with nothing to say yet. */
+export function standingWords({ up, toWin }, name = "") {
+  if (toWin) return "Hole this to win";
+  if (up === null) return "";
+  return up > 0 ? `${up} up${name && ` on ${name}`}` : up < 0 ? `${-up} down` : "All square";
 }
 
 /** Two cards from the same day, hole by hole. Fewer putts wins, and level totals are a tie however the holes fell. Null when the cards do not match up. */

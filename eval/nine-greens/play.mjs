@@ -196,7 +196,7 @@ add("the row of games says how each stands, and a full day offers an older nine"
   const entry = { regular: { d: NOW, m: "regular", s: [2, 2, 2, 2, 2, 2, 2, 2, 2], h: 20 }, famous: { d: NOW, m: "famous", s: [1], h: null }, major: { d: NOW, m: "major", s: [3, 2, 2, 2, 2, 2, 2, 2, 2], h: 20 } };
   const kept = (...modes) => memoryOf({ list: modes.map((mode) => entry[mode]), rounds: Object.fromEntries(modes.map((mode) => [`${NOW}:${mode}`, roundOf(entry[mode].s.join(""), { rules: 2 })])) });
   const row = (v) => v.page.$$eval("#modes button:not([hidden])", (all) => all.map((b) => `${b.dataset.state} ${b.querySelector("span").textContent}`).join(", "));
-  for (const [modes, want] of [[[], "on Playing, play Play, locked Locked, play Play"], [["regular"], "done 18 putts, play Play, play Play, play Play"], [["regular", "famous", "major"], "done 18 putts, done 1 putt, done 19 putts, play Play"]]) {
+  for (const [modes, want] of [[[], "on Playing, play Play, locked Locked, play Play, play Play"], [["regular"], "done 18 putts, play Play, play Play, play Play, play Play"], [["regular", "famous", "major"], "done 18 putts, done 1 putt, done 19 putts, play Play, play Play"]]) {
     const v = await site.visitor({ day: NOW, still: true, kept: kept(...modes) });
     await v.open(q());
     is(await row(v) === want, `after ${modes.join() || "nothing"}: "${await row(v)}", not "${want}"`);
@@ -216,7 +216,7 @@ add("the row of games says how each stands, and a full day offers an older nine"
   while (me.card.length < 1) { const { down } = await me.putt(); await me.onward(down); }
   await v.press('#modes [data-mode="famous"]');
   await v.until(["aim"]);
-  is(await row(v) === "play Hole 2, on Playing, locked Locked, play Play", `a nine left on hole 2 says "${await row(v)}"`);
+  is(await row(v) === "play Hole 2, on Playing, locked Locked, play Play, play Play", `a nine left on hole 2 says "${await row(v)}"`);
   is.faults.push(...me.faults, ...v.errors);
   await v.close();
 });
@@ -498,7 +498,7 @@ add("a new round on the day of the change is the easier one", async (is) => {
 add("a friend's link to the day before plays by that day's rules", async (is) => {
   const v = await site.visitor({ day: CHANGE, still: true, kept: memoryOf() }), day = step(CHANGE, -1);
   await v.open(q(`?d=${day}&c=121221241`));
-  is(/A friend took 16 putts here/.test(await v.text("#status")), `the friend's card is missing: "${await v.text("#status")}"`);
+  is(await v.text("#question") === "Beat 16 putts", `the friend's card is missing: "${await v.text("#question")}"`);
   const me = await player(m, v, { day });
   await me.finish();
   await me.result({ counts: false });
@@ -512,7 +512,7 @@ add("a friend's link to a day after the change", async (is) => {
   const me = await player(m, v, { day });
   const { down } = await me.putt({ turn: 0.03 });
   await me.onward(down);
-  is(/A friend took 16 putts here/.test(await v.text("#status")), "the friend's card is missing");
+  is(await v.text("#question") === "Beat 16 putts", "the friend's card is missing");
   is.faults.push(...me.faults, ...v.errors);
   await v.close();
 });
@@ -582,7 +582,7 @@ for (const mode of ["regular", "major", "famous"]) for (const [when, day, hidden
     if (/Top \d+%/.test(share)) seen.push("the share text");
     if (hidden) is(!seen.length, `${where}: ranked by ${seen.join(", ")}`);
     else is(seen.includes("#rank-line") && seen.includes("the share text") && (mode === "famous" || seen.includes("#crowd")), `${where}: only ${seen.join(", ") || "nothing"} came back`);
-    is(share.includes("doglegdata.com/nine-greens/?d="), "the share text lost its link");
+    is(/doglegdata\.com\/nine-greens\/(beat\/(famous-)?\d+\/)?\?d=/.test(share), "the share text lost its link");
   };
   await look("the result");
   const rounds = v.sent.filter((s) => s.path === "/round" && s.body.mode === mode);
@@ -616,15 +616,19 @@ for (const size of ["phone", "desktop"]) add(`the aim reads in cups, or in inche
     is(off.includes(said), `the line points ${leftIn.toFixed(1)} in left and the tag says "${said}", not "${off[0]}"`);
   };
   for (const turn of [-0.12, -0.03, 0, 0.03, 0.12]) await tag(turn, "cups");
-  const unit = async () => { await v.press("#gear"); const said = await v.text("#aim-unit"); await v.press("#set-close"); return said; };
-  is(/cups/i.test(await unit()), `the settings have no switch that says cups: "${await unit()}"`);
-  await v.press("#gear");
-  await v.press("#aim-unit");
-  is(/inches/i.test(await v.text("#aim-unit")), "the switch does not say inches");
-  await v.press("#set-close");
+  const lit = async () => { await v.press("#gear"); const on = await v.page.$$eval('.aim-unit [aria-pressed="true"]', (all) => all.map((b) => b.textContent).join()); await v.press("#set-close"); return on; };
+  const pick = async (unit) => { await v.press("#gear"); await v.press(`#aim-${unit}`); await v.press("#set-close"); };
+  is(await lit() === "Cups", `a player who never picked has "${await lit()}" lit`);
+  await pick("cups"); // the tap that once turned the aim to inches
+  is(await lit() === "Cups", "a tap on Cups does not give cups");
+  await tag(0.05, "cups");
+  await pick("inches");
   await tag(0.05, "inches");
   await v.open(q());
-  is(/inches/i.test(await unit()), "inches is forgotten after a reload");
+  is(await lit() === "Inches", "inches is forgotten after a reload");
+  await tag(0.05, "inches");
+  await pick("cups");
+  await tag(0.05, "cups");
   is.faults.push(...me.faults, ...v.errors);
   await v.close();
 });

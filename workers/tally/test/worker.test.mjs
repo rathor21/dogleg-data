@@ -58,7 +58,8 @@ const GOOD = {
   month: [""],
   view: ["", "/", "/ball-flight/tool", "/nine-greens/"],
   use: [""],
-  game: ["regular start", "regular 1", "regular 9", "major start", "famous 1", "practice 3", "past 9", "again start", "sudden start", "sudden 9"],
+  game: ["regular start", "regular 1", "regular 9", "major start", "famous 1", "practice 3", "past 9", "again start", "sudden start", "sudden 9", "match start", "match 5"],
+  feature: ["walk", "map", "mode-regular", "by-handicap"],
   share: ["link", "cite", "text", "share", "challenge"],
   out: ["x.com", "pubs.usgs.gov", "xn--golf-5qa.example"],
 };
@@ -68,6 +69,7 @@ const BAD = {
   view: ["tee-height", "/Tee-Height/", "/a?b=1", `/${"a".repeat(80)}`],
   use: ["driver"],
   game: ["regular", "regular 0", "regular 10", "minor start", "Regular start", "regular start 4"],
+  feature: ["", "Walk", "walk 3", "7ft", "a".repeat(41)],
   share: ["", "Me and you", "a".repeat(41)],
   out: ["", "localhost", "x.com/DoglegData", "https://x.com", `${"a".repeat(80)}.com`],
 };

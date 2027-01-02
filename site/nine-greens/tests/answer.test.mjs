@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { answerTo, askRematch } from "../answer.js";
-import { status } from "../sudden.js";
+import { daySeed, nextRun, status } from "../sudden.js";
 import { duel } from "../versus.js";
 
 const FIFTEEN = "212122212", SEVENTEEN = "222222221", OTHER_FIFTEEN = "122222121";
@@ -25,4 +25,18 @@ test("the run says it is a rematch while one is asked for, and a friend's own da
   assert.match(status({ made: 4 }), /A friend holed 4 in a row/);
   askRematch("");
   assert.equal(status(null), "");
+});
+
+test("the run of a rematch leaves today's run where it was", () => {
+  const today = "20270106";
+  for (const kept of [null, { d: today, made: 3, out: false, before: 5 }]) {
+    const first = nextRun({ dare: null, kept, today });
+    assert.deepEqual([first.daily, first.seed, first.made], [true, daySeed(today), kept?.made ?? 0]);
+    askRematch(answer(SEVENTEEN, FIFTEEN).rematch);
+    const run = nextRun({ dare: null, kept, today });
+    assert.deepEqual([run.daily, run.made, run.d], [false, 0, today]);
+    assert.notEqual(run.seed, daySeed(today));
+    askRematch("");
+    assert.deepEqual(nextRun({ dare: null, kept, today }), first);
+  }
 });

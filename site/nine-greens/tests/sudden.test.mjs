@@ -2,9 +2,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { FT, decodeNine, gameRules, onGreen, onePuttPct, rulesFor, solve } from "../greens.js";
-import { readMemory } from "../memory.js";
-import { LADDER, MOST_SEED, dareLink, dareText, deal, inARow, newSeed, ninesOf, readDare, said, versus } from "../sudden.js";
+import { FT, dayName, dayNumber, decodeNine, gameRules, onGreen, onePuttPct, rulesFor, solve } from "../greens.js";
+import { RUN_PUTTS, readMemory } from "../memory.js";
+import { LADDER, MOST_SEED, dareLink, dareText, daySeed, deal, inARow, newSeed, nextRun, ninesOf, readDare, said, versus, waits } from "../sudden.js";
+import { gameState, tip } from "../view.js";
 
 const json = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), "utf8"));
 const { days } = json("days"), nines = {};
@@ -76,4 +77,69 @@ test("two runs: more wins, level is level", () => {
 test("the best run is remembered, and damage reads as none", () => {
   assert.equal(readMemory({ sudden: 9 }).sudden, 9);
   for (const sudden of [undefined, -1, 2.5, "7", 1e9]) assert.equal(readMemory({ sudden }).sudden, 0);
+});
+
+// ---------------------------------------------------------------- today's run
+
+const kept = (d, made, out) => ({ d, made, out, before: 0 });
+
+test("the memory knows how long a run can be", () => assert.equal(RUN_PUTTS, LADDER.length));
+
+test("a day has one seed, in range, and other days have others", () => {
+  const seeds = Array.from({ length: 1000 }, (_, n) => daySeed(dayName(dayNumber(OPEN) + n)));
+  assert.ok(seeds.every((s) => Number.isInteger(s) && s >= 1 && s <= MOST_SEED));
+  assert.ok(new Set(seeds).size > 995);
+  seeds.forEach((s, n) => assert.notEqual(s, seeds[n - 1]));
+  assert.deepEqual(["20270102", "20270103"].map(daySeed), [607858, 911602]); // another number here deals other putts to a page from before the change, on the same day
+});
+
+test("today's run waits until it is out", () => {
+  for (const [run, want] of [[null, true], [kept("20270101", 4, true), true], [kept("20270101", 4, false), true], [kept(TODAY, 3, false), true], [kept(TODAY, 3, true), false], [kept(TODAY, 0, true), false], [kept("20270103", 3, false), false], [kept("20270103", 3, true), false]]) assert.equal(waits(run, TODAY), want, JSON.stringify(run));
+});
+
+test("the first run of a day is today's, where it was left, and the next one is not", () => {
+  const first = nextRun({ dare: null, kept: null, today: TODAY });
+  assert.deepEqual(first, { d: TODAY, seed: daySeed(TODAY), made: 0, daily: true });
+  assert.deepEqual(nextRun({ dare: null, kept: kept("20270101", 5, false), today: TODAY }), first); // yesterday's is gone at midnight
+  assert.deepEqual(nextRun({ dare: null, kept: kept(TODAY, 5, false), today: TODAY }), { ...first, made: 5 });
+  const after = Array.from({ length: 5 }, () => nextRun({ dare: null, kept: kept(TODAY, 5, true), today: TODAY }));
+  assert.ok(after.every((run) => run.d === TODAY && run.made === 0 && !run.daily));
+  assert.ok(new Set(after.map((run) => run.seed)).size > 1);
+});
+
+test("a dare comes first and leaves today's run alone, but a friend's today's run is today's run", () => {
+  const open = (dare, run) => nextRun({ dare, kept: run, today: TODAY }), other = { d: TODAY, seed: 4217, made: 3 }, same = { d: TODAY, seed: daySeed(TODAY), made: 3 };
+  for (const run of [null, kept(TODAY, 2, false), kept(TODAY, 2, true)]) assert.deepEqual(open(other, run), { d: TODAY, seed: 4217, made: 0, daily: false });
+  assert.deepEqual(open(same, null), { d: TODAY, seed: same.seed, made: 0, daily: true });
+  assert.deepEqual(open(same, kept(TODAY, 2, false)), { d: TODAY, seed: same.seed, made: 2, daily: true });
+  assert.deepEqual(open(same, kept(TODAY, 2, true)), { d: TODAY, seed: same.seed, made: 0, daily: false });
+  assert.deepEqual(open({ ...same, d: "20270101" }, null), { d: "20270101", seed: same.seed, made: 0, daily: false }); // the same number on another day's greens
+});
+
+test("today's run is shared as today's, and other runs keep their words", () => {
+  const run = { d: TODAY, seed: daySeed(TODAY), made: 6, daily: true };
+  assert.equal(dareText(run), `Today's Sudden Death: 6 in a row.\nSame putts for everyone. Your turn:\nhttps://doglegdata.com/nine-greens/beat/sudden-6/?m=sudden&d=20270102&s=607858&b=6`);
+  assert.equal(dareText({ ...run, made: 0 }), "Today's Sudden Death: I missed the first one, from 3 feet.\nSame putts for everyone. Your turn:\nhttps://doglegdata.com/nine-greens/?m=sudden");
+  assert.match(dareText({ ...run, daily: false }), /^Sudden Death on Nine Greens: I holed 6 in a row\.\n.*\nSame putts, your turn:\n/);
+});
+
+test("the button of Sudden Death: today's run once it is over, where it stands before that, else the best", () => {
+  const words = (more) => gameState({ mode: "sudden", on: false, best: 6, ...more }).words;
+  assert.equal(words(), "Best: 6");
+  assert.equal(words({ best: 0 }), "Play");
+  assert.equal(words({ daily: kept(TODAY, 3, false) }), "Putt 4");
+  assert.equal(words({ daily: kept(TODAY, 3, true) }), "Today: 3");
+  assert.equal(words({ daily: kept(TODAY, 0, true), best: 0 }), "Today: 0");
+  for (const daily of [null, kept(TODAY, 3, false), kept(TODAY, 3, true)]) assert.equal(words({ on: true, daily }), "Playing");
+  assert.equal(words({ on: true, over: true, daily: kept(TODAY, 3, true) }), "Today: 3");
+  assert.equal(words({ on: true, over: true }), "Best: 6");
+});
+
+test("only the first putt of today's run says so", () => {
+  const line = (more) => tip({ mode: "sudden", k: 0, ...more });
+  assert.equal(line({ daily: true }), "<b>Today's run. Miss and you're out.</b>");
+  assert.equal(line(), "<b>Miss and you're out.</b>");
+  assert.match(line({ daily: true, fresh: true }), /Let go\. <b>Today's run\. Miss and you're out\.<\/b>$/);
+  assert.doesNotMatch(line({ daily: true, k: 3 }), /Today/);
+  assert.doesNotMatch(tip({ mode: "regular", k: 0, daily: true }), /Today/);
 });

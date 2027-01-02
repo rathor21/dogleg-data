@@ -2,14 +2,15 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import { checkVideo } from "../../../relay/x-post/src/policy.mjs";
+import { checkText, checkVideo } from "../../../relay/x-post/src/policy.mjs";
+import { lintProse } from "../../org/prose.mjs";
 import { countFaults, grid, parseMajors, parseSeason, ranking, tally } from "../data.mjs";
 import { clock, cutOff, flagOf, FPS, length, order, plan, show, valueAt, year } from "../draw.js";
 
 const ROOT = new URL("../../../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, ROOT), "utf8");
 const races = Object.fromEntries(readdirSync(new URL("launch/races/data/", ROOT)).map((f) => JSON.parse(read(`launch/races/data/${f}`))).map((r) => [r.id, r]));
-const posts = read("docs/agents/post-queue.jsonl").split("\n").filter(Boolean).map((l) => JSON.parse(l)).filter((e) => e.video);
+const posts = read("docs/agents/post-queue.jsonl").split("\n").filter(Boolean).map((l) => JSON.parse(l)).filter((e) => e.id.startsWith("900-"));
 const steps = (id, name) => races[id].bars.find((b) => b.name === name).steps;
 const total = (id, name) => steps(id, name).at(-1)[1];
 /** Everyone who ever led alone, with the time they took the lead. */
@@ -121,6 +122,15 @@ describe("the posts", () => {
       assert.equal(checkVideo(bytes.subarray(0, 12), bytes.length).ok, true, p.id);
       assert.ok(bytes.length < 6 * 1024 * 1024, `${p.video} is ${bytes.length} bytes; keep the repo small`);
     }
+  });
+
+  it("each carry a reply that links to the game with a label of its own", () => {
+    for (const p of posts) {
+      assert.deepEqual(checkText(p.reply, { linkHosts: ["doglegdata.com"], maxMentions: 0 }), { ok: true, hasLink: true }, p.id);
+      assert.equal(p.reply.split("\n").at(-1), `https://doglegdata.com/nine-greens/?utm_source=x&utm_campaign=${p.id}`);
+      assert.deepEqual(lintProse(p.reply), [], p.id);
+    }
+    assert.equal(new Set(posts.map((p) => p.reply.split("\n")[0])).size, posts.length, "X drops a line it has seen");
   });
 
   it("say what the data says", () => {

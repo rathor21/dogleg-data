@@ -65,7 +65,7 @@ The post queue is a bank of checked facts with images. The `text` of an entry is
 5. **Pick the best draft that meets the bar** in `eval/posts/rubric.md`. On a tie, take the one with the better p4 answer (who would a golfer send this to?), then the shorter one. You may combine two drafts once: check and judge the result again. If none meets the bar, try one more entry. If that fails too, send nothing this run and say so in your ledger line. The entries stay in the queue.
 6. **Look at the image** before you send. Send it only when its largest number is the number in the post and a reader on a phone can see it. Otherwise send the text alone, with no `image_base64` and no `alt_text`. A post that says 43% over a picture that says 45% is worse than no picture.
 
-**Ranking races.** Entries with a `video` follow [their own section](#ranking-races) and wait for it.
+**Ranking races.** Entries with a `video` follow [their own section](#ranking-races) and wait for it. One with a `day` too is the [putt of the day](#putt-of-the-day).
 
 **Riffs.** A riff is a joke or an opinion about golf with no number behind it and no image. It takes one of the run's two slots in place of a fact. Send one when a hot topic has no entry that fits, when it is the better second post, or in the [shape test](#shape-test), up to one a day, counted from the `Riff` lines on Post log. Check it with `node scripts/org/post.mjs check riff <file>`, judge it the same way, and log it as `riff`.
 
@@ -83,15 +83,27 @@ At most 12 posts carry the test, so it can compare the group with the rest. It c
 
 Where we started, read on 2026-12-24: 11 posts with a median of 4 impressions, and 2 comments with 71 and 4.
 
+### Putt of the day
+
+Nine Greens is the top priority for traffic (Sunny, 2027-01-02). Each day's nine ends on a famous putt, and an entry with a `day` and a `video` shows it in the real game, with the day's link. Sunny handed these posts over that day, so the launch kit no longer waits for a person.
+
+1. **When.** The first post of the first run on its `day`, ahead of everything, races included. The second post of that run is then the race. `post.mjs check` refuses it on any other day. Missed one: skip it, and never change its date.
+2. **Before you send.** Search X once for `from:doglegdata has:videos`, the same search the races use. Sunny may have sent it: log it and go on. Open https://doglegdata.com/nine-greens/ and see that it loads.
+3. **How.** Keep the entry's own `text` unless a draft beats it with the judge, and send the `video` as a form. Its link is the day's one link, so no other post that day carries one. Never call the putt in the clip a person's.
+4. **People who post a score or a question about the game** come first in step 1 of every run. Cheer a good score, tease a bad one, and never explain the game to someone who is playing it.
+5. **Keep it filled.** With fewer than three unsent `day` entries left, open one issue, `game` and `ready-for-agent`: film the next seven with `launch/023-social/x-launch/film.mjs` and add their entries.
+6. **On Monday** give views, visits and rounds for each `x/023-…` label. The launch kit's [table](../../../launch/023-social/x-launch/README.md#what-to-expect) says what counts as working.
+
 ### Ranking races
 
 Sunny asked for these on 2027-01-02, from [a post](https://x.com/lucakraz/status/2138687696721650138) by an account that says ranking race videos took it from 500 to 9,000 followers in four days. [The plan](../../plans/2027-01-02-ranking-races.md) says what we checked. Entries 900-01 to 900-10 each hold a `video`.
 
-1. **When.** Only while `/health` says `"video": true`. The first post of the 09:00 run and of the 18:00 run is a race, until all ten are out. They go ahead of games and hot topics. The 13:00 run sends none, so the shape test stays clean.
+1. **When.** Only while `/health` says `"video": true`. The first post of the 09:00 run and of the 18:00 run is a race, until all ten are out. They go ahead of games and hot topics, but for the [putt of the day](#putt-of-the-day). The 13:00 run sends none, so the shape test stays clean.
 2. **Which.** The first unsent one in the queue. Skip an entry past its `until` date: `post.mjs check` stops it. Before the first race of the day, search X once for `from:doglegdata has:videos`. Sunny may have sent one by hand: log it with `postlog` and take the next.
 3. **How.** Draft, check and judge as for any post, with [the voice page's section](voice.md#ranking-races). Keep the entry's own `text` when it beats the drafts. Send the file at `video` as a form. Do not add a link. A 502 about processing means nothing was posted: try once more, then send a normal post.
-4. **Answer people.** A race exists to start an argument, so replies under one come first in step 1 of each run. `launch/races/SOURCES.md` has the answers to "what about". If someone finds a wrong number, say so, thank them, and open an issue.
-5. **Judge it.** Two days after the tenth, compare the median impressions of the races with the median of the other posts sent on the same days, and give the followers before and after. Leave the races out of the shape test's figures. Put both in the next scoreboard.
+4. **Point it at the game.** While `/health` says `"own_replies": true`, send the entry's `reply` under the race as soon as the race is out: `POST /reply` with the race's X post id, then `postlog reply`. Send it as written. It costs no link, so the putt of the day keeps the day's. At the start of a run, do the same for a race from the last 7 days that has none, newest first, a race Sunny sent by hand included. Sunny may have written the reply too, so search X once for `conversation_id:<post id> from:doglegdata` before you send a late one. A 409 means it has one already: log the id it names and go on. Never reply under a post of ours for any other reason.
+5. **Answer people.** A race exists to start an argument, so replies under one come first in step 1 of each run. `launch/races/SOURCES.md` has the answers to "what about". If someone finds a wrong number, say so, thank them, and open an issue.
+6. **Judge it.** Two days after the tenth, compare the median impressions of the races with the median of the other posts sent on the same days, and give the followers before and after. Leave the races out of the shape test's figures. Put both in the next scoreboard.
    - **Races at 5 times the other median or more, or one race over 1,000:** open one issue, `ready-for-agent`, for ten more on the subjects that did best. Same look, new subject.
    - **Anything else:** stop, and say so in the scoreboard.
 
@@ -147,7 +159,7 @@ One JSON object per line in `docs/agents/post-queue.jsonl`. The writer appends t
 {"id": "005-01", "text": "...", "image": "launch/005-social/01.png", "alt_text": "...", "facts": "...", "source": "analysis/005-slug/SOURCES.md", "link": false, "after": "stage:live"}
 ```
 
-`video` replaces `image` and `alt_text` in a [ranking race](#ranking-races). `until` is the last day an entry's numbers hold.
+`video` replaces `image` and `alt_text` in a [ranking race](#ranking-races). `until` is the last day an entry's numbers hold. `reply` goes under a race once it is out. `day` is the one day, in New York, an entry may go out.
 
 `alt_text` describes the image and goes out with it. `facts` holds more checked numbers from the same page. A draft may use them, and `post.mjs check` accepts them. Never send `facts` to X.
 
@@ -165,6 +177,8 @@ Read `image` from the repo and send it as `image_base64`. `link` is true when th
 6. Ping: `Scoreboard: <figure> visits (28 days). https://github.com/rathor21/dogleg-data/issues/<n>`
 
 **Our counter.** Put this section after traffic. Name the one change the [analytics plan](../../plans/2026-12-30-analytics-plan.md#the-questions-and-what-we-do-with-each-answer) calls for on these numbers, with the counts behind it, or write "too little data to act on". Where the report says "too few to read", do not work out the percent yourself. Then paste the whole report, unchanged, inside a `<details>` block. The counter started on 2026-12-30, so the first scoreboard with 28 full days of it is 2027-02-01. Before then, say how many days it has run. Until then the 28-day figure, the target and the ping stay on `scoreboard.mjs`. On 2027-02-01, print both visit figures side by side and propose by PR which one to keep.
+
+**What readers use.** Put this section after the counter, from the part of the report with that name. Name the feature used in the most page loads of the game, any under 5% once it has 100 page loads, and the ones not used once. Propose one change, or write "too little data to act on". If it was not read because the counter is older, ask Sunny for the deploy once.
 
 **Other games, and coming back.** Put this section after the counter, from the part of the counter's report with that name. Give three figures for the days since the last change: finished nines whose player also played a famous putt or The Major that day, new players who played again the next day, and within 7 days. Under 30 players on a side the report says "No conclusion": write that and the counts, and name no winner. The days before the finish screen of 2027-01-02 closed with about 13 players, so that side stays too small for good. Once the days since have 30 players, read them on their own, and take the next step from the [analytics plan](../../plans/2026-12-30-analytics-plan.md#the-questions-and-what-we-do-with-each-answer). When a later change aims at the same two figures, move `CHANGE` in `workers/tally/src/questions.mjs` to its first full day by PR, and say in the PR that the counter needs a deploy. If the section says it was not read because the counter is older, ask Sunny for the deploy once.
 

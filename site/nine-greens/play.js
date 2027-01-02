@@ -7,17 +7,20 @@ import { drawStops, revealResult, showField, showNext, showNote, showResult, tic
 import { golferFor } from "./album.js";
 import { showCard, showClimb, showGames, showSign, showTale } from "./board.js";
 import { burst } from "./burst.js";
-import { loadGame, loadJson, loadRun } from "./course.js";
+import { loadGame, loadJson, loadMatch, loadRun } from "./course.js";
 import { START, demoAt } from "./demo.js";
 import { createFinish } from "./finish.js";
 import { showTints } from "./folds.js";
 import { createFriends } from "./friends.js";
 import { drawMaps } from "./maps.js";
+import { createMatchPage } from "./match-page.js";
 import { KEY, MOST, freshRound, openMemory, rankOf } from "./memory.js";
 import { showOlder } from "./older.js";
 import { listen } from "./pull.js";
+import { heatOf, hotTint } from "./heat.js";
 import { roomFor } from "./room-for.js";
 import { endReveal } from "./reveal.js";
+import { firstPutts, lowSide } from "./miss.js";
 import { HOLES, missFeet, newBest } from "./record.js";
 import { PACE_ZOOM, closest, watch } from "./rolling.js";
 import { revealRun, showRun, wireRun } from "./run.js";
@@ -25,9 +28,10 @@ import { createScene } from "./scene.js";
 import { extraOf, sendRound } from "./service.js";
 import { climb } from "./slopes.js";
 import { createSound } from "./sound.js";
+import { showDare, standingFlag } from "./standing.js";
 import * as Sudden from "./sudden.js";
 import { pack, pullAt, readPulls, theirLine, theirPutt, unpack } from "./theirs.js";
-import { duelIntro } from "./versus.js";
+import { readCard } from "./versus.js";
 import * as V from "./view.js";
 import { WALK_FROM, createWalk } from "./walk.js";
 import { forget, openRoom, showYours, wireForget, wireRoom } from "./yours.js";
@@ -50,15 +54,21 @@ const friends = createFriends({
 });
 const finale = createFinish({ scene, sound, quiet: () => phase === "aim" && !aim });
 const walk = createWalk({ button: $("walk"), view: $("view"), still, length: () => lineTo().L, redraw, changed: (on) => say(on ? V.WALKING : help()) });
+const duel = createMatchPage({ play: () => open("match", { focus: true }) });
 const dayOf = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
 const localDay = () => dayOf(new Date());
+/** The day whose run Sudden Death deals, by the clock of now. `day` may be an older nine's, and `today` is the day the page was opened. */
+const runDay = () => (localDay() < launch ? launch : localDay());
 const later = (day, n) => new Date(+day.slice(0, 4), day.slice(4, 6) - 1, +day.slice(6) + n);
 
 let calendar, famous, rows, launch, today, start; // the calendar, the famous putts (as the file and by id), the first day, the reader's day, and what the address asked for
 let day, entry, friend = null; // friend: the card in a friend's link and their first putts, { mode, card, pulls }
+let foe = null; // who the round on screen is a match against, { card, name }: the friend in the link, or the leader of a group
 let dare = null, seed = 0, longest = 0; // Sudden Death: the run in a friend's link, what dealt the run on screen, and the best before it
+let dealt = "", daily = false; // the day whose greens that run is on, and whether it is the first one of that day, which everybody gets
 let wish = null; // the game on screen while the friend's own is not open yet. The address keeps asking for theirs
 let mode = "regular", nine = null, round = null, k = 0; // nine is what loadGame gave, k the hole on screen
+const UNITS = ["cups", "inches"]; // of the aim. Each has its own button, so a tap picks what it says
 let hole = null, ball = null, cup = null, aim = null, peek = null, lesson = null, answer = null;
 let phase = "load"; // load, aim, roll, rest, over
 let covered = ""; // the words that a pull back at its start covers up
@@ -71,6 +81,7 @@ let hooked = false; // the player has holed a one-putt since the page opened, th
 let sloped = false, ruled = false; // a new player has been told what the arrows mean, and what a gimme is
 let run = 0; // goes up when a roll or a pause must not go on
 let frame = 0;
+let heat = 0; // how hot the ball is from a run of one-putts. Set at the aim, so it never tells how the putt ends
 let demoFrom = Infinity; // when the ghost thumb starts, in ms of performance.now()
 const DEMO_WAIT_MS = 1600, DEMO_AGAIN_MS = 2600; // after the putt is up, and after a thumb that made no putt
 let best = false; // the round on the result screen has fewer putts than any before it
@@ -79,12 +90,14 @@ const replaying = { ...history.state?.replaying }; // the games whose replay is 
 const asked = new Set(), waiting = new Set(); // rounds sent to the score service since the page opened, and those it has not answered
 
 const count = () => nine.holes.length;
-/** The tutorial and Sudden Death: nothing counts for the day, nothing is kept hole by hole and nothing is sent. */
-const free = (m = mode) => m === "practice" || m === "sudden";
+/** The tutorial, Sudden Death and a match: nothing counts for the day, nothing is kept hole by hole and nothing is sent. */
+const free = (m = mode) => m === "practice" || m === "sudden" || m === "match";
 const live = () => day === today && !examples[mode] && !free(); // a round counts for the day it began, wherever the clock goes meanwhile
 /** The rules the round began with, or the day's before its first stroke: the row, and what it says for this game. */
-const row = () => rulesFor(day, round.rules);
-const rules = () => (mode === "sudden" ? { ...gameRules(row(), mode), gimmeFt: 0 } : gameRules(row(), mode));
+const row = () => rulesFor(mode === "match" ? duel.day : day, round.rules);
+/** The colors of the ball and the flag: the player's own, or those of whoever putts next in a match. */
+const tint = () => (mode === "match" ? duel.tint() : hotTint(memory.tint(), heat));
+const rules = () => (mode === "sudden" || mode === "match" ? { ...gameRules(row(), mode), gimmeFt: 0 } : gameRules(row(), mode));
 const scoresOf = (r) => r.holes.map((h) => h.n);
 const sameRound = (a, b) => JSON.stringify([scoresOf(a), a.strokes, a.ball]) === JSON.stringify([scoresOf(b), b.strokes, b.ball]);
 const finished = (r, m = mode) => r?.holes.length === HOLES[m]; // never for practice
@@ -151,9 +164,19 @@ function roundFor(next) {
   return memory.round(day, next) ?? memory.round(day, next, true) ?? freshRound(played);
 }
 
+/** Picks the run to play. One left in the middle goes on at the putt it was at: its holes say what the page needs of putts that went in. */
+function takeRun(opening) {
+  const now = runDay(), run = Sudden.nextRun({ dare, kept: set.daily, today: now });
+  ({ d: dealt, seed, daily } = run);
+  opening.rules = rulesFor(now).key;
+  opening.holes = Array.from({ length: run.made }, () => ({ holed: true, n: 1 }));
+  longest = run.made ? set.daily.before : set.sudden;
+}
+
 async function open(next, { notice = "", focus = false } = {}) {
   const turn = ++run;
   best = false;
+  foe = null;
   cancelAnimationFrame(frame);
   hands.drop();
   sound.stop();
@@ -164,10 +187,10 @@ async function open(next, { notice = "", focus = false } = {}) {
   mode = next;
   keepAddress();
   const slow = setTimeout(() => turn === run && say(V.LOADING), 200), opening = roundFor(mode);
-  if (mode === "sudden") [seed, longest] = [dare?.seed ?? Sudden.newSeed(), set.sudden];
+  if (mode === "sudden") takeRun(opening);
   let got;
   try {
-    got = mode === "sudden" ? await loadRun(dayEntry(calendar, dare?.d ?? day), seed) : await loadGame(mode, entry, rows, opening.shot, finished(opening));
+    got = mode === "match" ? await loadMatch(dayEntry(calendar, duel.day), duel.deal) : mode === "sudden" ? await loadRun(dayEntry(calendar, dealt), seed) : await loadGame(mode, entry, rows, opening.shot, finished(opening));
   } catch {
     if (turn === run) failed();
     return;
@@ -180,14 +203,16 @@ async function open(next, { notice = "", focus = false } = {}) {
   round = opening;
   $("game").classList.toggle("is-major", mode === "major");
   $("game").classList.toggle("is-famous", mode === "famous");
+  $("game").classList.toggle("is-duel", mode === "match");
   for (const b of $("modes").children) b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
   games();
-  if (finished(round)) {
+  const at = mode === "match" ? duel.begin(nine.spots, rules()) : round.holes.length; // null after a match that is over
+  if (finished(round) || at === null) {
     finish();
     if (focus) $("answer").focus({ preventScroll: true });
     return;
   }
-  k = round.holes.length;
+  k = at;
   tee(notice);
   if (focus) (shown("tale") ? $("tale-go") : $("view")).focus({ preventScroll: true });
 }
@@ -222,7 +247,7 @@ const majorOpen = () => Boolean(examples.major) || memory.done(day, "regular") !
 function games() {
   const state = (m) => {
     const under = free(m) || examples[m] ? null : memory.round(day, m);
-    return V.gameState({ mode: m, on: m === mode, over: phase === "over", best: m === "sudden" ? set.sudden : 0, putts: free(m) || examples[m] ? null : memory.done(day, m), holes: under?.holes.length, strokes: under?.strokes, locked: m === "major" && !majorOpen(), example: Boolean(examples[m]) });
+    return V.gameState({ mode: m, on: m === mode, over: phase === "over", best: m === "sudden" ? set.sudden : 0, daily: m === "sudden" && set.daily?.d === runDay() ? set.daily : null, putts: free(m) || examples[m] ? null : memory.done(day, m), holes: under?.holes.length, strokes: under?.strokes, locked: m === "major" && !majorOpen(), example: Boolean(examples[m]) });
   };
   // The tutorial leaves the row once it has done its work, and a phone never has room for it: it stands under the green there. One famous putt teaches too little, as in newcomer().
   const taught = set.practiced || Boolean(memory.before) || memory.list.some((e) => e.m !== "famous");
@@ -230,17 +255,26 @@ function games() {
   showGames(Object.fromEntries([...$("modes").children].map((b) => [b.dataset.mode, state(b.dataset.mode)])));
 }
 
-function showStatus() {
-  const text = mode === "sudden" ? Sudden.status(dare) : V.status({ mode, day, today, standing: standing(), friend: friend?.mode === mode ? duelIntro(friend.card) : scoring() ? friends.dare() : "", example: Boolean(examples[mode]) });
-  $("status").style.minHeight = "";
-  $("status").innerHTML = V.keep([news, text].filter(Boolean).join(" "));
-  $("status").hidden = !news && !text;
+/** The row over the sign, and in a match the heading. `settled` is true when a putt has just ended: the row then keeps its height, so the green does not move. */
+function showStatus(settled = false) {
+  if (!foe || opens()) foe = friend?.mode === mode ? { card: friend.card } : mode === "regular" && live() && !round.again ? friends.rival() : null; // the leader at the first putt stays the one to beat
+  const row = $("status"), flag = foe && standingFlag(foe, scoresOf(round), round.strokes, settled);
+  const text = flag || mode === "match" ? "" : mode === "sudden" ? Sudden.status(dare) : V.status({ mode, day, today, standing: standing(), friend: !foe && scoring() ? friends.awaited() : "", example: Boolean(examples[mode]) });
+  row.style.minHeight = settled && !row.hidden ? `${row.offsetHeight}px` : "";
+  row.innerHTML = V.keep([news, text].filter(Boolean).join(" "));
+  if (flag) row.append(flag);
+  const bare = !news && !text && !flag;
+  row.hidden = bare && !foe; // in a match it holds the place of the flag
+  if (!settled) row.classList.toggle("is-over-ask", bare); // on a phone the first flag takes the place of the heading
+  showDare(foe, k === 0);
+  return flag?.textContent ?? "";
 }
 
 // ---------------------------------------------------------------- one putt
 
 /** Puts the view behind the ball at the first putt of hole k, or at the lie the round was left at. */
 function tee(notice = "") {
+  if (mode === "match") duel.next();
   const spot = nine.spots?.[k], putts = nine.holes[k].putts, putt = spot ?? putts[mode === "major" ? "major" : "regular"];
   hole = nine.holes[k];
   cup = spot ? spot.cup : putt.hole;
@@ -251,9 +285,10 @@ function tee(notice = "") {
   showSign({ mode, k, hole });
   address();
   const first = newcomer() && !round.strokes && (mode === "famous" || k === 0), of = { ft: lineTo().L / FT, riseIn: (height(hole, ...cup) - height(hole, ...ball)) / IN };
-  help = mode === "practice" ? coach : () => V.tip({ mode, k, ...of, keys: mouse.matches, fresh: first, famous: hole.famous, forBest: mode === "sudden" && longest > 0 && k === longest });
+  help = mode === "practice" ? coach : mode === "match" ? () => (newcomer() && !duel.begun ? "Pull back. Let go. Closest wins." : duel.help(k)) : () => V.tip({ mode, k, ...of, keys: mouse.matches, fresh: first, famous: hole.famous, daily, forBest: mode === "sudden" && longest > 0 && k === longest });
   say(help());
   showTale(hole.famous && !round.strokes && !round.again ? V.tale(hole.famous, { mode, now: day === today }) : null);
+  if (mode === "match") callTurn();
   offerSound();
   finale.tee();
   if (k === count() - 1 && live() && !round.again) finale.near(() => phase === "aim" && ninth());
@@ -263,6 +298,8 @@ const coach = () => V.coach({ k, ground: hole, ball, cup, rules: row() });
 
 function address() {
   aim = peek = lesson = answer = null;
+  heat = round.strokes ? 0 : heatOf(streak(), mode);
+  sound.hush();
   $("next").hidden = true;
   if (mode === "practice") {
     const read = countRead(hole, ball, cup, row());
@@ -285,10 +322,10 @@ function address() {
   redraw();
 }
 
-const maps = (now) => drawMaps({ hole, ball, cup, tint: memory.tint(), bare: mode === "major" }, now); // The Major has no arrows on its first screen
+const maps = (now) => drawMaps({ hole, ball, cup, tint: tint(), bare: mode === "major" }, now); // The Major has no arrows on its first screen
 
 /** A player who has never putted sees the pull done once before they try it. */
-const teaches = () => newcomer() && mode !== "major" && !round.strokes && !round.holes.length && !shown("tale") && !scene.waits;
+const teaches = () => newcomer() && mode !== "major" && !round.strokes && !round.holes.length && !(mode === "match" && duel.begun) && !shown("tale") && !scene.waits;
 
 /** The ghost thumb at this moment. Gives the line that goes with it, or null. */
 function demo(now) {
@@ -306,7 +343,7 @@ function demo(now) {
 }
 
 function look(toward = null) {
-  scene.show({ hole, ball, cup, major: mode === "major", plain: !set.colors, tint: memory.tint(), unit: set.aimIn, rules: rules(), night: mode === "regular" && Boolean(hole.famous), toward });
+  scene.show({ hole, ball, cup, major: mode === "major", plain: !set.colors, tint: tint(), heat, unit: set.aimUnit, rules: rules(), night: mode === "regular" && Boolean(hole.famous), toward });
 }
 
 /** In play the arrows keep moving, and so does a player on a walk, so frames keep coming. Otherwise one frame for each change. */
@@ -355,8 +392,9 @@ function book(r, path, { a, m }, p) {
     const deg = a * 180 / Math.PI, turnTo = deg + ((best.deg - deg + 540) % 360 + 360) % 360 - 180;
     marks = grade(L / FT, m / FT, deg, best.ft, turnTo, path.some((p) => past(p) >= 0));
   }
-  const stop = { holed: r.holed, x: (r.end[0] - cup[0]) * uy - (r.end[1] - cup[1]) * ux, y, side, ft: nine.lengths[k], pace: best ? m / FT - best.ft : null, aim: marks?.offIn ?? null, p };
+  const stop = { holed: r.holed, x: (r.end[0] - cup[0]) * uy - (r.end[1] - cup[1]) * ux, y, side, low: lowSide(ball, cup, best?.v), ft: nine.lengths[k], pace: best ? m / FT - best.ft : null, aim: marks?.offIn ?? null, p };
   const first = round.first ?? stop;
+  if (mode === "sudden" && daily) daily = memory.puttDaily(dealt, round.holes.length, r.holed); // refused, it goes on as a run like any other
   const out = mode === "sudden" && !r.holed, down = r.holed || gimme || picked || out;
   if (hole.famous || (mode === "regular" && k === 8)) round.shot = { id: hole.famous?.id ?? null, ft: nine.lengths[k] };
   // tally() counts how far a round got, never the score.
@@ -379,7 +417,7 @@ function hit(hand) {
   const p = pack(hand, ball, cup), { a, m } = unpack(p, ball, cup) ?? hand;
   const turn = ++run, { stimp, cup: wide } = rules(), v = dotSpeed(m / FT, stimp);
   const r = roll(hole, ball, [v * Math.cos(a), v * Math.sin(a)], cup, stimp, wide);
-  const path = r.path.map((p) => [p[1], p[2]]), putt = { r, path, ...book(r, path, { a, m }, p) };
+  const path = r.path.map((p) => [p[1], p[2]]), putt = { r, path, ...(mode === "match" ? strike(r, path, p) : book(r, path, { a, m }, p)) };
   cancelAnimationFrame(frame);
   enter("roll");
   aim = null;
@@ -409,6 +447,10 @@ function fixOf({ marks, times, side }) {
 
 /** The ball has stopped: show what book() wrote down. */
 function settle(putt) {
+  if (mode === "match") {
+    enter("rest");
+    return settleMatch(putt);
+  }
   const { r, path, strokes, lie, left, gimme, picked, stop, close, down, last } = putt, best = r.holed ? null : right(), fixed = fixOf(putt);
   enter("rest");
   if (last) yours(); // not at release, though the round counts from there: the row of games would tell how the putt ends
@@ -417,15 +459,17 @@ function settle(putt) {
   const called = V.call({ holed: r.holed, down, putts, ft: nine.lengths[k], run, short: stop.y < 0, left: r.holed ? Math.hypot(ball[0] - cup[0], ball[1] - cup[1]) : left, close, gimme, picked, famous: matched, day, k });
   const rest = showEnd(putt, best && mode !== "major" ? best.path : null);
   if (run) sound.onePutt(still.matches ? 0.8 : 0, run);
+  sound.clap(called.tier, still.matches ? 0.5 : 0);
   $("next").hidden = !down; // the call makes room for it
   call(called);
   hooked ||= run > 0;
   if (ends) finale.fireworks({ box: $("play"), flag: memory.tint().flag, hole });
   else celebrate(called.tier);
-  const more = strokes === 1 ? showTheirs(rest, { wait: called.tier > 2 ? 2200 : THEIRS_MS, draws: !ends }) : 0; // the fireworks keep the view
+  const { ms: more, line } = strokes === 1 ? showTheirs(rest, { wait: called.tier > 2 ? 2200 : THEIRS_MS, draws: !ends, inRow: !down }) : NO_BALL; // the fireworks keep the view
+  if (foe && (down || !line)) $("aim-said").textContent = [line, showStatus(true)].filter(Boolean).join(" ");
   card();
   if (down) {
-    say(V.afterHole({ mode, called, putts, gimme, fixed, last, explain: newcomer() && !ruled }));
+    say(V.afterHole({ mode, called, putts, gimme, fixed, last, explain: newcomer() && !ruled, theirs: line }));
     ruled ||= gimme > 0;
     $("next").textContent = !last ? (mode === "practice" ? "Next lesson" : "Next hole") : mode === "practice" ? "Play today's nine" : mode === "famous" ? "See how you did" : "See my score";
     calm = performance.now() + TAP_MS;
@@ -437,6 +481,7 @@ function settle(putt) {
   soon(MISS_MS + more, () => {
     ball = lie;
     address();
+    if (foe && k === count() - 1) showStatus(true); // one putt on, another one may win it
     if (mode === "major") return say(help());
     if (mode === "practice") help = coach;
     say(help());
@@ -451,11 +496,11 @@ function showEnd({ r, path }, good) {
   scene.draw(r.holed && !still.matches ? undefined : { ...rest, zoom: still.matches ? 1 : 1 + PACE_ZOOM, focus: r.end });
   return rest;
 }
-function celebrate(tier) {
-  if (tier && !still.matches) paper = burst($("play"), memory.tint().flag, Math.min(4, tier));
+function celebrate(tier, flag = tint().flag) {
+  if (tier && !still.matches) paper = burst($("play"), flag, Math.min(4, tier));
 }
 
-const THEIRS_MS = 900, THEIRS_MORE_MS = 1500; // after the ball stops, and how much longer the picture then stays
+const NO_BALL = { ms: 0, line: "" }, THEIRS_MS = 900, THEIRS_MORE_MS = 1500; // after the ball stops, and how much longer the picture then stays
 /** The friend's putt from this spot, once the player's own is over: before that it would give the read away. Null without one. */
 function theirs() {
   const at = { hole, ball, cup, rules: mode === "sudden" ? rules() : gameRules(rulesFor(day), mode) }; // the day's, whatever this round began with
@@ -465,22 +510,25 @@ function theirs() {
   return theirPutt(pullAt(friend.pulls, k), { ...at, holed: friend.card[k] === "1" });
 }
 
-/** Says where the friend's ball ended, then steps back to where both putted from and shows the two. Gives the ms that takes. */
-function showTheirs(rest, { wait = THEIRS_MS, draws = true } = {}) {
+/** Says where the friend's ball ended, then steps back to where both putted from and shows the two. Gives the ms that takes and the line, which
+ *  stays out of the row over the sign when who is up goes there. */
+function showTheirs(rest, { wait = THEIRS_MS, draws = true, inRow = true } = {}) {
   const got = theirs(), turn = run;
-  if (!got) return 0;
+  if (!got) return NO_BALL;
   const line = theirLine(got), row = $("status");
-  row.style.minHeight = `${row.offsetHeight}px`; // a shorter line must not move the green
-  row.innerHTML = `<b>${V.keep(line)}</b>`;
+  if (inRow) {
+    row.style.minHeight = `${row.offsetHeight}px`; // a shorter line must not move the green
+    row.innerHTML = `<b>${V.keep(line)}</b>`;
+  }
   $("aim-said").textContent = line;
-  if (!draws) return 0;
+  if (!draws) return { ms: 0, line };
   setTimeout(() => {
     if (turn !== run || phase !== "rest") return;
     $("call").hidden = true;
     look(); // the camera goes back behind the spot
     scene.draw({ ...rest, theirs: got });
   }, still.matches ? 0 : wait);
-  return THEIRS_MORE_MS;
+  return { ms: THEIRS_MORE_MS, line };
 }
 
 const made = () => round.holes.filter((h) => h.holed).length;
@@ -489,17 +537,18 @@ const made = () => round.holes.filter((h) => h.holed).length;
 function settleRun(putt, fixed) {
   const { r, left, stop, close, last } = putt, n = made(), pro = Math.ceil(Sudden.inARow("tour")), best = longest > 0 && n === longest + 1, big = r.holed && (n === pro || n % 5 === 0 || best);
   const rest = showEnd(putt, r.holed ? null : right()?.path ?? null);
-  if (n > set.sudden) { // at once, so closing the page does not lose it
+  if (r.holed && n >= set.sudden) { // at once, so closing the page does not lose it. Level counts too: a setting changed in mid-roll has read today's putt already
     memory.set({ sudden: n });
     yours();
   }
   card();
-  const more = showTheirs(rest);
+  const { ms: more } = showTheirs(rest);
   if (r.holed) {
     const called = { text: Sudden.inRow(n), sub: best ? "Your best yet." : n === pro ? "Past a Tour pro." : "", tier: big ? 4 : Math.min(3, n) };
     call(called);
     say(V.forEars(`${called.text}. ${called.sub}`));
     sound.onePutt(still.matches ? 0.8 : 0, n);
+    sound.clap(called.tier, still.matches ? 0.5 : 0);
     hooked = true;
     celebrate(big ? 4 : 1);
   } else {
@@ -518,10 +567,82 @@ function settleRun(putt, fixed) {
   }, { skips: !last }); // a tap never ends a run, since the second one would land on the board
 }
 
+// ---------------------------------------------------------------- a match. match.js has the rules, match-page.js the score and the board
+
+/** Once the camera stands still behind the ball. */
+function steady(fn) {
+  const turn = run;
+  requestAnimationFrame(function wait() {
+    if (turn !== run) return;
+    if (scene.settled()) fn();
+    else requestAnimationFrame(wait);
+  });
+}
+
+/** Says whose turn it is, for a moment and only until the next pull. The ball, the flag and the row over the green keep saying it. */
+function callTurn() {
+  const turn = run;
+  steady(() => {
+    if (phase !== "aim" || aim) return;
+    sight = inSight({ r: { end: ball }, path: [] });
+    call(duel.turnCall());
+    $("game").classList.remove("makes-room"); // the length of the putt stays
+    setTimeout(() => { if (turn === run && phase === "aim") $("call").hidden = true; }, 1500);
+  });
+  say(`${V.forEars(`${duel.turnCall().text}.`)}${help()}`);
+}
+
+/** A strike counts at release, as every putt does. */
+function strike(r, path, p) {
+  const left = Math.hypot(r.end[0] - cup[0], r.end[1] - cup[1]), putt = { holed: r.holed, at: r.end, left: r.holed ? 0 : left };
+  if (!set.leaveOut && !duel.begun) tally("game", "match start");
+  const last = duel.strike(k, p, putt);
+  if (!set.leaveOut && last && k < 9) tally("game", `match ${k + 1}`);
+  return { putt, last, close: r.holed ? null : V.closeCall(closest(path, cup), left) };
+}
+
+/** A ball of a match has stopped. The next player gets a clean green: where this one went would give the read away. After the last, all of them show. */
+function settleMatch(hit) {
+  const { putt, last, close } = hit, called = duel.puttCall(putt, close);
+  showEnd(hit, null);
+  call(called);
+  say(V.forEars(`${called.text}. ${called.sub}`));
+  if (putt.holed) sound.onePutt(still.matches ? 0.8 : 0, 1);
+  soon(last ? 1000 : 1200, last ? settleHole : tee);
+}
+
+/** Every ball of the hole where it lies, then whose hole it is, then the next one. */
+function settleHole() {
+  const turn = run, balls = duel.balls(k), picture = { phase, at: balls.at(-1).at, holed: balls.at(-1).holed, theirs: balls };
+  quit();
+  look();
+  scene.draw({ ...picture, flag: duel.plain });
+  steady(() => setTimeout(() => {
+    if (turn !== run) return;
+    const called = duel.holeCall(k);
+    duel.settle(k);
+    sight = [cup, ...balls.map((b) => b.at)];
+    scene.draw({ ...picture, flag: duel.cheer(k) });
+    call(called);
+    card();
+    say(V.forEars(`${called.text}. ${called.sub}`));
+    if (called.tier) sound.onePutt(still.matches ? 0.8 : 0, called.tier);
+    celebrate(called.tier, duel.cheer(k));
+    soon(2000, () => {
+      if (duel.over) {
+        finish({ fresh: true });
+        return $("answer").focus({ preventScroll: true });
+      }
+      k++;
+      tee();
+    }, { skips: !duel.over });
+  }, still.matches ? 0 : 500));
+}
+
 /** The board of the run that has ended. */
 function board() {
   const n = made(), { list, before, met } = memory, best = Math.max(n, set.sudden);
-  showRun({ made: n, best, isBest: n > longest, dare, seed, day: dare?.d ?? day, open: memory.done(today, "regular") === null,
+  showRun({ made: n, best, isBest: n > longest, dare, daily, waits: Sudden.waits(set.daily, runDay()), seed, day: dealt, open: memory.done(today, "regular") === null,
     pull: round.holes[n]?.p ?? "", green: nine.spots[Math.min(n, count() - 1)].hole,
     before: longest, state: { list, before, calendar, famous, met, sudden: best, today } });
 }
@@ -545,7 +666,7 @@ function complete() {
   let counted = false;
   if (!round.again) {
     const s = scoresOf(round), h = mode === "famous" ? null : rankOf(mode, s.reduce((a, b) => a + b, 0), missFeet(round.holes, row()), nine.shift, row());
-    counted = memory.finish({ d: day, m: mode, s, h }, live());
+    counted = memory.finish({ d: day, m: mode, s, h, f: firstPutts(round.holes) }, live());
     if (counted && h !== null) memory.meet({ id: golferFor(h > 30 ? null : h, day, mode, s).id, d: day });
     best = counted && newBest(memory.list, { d: day, m: mode, s }, row().plays, (e) => rulesFor(e.d, memory.round(e.d, e.m)?.rules).plays, memory.before);
     round.again = live() && !counted; // another tab finished first
@@ -584,12 +705,13 @@ function catchUp() {
   for (const m of Object.keys(replaying)) if (memory.done(day, m) === null) delete replaying[m];
   for (const box of switches) box.checked = set.leaveOut;
   yours();
+  if (mode === "sudden" && daily && phase === "aim" && !memory.atDaily(dealt, round.holes.length)) return void open(mode); // a second tab has putted in today's run, or it was deleted
   if (phase === "load" || !round || free() || examples[mode]) return;
   const now = roundFor(mode), same = sameRound(now, round);
   if (same) round = now;
   if (phase === "over") return score();
   if (!same) return void open(mode);
-  if (!round.strokes) showStatus(); // in the middle of a hole the row stays as it is, so the green does too
+  if (!round.strokes && phase === "aim") showStatus(); // in the middle of a hole the row stays as it is, so the green does too. A putt on its way is booked already, and the row would tell how it ends
   tools();
 }
 
@@ -604,6 +726,7 @@ function yours() {
 
 /** As good as a scratch golfer, or a run past a Tour pro. */
 function good() {
+  if (mode === "match") return true;
   if (mode === "sudden") return made() >= Sudden.inARow("tour");
   const s = scoresOf(round), level = mode === "famous" ? null : rankOf(mode, s.reduce((a, b) => a + b, 0), missFeet(round.holes, row()), nine.shift, row());
   return mode === "famous" ? s[0] === 1 : level !== null && level <= 0;
@@ -621,15 +744,17 @@ function finish({ fresh = false } = {}) {
   score();
   scrollTo(0, 0);
   if (!fresh) return;
-  const landed = () => { if (best || good()) finale.fireworks({ box: $("level").closest(".verdict"), flag: memory.tint().flag }); };
+  const landed = () => { if (best || good()) finale.fireworks({ box: (mode === "match" ? $("match-line") : $("level")).closest(".verdict"), flag: tint().flag }); };
   if (mode === "sudden") {
     yours(); // a run can win a medal
     revealRun(made(), landed);
   }
+  else if (mode === "match") landed();
   else revealResult(round, landed);
 }
 
 function score() {
+  if (mode === "match") return duel.board();
   if (mode === "sudden") return board();
   const example = Boolean(examples[mode]), theirs = example || !round.again ? null : memory.standing(day, mode), first = theirs && memory.round(day, mode);
   const same = first && scoresOf(first).join("") === theirs.s.join(""), standingRules = rulesFor(day, same ? first.rules : null);
@@ -652,16 +777,18 @@ function score() {
 
 function layout(over) {
   $("game").classList.toggle("is-over", over);
-  $("result").hidden = !over || mode === "sudden";
+  $("result").hidden = !over || mode === "sudden" || mode === "match";
+  $("match").hidden = !over || mode !== "match";
   $("run").hidden = !over || mode !== "sudden";
   for (const id of ["play", "putt", "maps", "say", "act", "status", "sign", "card"]) $(id).hidden = over;
   if (!over) return;
+  showDare(null);
   for (const id of ["map-box", "settings"]) $(id).close(); // another tab may finish the round
   showTale(null);
   $("call").hidden = true;
 }
 
-const card = () => showCard({ mode, nine, round, k });
+const card = () => (mode === "match" ? duel.row() : showCard({ mode, nine, round, k }));
 
 function call({ text, sub, tier }) {
   const [big, small] = $("call").children;
@@ -676,7 +803,8 @@ function placeCall() {
   const word = $("call"), stage = $("play").getBoundingClientRect();
   if (word.hidden || !stage.width) return;
   const there = (ids) => ids.map($).filter((el) => el.checkVisibility()).map((el) => { const b = el.getBoundingClientRect(); return [b.left - stage.left, b.top - stage.top, b.right - stage.left, b.bottom - stage.top]; });
-  const { x, y, gives } = roomFor({ W: stage.width, H: stage.height, w: word.offsetWidth, h: word.offsetHeight, points: scene.where(sight), walls: there(["next"]), tiles: there(["putt", "mini", "sound", "trophies"]) });
+  const names = (won) => scene.names.filter((n) => n.won === won).map((n) => n.at); // beside the balls of a match. The winner's name and ball come before all else
+  const { x, y, gives } = roomFor({ W: stage.width, H: stage.height, w: word.offsetWidth, h: word.offsetHeight, points: scene.where(sight), names: names(false), walls: [...there(["next"]), ...names(true)], tiles: there(["putt", "mini", "sound", "trophies"]) });
   word.style.left = `${x}px`;
   word.style.top = `${y}px`;
   $("game").classList.toggle("makes-room", gives);
@@ -692,7 +820,7 @@ function tools() {
   $("walk").hidden = phase !== "aim" || fresh() || lineTo().L < WALK_FROM;
   $("colors").setAttribute("aria-pressed", String(set.colors));
   $("grid").setAttribute("aria-pressed", String(set.grid));
-  $("aim-unit").querySelector("b").textContent = set.aimIn;
+  for (const unit of UNITS) $(`aim-${unit}`).setAttribute("aria-pressed", String(set.aimUnit === unit));
   for (const b of document.querySelectorAll(".in-play")) b.hidden = mode === "major"; // it gives no such help
   $("line").hidden = free() || mode === "major";
   $("line").setAttribute("aria-disabled", String(round.lineUsed));
@@ -706,8 +834,9 @@ const hands = listen($("view"), {
   view: () => (phase === "aim" && !walk.on && !scene.waits && !shown("tale") ? { cam: scene.cam, height: scene.height, rules: row() } : null),
   onAim(next, byKey) {
     aim = next;
+    if (mode === "match") $("call").hidden = true;
     if (!set.grid || mode === "major" || still.matches) redraw();
-    if (byKey) $("aim-said").textContent = V.aimSaid(next, ball, cup, set.aimIn);
+    if (byKey) $("aim-said").textContent = V.aimSaid(next, ball, cup, set.aimUnit);
   },
   onPutt: hit,
   onShort: () => { if (performance.now() > calm) remark("Pull back a little farther, then let go."); },
@@ -720,6 +849,7 @@ const hands = listen($("view"), {
 
 $("modes").addEventListener("click", (e) => {
   const next = e.target.closest("button")?.dataset.mode;
+  if (next === "match" && calendar) return duel.ask(day);
   if (!next || !calendar || (next === mode && phase !== "load")) return;
   if (next === "major" && !majorOpen()) {
     if (phase !== "over") return say(V.majorWhy(day === today));
@@ -775,8 +905,8 @@ for (const key of ["colors", "grid"]) $(key).addEventListener("click", () => {
   memory.set({ [key]: !set[key] });
   shows();
 });
-$("aim-unit").addEventListener("click", () => {
-  memory.set({ aimIn: set.aimIn === "cups" ? "inches" : "cups" });
+for (const unit of UNITS) $(`aim-${unit}`).addEventListener("click", () => {
+  memory.set({ aimUnit: unit });
   shows();
 });
 /** The button on the green and the one in the settings are one switch. */
@@ -903,7 +1033,7 @@ new ResizeObserver(resized).observe($("stops"));
 document.fonts?.ready.then(() => { if (phase === "aim") redraw(); });
 /** Another tab wrote to the memory, or the back button brought this page back as it was. */
 function reread() {
-  const looks = () => JSON.stringify([set.colors, set.grid, set.tint, set.aimIn]), before = looks();
+  const looks = () => JSON.stringify([set.colors, set.grid, set.tint, set.aimUnit]), before = looks();
   memory.refresh();
   catchUp();
   friends.reread();
@@ -929,6 +1059,7 @@ document.addEventListener("visibilitychange", () => {
 async function begin() {
   const asks = new URLSearchParams(location.search);
   $("game").classList.toggle("is-fresh", newcomer() && !asks.has("m") && !asks.has("r") && !memory.round(asks.get("d") ?? localDay(), "regular")); // the heading of a first visit, before the greens are here to push it down
+  if (!asks.has("r") && readCard(asks.get("c"))) showDare({ card: asks.get("c") }, true); // the heading a friend's link is for, from the first word
   try {
     [calendar, famous] = await Promise.all([loadJson("days"), loadJson("famous").catch(() => ({ putts: [] }))]);
   } catch {
@@ -962,7 +1093,9 @@ async function begin() {
   const left = wanted === null && !start.r && !memory.round(day, start.m) && memory.round(yesterday, start.m);
   const notice = ahead ? V.notOpen(start.m) : astray ? V.noSuchDay(start.m) : locked ? V.majorWhy(day === today) : sudden ? "" : gone ? "The famous putt did not load. Here is today's nine."
     : left && !finished(left, start.m) ? V.leftOver(start.m, yesterday) : "";
-  await open(sudden ? "sudden" : first, { notice });
+  const match = query.get("m") === "match", back = match && duel.resume(launch, now);
+  await open(back ? "match" : sudden ? "sudden" : first, { notice });
+  if (match && !back) duel.ask(day);
   if (location.hash === "#yours") openRoom(); // the link from the home page
   sendWaiting();
 }

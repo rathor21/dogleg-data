@@ -19,8 +19,8 @@ export const keep = (html) => html.replace(/(\d|½) (ft|in|inches|feet|cups?|put
 
 // ---------------------------------------------------------------- in play
 
-/** News about the round, over the sign: a friend's dare, a replay, another day, an example. "" for the day's own round, which needs no words.
- *  `standing` is the putts of the round that already counts, `friend` the line from a friend's link. */
+/** News about the round, over the sign: a friend who waits, a replay, another day, an example. "" for the day's own round, which needs no words.
+ *  `standing` is the putts of the round that already counts, `friend` the line about friends. */
 export function status({ mode, day, today, standing = null, friend = "", example = false }) {
   if (example) return EXAMPLE;
   if (mode === "practice") return "";
@@ -34,14 +34,16 @@ export function status({ mode, day, today, standing = null, friend = "", example
 }
 
 /** What the button of a game says: the state picks its look, the words say it too. `putts` is today's finished round or null, `holes` and `strokes`
- *  how far one under way has come. */
-export function gameState({ mode, on, over = false, putts = null, holes = 0, strokes = 0, locked = false, example = false, best = 0 }) {
+ *  how far one under way has come. Sudden Death has `best`, the longest run, and `daily`, today's run as memory.js keeps it, or null before its first putt. */
+export function gameState({ mode, on, over = false, putts = null, holes = 0, strokes = 0, locked = false, example = false, best = 0, daily = null }) {
+  const run = daily?.out ? `Today: ${daily.made}` : best ? `Best: ${best}` : "";
   if (locked) return { state: "locked", words: "Locked" };
   if (on && example) return { state: "on", words: "Example" };
   if (putts !== null) return { state: "done", words: count(putts, "putt") };
-  if (on) return { state: "on", words: over && best ? `Best: ${best}` : "Playing" };
+  if (on) return { state: "on", words: (over && run) || "Playing" };
   if (mode === "practice") return { state: "play", words: "Learn" };
-  if (best) return { state: "play", words: `Best: ${best}` };
+  if (daily && !daily.out) return { state: "play", words: `Putt ${daily.made + 1}` };
+  if (run) return { state: "play", words: run };
   return { state: "play", words: holes ? `Hole ${holes + 1}` : strokes ? "Go on" : "Play" };
 }
 
@@ -57,7 +59,7 @@ export const pastNine = (day, today) => `${dayNumber(today) - dayNumber(day) ===
 export const onCard = (hole) => hole.card ?? hole.number;
 
 /** The sign over the view: which hole, on which course. The tutorial numbers its putts. */
-export const sign = ({ mode, k, hole }) => ({ word: mode === "practice" || mode === "sudden" ? "Putt" : "Hole", number: String(mode === "practice" || mode === "sudden" ? k + 1 : onCard(hole)), course: mode === "practice" ? "Tutorial" : hole.famous?.course ?? hole.course });
+export const sign = ({ mode, k, hole }) => ({ word: mode === "practice" || mode === "sudden" ? "Putt" : "Hole", number: String(mode === "practice" || mode === "sudden" || mode === "match" ? k + 1 : onCard(hole)), course: mode === "practice" ? "Tutorial" : hole.famous?.course ?? hole.course });
 
 /** The putt to be hit: its length, its rise for the eye and the same for the ear. `ft` is the card's length for a first putt, null from any later lie. */
 export function puttWords({ ground, ball, cup, ft }) {
@@ -112,14 +114,14 @@ function caddie(ft, riseIn) {
   return ft <= 5 ? "Short one. Knock it in." : "Read the arrows. Roll it.";
 }
 
-/** The line under a putt. A new player learns the pull and nothing else. `keys` is a player with a mouse, who may have no thumb to pull with. */
-export function tip({ mode, k, keys, ft = 10, riseIn = 0, fresh = false, famous = null, forBest = false }) {
-  const how = keys ? "Drag back and let go. Arrow keys and Enter work too." : "Pull back. Let go.";
-  if (fresh) return mode === "sudden" ? `${how} <b>Miss and you're out.</b>` : how;
+/** The line under a putt. A new player learns the pull and nothing else. `keys` is a player with a mouse, who may have no thumb to pull with. `daily` is today's run of Sudden Death, and only this line says so in play. */
+export function tip({ mode, k, keys, ft = 10, riseIn = 0, fresh = false, famous = null, forBest = false, daily = false }) {
+  const out = `<b>${daily ? "Today's run. " : ""}Miss and you're out.</b>`, how = keys ? "Drag back and let go. Arrow keys and Enter work too." : "Pull back. Let go.";
+  if (fresh) return mode === "sudden" ? `${how} ${out}` : how;
   if (mode === "major") return k ? "Fast greens. Read the map." : "Fast greens. No arrows, no gimmes.";
   if (forBest) return "<b>Hole this for your best run yet.</b>";
   if (famous) return `${surname(famous.player)} made it. Your turn.`;
-  if (mode === "sudden" && k === 0) return "<b>Miss and you're out.</b>";
+  if (mode === "sudden" && k === 0) return out;
   return caddie(ft, riseIn);
 }
 
@@ -207,11 +209,11 @@ export const forEars = (text) => `<span class="sr-only">${text}</span> `;
 /** The line under a miss. The ear gets what the eye sees on the green. */
 export const afterMiss = ({ called, left, offGreen, fixed }) => `${forEars(`${called.text}${/!$/.test(called.text) ? "" : "."} ${away(left)} away.`)}${offGreen ? "Off the green. You putt from the edge." : fixed ? lastPutt(fixed) : ""}`;
 
-/** The line after a hole. `gimme` is how near one is given in feet, or 0 for a putt that was not. `explain` shows a new player why a putt was added. */
-export function afterHole({ mode, called, putts, gimme, fixed, last, explain = false }) {
+/** The line after a hole. `gimme` is how near one is given in feet, or 0 for a putt that was not. `explain` shows a new player why a putt was added. `theirs` is where a friend's ball ended. */
+export function afterHole({ mode, called, putts, gimme, fixed, last, explain = false, theirs = "" }) {
   const rule = gimme ? `Gimme: inside ${gimme} feet, so we add one putt.` : "", words = [called.text, called.sub, count(putts, "putt")].map((s) => s && (/[.!]$/.test(s) ? s : `${s}.`)).filter(Boolean).join(" ");
   if (mode === "practice" && last) return `${forEars(`${words} ${rule}`)}Pull for distance, aim to the high side. That is the game.`;
-  return explain && rule && !fixed.startsWith("The slope") ? `${forEars(words)}${rule}` : `${forEars(`${words} ${rule}`)}${fixed ? lastPutt(fixed) : ""}`;
+  return explain && rule && !fixed.startsWith("The slope") ? `${forEars(words)}${rule}` : `${forEars(`${words} ${rule}`)}${theirs || (fixed ? lastPutt(fixed) : "")}`;
 }
 
 export const soFar = (scores) => ({ putts: String(sum(scores)), word: sum(scores) === 1 ? "putt" : "putts" });

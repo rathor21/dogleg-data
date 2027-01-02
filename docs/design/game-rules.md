@@ -38,7 +38,7 @@ What a player sees after the last putt, top to bottom. Nothing else goes here.
 1. The handicap, in the red tile, with the nickname and its one joke. A streak burns in a flame beside it, and "2 new medals!" sits on the edge of the board when the round won some.
 2. The putts, and the nine holes as a row of tiles.
 3. **You putted like** and a famous name.
-4. **Share**, the one big button, with a small one to the trophy room beside it. The clip of the best putt is the next button down.
+4. **Share**, the one big button, with a small one to the trophy room beside it. The clip of the best putt is the next button down. After a friend's nine the big button answers that friend, and **Share my score** is the quiet one under it.
 5. Friends, if the player is in a group or came from a friend's link.
 6. What is next: today's games not played yet, one tap each.
 7. The prize: what this round won, or the one thing the player is closest to.
@@ -87,7 +87,7 @@ Simple on screen does not mean loose underneath. These are what make the game fa
 
 ## Voice
 
-A funny friend in the group chat. Short, cocky, kind to the player. Jokes are about golf and never about the person. No em dashes.
+The guy in the group chat who gives you grief because he likes you. Short, dry, cocky. Aim at the putt, the excuse and your buddies: "Nobody was giving you that one." A good putt gets its due, and a miss gets a word or two and the next putt. Jokes are about golf and never about who the player is. Nothing cute, no puns, no swearing, no em dashes. The rest is in the [brand spec](../../Dogleg_Data_Brand_Spec.md#3-voice).
 
 ## The check
 

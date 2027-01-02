@@ -121,7 +121,7 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 
 ## Cups again, and a picture to share, 2027-01-01
 
-- Sunny: "The aim should default to cups not inches." **First wrong step:** the default was cups all along. The switch is one tap, and the tap was kept for good under `unit`, with no way to tell a pick from a slip. The setting is now `aimIn`, so every stored "inches" is dropped once and a later pick stays. The count in How to play is now given in cups too.
+- Sunny: "The aim should default to cups not inches." **First wrong step:** the default was cups all along. The switch is one tap, and the tap was kept for good under `unit`, with no way to tell a pick from a slip. The setting is now `aimIn`, so every stored "inches" is dropped once and a later pick stays. 2027-01-02, asked a second time: that fix cleared the slip and left its cause. The row read "Show my aim in cups", and a tap on it stored inches. Cups and Inches are now two buttons with the picked one lit, and the setting is `aimUnit`, which drops the stored inches once more. Slopes and distances stay in inches, as Sunny wants. The count in How to play is now given in cups too.
 - Sunny: the share button should put an image on the clipboard, for iMessage and Messenger, in the way of Spotify Wrapped. Three designs ran on one brief with eight real rounds: a type poster, a green as a contour poster, and a board of nine tiles. The contour poster won at the size of a message bubble: its picture changes with the day, and the scores stay numbers.
 - Safari takes a picture only as a promise handed over during the tap, so `share.js` awaits nothing before `clipboard.write`. Where the clipboard takes no picture, the box says to press and hold it. A phone also gets "Send the picture", which opens the share sheet with the picture and the friend's link.
 - `scripts/design/nine-greens-share-check.mjs` reads the real clipboard. Planted faults it caught: words on the clipboard in place of the picture, and `dd.js` copying at the same time.
@@ -264,3 +264,43 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 - The count of heights is the whole-meter points on the green. Our files hold four times as many, since the service fills in between.
 - USGS pages refuse our reader. The fact sheet (S45) says lidar and nothing of planes, so neither does the page.
 - Not verified: a real phone, Safari, a screen reader.
+
+## Your miss, 2027-01-02
+
+- Conductor, #320. The limits in `miss.js` came from `miss-sim.mjs`: 14 kinds of made-up players on the calendar's 63 nines, with the game's own `solve()` and `roll()`. The players are guesses about people.
+- **A good putter's misses lean, by physics.** The putt that goes in runs 18 inches past, and a ball that stays out keeps turning downhill. So the middle of their misses lies 17 inches past the hole and 2 to 5 low. High is under 3 inches low, and low is over 7.
+- **A miss goes in one of four bins**: short, 30 inches past, low, high. Chance alone puts about a third of them in one bin at most. A line needs 35% of the misses plus 1.2 times the root of their number, which is 13 of 20 and always more than half, and no line comes from under 6.
+- 1,000 players a row, 3 rounds then 5. No lean: 98.2 to 99.8 of 100 read right, then 98.4 to 100. 15% short or hard, or half the break off: 95.3 to 100, then 99.8 to 100. A player told the wrong side was under 1 in 100 in every row.
+- "Closer than last week." is a fact about the putts and no claim about skill: the famous 9th is 5 to 64 feet long.
+- 90 rounds take 11.6 KB with their first putts, 16.9 KB at most. They were 6.7 KB.
+- Should move: players with a second week. Read `your-miss` against `stats-fold` in "What readers use".
+- Not verified: a real phone, Safari, a screen reader.
+
+## Follow-ups from the gate on #310 (2027-01-02)
+
+- **The sign cut off names.** `.is-long` guessed a size from the count of letters and not from the width of the tile. 14 sizes cut at least one course name, and 740 x 360 in Sudden Death showed "TPC Scottsdale Stadiu". The tile is a container now, and the name takes the size that fits. Sudden Death drops the tile "Putt 4", since the ladder shows it.
+- **#300 against #310.** On 547 simulated putts that drop, the slow stretch starts at the same step as for the same ball with no cup there. Left: a slow miss can take up to 1.4 s longer, and some misses 1 to 3 cups wide get the slow look. Both follow from a choice in #310: what happens by the cup is settled by where the ball heads.
+
+## The crowd, 2027-01-02
+
+Issue #315 asked for applause, an "ohhh" and a murmur, and for the applause alone if the rest is not plainly a crowd. The applause ships. Nobody has heard it.
+
+- **How it was judged.** Two classifiers trained on AudioSet, YAMNet and the Audio Spectrogram Transformer, scored WAV files of each sound. As controls, they gave recordings of real clapping from ESC-50 mostly applause or clapping, and real rain mostly rain.
+- **What set the knobs.** A search of 220 settings with YAMNet. One ring between 800 and 2400 Hz per clap beat two, and no echo beat an echo. The second classifier was not used in the search, and it agrees on the sizes that ship.
+- **Applause scores**, YAMNet over eight bakes, then the other over four: size 1 0.31 and 0.46, size 2 0.32 and 0.59, size 3 0.58 and 0.69, size 4 0.72 and 0.69. It is the top class for each. Rain and static stay at 0.01 or less with YAMNet.
+- **Loudness is set, not the peak.** Scaled by its loudest sample, one stray clap made size 2 quieter than size 1 in one test run. Each visit still bakes its own, and size 1 ran from 0.11 to 0.50 with YAMNet.
+- **What did not pass.** YAMNet called the murmur speech (0.61) and the "ohhh" a groan (0.29). The other called the murmur music (0.28) and the "ohhh" a sound effect (0.35), with groan at 0.02. Shouts mixed into the roar never raised cheering. The code for the murmur, the hush by the cup and the "ohhh" is at `4a5282d`, for someone who can listen.
+- `crowd-wav.mjs` writes each size to a WAV and prints its length, loudness and bands.
+
+## Today's run, 2027-01-02
+
+- Conductor, #319. The first run of Sudden Death each day is the same for everybody, so friends can talk about it. The evidence that this brings people back is weak: a search summary, and what Wordle does.
+- **One record, three facts about a run.** `daily` holds the day, the putts holed and whether it is over. The putts are not stored, since the day deals them. `nextRun()` in `sudden.js` picks the run in one place: a friend's, then today's while it waits, then any.
+- **Written at release** (principle: make operations idempotent). A putt is taken only when the record stands where that putt began. So a reload, a second tab or a page closed in mid-roll can repeat the write and change nothing.
+- **A fourth field, `before`**, the longest run ahead of this one. Without it a run taken up again at 5 compared itself with its own 5. It lost "New best!" and the medal it had won.
+- **A page follows a second tab** in today's run, as today's nine does. Else the tab left behind was free practice on the same putts.
+- **Three days can differ.** `day` is the nine on the page, `today` the day the page opened, and `runDay()` the clock of now. `today` does not move at midnight: a page reloads when it comes back into view with nothing under way, and else keeps the old day. Sudden Death asks the clock each time a run opens, so "Go again" after midnight gives the new day's run. Today's nine on such a page still counts for the old day, as before.
+- Runs opened from the page of an older nine now use today's greens, as How it works says. They used the older nine's.
+- The chip "Today's run" reached over the red tile on a phone and lost a corner behind it. The chips lie on top now, on every result.
+- Left: a friend a day ahead can send a link to tomorrow's run. It opens as a dare, and tomorrow the player has seen those putts. Keeping it as tomorrow's first try would need a second record, or take today's run away.
+- Not verified: a real phone, Safari, a screen reader, and whether anybody talks about it.

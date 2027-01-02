@@ -2,6 +2,8 @@
 // counted rounds. No page access. The panels are HTML for a white background and need record.css. medals.js and album.js work from the same list.
 // An entry is { d: "20261230", m: "regular" | "major" | "famous", s: [1, 2, ...], h: 12 }. h is -10 to 30, 31 past that, null when unknown.
 // `sent: true` marks one the score service has.
+// A round of today's nine may carry `f`, where each first putt finished: 0 in the hole, else [low, past] in whole inches from it. `low` is plus on the side
+// the ground falls to, and 0 on a putt that does not break. `past` is minus for a putt that stopped short. miss.js makes it and reads it. It stays in this browser.
 // `before` holds what the first release kept as totals only: { regular: { rounds, putts, best }, major, streak: { last, days, best } }.
 import { FT, RULES, averageMiss, dayEntry, dayNumber, level, oneDecimal, tile as levelName } from "./greens.js";
 
@@ -42,10 +44,15 @@ export const missFeet = (stops, rules = RULES[0]) => averageMiss(stops.filter((s
 
 // ---------------------------------------------------------------- the list
 
+export const FAR_IN = 240; // inches. `f` counts a first putt that finished farther off as this far
+/** An `f` that fits its scores: a hole in one putt has 0, and no other hole has. */
+const goodFirst = (f, s) => Array.isArray(f) && f.length === s.length && f.every((p, i) => (s[i] === 1 ? p === 0 : Array.isArray(p) && p.length === 2 && p.every((v) => Number.isInteger(v) && Math.abs(v) <= FAR_IN)));
+
 function good(e) {
   if (e === null || typeof e !== "object" || typeof e.d !== "string" || dayNumber(e.d) === null || !Object.hasOwn(HOLES, e.m)) return null;
   if (!Array.isArray(e.s) || e.s.length !== HOLES[e.m] || !e.s.every((n) => Number.isInteger(n) && n >= 1 && n <= 9)) return null;
-  return { d: e.d, m: e.m, s: [...e.s], h: e.m !== "famous" && Number.isInteger(e.h) && e.h >= -10 && e.h <= 31 ? e.h : null, ...(e.sent === true && { sent: true }) };
+  return { d: e.d, m: e.m, s: [...e.s], h: e.m !== "famous" && Number.isInteger(e.h) && e.h >= -10 && e.h <= 31 ? e.h : null,
+    ...(e.m === "regular" && goodFirst(e.f, e.s) && { f: e.f.map((p) => (p ? [...p] : 0)) }), ...(e.sent === true && { sent: true }) };
 }
 
 /** The entries that make sense, oldest first, the first one standing for each day and mode. */
@@ -55,11 +62,11 @@ export function readList(list) {
   return [...kept.values()].sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
 }
 
-/** The browser's list and the server's ["20261230", "regular", "121221241"] rows as one. The server's score wins. It holds no level, so ours stays when the scores agree. */
+/** The browser's list and the server's ["20261230", "regular", "121221241"] rows as one. The server's score wins. It holds neither level nor `f`, so ours stay when the scores agree. */
 export function mergeHistory(local, serverRows) {
-  const ours = readList(local), had = new Map(ours.map((e) => [e.d + e.m, e]));
+  const ours = readList(local), had = new Map(ours.map((e) => [`${e.d}${e.m}${e.s.join("")}`, e]));
   const theirs = (Array.isArray(serverRows) ? serverRows : []).filter((r) => Array.isArray(r) && typeof r[2] === "string")
-    .map(([d, m, digits]) => ({ d, m, s: [...digits].map(Number), h: had.get(`${d}${m}`)?.s.join("") === digits ? had.get(`${d}${m}`).h : null, sent: true }));
+    .map(([d, m, digits]) => ({ h: null, ...had.get(`${d}${m}${digits}`), d, m, s: [...digits].map(Number), sent: true }));
   return readList([...theirs, ...ours]);
 }
 
@@ -207,7 +214,7 @@ ${rounds.map(tip).join("")}
 </div>
 <div class="record-ends"><span>${dayWords(rounds[0].d)}</span><span>${dayWords(rounds[last].d)}</span></div>
 </figure>
-<details class="fold record-table"><summary>See these rounds in a table</summary><table class="data is-compact"><thead><tr><th scope="col">Day</th><th scope="col">Putts</th><th scope="col">Level</th></tr></thead><tbody>${rounds.slice().reverse().map(row).join("")}</tbody></table></details>`;
+<details class="fold record-table" data-feature="record-table"><summary>See these rounds in a table</summary><table class="data is-compact"><thead><tr><th scope="col">Day</th><th scope="col">Putts</th><th scope="col">Level</th></tr></thead><tbody>${rounds.slice().reverse().map(row).join("")}</tbody></table></details>`;
 }
 
 const FLAG = '<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M2 14V1l9 3.5L2 8" fill="var(--g)" stroke="var(--g)" stroke-width="1.6"/></svg>';
@@ -219,7 +226,7 @@ const step = (month, by) => {
 /** One month as a table of days. The two buttons carry `data-month`; the page draws that month in place of this one when one is tapped. */
 export function monthPanel(list, today, month = today.slice(0, 6)) {
   const rounds = readList(list), first = dayNumber(`${month}01`), days = dayNumber(`${step(month, 1)}01`) - first, blanks = (first + 4) % 7; // day 0 was a Thursday
-  const button = (to, open, mark) => `<button type="button" data-month="${to}" aria-label="Show ${monthWords(to)}"${open ? "" : " hidden"}>${mark}</button>`;
+  const button = (to, open, mark) => `<button type="button" data-feature="record-month" data-month="${to}" aria-label="Show ${monthWords(to)}"${open ? "" : " hidden"}>${mark}</button>`;
   const cell = (i) => {
     if (i < 1 || i > days) return "<td></td>";
     const d = `${month}${String(i).padStart(2, "0")}`, on = rounds.filter((e) => e.d === d), regular = on.find((e) => e.m === "regular"), other = on.filter((e) => e !== regular);
