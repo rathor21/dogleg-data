@@ -15,6 +15,8 @@ Written by the evaluator of the build session, 2026-12-31. Each check runs on an
 | `node scripts/design/nine-greens-sudden-check.mjs` | Sudden Death by touch and by mouse on four screens, each putt against the model (the build session's, 2027-01-02). `--view 3d` for the 3D view | 40 s |
 | `node scripts/design/nine-greens-luck-check.mjs` | the same putts in two browsers stop within 1 mm of each other: two phones, 2D against 3D, and a phone against a laptop (the conductor's, 2027-01-02) | 40 s |
 | `node eval/nine-greens/look.mjs --out <folder>` | the pictures to judge by eye | 40 s |
+| `export FONTS_FROM=$(node eval/nine-greens/fonts.mjs)` | fetches the site's fonts, so that `look.mjs` and `film.mjs` show the real layout (the game director's, 2027-01-02) | 2 s |
+| `node eval/nine-greens/film.mjs --out <folder> --putt near` | films one putt frame by frame, a drop or a near miss, in 2D or 3D (the game director's, 2027-01-02) | 15 s |
 | `WEBKIT_FROM=<folder> node eval/nine-greens/webkit.mjs` | three holes in WebKit | 40 s |
 | `node --test site/nine-greens/tests/*.test.mjs`, `pytest analysis/023-nine-greens/tests` | the contract | 15 s |
 

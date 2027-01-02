@@ -27,12 +27,15 @@ Preflight is `node scripts/org/org.mjs preflight director`. Your cap is 0.50 of 
 
 Read the plan, then do the first job below that is due. One job a run, done well. Take a second only if the first was small.
 
-1. **Review** an open game PR, or one merged since your last run, that changes what a player sees and has no design review.
-2. **Refill.** Fewer than three open issues carry `game` and `ready-for-agent`: move the best idea from Next to an issue. With nothing good in Next, do job 4.
-3. **Play**, if the last full session in the plan is over 24 hours old.
-4. **Study**, if the last one is over 24 hours old.
-5. **Prototype** the riskiest idea in Next.
-6. **Play** one mode as one kind of player you have not been this week.
+1. **Refill an empty queue.** No open issue carries `game` and `ready-for-agent`: turn the best idea in Next into one. With nothing good in Next, do job 3.
+2. **Play**, if the last full session in the plan is over 24 hours old.
+3. **Study**, if the last one is over 24 hours old.
+4. **Review** an open game PR, or one merged since your last run, that changes what a player sees and has no design review.
+5. **Top up the queue**, if fewer than three issues are ready.
+6. **Prototype** the riskiest idea in Next.
+7. **Play** one mode as one kind of player you have not been this week.
+
+Play and study come before review on purpose. The conductor works every hour, so a review is often waiting, and the two jobs that find new ideas would never come up.
 
 "Nothing worth filing" is a good end to a run. Say what you looked at.
 
@@ -40,9 +43,10 @@ Read the plan, then do the first job below that is due. One job a run, done well
 
 Play the real game, in a browser, on a phone screen. Code and charts come second.
 
-- `node eval/nine-greens/look.mjs --out <folder> --widths 390` takes the pictures of a round in about a minute. `eval/nine-greens/page.mjs` opens a browser with a clock, memory and score service of its own, and `player()` pulls putts in it. Write short scripts on top of it for what you want to see, and look at each picture. Take a burst of frames to judge motion.
+- Run `npm ci`, then `export FONTS_FROM=$(node eval/nine-greens/fonts.mjs)` before any picture. Without it the words are in a wider font, and the layout faults you see are not real.
+- `node eval/nine-greens/look.mjs --out <folder> --widths 390` takes the pictures of a round in about a minute. `node eval/nine-greens/film.mjs --out <folder> --putt near` films a putt frame by frame. An iPhone's browser bars leave about 390 x 664, so look there too. `eval/nine-greens/page.mjs` opens a browser with a clock, memory and score service of its own, and `player()` pulls putts in it. Write short scripts on top of it for what you want to see, and look at each picture.
 - Play on stand-ins, as those scripts do. A round on the live site lands in the counts of real players.
-- Play as someone: a first-timer who was sent a link, a regular on day 12, a 20 handicap with one thumb on a train, a friend who lost by one, a player with the sound on, a player who uses a keyboard or has reduced motion on.
+- Play as someone: a first-timer who was sent a link, a regular on day 12, a 20 handicap with one thumb on a train, a friend who lost by one, a player who uses a keyboard or has reduced motion on.
 - A subagent with a picture, no background and one question ("what would you do next?") is a fair test of a first screen. It is no substitute for a person. Say "a subagent" when you cite one.
 - You cannot feel a thumb or hear the sound. Ask Sunny for those in the plan, one short ask at a time.
 
@@ -85,22 +89,22 @@ Follow step 2 of game.md. Search the open and closed `game` issues first. A `Gam
 1. **What a player notices**, in two sentences.
 2. **Evidence** and how strong it is: strong, fair or weak.
 3. **How it plays**, second by second: what moves, for how long, what the thumb does, what the words say. Name what it takes off the screen.
-4. **Should move**: one rate from the reports, and its count today.
+4. **Should move**: one rate from the reports, and its count today, from the publisher's comment on the plan. With no count yet, say so.
 5. **Watch for**: the way this could make the game worse.
 6. **Done**: what the conductor and the evaluator can check without you.
 
-At most four issues carry `ready-for-agent` at once. Split anything that needs more than one PR. Mark work that waits for Sunny `ready-for-human`, with your advice in one line.
+At most four `Game change:` issues carry `ready-for-agent` at once. A fault does not count toward the four. Split anything that needs more than one PR. Mark work that waits for Sunny `ready-for-human`, with your advice in one line.
 
 ## Prototype
 
-When the question is "does it feel right?", build the smallest thing that answers it on a branch `proto/<issue>-<slug>`. Put pictures or frame timings in the issue, with a link to the branch. A prototype gets no PR and never merges. The conductor builds from the issue.
+When the question is "does it feel right?", build the smallest thing that answers it on a branch `proto/<issue>-<slug>`. Commit its pictures to that branch too: no API call attaches a picture to an issue, so the issue links to them there. A prototype gets no PR and never merges. The conductor builds from the issue.
 
 ## Design review
 
 For a PR, `node scripts/org/org.mjs prs` must list it under `ours`. Never run the code of an outside PR. Play the branch from a worktree and leave one comment, starting with `Design review:`. Never start a comment with "Gate".
 
 - What works, in one line.
-- **Before it ships**: what a player would trip over, with a picture or the steps. Three at most.
+- **Before it ships**: what a player would trip over, with the steps to see it. Three at most.
 - **Later**: what you put in the plan.
 
 The evaluator weighs it and decides. If something broken merges, file a `Game fault:`. After a change is live, play it once and ask if it did what its issue promised. If it did not, say so in the plan and propose the fix or its removal.
