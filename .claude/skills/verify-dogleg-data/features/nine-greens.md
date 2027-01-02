@@ -15,7 +15,7 @@ A daily putting game. A visitor pulls back from the ball, lets go, putts nine re
 
 ## How to get to it (user POV)
 
-- `Play the putting game` on the home page and `/tools/`. `Play today's nine` on `/games/`.
+- `Play now` on the home page and `/tools/`. The four game cards on the home page and `/games/`.
 - `Games` in the header and footer of every page.
 - The links on `/make-putt/`, `/putt-start-line/` and `/putting-speed/`.
 - A friend's link with `?d=` and `&c=` in it.
@@ -26,7 +26,7 @@ Preconditions: baseline. Launch again for each full round: the first round of th
 
 How a pull works: `$C drag --css '#view' --by X,Y%`. Straight down 22% puts the red dot at the hole. Farther down hits it harder. Moving right aims left, like a slingshot.
 
-- **Way in.** `$C open /`, `$C expect --css '[data-today="course"]' --contains ''`, then `$C click --role link --name "Play the putting game"`. `$C expect --url /nine-greens/` and `$C expect --css '#answer' --contains ft` pass.
+- **Way in.** `$C open /`, `$C expect --css '[data-today="course"]' --contains ''`, then `$C click --role link --name "Play now"`. `$C expect --url /nine-greens/` and `$C expect --css '#answer' --contains ft` pass.
 - **The Major is shut.** `$C open /nine-greens/`, `$C click --css '#modes [data-mode="major"]'`. `$C expect --css '#say' --contains 'The Major opens when you finish'` passes.
 - **A pull too small.** `$C drag --css '#view' --by 0,6`. `$C expect --css '#say' --contains 'Pull back a little farther'` and `$C expect --css '#so-far' --contains 0` pass.
 - **Practice.** `$C open '/nine-greens/?m=practice'`. `$C expect --css '#answer' --contains 'Uphill 3 in'`, `$C drag --css '#view' --by 0,32% --shot pull`, `$C expect --css '#say' --contains 'One putt.'`, `$C click --css '#next'`. `$C expect --css '#answer' --contains 'Downhill 2 in'`, `$C drag --css '#view' --by 0,16.5%`, `$C expect --css '#say' --contains 'One putt.'`, `$C click --css '#next'`. `$C expect --css '#answer' --contains 'Level with the cup'`, `$C drag --css '#view' --by -1.9,21.8%`, `$C expect --css '#say' --contains 'That is the whole read'`. Look at `pull.png`: the red line, the dot and its label.
