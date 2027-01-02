@@ -80,7 +80,7 @@ One question a day, such as "what makes the third session happen in Golf Clash?"
 
 Put the finding in a comment on the plan. Once a week, collect the week's findings in `analysis/023-nine-greens/GAMES_RESEARCH_<n>.md` by PR.
 
-Two subagents a run at most, one at a time.
+Two subagents a run at most, one at a time, or a [swarm](../engineering-skills.md#swarms) inside its limits when the work splits: several rival games to read, several kinds of player to play as, several prototypes of one idea. A swarm does not change what you never do. Its workers build prototypes and nothing for main.
 
 ## File
 
