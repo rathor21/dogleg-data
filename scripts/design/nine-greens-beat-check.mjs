@@ -21,11 +21,11 @@ const played = memoryOf({ list: [{ d: DAY, m: "regular", s: [2, 2, 2, 2, 2, 2, 2
 const old = (link) => link.replace(/beat\/[^/]+\//, "");
 
 const LINKS = {
-  "a nine": [`${shareLink("regular", DAY, nine)}&p=${P.repeat(9)}`, "beat/15/", /A friend took 15 putts here/],
-  "The Major": [`${shareLink("major", DAY, nine)}&p=${P.repeat(9)}`, "beat/15/", /A friend took 15 putts here/, played],
-  "a famous putt": [`${shareLink("famous", DAY, [2])}&p=${P}`, "beat/famous-2/", /A friend took 2 putts here/],
+  "a nine": [`${shareLink("regular", DAY, nine)}&p=${P.repeat(9)}`, "beat/15/", /^Beat 15 putts$/],
+  "The Major": [`${shareLink("major", DAY, nine)}&p=${P.repeat(9)}`, "beat/15/", /^Beat 15 putts$/, played],
+  "a famous putt": [`${shareLink("famous", DAY, [2])}&p=${P}`, "beat/famous-2/", /^Beat 2 putts$/],
   "Sudden Death": [dareLink({ d: DAY, seed: 42, made: 7, pull: P }), "beat/sudden-7/", /A friend holed 7 in a row/],
-  "over 30 putts": [shareLink("regular", DAY, Array(9).fill(4)), "", /A friend took 36 putts here/],
+  "over 30 putts": [shareLink("regular", DAY, Array(9).fill(4)), "", /^Beat 36 putts$/],
 };
 for (const [name, [link, folder, says, kept]] of Object.entries(LINKS)) {
   check(`${name}, the link`, link.startsWith(SITE + GAME + folder) && (folder || !link.includes("beat")), link);
@@ -36,7 +36,7 @@ for (const [name, [link, folder, says, kept]] of Object.entries(LINKS)) {
     await v.page.goto(url.replace(SITE, v.base), { waitUntil: "load" });
     await v.until(["aim"]);
     is("lands in the game with all of the address", v.page.url() === old(url).replace(SITE, v.base), v.page.url());
-    is("the friend's score", says.test(await v.text("#status")), await v.text("#status"));
+    is("the friend's score", says.test(await v.text(name === "Sudden Death" ? "#status" : "#question")), [await v.text("#question"), await v.text("#status")]);
     if (folder && how === "new") {
       is("the page of the score asks for nothing", asked[1] === GAME, asked.slice(0, 3));
       is("the game sees no page of ours before it, as with an old link", await v.page.evaluate(() => document.referrer === ""));
