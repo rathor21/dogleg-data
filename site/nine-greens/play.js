@@ -1,6 +1,6 @@
 // Nine Greens: the round. Holds what is being played, moves it from putt to putt and tells the other files what to show.
 // view.js writes the words, scene.js draws the view, rolling.js a putt on its way, maps.js the maps, board.js the sign and the card,
-// after.js the result, yours.js the record. pull.js reads the player, memory.js remembers and service.js talks to the score service.
+// after.js the result, friends.js the groups, yours.js the record. pull.js reads the player, memory.js remembers and service.js talks to the score service.
 import { tally } from "../assets/js/dd.js";
 import { FT, breakIn, countRead, dayEntry, dayNumber, dotSpeed, gameRules, grade, roll, rulesFor, solve, stateFromUrl } from "./greens.js";
 import { drawStops, showField, showNext, showResult, tick } from "./after.js";
@@ -9,6 +9,7 @@ import { loadGame, loadJson } from "./course.js";
 import { START, demoAt } from "./demo.js";
 import { createFinish } from "./finish.js";
 import { showTints } from "./folds.js";
+import { createFriends } from "./friends.js";
 import { drawMaps } from "./maps.js";
 import { KEY, MOST, freshRound, openMemory, rankOf } from "./memory.js";
 import { listen } from "./pull.js";
@@ -26,6 +27,17 @@ const still = matchMedia("(prefers-reduced-motion: reduce)"), mouse = matchMedia
 
 const memory = openMemory(), set = memory.settings;
 const scene = createScene($("view"), $("tag")), sound = createSound({ on: set.sound });
+const friends = createFriends({
+  memory,
+  changed() { // a longer status line moves the green, so it waits for the next hole once a putt is under way
+    if (phase === "over") score();
+    else if (phase === "aim" && !aim && opens()) showStatus();
+  },
+  joined() {
+    for (const box of switches) box.checked = set.leaveOut;
+    sendWaiting();
+  },
+});
 const finale = createFinish({ scene, sound, quiet: () => phase === "aim" && !aim });
 const dayOf = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
 const localDay = () => dayOf(new Date());
@@ -166,7 +178,7 @@ function games() {
 }
 
 function showStatus() {
-  $("status").innerHTML = V.keep(V.status({ mode, course: entry.course, day, today, standing: standing(), friend: friend?.mode === mode ? duelIntro(friend.card) : "", example: Boolean(examples[mode]) }));
+  $("status").innerHTML = V.keep(V.status({ mode, course: entry.course, day, today, standing: standing(), friend: friend?.mode === mode ? duelIntro(friend.card) : scoring() ? friends.dare() : "", example: Boolean(examples[mode]) }));
 }
 
 // ---------------------------------------------------------------- one putt
@@ -394,6 +406,7 @@ async function send(d, m) {
   if (got) memory.merge(got, mine);
   else asked.delete(key);
   catchUp();
+  if (got) friends.heard(got.groups);
 }
 
 /** Rounds the service has no word of. It takes a round until the day after. */
@@ -447,8 +460,10 @@ function score() {
     standing: theirs && { ...theirs, missFt: same ? missFeet(first.holes, standingRules) : null, rules: standingRules },
     note: example ? V.EXAMPLE : V.notCounted({ mode, day, today, standing: theirs && memory.done(day, mode), kept: Boolean(first) }),
   });
+  const counts = mode === "regular" && live() && memory.standing(day, mode); // null after "Delete my scores", with the round still on screen
+  friends.show(counts ? { mine: counts.s, course: entry.course } : null);
   const busy = waiting.has(keyOf(day, mode));
-  showCard({ mode, nine, round, k, ones: showField(round, { day, waiting: busy, leaveOut: set.leaveOut && !example, sent: Boolean(set.player) }) });
+  showCard({ mode, nine, round, k, ones: showField(round, { day, waiting: busy, leaveOut: set.leaveOut && !example, sent: Boolean(set.player), named: Boolean(set.groups?.length) }) });
   showNext({ memory, calendar, rows, mode, day, today, example, news: !example && !round.again && !busy, best });
 }
 
@@ -640,6 +655,7 @@ for (const box of switches) box.addEventListener("change", () => {
 wireForget(memory, () => {
   asked.clear();
   catchUp();
+  friends.refresh(); // the group in the address, once the deletion has its answer
 });
 
 function resized() {
@@ -656,6 +672,7 @@ function reread() {
   const looks = () => JSON.stringify([set.colors, set.grid, set.tint, set.aimIn]), before = looks();
   memory.refresh();
   catchUp();
+  friends.reread();
   if (set.sound !== sound.on) sound.set(set.sound);
   showSound();
   if (phase === "aim" && looks() !== before) { tools(); look(); redraw(); }
@@ -670,6 +687,7 @@ document.addEventListener("visibilitychange", () => {
   if (idle && localDay() > today && (wish || !new URLSearchParams(location.search).has("d"))) return location.reload();
   reread();
   sendWaiting();
+  friends.refresh();
 });
 
 // ---------------------------------------------------------------- start
@@ -695,6 +713,7 @@ async function begin() {
   if (start.c && !astray) friend = { mode: start.m, card: start.c };
   for (const box of switches) box.checked = set.leaveOut;
   if (set.forget) forget(memory);
+  friends.begin(today, location.search);
   yours();
   const yesterday = dayOf(later(day, -1));
   $("other-day").href = `?d=${yesterday}`;
