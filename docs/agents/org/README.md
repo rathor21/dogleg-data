@@ -33,7 +33,7 @@ The four tasks' own models are set in their cloud task configs. Change the confi
 
 Since 2027-01-02, by Sunny's order, all four agents work on Nine Greens ahead of anything new. [game.md](game.md) has the goal, the loop, and what waits for Sunny. Read it after your charter on every run while the order is ON in Org control.
 
-The game director joined on 2027-01-02, by Sunny's order. It adds a fourth task to the three in [issue 51](https://github.com/rathor21/dogleg-data/issues/51). It may run two subagents a run, one at a time. Its usage cap is 0.50 on both windows (`--lane design`), so near the cap it stops before the builders do.
+The game director joined on 2027-01-02, by Sunny's order. It adds a fourth task to the three in [issue 51](https://github.com/rathor21/dogleg-data/issues/51). It may run two subagents a run, one at a time, or a [swarm](../engineering-skills.md#swarms). Its usage cap is 0.50 on both windows (`--lane design`), so near the cap it stops before the builders do.
 
 ## The stores
 

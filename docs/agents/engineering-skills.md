@@ -5,7 +5,7 @@
 | Moment | Who | Read | What it changes here |
 |---|---|---|---|
 | Any coding | everyone | `poteto-mode` | See [Coding in poteto mode](#coding-in-poteto-mode). |
-| Work that splits, or a hard part worth several attempts | conductor, evaluator, publisher | `swarm` | See [Swarms](#swarms). |
+| Work that splits, or a hard part worth several attempts | everyone | `swarm` | See [Swarms](#swarms). |
 | Before any PR goes to the gate | conductor | `principle-prove-it-works` | Run `node scripts/org/check.mjs <slug> --queue` and paste its output in `NOTES.md`. A check that did not run is not a pass. |
 | A bug, a failed test, a failed gate check | builder | `principle-fix-root-causes` | Name the first wrong step in `NOTES.md`, then fix that step in every place that has it. |
 | The same gate check fails twice on one tool | conductor, builder | `principle-attack-the-premise` | Write the premise both fixes shared, and the test that could prove it false, before attempt three. |
@@ -48,11 +48,11 @@ Where poteto mode and this repo differ, this repo wins:
 
 ## Swarms
 
-The conductor, the evaluator and the publisher may run [swarm](pstack/skills/swarm/SKILL.md) (Sunny, 2027-01-02). The game director keeps its own limit of two subagents, one at a time. `arena` and `interrogate` start agents the same way, so these limits cover all three.
+All four agents may run [swarm](pstack/skills/swarm/SKILL.md) (Sunny, 2027-01-02). `arena` and `interrogate` start agents the same way, so these limits cover all three.
 
 1. **When.** The work splits into slices that share no file, or a hard part deserves several attempts side by side. For a small fix one builder is faster.
-2. **Size.** Eight workers at work at once, at most. They do not count toward the conductor's five crew runs. Workers start no agents of their own. In a session Sunny runs, Sunny may set another number.
-3. **Budget.** Run `node scripts/org/usage.mjs` before each launch. On a stop, launch nothing.
+2. **Size.** Eight workers at work at once, at most. They do not count toward the conductor's five crew runs or the game director's two subagents. Workers start no agents of their own. In a session Sunny runs, Sunny may set another number.
+3. **Budget.** Run `node scripts/org/usage.mjs` before each launch. The game director adds `--lane design`, which stops at 0.50. On a stop, launch nothing.
 4. **Time.** A conductor's claim on the run lasts 90 minutes, and then a second conductor may start. Launch no swarm after minute 45. At minute 75 stop the workers, push the joined work that passes, and hand off. Leave time to join: the full Nine Greens checks alone take about 30 minutes.
 5. **Room.** A worker that writes gets its own worktree and its own local branch, and runs `npm ci` there. Name in its brief the files it owns and the functions and data that pass between slices. It commits to its branch and does not push. If it needs a file outside its slice, it reports that and stops.
 6. **Joining.** The agent that launched the swarm merges the branches, reads the whole diff, runs the generators (`export.py`, `game-files.mjs`, `prerender.mjs`) and then every check on the joined branch. A worker's own pass does not count as the pass.
