@@ -307,10 +307,8 @@ function address() {
   }
   const w = V.puttWords({ ground: hole, ball, cup, ft: round.strokes ? null : nine.lengths[k] });
   $("length").textContent = w.length;
-  $("rise").textContent = w.rise;
-  $("rise-said").textContent = w.said;
   const rise = climb(hole, ball, cup);
-  showClimb(rise);
+  showClimb(rise, w);
   $("side-words").innerHTML = V.keep(V.sideWords(rise.up));
   $("game").classList.toggle("is-fresh", fresh());
   enter("aim");
