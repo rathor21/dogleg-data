@@ -98,6 +98,15 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - "Show the line" is the **Start line hint**. It says "1 time use", then "Used this round", and stands apart from the switches. Colors and Grid carry a switch that shows on or off.
 - The result has "Replay these, for fun" as a button under the share button, then a button for each of today's other games that is open and has no score yet. The result of another day offers today's games the same way.
 
+**Proposed 2027-01-02, for the evaluator to accept or change**: a clip of the best putt ([#286](https://github.com/rathor21/dogleg-data/issues/286)).
+
+- A finished nine, Major or famous putt has "Share my best putt" under the share button. It is the longest first putt that went in, or the one that stopped nearest the hole when none did. A replay never takes the place of the round that counts.
+- The button shows only where the browser encodes H.264, and only for a round whose first putts this browser kept. An example round has none.
+- The file is an MP4 of 1080 by 1350 at 30 frames a second, without sound. The browser makes it and nothing is uploaded. It goes out through the share sheet with the friend's link, or is saved where there is none.
+- The words say how the putt ended only after the ball has stopped. The box says that the clip shows how the putt breaks.
+- A clip sent or saved counts as a share named `clip`. Opening the box does not.
+- The checks: `site/nine-greens/tests/clip.test.mjs` and `scripts/design/nine-greens-clip-check.mjs`.
+
 **Proposed 2027-01-02, for the evaluator to accept or change**: see a friend's ball ([#285](https://github.com/rathor21/dogleg-data/issues/285)).
 
 - A shared link of a round takes `&p=` after `c`: six letters and digits for the first putt of each hole, its line from the cup and its distance. `000000` is a putt the browser did not keep, and with none kept there is no `p`. A Sudden Death link takes one, the putt that missed. `share_link`, `share_text` and `state_from_url` do not change: the page adds `p` and reads it on its own.

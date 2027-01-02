@@ -93,13 +93,15 @@ greens.js is the model. The parts between "slot" comments and the search answers
  "integrity": {
   "../assets/js/dd.js": "sha256-BrnIH8HdSJOFjhumyOkHdexLoX7btybN16+u0sTz0Mk=",
   "../make-putt/makeputt.js": "sha256-dY6F24YoowqeLgj0/aQUz9DFoUYAqKz6/ofp7o8Z1u8=",
-  "./after.js": "sha256-dJRBCWr/cXQygGpJSjbH66/tVzwCtD+92skmnKrZHEY=",
+  "./after.js": "sha256-no5NPDRRmPGdLxAf1982UcAQxrU8H882pGGAamJNdrI=",
   "./board.js": "sha256-RzmA1WjygVZu992dXEP5898aFpJI4TUgCbJs6IFFGvw=",
   "./camera.js": "sha256-ecuZ325okQjkPZWeVQeMi2SQLDZChDYotcgxYE97E8c=",
   "./card.js": "sha256-pY3by/FDF5vGjl1CgTWk/5rPVQ4pg5kPeNl/gLuthk0=",
+  "./clip.js": "sha256-OFJ9aCW+50S5V9C8HwD938XEfyauuPMStjlGOrNMKzM=",
   "./course.js": "sha256-uSLSl6Qnkg9Xc/mRxuXwfZSRz5K0EuBv5DupUn85iZs=",
   "./cups.js": "sha256-4oJQl95812gbgk8MjtJhov601FQfnVk2QLebYpFxdF8=",
   "./demo.js": "sha256-GJPEr+YJABxKWrLbWrOIfXA03/DNSB/T3E5fFlqFVk8=",
+  "./film.js": "sha256-TL2twLdbwDBaTq6ITTCUzg/6WwOO7V9isZsDbCbv3YE=",
   "./finish.js": "sha256-6ZBt7Jf9Lu5rsezot9MrywEDya5HmfJbblfpG+HF354=",
   "./finish/opening.js": "sha256-16iYgr3j7bbeywm8B4x+eoMOOuSHM2BSHY0S3jOLO0s=",
   "./finish/sky.js": "sha256-onNkpZZtkQQqlgSiF4u7E2Ccx5TUwzUEAMN72OEgyek=",
@@ -118,17 +120,19 @@ greens.js is the model. The parts between "slot" comments and the search answers
   "./gl/view3d.js": "sha256-P+ldkB3OUMT3DwN7liAZlzGrigFW7M8hzsc3v3umyfw=",
   "./greens.js": "sha256-XLr9AlpNseyX8J5bR2nPViv254XVAolz8DgDcct+bDE=",
   "./groups.js": "sha256-fgoU3rHcFrmlIjUHbpg6vlBO4j+PYTdVSPnW1ISj83U=",
+  "./highlight.js": "sha256-2cZf+KXYXaBnOch6IvN/mXZXXZ2kXxLfbl7HPtL9a+s=",
   "./maps.js": "sha256-piGjmAFTttmXUJPp6CasUePU61A3A2++aA8ihEAoXp0=",
   "./memory.js": "sha256-OYXpHT3f6dRPUhsST0zyW3YUM6zbe0rumUDcCbDWOsc=",
+  "./mp4.js": "sha256-7uFIXiEinb1HEA1Q6zOh1zol7IwrCjdyKr3bUqsiuAU=",
   "./older.js": "sha256-R6ufsOC7V2cD1FkbptzKQkVskxJPQOBsj1jM6NG8/yY=",
   "./people.js": "sha256-xW22com7nouwcFmSWpsOJwjXMPB5RhdYDvERJFtkRwY=",
   "./places.js": "sha256-kGoo253nHxiBOm1GRrwk+Js72+giRyZDedsOBaPKeK0=",
   "./play.js": "sha256-nXUaXpdt6fbwWbzUFH3V7qM9oN9kuvfmmt67UWZLL1E=",
   "./pull.js": "sha256-+9bxqvGLvvnu/1G3KM+bLSJyZW1LMi/2zVJka2gf5VI=",
   "./record.js": "sha256-Yow/X4ZVWB+hZcWczHgrhKP1jEtN72tJTN488wPiMfE=",
-  "./rolling.js": "sha256-VPcdmCIpyHAl5XrUQFZ6F2mt4TqpKKnIdEFSyf0T0LI=",
+  "./rolling.js": "sha256-IwTeEh3Hl83Z6SEQmMb91KILark0muIYXuvMgkxDh4Y=",
   "./run.js": "sha256-FNtoPSS8Zz+0q8QBBY1JSWhGzBJpEkoDsNvVSdAz/NE=",
-  "./scene.js": "sha256-BgFTihosb2HpqzXbFJQ3jW85aHvtQNNzc4aNv31vyx0=",
+  "./scene.js": "sha256-iiSGODc1pxlyLhhendWWmNy5QJWR8WVCJnx89eOrm2Y=",
   "./service.js": "sha256-h3xVcuWhgTRxzcgsLTlh/64EOfsvmp815s2nSATYB/Y=",
   "./share.js": "sha256-HFXvXAOItHam6bc0mIVLz5T9lvHVWaum0CVAYjg/GxA=",
   "./sound.js": "sha256-iNcOPMNBqQlsUQoFT0ESVjzEmLDUXyJMVSCXOjRXdf0=",
@@ -266,6 +270,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
           <p id="adds-up"></p>
           <p id="rank-line" hidden></p>
           <button class="btn is-pink" type="button" id="share" data-copy="">Share my score</button>
+          <button class="btn is-plain" type="button" id="clip" aria-haspopup="dialog" hidden>Share my best putt</button>
           <div class="onward" id="onward" role="group" aria-label="Play another game" hidden></div>
           <p id="counted"></p>
         </div>
@@ -329,6 +334,16 @@ greens.js is the model. The parts between "slot" comments and the search answers
       <button class="btn is-pink" type="button" id="share-send">Send the picture</button>
       <button class="btn is-plain" type="button" id="share-text" data-copy="">Copy the words and link</button>
       <button class="btn is-plain" type="button" id="share-close">Close</button>
+    </dialog>
+
+    <dialog class="map-box share-box" id="clip-box" aria-labelledby="clip-said">
+      <h2 id="clip-said" role="status"></h2>
+      <progress id="clip-bar" max="1" value="0" aria-label="How far the clip is"></progress>
+      <video id="clip-video" width="1080" height="1350" muted loop playsinline controls hidden></video>
+      <p id="clip-tells">It shows how this putt breaks, so friends may want to play first.</p>
+      <button class="btn is-pink" type="button" id="clip-send">Send the clip</button>
+      <a class="btn is-pink" id="clip-save" download="nine-greens-putt.mp4">Save the clip</a>
+      <button class="btn is-plain" type="button" id="clip-close">Close</button>
     </dialog>
 
     <dialog class="map-box share-box" id="group-box" aria-labelledby="group-title">
