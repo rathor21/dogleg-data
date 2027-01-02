@@ -265,6 +265,17 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 - USGS pages refuse our reader. The fact sheet (S45) says lidar and nothing of planes, so neither does the page.
 - Not verified: a real phone, Safari, a screen reader.
 
+## Your miss, 2027-01-02
+
+- Conductor, #320. The limits in `miss.js` came from `miss-sim.mjs`: 14 kinds of made-up players on the calendar's 63 nines, with the game's own `solve()` and `roll()`. The players are guesses about people.
+- **A good putter's misses lean, by physics.** The putt that goes in runs 18 inches past, and a ball that stays out keeps turning downhill. So the middle of their misses lies 17 inches past the hole and 2 to 5 low. High is under 3 inches low, and low is over 7.
+- **A miss goes in one of four bins**: short, 30 inches past, low, high. Chance alone puts about a third of them in one bin at most. A line needs 35% of the misses plus 1.2 times the root of their number, which is 13 of 20 and always more than half, and no line comes from under 6.
+- 1,000 players a row, 3 rounds then 5. No lean: 98.2 to 99.8 of 100 read right, then 98.4 to 100. 15% short or hard, or half the break off: 95.3 to 100, then 99.8 to 100. A player told the wrong side was under 1 in 100 in every row.
+- "Closer than last week." is a fact about the putts and no claim about skill: the famous 9th is 5 to 64 feet long.
+- 90 rounds take 11.6 KB with their first putts, 16.9 KB at most. They were 6.7 KB.
+- Should move: players with a second week. Read `your-miss` against `stats-fold` in "What readers use".
+- Not verified: a real phone, Safari, a screen reader.
+
 ## Follow-ups from the gate on #310 (2027-01-02)
 
 - **The sign cut off names.** `.is-long` guessed a size from the count of letters and not from the width of the tile. 14 sizes cut at least one course name, and 740 x 360 in Sudden Death showed "TPC Scottsdale Stadiu". The tile is a container now, and the name takes the size that fits. Sudden Death drops the tile "Putt 4", since the ladder shows it.
@@ -280,3 +291,16 @@ Issue #315 asked for applause, an "ohhh" and a murmur, and for the applause alon
 - **Loudness is set, not the peak.** Scaled by its loudest sample, one stray clap made size 2 quieter than size 1 in one test run. Each visit still bakes its own, and size 1 ran from 0.11 to 0.50 with YAMNet.
 - **What did not pass.** YAMNet called the murmur speech (0.61) and the "ohhh" a groan (0.29). The other called the murmur music (0.28) and the "ohhh" a sound effect (0.35), with groan at 0.02. Shouts mixed into the roar never raised cheering. The code for the murmur, the hush by the cup and the "ohhh" is at `4a5282d`, for someone who can listen.
 - `crowd-wav.mjs` writes each size to a WAV and prints its length, loudness and bands.
+
+## Today's run, 2027-01-02
+
+- Conductor, #319. The first run of Sudden Death each day is the same for everybody, so friends can talk about it. The evidence that this brings people back is weak: a search summary, and what Wordle does.
+- **One record, three facts about a run.** `daily` holds the day, the putts holed and whether it is over. The putts are not stored, since the day deals them. `nextRun()` in `sudden.js` picks the run in one place: a friend's, then today's while it waits, then any.
+- **Written at release** (principle: make operations idempotent). A putt is taken only when the record stands where that putt began. So a reload, a second tab or a page closed in mid-roll can repeat the write and change nothing.
+- **A fourth field, `before`**, the longest run ahead of this one. Without it a run taken up again at 5 compared itself with its own 5. It lost "New best!" and the medal it had won.
+- **A page follows a second tab** in today's run, as today's nine does. Else the tab left behind was free practice on the same putts.
+- **Three days can differ.** `day` is the nine on the page, `today` the day the page opened, and `runDay()` the clock of now. `today` does not move at midnight: a page reloads when it comes back into view with nothing under way, and else keeps the old day. Sudden Death asks the clock each time a run opens, so "Go again" after midnight gives the new day's run. Today's nine on such a page still counts for the old day, as before.
+- Runs opened from the page of an older nine now use today's greens, as How it works says. They used the older nine's.
+- The chip "Today's run" reached over the red tile on a phone and lost a corner behind it. The chips lie on top now, on every result.
+- Left: a friend a day ahead can send a link to tomorrow's run. It opens as a dare, and tomorrow the player has seen those putts. Keeping it as tomorrow's first try would need a second record, or take today's run away.
+- Not verified: a real phone, Safari, a screen reader, and whether anybody talks about it.

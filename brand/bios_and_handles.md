@@ -1,6 +1,6 @@
 # Dogleg Data — Bios & Handles
 
-Copy-ready profile text for the hybrid architecture: X as the brand, LinkedIn as Sunny. Voice per the brand spec: plain words, sources named, estimates labeled, no hype.
+Copy-ready profile text for the hybrid architecture: X as the brand, LinkedIn as Sunny. Voice per the brand spec: talk trash, bring receipts. Sources named, estimates labeled, no hype. LinkedIn stays plain.
 
 **To do, Sunny:** the live X and LinkedIn profiles still show the old text and the old cream and clay art. Paste the bio and headline below, then upload the new avatar and banner. No agent can change either profile.
 
@@ -24,11 +24,13 @@ Verify availability at signup. If a preferred handle is taken, check whether the
 
 **Dogleg Data**
 
-### Bio (128 characters, limit 160)
+### Bio (147 characters, limit 160)
 
-> Golf numbers for your handicap, 0 to 30. Free tools, a source for every number, and estimates that say so. Play the percentages.
+Rewritten 2027-01-02 for the new voice. Sunny pastes it.
 
-Profile fields: the website slot carries https://doglegdata.com. The avatar is the white mark with the pink dot on a green circle (`#0c5239`, `#f6b3c6`). The banner is a flat map of a dogleg hole on pale rough, with the mark, the name and the tagline set on top (`Gemini_Image_Prompts.md`, prompt C).
+> Golf numbers to use against your buddies. Handicaps 0 to 30, free tools, a source for every number and estimates that say so. Play the percentages.
+
+Profile fields: the website slot carries https://doglegdata.com. The avatar is the white mark with the pink dot on a green circle (`#0c5239`, `#f6b3c6`). The banner is a last-light photo with the mark, the name and the tagline set on top (`Gemini_Image_Prompts.md`, prompt C).
 
 ### Pinned post
 

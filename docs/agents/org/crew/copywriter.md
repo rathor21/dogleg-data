@@ -22,6 +22,8 @@ The job: one reader, one place, one thing they should do next. The fact, clip or
 
 ## Rules
 
+- [The brand spec](../../../../Dogleg_Data_Brand_Spec.md) sections 3, 8 and 9: the voice, what is dead on arrival, and the five-yes test. A draft that misses a yes does not get handed back.
+- Mild swearing is for X posts, stories and film, by the limits in [voice.md](../voice.md#rules). Never in outreach, a listing, a reply or a comment.
 - [voice.md](../voice.md) for X. [game-rules.md](../../../design/game-rules.md) for anything about the game. [writing-skills.md](../../writing-skills.md) names the skill for the rest.
 - No hype: "revolutionary", "addictive", "you won't believe", "the Wordle of". Show the putt.
 - No number without its entry, no invented player, score, review or crowd.

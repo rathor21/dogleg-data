@@ -80,7 +80,7 @@ Our best material is the game. Film it.
 | Need | Start from |
 |---|---|
 | A clip of a day's famous putt | `launch/023-social/x-launch/film.mjs`, sound in `sound.py` |
-| A film with a story | `launch/023-social/nye-story/`, the New Year's Eve story |
+| A film with a story | `launch/023-social/deposition-story/`, the January 2 story. Take nothing but the sound kit from `nye-story/`: its look is [dead on arrival](../../../Dogleg_Data_Brand_Spec.md#8-dead-on-arrival) |
 | A race or any chart that moves | `scripts/race/` and `launch/races/` |
 | A card with one number | `scripts/seo/post-images.mjs` |
 | A carousel | `launch/agent-org-social/build.mjs` |
