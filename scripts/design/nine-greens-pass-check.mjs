@@ -25,7 +25,7 @@ const WATCH = `addEventListener("DOMContentLoaded", () => {
   window.__calls = [];
   const call = document.getElementById("call"), note = () => {
     const text = call.hidden ? "" : [...call.children].map((e) => e.textContent).filter(Boolean).join(" "), won = [...document.querySelectorAll("#card li b")].map((b) => Number(b.textContent));
-    if (text && text !== window.__calls.at(-1)?.text) window.__calls.push({ text, won });
+    if (text && text !== window.__calls.at(-1)?.text) window.__calls.push({ text, won, phase: document.getElementById("play").dataset.phase });
     else if (text) window.__calls.at(-1).won = won;
     else if (window.__calls.length && window.__calls.at(-1).text) window.__calls.push({ text: "", won });
   };
@@ -71,6 +71,7 @@ async function match(size, n, plan, { still = false, keys = false, most = M.MOST
     const now = mine.state(), last = now.rows.length > h, stops = M.puttCall(putt, null).text;
     const called = await until(`the call for ${who} on hole ${h + 1}`, async () => { const all = await calls(v), i = all.findLastIndex((c) => c.text === `${who}'s turn`); return all[i + 1]; });
     is(`hole ${h + 1}, ${who}'s ball stops with its distance alone`, called.text.startsWith(stops) && !/win|Level|hole!/.test(called.text), [called, stops]);
+    is(`hole ${h + 1}, the page knows that the ball of ${who} lies still`, called.phase === "rest", called);
     is(`hole ${h + 1}, no score moves before the balls show`, JSON.stringify(called.won) === JSON.stringify(before), called);
     if (h < 2) await shot(v, `${tag}-${h + 1}-${who}-stops`);
     if (!last) continue;

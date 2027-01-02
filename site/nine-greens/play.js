@@ -432,7 +432,10 @@ function fixOf({ marks, times, side }) {
 
 /** The ball has stopped: show what book() wrote down. */
 function settle(putt) {
-  if (mode === "match") return settleMatch(putt);
+  if (mode === "match") {
+    enter("rest");
+    return settleMatch(putt);
+  }
   const { r, path, strokes, lie, left, gimme, picked, stop, close, down, last } = putt, best = r.holed ? null : right(), fixed = fixOf(putt);
   enter("rest");
   if (last) yours(); // not at release, though the round counts from there: the row of games would tell how the putt ends
