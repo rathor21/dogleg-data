@@ -10,7 +10,7 @@ The game asks "What handicap do you putt like?" The player putts nine real green
 - **After a round.** The answer is the red tile with the level and the line that says it in words. The picture shows where the first putts stopped.
 - **Inputs that matter:** the game (Today's nine, Famous putt, The Major, Tutorial; a phone under 360 px drops "putt"). The four are raised buttons above the view, each with its name and its state, such as Play, Playing, 16 putts or Locked, in the same place in play and on the result. A lock marks The Major until today's nine is done. The game asks for no handicap, so a missing one is never a fault.
 - **Source line:** one line crediting the U.S. Geological Survey for the slopes and OpenStreetMap for the shapes.
-- **One tap away:** the count, the levels and what real golfers take, where the greens come from, what the page keeps, the sources. On a phone, both full maps. The page does not list the golfers a level can match or say how a famous putt breaks before it is hit: finding out is the game. Do not fail a page for leaving them out.
+- **One tap away:** the count, the levels and what real golfers take, where the greens come from, what the page keeps, the sources. On a phone, the large map of the putt and the putt from the side. The page does not list the golfers a level can match or say how a famous putt breaks before it is hit: finding out is the game. Do not fail a page for leaving them out.
 
 ## What the claims mean here
 
@@ -25,7 +25,7 @@ The game asks "What handicap do you putt like?" The player putts nine real green
 - In play: the hole number, the course, its city and state, the length, the rise or fall, and the green speed. A new player's first putt leaves the green speed for later. After: the level, the putts, the one-putts and how far away the missed first putts stopped.
 
 ### c4 controls_reachable
-- In play the view itself is the control. One line of help says how to putt and that the arrows point downhill. It never says which way the putt breaks or where to aim: working that out is the game. Do not fail a page for leaving it out. The Tutorial shows the aim with a pink ring, and the fold "Read a green" teaches the count. Colors and Grid carry an on and off switch. The start line hint stands apart and says it can be used one time. While the player pulls, the tag says where the line points, in cups from the edge of the hole or in inches. The help buttons are thumb sized on a phone. One of them switches cups and inches, and a sound button on the green says whether it is on.
+- In play the view itself is the control. One line of help says how to putt and that the arrows point downhill. It never says which way the putt breaks or where to aim: working that out is the game. Do not fail a page for leaving it out. The Tutorial shows the aim with a pink ring, and the fold "Read a green" teaches the count. Colors and Grid carry an on and off switch. The start line hint stands apart and says it can be used one time. While the player pulls, the tag says where the line points, in cups from the edge of the hole or in inches. The help buttons are thumb sized on a phone. One of them switches cups and inches, and a sound button on the green says whether it is on. On putts of 10 feet or more a button walks the view to the hole and back. The gauge beside the length says how steep the climb or fall is. It is information about the ground, not the answer: a word such as "Steep" passes, and a distance to hit does not.
 - After a round, the share button is on the first screen.
 
 ### c5 no_defects
@@ -44,7 +44,7 @@ The game asks "What handicap do you putt like?" The player putts nine real green
 - That The Major's figures for real golfers come from greens of normal speed may sit one tap away.
 
 ### c8 polish
-- The slope colors run from pale green through yellow to orange. No red on the green except the reader's line.
+- The slope colors run from pale green through yellow to orange. The arrows run from white through yellow to orange on the same scale. No red on the green except the reader's line.
 - A red tile on the card for a one-putt does not compete with the answer: it is small and it marks the reader's own data.
 - "8 ft", "Stimp 10", "2.5 ft" and "30-plus" stay on one line.
 - The nickname and the tagline read as one joke under the answer, quieter than the level.

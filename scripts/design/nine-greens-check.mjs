@@ -59,7 +59,7 @@ for (const [width, height] of PHONES) {
   const say = (what) => site.problems.push(`${width} x ${height}, maps: ${what}`);
   await page.click("#mini");
   await new Promise((done) => setTimeout(done, 100));
-  const open = await page.evaluate(() => ["green-map", "hole-map", "back"].filter((id) => {
+  const open = await page.evaluate(() => ["green-map", "side-map", "back"].filter((id) => {
     const r = document.getElementById(id).getBoundingClientRect();
     return !document.getElementById("map-box").open || r.height < 44 || r.top < 0 || r.bottom > innerHeight || r.right > innerWidth;
   }));
@@ -72,7 +72,7 @@ for (const [width, height] of PHONES) {
 }
 
 // The first heading of a new player holds one row in our font. With the web fonts blocked it may wrap, and it stays on the screen.
-const HEADINGS = { "with our fonts": false, "with the web fonts blocked": true }, HEADING_WIDTHS = Array.from({ length: 31 }, (_, i) => 320 + i * 10);
+const HEADINGS = { "with our fonts": false, "with the web fonts blocked": true }, HEADING_WIDTHS = [...Array.from({ length: 31 }, (_, i) => 320 + i * 10), 621, 768, 861, 1024, 1141, 1440]; // the last six have the tutorial on the row too
 await Promise.all(Object.entries(HEADINGS).map(async ([fonts, blocked]) => {
   const fresh = await site.open("nine-greens/", 390, async (p) => {
     if (!blocked) return;
@@ -86,11 +86,11 @@ await Promise.all(Object.entries(HEADINGS).map(async ([fonts, blocked]) => {
     await fresh.setViewport({ width, height: 844 });
     const { over, rows, past } = await fresh.evaluate(() => {
       const h1 = document.getElementById("question"), past = [];
-      const all = [...document.getElementById("modes").children], now = all.map((b) => [b.dataset.state, b.querySelector("span").textContent]), hidden = all.map((b) => b.hidden);
+      const all = [...document.getElementById("modes").children], now = all.map((b) => [b.dataset.state, b.querySelector("span").textContent]);
       const finished = [["done", "20 putts"], ["done", "3 putts"], ["done", "20 putts"], now[3], ["play", "Best: 28"]];
-      for (const [states, last] of [[finished, "practice"], [finished, "sudden"], [now, null]]) { // a finished day with each of the two that share the last place, then the page as it opened
-        all.forEach((b, i) => { b.hidden = last && i > 2 ? b.dataset.mode !== last : hidden[i]; [b.dataset.state, b.querySelector("span").textContent] = states[i]; });
-        const buttons = all.filter((b) => !b.hidden);
+      for (const states of [finished, now]) { // a finished day, then the page as it opened
+        all.forEach((b, i) => { [b.dataset.state, b.querySelector("span").textContent] = states[i]; });
+        const buttons = all.filter((b) => b.getClientRects().length);
         for (const b of buttons) for (const el of b.children) {
           const range = document.createRange(), edge = b.getBoundingClientRect();
           range.selectNodeContents(el);
@@ -102,7 +102,7 @@ await Promise.all(Object.entries(HEADINGS).map(async ([fonts, blocked]) => {
     });
     if (past.length) site.problems.push(`${width} wide, ${fonts}: ${past.map((t) => `"${t}"`).join(", ")} past the edge of a button in the row of games`);
     if (over > 0) site.problems.push(`${width} wide, ${fonts}: the heading ends ${over} px past the screen`);
-    if (!blocked && rows !== 1) site.problems.push(`${width} wide, ${fonts}: the heading takes ${rows} rows`);
+    if (!blocked && width < 621 && rows !== 1) site.problems.push(`${width} wide, ${fonts}: the heading takes ${rows} rows`);
   }
 }));
 

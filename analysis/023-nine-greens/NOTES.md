@@ -154,6 +154,7 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 - **Moving the ball up a putt's own line** gave fair putts at every length with no new data. Random spots would have needed a check for each one.
 - Under simulated thumbs, putts from 3 to 12 feet fall from 99 to 43 of 100 for a regular player, so a foot at a time needed no tuning.
 - `free()` in `play.js` names the two games that leave nothing behind. A new one of that kind goes there.
+- Sunny, the same day: Sudden Death was missing from the row. It shared the last place with the tutorial, and a browser with no finished round got the tutorial, so a new phone, a private window or cleared scores hid the game. It now has its own place, and a phone leaves the tutorial out. Measured with five buttons: names ran past their buttons at every width tried from 320 to 430 px. The gate found 13 controls on a phone held sideways once #297 added "To the hole", so the tutorial leaves the row there too.
 - Not verified: a real phone, and how often anybody comes back for it.
 
 ## No luck in a putt, 2027-01-02
@@ -243,6 +244,17 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 - A story of an invitation carries the player's own round. A group's link shows names and lets anyone in, as with Copy link at the foot of the page.
 - `copy()` in `dd.js` put its old-browser field behind an open dialog, where it cannot be selected, so a copy inside another app's browser would fail. The field goes in the dialog now.
 - Checked by the share, group and Sudden Death scripts in `scripts/design/`. Not verified: a real phone. Whether each app opens, and what Instagram and Facebook offer for the picture, needs a hand on an iPhone and an Android.
+
+## Slopes a player can see, 2027-01-02
+
+- Sunny: "2 inches downhill" and "6 inches downhill" read alike, and players get frustrated. The end of a long putt cannot be seen, the map shows one arrow between ball and hole, and nobody can tell that the map opens. Never give the answer away.
+- **How others show it.** PGA Tour 2K turns its grid yellow and then red where it is steep ([2K](https://pgatour.2k.com/2k23/up-your-game/how-to-putt/)). EA moves beads by the slope between two points of the grid ([EA](https://www.ea.com/able/resources/ea-sports-pga-tour/ea-sports-pga-tour/ps5/gameplay)). GolfLogix green books draw longer arrows on steeper ground ([GOLF.com](https://golf.com/news/features/making-golf-logix-green-book)). We stop at orange, since red is the reader's line.
+- **Inches need the length.** The gauge is the rise over the length, on the scale of the arrows. Of the 526 putts in the files, 130 are level on it, 175 have one arrow, 99 two, 114 three and 8 four.
+- The old map drew the whole green, so an 8-foot putt was a few pixels. The map of the whole hole told a player nothing about the putt. The course fact that stood under it is still there.
+- The colored arrows were muddy beside the line at first: a dark edge shows through a faded arrow. The edge now fades faster than its color.
+- `gl/` is a few bytes under its 90 KB. The walk lives in `walk.js`, `camera.js` and `scene.js`, and `view3d.js` only takes the camera it is given.
+- **The walk in 2D** took 200 ms a frame at phone size with the processor slowed 4 times. First wrong step: each frame painted the still picture again, and worked out the color, the slope, the light and the order of 13,700 squares that do not change on the way. `passing.js` works them out once, and a frame projects the corners and fills the 91,000 pixels itself. `scene.js` plans the net once, and `canSee()` stops where the line of sight is over the highest ground. A frame takes 50 ms now, 16 of them ours. One blank `fillRect` a frame takes 33 ms on this machine, so that is its floor. The 3D walk went from 67 to 50 ms, 4 of them ours and the rest WebGL drawn in software. No real phone was measured.
+- `share.png` and `view.webp` are the same putt as before, drawn again.
 
 ## The moment at the hole, 2027-01-02
 

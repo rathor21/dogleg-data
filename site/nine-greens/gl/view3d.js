@@ -1,5 +1,5 @@
 // The 3D view: the green as a surface, one pass a frame, seen from where the player aims and then from behind the ball.
-// front.js loads it, warms it and decides when it is on screen. scene.js draws the arrows, the aim line and the numbers over it.
+// front.js loads it and decides when it shows. scene.js draws the arrows, the aim line and the numbers over it.
 import { DT, FT, RH, slope } from "../greens.js";
 import { STEEPER, behindBall } from "../camera.js";
 import { aimAt, clamp, copyCam, follow, freshCam, glide, planGlide, planRoll, poleGap } from "./camera.js";
@@ -18,7 +18,7 @@ const rgb = (hex) => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 2
 const unit = (v) => v.map((x) => x / Math.hypot(...v));
 
 // The two looks of one shader. Light and sky are squared colors. `haze` ends in how thick the air is.
-const SUN = unit([0.75, -0.66, 0.92]); // from the southeast, as the 2D picture is shaded
+const SUN = unit([0.75, -0.66, 0.92]); // from the southeast, as in the 2D picture
 const DAY = { night: 0, key: [0.80, 0.765, 0.655], amb: [0.235, 0.275, 0.30], haze: [0.62, 0.80, 0.90, 5e-6], zen: [0.10, 0.36, 0.70], edges: 0.14, slope: 0.66 };
 const NIGHT = { night: 1, key: [0.98, 0.93, 0.76], amb: [0.035, 0.085, 0.075], haze: [0.012, 0.036, 0.034, 9e-5], zen: [0.002, 0.009, 0.014], edges: 0.45, slope: 0.6 };
 const WHITE = [1, 1, 1, 0.95], PINK = [...[0xf6, 0xb3, 0xc6].map((v) => v / 255), 0.95], RING = [1, 1, 1, 0.85];
@@ -36,7 +36,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
   let surface = null; // the height of the ground of this hole, as drawn
   let plan = null, planned = null, back = null, began = 0; // the camera of the putt under way, and of the way back
   const cam = freshCam(), was = new Float64Array(3), rot = new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]);
-  let frame = null, wave = 0, spin = 0, act = null; // act: a finish/ show
+  let frame = null, stood = null, wave = 0, spin = 0, act = null; // act: a finish/ show
   const numbers = new Float32Array(S.FRAME.length * 4), slot = Object.fromEntries(S.FRAME.map((name, i) => [name, numbers.subarray(i * 4, i * 4 + 4)]));
   const programs = {}, shapes = {}, buffers = {}, textures = {}, ribbons = { trail: createRibbon(), right: createRibbon(), ring: createRibbon() }, laid = { trail: null, right: null, ring: null };
   const ground = { hole: null, box: { near: null, far: null }, reach: {}, counts: { survey: 0, land: 0 }, trees: 0, planted: false, low: 0, rise: 1, line: null };
@@ -45,7 +45,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
 
   // ------------------------ the work before the first picture
 
-  /** Each step is short enough to fit between two frames. */
+  /** Each step fits between two frames. */
   function* warm() {
     const list = { ground: [S.GROUND_V, S.GROUND_F], sky: [S.SKY_V, S.SKY_F], tree: [S.TREE_V, S.TREE_F], cup: [S.CUP_V, S.CUP_F], ball: [S.BALL_V, S.BALL_F], flag: [S.FLAG_V, S.FLAG_F], line: [S.LINE_V, S.LINE_F], patch: S.PATCH, blade: S.BLADE, skin: S.SKIN, trees: S.TREES };
     for (const [name, text] of Object.entries(list)) {
@@ -121,7 +121,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
     shapes.none = gl.createVertexArray();
   }
 
-  /** The ground of a hole, on the GPU. The same buffers and pictures serve every hole, so a round adds nothing to the memory. */
+  /** The ground of a hole, on the GPU. Every hole uses the same buffers, so a round adds nothing to the memory. */
   function* survey(hole) {
     if (ground.hole === hole.z_mm) return;
     surface = surfaceOf(hole);
@@ -143,7 +143,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
     Object.assign(ground, levelsOf(hole), { hole: hole.z_mm, line: null });
   }
 
-  /** Far to near, so each tree is laid over the ones behind it. */
+  /** Far to near, so each tree covers the ones behind it. */
   function plantTrees({ hole }, eye) {
     const data = new Float32Array(MOST_TREES * 5);
     const away = (t) => Math.hypot(t.x - eye[0], t.y - eye[1]), all = [...hole.trees].sort((a, b) => away(a) - away(b)).slice(0, MOST_TREES).reverse();
@@ -195,7 +195,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
     flag.wide = wide * (q + flag.tall * f[2]);
   }
 
-  /** The view has a new size: the same place on the ground, seen through a new window. A putt under way goes on from where it is. */
+  /** The view has a new size. A putt under way goes on from where it is. */
   function refit() {
     if (!home) return;
     home = behindBall(look.hole, look.ball, look.cup, W, H);
@@ -244,7 +244,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
     setMood();
   }
 
-  /** Takes what is happening and moves the camera to it. Draws when the picture has changed. `now` is the time of the frame, ms. */
+  /** Moves the camera to what is happening. Draws when the picture has changed. `now` is the time of the frame, ms. */
   function draw(f, now) {
     const rolls = f.phase === "roll" || f.phase === "cup";
     if (rolls && planned?.trail !== f.trail) startRoll(f);
@@ -253,6 +253,10 @@ export function createDeep({ canvas, anyKind, level: first }) {
     if (rolls && plan) {
       follow(plan, f.step, f.phase === "cup" ? f.drop ?? 0 : 0, cam);
       wave = f.step * DT * 6;
+    } else if (f.walk) {
+      back = null;
+      dirty ||= f.walk !== stood;
+      copyCam(cam, stood = f.walk);
     } else if (f.phase === "rest") {
       if (f.trail) lay("trail", f.trail);
       if (f.right) lay("right", f.right);
@@ -449,7 +453,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
     paint(shapes[name], gl.TRIANGLE_STRIP, ribbons[name].count);
   }
 
-  /** The dearest frame there is, low over the grass with every part in it, timed until the GPU is done. */
+  /** The dearest frame there is, low over the grass with every part in it, timed to its end. */
   function trial() {
     const keep = frame, still = copyCam(freshCam(), cam), { ball, cup } = look, dx = home.ux, dy = home.uy, z = surface(...ball), one = new Uint8Array(4), t = performance.now();
     const eye = [ball[0] - dx * 1.05, ball[1] - dy * 1.05];

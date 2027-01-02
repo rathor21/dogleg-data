@@ -34,6 +34,15 @@ export function behindBall(ground, ball, cup, W, H) {
   return look(ground, eye, from(eye, 1, -DOWN), Math.min(H * 1.18, W * 1.55), W, H, { L, ux, uy });
 }
 
+export const clampTo = (v) => Math.max(0, Math.min(1, v));
+const WALK_STOP = 1.3; // meters before the cup, where the walk along a putt ends
+
+/** The same view from farther along the line: `s` runs from 0, at the ball, to 1, a step before the cup. */
+export function onTheWay(ground, ball, cup, s, W, H) {
+  const L = Math.hypot(cup[0] - ball[0], cup[1] - ball[1]), t = clampTo(s) * Math.max(0, 1 - WALK_STOP / L);
+  return { ...behindBall(ground, ball.map((v, i) => v + (cup[i] - v) * t), cup, W, H), L };
+}
+
 /** Half a meter from the cup, looking the way the ball rolls. */
 export function overCup(ground, cup, [ux, uy], W, H) {
   const z = height(ground, cup[0], cup[1]) * STEEPER;
@@ -56,12 +65,19 @@ export function project(cam, x, y, z, floor = 0) {
 /** A point on the ground, `lift` meters above it on screen. */
 export const onGround = (cam, x, y, lift = 0, floor = 0) => project(cam, x, y, height(cam.ground, x, y) * STEEPER + lift, floor);
 
-/** Can the eye see this spot, or does a hump hide it? Walks the line of sight over the ground. */
+const tops = new WeakMap(); // a ground's heights to the highest of them, as drawn
+function topOf({ z_mm }) {
+  if (!tops.has(z_mm)) tops.set(z_mm, z_mm.reduce((a, b) => Math.max(a, b), -Infinity) / 1000 * STEEPER);
+  return tops.get(z_mm);
+}
+
+/** Can the eye see this spot, or does a hump hide it? Walks the line of sight over the ground, as far as there is ground that high. */
 export function canSee(cam, x, y) {
-  const { eye, ground } = cam, z = height(ground, x, y) * STEEPER + 0.05;
+  const { eye, ground } = cam, z = height(ground, x, y) * STEEPER + 0.05, top = topOf(ground);
   const steps = Math.min(60, Math.ceil(Math.hypot(x - eye[0], y - eye[1]) / 0.4));
   for (let n = 1; n < steps; n++) {
     const t = n / steps;
+    if (eye[2] > z && z + (eye[2] - z) * t > top) return true;
     if (height(ground, x + (eye[0] - x) * t, y + (eye[1] - y) * t) * STEEPER > z + (eye[2] - z) * t) return false;
   }
   return true;
