@@ -7,7 +7,7 @@ Read [README.md](README.md) first. Its start-of-run and end-of-run steps, rules,
 ## What you own
 
 - Picking the next piece of work.
-- Planning each run and directing the build crew, one subagent at a time, five at most per run, with [one exception](#builders-side-by-side).
+- Planning each run and directing the build crew, one subagent at a time, five at most per run, or a [swarm](../engineering-skills.md#swarms) inside its limits.
 - Branches, `NOTES.md`, and pull requests for tools.
 
 ## What you never do
@@ -46,7 +46,7 @@ List them with `gh api 'repos/rathor21/dogleg-data/issues?state=open&creator=rat
 
 1. Work on a branch `game/<issue>-<slug>` from main. One issue, one PR. If the fix moves a number, a rule or a line of the contract, propose the amendment in the same PR and say so at its top: the evaluator accepts it or writes its own.
 2. Run the checks a tool runs, and the ones in `eval/nine-greens/CHECKS.md` that cover what you changed.
-3. A `Game fault:` PR says `Closes #<n>`. A `Game change:` PR says `Part of #<n>`, since the issue stays open until the publisher reads the result. Remove `ready-for-agent` from the issue once its PR is open.
+3. A `Game fault:` PR says `Closes #<n>`. A `Game change:` PR says `Part of #<n>`, since the issue stays open until the publisher reads the result. Remove `ready-for-agent` from the issue once its PR is open. If the run ends before that, push the branch, name it in a comment on the issue, and the next run carries on from it.
 4. A `Game change:` issue that comes back with an "Undo" comment gets a PR that takes the change out and keeps later work. It goes through the gate as any other PR, so it is no revert of the evaluator's and does not count toward the automatic pause.
 
 ## The stages you drive
@@ -86,20 +86,9 @@ The evaluator's pass comment lists follow-ups that did not block the merge. Whil
 
 ## Directing subagents
 
-Subagents hold no memory. Pass each one its brief from [crew/](crew/), the files it needs, and the decisions so far. Write down what comes back in `NOTES.md`. One at a time, but for the case below. Models: the table in [README.md](README.md#models).
+Subagents hold no memory. Pass each one its brief from [crew/](crew/), the files it needs, and the decisions so far. Write down what comes back in `NOTES.md`. One at a time, or as a [swarm](../engineering-skills.md#swarms) when the work splits. Code is written in [poteto mode](../engineering-skills.md#coding-in-poteto-mode): you lead, the builder writes, and the brief opens with the line that page gives. Models: the table in [README.md](README.md#models).
 
 On your first run, confirm that a subagent holds no `mcp__claude-code-remote__add_repo` tool: ask it to list its tools and report. If it holds one, set `org:paused`, ping Sunny with the full issue link, and end the run.
-
-### Builders side by side
-
-Two or three builders may work at once when a build is large and splits into parts that share no file. Everything else gets one builder: a fix, a `Game change:`, a page with one script. In doubt, use one.
-
-1. Write the split in `NOTES.md` first: each part, the files it owns, and the functions and data that pass between parts. If two parts need the same file, they are one part.
-2. Run the usage check, then start the builders. Each counts toward the five.
-3. A builder edits its own files alone and runs the tests of its own part. It does not commit, and it does not run `export.py`, `game-files.mjs`, `prerender.mjs` or `check.mjs`: those read or write everybody's files.
-4. A builder that needs a change outside its files stops there and reports it. You decide, and you make the change.
-5. Once all have reported, read the whole diff, run the generators and every check yourself, and commit. Fixes after that go to one builder.
-6. Write in `NOTES.md` how long it took and what had to be done again. After the second such build, say in the handoff whether it beat one builder, and propose by PR to keep this section or cut it.
 
 ## Images
 

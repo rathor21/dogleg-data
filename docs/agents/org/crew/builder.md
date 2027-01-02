@@ -13,6 +13,7 @@
 
 ## Rules
 
+- Work in [poteto mode](../../engineering-skills.md#coding-in-poteto-mode). You are the one who writes the diff, so start no agents. Run `npm ci` first if `node_modules` is missing.
 - A spec or contract merged before 2026-12-22 describes the old page: hero art, S-numbers and MODELED tags beside every number. Its reference values and tests still bind. Its page notes give way to `.impeccable.md`.
 - One question, one answer, one picture on the first screen. The answer is one short sentence with one big number. Two or three supporting numbers go in white tiles under it (`.facts`), never inside a sentence. One plain line near them names the source.
 - At most 12 controls on the first screen. Show the inputs that change the answer most, four at most, as sliders or steppers at the top. Keep a button for each feature people come back for. Put the rest in a fold with a label that says what it holds.
@@ -26,5 +27,5 @@
 - Read the row of [engineering-skills.md](../../engineering-skills.md) that fits when you fix a bug or touch a file another tool loads.
 - No nav link and no sitemap entry. The evaluator adds them at promotion.
 - Crawlable answer. Add the tool to `scripts/seo/prerender.mjs`: an h2 phrased as the golfer's question, an answer-first lead with the headline number and its source, and a sourced table, all computed from the page's own JS model. Place it outside any element hidden until JS loads. Run the script twice; the second run must report every page unchanged.
-- When the conductor gives you a list of files you own, other builders are at work beside you. The rules in [conductor.md](../conductor.md#builders-side-by-side) then replace the two lines above on `measure.mjs` and `check.mjs`: run your own part's tests, and leave the rest to the conductor.
+- In a swarm you own the files your brief names, in your own worktree. Commit to your local branch, do not push, and leave `export.py`, `game-files.mjs` and `prerender.mjs` to the conductor. This replaces the two lines above on `measure.mjs` and `check.mjs`: run them if your slice can pass alone, and say which checks wait for the other slices.
 - Report what you changed and the test results to the conductor in under 20 lines.
