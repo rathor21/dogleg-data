@@ -23,7 +23,7 @@ test("the headline says who leads, and who won once everyone has played", () => 
     [[who("Sunny", null, {}, true), who("Mike", C16)], "Mike is first in with 16 putts"],
     [[me, who("Mike", C17)], "You won by 2 putts"],
     [[me, who("Mike", C16), who("Jo")], "You lead by 1 putt"],
-    [[who("Sunny", C17, {}, true), who("Mike", C15), who("Jo", C16)], "Mike won by 2 putts"],
+    [[who("Sunny", C17, {}, true), who("Mike", C15), who("Jo", C16)], "Mike won. You were 2 back"],
     [[who("Sunny", C17, {}, true), who("Mike", C15), who("Jo")], "Mike leads by 2 putts"],
     [[me, who("Mike", C15)], "All square at 15 putts"],
     [[me, who("Mike", C15), who("Jo")], "You and Mike lead with 15 putts"],
@@ -32,8 +32,13 @@ test("the headline says who leads, and who won once everyone has played", () => 
   ]) assert.equal(head(group(members)), want);
 });
 
-test("the lead is counted from the player, not from second place", () => {
-  assert.equal(head(group([who("Mike", C15), who("Jo", C16), who("Sunny", C17, {}, true)])), "Mike won by 2 putts");
+test("a margin is the one the table shows, and a player behind second place reads their own", () => {
+  const C14 = "211221221", me = who("Sunny", C17, {}, true);
+  assert.equal(head(group([who("Mike", C14), who("Jo", C15), me])), "Mike won. You were 3 back");
+  assert.equal(head(group([who("Mike", C14), who("Jo", C15), me, who("Ana")])), "Mike leads. You are 3 back");
+  assert.equal(head(group([who("Mike", C14), me, who("Jo", "322222222")])), "Mike won by 3 putts"); // the player is second
+  assert.equal(head(group([who("Mike", C14), who("Jo", C15)]), card(C17)), "Mike won. You were 3 back"); // not in the group yet
+  assert.equal(head(group([who("Mike", C14), who("Jo", C15), who("Sunny", null, {}, true)])), "Mike leads by 1 putt");
   assert.equal(head(group([who("Mike", C15), who("Jo", C16)])), "Mike won by 1 putt");
 });
 

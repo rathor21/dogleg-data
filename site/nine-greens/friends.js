@@ -25,6 +25,15 @@ export function createFriends({ memory, changed, joined }) {
   const known = () => boards.filter((g) => g.members.length && (!g.joined || mine().includes(g.code))).sort((a, b) => (b.code === code) - (a.code === code));
   const words = (of) => inviteText(of, { course: on.course, putts: on.mine.reduce((a, b) => a + b, 0) });
 
+  /** The page speaks of groups once the service has said that it keeps them. */
+  function tell() {
+    for (const el of document.querySelectorAll("[data-groups]")) el.hidden = (el.dataset.groups === "on") !== Boolean(set.groups);
+  }
+  function keep(codes) {
+    if (codes.join() !== set.groups?.join()) memory.set({ groups: codes });
+    tell();
+  }
+
   /** "Delete my scores" goes first when the service still owes it, or it would take a new name with it. */
   async function call(path, body) {
     waiting++;
@@ -35,8 +44,7 @@ export function createFriends({ memory, changed, joined }) {
     failed = !got;
     if (got) {
       boards = got;
-      const codes = got.filter((g) => g.joined).map((g) => g.code);
-      if (codes.join() !== set.groups?.join()) memory.set({ groups: codes });
+      keep(got.filter((g) => g.joined).map((g) => g.code));
     }
     return got;
   }
@@ -180,17 +188,19 @@ export function createFriends({ memory, changed, joined }) {
       day = today;
       const asks = new URLSearchParams(query).get("g");
       code = goodCode(asks) ? asks : "";
+      tell();
       refresh();
     },
     refresh, show,
     /** The service took a round and named the player's groups. A browser that knows other ones asks about them: this answer may be older than a join. */
     heard(codes) {
       if (!codes) return; // a service that keeps no groups yet
-      if (!set.groups) memory.set({ groups: [] });
+      if (!set.groups) keep([]);
       refresh(codes.join() !== mine().join());
     },
     /** Another tab wrote to the memory. */
     reread() {
+      tell();
       if (boards.filter((g) => g.joined).map((g) => g.code).join() !== mine().join()) refresh();
     },
     dare: () => dare(known(), day, code),

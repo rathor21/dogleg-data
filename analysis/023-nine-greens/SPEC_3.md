@@ -59,7 +59,7 @@ Three `POST` paths in `workers/scores/`, with the checks `/round` has, and one a
 - Members stand in the order they joined. The caller's groups stand in the order of their codes, and a group they are not in comes last. A code nobody has used gives a group with no members.
 - A full group, or a player in 10 already, is no error. The answer says `joined: false` and nothing was stored.
 - Joining twice is the same as joining once. The day they joined never moves.
-- `/round` gains `groups`, the codes of the caller's groups. The page offers groups only when that key is there, so the page can go live before the service does. It also brings a player's groups back after Safari clears the browser. The page takes the codes as a hint and asks `/groups`, since that answer may be older than a join.
+- `/round` gains `groups`, the codes of the caller's groups. The page offers groups only when that key is there, so the page can go live before the service does. Until then no line on it speaks of groups. It also brings a player's groups back after Safari clears the browser. The page takes the codes as a hint and asks `/groups`, since that answer may be older than a join.
 - `/forget` deletes the player's memberships too.
 - A board reads one row for each member. The member's row keeps a copy of their last nines, and only the transaction that stores a round changes it.
 - The body may come as `text/plain`, so a browser sends it without asking permission first.
@@ -68,7 +68,7 @@ Three `POST` paths in `workers/scores/`, with the checks `/round` has, and one a
 ## The page
 
 - **Before the round**, the status line: "Mike leads with 15 putts. Beat that." With no score in yet: "Mike is waiting for your score."
-- **On the result of today's nine**, in a group or with a group's link: the headline says who leads or who won, and the board stands under it, above the red tile. Each row has the name, the nine scores, the putts and the days won.
+- **On the result of today's nine**, in a group or with a group's link: the headline says who leads or who won, and by how many over second place. A player farther back reads their own gap: "Mike won. You were 3 back." The board stands under it, above the red tile. Each row has the name, the nine scores, the putts and the days won.
 - **With no group**, "Play your friends" comes after the day's other games, so the order Sunny set on 2027-01-01 stands: share, the other games, then this.
 - The board is as fresh as the last time the page showed. It does not poll.
 - "Copy link" at the foot of the page leaves the group out. That link is for anyone, and the group's is not.

@@ -80,7 +80,8 @@ function headline({ rows, played, over }) {
   const one = top.length === 1 && !top[0].you, who = capital(names(top)), leads = over ? "won" : one ? "leads" : "lead";
   if (played.length === 1) return `${who} ${one ? "is" : "are"} first in with ${putts(best)}`;
   if (top.length > 1) return over && top.length === played.length ? `All square at ${putts(best)}` : `${who} ${over ? "tied for the win" : "lead"} with ${putts(best)}`;
-  return `${who} ${leads} by ${putts((top[0].you || !you ? next : you).putts - best)}`; // the gap that matters to the player
+  // The margin is over second place, as the table shows it. A player farther back reads their own gap.
+  return you && you.putts > next.putts ? `${who} ${leads}. You ${over ? "were" : "are"} ${you.putts - best} back` : `${who} ${leads} by ${putts(next.putts - best)}`;
 }
 
 /** The line over the first putt of the day, from the group whose link was opened, else from the first one with a score to beat. "" when there is none. */

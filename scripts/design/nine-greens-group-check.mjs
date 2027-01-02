@@ -175,10 +175,23 @@ add("a name from the service is text and never HTML", async (is) => {
   is(!(await v.page.evaluate(() => window.hit || document.querySelector("#groups img, #status img"))), "a name ran as HTML");
 });
 
-add("a service without groups: no offer, no call, no error", async (is) => {
+const aboutGroups = (v) => v.page.evaluate(() => {
+  for (const d of document.querySelectorAll("details")) d.open = true;
+  return (document.body.innerText.match(/[^.\n]*\b(group chat|groups?)\b[^.\n]*/gi) ?? []).map((s) => s.trim()).filter((s) => !/^Nobody in your group offers/.test(s));
+});
+add("a service without groups: no offer, no word of it, no call, no error", async (is) => {
   const v = await visitor(service({ old: true }));
+  is(!(await aboutGroups(v)).length, `before a round the page says: ${(await aboutGroups(v)).join(" | ")}`);
   await v.finish();
   await sleep(500);
+  is(!(await aboutGroups(v)).length, `after a round the page says: ${(await aboutGroups(v)).join(" | ")}`);
+  is(/Send it to a friend/.test(await v.text("#how")), "the last step lost its old sentence");
+  const on = await visitor(service());
+  await on.finish();
+  await waitFor(on, "#friends", "Play your friends");
+  const told = (await aboutGroups(on)).join(" | ");
+  is(/Make a link for a friend or a group chat/.test(told) && /plays today's nine together/.test(told) && /If you join a group/.test(told) && /out of every group/.test(told), `with groups the page says only: ${told}`);
+  is(!/Send it to a friend/.test(await on.text("#how")), "the last step says both sentences");
   is(!(await v.text("#friends")) && !(await v.text("#groups")), "the page offers what the service cannot do");
   is(v.sent.every((s) => s.path === "/round"), `it sent ${v.sent.map((s) => s.path)}`);
   is.faults.push(...v.errors);
