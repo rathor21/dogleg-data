@@ -79,10 +79,12 @@ async function others() {
   for (const q of [`?d=${DAY}&c=222222222`, `?d=${DAY}&c=222222222&p=abc`, `?d=${DAY}&c=222222222&p=${"<b>abc".repeat(9)}`, `?d=${DAY}&c=222222222&p=${"zzzzzz".repeat(9)}`]) {
     const v = await site.visitor({ day: DAY, kept: played, still: true });
     await v.open(q);
+    check(`${q}, the heading`, await v.text("#question") === "Beat 18 putts", await v.text("#question"));
     const me = await player(m, v, { day: DAY });
-    await me.putt({ pace: 0.5, check: false });
+    await me.putt({ pace: 0.5, check: false }); // a gimme: two putts, as the friend took
     await v.until(["rest"]);
-    check(`${q}, the card alone`, await v.text("#question") === "Beat 18 putts" && !/friend/.test(await v.text("#status")) && !v.errors.length, [await v.text("#question"), await v.text("#status"), v.errors]);
+    const said = [await v.text("#status"), await v.text("#say"), v.errors];
+    check(`${q}, the card alone`, said[0] === "All square" && !/friend/i.test(said[1]) && !v.errors.length, said);
     await v.close();
   }
 }
