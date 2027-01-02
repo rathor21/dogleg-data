@@ -55,6 +55,7 @@ At phone size with the processor slowed 4 times, five rolls ran at a median of 6
 | memory.test: settings, the rules a round keeps | a forgotten switch, a half-played round that changes its rules | old page: undefined |
 | test_contract_parity: rolls and levels under each row | Python and JavaScript apart on the new rules | old page: no `RULES` |
 | play: rounds by touch, mouse, keyboard on four screens | a wrong count, an aim that is not `pullAim`, a wrong gimme | faults: a putt added, a turn of 0.02, a gimme from 4 ft, a gimme in The Major |
+| play: How it works gives today's gimme | a page of rules that no longer fits the game | fault: "A gimme is 2 feet" |
 | play: reload in mid-roll, on the last putt | a putt taken back | fault: kept when the ball stops |
 | play: called off, phone and desk | a pull with no way out | old page: it scolds, and Escape putts |
 | play: turning the phone, a hidden tab | a lost or doubled stroke | faults: the hole starts again, the roll is dropped |

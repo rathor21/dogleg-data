@@ -73,7 +73,7 @@ import { words as shuffleWords } from "../../site/practice-shuffler/words.js";
 import * as Nine from "../../site/nine-greens/greens.js";
 import * as NineView from "../../site/nine-greens/view.js";
 import { PEOPLE as NineGolfers } from "../../site/nine-greens/people.js";
-import { fileList } from "./game-files.mjs";
+import { stamp } from "./game-files.mjs";
 import { createTeeShot, dataIn as teeShotData } from "../../site/tee-shot-distance/teeshot.js";
 import { DEFAULTS as TEE_SHOT_START, createView as createTeeShotView } from "../../site/tee-shot-distance/view.js";
 import { createWorth, dataIn as worthData } from "../../site/fairway-vs-rough/worth.js";
@@ -1016,7 +1016,7 @@ function fairwayWorth() {
   return { file, section, slots: { answer: v.answer(), verdict: v.scramble(), greens: v.greens(), "greens-table": v.greensTable(), table: v.table() }, answer, anchor: afterMain };
 }
 
-// ---------------------------------------------------------------- 023 Nine Greens, a game
+// ---------------------------------------------------------------- 023 Nine Greens, a game. Its numbers are on how/, and the game page gets the hashes of its scripts
 
 function nineGreens() {
   const results = (name) => {
@@ -1055,16 +1055,15 @@ function nineGreens() {
       caption: `Every number is an estimate, for first putts of ${Nine.LENGTHS.regular.slice(0, -1).join(", ")} and ${Nine.LENGTHS.regular.at(-1)} feet. The Major has longer putts.`,
       html: NineView.byHandicap(),
     }],
-    source: `Estimates from Arccos averages and PGA Tour shot data. No source gives long three-putts past a 15 handicap, so the figures for 16 to 30 are likely low. <a href="#sources">Where the numbers come from</a> has every source and the limits. Play today's nine <a href="#main">in the game above</a>.`,
+    source: `Estimates from Arccos averages and PGA Tour shot data. No source gives long three-putts past a 15 handicap, so the figures for 16 to 30 are likely low. <a href="#sources">Where the numbers come from</a> has every source and the limits. Play today's nine <a href="../">in the game</a>.`,
   });
   const slots = {
-    levels: NineView.levelTable(), gap: Nine.oneDecimal(Nine.expectedPutts("regular", 30) - Nine.expectedPutts("regular", 15)), "by-handicap": NineView.byHandicap(), "by-length": NineView.byLength(), count: NineView.countTable(count), "count-n": n0(tried),
+    gap: Nine.oneDecimal(Nine.expectedPutts("regular", 30) - Nine.expectedPutts("regular", 15)), "by-length": NineView.byLength(), count: NineView.countTable(count), "count-n": n0(tried),
     "daily-n": n0(inAll("putts")), "daily-count": n0(inAll("count_holed")), "daily-straight": n0(inAll("straight_holed")),
     surveys: NineView.surveyTable([...surveys.values()].sort((a, b) => a.course.localeCompare(b.course))),
     golfers: NineView.golferTable(NineGolfers), "famous-putts": NineView.famousList(famous, new Map([...flown].map(([id, s]) => [id, s.flown]))),
   };
-  slots.files = fileList(SITE);
-  return { file: "nine-greens/index.html", section, slots, answer, anchor: afterMain };
+  return { file: "nine-greens/how/index.html", section, slots, answer, anchor: afterMain };
 }
 
 // ---------------------------------------------------------------- page writing
@@ -1139,6 +1138,8 @@ for (const p of pages) {
   console.log(`${p.file}: ${html === before ? "unchanged" : "updated"} (${ab.note})`);
   console.log(`  ${strip(p.answer)}`);
 }
+
+stamp(SITE);
 
 // Articles have no search block. Each chart in the page's charts.js goes into its slot, "chart-<name>".
 const articles = [["fairway-vs-rough/index.html", FAIRWAY_CHARTS], ["tee-shot-distance/index.html", TEE_SHOT_CHARTS], ["ball-flight/index.html", flightCharts(model)]];

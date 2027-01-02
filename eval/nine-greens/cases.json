@@ -139,7 +139,7 @@
  },
  {
   "id": "phone-by-handicap",
-  "page": "nine-greens/",
+  "page": "nine-greens/how/",
   "tags": [
    "phone",
    "table"
@@ -152,9 +152,9 @@
    "mobile": true
   },
   "url": "",
-  "focus": "What a plus handicap is; how a level adds up, putts plus the average miss in feet with 15 as scratch; the scale of levels with the score for each, beside the putts real golfers take, marked estimate: 1 to 5 is a score of 15.2 to 16.8, 6 to 10 is 16.9 to 18.4, 11 to 15 is The Weekend Warrior at 18.5 to 20.1, and real golfers there take 16.5 to 16.7 putts. That the scale is ours and why, then the table for every handicap from 0 to 30, a scroll further down.",
+  "focus": "The scale of levels with the score for each, putts plus the average miss in feet with 15 as scratch, beside the putts real golfers take, marked estimate: 1 to 5 is a score of 15.2 to 16.8, 6 to 10 is 16.9 to 18.4, 11 to 15 is The Weekend Warrior at 18.5 to 20.1, and real golfers there take 16.5 to 16.7 putts. That a plus handicap is better than 0, then the table for every handicap from 0 to 30, a scroll further down.",
   "actions": [
-   "scrollTo:#by-handicap"
+   "scrollTo:#answers"
   ]
  },
  {
@@ -193,7 +193,7 @@
  },
  {
   "id": "tablet-greens",
-  "page": "nine-greens/",
+  "page": "nine-greens/how/",
   "tags": [
    "tablet",
    "sources"
@@ -266,7 +266,7 @@
  },
  {
   "id": "laptop-sources",
-  "page": "nine-greens/",
+  "page": "nine-greens/how/",
   "tags": [
    "laptop",
    "sources"
@@ -338,7 +338,7 @@
  },
  {
   "id": "laptop-rotation",
-  "page": "nine-greens/",
+  "page": "nine-greens/how/",
   "tags": [
    "laptop",
    "text"
@@ -376,7 +376,7 @@
  },
  {
   "id": "phone-cups",
-  "page": "nine-greens/",
+  "page": "nine-greens/how/",
   "tags": [
    "phone",
    "text"
@@ -389,9 +389,9 @@
    "mobile": true
   },
   "url": "",
-  "focus": "One plain line in How to play that says cups count from the edge of the hole and gives an example; pull back and let go, how to call a pull off, and the distance of a gimme, which matches the round on screen.",
+  "focus": "One plain line that says cups count from the edge of the hole and gives an example; how to pull for distance and slide for aim, how to call a pull off, and the distance of a gimme, 3 feet.",
   "actions": [
-   "scrollTo:#how"
+   "scrollTo:#reading"
   ]
  },
  {

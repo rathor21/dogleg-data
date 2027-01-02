@@ -1,0 +1,15 @@
+/* How Nine Greens works: what its tables and its list of famous putts need beyond dd.css. */
+
+.answer .tile { --size: 120px; } /* so the Play button shows on a laptop's first screen */
+#courses .data :is(th, td) { background: none; }
+#courses .data tr.is-on > * { background: #fff; }
+.putts { display: grid; gap: 14px; }
+.data.is-golfers { table-layout: fixed; }
+.data.is-golfers :is(th, td, small) { white-space: normal; }
+.data.is-golfers small { display: block; }
+.data.is-long th small { display: block; font-weight: 400; white-space: nowrap; }
+.data:not(.is-stack) th[scope="row"] { white-space: nowrap; }
+.data.is-golfers th[scope="row"], .data.is-golfers.is-long th small { white-space: normal; }
+.answers { padding-top: 48px; } /* it follows a green band */
+@media (max-width: 620px) { .data :is(th, td):not(:first-child) { padding-inline: 8px 0; } }
+@media (max-width: 420px) { .answers .data.is-long th small { white-space: normal; } }
