@@ -35,13 +35,13 @@ The mention cap is a backstop. The rule "tags only to credit work" stays with th
 The Worker answers at two addresses with the same code and the same token check.
 
 - `dogleg-x-relay.<your-subdomain>.workers.dev`: the publisher and any script call this one.
-- `relay.doglegdata.com`: the browser authorization step uses this one, and X holds it as the callback URL.
+- `relay.doglegdata.com`: people use this one, for the send page and the browser authorization step. X holds it as the callback URL.
 
 Scripts stay off the custom domain. The doglegdata.com zone runs on Cloudflare's Free plan, and its security settings answered curl with a managed challenge on 2026-12-20. A custom rule cannot exempt a host from Bot Fight Mode on that plan. Zone settings do not apply to workers.dev.
 
 ## API
 
-Every route below needs `Authorization: Bearer <RELAY_TOKEN>`. `/mail` also takes `MAIL_TOKEN`, which opens nothing else.
+Every route below but `/send` needs `Authorization: Bearer <RELAY_TOKEN>`. `/mail` also takes `MAIL_TOKEN`, which opens nothing else.
 
 `GET /health` returns the authorization state and, under `today`, how many `posts`, `replies`, `links` and `mails` went out this UTC day. A count holds nothing back. `"mail": true` says `/mail` is set up. `caps` lists only `mentions`. An older relay lists `posts`, `replies` and `links` there too, and refuses past them.
 
@@ -85,6 +85,8 @@ The Worker reads the target post from X and replies when another account wrote i
 | 422 | Bad `in_reply_to`, a text rule broken, or X found no such post |
 
 Each reply reads one post from X before it posts, so it costs a read plus a post.
+
+`GET /send` is a page for Sunny's phone: <https://relay.doglegdata.com/send>. X lets only a person answer somebody who has not engaged us, so the publisher writes those comments and a person sends them. The page gives each one a button that opens X with the words filled in. It reads the list from the public [issue 191](https://github.com/rathor21/dogleg-data/issues/191) in the browser, as `scripts/org/engage.mjs` left it, best first. It needs no token, since it shows nothing that is not on the issue and can write nothing. What you sent or skipped is remembered on that phone alone. The code is in `src/send-page.mjs`.
 
 `POST /mail` takes JSON and sends one plain, personal email:
 
@@ -187,12 +189,19 @@ npm run test:relay
 
 The tests run the Worker against a fake X API and a fake Brevo. No test calls either.
 
+The send page has a run of its own in Chromium, with GitHub and X stubbed. It needs Playwright, and a global install will do.
+
+```bash
+node relay/x-post/test/send-page.browser.mjs
+```
+
 ## Not verified
 
 - A live text post reached X on 2026-12-20. The media upload, alt text and metrics calls follow the X API v2 reference and have not reached X. A live reply and its post lookup went through on 2026-12-20.
 - No video has gone through the relay to X yet. The calls follow [X's chunked upload guide](https://docs.x.com/x-api/media/quickstart/media-upload-chunked), read on 2027-01-02, and the tests run against a fake of it. The relay's `media` scope covers video by X's scope table.
 - X limits API replies to conversations where the account was mentioned or engaged. The engagement check mirrors that rule, but X's exact test has not been seen.
 - X's prices for an API post, $0.015 and $0.20 with a link, come from search results for [its pricing page](https://docs.x.com/x-api/getting-started/pricing), read on 2027-01-02. We have not checked them against a bill.
+- Nobody has opened a button of the send page on an iPhone yet. Whether X keeps the filled-in words when the link opens its app is unknown, so each card has a Copy button.
 - Nothing has been sent through Brevo by this route. The call follows [Brevo's reference](https://developers.brevo.com/reference/send-transac-email), read on 2027-01-02. The steps in Brevo's settings come from search results for its help pages.
 - KV can take a minute to show a write everywhere. Two mails to one address sent in the same minute from two places could both go out. `outreach.mjs` reads its log first, and one publisher run at a time keeps the rest away.
 - KV has no atomic add, so two sends in the same second can count as one in `/health`. Post log is the full record.

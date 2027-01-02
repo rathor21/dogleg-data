@@ -10,6 +10,7 @@
 //   POST /post            relay token   { text, image_base64?, alt_text? }, or a form with text and video
 //   POST /reply           relay token   { in_reply_to, text }
 //   POST /mail            relay or mail token   { to, subject, text, target }, one email to one person
+//   GET  /send            open          the page where Sunny sends comments, one tap each (send-page.mjs)
 //   GET  /metrics?ids=    relay token   owner metrics for the account's posts
 //   GET  /traffic/visits  relay token   the site's visits, read by workers/tally/
 //   GET  /traffic/report  relay token   the counter's report, read by workers/tally/
@@ -29,6 +30,7 @@ import {
   parseList,
   withoutAddresses,
 } from "./policy.mjs";
+import { sendPage } from "./send-page.mjs";
 
 const X_API = "https://api.x.com";
 const BREVO_MAIL = "https://api.brevo.com/v3/smtp/email";
@@ -59,6 +61,7 @@ export default {
       if (url.pathname === "/mail" && request.method === "POST") {
         return (await rejectUnlessToken(request, env.RELAY_TOKEN, env.MAIL_TOKEN)) ?? (await mail(request, env));
       }
+      if (url.pathname === "/send" && request.method === "GET") return sendPage();
       if (url.pathname === "/metrics" && request.method === "GET") {
         return (await rejectUnlessToken(request, env.RELAY_TOKEN)) ?? (await metrics(url, env));
       }
