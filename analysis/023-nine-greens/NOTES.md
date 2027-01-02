@@ -304,3 +304,9 @@ Issue #315 asked for applause, an "ohhh" and a murmur, and for the applause alon
 - The chip "Today's run" reached over the red tile on a phone and lost a corner behind it. The chips lie on top now, on every result.
 - Left: a friend a day ahead can send a link to tomorrow's run. It opens as a dare, and tomorrow the player has seen those putts. Keeping it as tomorrow's first try would need a second record, or take today's run away.
 - Not verified: a real phone, Safari, a screen reader, and whether anybody talks about it.
+
+## The count of today's run (#319, 2027-01-02)
+
+- `book()` sends `todays-run` at the first putt of today's run, after `puttDaily()` has taken it. Two browser cases in `workers/tally/test/browser.test.mjs`. Without the line, the first case fails.
+- One builder, 17 minutes, nothing done again. `check.mjs nine-greens --queue`, `game-rules-check.mjs` and `measure.mjs --gate` exit 0.
+- Not covered by a browser case: a second tab that putted first.
