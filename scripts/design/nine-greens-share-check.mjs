@@ -57,7 +57,7 @@ for (const query of only ? [only] : ROUNDS) {
   if (/undefined|null|NaN/.test(all.join()) || !all.some((t) => t.endsWith(page.day)) || !all.some((t) => t === String(putts) || t.startsWith(`${putts} putts`))) say(`the picture says ${all.join(" / ")}`);
   await page.click("#share-text");
   const text = await page.evaluate(() => navigator.clipboard.readText());
-  if (!/doglegdata\.com\/nine-greens\/\?d=\d{8}.*c=\d+$/.test(text)) say(`the words are "${text}"`);
+  if (!/doglegdata\.com\/nine-greens\/beat\/(famous-)?\d+\/\?d=\d{8}.*c=\d+$/.test(text)) say(`the words are "${text}"`);
   for (const [width, height] of SIZES) {
     await page.setViewport({ width, height });
     for (const phone of [true, false]) { // a phone has one button more
@@ -118,7 +118,7 @@ await press(phone);
 await phone.click("#share-send");
 const sheet = async () => (await phone.waitForFunction(() => window.toSheet, { timeout: 5000 }), phone.evaluate(() => { const got = window.toSheet; window.toSheet = null; return got; }));
 const sent = await sheet();
-if (sent?.type !== "image/png" || sent.bytes < 1e4 || !/nine-greens\/\?d=/.test(sent.text)) site.problems.push(`the share sheet got ${JSON.stringify(sent)}`);
+if (sent?.type !== "image/png" || sent.bytes < 1e4 || !/nine-greens\/beat\/\d+\/\?d=/.test(sent.text)) site.problems.push(`the share sheet got ${JSON.stringify(sent)}`);
 for (const app of ["instagram", "facebook"]) {
   await phone.click(`#share-${app}`);
   await storyDrawn(phone);

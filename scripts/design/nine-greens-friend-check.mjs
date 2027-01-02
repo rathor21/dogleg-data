@@ -19,7 +19,9 @@ const played = memoryOf({ list: [{ d: "20270105", m: "regular", s: [2, 2, 2, 2, 
 const before = (mode) => (mode === "major" ? { ...played, list: [...played.list, { ...played.list[0], d: DAY }] } : played);
 const hands = [{ turn: 0.05, pace: 0.8 }, {}, { turn: -0.04, pace: 1.3 }, { pace: 0.55 }]; // two misses to the sides, one meant to go in, one short
 const inches = (words) => { const w = words.match(/left it (?:(\d+) ft )?(\d+) in/); return w ? 12 * (w[1] ?? 0) + +w[2] : null; };
-const linkOf = (v, css) => v.page.$eval(css, (b) => new URL(b.dataset.copy.split("\n").at(-1)).search);
+/** What follows /nine-greens/ in a link: the page of the score, which sends a browser on to the game, and the game in the query. */
+const linkOf = (v, css) => v.page.$eval(css, (b) => b.dataset.copy.split("\n").at(-1).replace("https://doglegdata.com/nine-greens/", ""));
+const pulls = (link) => new URLSearchParams(link.split("?")[1]).get("p");
 
 /** The link of a round, and where each first putt stopped from the cup as its own browser saved it. */
 async function send(mode) {
@@ -29,7 +31,7 @@ async function send(mode) {
   let n = 0;
   await me.finish(() => (me.strokes ? {} : hands[n++ % 4]));
   const { holes } = await me.round(), search = await linkOf(v, "#share");
-  check(`${mode}, the link`, new RegExp(`&c=${me.card.join("")}&p=[0-9A-Za-z]{${6 * me.card.length}}$`).test(search), search);
+  check(`${mode}, the link`, new RegExp(`^beat/${mode === "famous" ? "famous-" : ""}${me.total()}/\\?.*&c=${me.card.join("")}&p=[0-9A-Za-z]{${6 * me.card.length}}$`).test(search), search);
   check(`${mode}, the sender`, !me.faults.length && !v.errors.length, [...me.faults, ...v.errors]);
   await v.close();
   return { mode, search, holes };
@@ -53,7 +55,8 @@ async function receive({ mode, search, holes }, { size = "phone", view = "", sti
   const name = `${mode} ${Array.isArray(size) ? size.slice(0, 2).join("x") : size}${view}`, v = await site.visitor({ size, day: DAY, kept: before(mode), still }), is = (what, ok, got) => check(`${name}, ${what}`, ok, got);
   await v.open(search + view);
   const me = await player(m, v, { day: DAY, mode });
-  is("the address keeps the putts", new URL(v.page.url()).searchParams.get("p") === new URLSearchParams(search).get("p"));
+  is("the address keeps the putts", new URL(v.page.url()).searchParams.get("p") === pulls(search));
+  is("the page of the score goes on to the game", new URL(v.page.url()).pathname === "/nine-greens/", v.page.url());
   for (let k = 0; k < Math.min(most, holes.length); k++) {
     const theirs = holes[k], { down, was, said, top } = await putt(v, me, k), left = Math.hypot(theirs.x, theirs.y) / 0.0254;
     is(`hole ${k + 1}, the words`, theirs.holed ? said === "Your friend holed this one." : Math.abs(inches(said) - left) <= 0.5 + CM / 0.0254, [said, left]);
@@ -106,9 +109,9 @@ async function sudden() {
     await v.close();
     return search;
   };
-  const search = await run(`?m=sudden&d=${DAY}&s=42&b=9`, 2), pull = new URLSearchParams(search).get("p"), { h, ball, cup } = spots[2];
+  const search = await run(`?m=sudden&d=${DAY}&s=42&b=9`, 2), pull = pulls(search), { h, ball, cup } = spots[2];
   const got = T.theirPutt(pull, { hole: h, ball, cup, rules: game, holed: false }), words = [];
-  check("Sudden Death, the link", /&b=2&p=[0-9A-Za-z]{6}$/.test(search) && got, search);
+  check("Sudden Death, the link", /^beat\/sudden-2\/\?.*&b=2&p=[0-9A-Za-z]{6}$/.test(search) && got, search);
   await run(search, 3, async (v, k) => {
     await sleep(250);
     words.push(await v.text("#status"));

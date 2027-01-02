@@ -78,7 +78,7 @@ async function run(size, makes, { keep = played, service = null } = {}) {
   const kept = await v.kept(), copy = await v.page.$eval("#run-dare", (b) => b.dataset.copy);
   is("the best is kept", kept.sudden === makes, kept.sudden);
   is("the record and the rounds are left alone", kept.list.length === keep.list.length && !Object.keys(kept.rounds).length, kept.rounds);
-  is("the dare holds the same putts", (makes ? new RegExp(`\\?m=sudden&d=${DAY}&s=${SEED}&b=${makes}&p=[0-9A-Za-z]{6}$`) : /\?m=sudden$/).test(copy), copy); // a run of none dares nobody
+  is("the dare holds the same putts", (makes ? new RegExp(`/beat/sudden-${makes}/\\?m=sudden&d=${DAY}&s=${SEED}&b=${makes}&p=[0-9A-Za-z]{6}$`) : /nine-greens\/\?m=sudden$/).test(copy), copy); // a run of none dares nobody
   const box = await shareBox(v, "#run-dare"), link = copy.split("\n").at(-1);
   is("the share box has the run's picture", box.picture === 1350, box);
   is("every app gets the dare", box.messages.endsWith(copy) && box.story.link === link && !box.story.note && (!v.touch || box.messenger === `fb-messenger://share/?link=${link}`), box);

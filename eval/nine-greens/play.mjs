@@ -582,7 +582,7 @@ for (const mode of ["regular", "major", "famous"]) for (const [when, day, hidden
     if (/Top \d+%/.test(share)) seen.push("the share text");
     if (hidden) is(!seen.length, `${where}: ranked by ${seen.join(", ")}`);
     else is(seen.includes("#rank-line") && seen.includes("the share text") && (mode === "famous" || seen.includes("#crowd")), `${where}: only ${seen.join(", ") || "nothing"} came back`);
-    is(share.includes("doglegdata.com/nine-greens/?d="), "the share text lost its link");
+    is(/doglegdata\.com\/nine-greens\/(beat\/(famous-)?\d+\/)?\?d=/.test(share), "the share text lost its link");
   };
   await look("the result");
   const rounds = v.sent.filter((s) => s.path === "/round" && s.body.mode === mode);
