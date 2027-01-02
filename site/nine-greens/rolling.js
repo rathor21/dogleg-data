@@ -22,22 +22,24 @@ const ease = (t) => { const u = Math.max(0, Math.min(1, t)); return u * u * (3 -
 /**
  * The close look a path gets, as steps of it, or null for a ball that stays more than one cup from the edge of the hole. `cut` is where the look
  * begins, `lip` where the ball is at the rim, or as near as it gets, and `gone` where a miss is well past.
- * It never asks whether the ball drops.
+ * It never asks whether the ball drops. It runs while the ball is on screen, so it makes no lists.
  */
 export function nearing(path, cup) {
-  const n = path.length - 1, far = path.map(([x, y]) => Math.hypot(x - cup[0], y - cup[1]));
-  const near = far.reduce((best, d, j) => (d < far[best] ? j : best), 0);
-  if (!near || far[near] > CLOSE_M) return null; // a ball that only rolls away was never on its way in
+  const n = path.length - 1, cx = cup[0], cy = cup[1];
+  const far = (j) => { const p = path[j], x = p[0] - cx, y = p[1] - cy; return Math.sqrt(x * x + y * y); };
+  let near = 0, least = Infinity;
+  for (let j = 0; j <= n; j++) { const d = far(j); if (d < least) { least = d; near = j; } }
+  if (!near || least > CLOSE_M) return null; // a ball that only rolls away was never on its way in
   let cut = near, lip = 0, gone = near;
-  while (cut > 0 && far[cut] < CUT_M) cut--;
+  while (cut > 0 && far(cut) < CUT_M) cut--;
   /** Does the ball touch the rim between step j and the next? */
   const rim = (j) => {
-    const [x, y] = path[j], dx = path[j + 1][0] - x, dy = path[j + 1][1] - y, q = dx * dx + dy * dy;
-    const w = q ? Math.max(0, Math.min(1, ((cup[0] - x) * dx + (cup[1] - y) * dy) / q)) : 0;
-    return Math.hypot(x + w * dx - cup[0], y + w * dy - cup[1]) < RIM_M;
+    const a = path[j], b = path[j + 1], dx = b[0] - a[0], dy = b[1] - a[1], x = a[0] - cx, y = a[1] - cy, q = dx * dx + dy * dy;
+    const w = q ? Math.max(0, Math.min(1, -(x * dx + y * dy) / q)) : 0, ox = x + w * dx, oy = y + w * dy;
+    return ox * ox + oy * oy < RIM_M * RIM_M;
   };
   while (lip < near && !rim(lip)) lip++;
-  while (gone < n && far[gone] < GONE_M) gone++;
+  while (gone < n && far(gone) < GONE_M) gone++;
   return { cut, lip: Math.max(1, lip), gone };
 }
 
