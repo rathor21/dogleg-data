@@ -2,7 +2,7 @@
 // Run it with: node scripts/design/nine-greens-slopes-check.mjs
 // It fails if the tile, the buttons or the small map on the green touch each other, or if the tile covers the flagpole, with our fonts or without them, or if the gauge has no arrows on a putt
 // that climbs or falls, or does not hold the inches, or if the arrows on the green have no color, or if the walk does not reach the hole, hits a putt, or comes back to another view
-// than the one it left, or if the big map lacks its arrows, or if a short putt or a first visit offers the walk.
+// than the one it left, or if a thumb on the green on the way back strands the player, or if a match against a friend changes the size of the green after the first hole, or if the big map lacks its arrows, or if a short putt or a first visit offers the walk.
 
 import { countArrows, FEWEST_ARROWS } from "../org/arrows.mjs";
 import { openSite, siteText } from "./page-check.mjs";
@@ -107,6 +107,46 @@ await Promise.all(["reduce", "no-preference"].flatMap((motion) => [2, 8].map(asy
   if ((await at()).phase === "aim") say("no putt could be hit after it");
   await page.browserContext().close();
 })));
+
+// A thumb that comes down on the way back gets the ball at once, and its pull is a putt.
+await Promise.all([["a pull", 90], ["a thumb that trembles", 1]].map(async ([name, far]) => {
+  states++;
+  const page = await hole(8, { motion: "no-preference", kept: { ...KEPT, grid: false } });
+  await page.setViewport({ width: 390, height: 844 });
+  await pause(300);
+  const picture = () => page.evaluate(() => document.getElementById("view").toDataURL()), home = await picture(), box = await (await page.$("#view")).boundingBox(), x = box.x + box.width / 2, y = box.y + box.height * 0.3;
+  await page.click("#walk");
+  await pause(4200);
+  await page.click("#walk");
+  await pause(500);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + far, { steps: 4 });
+  await page.mouse.up();
+  await pause(300);
+  const phase = await page.$eval("#play", (el) => el.dataset.phase);
+  if (far > 50 ? phase === "aim" : await picture() !== home) site.problems.push(`${name} on the way back from the hole leaves the player on the way`);
+  await page.browserContext().close();
+}));
+
+// A match against a friend: the green of the first hole is as tall as the next one's.
+await Promise.all([[320, 568], [375, 620], [393, 659], [393, 852], [440, 812]].map(async ([width, height]) => {
+  const tall = [];
+  for (const played of ["", "2"]) {
+    states++;
+    const page = await site.open("nine-greens/?view=2d&c=222222222", width, async (fresh) => {
+      const now = new Date(), today = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}`, holes = [...played].map(() => ({ holed: false, x: 0, y: 0.3, side: null, low: null, ft: 8, pace: 0, aim: 0, p: null, n: 2 }));
+      await ready({ ...KEPT, rounds: played ? { [`${today}:regular`]: { holes, strokes: 0, ball: null, first: null, lineUsed: false, again: false, rank: null, shot: null } } : {} })(fresh);
+      await fresh.setViewport({ width, height });
+    });
+    await page.waitForSelector('#play[data-phase="aim"]');
+    await page.setViewport({ width, height });
+    await pause(200);
+    tall.push(await page.evaluate(() => [document.getElementById("sign-hole").textContent, Math.round(document.getElementById("play").getBoundingClientRect().height)]));
+    await page.browserContext().close();
+  }
+  if (tall.map(([n]) => n).join() !== "1,2" || tall[0][1] !== tall[1][1]) site.problems.push(`${width} x ${height}, a match: the green is ${tall.map(([n, h]) => `${h} px tall on hole ${n}`).join(" and ")}`);
+}));
 
 // In 3D a walk may start while the view still glides back after a miss. It ends at the same picture as a walk from rest, and comes home to the same one.
 {

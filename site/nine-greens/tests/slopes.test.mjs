@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { behindBall, canSee, onGround, onTheWay } from "../camera.js";
 import { FT, IN, decodeNine, height } from "../greens.js";
 import { createFiller } from "../passing.js";
-import { squareArrows } from "../scene.js";
+import { createFlat, squareArrows } from "../scene.js";
 import { ARROW, GROUND, MOST_ARROWS, climb, stepOf } from "../slopes.js";
 import { STEEP, puttWords, sideWords } from "../view.js";
 import { WALK_FROM } from "../walk.js";
@@ -111,3 +111,15 @@ test("the filler covers each pixel of a strip of shapes once, and stays in the p
 });
 
 test("steps are the arrows a player counts", () => assert.deepEqual([0, 0.49, 0.5, 1.49, 1.5, 2.5, 3.5, 9].map(stepOf), [0, 0, 1, 1, 2, 3, 4, 4]));
+
+test("the 3D view draws every step of the walk, also where the ball passes the eye", () => {
+  const ink = new Proxy({}, { get: (own, key) => own[key] ?? (key === "getTransform" ? () => ({ a: 1, d: 1, e: 0, f: 0 }) : key === "measureText" ? () => ({ width: 10 }) : () => {}), set: (own, key, value) => { own[key] = value; return true; } });
+  globalThis.Path2D ??= class { moveTo() {} lineTo() {} closePath() {} arc() {} addPath() {} };
+  const canvas = { getContext: () => ink }, tag = { hidden: true };
+  for (const hole of nines[0].holes) {
+    const { ball, hole: cup } = hole.putts.regular, scene = createFlat(canvas, tag, () => [357, 380, 2]);
+    scene.over(true);
+    scene.show({ hole, ball, cup, major: true, plain: false, tint: { ball: "#fff", flag: "#f6b3c6" }, heat: 0, unit: "cups", rules: { gimmeFt: 2 }, toward: null });
+    for (let n = 0; n <= 4000; n++) scene.draw({ phase: "aim", at: ball, aim: null, grid: false, beat: null, walk: scene.stand(n / 4000, true) });
+  }
+});

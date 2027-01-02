@@ -1,6 +1,6 @@
 # Nine Greens on X: launch kit, January 1 to 7, 2027
 
-**Changed 2027-01-02:** the relay takes video now, and Sunny handed the daily posts to the publisher. They are entries 023-07 to 023-14 in the post queue, with new words and clips of the redesigned game in `../clips/`. [publisher.md](../../../docs/agents/org/publisher.md#putt-of-the-day) has the rules. The texts under "One post a day" below are the first drafts, kept for the record. Posts 1 to 3, the answers and the outreach are still Sunny's.
+**Changed 2027-01-02:** the relay takes video now, and Sunny handed the daily posts to the publisher. They are entries 023-07 to 023-14 in the post queue, with new words and clips of the redesigned game in `../clips/`. [publisher.md](../../../docs/agents/org/publisher.md#putt-of-the-day) has the rules. The texts under "One post a day" below are the first drafts, kept for the record. Posts 1 to 3 and the answers are still Sunny's. The [studio](../../../docs/agents/org/studio.md) does the outreach.
 
 Sunny posts the rest by hand. The plan copies what worked for QB Dimes; the evidence is in [QB_DIMES.md](../../../analysis/023-nine-greens/QB_DIMES.md#how-it-grew-on-x).
 

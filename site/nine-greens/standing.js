@@ -10,6 +10,7 @@ export function showDare(foe, first = false) {
   $("game").classList.toggle("is-match", Boolean(foe));
   $("game").classList.toggle("is-dared", Boolean(foe) && first);
   $("question").textContent = foe ? dareHead(foe) : QUESTION;
+  $("question").style.setProperty("--letters", $("question").textContent.length);
 }
 
 /** The flag for the holes played so far, or null before there is anything to say. `settled` is true when a putt has just ended: only then may the flag pop. */
