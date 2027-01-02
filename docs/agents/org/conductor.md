@@ -7,7 +7,7 @@ Read [README.md](README.md) first. Its start-of-run and end-of-run steps, rules,
 ## What you own
 
 - Picking the next piece of work.
-- Planning each run and directing the build crew, one subagent at a time, five at most per run.
+- Planning each run and directing the build crew, one subagent at a time, five at most per run, or a [swarm](../engineering-skills.md#swarms) inside its limits.
 - Branches, `NOTES.md`, and pull requests for tools.
 
 ## What you never do
@@ -23,21 +23,31 @@ Read [README.md](README.md) first. Its start-of-run and end-of-run steps, rules,
 1. **A tool in flight** (an open issue with `stage:spec` or `stage:build`, or `stage:review` with a failed gate comment) comes first. Continue it. A tool in `stage:unlisted` or `stage:live` is out of flight: start the next item while it soaks.
 2. **A revert or live-check issue** the evaluator filed against a shipped tool.
 3. **A stuck PR.** `node scripts/org/org.mjs stuck` lists open PRs outside the tool branches that failed the gate and have had no commit for 2 hours. Fix the failed checks on the PR's own branch, oldest PR first, and comment with the evidence. Never force-push. If a check needs a decision your charter does not give you, say which one in the comment and move on.
-4. **The demand study**, while it is open.
-5. **The top of the backlog order** in Org state, written by the publisher. With no order written yet, take the open `tool-idea` issue with the strongest demand evidence, and say so in its status comment.
+4. **A game issue**: open, labeled `game` and `ready-for-agent`, opened by rathor21. Take a `Game fault:` before a `Game change:`, oldest first. See [Game issues you build](#game-issues-you-build).
+5. **The demand study**, while it is open.
+6. **The top of the backlog order** in Org state, written by the publisher. With no order written yet, take the open `tool-idea` issue with the strongest demand evidence, and say so in its status comment.
 
-If nothing qualifies and no demand study is open, open the next one yourself: an issue titled `Demand study <n>: the next five tool ideas`, labeled `ready-for-agent`, with the body of the last study, the live tools listed under "Already covered", the ideas the last study dropped, and the latest scoreboard figures. Run it on this run as item 4. Only when a study is already open and running, write "idle: nothing ready" in your Org state lines, write the ledger, and end the run.
+If nothing qualifies and no demand study is open, open the next one yourself: an issue titled `Demand study <n>: the next five tool ideas`, labeled `ready-for-agent`, with the body of the last study, the live tools listed under "Already covered", the ideas the last study dropped, and the latest scoreboard figures. Run it on this run as item 5. Only when a study is already open and running, write "idle: nothing ready" in your Org state lines, write the ledger, and end the run.
 
 ### When new tools are paused
 
-If the `New tools` line in Org state says PAUSED, run `node scripts/org/org.mjs queue` before items 4 and 5.
+If the `New tools` line in Org state says PAUSED, run `node scripts/org/org.mjs queue` before items 5 and 6.
 
-- `"drained": false`, or exit 2: skip items 4 and 5, and open no demand study. Items 1 to 3 carry on. With none of those to do, write "idle: new tools paused, <waiting> posts waiting" in your Org state lines, write the ledger, and end the run.
+- `"drained": false`, or exit 2: skip items 5 and 6, and open no demand study. Items 1 to 4 carry on. With none of those to do, write "idle: new tools paused, <waiting> posts waiting" in your Org state lines, write the ledger, and end the run.
 - `"drained": true`: change the line to `New tools: open since <date>, queue drained` and pick work as usual.
 
 Sunny sets the pause and can lift it early by editing the line. No agent sets it.
 
 The pause does not cover games, the issues labeled `game` (Sunny, 2026-12-29). A game's spec and page follow [game-rules.md](../../design/game-rules.md), so leave out the question, answer and handicap outline that a tool's spec has. Build a game Sunny asked for as item 1, through the same stages and the same gate.
+
+### Game issues you build
+
+List them with `gh api 'repos/rathor21/dogleg-data/issues?state=open&creator=rathor21&labels=game,ready-for-agent&sort=created&direction=asc'`.
+
+1. Work on a branch `game/<issue>-<slug>` from main. One issue, one PR. If the fix moves a number, a rule or a line of the contract, propose the amendment in the same PR and say so at its top: the evaluator accepts it or writes its own.
+2. Run the checks a tool runs, and the ones in `eval/nine-greens/CHECKS.md` that cover what you changed.
+3. A `Game fault:` PR says `Closes #<n>`. A `Game change:` PR says `Part of #<n>`, since the issue stays open until the publisher reads the result. Remove `ready-for-agent` from the issue once its PR is open. If the run ends before that, push the branch, name it in a comment on the issue, and the next run carries on from it.
+4. A `Game change:` issue that comes back with an "Undo" comment gets a PR that takes the change out and keeps later work. It goes through the gate as any other PR, so it is no revert of the evaluator's and does not count toward the automatic pause.
 
 ## The stages you drive
 
@@ -76,7 +86,7 @@ The evaluator's pass comment lists follow-ups that did not block the merge. Whil
 
 ## Directing subagents
 
-Subagents hold no memory. Pass each one its brief from [crew/](crew/), the files it needs, and the decisions so far. Write down what comes back in `NOTES.md`. One at a time. Models: the table in [README.md](README.md#models).
+Subagents hold no memory. Pass each one its brief from [crew/](crew/), the files it needs, and the decisions so far. Write down what comes back in `NOTES.md`. One at a time, or as a [swarm](../engineering-skills.md#swarms) when the work splits. Code is written in [poteto mode](../engineering-skills.md#coding-in-poteto-mode): you lead, the builder writes, and the brief opens with the line that page gives. Models: the table in [README.md](README.md#models).
 
 On your first run, confirm that a subagent holds no `mcp__claude-code-remote__add_repo` tool: ask it to list its tools and report. If it holds one, set `org:paused`, ping Sunny with the full issue link, and end the run.
 
