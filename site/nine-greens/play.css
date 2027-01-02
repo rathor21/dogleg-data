@@ -1,0 +1,314 @@
+/* Nine Greens in play. The green is the star: the game fills the first screen, every row around the green has a fixed height, and the green takes the rest.
+   So nothing moves while a player aims. nine.css has the row of games, the maps box and the result. */
+
+.game { --head: 84px; --least: 300px; --gap: 10px; } /* the header and the band's own edges, and the smallest green */
+.game:not(.is-over) .wrap { row-gap: 0; min-height: calc(100svh - var(--head)); align-content: stretch; }
+.game:not(.is-over) .wrap > :not(dialog) { margin-top: var(--gap); } /* a row that is away leaves no gap */
+#question { font-size: 48px; }
+#status { font-size: 16px; line-height: 1.3; }
+#status b { font-weight: 800; color: var(--pink); }
+#status a { font-weight: 600; white-space: nowrap; }
+#status[hidden] { display: none; }
+
+/* One board: the hole, the course and the putts so far in a row, and under it a slot for each hole. */
+.tee { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 3px; padding: 4px; background: var(--gd); border-radius: 6px; }
+.tee p { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 10px 2px; border-radius: 3px; background: var(--tile); color: var(--ink); white-space: nowrap; }
+.tee p:nth-child(2) { justify-content: flex-start; overflow: hidden; }
+.tee b { font: 400 27px/1 "League Gothic", "Games Stand-in", var(--display); }
+.tee span { font-size: 14px; font-weight: 600; line-height: 1; }
+#card { display: grid; grid-template-columns: repeat(var(--n, 9), minmax(0, 1fr)); gap: 3px; padding: 4px; border-radius: 6px; background: var(--gd); }
+#card[hidden] { display: none; }
+.is-major #card { background: #04251a; }
+#card li { display: grid; place-items: center; min-height: 32px; border-radius: 3px; background: #11573f; color: #fff; }
+#card b { font: 400 24px/1 var(--display); }
+#card .is-in { background: var(--tile); color: var(--ink); }
+#card .is-now { outline: 2px solid var(--pink); outline-offset: 0; }
+#card .is-one.is-now { outline: none; }
+#card .is-now:not(.is-in) b { color: var(--pink); }
+/* A one-putt is red and round. Two in a row lose the edge between them. */
+#card .is-one { position: relative; border-radius: 16px; background: var(--red); color: #fff; }
+#card .joins-left { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+#card .joins-right { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+#card .joins-right::after { content: ""; position: absolute; left: 100%; top: 0; bottom: 0; width: 4px; background: var(--red); }
+#card .is-new b { animation: call-pop .35s .1s backwards; }
+
+.stage { position: relative; align-self: stretch; min-height: var(--least); border-radius: 8px; overflow: hidden; background: #9fd4ea; }
+#land { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } /* the 3D green, behind the view that takes the pointer */
+#view { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; }
+.stage[data-phase="load"] > canvas, .stage:not([data-phase]) > canvas, .stage[data-phase="load"] :is(#mini, #sound, #trophies, #walk), .stage:not([data-phase]) :is(#mini, #sound, #trophies, #walk), .stage[data-wait] #walk { visibility: hidden; }
+.stage[data-wait] > #view { opacity: 0; } /* the 3D green is on its way. The view keeps the focus */
+.stage[data-wait] > #app-loading { display: block !important; } /* over [hidden] in dd.css */
+#view:focus-visible { outline-offset: -4px; box-shadow: none; }
+@media (hover: none) and (pointer: coarse) { #view:focus-visible { outline: none; } } /* the page moves the focus there after each hole, and a thumb needs no ring */
+.chip { position: absolute; padding: 5px 10px 6px; border-radius: 4px; background: var(--tile); color: var(--ink); font-size: 15px; font-weight: 600; line-height: 1.3; white-space: nowrap; pointer-events: none; }
+#tag { z-index: 1; left: 0; top: 0; padding: 3px 8px 4px; background: var(--red); color: #fff; font-size: 15px; line-height: 1.2; }
+#tag b { display: block; font-size: 17px; }
+/* The ghost thumb that shows a new player the pull. demo.js says where it is. Its line needs no numbers yet. */
+#thumb { position: absolute; z-index: 2; left: -26px; top: -26px; width: 52px; height: 52px; border: 3px solid var(--gd); border-radius: 50%; background: #f6b3c6d9; box-shadow: 0 0 0 3px var(--tile); pointer-events: none; }
+#thumb[hidden] { display: none; }
+#thumb:not([hidden]) ~ #tag { visibility: hidden; }
+
+/* The call when a ball stops. A miss is a small white tile. A good putt is red, and grows with data-tier. */
+.burst { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#call { position: absolute; z-index: 1; display: grid; justify-items: center; gap: 5px; width: max-content; max-width: 94%; padding: 7px 20px 10px; border-radius: 6px; background: var(--tile); color: var(--ink); text-align: center; pointer-events: none; animation: call-pop .22s ease-out; }
+#call[hidden] { display: none; }
+.makes-room:has(#call:not([hidden])) :is(#putt, #mini, #sound, #trophies) { visibility: hidden; } /* room-for.js found no other place for the call */
+#call b { font: 400 44px/1 var(--display); text-wrap: balance; }
+#call small { font-size: 17px; font-weight: 600; line-height: 1.2; }
+#call small:empty { display: none; }
+#call:not([data-tier="0"]) { background: var(--red); color: #fff; animation: call-pop .34s cubic-bezier(.3, 1.6, .5, 1); }
+#call[data-tier="1"] b { font-size: 56px; }
+#call[data-tier="2"] b { font-size: 64px; }
+#call[data-tier="3"] b { font-size: 76px; }
+#call:is([data-tier="4"], [data-tier="5"]) b { font-size: 84px; }
+#call:is([data-tier="3"], [data-tier="4"], [data-tier="5"]) { box-shadow: 0 0 0 4px var(--tile), 0 0 0 9px var(--pink); animation: call-slam .55s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes call-pop { from { scale: .6; opacity: 0; } 60% { scale: 1.06; opacity: 1; } }
+@keyframes call-slam { from { scale: 2.1; opacity: 0; rotate: -7deg; } 45% { scale: .94; opacity: 1; rotate: 2deg; } 70% { scale: 1.05; rotate: -1deg; } }
+/* The way on sits on the green, where the thumb is, so no browser bar covers it and nobody scrolls to it. */
+#next { position: absolute; z-index: 1; left: 8px; right: 64px; bottom: 8px; min-height: 56px; max-width: 440px; margin-inline: auto; scroll-margin: 12px; }
+@media (hover: none) and (pointer: coarse) { #next:focus-visible { outline: none; box-shadow: none; } } /* as on the view: the page moved the focus here, not the player */
+
+#mini { display: none; position: absolute; right: 8px; top: 8px; padding: 0; border: 3px solid var(--tile); border-radius: 6px; background: var(--tile); overflow: hidden; cursor: pointer; }
+#mini canvas { display: block; width: 90px; height: 76px; }
+/* The bar under the small map says that it opens. */
+#mini > span { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 3px 0; background: var(--pink); color: var(--gd); font: 800 14px/1.2 var(--text); white-space: nowrap; }
+#mini svg { flex: none; width: 12px; height: 12px; }
+#sound { position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 6px; background: var(--tile); color: var(--ink); cursor: pointer; }
+.game:has(.stage:is(:not([data-phase]), [data-phase="load"])) .act { visibility: hidden; } /* no putt yet to get a hint on or to set up */
+/* The trophy room is one tap away, across from the sound. It steps aside for the button to the next hole. */
+#trophies { position: absolute; left: 8px; bottom: 8px; display: flex; align-items: center; gap: 7px; min-height: 48px; padding: 0 12px 0 10px; border: 0; border-radius: 6px; background: var(--tile); color: var(--ink); font: 600 15px/1 var(--text); cursor: pointer; }
+#trophies svg { width: 24px; height: 24px; color: var(--g); }
+.is-fresh #trophies { padding: 0 12px; }
+.is-fresh :is(#trophies, #mini) > span { display: none; } /* before a first putt the pictures say enough */
+.stage:has(#next:not([hidden])) #trophies { visibility: hidden; }
+/* The walk to the hole and back, over the sound. Pink is the way back to the putt. */
+#walk { position: absolute; right: 8px; bottom: 64px; display: flex; align-items: center; gap: 7px; min-height: 48px; padding: 0 12px; border: 0; border-radius: 6px; background: var(--tile); color: var(--ink); font: 600 15px/1 var(--text); white-space: nowrap; cursor: pointer; }
+#walk[hidden] { display: none; }
+#walk svg { width: 14px; height: 18px; color: var(--g); }
+#walk.is-back { background: var(--pink); color: var(--gd); font-weight: 800; }
+#walk.is-back svg { rotate: 180deg; color: inherit; }
+#sound[hidden], #sound-ask[hidden] { display: none; }
+#sound svg { width: 24px; height: 24px; }
+#sound[aria-pressed="true"] .off, #sound:not([aria-pressed="true"]) .on { display: none; }
+#sound-ask { position: absolute; z-index: 2; right: 68px; bottom: 10px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 6px; background: var(--pink); color: var(--gd); font: 800 16px/1 var(--text); cursor: pointer; animation: call-pop .25s .5s backwards; }
+#sound-ask::after { content: ""; position: absolute; left: 100%; top: calc(50% - 8px); border: 8px solid transparent; border-left-color: var(--pink); border-right: 0; }
+
+/* Under the green: one line of words, the hint and the settings. */
+#say { align-self: center; font-size: 18px; font-weight: 600; line-height: 1.25; text-wrap: balance; }
+.is-fresh #say { font: 400 34px/1 var(--display); }
+/* A first visit has no hint and no settings yet, and on a phone no tutorial on the row of games. It stands here then. */
+#learn { display: none; place-items: center; min-height: 48px; padding: 0 14px; border: 2px solid #6f978a; border-radius: 6px; color: #fff; font-weight: 600; text-decoration: none; }
+@media (max-width: 620px), (max-height: 480px) { .is-fresh #learn { display: grid; } }
+.act { align-self: center; min-height: 48px; }
+#tools { display: flex; gap: 8px; }
+#tools[hidden] { display: none; }
+#tools button { display: grid; place-items: center; align-content: center; gap: 1px; min-width: 52px; height: 48px; padding: 0 6px; border: 2px solid #6f978a; border-radius: 6px; background: none; color: #fff; font: 600 14px/1 var(--text); cursor: pointer; }
+#tools button[hidden] { display: none; }
+#line { border-color: var(--pink) !important; }
+#line svg { width: 16px; height: 20px; color: var(--pink); }
+#line[aria-disabled="true"] { border-color: #6f978a !important; color: #b9cfc4; cursor: default; }
+#line[aria-disabled="true"] svg { color: #6f978a; }
+#gear svg { width: 26px; height: 26px; }
+@media (hover: hover) { #tools button:not([aria-disabled="true"]):hover { background: var(--gd); } }
+.credit { font-size: 14px; line-height: 1.3; color: #b9cfc4; }
+.credit a { color: inherit; }
+
+/* The settings, a sheet from the foot of the screen. */
+.set-box { width: min(100%, 460px); height: fit-content; max-height: 100dvh; margin: auto auto 0; padding: 18px 20px max(20px, env(safe-area-inset-bottom)); border-radius: 14px 14px 0 0; color: #fff; overflow: auto; animation: sheet-up .2s ease-out; }
+.set-box[open] { grid-template-rows: none; gap: 0; }
+.set-box h2 { margin-bottom: 6px; font-size: 40px; color: #fff; }
+.set-box > :is(button, a):not(.btn) { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0; border: 0; border-bottom: 1px solid #2f6f57; background: none; color: #fff; font: 600 18px/1.2 var(--text); text-align: left; text-decoration: none; cursor: pointer; }
+.set-box > [hidden] { display: none !important; }
+.set-box > a::after { content: ""; width: 10px; height: 10px; margin-right: 4px; border: solid var(--pink); border-width: 3px 3px 0 0; rotate: 45deg; }
+.set-box > button b { color: var(--pink); font-weight: 800; }
+.set-box .btn { margin-top: 18px; min-height: 54px; }
+.switch { flex: none; position: relative; width: 48px; height: 28px; border: 2px solid #b9cfc4; border-radius: 14px; }
+.switch::before { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #b9cfc4; }
+[aria-pressed="true"] > .switch { border-color: var(--pink); background: var(--pink); }
+[aria-pressed="true"] > .switch::before { left: 23px; background: var(--gd); }
+@keyframes sheet-up { from { translate: 0 40px; opacity: 0; } }
+
+/* In play the answer is the putt to be hit, on a tile over the corner of the view. */
+.game:not(.is-over) #answer { position: relative; align-self: start; justify-self: start; pointer-events: none; }
+#putt { left: 8px; top: 8px; padding: 4px 12px 7px; font-size: 18px; font-weight: 800; }
+#putt > :not(.sr-only) { display: block; }
+#putt b { font: 400 52px/1 "League Gothic", "Games Stand-in", var(--display); }
+/* The gauge: how steep the climb or the fall is, in the arrows of the green. */
+#putt:not([data-step="0"]) { display: grid; grid-template-columns: auto auto; column-gap: 9px; align-items: center; justify-content: space-between; }
+#putt #climb { padding: 5px 6px 4px; border-radius: 4px; background: var(--gd); color: #fff; font-size: 14px; font-weight: 600; line-height: 1.15; text-align: center; }
+#putt #climb[hidden] { display: none; }
+#climb svg { display: block; max-width: none; margin-inline: auto; width: 55px; height: 14px; fill: none; stroke: rgba(255, 255, 255, .28); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+#climb span { display: block; }
+#rise { grid-column: 1 / -1; }
+#answer:focus, #answer:focus-visible { outline: none; box-shadow: none; }
+
+/* The story before a famous putt, over the view until the player takes it on. The numbers of the putt wait under it. */
+.game:has(#tale:not([hidden])) :is(#putt, #mini, #sound, #trophies, #walk) { visibility: hidden; }
+.tale { grid-area: view-start / view-start / act-end / act-end; z-index: 2; align-self: stretch; display: grid; align-content: center; justify-items: center; gap: 12px; padding: 20px 24px; border-radius: 8px; background: var(--gd); text-align: center; overflow: auto; }
+.tale[hidden] { display: none; }
+.tale h2 { font-size: 76px; line-height: .95; text-wrap: balance; }
+.tale small { display: block; margin-top: 8px; font-size: .52em; color: var(--pink); }
+.tale p { max-width: 40ch; line-height: 1.35; text-wrap: balance; }
+#tale-when { font-weight: 800; color: var(--pink); }
+#tale-what { font-size: 18px; }
+#tale-why { font-size: 22px; font-weight: 800; }
+.tale .btn { width: min(100%, 380px); min-height: 56px; margin-top: 10px; }
+.tale:not([hidden]) ~ :is(#say, .act) { visibility: hidden; }
+
+/* ---------------------------------------------------------------- where the parts go */
+/* The top row stands on the edge of the band, so the row of games keeps its place on the result. */
+
+/* A laptop: the board in one row, and the maps beside the green. */
+@media (min-width: 861px) and (min-height: 481px) {
+  .game { --head: 104px; }
+  .game:not(.is-over) .wrap { grid-template: "ask modes modes" auto "status status status" auto "sign card card" auto "view view maps" minmax(var(--least), 1fr) "say act credit" minmax(calc(48px + var(--gap)), auto) / minmax(0, 5fr) minmax(0, 4fr) 280px; }
+  .game:not(.is-over) .wrap > :is(#question, #modes) { margin-top: 0; }
+  .tee, #card { align-self: stretch; }
+  .tee p { min-height: 44px; }
+  .tee b { font-size: 34px; }
+  #card li { min-height: 44px; }
+  #card b { font-size: 30px; }
+  .act { justify-self: end; }
+  #call b { font-size: 60px; }
+  #call small { font-size: 20px; }
+  .credit { align-self: center; text-align: right; }
+}
+@media (min-width: 861px) and (max-width: 1140px) and (min-height: 481px) {
+  .game:not(.is-over) .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 240px; }
+  #question { font-size: 40px; }
+  .tee b { font-size: 28px; }
+}
+
+/* A tablet: the maps side by side under the green. */
+@media (min-width: 621px) and (max-width: 860px) and (min-height: 481px) {
+  .game { --head: 90px; }
+  .game:not(.is-over) .wrap { grid-template: "ask ask" auto "modes modes" auto "status status" auto "sign card" auto "view view" minmax(var(--least), 1fr) "say act" minmax(calc(48px + var(--gap)), auto) "maps maps" auto "credit credit" auto / minmax(0, 1fr) minmax(0, 1fr); }
+  .game:not(.is-over) .wrap > #question { margin-top: 0; }
+  .tee, #card { align-self: stretch; }
+  .tee p { min-height: 40px; }
+  #card li { min-height: 40px; }
+  .act { justify-self: end; }
+  #call b { font-size: 60px; }
+  .game:not(.is-over) .credit span { display: none; }
+}
+
+/* A phone: one column, and the maps one tap away. The question stands in for the empty card of a first visit. */
+@media (max-width: 620px) {
+  .game { --head: 66px; --least: 230px; --gap: 7px; }
+  .game:not(.is-over) .wrap { grid-template: "modes modes" auto "ask ask" auto "status status" auto "sign sign" auto "card card" auto "view view" minmax(var(--least), 1fr) "say act" minmax(calc(48px + var(--gap)), auto) "credit credit" auto / minmax(0, 1fr) auto; }
+  .game:not(.is-fresh) #question { position: absolute; inset-inline: 0; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+  .game:not(.is-over) .wrap > #modes { margin-top: 0; }
+  #question { font-size: clamp(30px, 10.2vw, 46px); }
+  .tee { padding-bottom: 3px; }
+  .tee:has(+ #card:not([hidden])) { border-radius: 6px 6px 0 0; }
+  .game:not(.is-over) #card { margin-top: 0; padding-top: 0; border-radius: 0 0 6px 6px; }
+  .is-fresh #card { display: none; }
+  .is-fresh .tee { border-radius: 6px; }
+  .tee p:not(:nth-child(2)) { padding-inline: 9px; }
+  .tee .is-long { font-size: 23px; }
+  #mini { display: block; }
+  .game:not(.is-over) .credit span { display: none; }
+  .tale { padding: 14px 18px; gap: 10px; }
+  .tale h2 { font-size: 60px; }
+}
+@media (max-width: 374px) { /* clear of the ball in the middle */
+  #trophies { gap: 5px; padding: 0 7px 0 6px; font-size: 14px; }
+  #trophies svg { width: 20px; height: 20px; }
+}
+@media (max-width: 360px) { #putt:not([data-step="0"]) { grid-template-columns: auto; } } /* the gauge under the length, clear of the flagpole */
+@media (max-width: 340px) { #trophies { gap: 3px; padding: 0 5px 0 4px; } }
+@media (max-width: 420px) { #putt { padding-inline: 9px; } #putt:not([data-step="0"]) { column-gap: 5px; } }
+/* A narrow green has no room for the word of the gauge beside the flag. The arrows say it. */
+@media (max-width: 374px), (max-height: 480px) and (max-width: 760px) {
+  #putt #climb { padding: 5px 4px; }
+  #climb svg { width: 47px; height: 12px; }
+  #climb span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #walk { padding: 0 8px; font-size: 14px; }
+}
+@media (max-width: 359px) {
+  .tee b { font-size: 24px; }
+  .tee .is-long { font-size: 20px; }
+  .tee p { padding-inline: 7px; }
+  #putt b { font-size: 42px; }
+  #say { font-size: 16px; }
+  #tools { gap: 6px; }
+}
+/* A short phone. */
+@media (max-width: 620px) and (max-height: 680px) {
+  .game { --least: 180px; --gap: 6px; }
+  .tee p { min-height: 32px; }
+  #card li { min-height: 28px; }
+  #card b { font-size: 21px; }
+  #putt b { font-size: 42px; }
+  #mini canvas { height: 62px; }
+  #call { padding: 5px 16px 8px; }
+  #call b { font-size: 38px; }
+  #call[data-tier="1"] b { font-size: 46px; }
+  #call[data-tier="2"] b { font-size: 52px; }
+  #call[data-tier="3"] b { font-size: 58px; }
+  #call:is([data-tier="4"], [data-tier="5"]) b { font-size: 66px; }
+  .tale { padding: 10px 16px; gap: 6px; }
+  .tale h2 { font-size: 46px; }
+  #tale-why { font-size: 19px; }
+  #tale-what { font-size: 16px; }
+  .tale .btn { min-height: 50px; margin-top: 4px; }
+}
+
+/* A phone held sideways: the green on the left, and a narrow column beside it. */
+@media (max-height: 480px) and (min-width: 621px) {
+  .game { --head: 61px; --least: 250px; --gap: 6px; }
+  .game:not(.is-over) .wrap { grid-template: "view modes" auto "view ask" auto "view status" auto "view sign" auto "view card" auto "view say" 1fr "view act" auto / minmax(0, 1fr) 270px; }
+  .game:not(.is-over) .wrap > :is(#modes, .stage, #answer, .tale) { margin-top: 0; }
+  .game:not(.is-over) .games { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .games button { min-height: 44px; }
+  .game:not(.is-over) .games b { font-size: 21px; line-height: 1; }
+  .game:not(.is-fresh) #question { position: absolute; inset-inline: 0; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+  .game #question { font-size: 27px; }
+  #status { font-size: 15px; }
+  .tee { padding-bottom: 3px; }
+  .tee:has(+ #card:not([hidden])) { border-radius: 6px 6px 0 0; }
+  .game:not(.is-over) #card { gap: 2px; margin-top: 0; padding-top: 0; border-radius: 0 0 6px 6px; }
+  .is-fresh #card { display: none; }
+  .is-fresh .tee { border-radius: 6px; }
+  .tee p { min-height: 32px; padding-inline: 7px; }
+  .tee b { font-size: 24px; }
+  .tee .is-long { font-size: 20px; }
+  #card li { min-height: 28px; }
+  #card b { font-size: 20px; }
+  #putt b { font-size: 42px; }
+  #mini { display: block; }
+  #mini canvas { height: 66px; }
+  #say { min-height: 42px; font-size: 16px; }
+  .is-fresh #say { grid-column: say; font-size: 28px; }
+  .act { justify-self: end; }
+  #call { padding: 4px 16px 7px; }
+  #call b { font-size: 36px; }
+  #call[data-tier="1"] b { font-size: 44px; }
+  #call[data-tier="2"] b { font-size: 48px; }
+  #call[data-tier="3"] b { font-size: 54px; }
+  #call:is([data-tier="4"], [data-tier="5"]) b { font-size: 60px; }
+  #call small { font-size: 15px; }
+  #next { min-height: 50px; }
+  .tale { grid-area: view; padding: 8px 16px; gap: 5px; }
+  .tale h2 { font-size: 44px; }
+  .tale small { display: inline; }
+  #tale-why { font-size: 18px; }
+  #tale-what { font-size: 16px; }
+  .tale .btn { min-height: 46px; margin-top: 4px; }
+  .game:not(.is-over) .credit { grid-area: act; justify-self: start; max-width: 150px; }
+  .game:not(.is-over) .credit span { display: none; }
+  .set-box { width: min(100%, 680px); padding-block: 12px; }
+  .set-box[open] { grid-template-columns: 1fr 1fr; gap: 0 36px; }
+  .set-box :is(h2, .btn) { grid-column: 1 / -1; margin-block: 0 4px; }
+  .set-box .btn { margin-block: 14px 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #call, #call:not([data-tier="0"]), #card .is-new b, #sound-ask, .set-box { animation: none !important; }
+}
+
+/* The share image: the question, the view and the putt. */
+.is-card .game:not(.is-over) .wrap { min-height: 0; gap: 14px; grid-template: "ask" auto "view" 456px / 1fr; }
+.is-card #question { font-size: 76px; }
+.is-card .game :is(.stage, #answer) { display: block; }
+.is-card :is(#status, #modes, .tee, .card, #say, .act, .maps, .credit, #mini, #sound, #trophies, #walk) { display: none; }

@@ -119,13 +119,13 @@ await each(DAYS.flatMap((day) => PLAY.map((query) => ({ ...day, query }))), asyn
   await page.browserContext().close();
 });
 
-// Held sideways, the row of games starts right under the green, on the first putt as on every other.
+// Held sideways, the row of games stands beside the green or right under it, on the first putt as on every other.
 const sideways = await site.open("nine-greens/", 844);
 await sideways.waitForSelector("#length:not(:empty)");
 for (const [width, height] of SIDEWAYS) {
   await sideways.setViewport({ width, height });
-  const { row, green } = await sideways.evaluate(() => ({ row: document.getElementById("modes").getBoundingClientRect().top, green: Math.max(...["play", "first"].map((id) => document.getElementById(id).getBoundingClientRect().bottom)) }));
-  if (row > height || row > green + 12) site.problems.push(`${width} x ${height}, the first putt: the row of games starts at ${Math.round(row)} px, and the green and the words beside it end at ${Math.round(green)}`);
+  const { row, green } = await sideways.evaluate(() => ({ row: document.getElementById("modes").getBoundingClientRect().top, green: document.getElementById("play").getBoundingClientRect().bottom }));
+  if (row > height || row > green + 12) site.problems.push(`${width} x ${height}, the first putt: the row of games starts at ${Math.round(row)} px, and the green ends at ${Math.round(green)}`);
 }
 
 // After today's nine, with the others still to play: the words of each game offered stay clear of its arrow and its edge, and no button grows past three rows of words.
@@ -156,7 +156,7 @@ await each(DAYS, async ({ course, date }) => {
 // A first visit has the arrows on hole 1: the green looks as it does to a player who has practiced, and not as it does with the grid off.
 const VISITS = { first: null, practiced: { practiced: true }, gridOff: { practiced: true, grid: false } };
 const greens = Object.fromEntries(await Promise.all(Object.entries(VISITS).map(async ([visit, kept]) => {
-  const page = await site.open("nine-greens/", 390);
+  const page = await site.open("nine-greens/", 1440); // on a phone the heading of a first visit stands in for the card, so its green has another size
   if (kept) {
     await page.evaluate((k) => localStorage.setItem("dd-nine-greens", JSON.stringify(k)), kept);
     await page.reload({ waitUntil: "networkidle0" });
@@ -167,18 +167,18 @@ const greens = Object.fromEntries(await Promise.all(Object.entries(VISITS).map(a
 if (greens.practiced === greens.gridOff) site.problems.push("hole 1: turning the grid off changes nothing on the green");
 if (greens.first !== greens.practiced) site.problems.push("hole 1: a first visit does not show the arrows a later one does");
 
-// A first visit offers the tutorial on the first screen. The row of help holds its longest words at every size. Both hold on every course and on a Saturday.
-const FIRSTS = COURSES.flatMap((day) => [{ ...day, kept: null, last: "try-practice" }, { ...day, kept: { practiced: true, aimIn: "inches" }, last: "line" }]);
+// A first visit offers the tutorial on the first screen, and the hint stands there on every other. Both hold at every size, on every course and on a Saturday.
+const FIRSTS = COURSES.flatMap((day) => [{ ...day, kept: null, last: "practice" }, { ...day, kept: { practiced: true, aimIn: "inches" }, last: "line" }]);
 await each(FIRSTS, async ({ course, date, kept, last }) => {
   const page = await site.open("nine-greens/", 390, async (fresh) => {
     await onDay(date)(fresh);
     if (kept) await fresh.evaluateOnNewDocument((k) => localStorage.setItem("dd-nine-greens", JSON.stringify(k)), kept);
   });
   await page.waitForSelector("#length:not(:empty)");
-  if (last === "line") await page.click("#line"); // "Used this round" is longer than "1 time use"
+  if (last === "line") await page.click("#line"); // "Used" in place of "Hint"
   for (const [width, height] of [...SIZES, ...SIDEWAYS]) {
     await page.setViewport({ width, height });
-    const at = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(), edge = document.getElementById("card").parentElement; return { right: r.right, bottom: r.bottom, edge: edge.getBoundingClientRect().right - parseFloat(getComputedStyle(edge).paddingRight), wide: document.documentElement.scrollWidth > innerWidth }; }, last);
+    const at = await page.evaluate((id) => { const r = (document.getElementById(id) ?? document.querySelector(`#modes [data-mode="${id}"]`)).getBoundingClientRect(), edge = document.getElementById("card").parentElement; return { right: r.right, bottom: r.bottom, edge: edge.getBoundingClientRect().right - parseFloat(getComputedStyle(edge).paddingRight), wide: document.documentElement.scrollWidth > innerWidth }; }, last);
     if (at.right > at.edge + 1 || at.bottom > height || at.wide) site.problems.push(`${width} x ${height}, ${course}: #${last} ends at ${Math.round(at.right)} of ${Math.round(at.edge)} px across and ${Math.round(at.bottom)} px down${at.wide ? ", and the page scrolls sideways" : ""}`);
   }
   await page.browserContext().close();

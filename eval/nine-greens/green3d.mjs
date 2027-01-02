@@ -4,10 +4,12 @@
 //   node eval/nine-greens/green3d.mjs [--root <checkout>] [--only holes,colors,<words in a case>] [--files <words in a file name>] [--json <file>] [--shots <folder>] [--fault holes|blank|fight|shift|dull]
 //
 // This machine draws WebGL in software, so it says nothing about speed on a phone. It forces ?view=3d, which takes a software renderer.
-import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { flag, memoryOf, model, openBrowser, player, roundOf, sleep } from "./page.mjs";
+import { stamp } from "../../scripts/seo/game-files.mjs";
 
 const root = resolve(flag("root", fileURLToPath(new URL("../..", import.meta.url)))), only = flag("only"), HERE = fileURLToPath(new URL(".", import.meta.url)), GL = join(root, "site/nine-greens/gl");
 const m = await model(root), { G } = m, DAY = G.dayName(G.dayNumber(m.RULES[1].from) + 9), report = {};
@@ -292,9 +294,12 @@ add("falls back: the context is lost with the thumb down, and the pull goes on",
   return was;
 });
 add("the off switch: no context, no shader file", async (faults) => {
-  const on = readFileSync(join(GL, "on.js"), "utf8"), off = join(process.env.TMPDIR ?? "/tmp", `nine-off-${process.pid}.js`);
-  writeFileSync(off, on.replace(/GL_ON = \w+/, "GL_ON = false"));
-  const dark = await openBrowser(root, { args, extra: { "/nine-greens/gl/on.js": off } }), v = await dark.visitor({ day: DAY, before: SPY, kept: memoryOf() }), asked = [];
+  // A copy with its own hashes, since the browser refuses a script that does not match the page's.
+  const copy = mkdtempSync(join(tmpdir(), "nine-off-")), on = join(copy, "site/nine-greens/gl/on.js");
+  cpSync(join(root, "site"), join(copy, "site"), { recursive: true });
+  writeFileSync(on, readFileSync(on, "utf8").replace(/GL_ON = \w+/, "GL_ON = false"));
+  stamp(join(copy, "site"));
+  const dark = await openBrowser(copy, { args }), v = await dark.visitor({ day: DAY, before: SPY, kept: memoryOf() }), asked = [];
   v.page.on("request", (r) => { if (/\/gl\//.test(r.url())) asked.push(r.url().split("/gl/")[1]); });
   await v.open("?view=3d&fps=1");
   await sleep(4000);
@@ -303,6 +308,7 @@ add("the off switch: no context, no shader file", async (faults) => {
   if (asked.some((f) => /shader|view3d|ground/.test(f))) faults.push(`it loaded ${asked}`);
   faults.push(...v.errors);
   await dark.close();
+  rmSync(copy, { recursive: true, force: true });
 });
 add("the same pulls give the same putts in 2D and 3D", async (faults) => {
   const play = async (query) => {
@@ -322,8 +328,11 @@ add("the same pulls give the same putts in 2D and 3D", async (faults) => {
 for (const q of [1, 2, 3, 4]) add(`the budget at level ${q}`, async (faults) => {
   const { v, me } = await table({ query: `?view=3d&fps=1&q=${q}`, digits: "2" });
   await live(v);
+  // The page allots about as much in a second whatever it draws. The limit for a frame was set on a green this tall, and a software renderer gives a taller one fewer frames.
+  await v.page.addStyleTag({ content: "#play { height: 398px; align-self: start; }" });
+  await sleep(300);
   const start = await seen(v);
-  await v.page.evaluate(() => { let last = null; window.__mem = { grown: 0, frames: 0 }; const look = () => { const now = performance.memory.usedJSHeapSize; if (last !== null && window.__gl.rolling) { window.__mem.grown += Math.max(0, now - last); window.__mem.frames++; } last = now; requestAnimationFrame(look); }; look(); });
+  await v.page.evaluate(() => { let last = null; window.__mem = { grown: 0, frames: 0 }; const look = () => { const now = performance.memory.usedJSHeapSize; if (last !== null && window.__gl.rolling && document.getElementById("play").dataset.phase === "roll") { window.__mem.grown += Math.max(0, now - last); window.__mem.frames++; } last = now; requestAnimationFrame(look); }; look(); });
   for (let n = 0; n < 3; n++) {
     const { down } = await me.putt(n ? {} : { turn: 0.04 });
     await sleep(300);
@@ -359,7 +368,7 @@ add("it draws only when something changes, and not in a hidden tab", async (faul
   const count = () => v.page.evaluate(() => window.__gl.frames), grid = await count();
   await sleep(1500);
   if (await count() - grid > 1) faults.push(`${await count() - grid} pictures of the green were drawn in 1.5 s while only the arrows moved`);
-  await v.press("#grid");
+  await v.page.evaluate(() => document.getElementById("grid").click()); // in the settings, which would cover the green
   await sleep(700);
   const before = await count();
   await sleep(1500);

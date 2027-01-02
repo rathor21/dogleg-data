@@ -34,12 +34,14 @@ export function behindBall(ground, ball, cup, W, H) {
   return look(ground, eye, from(eye, 1, -DOWN), Math.min(H * 1.18, W * 1.55), W, H, { L, ux, uy });
 }
 
-export const clampTo = (v) => Math.max(0, Math.min(1, v));
+export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+export const mix = (a, b, t) => a + (b - a) * t;
+export const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 const WALK_STOP = 1.3; // meters before the cup, where the walk along a putt ends
 
 /** The same view from farther along the line: `s` runs from 0, at the ball, to 1, a step before the cup. */
 export function onTheWay(ground, ball, cup, s, W, H) {
-  const L = Math.hypot(cup[0] - ball[0], cup[1] - ball[1]), t = clampTo(s) * Math.max(0, 1 - WALK_STOP / L);
+  const L = Math.hypot(cup[0] - ball[0], cup[1] - ball[1]), t = clamp(s) * Math.max(0, 1 - WALK_STOP / L);
   return { ...behindBall(ground, ball.map((v, i) => v + (cup[i] - v) * t), cup, W, H), L };
 }
 

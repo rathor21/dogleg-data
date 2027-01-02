@@ -1,35 +1,41 @@
-// A player's record: the numbers, the chart, the month, the collections and the badges, all worked out from one list of
-// counted rounds. No page access. The panels are HTML for a white background and need record.css.
+// A player's record: the numbers, the chart, the month, the ball colors and the collections, all worked out from one list of
+// counted rounds. No page access. The panels are HTML for a white background and need record.css. medals.js and album.js work from the same list.
 // An entry is { d: "20261230", m: "regular" | "major" | "famous", s: [1, 2, ...], h: 12 }. h is -10 to 30, 31 past that, null when unknown.
 // `sent: true` marks one the score service has.
 // `before` holds what the first release kept as totals only: { regular: { rounds, putts, best }, major, streak: { last, days, best } }.
-import { FT, LENGTHS, RULES, averageMiss, dayEntry, dayNumber, level, oneDecimal, tile as levelName } from "./greens.js";
-import { ICONS } from "./trophies.js";
+import { FT, RULES, averageMiss, dayEntry, dayNumber, level, oneDecimal, tile as levelName } from "./greens.js";
 
 export const HOLES = { regular: 9, major: 9, famous: 1 };
 const GAMES = { regular: "Today's nine", major: "The Major", famous: "Famous putt" };
 const CHART_ROUNDS = 30;
-const LONGEST_FT = Math.max(...LENGTHS.regular), LONGEST = LENGTHS.regular.indexOf(LONGEST_FT);
 
 const sum = (xs) => xs.reduce((a, b) => a + b, 0);
 const mean = (xs) => (xs.length ? sum(xs) / xs.length : null);
 const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const say = (d, form) => new Date(dayNumber(d) * 864e5).toLocaleDateString("en-US", { timeZone: "UTC", ...form });
-const dayWords = (d) => say(d, { month: "long", day: "numeric" });
+export const dayWords = (d) => say(d, { month: "long", day: "numeric" });
 const monthWords = (month) => say(`${month}01`, { month: "long", year: "numeric" });
 const putts = (e) => sum(e.s);
 /** A level as a tile prints it. */
 const levelTile = (h) => (h === null ? "" : levelName(h === 31 ? null : h));
 
-// A streak opens a color for the ball and the flag. It never changes the putt.
+// Rounds of today's nine open a color for the ball and the flag. It never changes the putt. Colors once opened by a streak, so a streak as long opens one too.
 export const TINTS = [
-  { key: "white", name: "White ball, pink flag", days: 0, ball: "#ffffff", flag: "#f6b3c6" },
-  { key: "yellow", name: "Yellow", days: 3, ball: "#ffe14d", flag: "#ffe14d" },
-  { key: "blue", name: "Blue", days: 7, ball: "#4c9be0", flag: "#4c9be0" },
-  { key: "purple", name: "Purple", days: 14, ball: "#a07be0", flag: "#a07be0" },
-  { key: "black", name: "Black", days: 30, ball: "#2b2b2b", flag: "#2b2b2b" },
+  { key: "white", name: "White ball, pink flag", rounds: 0, ball: "#ffffff", flag: "#f6b3c6" },
+  { key: "yellow", name: "Yellow", rounds: 3, ball: "#ffe14d", flag: "#ffe14d" },
+  { key: "blue", name: "Blue", rounds: 7, ball: "#4c9be0", flag: "#4c9be0" },
+  { key: "purple", name: "Purple", rounds: 14, ball: "#a07be0", flag: "#a07be0" },
+  { key: "black", name: "Black", rounds: 30, ball: "#2b2b2b", flag: "#2b2b2b" },
 ];
+
+/** The colors these numbers open. `s` is what stats() gave. */
+export const openTints = (s) => TINTS.filter((t) => Math.max(s.rounds, s.longest) >= t.rounds);
+
+/** The next color to open with how far along it is, or null once all are open. */
+export function nextTint(s) {
+  const next = TINTS[openTints(s).length];
+  return next ? { ...next, have: Math.max(s.rounds, s.longest), need: next.rounds } : null;
+}
 
 /** How far from the cup the first putts that missed finished, on average, in feet. Null when none did. */
 export const missFeet = (stops, rules = RULES[0]) => averageMiss(stops.filter((s) => !s.holed).map((s) => Math.hypot(s.x, s.y) / FT), rules);
@@ -73,13 +79,16 @@ function runTo(days, end) {
 /** The current run is the one a round today would add to, so it stands for as long as today can still save it. */
 function streaks(days, today) {
   const now = dayNumber(String(today)), last = days.at(-1), waiting = last < now, open = waiting ? [...days, now] : days;
-  return { streak: days.length && now !== null ? runTo(open, open.length - 1) - (waiting ? 1 : 0) : 0, longest: Math.max(0, ...days.map((_, i) => runTo(days, i))) };
+  const streak = days.length && now !== null ? runTo(open, open.length - 1) - (waiting ? 1 : 0) : 0, mine = streak ? days.slice(-streak) : [];
+  const saved = mine.some((d, i) => i > 0 && d - mine[i - 1] === 2 && now - (d - 1) < 7);
+  return { streak, saved, longest: Math.max(0, ...days.map((_, i) => runTo(days, i))) };
 }
 
 const span = (last, days) => Array.from({ length: days }, (_, i) => dayNumber(last) - days + 1 + i);
 const least = (xs) => (xs.length ? Math.min(...xs) : null);
 
-/** Rounds, average, one-putts, three-putts and streaks are from "Today's nine". The best level is from either nine. Null where there is nothing to say. */
+/** `days` are the numbers of the days played. `saved` is true when the streak outlived a missed day in the last week.
+ *  Rounds, average, one-putts, three-putts and streaks are from "Today's nine". The best level is from either nine. Null where there is nothing to say. */
 export function stats(list, today, before = null) {
   const all = readList(list), of = (mode) => all.filter((e) => e.m === mode);
   const regular = of("regular"), major = of("major"), holes = regular.flatMap((e) => e.s), old = before?.streak;
@@ -93,7 +102,7 @@ export function stats(list, today, before = null) {
     rounds: nines.n, average: nines.average, low: least(regular.map(putts)),
     best: least([...all.map((e) => e.h), before?.regular?.best, before?.major?.best].filter(Number.isInteger)),
     holes: holes.length, onePutts: holes.length ? holes.filter((n) => n === 1).length / holes.length : null, threePutts: holes.filter((n) => n >= 3).length,
-    streak: run.streak, longest: Math.max(run.longest, old?.best ?? 0),
+    days, streak: run.streak, saved: run.saved, longest: Math.max(run.longest, old?.best ?? 0),
     majors: majors.n, majorAverage: majors.average, famous: of("famous").length,
   };
 }
@@ -111,7 +120,7 @@ export function newBest(list, entry, plays, playsOf, before = null) {
 
 // ---------------------------------------------------------------- the collections
 
-const entryOn = (calendar, d) => (calendar?.days?.length ? dayEntry(calendar, d) : null);
+export const entryOn = (calendar, d) => (calendar?.days?.length ? dayEntry(calendar, d) : null);
 
 /** The calendar's courses a round was played on. A mix names none, so it counts by its own `courses: { regular, major }`,
  *  or as every course when the calendar has nine and each hole was on one. A famous 9th takes a course out of the mix. */
@@ -138,36 +147,6 @@ export function collections(list, calendar, famous) {
     courses: { have: courses.filter((c) => c.played).length, of: courses.length, list: courses },
     famous: { have: shots.filter((p) => p.holed).length, of: shots.length, list: shots },
   };
-}
-
-// ---------------------------------------------------------------- the badges
-
-const JACKET = "green-jacket";
-
-/** Every badge, with how far along it is. Worked out from the list each time, so nothing about a badge is stored.
- *  Most are for rounds and courses played, so a missed day never costs one. The Green Jacket comes last and counts the others on offer. */
-export function badges(list, { calendar = null, before = null } = {}) {
-  const rounds = readList(list), regular = rounds.filter((e) => e.m === "regular"), nines = rounds.filter((e) => e.m !== "famous");
-  const n = regular.length + (before?.regular?.rounds ?? 0), { have, of } = collections(rounds, calendar, null).courses;
-  const offered = [
-    ["first-tee", "First Tee Jitters", "Finish today's nine for a score that counts.", n, 1],
-    ["hat-trick", "Hat Trick", "Play today's nine, the famous putt and The Major in one day. Cancel your meetings.", Math.max(0, ...[...new Set(rounds.map((e) => e.d))].map((d) => rounds.filter((e) => e.d === d).length)), 3],
-    ["regular", "The Regular", "Play today's nine on 10 days. The starter knows your name.", n, 10],
-    ["season-ticket", "Season Ticket", "Play today's nine on 50 days. They gave you a locker.", n, 50],
-    ["fixture", "Part of the Furniture", "Play today's nine on 100 days. The crew mows around you.", n, 100],
-    ["road-trip", "Road Trip", "Play three of the courses.", have, of && 3],
-    ["well-traveled", "Well Traveled", "Play every course. No lost luggage.", have, of],
-    ["snake-charmer", "Snake Charmer", `Hole the ${LONGEST_FT}-footer in one putt.`, regular.filter((e) => e.s[LONGEST] === 1).length, 1],
-    ["clean-card", "Clean Card", "Finish a nine with no three-putts. Frame it.", nines.filter((e) => e.s.every((p) => p < 3)).length, 1],
-  ].filter(([, , , , need]) => need > 0).map(([id, name, how, got, need]) => ({ id, name, how, earned: got >= need, have: Math.min(got, need), need }));
-  const won = offered.filter((b) => b.earned).length;
-  return [...offered, { id: JACKET, name: "Green Jacket", how: "Earn every other badge and it is yours. Dry clean only.", earned: won === offered.length, have: won, need: offered.length }];
-}
-
-/** The badges earned by a round: what badges() gave with it, less what it gave before. */
-export function newBadges(before, after) {
-  const had = new Set(before.filter((b) => b.earned).map((b) => b.id));
-  return after.filter((b) => b.earned && !had.has(b.id));
 }
 
 // ---------------------------------------------------------------- the panels
@@ -257,52 +236,9 @@ export function monthPanel(list, today, month = today.slice(0, 6)) {
 </div>`;
 }
 
-/** The line for the result screen. After a break it gives the rounds played and leaves the lost streak out. */
-export function streakLine(list, today, before) {
-  const { streak, rounds } = stats(list, today, before);
-  return streak > 1 ? `Your streak: ${streak} days.` : rounds ? `${count(rounds, "round")} played.` : "";
-}
-
-/** The next color a streak opens, and how near it is. "" once every color is open, and until today's nine is in: today would still count. */
-export function nextColorLine(list, today, before) {
-  const { streak, longest } = stats(list, today, before), next = TINTS.find((t) => t.days > longest);
-  if (!next || !streak || !readList(list).some((e) => e.d === today && e.m === "regular")) return "";
-  const days = next.days - streak, prize = `the ${next.name.toLowerCase()} ball and flag`;
-  return days === 1 ? `Play tomorrow to open ${prize}.` : `Play ${days} more days in a row to open ${prize}.`;
-}
-
-/** The "Your record" block. `month` is "202612" and starts at this month. `sudden` is the most putts holed in a row in Sudden Death. */
+/** What the fold "Your stats" holds. `month` is "202612" and starts at this month. `sudden` is the most putts holed in a row in Sudden Death. */
 export function recordPanel(list, today, month, before, { sudden = 0 } = {}) {
   const s = stats(list, today, before), regular = readList(list).filter((e) => e.m === "regular"), others = otherTiles(s, sudden);
   const top = s.rounds ? `${ownTiles(s)}${s.streak > 1 ? '<p class="note">One missed day in any seven does not end a streak.</p>' : ""}` : `<p class="msg">Finish today's nine to start your record. One a day counts.</p>`;
-  return `<section class="record" aria-labelledby="record-title"><h2 id="record-title">Your record</h2>${top}${others && `<h3>Your other games</h3>${others}`}<div class="record-duo">${regular.length ? `<div>${chart(regular)}</div>` : ""}${monthPanel(list, today, month)}</div></section>`;
-}
-
-const DISC = { true: '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="var(--g)"/><path d="M8 14.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  false: '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="none" stroke="var(--soft)" stroke-width="2"/></svg>' };
-
-/** Rows with a filled disc and a check for what is done, an open ring for what is left. */
-const rows = (items) => `<ul class="record-list">${items.map(({ done, name, line, state }) => `<li>${DISC[Boolean(done)]}<div><b>${esc(name)}</b>${line ? `<span>${esc(line)}</span>` : ""}</div><em>${state}</em></li>`).join("")}</ul>`;
-
-/** Courses played and famous putts holed, each with its list. A famous putt is a surprise until its day, so the ones to come are a number and no name.
- *  A collection with nothing in it leaves its half out. */
-export function collectionPanel(list, calendar, famous) {
-  const got = collections(list, calendar, famous), met = got.famous.list.filter((p) => p.tried), left = got.famous.of - met.length;
-  const courses = got.courses.list.map((c) => ({ done: c.played, name: c.name, state: c.played ? "Played" : "Not yet" }));
-  const shots = met.map((p) => ({ done: p.holed, name: `${p.player}, ${p.year}`, line: `${p.ft} ft at ${p.course}, ${p.event}`, state: p.holed ? "Holed" : "Tried" }));
-  const fold = (words, items) => (items.length ? `<details class="fold"><summary>${words}</summary>${rows(items)}</details>` : "");
-  const half = (h, title, rest) => (h.of ? `<div><h3>${title}</h3><p class="record-tally"><b>${h.have}</b> of ${h.of}</p>${rest}</div>` : "");
-  return `<section class="record" aria-labelledby="collection-title"><h2 id="collection-title">Your collection</h2><div class="record-duo">${half(got.courses, "Courses played", fold("See them all", courses))}` +
-    `${half(got.famous, "Famous putts holed in one", fold("See the ones you have played", shots) + (left ? `<p class="note">${left}${met.length ? " more" : ""} to come. We are not saying which.</p>` : ""))}</div></section>`;
-}
-
-/** The badges: the Green Jacket in a band of its own, then the rest as pictures. `all` is what badges() gave. */
-export function badgePanel(all) {
-  const jacket = all.find((b) => b.id === JACKET), rest = all.filter((b) => b !== jacket), won = rest.filter((b) => b.earned).length, left = rest.length - won;
-  const picture = (b) => `<span class="badge-art">${ICONS[b.id]}${b.earned ? DISC.true : ""}</span>`;
-  const bar = (b) => (b.earned || b.need < 2 ? "" : `<i class="badge-bar" style="--at:${Math.round(100 * b.have / b.need)}%"></i>`);
-  const state = (b) => (b.earned ? "Earned" : b === jacket ? `${count(left, "badge")} to go` : b.need > 1 ? `${b.have} of ${b.need}` : "Not yet");
-  const body = (b, tag) => `${picture(b)}<div><${tag}>${esc(b.name)}</${tag}><span>${esc(b.how)}</span><em>${state(b)}</em>${bar(b)}</div>`, look = (b) => (b.earned ? "is-earned" : "is-left");
-  return `<section class="record" aria-labelledby="badge-title"><h2 id="badge-title">Badges</h2><p class="record-tally"><b>${won}</b> of ${rest.length} earned</p>${jacket ? `<div class="badge-jacket ${look(jacket)}">${body(jacket, "h3")}</div>` : ""}` +
-    `<ul class="badge-grid">${rest.map((b) => `<li class="${look(b)}">${body(b, "b")}</li>`).join("")}</ul></section>`;
+  return `<div class="record">${top}${others && `<h3>Your other games</h3>${others}`}<div class="record-duo">${regular.length ? `<div>${chart(regular)}</div>` : ""}${monthPanel(list, today, month)}</div></div>`;
 }

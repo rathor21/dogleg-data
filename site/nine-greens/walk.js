@@ -1,7 +1,7 @@
 // The walk from the ball to the hole and back, so the last yards of a long putt show their arrows from close by. A button starts it,
 // a drag up or down looks along the line, and the same button goes back to the ball. No putt can be hit on the way.
 // This file knows where on the walk the player is, 0 at the ball to 1 at the hole. camera.js says what they see from there.
-import { clampTo } from "./camera.js";
+import { clamp } from "./camera.js";
 
 export const WALK_FROM = 2.9; // meters: a shorter putt shows all its arrows from the ball
 const START_MS = 900, METER_MS = 210; // how long the walk takes: this, and this for each meter
@@ -17,8 +17,7 @@ export function createWalk({ button, view, still, length, redraw, changed }) {
   function label() {
     const back = on && to > 0;
     button.classList.toggle("is-back", back);
-    button.querySelector(".long").textContent = back ? "Back to the ball" : "Walk to the hole";
-    button.querySelector(".short").textContent = back ? "To\u00a0the ball" : "To\u00a0the hole";
+    button.lastElementChild.textContent = back ? "To the ball" : "To the hole";
   }
   function go(next) {
     const starts = !on;
@@ -32,7 +31,7 @@ export function createWalk({ button, view, still, length, redraw, changed }) {
     label();
   }
   function look(next) {
-    [spot, began, to] = [clampTo(next), null, 1];
+    [spot, began, to] = [clamp(next), null, 1];
     label();
     redraw();
   }
@@ -66,7 +65,7 @@ export function createWalk({ button, view, still, length, redraw, changed }) {
     /** Where the player is at this moment, in ms of performance.now(). The step that ends at the ball ends the walk. */
     step(now) {
       if (began === null) return spot;
-      const all = ms(), t = all ? clampTo((now - began) / all) : 1;
+      const all = ms(), t = all ? clamp((now - began) / all) : 1;
       spot = from + (to - from) * ease(t);
       if (t < 1) return spot;
       began = null;

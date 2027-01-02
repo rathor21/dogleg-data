@@ -50,20 +50,19 @@ function pullFor(kind, me, { ball, cup }, height) {
 const entry = m.G.dayEntry(m.calendar, DAY), nine = (await m.deal(DAY, "regular")).holes, row = (await Promise.all(S.ninesOf(entry).map(m.nine))).flatMap((n) => n.holes);
 const spots = S.deal(row, SEED).map(({ hole, ball, cup }, k) => ({ h: hole, ball, cup, ft: S.LADDER[k] }));
 
-/** The longest words: a run of Sudden Death and each famous putt holed in one. */
-const LONG = ["28 in a row.\nPast a Tour pro", "128 in a row.\nYour best yet", ...[...m.famous.values()].map((p) => V.beside(p, 1).replace(". ", ".\n"))];
+/** The longest calls: a run of Sudden Death, each famous putt holed in one, and every three-putt with its joke. */
+const LONG = [{ text: "28 in a row", sub: "Past a Tour pro.", tier: 4 }, { text: "28 in a row", sub: "Your best yet.", tier: 4 }, ...[...m.famous.values()].map((p) => V.call({ down: true, putts: 1, ft: p.ft, run: 1, famous: p })),
+  ...Array.from({ length: 13 }, (_, k) => V.call({ down: true, putts: 3, left: 1, day: DAY, k }))];
 /** In the page: the ones that do not fit, set as play.js sets them. */
 const tooLong = (long) => {
-  const call = document.getElementById("call"), was = [call.textContent, call.className, call.hidden];
+  const call = document.getElementById("call"), stage = document.getElementById("play"), [big, small] = call.children, was = [big.textContent, small.textContent, call.dataset.tier, call.hidden];
   call.hidden = false;
-  const out = long.filter((text) => {
-    call.textContent = text;
-    call.classList.toggle("is-long", text.length > 16);
-    const b = call.getBoundingClientRect();
-    return b.left < 4 || b.right > innerWidth - 4 || b.bottom > innerHeight;
+  const out = long.filter(({ text, sub, tier }) => {
+    [big.textContent, small.textContent, call.dataset.tier] = [text, sub, tier];
+    return call.offsetWidth > stage.clientWidth - 12 || call.offsetHeight > stage.clientHeight / 2 || call.scrollWidth > call.clientWidth;
   });
-  [call.textContent, call.className, call.hidden] = was;
-  return out;
+  [big.textContent, small.textContent, call.dataset.tier, call.hidden] = was;
+  return out.map(({ text, sub }) => `${text} ${sub}`);
 };
 
 /** In the page: boxes of the word and of what it must leave clear, in px of the screen. The ball and the hole come from the page's own camera and its last zoom. */
@@ -81,12 +80,12 @@ const seen = async ({ path, holed, ball, cup, ground, still }) => {
   const at = ([x, y]) => { const s = onGround({ ...cam, ground }, x, y, 0, 0.1), [a, b] = deep ? s : [s[0] * t.a + t.e, s[1] * t.a + t.f]; return [box.x + a, box.y + b]; };
   const end = path.at(-1), last = path.filter((p) => Math.hypot(p[0] - end[0], p[1] - end[1]) < 0.3048), of = (css) => { const el = document.querySelector(css), r = el?.checkVisibility({ visibilityProperty: true }) ? el.getBoundingClientRect() : null; return r && [r.x, r.y, r.right, r.bottom]; };
   const call = document.getElementById("call"), tops = () => ["view", "say", "act", "next"].map((id) => document.getElementById(id).getBoundingClientRect().y), up = tops();
-  const word = of("#call"), was = call.hidden;
+  const word = of("#call") && [box.x + call.offsetLeft, box.y + call.offsetTop, box.x + call.offsetLeft + call.offsetWidth, box.y + call.offsetTop + call.offsetHeight], was = call.hidden; // where it lands, whatever its animation does
   call.hidden = true;
   const gone = tops(), moved = ["view", "say", "act", "next"].filter((_, n) => Math.abs(gone[n] - up[n]) > 0.5);
   call.hidden = was;
   return {
-    word, text: document.getElementById("call").textContent, next: of("#next"), moved,
+    word, text: call.innerText.trim(), next: of("#next"), moved,
     spots: { ...(holed ? {} : { "the ball": [at(end)] }), "the hole": [at(cup)], "the last foot": last.map(at) }, stage: [box.x, box.y, box.right, box.bottom], wide: document.documentElement.scrollWidth > innerWidth, tall: innerHeight, screen: innerWidth, deep,
     helps: (() => { const r = document.createRange(); r.selectNodeContents(document.getElementById("say")); return [...r.getClientRects()].map((b) => [b.x, b.y, b.right, b.bottom]); })(),
   };
@@ -113,7 +112,7 @@ async function one({ size, kind, deep = false, still = false, mode = "regular" }
     await v.page.waitForFunction(() => !document.getElementById("call").hidden, { timeout: 20000, polling: 20 });
     const { nx, ny, x0, y0, step, z_mm } = spot.h, arg = { path, holed: r.holed, ball: spot.ball, cup: spot.cup, still, ground: { nx, ny, x0, y0, step, z_mm: [...z_mm] } };
     let pictured = false;
-    for (const text of await v.page.evaluate(tooLong, LONG)) bad(`"${text.replaceAll("\n", " ")}" does not fit`);
+    for (const text of await v.page.evaluate(tooLong, LONG)) bad(`"${text}" does not fit`);
     for (let n = 0; n < 5; n++) {
       const s = await v.page.evaluate(seen, arg);
       if (!s.word) break;
@@ -131,7 +130,7 @@ async function one({ size, kind, deep = false, still = false, mode = "regular" }
     }
     if (mode === "sudden" && !r.holed) {
       await v.until(["over"]);
-      if (await v.text("#call")) bad("the word stays on the board");
+      if (await v.page.$eval("#call", (c) => c.checkVisibility())) bad("the word stays on the board");
     }
     if (v.errors.length) bad(v.errors.join(" "));
   } catch (e) { bad(e.message); } finally { await v.close(); }

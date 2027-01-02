@@ -38,11 +38,12 @@ def test_enough_putts_each_with_one_file():
 
 @famous_putt
 def test_list_entry(p):
-    assert set(p) == {"id", "player", "event", "year", "course", "place", "hole", "ft", "for", "story", "placed", "sources"}
+    assert set(p) == {"id", "player", "event", "year", "course", "place", "hole", "ft", "for", "why", "story", "placed", "sources"}
     assert p["id"].endswith(f"-{p['year']}") and 1 <= p["hole"] <= 18 and p["for"] in ("birdie", "par", "eagle")
     assert p["sources"] and all(s["title"] and s["url"].startswith("https://") for s in p["sources"])
     assert "chose" in p["placed"], "the notes must say the spots are ours"
-    assert not re.search("[—–]", p["story"] + p["placed"])
+    assert not re.search("[—–]", p["why"] + p["story"] + p["placed"])
+    assert len(p["why"].split()) <= 12  # one line over the putt
 
 
 @famous_putt
