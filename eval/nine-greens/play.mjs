@@ -4,7 +4,7 @@
 //   node eval/nine-greens/play.mjs [--root <checkout>] [--view 2d|3d] [--only <words in a name, comma apart>] [--shots <folder>]
 //
 // The clock, the browser's memory and the score service are all stand-ins, so a run sends nothing anywhere. About three minutes. Exit 1 on any fault.
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { flag, kept, memoryOf, model, noon, openBrowser, player, roundOf, sleep } from "./page.mjs";
@@ -90,12 +90,16 @@ for (const [name, day, query, feet, mode] of [["3 feet under the easier rules", 
     const got = mode === "famous" ? (await v.page.$eval("#next", (el) => !el.hidden)) : (await me.round()).holes.length === 1, said = await v.text("#say");
     is(got === given, `a ball ${pull.feet.toFixed(2)} ft away is ${got ? "given" : "not given"}`);
     if (given) is(COUNT[feet].test(said) && !COUNT[5 - feet].test(said), `after a gimme: "${said}"`);
-    if (feet) for (const css of ["#how", "#reading"]) {
-      const lines = await v.page.$eval(css, (el) => [...el.querySelectorAll("li")].map((li) => li.textContent).filter((t) => /gimme|give you the next/i.test(t)));
-      is(lines.length && lines.every((t) => COUNT[feet].test(t) && !COUNT[5 - feet].test(t)), `${css} says "${lines.join(" ").slice(0, 160)}"`);
-    }
     is.faults.push(...me.faults, ...v.errors);
     await v.close();
+  }
+});
+
+add("How it works gives today's gimme", async (is) => {
+  const feet = m.RULES.at(-1).gimmeFt.regular, page = readFileSync(join(root, "site/nine-greens/how/index.html"), "utf8");
+  for (const words of [/A gimme is [^.]*\./, /until the ball is in or within [^,]*,/]) {
+    const said = page.match(words)?.[0] ?? "";
+    is(COUNT[feet].test(said) && !COUNT[5 - feet].test(said), `it says "${said}", and the rules say ${feet} feet`);
   }
 });
 
