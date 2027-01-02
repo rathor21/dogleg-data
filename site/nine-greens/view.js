@@ -37,12 +37,13 @@ export function status({ mode, course, day, today, standing = null, friend = "",
 
 /** What the button of a game says: the state picks its look, the words say it too. `putts` is today's finished round or null, `holes` and `strokes`
  *  how far one under way has come. */
-export function gameState({ mode, on, putts = null, holes = 0, strokes = 0, locked = false, example = false }) {
+export function gameState({ mode, on, putts = null, holes = 0, strokes = 0, locked = false, example = false, best = 0 }) {
   if (locked) return { state: "locked", words: "Locked" };
   if (on && example) return { state: "on", words: "Example" };
   if (putts !== null) return { state: "done", words: count(putts, "putt") };
   if (on) return { state: "on", words: "Playing" };
   if (mode === "practice") return { state: "play", words: "Learn" };
+  if (best) return { state: "play", words: `Best: ${best}` };
   return { state: "play", words: holes ? `Hole ${holes + 1}` : strokes ? "Go on" : "Play" };
 }
 
@@ -62,7 +63,7 @@ export const pastNine = (day, today) => `${dayNumber(today) - dayNumber(day) ===
 export const onCard = (hole) => hole.card ?? hole.number;
 
 /** The sign over the view: which hole, on which course. The tutorial numbers its putts. */
-export const sign = ({ mode, k, hole }) => ({ word: mode === "practice" ? "Putt" : "Hole", number: String(mode === "practice" ? k + 1 : onCard(hole)), course: hole.famous?.course ?? hole.course });
+export const sign = ({ mode, k, hole }) => ({ word: mode === "practice" || mode === "sudden" ? "Putt" : "Hole", number: String(mode === "practice" || mode === "sudden" ? k + 1 : onCard(hole)), course: hole.famous?.course ?? hole.course });
 
 /** The putt to be hit. `ft` is the card's length for a first putt, null from any later lie. `rules` is the row of RULES the round is played by. */
 export function puttWords({ mode, ground, ball, cup, ft, rules = RULES[0] }) {
@@ -102,9 +103,11 @@ export const noSuchDay = (mode) => `That link names no day we have, so this is t
 export const leftOver = (mode, yesterday) => `A new day, a new ${mode === "famous" ? "putt" : "nine"}. <a href="?d=${yesterday}${mode === "regular" ? "" : `&m=${mode}`}">Finish yesterday's</a> for fun.`;
 
 /** The line of help before a putt. A new player learns the pull first. */
-export function tip({ mode, k, keys, fresh = false, famous = null }) {
+export function tip({ mode, k, keys, fresh = false, famous = null, forBest = false }) {
   if (mode === "major") return k ? "Pull back and let go. Read the slope from the map and the ground." : `${HOW(keys)} No grid, no numbers, no gimmes. Read the map.`;
   if (fresh) return `${HOW(keys)} ${ARROWS}`;
+  if (forBest) return `<b>Hole this for your best run yet.</b> ${READ}`;
+  if (mode === "sudden" && k === 0) return `No gimmes. ${READ}`;
   if (famous) return `<b>${famous.player}<span class="wide">, ${famous.year} ${famous.event}</span>.</b> ${READ}`;
   return READ;
 }

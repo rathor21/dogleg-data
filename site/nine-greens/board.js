@@ -28,6 +28,7 @@ export function showTale(story) {
 
 /** A tile for each hole: the putts, the length, and `ones`, how many of 100 one-putted it. `k` is the hole in play, -1 after the round. */
 export function showCard({ mode, nine, round, k, ones = null }) {
+  if (mode === "sudden") return showLadder({ nine, k, made: round.holes.filter((h) => h.holed).length });
   const over = k < 0, box = $(over ? "card-after" : "card"), many = nine.holes.length, total = V.soFar(round.holes.map((h) => h.n).concat(round.strokes));
   $("so-far").textContent = total.putts;
   $("so-far-word").textContent = total.word;
@@ -38,6 +39,22 @@ export function showCard({ mode, nine, round, k, ones = null }) {
     const n = round.holes[i]?.n, now = i === k, name = mode === "practice" ? `Putt ${i + 1}` : `Hole ${V.onCard(h)}`, ft = nine.lengths[i];
     const words = `${name}, ${ft} ft${n ? `, ${n} ${n === 1 ? "putt" : "putts"}` : ""}${ones ? `, ${ones[i]} of 100 one-putted it` : ""}`;
     return `<li class="${now ? "is-now" : ""}${n === 1 ? " is-one" : ""}"><span class="sr-only">${words}</span><b aria-hidden="true">${n ?? (now ? "·".repeat(round.strokes) : "")}</b><span aria-hidden="true">${ft}′</span>${ones ? `<i aria-hidden="true">${ones[i]}</i>` : ""}</li>`;
+  }).join("");
+}
+
+const WINDOW = 9, AHEAD = 4; // tiles on the card, and how many of them are still to come
+
+/** The card of a run: the putts around the one in play, each a foot longer. A 1 stands on each one holed. */
+function showLadder({ nine, k, made }) {
+  const from = Math.max(0, Math.min(k + AHEAD + 1 - WINDOW, nine.holes.length - WINDOW));
+  $("so-far").textContent = String(made);
+  $("so-far-word").textContent = "in a row";
+  $("card").hidden = k < 0;
+  $("card-after").hidden = true;
+  $("card").style.setProperty("--n", WINDOW);
+  $("card").innerHTML = nine.lengths.slice(from, from + WINDOW).map((ft, i) => {
+    const at = from + i, holed = at < made, now = at === k;
+    return `<li class="${now ? "is-now" : ""}${holed ? " is-one" : ""}"><span class="sr-only">Putt ${at + 1}, ${ft} ft${holed ? ", holed" : ""}</span><b aria-hidden="true">${holed ? "1" : ""}</b><span aria-hidden="true">${ft}′</span></li>`;
   }).join("");
 }
 

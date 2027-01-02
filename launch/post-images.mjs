@@ -118,5 +118,6 @@ export const CARDS = {
   "023-02": ["nine-greens/?r=323232333", ".verdict", "21", "putts or more on nine greens makes you The Lawn Mower", [], "Nine Greens. Our own scale, made for fun."],
   "023-03": ["nine-greens/?r=111212112", ".verdict", "12", "putts on nine greens makes you a Tour Pro", [], "Nine Greens. Our own scale, made for fun."],
   "023-04": ["nine-greens/?d=20270120&r=2122122", "#play", null, "Can you read Bethpage Black?", [], "Slopes estimated. Not connected with any golf course."],
+  "023-06": ["nine-greens/?m=sudden&d=20270106&s=4217&b=3", "#play", "3.3", "putts in a row is a Tour pro's average when each one is a foot longer", [["1.1", "a 15 handicap"]], "Estimates from PGA Tour and Arccos data. Start at 3 feet, miss and you're out."],
   "023-05": ["nine-greens/?m=major&r=2", "#play", "17.8", "putts is what a 15 handicap takes from The Major's distances", [["15.8", "a Tour pro"]], "Estimates from Arccos averages and PGA Tour shot data, normal green speed."],
 };

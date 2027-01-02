@@ -113,6 +113,7 @@ export function readMemory(raw) {
     colors: m.colors !== false, grid: m.grid !== false, practiced: m.practiced === true, leaveOut: m.leaveOut === true,
     aimIn: m.aimIn === "inches" ? "inches" : "cups", sound: m.sound === true, // the first release stored `unit`. It is left unread, so a player it had in inches starts in cups again
     tint: TINTS.some((t) => t.key === m.tint) ? m.tint : "white",
+    sudden: whole(m.sudden, 0, 99) ? m.sudden : 0, // the longest run of Sudden Death. It stays in this browser
     groups: Array.isArray(m.groups) ? m.groups.filter(goodCode) : null, // the codes of the player's groups. Null until the service says that it keeps groups
   });
 }
@@ -196,7 +197,7 @@ export function openMemory() {
     /** The random id that joins this player's days. Made with the first round that goes out. */
     player: () => m.player ?? change(() => (m.player ??= newId())),
     /** Drops every score from this browser. The settings stay, and so does the id until the server has deleted its rounds too. */
-    clear: () => change(() => { Object.assign(m, { list: [], before: null, rounds: {}, done: {}, groups: m.groups && [], forget: true }); }),
+    clear: () => change(() => { Object.assign(m, { list: [], before: null, rounds: {}, done: {}, sudden: 0, groups: m.groups && [], forget: true }); }),
     forgotten: () => change(() => { Object.assign(m, { player: null, forget: false }); }),
     opened: () => TINTS.filter((t) => t.days <= longest()),
     tint: () => TINTS.find((t) => t.key === m.tint && t.days <= longest()) ?? TINTS[0],

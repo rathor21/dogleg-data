@@ -28,6 +28,10 @@ This table is the one place that names a model. A subagent's row is the `model` 
 
 The three tasks' own models are set in their cloud task configs. Change the config and this table together.
 
+## The game comes first
+
+Since 2027-01-02, by Sunny's order, all three agents work on Nine Greens ahead of anything new. [game.md](game.md) has the goal, the loop, and what waits for Sunny. Read it after your charter on every run while the order is ON in Org control.
+
 ## The stores
 
 | Store | Where | Limit | Who writes |

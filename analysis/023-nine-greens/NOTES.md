@@ -148,6 +148,14 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 - The levels fold: the sum, then the table, then the two other paragraphs, so the 11 to 15 row shows at 390 x 844. The columns stand at least 11 px apart from 320 px up, and no phone scrolls the table.
 - The share box held sideways: the picture on the left, the buttons on the right.
 
+## Sudden Death, 2027-01-02
+
+- Sunny put the game first. After a nine, a famous putt and The Major a player had nothing to do until midnight, and players of other daily golf games ask for more play in their reviews.
+- **Moving the ball up a putt's own line** gave fair putts at every length with no new data. Random spots would have needed a check for each one.
+- Under simulated thumbs, putts from 3 to 12 feet fall from 99 to 43 of 100 for a regular player, so a foot at a time needed no tuning.
+- `free()` in `play.js` names the two games that leave nothing behind. A new one of that kind goes there.
+- Not verified: a real phone, and how often anybody comes back for it.
+
 ## Play your friends, 2027-01-01
 
 - Sunny: friends should be able to play each other, one to one and in a group chat. A stranger online waits until more people play.
