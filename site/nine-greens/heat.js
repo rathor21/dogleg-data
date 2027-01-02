@@ -9,7 +9,9 @@ export const heatOf = (run, mode) => (STEPS[mode] ?? STEPS.usual).filter((n) => 
 
 const GOLD = "#ffc629", RED = "#c8141e", DARK = "#2e1a04";
 /** One line on the ground. `half` is half its width in meters, `least` the least of it in pixels, which is how wide the 2D view draws it. */
-const ink = (css, alpha, half, least) => ({ css, half, least, rgba: [...[1, 3, 5].map((i) => parseInt(css.slice(i, i + 2), 16) / 255), alpha] });
+const ink = (css, alpha, half, least) => ({ css, half, least, rgba: Float32Array.of(...[1, 3, 5].map((i) => parseInt(css.slice(i, i + 2), 16) / 255), alpha) });
+/** The two lines of the 3D view that never heat up: the putt that goes in, and the ring a gimme counts in. */
+export const RIGHT = ink("#f6b3c6", 0.95, 0.008, 2), RING = ink("#ffffff", 0.85, 0.006, 0.8);
 /** The trail for each heat, drawn in this order. The dark or red line under the gold shows it on a yellow slope. */
 export const TRAILS = [
   [ink("#ffffff", 0.95, 0.009, 2)],
@@ -17,7 +19,7 @@ export const TRAILS = [
   [ink(RED, 1, 0.023, 5.5), ink(GOLD, 1, 0.01, 2.4)],
   [ink(DARK, 0.9, 0.023, 5.5), ink("#ff8a14", 1, 0.011, 2.6)], // burnt grass, so the flame stands out from it
 ];
-export const FLAME = ink("#ffe27a", 1); // next to the ball. It is red at its edge and its end
+export const FLAME = ink("#ffe27a", 1, 0, 8); // next to the ball. It is red at its edge and its end
 const BALLS = [null, "#ffcb3d", "#dc1c26", "#ff3a12"];
 /** The colors of the ball and the flag, with a hot ball in place of the player's own. */
 export const hotTint = (tint, heat) => (heat ? { ...tint, ball: BALLS[heat] } : tint);
