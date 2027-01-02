@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Films the famous 9th hole of a day of Nine Greens, 1080 x 1350, for X.
+ * Films the famous 9th hole of a day of Nine Greens, 1024 x 1280, for X. That size has gone through the relay.
  *   node film.mjs <YYYYMMDD> <out.mp4>       about 90 seconds
  *   node film.mjs <YYYYMMDD> <out.png>       a sheet of stills, about 20 seconds
  * It plays the real page on a clock that moves one frame at a time, so a slow machine still films smooth motion.
@@ -18,9 +18,12 @@ import { KEY, memoryOf, model, player, roundOf } from "../../../eval/nine-greens
 const [day, out] = process.argv.slice(2);
 if (!/^\d{8}$/.test(day ?? "") || !/\.(mp4|png)$/.test(out ?? "")) { console.error("usage: node film.mjs 20270101 out.mp4 | out.png"); process.exit(2); }
 const HERE = import.meta.dirname, SITE = path.resolve(HERE, "../../../site"), stills = out.endsWith(".png");
-const FPS = 30, WIDE = 450, TALL = 800, CLIP = { x: 0, y: 127, width: WIDE, height: 562 }; // from the hole's sign to the words under the green
-const TALE = 2.6, LOOK = 1.4, DRAW = 36, HOLD = 15, END = 3.4; // seconds, but frames for the thumb
+const FPS = 30, WIDE = 450, TALL = 661, CLIP = { x: 0, y: 104, width: WIDE, height: 514 }; // from the hole's sign to the foot of the green
+const BAR = 110; // pixels under the game, for the question and the address
+const TALE = 2.2, LOOK = 1.4, DRAW = 36, HOLD = 15, END = 3.4; // seconds, but frames for the thumb
 const FILLER = "21221221";
+
+const FONTS = fs.readFileSync(path.join(HERE, "../nye-story/fonts.css"), "utf8").replace(/url\((fonts\/[^)]+)\)/g, (_, f) => `url(data:font/woff2;base64,${fs.readFileSync(path.join(HERE, "../nye-story", f)).toString("base64")})`);
 
 const load = (from) => { try { return createRequire(from)("playwright"); } catch { return null; } };
 const pw = load(import.meta.url) ?? load(`${execFileSync("npm", ["root", "-g"], { encoding: "utf8" }).trim()}/`);
@@ -52,6 +55,14 @@ try {
     document.body.append(dot);
   });
   await page.clock.pauseAt(at(10));
+
+  const bar = await context.newPage(); // the strip under the game
+  await bar.goto(`http://127.0.0.1:${server.address().port}/nine-greens/`);
+  await bar.setContent(`<link rel="stylesheet" href="/assets/css/dd.css"><style>${FONTS}body{margin:0;background:#073a28}div{display:flex;align-items:center;justify-content:space-between;box-sizing:border-box;width:427px;height:46px;padding:0 15px;color:#fff;font:600 12.5px var(--text)}b{font:400 24px/1 var(--display);color:#f6b3c6}</style><div><b>What handicap do you putt like?</b>doglegdata.com/nine-greens</div>`);
+  await bar.evaluate(() => Promise.all([document.fonts.load('400 24px "League Gothic"'), document.fonts.load('600 12px "Libre Franklin"')]));
+  await bar.screenshot({ path: path.join(tmp, "bar.png"), clip: { x: 0, y: 0, width: 427, height: 46 } });
+  await bar.close();
+  await page.bringToFront();
 
   let n = 0, owed = 0;
   const marks = {}, mark = (name) => { marks[name] = n / FPS; };
@@ -92,7 +103,7 @@ try {
   while (await phase() === "roll" && n < 900) await frame();
   mark("rest");
   const said = await page.evaluate(() => document.getElementById("call").textContent);
-  if (!/So did you/.test(said)) throw new Error(`the putt was missed: "${said}"`);
+  if (!/^You made it/.test(said.trim())) throw new Error(`the putt was missed: "${said}"`);
   await wait(END);
   mark("end");
 
@@ -101,8 +112,9 @@ try {
   else {
     const wav = path.join(tmp, "mix.wav");
     execFileSync("python3", [path.join(HERE, "sound.py"), JSON.stringify(marks), wav], { stdio: "inherit" });
-    ffmpeg("-framerate", String(FPS), "-i", frames, "-i", wav, "-vf", "scale=1080:1350:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p",
-      "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-maxrate", "10M", "-bufsize", "20M", "-profile:v", "high",
+    ffmpeg("-framerate", String(FPS), "-i", frames, "-i", path.join(tmp, "bar.png"), "-i", wav,
+      "-filter_complex", `[0:v]scale=1024:${1280 - BAR}:flags=lanczos[game];[1:v]scale=1024:${BAR}:flags=lanczos[bar];[game][bar]vstack,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v]`, "-map", "[v]", "-map", "2:a",
+      "-c:v", "libx264", "-preset", "slow", "-crf", "21", "-maxrate", "10M", "-bufsize", "20M", "-profile:v", "high",
       "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-shortest", "-movflags", "+faststart", out);
   }
   console.log(`${out}: ${(n / FPS).toFixed(1)} s, "${said.replace(/\s+/g, " ")}"`);

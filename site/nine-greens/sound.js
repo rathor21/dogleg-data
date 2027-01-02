@@ -1,11 +1,14 @@
-// The sounds of a putt, made in the browser: a tap, the roll, the cup and a few notes for a one-putt. No files.
+// The sounds of a putt, made in the browser: a tap, the roll, the cup, a few notes for a one-putt and the applause of crowd.js. No files.
 // The recipes are cut down from launch/023-social/nye-story/soundkit.py.
 // Browsers keep a page silent until the reader touches it, so the first touch wakes a sound that was left on.
+
+import { APPLAUSE } from "./crowd.js";
 
 const TAP = 0.45, CUP = 0.5, ONE = 0.24, POP = 0.16; // loudest sample of each, of 1
 const ROLL = 0.24; // how loud the grass is under a fast ball
 const FAST = 4.5; // m/s, a very long putt
 const WAKE = ["pointerdown", "pointerup", "touchend", "keydown", "click"]; // which of them counts as a touch differs by browser
+const SLICE_MS = 4; // the applause is baked this long at a time, so no frame waits for it
 const WAIT_MS = 500; // a sound asked for this soon after the wake waits for it. A later one is dropped, so none pile up
 
 // ---------------------------------------------------------------- baking
@@ -34,11 +37,16 @@ function click(out, rate, at, level, fade) {
   }
 }
 
-/** Starts and ends at zero, with `peak` as its loudest sample. */
-function finish(out, rate, peak) {
+/** Starts and ends at zero. */
+function fade(out, rate) {
   const lead = Math.max(2, Math.round(0.0005 * rate)), tail = Math.round(out.length / 4);
   for (let i = 0; i < lead; i++) out[i] *= i / lead;
   for (let i = 0; i < tail; i++) out[out.length - 1 - i] *= i / tail;
+}
+
+/** The same, with `peak` as its loudest sample. */
+function finish(out, rate, peak) {
+  fade(out, rate);
   let top = 0;
   for (const x of out) top = Math.max(top, Math.abs(x));
   for (let i = 0; i < out.length; i++) out[i] *= peak / top;
@@ -101,6 +109,8 @@ const Context = globalThis.AudioContext ?? globalThis.webkitAudioContext;
 /** `make` is for the tests, which hand in a context that renders to a buffer. */
 export function createSound({ on = false, make = Context && (() => new Context()) } = {}) {
   let ctx = null, bus = null, sounds = null, grass = null, woke = -Infinity;
+  let clapping = null; // the applause for the last putt
+  const applause = []; // what is baked of it, by size
   const playing = new Set(), page = globalThis.document;
 
   function build() {
@@ -118,6 +128,20 @@ export function createSound({ on = false, make = Context && (() => new Context()
       return buffer;
     };
     sounds = { tap: bake(0.2, bakeTap, TAP), cup: bake(0.6, bakeCup, CUP), one: bake(1, bakeOne, ONE), pop: bake(0.9, bakePop, POP), grass: bake(2, bakeGrass) };
+    const work = bakeApplause();
+    setTimeout(function slice() {
+      const until = performance.now() + SLICE_MS;
+      while (!work.next().done) if (performance.now() > until) return void setTimeout(slice);
+    });
+  }
+
+  function* bakeApplause() {
+    for (const { seconds, fill } of APPLAUSE) {
+      const buffer = ctx.createBuffer(1, Math.round(seconds * ctx.sampleRate), ctx.sampleRate), out = buffer.getChannelData(0);
+      yield* fill(out, ctx.sampleRate);
+      fade(out, ctx.sampleRate);
+      applause.push(buffer);
+    }
   }
 
   /** Runs inside a touch or a key press, the one place a browser lets sound start. */
@@ -148,7 +172,7 @@ export function createSound({ on = false, make = Context && (() => new Context()
   }
 
   function stop() {
-    grass = null;
+    grass = clapping = null;
     if (!bus) return;
     bus.gain.setTargetAtTime(0, ctx.currentTime, 0.008);
     for (const source of playing) source.stop(ctx.currentTime + 0.06);
@@ -212,6 +236,19 @@ export function createSound({ on = false, make = Context && (() => new Context()
     onePutt(after = 0, run = 1) { if (ready()) start(sounds.one, [], after, 2 ** (STEPS[Math.min(run, STEPS.length) - 1] / 12)); },
     /** One shell of the fireworks, `after` seconds from now. */
     pop(after = 0) { if (ready()) start(sounds.pop, [], after); },
+    /** People clap for a one-putt, `after` seconds from now: louder and longer with the `tier` of its call, and not at all for 0. Nothing waits for a size that is not baked yet. */
+    clap(tier, after = 0) {
+      const buffer = applause[Math.min(tier, APPLAUSE.length) - 1];
+      if (!buffer || !ready()) return;
+      const gain = ctx.createGain();
+      clapping = { source: start(buffer, [gain], after), gain: gain.gain };
+    },
+    /** The next putt is up: the applause is gone in 150 ms. */
+    hush() {
+      clapping?.gain.setTargetAtTime(0, ctx.currentTime, 0.04);
+      clapping?.source.stop(ctx.currentTime + 0.2);
+      clapping = null;
+    },
     stop,
   };
 }

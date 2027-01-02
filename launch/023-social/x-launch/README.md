@@ -1,6 +1,8 @@
 # Nine Greens on X: launch kit, January 1 to 7, 2027
 
-Sunny posts all of this by hand. The relay sends images only, and the posts need video. The plan copies what worked for QB Dimes; the evidence is in [QB_DIMES.md](../../../analysis/023-nine-greens/QB_DIMES.md#how-it-grew-on-x).
+**Changed 2027-01-02:** the relay takes video now, and Sunny handed the daily posts to the publisher. They are entries 023-07 to 023-14 in the post queue, with new words and clips of the redesigned game in `../clips/`. [publisher.md](../../../docs/agents/org/publisher.md#putt-of-the-day) has the rules. The texts under "One post a day" below are the first drafts, kept for the record. Posts 1 to 3, the answers and the outreach are still Sunny's.
+
+Sunny posts the rest by hand. The plan copies what worked for QB Dimes; the evidence is in [QB_DIMES.md](../../../analysis/023-nine-greens/QB_DIMES.md#how-it-grew-on-x).
 
 ## Why January 1
 
@@ -158,6 +160,6 @@ These lines are our own guesses, set before the launch so we cannot move them af
 
 ## The clips
 
-`node film.mjs <YYYYMMDD> <out.mp4>` films the 9th hole of a day, from this folder. It needs the repo's packages, Playwright, ffmpeg, and python3 with numpy. A clip takes about 90 seconds to make. The files are 6 to 11 MB each, so they are not in the repo.
+`node film.mjs <YYYYMMDD> <out.mp4>` films the 9th hole of a day, from this folder. It needs the repo's packages, Playwright, ffmpeg, and python3 with numpy. A clip takes about 100 seconds to make and is 3 to 6 MB. It opens on the story, and a strip with the question and the address stays under the game.
 
 The film shows the real game: its green, its physics, its fireworks. A script makes the putt, and the scores on the first eight holes are filler. Never call it your round. The sound is synthesized with the kit from `../nye-story/`.

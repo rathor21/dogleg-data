@@ -121,7 +121,7 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 
 ## Cups again, and a picture to share, 2027-01-01
 
-- Sunny: "The aim should default to cups not inches." **First wrong step:** the default was cups all along. The switch is one tap, and the tap was kept for good under `unit`, with no way to tell a pick from a slip. The setting is now `aimIn`, so every stored "inches" is dropped once and a later pick stays. The count in How to play is now given in cups too.
+- Sunny: "The aim should default to cups not inches." **First wrong step:** the default was cups all along. The switch is one tap, and the tap was kept for good under `unit`, with no way to tell a pick from a slip. The setting is now `aimIn`, so every stored "inches" is dropped once and a later pick stays. 2027-01-02, asked a second time: that fix cleared the slip and left its cause. The row read "Show my aim in cups", and a tap on it stored inches. Cups and Inches are now two buttons with the picked one lit, and the setting is `aimUnit`, which drops the stored inches once more. Slopes and distances stay in inches, as Sunny wants. The count in How to play is now given in cups too.
 - Sunny: the share button should put an image on the clipboard, for iMessage and Messenger, in the way of Spotify Wrapped. Three designs ran on one brief with eight real rounds: a type poster, a green as a contour poster, and a board of nine tiles. The contour poster won at the size of a message bubble: its picture changes with the day, and the scores stay numbers.
 - Safari takes a picture only as a promise handed over during the tap, so `share.js` awaits nothing before `clipboard.write`. Where the clipboard takes no picture, the box says to press and hold it. A phone also gets "Send the picture", which opens the share sheet with the picture and the friend's link.
 - `scripts/design/nine-greens-share-check.mjs` reads the real clipboard. Planted faults it caught: words on the clipboard in place of the picture, and `dd.js` copying at the same time.
@@ -269,3 +269,14 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 
 - **The sign cut off names.** `.is-long` guessed a size from the count of letters and not from the width of the tile. 14 sizes cut at least one course name, and 740 x 360 in Sudden Death showed "TPC Scottsdale Stadiu". The tile is a container now, and the name takes the size that fits. Sudden Death drops the tile "Putt 4", since the ladder shows it.
 - **#300 against #310.** On 547 simulated putts that drop, the slow stretch starts at the same step as for the same ball with no cup there. Left: a slow miss can take up to 1.4 s longer, and some misses 1 to 3 cups wide get the slow look. Both follow from a choice in #310: what happens by the cup is settled by where the ball heads.
+
+## The crowd, 2027-01-02
+
+Issue #315 asked for applause, an "ohhh" and a murmur, and for the applause alone if the rest is not plainly a crowd. The applause ships. Nobody has heard it.
+
+- **How it was judged.** Two classifiers trained on AudioSet, YAMNet and the Audio Spectrogram Transformer, scored WAV files of each sound. As controls, they gave recordings of real clapping from ESC-50 mostly applause or clapping, and real rain mostly rain.
+- **What set the knobs.** A search of 220 settings with YAMNet. One ring between 800 and 2400 Hz per clap beat two, and no echo beat an echo. The second classifier was not used in the search, and it agrees on the sizes that ship.
+- **Applause scores**, YAMNet over eight bakes, then the other over four: size 1 0.31 and 0.46, size 2 0.32 and 0.59, size 3 0.58 and 0.69, size 4 0.72 and 0.69. It is the top class for each. Rain and static stay at 0.01 or less with YAMNet.
+- **Loudness is set, not the peak.** Scaled by its loudest sample, one stray clap made size 2 quieter than size 1 in one test run. Each visit still bakes its own, and size 1 ran from 0.11 to 0.50 with YAMNet.
+- **What did not pass.** YAMNet called the murmur speech (0.61) and the "ohhh" a groan (0.29). The other called the murmur music (0.28) and the "ohhh" a sound effect (0.35), with groan at 0.02. Shouts mixed into the roar never raised cheering. The code for the murmur, the hush by the cup and the "ohhh" is at `4a5282d`, for someone who can listen.
+- `crowd-wav.mjs` writes each size to a WAV and prints its length, loudness and bands.
