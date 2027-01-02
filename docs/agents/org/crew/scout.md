@@ -13,7 +13,7 @@ New entries in that file's format, best first by the players each would send:
 - `url`: the public page with the rules, the form or the contact route. Never an email address. The file is public, and a test refuses one.
 - `rule`: the rule that decides whether and how we may post there, from their own page.
 - `by`: `agent` only for a form with no account, or a published address for pitches, where no rule bans automation. Everything else is `sunny`.
-- `recent`: something of theirs from the last three months, with its link and date, that our note can refer to.
+- `recent`: one line, `title (date): link`, for something of theirs from the last three months that our note can refer to.
 - `checked`: `opened` only if you opened the page yourself. If not, `search result only`.
 
 Then two lines on what you learned, and the places you ruled out and why, so nobody looks again.

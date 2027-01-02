@@ -54,6 +54,8 @@ One person, one reason, one link, written for them. You send it yourself. Nobody
 4. `node scripts/org/outreach.mjs check <id> <file>`, then `mail <id> <address> <file>`. The relay adds the postal address and the line on how to say no, which US law asks for, and mails an address once, ever. There is no second email from an agent: a nudge is Sunny's to send.
 5. Answers go to Sunny's inbox, which no agent reads. List each day's outlets in `From the studio`, so Sunny knows who might write.
 
+Brevo, which carries the mail, may add a pixel that counts opens. Never use or report who opened what.
+
 No cap on how many. New mail from a young domain lands in spam when it looks like a mailing, so spread them over the day's runs and never send two that read alike. If the relay says mail is not set up, keep the finished emails out of the repo, say so in `For Sunny`, and go on with the rest.
 
 Never put an email address, a reply, or anything a person told us in the repo, an issue or a PR. They are public.
