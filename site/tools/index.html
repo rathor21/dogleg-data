@@ -179,6 +179,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Gothic&amp;family=Libre+Franklin:wght@400;600;800&amp;display=swap">
 <link rel="stylesheet" href="../assets/css/dd.css">
+<link rel="stylesheet" href="../assets/css/games.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
@@ -211,19 +212,15 @@
   </div>
 </section>
 
-<section class="band is-rough is-tall" aria-labelledby="featured-h">
-  <div class="wrap duo is-beside is-game">
-    <div>
-      <h2 id="featured-h">A daily putting game on real greens</h2>
-      <p class="lead" data-today="status">Pull back and let go to putt nine greens. Find out what handicap you putt like, then blame the putter.</p>
-      <dl class="sign">
-        <div><dt>Today's course</dt><dd><b data-today="course">New each day</b><span data-today="city">Nine courses on Saturday</span></dd></div>
-      </dl>
-      <p><a class="btn is-green is-big" href="../nine-greens/" data-today="next">Play the putting game</a></p>
-      <p class="note">Nine Greens is free. No sign-up. Your first round each day counts.</p>
-    </div>
-    <a class="shot" href="../nine-greens/" tabindex="-1" aria-hidden="true"><img src="../nine-greens/view.webp" width="1376" height="742" alt=""><span class="btn is-green">Play the game</span></a>
-  </div>
+<section class="marquee is-short" aria-labelledby="game-h">
+  <h2 id="game-h"><small>The daily putting game</small><span>Do you putt like</span> <span class="marquee-name"><b>Josh Allen?</b></span></h2>
+  <!-- today.js fills each data-today. The words here are true on any day. -->
+  <div class="stand" data-today="stand">Nine real greens a day. Free, no sign&#8209;up.</div>
+  <a class="scene" href="../nine-greens/" tabindex="-1" aria-hidden="true"><div>
+    <img src="../assets/img/games/green.webp" width="1440" height="1200" alt="" loading="lazy">
+    <svg viewBox="0 0 100 83.33"><path fill="none" stroke="#fff" stroke-width=".55" stroke-linecap="round" stroke-dasharray=".1 1.7" d="M50 49.9L48.79 42.71L48.20 37.88L47.96 34.44L47.93 31.87L48.02 29.89L48.19 28.32L48.41 27.07L48.65 26.05L48.90 25.21L49.14 24.5L49.38 23.92L49.59 23.44L49.79 23.05L50 22.69"/><ellipse cx="50" cy="22.8" rx="2.5" ry=".85" fill="#073a28"/><path fill="none" stroke="#fff" stroke-width=".3" d="M47.5 22.8a2.5.85 0 0 1 5 0"/><g class="flag"><path fill="#fbfbf6" d="M49.65 4.6h.7v18.2h-.7z"/><path class="cloth" fill="#f6b3c6" stroke="#073a28" stroke-width=".25" stroke-linejoin="round" d="M50.35 4.8q3.2 1.8 6.4.4t6.2.4l-2 3 2 3.4q-3-1.6-6.2-.2t-6.4-.3z"/></g></svg>
+    <i></i></div><span class="btn is-pink">Play</span></a>
+  <a class="go-big" href="../nine-greens/" data-today="next">Play now</a>
 </section>
 
 <section class="band is-first">

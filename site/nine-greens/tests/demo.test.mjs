@@ -51,5 +51,6 @@ test("the button on the home page goes to the next game with no score", () => {
   assert.equal(nextGame({ putts: 16 }).go, "?m=famous");
   assert.equal(nextGame({ putts: 16, famous: true }).go, "?m=major");
   assert.equal(nextGame({ putts: 16 }, false).go, "?m=major");
-  assert.deepEqual(nextGame({ putts: 16, famous: true, major: true }), { next: "See my card" });
+  assert.deepEqual(nextGame({ putts: 16, famous: true, major: true }), { next: "Play Sudden Death", go: "?m=sudden" });
+  assert.equal(nextGame({ under: { regular: 4 } }).next, "Finish your nine");
 });
