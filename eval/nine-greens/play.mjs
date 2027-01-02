@@ -739,7 +739,7 @@ add("no words over a putt give the aim away", async (is) => {
     const said = [];
     for (const css of ["#say", "#putt", "#settings", "#call", "#status", "#tale", "#tag"]) said.push((await v.text(css)).replace(/, 1 left/, ""));
     is(!SIDE.test(said.join(" ")), `${query}hole ${k + 1}: "${said.join(" ").match(SIDE)?.[0]}" in "${said.filter((w) => SIDE.test(w)).join(" ")}"`);
-    is(said[5] || /ft (▲ \d+ in|▼ \d+ in|Flat)/.test(said[1]), `hole ${k + 1} says ${said[1]}`); // a famous putt's story covers it
+    is(said[5] || /ft ((Gentle|Medium|Steep|Severe)? ?[▲▼] \d+ in|Flat|Sidehill)/.test(said[1]), `hole ${k + 1} says ${said[1]}`); // a famous putt's story covers it
   }
   is.faults.push(...v.errors);
   await v.close();

@@ -138,7 +138,7 @@ await page.mouse.move(2, 2);
 await page.mouse.up();
 if (!await isOpen(page)) bad("a drag out of the box closes it");
 
-for (const [query, from] of [["?r=212121221", "#result [data-room]"], ["#yours", null]]) {
+for (const [query, from] of [["?r=212121221", "#result .lead-row [data-room]"], ["#yours", null]]) {
   const result = await site.open(`nine-greens/${query}`, 390, player);
   await ready(result);
   if (from) for (const [width, height] of SIZES) {

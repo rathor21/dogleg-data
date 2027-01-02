@@ -33,7 +33,7 @@ export function showRun({ made, best, isBest, dare, seed, day, open, pull, green
   showRunNote("");
   $("run-made").textContent = String(made);
   $("run-unit").textContent = "in a row";
-  const news = isBest && before > 0; // a first run is always the best so far
+  const news = isBest && (before > 0 || made > 2); // a first run of one is no news
   $("run-best").textContent = news ? "New best!" : `Best: ${best}`;
   $("run-best").classList.toggle("is-quiet", !news);
   $("run-said").textContent = said(made);

@@ -22,7 +22,7 @@ const FAULTS = [
   ["a gimme from 4 feet", "held sideways", "play.js", /left <= (GIMME_FT|gimmeFt) \* FT/, "left <= 4 * FT"],
   ["a gimme in The Major", "none in The Major", "play.js", /left <= gimmeFt \* FT \? gimmeFt : 0/, "left <= 2 * FT ? 2 : 0"],
   ["the help names a side", "no words over a putt", "view.js", /return caddie\(ft, riseIn\);/, 'return "It breaks to the left.";'],
-  ["the putt reads its side", "no words over a putt", "view.js", /: "Flat", \/\/ the height/, ': "Flat, breaks right", // the height'],
+  ["the putt reads its side", "no words over a putt", "view.js", /"Sidehill" : "Flat"/, '"Breaks right" : "Flat"'],
   ["an old level is worked out again", "old rounds in the record", "memory.js", /\.\.\.kept, rounds, done,/, "before: kept.before, list: kept.list.map((e) => (e.h === null ? e : { ...e, h: rankOf(e.m, sum(e.s) + 1, null) })), rounds, done,"],
   ["a past day's round counts", "link to the day before", "play.js", /const live = \(\) => day === today && /, "const live = () => "],
   ["storage is trusted to work", "blocked storage", "memory.js", /try \{ text = localStorage\.getItem\(KEY\); \} catch \{ return undefined; \}/, "text = localStorage.getItem(KEY);"],

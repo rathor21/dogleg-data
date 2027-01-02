@@ -68,7 +68,7 @@ async function run(size, makes, { keep = played, service = null } = {}) {
   await shot(v, `${name}-board`);
   is("the tile", await v.words("#run-made") === String(makes), await v.words("#run-made"));
   is("against the friend", await v.text("#run-duel") === S.versus(makes, 3), await v.text("#run-duel"));
-  is("the best", await v.text("#run-best") === (makes ? "New best!" : "Best: 0"), await v.text("#run-best"));
+  is("the best", await v.text("#run-best") === (makes > 2 ? "New best!" : `Best: ${makes}`), await v.text("#run-best"));
   const pro = S.inARow("tour");
   is("where it ended, and a Tour pro beside it", await v.text("#run-how") === `Out from ${S.LADDER[makes]} feet. A Tour pro makes ${Math.floor(pro)} or ${Math.ceil(pro)}.`, await v.text("#run-how"));
   if (v.height > 600) is("the ladder", await v.page.$$eval("#run-ladder li", (all) => all.map((li) => `${li.textContent}${li.classList.contains("is-one") ? "+" : "-"}`).join(" ")) === [...S.LADDER.slice(0, makes).map((ft) => `1${ft}′+`), `✕${S.LADDER[makes]}′-`].join(" "), await v.text("#run-ladder"));
