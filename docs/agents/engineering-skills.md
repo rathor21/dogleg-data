@@ -5,7 +5,7 @@
 | Moment | Who | Read | What it changes here |
 |---|---|---|---|
 | Any coding | everyone | `poteto-mode` | See [Coding in poteto mode](#coding-in-poteto-mode). |
-| Work that splits, or a hard part worth several attempts | everyone | `swarm` | See [Swarms](#swarms). |
+| Work that splits, or a hard part worth several attempts | conductor, evaluator, publisher | `swarm` | See [Swarms](#swarms). |
 | Before any PR goes to the gate | conductor | `principle-prove-it-works` | Run `node scripts/org/check.mjs <slug> --queue` and paste its output in `NOTES.md`. A check that did not run is not a pass. |
 | A bug, a failed test, a failed gate check | builder | `principle-fix-root-causes` | Name the first wrong step in `NOTES.md`, then fix that step in every place that has it. |
 | The same gate check fails twice on one tool | conductor, builder | `principle-attack-the-premise` | Write the premise both fixes shared, and the test that could prove it false, before attempt three. |
@@ -16,14 +16,16 @@
 | A tool passes its gate | conductor | `reflect` | At most three lessons go to the [playbook](playbook.md), each with an evidence link, in the next PR. |
 | A playbook lesson happens a second time | conductor | `principle-encode-lessons-in-structure`, `correct` | Turn the lesson into a check in `scripts/org/`, show that it fails on the past mistake, and delete the lesson. |
 
+**Before any change to a game**, whoever makes it reads [game-rules.md](../design/game-rules.md). It decides what is on the screen.
+
 ## Coding in poteto mode
 
-Sunny's order, 2027-01-02. Every change to code, tests, scripts, or a page's markup and styles is made in poteto mode, by the three agents, by their crew, and in any other session on this repo. A change to words, data files, posts or docs alone does not need it, and neither does running the gate.
+Sunny's order, 2027-01-02. Every change to code, tests, scripts, or a page's markup and styles is made in poteto mode, by every agent, by its crew, and in any other session on this repo. A change to words, data files, posts or docs alone does not need it, and neither does running the gate.
 
 1. Before the first edit, read [the adapter](pstack/docs/harness/claude-code.md) and [poteto-mode](pstack/skills/poteto-mode/SKILL.md). Read them by path: the Skill tool refuses both `poteto-mode` and `swarm`.
 2. Open the playbook that fits in `pstack/skills/poteto-mode/playbooks/`: Feature, Bug fix, Refactoring, Perf issue, Visual parity or another. Put its steps on your list.
 3. Read a principle's file before you apply it, and name in `NOTES.md` or the PR which one shaped a decision.
-4. Start every agent that codes as `general-purpose` with a first line of `Read <absolute path>/docs/agents/pstack/skills/poteto-mode/worker.md before anything else.` Then `SKILL.md` beside it, its crew brief, the goal, the task, and every check it has to pass. `worker.md` holds an agent to the checks in its brief and no others, so a check you leave out does not run.
+4. Start every agent that codes as `general-purpose` with a first line of `Read <absolute path>/docs/agents/pstack/skills/poteto-mode/worker.md before anything else.` Then `SKILL.md` beside it, the two paragraphs in `CLAUDE.md` under "How we work", its crew brief, the goal, the task, and every check it has to pass. `worker.md` holds an agent to the checks in its brief and no others, so a check you leave out does not run.
 
 Where poteto mode and this repo differ, this repo wins:
 
@@ -46,7 +48,7 @@ Where poteto mode and this repo differ, this repo wins:
 
 ## Swarms
 
-The three agents may run [swarm](pstack/skills/swarm/SKILL.md) (Sunny, 2027-01-02). `arena` and `interrogate` start agents the same way, so these limits cover all three.
+The conductor, the evaluator and the publisher may run [swarm](pstack/skills/swarm/SKILL.md) (Sunny, 2027-01-02). The game director keeps its own limit of two subagents, one at a time. `arena` and `interrogate` start agents the same way, so these limits cover all three.
 
 1. **When.** The work splits into slices that share no file, or a hard part deserves several attempts side by side. For a small fix one builder is faster.
 2. **Size.** Eight workers at work at once, at most. They do not count toward the conductor's five crew runs. Workers start no agents of their own. In a session Sunny runs, Sunny may set another number.

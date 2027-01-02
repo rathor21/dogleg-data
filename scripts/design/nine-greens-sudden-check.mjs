@@ -8,7 +8,7 @@
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { KEY, flag, memoryOf, model, openBrowser, player, roundOf, sleep } from "../../eval/nine-greens/page.mjs";
+import { KEY, flag, memoryOf, model, openBrowser, player, roundOf, shareBox, sleep } from "../../eval/nine-greens/page.mjs";
 
 const root = resolve(flag("root", new URL("../..", import.meta.url).pathname)), out = flag("out"), view = flag("view") ? `&view=${flag("view")}` : "";
 if (out) mkdirSync(out, { recursive: true });
@@ -75,7 +75,10 @@ async function run(size, makes, { keep = played, service = null } = {}) {
   const kept = await v.kept(), copy = await v.page.$eval("#run-dare", (b) => b.dataset.copy);
   is("the best is kept", kept.sudden === makes, kept.sudden);
   is("the record and the rounds are left alone", kept.list.length === keep.list.length && !Object.keys(kept.rounds).length, kept.rounds);
-  is("the dare holds the same putts", copy.endsWith(makes ? `?m=sudden&d=${DAY}&s=${SEED}&b=${makes}` : "?m=sudden"), copy); // a run of none dares nobody
+  is("the dare holds the same putts", (makes ? new RegExp(`\\?m=sudden&d=${DAY}&s=${SEED}&b=${makes}&p=[0-9A-Za-z]{6}$`) : /\?m=sudden$/).test(copy), copy); // a run of none dares nobody
+  const box = await shareBox(v, "#run-dare"), link = copy.split("\n").at(-1);
+  is("the share box has the run's picture", box.picture === 1350, box);
+  is("every app gets the dare", box.messages.endsWith(copy) && box.story.link === link && !box.story.note && (!v.touch || box.messenger === `fb-messenger://share/?link=${link}`), box);
   if (service) is("nothing goes to the score service", !v.sent.some((s) => s.path === "/round" && s.body.day === DAY), v.sent);
   await v.press("#run-again");
   await v.until(["aim"]);
@@ -93,9 +96,20 @@ async function run(size, makes, { keep = played, service = null } = {}) {
 
 /** Who sees which button, and a run nobody dared. */
 async function doors() {
+  const names = (v) => v.page.$$eval("#modes button", (all) => all.filter((b) => b.getClientRects().length).map((b) => b.dataset.mode).join());
+  await Promise.all([["phone", false, "", "regular,famous,major,sudden"], ["phone", false, "?m=practice", "regular,famous,major,sudden"], ["phone", true, "", "regular,famous,major,sudden"],
+    ["landscape", false, "", "regular,famous,major,sudden"], ["tablet", false, "", "regular,famous,major,practice,sudden"], ["desktop", false, "", "regular,famous,major,practice,sudden"], ["desktop", true, "", "regular,famous,major,sudden"], ["desktop", true, "?m=practice", "regular,famous,major,practice,sudden"]].map(async ([size, practiced, query, want]) => {
+    const v = await site.visitor({ size, day: DAY, kept: memoryOf({ practiced }) });
+    await v.open(query);
+    check(`${size}, ${practiced ? "taught" : "new"}, "${query}": the row of games`, await names(v) === want, await names(v));
+    if (!practiced && !query) check(`${size}, a new player is offered the tutorial under the green`, /Take the tutorial/.test(await v.text("#first")), await v.text("#first"));
+    await v.close();
+  }));
   const fresh = await site.visitor({ day: DAY, kept: memoryOf({ practiced: false }) });
   await fresh.open();
-  check("a new player has the tutorial", /Tutorial/.test(await fresh.text("#modes")) && !/Sudden/.test(await fresh.text("#modes")), await fresh.text("#modes"));
+  await fresh.press('#modes [data-mode="sudden"]');
+  await fresh.until(["aim"]);
+  check("a new player's button opens a run", /^3 ft/.test(await fresh.text("#length")) && /[?&]m=sudden/.test(await fresh.page.evaluate(() => location.search)), await fresh.text("#length"));
   await fresh.open("?m=sudden&s=9999999&b=<b>&d=x");
   check("a bad link opens a plain run", /^Miss and you're out\./.test(await fresh.text("#status")), await fresh.text("#status"));
   check("a bad link, no errors", !fresh.errors.length, fresh.errors);

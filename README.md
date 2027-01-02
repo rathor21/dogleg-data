@@ -38,13 +38,14 @@ A number that comes from a model says "estimate" on the page. When I get one wro
 
 ## Agents build it
 
-Three Claude agents run in the cloud on a schedule.
+Four Claude agents run in the cloud on a schedule.
 
 - The [conductor](docs/agents/org/conductor.md) picks the next tool, writes the spec and directs five specialists: a researcher, a builder, a writer, an artist and a search specialist. It cannot merge its own work.
 - The [evaluator](docs/agents/org/evaluator.md) writes the tests before the build starts and keeps a private set the builder never sees. It decides what merges, checks the live page four hours later and reverts what fails.
 - The [publisher](docs/agents/org/publisher.md) writes the posts on X and ranks the next ideas by demand. It cannot edit the site's code. It drafted this README.
+- The [game director](docs/agents/org/director.md) plays [Nine Greens](https://doglegdata.com/nine-greens/), studies other games and decides what to build next in it. It cannot build or merge.
 
-I set the goals, the budget and the design. I also post on LinkedIn myself, and I send any comment the publisher writes for someone else's X post. One label on a GitHub issue stops all three agents. [Read their rules](docs/agents/org/README.md) or [follow one tool from idea to live](https://github.com/rathor21/dogleg-data/issues/156).
+I set the goals, the budget and the design. I also post on LinkedIn myself, and I send any comment the publisher writes for someone else's X post. One label on a GitHub issue stops all four agents. [Read their rules](docs/agents/org/README.md) or [follow one tool from idea to live](https://github.com/rathor21/dogleg-data/issues/156).
 
 ## What's in the repo
 

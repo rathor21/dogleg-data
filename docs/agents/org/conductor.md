@@ -38,7 +38,7 @@ If the `New tools` line in Org state says PAUSED, run `node scripts/org/org.mjs 
 
 Sunny sets the pause and can lift it early by editing the line. No agent sets it.
 
-The pause does not cover games, the issues labeled `game` (Sunny, 2026-12-29). Build a game Sunny asked for as item 1, through the same stages and the same gate.
+The pause does not cover games, the issues labeled `game` (Sunny, 2026-12-29). A game's spec and page follow [game-rules.md](../../design/game-rules.md), so leave out the question, answer and handicap outline that a tool's spec has. Build a game Sunny asked for as item 1, through the same stages and the same gate.
 
 ### Game issues you build
 

@@ -18,7 +18,7 @@ const root = resolve(flag("root", fileURLToPath(new URL("../..", import.meta.url
 const FAULTS = [
   ["the putt is kept when the ball stops, not at release", "reload in mid-roll", "play.js", /\n {2}else keep\(\);\n/, "\n  else setTimeout(keep, 60000);\n"],
   ["the page adds a putt", "held sideways", "play.js", /strokes = round\.strokes \+ 1;/, "strokes = round.strokes + 1 + (k === 4 ? 1 : 0);"],
-  ["the line turns more than the pull says", "round by touch on a tablet", "play.js", /hit\(\{ a, m \}\) \{/, "hit({ a, m }) {\n  a += 0.02;"],
+  ["the line turns more than the pull says", "round by touch on a tablet", "play.js", /function hit\(hand\) \{/, "function hit(hand) {\n  hand = { ...hand, a: hand.a + 0.02 };"],
   ["a gimme from 4 feet", "held sideways", "play.js", /left <= (GIMME_FT|gimmeFt) \* FT/, "left <= 4 * FT"],
   ["a gimme in The Major", "none in The Major", "play.js", /left <= gimmeFt \* FT \? gimmeFt : 0/, "left <= 2 * FT ? 2 : 0"],
   ["the help names a side", "no words over a putt", "view.js", /return READ;/, 'return "It breaks to the left.";'],
@@ -34,7 +34,7 @@ const FAULTS = [
   ["a famous putt's feet can break off its button", "each game with no score yet", "after.js", /V\.keep\(V\.puttLine\(putt\)\)/, "V.puttLine(putt)"],
   ["five more buttons", "12 controls", "index.html", /<button type="button" id="colors"/, `${'<button type="button">More</button>'.repeat(5)}<button type="button" id="colors"`],
   ["a hidden tab ends the putt", "hidden tab", "play.js", /if \(document\.hidden \|\| !calendar\) return;/, "if (document.hidden && calendar) { run++; return; }"],
-  ["turning the phone starts the hole again", "turning the phone", "play.js", /if \(scene\.resize\(\)\) /, "if (scene.resize() && phase === 'aim') { round.strokes = 0; round.ball = null; tee(); } else "],
+  ["turning the phone starts the hole again", "turning the phone", "play.js", /if \(!scene\.resize\(\)\) return;/, "if (!scene.resize()) return;\n  if (phase === 'aim') { round.strokes = 0; round.ball = null; return tee(); }"],
 ];
 // Faults for code that came with the easier rules.
 const NEW = [
@@ -70,7 +70,7 @@ const DEEP = [
   ["?view=2d is not heard", "the 2D view asked for", "gl/front.js", /off: view === "2d" \|\| level === 0/, "off: false"],
   ["the off switch does nothing", "off switch", "gl/front.js", /!GL_ON \|\| /, ""],
   ["it draws all the time", "only when something changes", "gl/view3d.js", /if \(dirty \|\| act\) render\(\);/, "render();"],
-  ["the camera moves with less motion asked for", "reduced motion", "gl/view3d.js", /if \(!plan\) copyCam\(cam, home\);/, "if (!plan) { copyCam(cam, home); cam.eye[2] += Math.random(); }"],
+  ["the camera moves with less motion asked for", "reduced motion", "gl/view3d.js", /if \(!plan && !back\) copyCam\(cam, home\);/, "if (!plan && !back) { copyCam(cam, home); cam.eye[2] += Math.random(); }"],
 ];
 
 const only = flag("only", ""), deep = process.argv.includes("--deep"), DEEP3D = fileURLToPath(new URL("green3d.mjs", import.meta.url));

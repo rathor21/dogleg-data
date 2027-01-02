@@ -98,14 +98,59 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - "Show the line" is the **Start line hint**. It says "1 time use", then "Used this round", and stands apart from the switches. Colors and Grid carry a switch that shows on or off.
 - The result has "Replay these, for fun" as a button under the share button, then a button for each of today's other games that is open and has no score yet. The result of another day offers today's games the same way.
 
+**Proposed 2027-01-02, for the evaluator to accept or change**: slopes a player can see, asked for by Sunny.
+
+- The tile keeps its words, "Downhill 6 in", and gains a gauge: 1 to 4 arrows by the steps of `arrows`, from the rise over the length, with Gentle, Medium, Steep or Severe. A putt that names any inches has one arrow at least, and a level one has no gauge. It stands in every mode, as the rise does.
+- The arrows on the green have a color for each step. Their number, their place and the count in "Read a green" stay as they were.
+- On a putt of 2.9 m or more, `walk` takes the view to 1.3 m before the hole and back. A pull on the way is no putt. A player's first putt does not offer it, and The Major does.
+- `green-map` shows the putt and not the whole green, which is small in its corner. `side-map`, the putt from the side, takes the place of `hole-map`. The small map has arrows, except in The Major.
+- Unchanged: no word on the page says what a putt plays like, which way it breaks or where to aim. The first screen has 12 controls at most, with the trophy room.
+- The checks: `site/nine-greens/tests/slopes.test.mjs` and `scripts/design/nine-greens-slopes-check.mjs`.
+
+**Proposed 2027-01-02, for the evaluator to accept or change**: a clip of the best putt ([#286](https://github.com/rathor21/dogleg-data/issues/286)).
+
+- A finished nine, Major or famous putt has "Share my best putt" under the share button. It is the longest first putt that went in, or the one that stopped nearest the hole when none did. A replay never takes the place of the round that counts.
+- The button shows only where the browser encodes H.264, and only for a round whose first putts this browser kept. An example round has none.
+- The file is an MP4 of 1080 by 1350 at 30 frames a second, without sound. The browser makes it and nothing is uploaded. It goes out through the share sheet with the friend's link, or is saved where there is none.
+- The words say how the putt ended only after the ball has stopped. The box says that the clip shows how the putt breaks.
+- A clip sent or saved counts as a share named `clip`. Opening the box does not.
+- The checks: `site/nine-greens/tests/clip.test.mjs` and `scripts/design/nine-greens-clip-check.mjs`.
+
+**Proposed 2027-01-02, for the evaluator to accept or change**: see a friend's ball ([#285](https://github.com/rathor21/dogleg-data/issues/285)).
+
+- A shared link of a round takes `&p=` after `c`: six letters and digits for the first putt of each hole, its line from the cup and its distance. `000000` is a putt the browser did not keep, and with none kept there is no `p`. A Sudden Death link takes one, the putt that missed. `share_link`, `share_text` and `state_from_url` do not change: the page adds `p` and reads it on its own.
+- The page hits the putt as `p` would give it back, so a link holds the putt that was rolled. That moves an aim by 0.3 mm on a 12 meter putt.
+- After the player's first putt on a hole, and never before it, the line over the sign says "Your friend holed this one." or "Your friend left it 2 ft 3 in away.", and the view goes back behind the spot with both balls on it. With reduced motion it does not move. Holing the famous 9th in one keeps its fireworks, and the line alone says how the friend did.
+- A `p` of the wrong length, with other signs, or with a putt that ends another way than `c` says shows nothing. A link without `p` works as before.
+- The score service gets none of this. The fold on friends' links says what a link holds.
+- The checks: `site/nine-greens/tests/theirs.test.mjs` and `scripts/design/nine-greens-friend-check.mjs`.
+
+**Proposed 2027-01-02, for the evaluator to accept or change**: play any nine from the past ([#284](https://github.com/rathor21/dogleg-data/issues/284)).
+
+- Every nine from the first day to yesterday is two taps from a result: "Pick an older nine" opens the fold `older`, and a row opens the nine. The games page has the same list. Each row gives the course, the day, and the putts where this browser knows them, or "Play".
+- With more than seven nines the list offers a choice of course.
+- None of them counts: the list of rounds, the streak and the service stay as they were. The first screen has no new control. On the first day there is no list.
+- The checks: `site/nine-greens/tests/older.test.mjs` and `scripts/design/nine-greens-older-check.mjs`.
+
 **Proposed 2027-01-02, for the evaluator to accept or change**: Sudden Death, [SPEC_4.md](SPEC_4.md), under Sunny's order that the game comes first.
 
 - `?m=sudden` opens a run: putts of 3, 4, 5 feet and on to 30, no gimmes, no hint, and one miss ends it. `&d=`, `&s=` (1 to 999999) and `&b=` (1 to 28) together name a friend's run, and the same three deal the same putts in every browser. Any of them missing, out of range or from a day later than tomorrow gives a plain run.
 - A run is kept nowhere but as the longest one, `sudden` in the browser's memory. It sends nothing to the score service, and leaves the list, the rounds, the streak and today's nine as they were.
 - The average runs of real golfers are in `results/sudden.csv`, and the board calls them estimates and says that the game is easier than a real green.
-- The row of games has four buttons for everyone: the tutorial for a player with no finished round and no tutorial, Sudden Death for the rest.
+- The row of games has today's nine, the famous putt, The Major and Sudden Death for everyone. On a tablet or a laptop (wider than 620 px and taller than 480 px) it also has the tutorial, for a player with no finished round and no tutorial.
 - `/tally` takes `sudden start` and `sudden 1` to `sudden 9`. Until the counter's Worker is deployed again, it drops those and keeps the rest.
 - The checks: `site/nine-greens/tests/sudden.test.mjs` and `scripts/design/nine-greens-sudden-check.mjs`.
+
+**Proposed 2027-01-02, for the evaluator to accept or change**: no luck in a putt ([#283](https://github.com/rathor21/dogleg-data/issues/283)).
+
+- On one putt under one row of rules, the same line and distance give the same roll, in every browser and both views, to the millimeter. No random call enters the pull, the roll, the playback or what they load.
+- How to play and the games page say so. They say "the same line and distance", since the same thumb travel reaches another distance on a screen of another height.
+- The checks: `site/nine-greens/tests/luck.test.mjs` and `scripts/design/nine-greens-luck-check.mjs`.
+
+**Proposed 2027-01-02, for the evaluator to accept or change**: the red word leaves the green ([#299](https://github.com/rathor21/dogleg-data/issues/299)).
+
+- While the word shows, it covers neither the ball, the hole, the last foot of the putt, the button nor the help. It stays on the screen, and nothing moves when it goes.
+- The check: `scripts/design/nine-greens-word-check.mjs`.
 
 **Accepted by the evaluator, 2027-01-01, asked for by Sunny**: more players should find and play the other games.
 
@@ -114,6 +159,18 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - **The ghost thumb** (`demo.js`) shows the pull before the first putt of a player who has never finished a nine or the tutorial. It is no putt, and nothing is saved or counted. A touch or a key ends it. It comes back 2.6 seconds after one that made no putt. Reduced motion leaves it out.
 - **The next color.** Under the streak: "Play 2 more days in a row to open the yellow ball and flag." Gone when every color is open.
 - **Hat Trick**, a badge for all three games on one day.
+
+**Amended 2027-01-02, asked for by Sunny, for the evaluator to accept or change**: the page gives less away and says things once.
+
+- The search answers under the folds are gone. They repeated "The levels, and what real golfers take", which keeps both tables. The `abstract` in the JSON-LD stays.
+- The list of golfers a level can match is gone. The result still names one golfer, the handicap and who says so. How the match works is in "Where the numbers come from", with no names.
+- The list of famous putts is gone, since it said how each one breaks. "Where the greens come from" says the ball and hole spots are ours, set from reports. `placed` stays in `famous.json` and is not printed.
+- The check: `site/nine-greens/tests/giveaways.test.mjs`.
+- The record, the badges and the collection left the band under the game for the **trophy room**, a box that a button on the green opens in every game, and one on each result. `#yours` in the address opens it. Opening it changes nothing in the round under it.
+- A tenth badge, `green-jacket`, is earned with every other badge on offer. Like the others it is worked out from the list of rounds and stored nowhere.
+- The record adds the longest run of Sudden Death, which stays in this browser.
+- The collection names only the famous putts the player has met, and says how many are still to come.
+- The check: `scripts/design/nine-greens-room-check.mjs`.
 
 ## Corrections to the spec
 
@@ -442,11 +499,11 @@ The spec's "Page outline", "How a round goes" and "The result" stand. The gate a
 7. Reduced motion: no camera move in either view, arrows still, ball straight to its finish, and the line still follows the pull.
 8. Storage blocked: the game plays and forgets.
 9. Before the calendar's first day the page shows the first day. On a Saturday the course line, the result and the share text all speak of the mix.
-10. Without JavaScript: the question, a plain sentence and the table of putts for handicaps 0 to 30.
+10. Without JavaScript: the question, a plain sentence and the table of putts for handicaps 0 to 30, in its fold.
 11. The first-screen limit of 12 controls holds in play, after a round, in The Major and in Practice. The row of help holds the switch for cups or inches. After a hole, "Next hole" is on the green and on the first screen at every size.
 12. On the day a row of rules starts, from row 2 on, scores from both games can sit in the service's totals. So for that day the page shows no rank line, no chart of everyone's putts, no one-putt counts on the card and no "Top N%" in the share text, in every mode. The round still counts, goes out once with the same fields and joins the streak. The day after, all of it is back. A friend's card still compares putts, on any day.
 
-What the page must say: the slopes are an estimate from a survey with 1 m steps; the hole locations are ours; the ground is drawn 2.5 times steeper; what is sent, beside the rank, with the switch; the credits and the license link; "Not connected with any golf course." What it must never say: that the game measures real putting, what the reader's handicap is ("your handicap is 12", "you are a 12"), that the scale comes from data on golfers, that a rank is data on real golf, or what a putt plays like. In play the rise reads "Uphill 3 in", "Downhill 4 in", "Level", or "Level" with the side it breaks to. Practice may say where to pull the dot and why.
+What the page must say: the slopes are an estimate from a survey with 1 m steps; the hole locations are ours; the ground is drawn 2.5 times steeper; what is sent, beside the rank, with the switch; the credits and the license link; "Not connected with any golf course." What it must never say: which golfers a level can match, how a famous putt breaks before the player hits it, that the game measures real putting, what the reader's handicap is ("your handicap is 12", "you are a 12"), that the scale comes from data on golfers, that a rank is data on real golf, or what a putt plays like. In play the rise reads "Uphill 3 in", "Downhill 4 in", or "Level with the cup". Practice may say where to pull the dot and why.
 
 ## Hard checks at the gate
 

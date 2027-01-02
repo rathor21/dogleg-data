@@ -1,9 +1,11 @@
 ---
 name: redesign-page
-description: Move one Dogleg Data page to the scoreboard design. Use for any tool or article still on the old look, and as the build order for a new tool page.
+description: Move one Dogleg Data tool or article page to the scoreboard design. Use for any tool or article still on the old look, and as the build order for a new tool page. Not for games, which follow docs/design/game-rules.md.
 ---
 
 # Redesign a page
+
+For tools and articles. A game follows `docs/design/game-rules.md`.
 
 The strokes tool (`site/strokes-benchmark/`) is the worked example. Read `.impeccable.md` first, then that folder, then `docs/design/parts.html`.
 

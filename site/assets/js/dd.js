@@ -63,6 +63,7 @@
  *   <button data-copy="link" data-secret="g">   the same without g, which only some people should have
  *   <button data-copy="cite">            copies: Dogleg Data, "<h1>", doglegdata.com/<page>/
  *   <button data-copy="any other text">  copies that text
+ *   copy(text)                           the same for a page's own button. Returns a promise of true or false
  *
  * COUNTING, wired on every page that loads this file
  *   tally(event, detail)                 counts something only the page knows about. See tally.js.
@@ -376,7 +377,8 @@ const COPY = {
   cite: () => `Dogleg Data, "${document.querySelector("h1").innerText.replace(/\s+/g, " ").trim()}", ${SITE.replace("https://", "")}${pagePath()}`,
 };
 
-async function copy(text) {
+/** Puts words on the clipboard. True when they are there. Call it while the tap is being handled. */
+export async function copy(text) {
   try {
     await navigator.clipboard.writeText(text);
     return true;
@@ -385,7 +387,7 @@ async function copy(text) {
     const box = document.createElement("textarea");
     box.value = text;
     box.style.cssText = "position:fixed;top:0;opacity:0";
-    document.body.append(box);
+    ([...document.querySelectorAll("dialog[open]")].at(-1) ?? document.body).append(box); // an open dialog lets nothing outside it be selected
     box.select();
     const ok = document.execCommand?.("copy") ?? false;
     box.remove();

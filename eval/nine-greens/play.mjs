@@ -183,7 +183,7 @@ add("after a round: each game with no score yet", async (is) => {
   const w = await site.visitor({ day: NOW, still: true, kept: memoryOf({ practiced: false, list: [famous], rounds: { [`${NOW}:famous`]: rounds[`${NOW}:famous`] } }) });
   await w.open(q());
   is(/tutorial/.test(await w.text("#first")), "no tutorial for a player who has only hit the famous putt");
-  is(/Tutorial/.test(await w.text("#modes")) && !/Sudden/.test(await w.text("#modes")), `their row of games has "${await w.text("#modes")}"`);
+  is(/Sudden/.test(await w.text("#modes")), `their row of games has "${await w.text("#modes")}"`);
   is.faults.push(...w.errors);
   await w.close();
 });
@@ -644,10 +644,10 @@ add("no words over a putt give the aim away", async (is) => {
   is.faults.push(...v.errors);
   await v.close();
 });
-add("12 controls at most on the first screen, and each a thumb's size", async (is) => {
+for (const practiced of [true, false]) add(`12 controls at most on the first screen, and each a thumb's size${practiced ? "" : ", for a new player"}`, async (is) => {
   const most = [];
   for (const size of ["phone", "tablet", "desktop", "landscape"]) {
-    const v = await site.visitor({ size, day: NOW, still: true, kept: memoryOf() });
+    const v = await site.visitor({ size, day: NOW, still: true, kept: memoryOf({ practiced }) });
     for (const query of ["", "?r=2", "?r=212222122", "?m=practice", "?m=famous", "?m=famous&r=2", "?m=major&r=2", "?m=major&r=222222222"]) {
       await v.open(q(query));
       const seen = await v.page.evaluate(() => [...document.querySelectorAll("input:not([type=hidden]),select,button,[role=slider],[role=tab]")].filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => ({ r: e.getBoundingClientRect(), id: e.id || e.textContent.trim() })).filter(({ r }) => r.top < innerHeight && r.bottom > 0).map(({ r, id }) => ({ id, w: r.width, h: r.height })));

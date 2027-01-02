@@ -499,6 +499,17 @@ input[type="range"]::-moz-range-thumb { width: var(--knob); height: var(--knob);
 .fold > .fields, .fold > .data, .fold > .table-wrap, .fold > .seg, .fold > .btn { margin-bottom: 18px; }
 .fold > :last-child { margin-bottom: 24px; }
 
+/* The older nines of the game, from nine-greens/older.js: on its page and the games page. A week fits. A longer list scrolls, and half a row at its end shows that it does. */
+.older { max-width: 560px; }
+.older .field { margin-bottom: 14px; }
+.older ul { max-height: 456px; overflow-y: auto; margin: 0; padding: 0; list-style: none; background: #fff; border-block: 2px solid var(--g); color: var(--ink); }
+.older li + li { border-top: 1px solid var(--line); }
+.older a { display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 60px; padding: 8px 14px; color: inherit; font-size: 16px; line-height: 1.35; text-decoration: none; }
+.older b { display: block; font-weight: 800; }
+.older i { flex: none; color: var(--g); font-style: normal; font-weight: 800; white-space: nowrap; }
+.older a:focus-visible { outline-offset: -4px; box-shadow: none; }
+@media (hover: hover) { .older a:hover { background: var(--rough); } }
+
 /* ---------------------------------------------------------------- 9 tables */
 
 /* .table-wrap is a box that scrolls. Give it tabindex="0", role="region" and a label.

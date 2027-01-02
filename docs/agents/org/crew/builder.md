@@ -13,6 +13,8 @@
 
 ## Rules
 
+**Building a game?** [docs/design/game-rules.md](../../../design/game-rules.md) replaces the design rules below: few words, no math, no sources or estimate labels on screen, no folds of explanation under the game. The tests, parity, export, text size and accessibility rules still hold. A game's tables and search answers go on its How it works page.
+
 - Work in [poteto mode](../../engineering-skills.md#coding-in-poteto-mode). You are the one who writes the diff, so start no agents. Run `npm ci` first if `node_modules` is missing.
 - A spec or contract merged before 2026-12-22 describes the old page: hero art, S-numbers and MODELED tags beside every number. Its reference values and tests still bind. Its page notes give way to `.impeccable.md`.
 - One question, one answer, one picture on the first screen. The answer is one short sentence with one big number. Two or three supporting numbers go in white tiles under it (`.facts`), never inside a sentence. One plain line near them names the source.

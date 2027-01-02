@@ -12,7 +12,6 @@ const WEEKDAYS = ["Thursday", "Friday", "Saturday", "Sunday", "Monday", "Tuesday
 
 export const LOADING = "Loading today's greens.";
 export const EXAMPLE = "Example round. It does not count.";
-export const QUESTION = "What handicap do you putt like?";
 export const dayWords = (day) => `${MONTHS[+day.slice(4, 6) - 1]} ${+day.slice(6)}`;
 export const nth = (n) => `${n}${["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] ?? "th"}`;
 /** Numbers stay beside their unit: "8 ft", "Stimp 10". */
@@ -77,6 +76,15 @@ export function puttWords({ mode, ground, ball, cup, ft, rules = RULES[0] }) {
   };
 }
 
+/** How steep the climb or the fall is, by the steps of slopes.js. It says nothing of how far to hit it or where to aim. */
+export const STEEP = ["", "Gentle", "Medium", "Steep", "Severe"];
+
+/** The words with the picture from the side. `up` is meters from the ball to the cup. */
+export function sideWords(up) {
+  const inches = halfUp(Math.abs(up) / IN);
+  return `From the side, with the hill drawn taller. The hole is ${inches ? `${inches} in ${up > 0 ? "above" : "below"}` : "level with"} the ball.`;
+}
+
 /** The dot's own numbers: `aim` is where the line points, from cups.js, then how far the dot is from the ball and how far up or down. */
 export function tagText(ft, riseIn, aim) {
   const inches = halfUp(Math.abs(riseIn));
@@ -87,7 +95,9 @@ const HOW = (keys) => (keys ? "Drag back anywhere on the green and let go, or us
 
 const ARROWS = "The arrows point downhill.";
 /** The help over a putt. It never says which way the putt breaks or where to aim: working that out is the game. */
-const READ = `${ARROWS} Read the break, then pull back and let go.`;
+const READ = "Arrows point downhill, and orange is steep. Pull back and let go.";
+
+export const WALKING = "Drag up or down to look along the putt. Go back to the ball to hit it.";
 
 /** Where the line points, for a player who cannot see it. */
 export function aimSaid({ a, m }, ball, cup, unit) {
@@ -156,7 +166,7 @@ export function missSide(path, ball, cup, aimIn) {
   return Math.abs(right) < RH ? null : right > 0 === (way === "right") ? "low" : "high";
 }
 
-/** The word over the view when a ball stops. */
+/** The word under the view when a ball stops. */
 export function call({ holed, gimme, first, short, left, ft, side }) {
   if (holed) return first && ft >= 20 ? "Bomb!" : "In the hole";
   if (gimme) return "Gimme";
@@ -233,7 +243,7 @@ export function missLine(stops) {
 
 export const BEST = "Your fewest putts yet."; // in this game, under these rules
 export const unlockLine = (tint) => `You opened the ${tint.name.toLowerCase()} ball and flag. <a href="#tint-fold">Pick your color</a>`;
-export const badgeLine = (badges) => `New ${badges.length > 1 ? "badges" : "badge"}: ${badges.map((b) => b.name).join(", ")}. <a href="#badge-panel">See your badges</a>`;
+export const badgeLine = (badges) => `New ${badges.length > 1 ? "badges" : "badge"}: ${badges.map((b) => b.name).join(", ")}. <a href="#yours">See your badges</a>`;
 
 /** Why a finished round does not count, beside the result. `standing` is the putts of the one that does, `kept` when this browser can show it. */
 export function notCounted({ mode, day, today, standing, kept }) {
@@ -301,22 +311,6 @@ const isoWords = (iso) => `${MONTHS[+iso.slice(5, 7) - 1]} ${+iso.slice(8)}, ${i
 export function surveyTable(surveys) {
   const line = (s) => `<tr><th scope="row">${s.course}</th><td data-label="Survey" class="l">${s.dataset.replaceAll("_", " ")}</td><td data-label="Flown">${isoWords(s.flown)}</td></tr>`;
   return `<thead><tr><th scope="col">Course</th><th scope="col" class="l">Survey</th><th scope="col">Flown</th></tr></thead>\n<tbody>${surveys.map(line).join("\n")}</tbody>`;
-}
-
-const linked = (url, text) => `<a href="${url}">${text}</a>`;
-const site = (url) => new URL(url).hostname.replace(/^www\./, "");
-
-/** The golfers in people.js, best first, each with a source and a date. */
-export function golferTable(people) {
-  const source = (p) => `${linked(p.source, p.by === p.name ? "Own word" : p.by ?? "Ours, from DataGolf")}, ${MONTHS[+p.as_of.slice(5, 7) - 1].slice(0, 3)} ${p.as_of.slice(0, 4)}`;
-  const line = (p) => `<tr><th scope="row">${p.name}${p.known_for ? `<small>${p.known_for}</small>` : ""}</th>${td(`${p.basis === "estimate" ? "about " : ""}${p.hcp ? tile(p.hcp) : 0}<small>${source(p)}</small>`)}</tr>`;
-  return `<thead><tr><th scope="col">Golfer</th><th scope="col">Handicap, and who says so</th></tr></thead>\n<tbody>${[...people].sort((a, b) => a.hcp - b.hcp || a.name.localeCompare(b.name)).map(line).join("\n")}</tbody>`;
-}
-
-/** The famous putts, newest first: what we know, what we chose, when the green was surveyed, and who reported it. */
-export function famousList(putts, flown) {
-  const line = (p) => `<li><b>${p.player}, ${p.year} ${p.event}.</b> ${p.ft} feet for ${p.for} on the ${nth(p.hole)} at ${p.course}. ${p.placed} Survey flown ${isoWords(flown.get(p.id))}. Sources: ${p.sources.map((s) => linked(s.url, site(s.url))).join(", ")}.</li>`;
-  return [...putts].sort((a, b) => b.year - a.year || a.player.localeCompare(b.player)).map(line).join("\n");
 }
 
 // ---------------------------------------------------------------- the whole screen, for the checks

@@ -64,10 +64,10 @@ Hard checks, all of them, every PR:
 - `export.py` writes the committed `results/` files and parity fixture again, to within 1e-9 (`check.mjs` runs it in a copy).
 - axe-core reports no serious failures.
 - Pages render at phone, tablet, and laptop widths with no console errors, 1024 x 768, 1280 x 720 and 1366 x 768 included.
-- Prose passes the stop-slop rules, and the page follows `.impeccable.md`.
+- Prose passes the stop-slop rules, and the page follows `.impeccable.md`. A game follows `docs/design/game-rules.md` in its place, and passes `node scripts/design/game-rules-check.mjs`. Never fail a game for leaving a number, a source, an estimate label or an explanation off the screen: that is the rule. Fail it for putting one on.
 - `node scripts/design/measure.mjs site /tmp/measure.json <page> --gate` exits 0 for every changed page: no text under 14px, no sideways scroll, at most 12 controls on the first screen, no serious axe failure, no page errors. Run main's copy against the PR's `site/` folder.
 - Handicaps 0, 15 and 30 each print a number or a plain sentence saying we have no data, on every page that takes a handicap.
-- Each number a case marks "one tap away" is in the fold. Open the folds and look. The judge cannot see them.
+- Each number a tool's case marks "one tap away" is in the fold. Open the folds and look. The judge cannot see them.
 - The diff holds no credential, token, or holdout content.
 - `node scripts/org/check.mjs <slug> --queue` exits 0 for a tool, `--page <path>` for any other changed page. A PR that touches a file other tools load also passes `--models`. Exit 2 is a fail. Run main's copy of the script (`--root <the PR's checkout>`), so a PR cannot loosen its own check.
 - No change to `relay/x-post/` that widens what the publisher can post without a matching decision on the map.
