@@ -16,11 +16,14 @@ let front = null; // { said, blob } of the first screen of the box, for the way 
 let file = null, shown = "", opening = false, asked = 0;
 
 /** What "Share my score" shares from now on: { card, text, link }. With `answer`, for the friend who sent the link, the big button is that
- *  instead: another offer, or a function that runs on the tap. The score then has a quiet button under it. */
+ *  instead: another offer, or a function that runs on the tap. The score then has a quiet button under it, and the clip moves down beside that one. */
 export function setShare(next, answer = null) {
   score = next;
   lead = answer ?? next;
-  $("share-plain").hidden = !answer;
+  const clip = $("clip"), quiet = $("quiet-row");
+  quiet.hidden = !answer;
+  if (answer && clip.parentElement !== quiet) quiet.append(clip); // moved in the page and not by CSS, so the keyboard goes in the order of the screen
+  else if (!answer && clip.parentElement === quiet) $("share").after(clip);
   $("share-plain").dataset.copy = next.text;
   if (lead.text) $("share").dataset.copy = lead.text;
   else delete $("share").dataset.copy; // it sends nothing, so it is no share

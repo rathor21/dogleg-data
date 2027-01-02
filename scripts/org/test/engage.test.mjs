@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import { MAX_QUERY, MAX_WAITING, matchSent, mergeSlate, pagesFor, rankCandidates, readSlate, sendUrl, slateBody, slateProblems, topicQueries } from "../engage.mjs";
+import { MAX_QUERY, matchSent, mergeSlate, pagesFor, rankCandidates, readSlate, sendUrl, slateBody, slateProblems, topicQueries } from "../engage.mjs";
 import { BENCHMARKS, readQueue } from "../post.mjs";
 
 const list = JSON.parse(readFileSync(new URL("../../../docs/agents/x-watchlist.json", import.meta.url), "utf8"));
@@ -82,6 +82,11 @@ describe("rankCandidates", () => {
   it("reads a hyphen as a space", () => {
     assert.deepEqual(pagesFor("A Hole-In-One!", list.topics), ["016"]);
   });
+
+  it("sends somebody who wants a golf game to the game, and a golfer's own game nowhere", () => {
+    assert.deepEqual(pagesFor("Is there a Golf-Wordle or any daily golf game?", list.topics), ["023"]);
+    assert.deepEqual(pagesFor("My golf game is falling apart", list.topics), []);
+  });
 });
 
 describe("slateProblems", () => {
@@ -112,8 +117,21 @@ describe("slateProblems", () => {
     assert.deepEqual(problems({ entry: "016-05", text: "My model has a 15 handicap making one every 247 years. Buy the drinks now." }), []);
   });
 
-  it("refuses two items for one person", () => {
-    assert.deepEqual(slateProblems([item(), item({ target: "2135435225899688313", author: "AdamYoungGolf", text: "Pick it up fast.", entry: "none" })], queue, list.never), ["two items for adamyounggolf; one a day"]);
+  it("takes two posts by one person, and refuses two items for one post", () => {
+    const other = { text: "Pick it up fast.", entry: "none" };
+    const both = (over) => slateProblems([item(), item({ ...other, ...over })], queue, list.never);
+    assert.deepEqual(both({ target: "2135435225899688313" }), []);
+    for (const kind of ["comment", "quote", "answer"]) assert.deepEqual(both({ kind }), ["two items for post 2135435225899688312"]);
+  });
+
+  it("lets a comment link to us when the post asked for what we have", () => {
+    const text = "Nine greens a day, free. https://doglegdata.com/nine-greens/?utm_source=x&utm_campaign=asked";
+    const asked = { entry: "none", post: "Is there a daily golf game like Wordle?", asked: true };
+    assert.deepEqual(problems({ ...asked, text }), []);
+    assert.deepEqual(problems({ ...asked, asked: undefined, text }).filter((p) => p.includes("carries no link")).length, 1);
+    assert.deepEqual(problems({ ...asked, kind: "quote", text }).filter((p) => p.includes("carries no link")).length, 1);
+    assert.deepEqual(problems({ ...asked, text: "Try https://evil.example/golf" }), ["item 1: link not in the entry: https://evil.example/golf"]);
+    assert.deepEqual(problems({ entry: "016-05", asked: true, text: "My model has a 15 handicap making one every 247 years. Test it: doglegdata.com/hole-in-one/" }), []);
   });
 });
 
@@ -145,28 +163,36 @@ describe("the issue", () => {
     assert.equal(slateBody([item({ why: "@adamyounggolf on putts" })]).includes("@"), false);
   });
 
-  it("keeps one item a person, drops day-old posts and holds the newest at the cap", () => {
+  it("keeps one item a post and drops day-old posts", () => {
     const first = item();
-    assert.deepEqual(mergeSlate([first], [item({ target: "2135435225899688313" })], now), [first]);
+    assert.deepEqual(mergeSlate([first], [item({ text: "Another go." })], now), [first]);
     assert.deepEqual(mergeSlate([item({ posted_at: hoursAgo(25) })], [], now), []);
-    const many = Array.from({ length: MAX_WAITING + 2 }, (_, i) => item({ author: `golfer${i}`, posted_at: hoursAgo(i + 1) }));
-    assert.deepEqual(mergeSlate([], many, now).map((i) => i.author), many.slice(0, MAX_WAITING).map((i) => i.author));
   });
 
-  it("hides a sent item and still blocks a second comment to that person that day", () => {
-    const sent = item({ sent: "2135900000000000000" });
+  it("shows every fresh item: new ones first, in the order the publisher gave", () => {
+    const many = (from, count) => Array.from({ length: count }, (_, i) => item({ target: `21354352258996${from + i}`, posted_at: hoursAgo((i * 7) % 20) }));
+    const earlier = many(10000, 9), added = many(20000, 15), sent = item({ sent: "2135900000000000000" });
+    assert.deepEqual(mergeSlate([sent, ...earlier], added, now), [...added, ...earlier, sent]);
+    assert.equal(slateBody([...added, ...earlier, sent]).match(/^### /gm).length, 24);
+  });
+
+  it("hides a sent item and still blocks a second comment on that post", () => {
+    const sent = item({ sent: "2135900000000000000" }), next = item({ target: "2135435225899688313" });
     assert.match(slateBody([sent]), /Nothing waiting/);
-    assert.deepEqual(mergeSlate([sent], [item({ target: "2135435225899688313" })], now), [sent]);
+    assert.deepEqual(mergeSlate([sent], [item({ text: "Another go." })], now), [sent]);
+    assert.deepEqual(mergeSlate([sent], [next], now), [next, sent]); // the same person, another post
+  });
+
+  it("points a phone at the page that sends with one tap", () => {
+    assert.match(slateBody([item()]), /https:\/\/relay\.doglegdata\.com\/send/);
   });
 });
 
 describe("an answer to someone who replied to us", () => {
   const reply = item({ kind: "answer", target: "2135435225899688313", posted_at: hoursAgo(1) });
 
-  it("waits even when that person had a comment today, once per reply", () => {
-    const sent = item({ sent: "2135900000000000000" });
-    assert.deepEqual(mergeSlate([sent], [reply, reply], now), [reply, sent]);
-    assert.deepEqual(slateProblems([item(), { ...reply, text: "Pick it up fast.", entry: "none" }], queue, list.never), []);
+  it("goes up once per reply", () => {
+    assert.deepEqual(mergeSlate([], [reply, reply], now), [reply]);
   });
 
   it("may carry its entry's link and no other", () => {

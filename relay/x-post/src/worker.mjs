@@ -1,13 +1,16 @@
-// X posting relay for the Dogleg Data publisher task.
+// X posting and mail relay for the Dogleg Data publisher task.
 //
 // The publisher holds one fixed bearer token for this Worker and no X key.
 // The Worker holds the X OAuth 2.0 client, keeps the rotating refresh token
-// in KV, and enforces the posting rules from issue 46 before calling X.
+// in KV, and enforces the posting rules from issue 46 before calling X. It holds
+// the Brevo key and Sunny's postal address for /mail the same way.
 //
 // Routes
-//   GET  /health          relay token   state, counts, caps
+//   GET  /health          relay token   state and today's counts
 //   POST /post            relay token   { text, image_base64?, alt_text? }, or a form with text and video
 //   POST /reply           relay token   { in_reply_to, text }
+//   POST /mail            relay or mail token   { to, subject, text, target }, one email to one person
+//   GET  /send            open          the page where Sunny sends comments, one tap each (send-page.mjs)
 //   GET  /metrics?ids=    relay token   owner metrics for the account's posts
 //   GET  /traffic/visits  relay token   the site's visits, read by workers/tally/
 //   GET  /traffic/report  relay token   the counter's report, read by workers/tally/
@@ -15,18 +18,22 @@
 //   GET  /oauth/callback  state param   X redirects here
 
 import {
+  buildMail,
   checkAltText,
-  checkCaps,
   checkEngagement,
   checkImage,
+  checkMail,
   checkText,
   checkVideo,
   MAX_VIDEO_BYTES,
   parseCap,
   parseList,
+  withoutAddresses,
 } from "./policy.mjs";
+import { sendPage } from "./send-page.mjs";
 
 const X_API = "https://api.x.com";
+const BREVO_MAIL = "https://api.brevo.com/v3/smtp/email";
 const X_AUTHORIZE = "https://x.com/i/oauth2/authorize";
 const SCOPES = "tweet.read tweet.write users.read media offline.access";
 const TOKENS_KEY = "x:tokens";
@@ -51,6 +58,10 @@ export default {
       if (url.pathname === "/reply" && request.method === "POST") {
         return (await rejectUnlessToken(request, env.RELAY_TOKEN)) ?? (await replyTo(request, env));
       }
+      if (url.pathname === "/mail" && request.method === "POST") {
+        return (await rejectUnlessToken(request, env.RELAY_TOKEN, env.MAIL_TOKEN)) ?? (await mail(request, env));
+      }
+      if (url.pathname === "/send" && request.method === "GET") return sendPage();
       if (url.pathname === "/metrics" && request.method === "GET") {
         return (await rejectUnlessToken(request, env.RELAY_TOKEN)) ?? (await metrics(url, env));
       }
@@ -90,9 +101,6 @@ function json(status, body) {
 function config(env) {
   return {
     username: String(env.ALLOWED_USERNAME ?? "").toLowerCase(),
-    postCap: parseCap(env.DAILY_POST_CAP, 3),
-    replyCap: parseCap(env.DAILY_REPLY_CAP, 10),
-    linkCap: parseCap(env.DAILY_LINK_CAP, 1),
     maxMentions: parseCap(env.MAX_MENTIONS, 1),
     linkHosts: parseList(env.LINK_HOSTS),
     // Anything but the exact string "false" keeps the relay from posting.
@@ -120,10 +128,11 @@ async function sameSecret(given, expected) {
   return diff === 0;
 }
 
-async function rejectUnlessToken(request, expected) {
+async function rejectUnlessToken(request, ...accepted) {
   const header = request.headers.get("authorization") ?? "";
   const given = header.startsWith("Bearer ") ? header.slice(7) : "";
-  return (await sameSecret(given, expected)) ? null : json(401, { error: "unauthorized" });
+  const matches = await Promise.all(accepted.map((expected) => sameSecret(given, expected)));
+  return matches.includes(true) ? null : json(401, { error: "unauthorized" });
 }
 
 // ---------- X OAuth 2.0 ----------
@@ -286,12 +295,22 @@ function today() {
 }
 
 async function readCounts(env, day) {
-  // A count saved before replies had their own cap holds no `replies`.
-  return { posts: 0, replies: 0, links: 0, ...(await env.STATE.get(`count:${day}`, "json")) };
+  return { posts: 0, replies: 0, links: 0, mails: 0, ...(await env.STATE.get(`count:${day}`, "json")) };
 }
 
-async function writeCounts(env, day, counts) {
-  await env.STATE.put(`count:${day}`, JSON.stringify(counts), { expirationTtl: COUNT_TTL_SECONDS });
+// Counts what went out, for /health alone: a count holds nothing back. KV has no
+// atomic add, so two sends in one second can count as one. What went out stays
+// out, so a count KV refuses is logged and the caller still gets its answer.
+async function countSent(env, kind, hasLink = false) {
+  const day = today();
+  try {
+    const counts = await readCounts(env, day);
+    counts[kind] += 1;
+    if (hasLink) counts.links += 1;
+    await env.STATE.put(`count:${day}`, JSON.stringify(counts), { expirationTtl: COUNT_TTL_SECONDS });
+  } catch (error) {
+    console.error("count not saved", kind, error?.message);
+  }
 }
 
 // ---------- routes ----------
@@ -304,9 +323,10 @@ async function health(env) {
     username: settings.username,
     dry_run: settings.dryRun,
     today: await readCounts(env, today()),
-    caps: { posts: settings.postCap, replies: settings.replyCap, links: settings.linkCap, mentions: settings.maxMentions },
+    caps: { mentions: settings.maxMentions }, // a relay that still has daily caps lists them here too
     link_hosts: settings.linkHosts,
-    own_replies: true, // one reply under each of the account's own posts
+    own_replies: true, // one reply under each of the account's own posts and replies
+    mail: missingForMail(env).length === 0, // true once POST /mail can send
     video: true, // a relay deployed before 2027-01-02 takes images only and leaves this out
   });
 }
@@ -403,62 +423,43 @@ async function post(request, env) {
   const earlier = await env.STATE.get(dedupeKey);
   if (earlier) return json(409, { error: "this text was posted already", id: earlier });
 
-  const day = today();
-  const counts = await readCounts(env, day);
-  const caps = checkCaps(counts, "posts", text.hasLink, settings);
-  if (!caps.ok) return json(429, { error: caps.error });
-
   if (settings.dryRun) {
     return json(200, { dry_run: true, would_post: true, has_link: text.hasLink, ...(video ? { has_video: true } : {}) });
   }
 
   const token = await accessToken(env);
 
-  // Reserve the slot before the call to X, and give it back if X refuses.
-  const reserved = {
-    ...counts,
-    posts: counts.posts + 1,
-    links: counts.links + (text.hasLink ? 1 : 0),
-  };
-  await writeCounts(env, day, reserved);
-  try {
-    const body = { text: input.text };
-    if (image) {
-      const upload = await xJson(token, "/2/media/upload", {
-        media: input.image_base64,
-        media_category: image.category,
-      });
-      const mediaId = upload.data?.id;
-      if (!mediaId) throw new RelayError(502, "X returned no media id");
-      if (input.alt_text) {
-        await xJson(token, "/2/media/metadata", {
-          id: mediaId,
-          metadata: { alt_text: { text: input.alt_text } },
-        });
-      }
-      body.media = { media_ids: [mediaId] };
-    }
-    if (video) body.media = { media_ids: [await uploadVideo(token, input.video, video)] };
-    const created = await xJson(token, "/2/tweets", body);
-    const id = created.data?.id;
-    if (!id) throw new RelayError(502, "X returned no post id");
-    await env.STATE.put(dedupeKey, id, { expirationTtl: DEDUPE_TTL_SECONDS });
-    console.log("posted", id, "link", text.hasLink, "image", Boolean(image), "video", Boolean(video));
-    return json(201, {
-      id,
-      url: `https://x.com/${settings.username}/status/${id}`,
-      has_link: text.hasLink,
-      today: reserved,
+  const body = { text: input.text };
+  if (image) {
+    const upload = await xJson(token, "/2/media/upload", {
+      media: input.image_base64,
+      media_category: image.category,
     });
-  } catch (error) {
-    await writeCounts(env, day, counts);
-    throw error;
+    const mediaId = upload.data?.id;
+    if (!mediaId) throw new RelayError(502, "X returned no media id");
+    if (input.alt_text) {
+      await xJson(token, "/2/media/metadata", {
+        id: mediaId,
+        metadata: { alt_text: { text: input.alt_text } },
+      });
+    }
+    body.media = { media_ids: [mediaId] };
   }
+  if (video) body.media = { media_ids: [await uploadVideo(token, input.video, video)] };
+  const created = await xJson(token, "/2/tweets", body);
+  const id = created.data?.id;
+  if (!id) throw new RelayError(502, "X returned no post id");
+  await env.STATE.put(dedupeKey, id, { expirationTtl: DEDUPE_TTL_SECONDS });
+  await countSent(env, "posts", text.hasLink);
+  console.log("posted", id, "link", text.hasLink, "image", Boolean(image), "video", Boolean(video));
+  return json(201, {
+    id,
+    url: `https://x.com/${settings.username}/status/${id}`,
+    has_link: text.hasLink,
+  });
 }
 
-// One reply per target post and per person per UTC day. Replies have their own
-// daily cap and share the link cap with posts. A reply under the account's own
-// post leaves the link cap alone: the post cap already limits how many there are.
+// One reply per target post.
 async function replyTo(request, env) {
   const settings = config(env);
   const input = await readJson(request);
@@ -473,11 +474,6 @@ async function replyTo(request, env) {
   const targetKey = `replied-post:${target}`;
   const earlier = await env.STATE.get(targetKey);
   if (earlier) return json(409, { error: "this post has a reply already", id: earlier });
-
-  const day = today();
-  const counts = await readCounts(env, day);
-  const caps = checkCaps(counts, "replies", false, settings);
-  if (!caps.ok) return json(429, { error: caps.error });
 
   if (settings.dryRun) {
     return json(200, { dry_run: true, would_reply: true, has_link: text.hasLink, engagement: "unchecked" });
@@ -506,46 +502,84 @@ async function replyTo(request, env) {
     return json(status, { error: engagement.error });
   }
 
-  const spendsLink = text.hasLink && !engagement.own;
-  const linkCap = checkCaps(counts, "replies", spendsLink, settings);
-  if (!linkCap.ok) return json(429, { error: linkCap.error });
+  const created = await xJson(token, "/2/tweets", {
+    text: input.text,
+    reply: { in_reply_to_tweet_id: target },
+  });
+  const id = created.data?.id;
+  if (!id) throw new RelayError(502, "X returned no post id");
+  await env.STATE.put(targetKey, id, { expirationTtl: DEDUPE_TTL_SECONDS });
+  await countSent(env, "replies", text.hasLink);
+  console.log("replied", id, "to", target, "link", text.hasLink);
+  return json(201, {
+    id,
+    url: `https://x.com/${settings.username}/status/${id}`,
+    in_reply_to: target,
+    has_link: text.hasLink,
+  });
+}
 
-  const personKey = engagement.own ? null : `replied-user:${day}:${engagement.authorId}`;
-  if (personKey && (await env.STATE.get(personKey))) {
-    return json(429, { error: "already replied to this person today" });
-  }
+const missingForMail = (env) => ["BREVO_API_KEY", "MAIL_ADDRESS", "MAIL_FROM"].filter((name) => !env[name]);
 
-  const reserved = {
-    ...counts,
-    replies: counts.replies + 1,
-    links: counts.links + (spendsLink ? 1 : 0),
-  };
-  await writeCounts(env, day, reserved);
+// KV refuses a second write to one key within a second, and Brevo answers sooner than that.
+async function writeAgain(write) {
   try {
-    const created = await xJson(token, "/2/tweets", {
-      text: input.text,
-      reply: { in_reply_to_tweet_id: target },
-    });
-    const id = created.data?.id;
-    if (!id) throw new RelayError(502, "X returned no post id");
-    await env.STATE.put(targetKey, id, { expirationTtl: DEDUPE_TTL_SECONDS });
-    if (personKey) await env.STATE.put(personKey, id, { expirationTtl: COUNT_TTL_SECONDS });
-    console.log("replied", id, "to", target, "link", text.hasLink);
-    return json(201, {
-      id,
-      url: `https://x.com/${settings.username}/status/${id}`,
-      in_reply_to: target,
-      has_link: text.hasLink,
-      today: reserved,
-    });
-  } catch (error) {
-    await writeCounts(env, day, counts);
-    throw error;
+    return await write();
+  } catch {
+    await new Promise((done) => setTimeout(done, 1100));
+    return write();
   }
 }
 
+// One address is mailed once, ever. The key is a hash, so the store holds no
+// address. It is written before the call to Brevo and given back only when Brevo
+// refused, so after a crash or a lost answer the address stays closed.
+async function mail(request, env) {
+  const missing = missingForMail(env);
+  if (missing.length) return json(503, { error: `mail is not set up: the relay has no ${missing.join(", ")}` });
+  const settings = config(env);
+  const input = await readJson(request);
+  const letter = checkMail(input, settings);
+  if (!letter.ok) return json(422, { error: letter.error });
+
+  const { to, target } = input;
+  const key = `mailed:${toHex(await sha256(to.toLowerCase()))}`;
+  const earlier = await env.STATE.get(key, "json");
+  if (earlier) return json(409, { error: "this address was mailed already", ...earlier });
+  if (settings.dryRun) return json(200, { dry_run: true, would_mail: true });
+
+  const at = new Date().toISOString();
+  const save = (id) => env.STATE.put(key, JSON.stringify({ target, at, id }));
+  await save(null);
+  const body = buildMail(input, { from: env.MAIL_FROM, address: env.MAIL_ADDRESS, linkHosts: settings.linkHosts });
+  const response = await fetch(BREVO_MAIL, {
+    method: "POST",
+    headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify(body),
+  }).catch(() => null);
+  const answer = (await response?.json().catch(() => null)) ?? {};
+
+  if (response?.ok) {
+    const id = answer.messageId ?? null;
+    await writeAgain(() => save(id)).catch((error) => console.error("mail id not saved", target, error?.message));
+    await countSent(env, "mails");
+    console.log("mailed", target, id);
+    return json(201, { id, target });
+  }
+  // Brevo signs a refusal with a code. A 5xx without one comes from a gateway that cannot say what Brevo did.
+  if (response && (response.status < 500 || answer.code)) {
+    await writeAgain(() => env.STATE.delete(key));
+    const said = [answer.code, answer.message].filter(Boolean).join(": ") || "no detail";
+    const detail = withoutAddresses(said).replaceAll(env.MAIL_ADDRESS, "(postal address)");
+    console.log("mail refused", target, response.status, answer.code);
+    return json(502, { error: `Brevo refused the mail (${response.status}): ${detail}` });
+  }
+  console.log("mail unknown", target, response?.status);
+  return json(502, { error: "Brevo gave no clear answer, so the mail may have gone out. The address stays closed: look in Brevo's log" });
+}
+
 // Owner metrics (link clicks, profile clicks) need the account's own token,
-// so the publisher reads them here. Read only: no cap, no counter.
+// so the publisher reads them here. Read only, and not counted.
 const MAX_METRIC_IDS = 100;
 
 async function metrics(url, env) {

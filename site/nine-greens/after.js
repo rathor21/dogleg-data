@@ -125,15 +125,17 @@ export function showField(round, { day, lengths, leaveOut, sent, named }) {
 
 const dayOf = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
 
-/** The row that says to come back: tomorrow's course and, small, the time left. After a famous putt it is tomorrow's putt. Past midnight it opens the new one. */
+/** When the games change: the time left over the next games, and under them what is on tomorrow. After a famous putt it is tomorrow's putt. Past midnight it opens the new one. */
 export function tick({ calendar, rows, today, mode }) {
   const now = new Date(), next = dayEntry(calendar, dayOf(new Date(+today.slice(0, 4), today.slice(4, 6) - 1, +today.slice(6) + 1)));
   const putt = mode === "famous" ? rows.get(next?.famous) : null, open = dayOf(now) > today, { head, left } = comeBack({ entry: next, putt, now, open });
-  fill("tomorrow", `<h2>${head}</h2>${open ? `<a class="btn is-pink" href="./${putt ? "?m=famous" : ""}">Play it now</a>` : `<p>Tomorrow, in ${V.keep(left)}</p>`}`);
+  fill("daily", open ? `${CLOCK}<a data-feature="new-course" href="./">A new course is open</a>` : `${CLOCK}<b>New course in ${V.keep(left)}</b><span>Updates daily</span>`);
+  fill("tomorrow", `<h2>${head}</h2>${open ? `<a class="btn is-pink" href="./${putt ? "?m=famous" : ""}">Play it now</a>` : "<p>Opens at midnight</p>"}`);
 }
 
 // In the order they are offered. Each picture is drawn in the color of its button.
 const draw = (path) => `<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
+const CLOCK = draw('<circle cx="24" cy="24" r="18"/><path d="M24 13v11l8 5"/>');
 const FLAG = draw('<path d="M19 38V7l17 8-17 8" fill="currentColor"/><ellipse cx="21" cy="40" rx="14" ry="4"/>');
 /** The streak on the board, as in the trophy room and on the home page. */
 const FLAME = '<svg viewBox="0 0 100 120" aria-hidden="true"><path d="M54 3C58 26 92 38 92 76A42 42 0 0 1 8 76C8 56 20 48 24 28C35 33 40 42 40 51C50 41 57 24 54 3Z" fill="#f6b3c6"/><path d="M52 36C55 51 79 58 79 82A29 29 0 0 1 21 82C21 69 29 63 32 51C38 55 41 60 42 66C49 59 53 48 52 36Z" fill="#fff"/></svg>';
@@ -158,6 +160,7 @@ function catchUp(memory, calendar, today) {
 export function showNext({ memory, calendar, famous, rows, mode, day, today, example, news, round }) {
   const now = day === today && !example, { list, before } = memory;
   if (now) tick({ calendar, rows, today, mode });
+  else fill("daily", "");
   const { streak } = stats(list, today, before);
   fill("streak", now && streak > 1 ? `${FLAME}<b>${streak}</b><span class="sr-only">${V.streakChip(streak)}</span>` : "");
   $("come-back").hidden = !now;
@@ -173,7 +176,7 @@ export function showNext({ memory, calendar, famous, rows, mode, day, today, exa
   const all = TODAY.filter((m) => m !== "famous" || rows.get(dayEntry(calendar, today)?.famous)), todo = all.filter((m) => memory.done(today, m) === null), majorOpen = memory.done(today, "regular") !== null;
   const left = todo.filter((m) => !(now && m === mode) && (m !== "major" || majorOpen)), next = now || left.length ? left : ["regular"]; // another day's result always has a way back
   const past = todo.length ? null : catchUp(memory, calendar, today), fresh = now && mode === "regular"; // today's nine has just opened The Major
-  const link = ({ name, href, art }, m, tag = "") => `<a href="${href}"${m ? ` data-mode="${m}"` : ""}>${tag}${art}<b>${name}</b></a>`;
+  const link = ({ name, href, art }, m, tag = "") => `<a href="${href}" data-feature="play-next"${m ? ` data-mode="${m}"` : ""}>${tag}${art}<b>${name}</b></a>`;
   const links = next.map((m) => link(GAMES[m], now ? m : "", fresh && m === "major" ? "<i>New</i>" : ""));
   if (past) links.push(link({ name: V.pastNine(past, today), href: `?d=${past}`, art: FLAG }));
   if (now) links.push(link(GAMES.sudden, "sudden"));

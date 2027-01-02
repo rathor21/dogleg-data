@@ -6,13 +6,14 @@
 import { memoryOf, roundOf } from "../../eval/nine-greens/page.mjs";
 import { openSite } from "./page-check.mjs";
 
-const PHONE = [390, 844], SMALL = [390, 664], WIDE = [1440, 900];
+const PHONE = [390, 844], SMALL = [390, 664], BARS = [393, 715], // a phone, a short one, and one with the browser's bars over its edges
+  WIDE = [1440, 900];
 const MOST = { first: 30, play: 45, result: 60, sentence: 12, page: 450 };
 // What a fan never says, and what a formula or a footnote looks like.
 const BANNED = [/\bstimp/i, /\baverages?\b/i, /\bestimate/i, /\bexpected\b/i, /\bpercentile/i, /\bmodel(ed)?\b/i, /\bdata\b/i, /\bsample\b/i, /\bstrokes gained/i, /\bsurvey/i,
   /\bsays [A-Z]/, /\bby our math\b/i, /\baccording to\b/i, /\d\s*[+×*/]\s*\d[^]*?=/, /=\s*\d/];
 // The result, from the top. Each entry holds the ids or the class that may carry it.
-const ORDER = [["the handicap", "#level"], ["the nine holes", "#card-after"], ["the famous golfer", "#like-name"], ["the share button", "#share"], ["the next games", "#onward"], ["tomorrow", "#tomorrow"]];
+const ORDER = [["the handicap", "#level"], ["the nine holes", "#card-after"], ["the famous golfer", "#like-name"], ["the share button", "#share"], ["the next course", "#daily"], ["the next games", "#onward"], ["tomorrow", "#tomorrow"]];
 
 const now = new Date(), pad = (n) => String(n).padStart(2, "0"), today = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
 /** A player whose round of today is in, with no replay and a day or two before it. */
@@ -52,7 +53,7 @@ function look({ order }) {
   for (const { text, top } of seen.values()) lines.push({ text: text.replace(/\s+/g, " ").trim(), first: top < innerHeight });
   const big = [...game.querySelectorAll(".btn")].filter((b) => shown(b) && b.getBoundingClientRect().top + scrollY < innerHeight && b.matches(".is-pink, .is-big")).map((b) => b.textContent.trim());
   const spots = order.map(([name, css]) => { const el = game.querySelector(css); return { name, top: el && shown(el) ? Math.round(el.getBoundingClientRect().top + scrollY) : null }; });
-  return { lines, big, spots, share: document.getElementById("share")?.getBoundingClientRect().bottom + scrollY, page: document.querySelector("main").innerText.split(/\s+/).filter((w) => /[a-z]{2}/i.test(w)).length,
+  return { lines, big, spots, next: document.querySelector("#onward a")?.getBoundingClientRect().bottom + scrollY, share: document.getElementById("share")?.getBoundingClientRect().bottom + scrollY, page: document.querySelector("main").innerText.split(/\s+/).filter((w) => /[a-z]{2}/i.test(w)).length,
     tables: [...document.querySelectorAll("main table")].filter(shown).length };
 }
 
@@ -77,10 +78,12 @@ await Promise.all([1, 2, 3].map(async () => {
     }
     if (phone.big.length > 1) fail(`${phone.big.length} big buttons on the first screen: ${phone.big.join(", ")}`);
     if (kind === "result") {
+      const bars = await at(BARS);
+      if (bars.next > BARS[1]) fail(`the next games end at ${Math.round(bars.next)} px on a screen ${BARS[1]} px tall`);
       const small = await at(SMALL);
       if (small.share > SMALL[1]) fail(`the share button ends at ${Math.round(small.share)} px on a screen ${SMALL[1]} px tall`);
       for (const [size, { spots }] of [["a phone", phone]]) {
-        for (const s of spots) if (s.top === null && !(example && s.name === "tomorrow")) fail(`${s.name} does not show on ${size}`);
+        for (const s of spots) if (s.top === null && !(example && ["tomorrow", "the next course"].includes(s.name))) fail(`${s.name} does not show on ${size}`);
         const there = spots.filter((s) => s.top !== null);
         there.slice(1).forEach((s, i) => { if (s.top < there[i].top) fail(`${s.name} stands above ${there[i].name} on ${size}`); });
       }

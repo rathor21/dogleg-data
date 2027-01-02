@@ -49,7 +49,13 @@
 :is(#share, #run-again) { flex: 1; min-height: 64px; font: 400 32px/1 var(--display); }
 /* The trophy room stands beside the big button, so nobody scrolls for it. */
 .lead-row { display: flex; gap: 8px; }
-:is(#share-plain, #clip) { min-height: 52px; font-size: 18px; }
+#clip { flex: 1; min-height: 64px; padding: 6px 8px; font-size: 17px; line-height: 1.2; text-wrap: balance; }
+#clip[hidden] { display: none; }
+/* After a friend's nine: the score and the clip, under the button that answers the friend. */
+.quiet-row { display: flex; gap: 8px; }
+.quiet-row[hidden] { display: none; }
+.quiet-row :is(#share-plain, #clip) { flex: 1; min-height: 48px; padding: 3px 8px; font-size: 16px; line-height: 1.2; text-wrap: balance; }
+.lead-row:has(#clip:not([hidden])) { & #share { padding-inline: 8px; font-size: 28px; } & [data-room] { flex: none; width: 56px; padding-inline: 0; } & [data-room] span { display: none; } & [data-room] svg { width: 28px; height: 28px; } }
 @media (max-width: 620px), (max-height: 480px) { .lead-row [data-room] { width: 64px; padding-inline: 0; } .lead-row [data-room] span { display: none; } .lead-row [data-room] svg { width: 30px; height: 30px; } }
 
 /* Over the board: who won, and why a round does not count. */
@@ -72,6 +78,14 @@
 .group > .btn { display: block; width: calc(100% - 24px); min-height: 46px; margin: 0 12px 12px; }
 
 /* ---------------------------------------------------------------- what comes next */
+
+/* When the next course comes, over the games there still are today. */
+.daily { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 5px 12px 6px; border-radius: 6px; background: var(--tile); color: var(--ink); font-size: 16px; line-height: 1.2; }
+.daily[hidden] { display: none; }
+.daily svg { flex: none; width: 20px; height: 20px; color: var(--g); }
+.daily b { font-weight: 800; }
+.daily span:last-child { margin-left: auto; text-align: right; }
+.daily a { color: inherit; font-weight: 800; }
 
 /* Today's other games: a picture, a name, one tap. */
 .onward { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
@@ -196,9 +210,9 @@
 @media (min-width: 621px) and (max-width: 860px) and (min-height: 1020px) { .result { --tile-size: 230px; --name: 96px; --golfer: 108px; } .nine li, #total { min-height: 64px; } .nine b, #total b { font-size: 36px; } .nine b { width: 44px; } :is(#tagline, #run-how, #like-how) { font-size: 21px; } }
 
 @media (max-width: 620px) {
-  .result { --tile-size: 140px; --name: 62px; --golfer: 70px; gap: 18px; }
-  .score { gap: 14px; }
-  .seen { gap: 12px; }
+  .result { --tile-size: 112px; --name: 52px; --golfer: 56px; gap: 14px; } /* the next games show on the first screen */
+  .score { gap: 12px; }
+  .seen { gap: 10px; }
   .verdict { padding: 14px; }
   .verdict h2 { margin-top: 12px; }
   #nickname[hidden] + #tagline { margin-top: 12px; }
@@ -207,24 +221,38 @@
   .nine { gap: 3px; }
   .nine li, #total { min-height: 46px; }
   .nine b { font-size: 25px; }
-  .onward h2 { font-size: 36px; }
-  .onward a { min-height: 104px; padding-block: 12px 10px; }
-  .onward a svg { width: 40px; height: 40px; }
+  .onward { gap: 8px; }
+  .onward h2 { font-size: 30px; }
+  .onward a { min-height: 80px; gap: 4px; padding-block: 8px; }
+  .onward a svg { width: 32px; height: 32px; }
   .onward a b { font-size: 24px; }
   #run { --tile-size: 160px; }
   .strip { font-size: 28px; }
 }
 /* A phone with its browser bars on, and a short one: the same parts, closer. */
 @media (max-width: 620px) and (max-height: 760px) {
-  .result { --tile-size: 104px; --name: 48px; --golfer: 56px; }
-  .score { gap: 10px; }
-  .verdict { padding-block: 12px; }
+  .result { --tile-size: 76px; --name: 42px; --golfer: 46px; gap: 10px; }
+  .score { gap: 9px; }
+  .seen { gap: 8px; }
+  .verdict { padding-block: 10px; }
   .verdict h2, #nickname[hidden] + #tagline { margin-top: 8px; }
   #tagline, #run-how { font-size: 16px; }
   .holes { margin-top: 10px; }
   .nine li, #total { min-height: 42px; }
-  :is(#share, #run-again) { min-height: 56px; }
+  :is(#share, #clip, #run-again) { min-height: 56px; }
   #run { --tile-size: 140px; }
+  .onward a { min-height: 66px; padding-block: 5px; }
+  .onward a svg { width: 26px; height: 26px; }
+}
+/* A shorter one: the picture of a game stands beside its name. */
+@media (max-width: 620px) and (max-height: 690px) {
+  .result { --tile-size: 72px; --name: 38px; --golfer: 42px; }
+  .verdict h2, #nickname[hidden] + #tagline, .holes { margin-top: 6px; }
+  #tagline, #run-how { margin-top: 2px; }
+  #like-how { margin-top: 2px; font-size: 16px; }
+  .onward a { grid-auto-flow: column; justify-content: center; gap: 8px; min-height: 50px; }
+  .onward a svg { width: 22px; height: 22px; }
+  .onward:has(a:nth-of-type(3)) svg { display: none; } /* three names fill the row */
 }
 @media (max-width: 620px) and (max-height: 600px) {
   .result { --tile-size: 76px; --name: 36px; --golfer: 42px; }
@@ -232,8 +260,40 @@
   #run { --tile-size: 96px; }
   #run-ladder { display: none; }
 }
+/* A friend's nine has a strip and a row of buttons more, and the next games still show on the first screen. */
+@media (max-width: 620px) and (min-height: 761px) and (max-height: 900px) {
+  .result:has(#quiet-row:not([hidden])) {
+    --tile-size: 80px; --name: 44px; --golfer: 48px; gap: 10px;
+    & .score { gap: 9px; }
+    & .seen { gap: 8px; }
+    & .strip { padding: 7px 14px 9px; font-size: 24px; }
+    & .verdict { padding-block: 10px; }
+    & .verdict h2, & #nickname[hidden] + #tagline, & .holes { margin-top: 9px; }
+    & .onward a { min-height: 66px; padding-block: 5px; }
+    & .onward a svg { width: 26px; height: 26px; }
+  }
+}
+@media (max-width: 620px) and (max-height: 760px) {
+  .result:has(#quiet-row:not([hidden])) {
+    --tile-size: 60px; --name: 36px; --golfer: 42px; gap: 8px; padding-top: 2px;
+    & .score, & .seen { gap: 7px; }
+    & .strip { padding: 5px 12px 7px; font-size: 22px; }
+    & .verdict { padding-block: 8px; }
+    & .verdict h2, & #nickname[hidden] + #tagline, & .holes { margin-top: 6px; }
+    & #tagline, & #like-how { margin-top: 2px; line-height: 1.2; }
+    & #total { padding: 0 0 3px; }
+    & #total b { font-size: 28px; }
+    & #share { min-height: 52px; }
+    & .quiet-row :is(#share-plain, #clip) { min-height: 44px; }
+    & .onward h2 { font-size: 26px; }
+    & .onward a { min-height: 48px; }
+    & .onward a svg { display: none; } /* three names fill the row */
+  }
+}
 @media (max-width: 374px) {
   .onward { gap: 7px; }
+  #clip, .quiet-row :is(#share-plain, #clip) { font-size: 15px; }
+  .daily { padding-inline: 8px; font-size: 14px; }
   .onward a b { font-size: 21px; }
   .nine, .holes { gap: 2px; }
   .nine b { font-size: 23px; }

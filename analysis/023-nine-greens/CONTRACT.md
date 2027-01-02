@@ -138,7 +138,7 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 
 **Proposed 2027-01-02, for the evaluator to accept or change**: the result answers a friend ([#317](https://github.com/rathor21/dogleg-data/issues/317)).
 
-- After a friend's nine or Major, in a round that counts today, the big button says "Rub it in" for a win, "Ask for a rematch" for a loss and "Settle it" for a tie. "Share my score" stands under it, quiet, with the words, the link and the picture it has without a friend.
+- After a friend's nine or Major, in a round that counts today, the big button says "Rub it in" for a win, "Ask for a rematch" for a loss and "Settle it" for a tie. "Share my score" stands under it, quiet, with the words, the link and the picture it has without a friend. The clip stands beside it at the same height, and the keyboard goes in the order of the screen. The next games show whole on a 393 by 715 screen.
 - A win sends both totals and the player's own link. The picture says "I won, 15 to 17" in the place of the golfer.
 - A loss or a tie opens a run of Sudden Death, and its board says "Send the rematch" once a putt is holed. The link is the one a dare sends, so both get the same putts. Like a friend's dare, the run leaves today's run waiting, and the board then offers "Play today's run". The words never claim a win the player did not have.
 - A replay, an older day, an example, a famous putt and the player's own link keep the old button.
@@ -228,6 +228,12 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - The record adds the longest run of Sudden Death, which stays in this browser.
 - The collection names only the famous putts the player has met, and says how many are still to come.
 - The check: `scripts/design/nine-greens-room-check.mjs`.
+
+**Proposed 2027-01-02, for the evaluator to accept or change**: a pool of greens for tournaments ([#347](https://github.com/rathor21/dogleg-data/issues/347)), [SPEC_7.md](SPEC_7.md), "The greens".
+
+- `site/nine-greens/pool/` holds a file for each of the 162 greens of the course nines, with six fair putts of 4, 5, 6, 8, 10, 12, 14, 25 and 35 feet, and one for each famous putt. No page loads them yet, and `data/` is as it was.
+- **A file there never changes once it is on main**, since a tournament stores a putt as its green and its place in `pins`. Another set of putts or a better survey gets a new name. So does the roll: 200 strokes end where they did, to 1e-9.
+- The checks: `site/nine-greens/tests/pool.test.mjs` and `analysis/023-nine-greens/tests/test_pins.py`.
 
 ## Corrections to the spec
 

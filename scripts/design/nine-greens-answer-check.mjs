@@ -63,6 +63,33 @@ for (const mode of ["regular", "major"]) {
   await v.close();
 }
 
+// The buttons and the next games on a phone with its browser bars on, with a clip and in a browser that makes none.
+const T = await import(pathToFileURL(resolve(root, "site/nine-greens/theirs.js")).href), { holes: dealt } = await m.deal(DAY, "regular"), BARS = [393, 715, true];
+/** Each putt that missed, half as hard as the hole is long, so the page has one to film. */
+const filmed = (memory) => {
+  for (const [k, hole] of memory.rounds[`${DAY}:regular`].holes.entries()) if (!hole.holed) Object.assign(hole, { p: T.pack({ a: 0, m: dealt[k].ft * m.G.FT / 2 }, dealt[k].ball, dealt[k].cup), ft: dealt[k].ft });
+  return memory;
+};
+const LONG = "222222211"; // 16 putts, whose joke takes two lines
+for (const clip of [true, false]) for (const [name, mine, theirs] of [["a win", MINE, WORSE], ["a loss", MINE, BETTER], ["a tie", MINE, LEVEL], ["a loss with a long joke", LONG, BETTER], ["alone", MINE, ""]]) {
+  const v = await site.visitor({ size: BARS, day: DAY, kept: filmed(finished({ regular: mine })), still: true, before: clip ? "" : "delete window.VideoEncoder;" }), is = (what, ok, got) => check(`${name}, ${clip ? "with" : "without"} a clip, ${what}`, ok, got);
+  await v.open(theirs && `?d=${DAY}&c=${theirs}`);
+  if (clip) await v.page.waitForSelector("#clip", { visible: true, timeout: 5000 }).catch(() => is("the clip has a button", false));
+  await shot(v, `bars-${name.replace(/^an? /, "").replaceAll(" ", "-")}${clip ? "" : "-no-clip"}`);
+  const at = await v.page.evaluate(() => {
+    const box = (e) => { const { left, right, top, bottom } = e.getBoundingClientRect(); return { left, right, top, bottom }; }, shows = (e) => e.checkVisibility();
+    const row = [...document.querySelectorAll("#result .lead-row button, #quiet-row button")].filter(shows), name = (b) => b.id || "room";
+    return { order: row.map(name).join(), boxes: Object.fromEntries(row.map((b) => [name(b), box(b)])), next: Math.max(...[...document.querySelectorAll("#onward a")].map((a) => box(a).bottom)), strip: document.getElementById("daily").checkVisibility() };
+  });
+  const { boxes: b } = at;
+  is("the keyboard goes as the eye does", at.order === (!theirs ? `share,${clip ? "clip," : ""}room` : `share,room,share-plain${clip ? ",clip" : ""}`), at.order);
+  is("the next games and the new course show whole", at.next <= BARS[1] - 4 && at.strip || !theirs, at); // 4 px of shadow. game-rules-check.mjs holds the result of a player who came alone
+  if (!theirs) { await v.close(); continue; }
+  is("the quiet row stands under the big button", b["share-plain"].top >= b.share.bottom && b.room.top === b.share.top, b);
+  is("the quiet row", clip ? b.clip.top === b["share-plain"].top && b.clip.bottom === b["share-plain"].bottom && Math.abs(b.clip.right - b.clip.left - b["share-plain"].right + b["share-plain"].left) < 1 : Math.abs(b["share-plain"].right - b.room.right) < 1 && Math.abs(b["share-plain"].left - b.share.left) < 1, b);
+  await v.close();
+}
+
 const entry = m.G.dayEntry(m.calendar, DAY), holes = (await Promise.all(S.ninesOf(entry).map(m.nine))).flatMap((n) => n.holes);
 for (const [name, theirs, button, score] of [["a loss", BETTER, "Ask for a rematch", "You got me, 13 to 15."], ["a tie", LEVEL, "Settle it", "All square at 15."]]) {
   const v = await site.visitor({ size: SIZE, day: DAY, kept: finished({ regular: MINE }), still: true, before: "Math.random = () => 0.042;" }), seed = S.newSeed(() => 0.042);
