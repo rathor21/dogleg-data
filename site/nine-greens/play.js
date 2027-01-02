@@ -51,7 +51,7 @@ const friends = createFriends({
 });
 const finale = createFinish({ scene, sound, quiet: () => phase === "aim" && !aim });
 const walk = createWalk({ button: $("walk"), view: $("view"), still, length: () => lineTo().L, redraw, changed: (on) => say(on ? V.WALKING : help()) });
-const duel = createMatchPage({ play: () => open("match", { focus: true }), arrived: () => arrived(), moved: () => keepAddress() });
+const duel = createMatchPage({ play: () => open("match", { focus: true }), arrived: () => arrived(), moved: () => keepAddress(), ended: () => playToday("regular") });
 const dayOf = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
 const localDay = () => dayOf(new Date());
 const later = (day, n) => new Date(+day.slice(0, 4), day.slice(4, 6) - 1, +day.slice(6) + n);
@@ -249,6 +249,7 @@ function showStatus() {
 
 /** Puts the view behind the ball at the first putt of hole k, or at the lie the round was left at. */
 function tee(notice = "") {
+  resting = false;
   if (mode === "match") duel.next();
   const spot = nine.spots?.[k], putts = nine.holes[k].putts, putt = spot ?? putts[mode === "major" ? "major" : "regular"];
   hole = nine.holes[k];
@@ -458,8 +459,8 @@ function settle(putt) {
 }
 
 /** The picture of a putt that is over, and what it shows. One that dropped keeps the view into the cup. */
-function showEnd({ r, path }, good) {
-  const rest = { phase, at: r.end, trail: path, right: good, holed: r.holed };
+function showEnd({ r, path }, good, others = []) {
+  const rest = { phase, at: r.end, trail: path, right: good, holed: r.holed, others };
   sight = inSight({ r, path });
   scene.draw(r.holed && !still.matches ? undefined : { ...rest, zoom: still.matches ? 1 : 1 + PACE_ZOOM, focus: r.end });
   return rest;
@@ -568,7 +569,7 @@ function strike(r, path, p) {
 /** A ball of a match has stopped. The next player gets a clean green: where this one went would give the read away. After the last, all of them show. */
 function settleMatch(hit) {
   const { putt, last, close } = hit, called = duel.puttCall(putt, close);
-  showEnd(hit, null);
+  showEnd(hit, null, duel.me === null ? [] : duel.lying(k).filter((b) => !b.holed && b.at !== putt.at));
   call(called);
   say(V.forEars(`${called.text}. ${called.sub}`));
   if (putt.holed) sound.onePutt(still.matches ? 0.8 : 0, 1);

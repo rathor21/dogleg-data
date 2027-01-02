@@ -29,9 +29,10 @@ export const seatsOf = ({ players, strikes }) => [...new Set([...players.filter(
 
 /**
  * `begin({ seats, me, seed, day, strikes })` opens a match, `put(seat, h, p)` takes a strike from elsewhere with p null for a skipped one, and `changed()`
- * runs when something else did. `moved()` runs when the address should name another match, or none. Until join() nothing loads and nothing is asked.
+ * runs when something else did. `moved()` runs when the address should name another match, or none.
+ * `isOver()` says whether the match on screen has a winner, and `ended()` runs when the player closes the box of a match that broke off. Until join() nothing loads and nothing is asked.
  */
-export function createLive({ begin, put, changed, moved }) {
+export function createLive({ begin, put, changed, moved, isOver, ended }) {
   let code = "", wire = null, room = null, playing = 0, up = false; // playing: the match on screen, by the server's m
   let sent = null, quietFrom = 0, asked = false; // our last strike { m, h, p }, when the open hole opened, and whether we asked for a rematch
   const away = new Map(); // seat -> since when its phone is gone
@@ -72,6 +73,7 @@ export function createLive({ begin, put, changed, moved }) {
     for (const { seat, here } of room.players) if (here) away.delete(seat); else if (!away.has(seat)) away.set(seat, performance.now());
     const me = room.players.find((p) => p.seat === room.seat), others = room.players.filter((p) => p.in && p.seat !== room.seat);
     if (room.state !== "play") {
+      if (playing && isOver()) return changed();
       if (playing) return end("The match was lost. Start another.");
       return lobby();
     }
@@ -85,8 +87,8 @@ export function createLive({ begin, put, changed, moved }) {
     opened();
     for (const frame of owed(room, room.seat, { sent, asked })) wire.send(frame);
     for (const [seat, h, p] of room.strikes) put(seat, h, p, false); // all of them, then one look at what is new
-    if (!others.length) return end("Everybody else has left.");
-    changed();
+    if (!others.length && !isOver()) return end("Everybody else has left.");
+    changed(); // after the last hole the board stays, and its button says who is still here
   }
 
   function end(words) {
@@ -148,8 +150,13 @@ export function createLive({ begin, put, changed, moved }) {
     },
   };
 
-  box.addEventListener("cancel", (e) => { e.preventDefault(); live.leave(); });
-  $("live-close").addEventListener("click", () => live.leave());
+  const close = () => {
+    const broke = playing > 0;
+    live.leave();
+    if (broke) ended();
+  };
+  box.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
+  $("live-close").addEventListener("click", close);
   $("live-go").addEventListener("click", () => wire?.send({ t: "start" }));
   $("live-send").addEventListener("click", (e) => {
     if (!navigator.share || !matchMedia("(pointer: coarse)").matches) return; // dd.js copies the words

@@ -10,7 +10,7 @@ const SHOWN = 7; // holes on the board at the end
 const ball = (seat) => `<i class="seat" style="--ball:${PLAYERS[seat].ball};--on:${PLAYERS[seat].ink}" aria-hidden="true">${PLAYERS[seat].letter}</i>`;
 
 /** `play()` opens the match that stands ready in this object. `arrived()` runs when a live match has news: a strike, a player gone, the line. */
-export function createMatchPage({ play, arrived, moved }) {
+export function createMatchPage({ play, arrived, moved, ended }) {
   let me = null, loaded = false, shown = new Set(); // me: the seat of this screen in a live match, null with one phone. shown: whose ball has rolled on this hole
   let up = null; // the seat at the ball, until the page brings up the next one
   let lit = null; // who won the hole that has just ended, lit in the row until the next one
@@ -33,7 +33,7 @@ export function createMatchPage({ play, arrived, moved }) {
     match.take(seat, h, p && rolled(p, spots[h], rules));
     if (news) arrived();
   }
-  const live = createLive({ begin(of) { ready(of); play(); }, put, changed() { if (loaded && me !== null) arrived(); }, moved });
+  const live = createLive({ begin(of) { ready(of); play(); }, put, changed() { if (loaded && me !== null) arrived(); }, moved, ended, isOver: () => loaded && match.state().over });
   /** Who left has no putt on the holes still to come. */
   function fill() {
     for (let state = match.state(); !state.over; state = match.state()) {
