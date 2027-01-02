@@ -240,7 +240,7 @@
   #card li { min-height: 28px; }
   #card b { font-size: 21px; }
   #putt b { font-size: 42px; }
-  #mini canvas { width: 66px; height: 62px; }
+  #mini canvas { height: 62px; }
   #call { padding: 5px 16px 8px; }
   #call b { font-size: 38px; }
   #call[data-tier="1"] b { font-size: 46px; }
@@ -256,7 +256,7 @@
 
 /* A phone held sideways: the green on the left, and a narrow column beside it. */
 @media (max-height: 480px) and (min-width: 621px) {
-  .game { --head: 56px; --least: 250px; --gap: 6px; }
+  .game { --head: 61px; --least: 250px; --gap: 6px; }
   .game:not(.is-over) .wrap { grid-template: "view modes" auto "view ask" auto "view status" auto "view sign" auto "view card" auto "view say" 1fr "view act" auto / minmax(0, 1fr) 270px; }
   .game:not(.is-over) .wrap > :is(#modes, .stage, #answer, .tale) { margin-top: 0; }
   .game:not(.is-over) .games { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
@@ -277,7 +277,7 @@
   #card b { font-size: 20px; }
   #putt b { font-size: 42px; }
   #mini { display: block; }
-  #mini canvas { width: 70px; height: 66px; }
+  #mini canvas { height: 66px; }
   #say { min-height: 42px; font-size: 16px; }
   .is-fresh #say { grid-column: say; font-size: 28px; }
   .act { justify-self: end; }

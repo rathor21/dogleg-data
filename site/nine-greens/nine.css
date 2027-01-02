@@ -180,7 +180,7 @@ html:has(.map-box[open]) { overflow: hidden; }
   .site-head .wrap { padding-block: 0; }
   .site-head .logo { padding-block: 4px; font-size: 26px; }
   .site-nav a { padding-block: 4px; }
-  .band.game { padding-block: 0 10px; }
+  .band.game { padding-block: 5px 10px; }
   .game.is-over .wrap { grid-template: "view" "modes" "credit" / minmax(0, 1fr); }
   .maps { display: none; }
   .map-box .maps { display: grid; }

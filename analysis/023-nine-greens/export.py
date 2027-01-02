@@ -398,7 +398,7 @@ def screen(query, launch, today, calendar, nines, rows):
     p = putt(nine, 0 if here else k, "major" if mode == "major" else "regular")
     ft = here["ft"] if here else (8, 8, 12)[k] if mode == "practice" else g.LENGTHS[mode][k]
     number = k + 1 if mode == "practice" else nines(file)["holes"][8]["number"] if last and here else p["number"]
-    sign = {"word": "Putt" if mode == "practice" else "Hole", "number": str(number), "course": here["course"] if here else p["course"]}
+    sign = {"word": "Putt" if mode == "practice" else "Hole", "number": str(number), "course": "Tutorial" if mode == "practice" else here["course"] if here else p["course"]}
     return dict(out, sign=sign, putt=putt_words(p, ft), coach=coach(k, p, rules) if mode == "practice" else "")
 
 
