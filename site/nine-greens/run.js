@@ -2,12 +2,12 @@
 // sudden.js has the rules and the numbers. The button to go again comes first, since that is what the player came to this screen for.
 import { getHcp } from "../assets/js/dd.js";
 import { oneDecimal, tile } from "./greens.js";
-import { LADDER, PERFECT, dareText, inARow, outFrom, said, versus } from "./sudden.js";
+import { openShare } from "./share.js";
+import { LADDER, PERFECT, dareLink, dareText, inARow, outFrom, said, versus } from "./sudden.js";
 import * as V from "./view.js";
 
 const $ = (id) => document.getElementById(id);
-const touch = matchMedia("(pointer: coarse)");
-const canSend = () => touch.matches && Boolean(navigator.share);
+let offer = null; // what the button shares, for the run on screen
 
 const fill = (id, html) => {
   $(id).innerHTML = html;
@@ -26,7 +26,9 @@ export function showRun({ made, best, isBest, dare, seed, day, spot, how, open }
   fill("run-how", V.keep(made === LADDER.length ? PERFECT : `${outFrom(spot, made)} ${how}`));
   fill("run-duel", dare ? versus(made, dare.made) : "");
   $("run-facts").innerHTML = `<li><b>${best}</b>your best</li><li><b>${oneDecimal(inARow("tour"))}</b>Tour pro</li><li><b>${oneDecimal(inARow(hcp))}</b>${hcp ? `${tile(hcp)} handicap` : "scratch golfer"}</li>`;
-  $("run-dare").dataset.copy = dareText({ d: day, seed, made });
+  const run = { d: day, seed, made };
+  offer = { text: dareText(run), link: dareLink(run), card: { mode: "sudden", made, day: V.dayWords(day), course: null, greens: [spot.hole] } };
+  $("run-dare").dataset.copy = offer.text;
   $("run-dare").textContent = made ? "Dare a friend to beat it" : "Send the game to a friend";
   $("run-new").hidden = !dare;
   $("run-today").hidden = !open;
@@ -41,10 +43,9 @@ export function wireRun({ again, today }) {
     e.preventDefault();
     today();
   });
-  // A phone opens its share sheet. Elsewhere dd.js copies the words, and tally.js counts either by data-copy.
+  // tally.js counts the share by data-copy. The click stops here, or dd.js would copy the words at the same time.
   $("run-dare").addEventListener("click", (e) => {
-    if (!canSend()) return;
     e.stopPropagation();
-    navigator.share({ text: $("run-dare").dataset.copy }).catch(() => {}); // the player closed the sheet
+    openShare(offer);
   });
 }

@@ -1,8 +1,11 @@
 // The picture a player shares: one of the day's greens as a two-color contour poster, with the level on a red disc over it.
-// It is read in a message bubble a quarter of its size, so no words are under 56 px.
-import { TOP_SHOWN, golfer, height, onGreen } from "./greens.js";
+// It is read in a message bubble a quarter of its size, so no words are under 56 px. For a story it is taller: more green on top, where the app
+// puts the player's name, and room under the address for the sticker with the link.
+import { TOP_SHOWN, golfer, height, onGreen, oneDecimal } from "./greens.js";
+import { inARow } from "./sudden.js";
 
 const W = 1080, H = 1350, EDGE = 56;
+const STORY_H = 1920, STORY_TOP = 250;
 const RED = "#c8141e", DARK = "#073a28", NIGHT = "#04251a", GREEN = "#0c5239", PINK = "#f6b3c6", WATER = "#9fd4ea", TILE = "#fbfbf6", INK = "#141414";
 // `bands` take turns from low ground to high, and `share` is how much of each pair the second one gets.
 // `art` is the height of the picture: the text panel fills the rest. `accent` marks the one-putts and the address.
@@ -11,6 +14,7 @@ const LOOKS = {
   saturday: { art: 826, bands: [WATER, DARK], share: 0.5, panel: DARK, text: TILE, accent: WATER },
   major: { art: 826, bands: [NIGHT, PINK], share: 0.25, panel: NIGHT, text: TILE, accent: PINK },
   famous: { art: 750, bands: [PINK, GREEN], share: 0.5, panel: PINK, text: DARK, accent: DARK },
+  sudden: { art: 826, bands: [TILE, GREEN], share: 0.5, panel: GREEN, text: TILE, accent: PINK },
 };
 
 const GOTHIC = (px) => `400 ${px}px "League Gothic"`;
@@ -161,20 +165,29 @@ function famousPanel(c, { famous, putts, course, day }, look) {
   write(c, `${course}, ${day}`, EDGE, 1208, { size: 84, color: look.text });
 }
 
-/** card: what result() in view.js gave, with { mode, day, course, scores, top, famous, greens }. `day` is in words, `course` is null for nine holes from nine courses. */
-export async function drawCard(card) {
+function suddenPanel(c, { made }, look) {
+  write(c, "Each putt is a foot longer.", EDGE, 966, { size: 130, color: look.text });
+  write(c, "Miss and you’re out.", EDGE, 1092, { size: 130, color: look.text });
+  write(c, made ? `A Tour pro averages ${oneDecimal(inARow("tour"))}. Your turn.` : "Your turn.", EDGE, 1202, { size: 84, color: look.accent });
+}
+
+/** card: what result() in view.js gave, with { mode, day, course, scores, top, famous, greens }. `day` is in words, `course` is null for nine holes from nine courses.
+ *  A run of Sudden Death is { mode: "sudden", made, day, course: null, greens }, with the green it ended on. `story` draws the tall one. */
+export async function drawCard(card, story = false) {
   await Promise.allSettled([GOTHIC(96), SANS(60)].map((font) => document.fonts.load(font))); // a canvas does not wait for a font
-  const canvas = Object.assign(document.createElement("canvas"), { width: W, height: H }), c = canvas.getContext("2d");
+  const canvas = Object.assign(document.createElement("canvas"), { width: W, height: story ? STORY_H : H }), c = canvas.getContext("2d");
   const famous = card.mode === "famous", look = LOOKS[card.mode === "regular" && card.course === null ? "saturday" : card.mode];
   c.fillStyle = look.panel;
-  c.fillRect(0, 0, W, H);
-  paintBands(c, pickGreen(card), look);
-  if (famous) disc(c, look, { big: card.tile, below: card.putts === "1" ? "putt" : "putts" });
+  c.fillRect(0, 0, W, canvas.height);
+  paintBands(c, pickGreen(card), story ? { ...look, art: look.art + STORY_TOP } : look);
+  if (story) c.translate(0, STORY_TOP);
+  if (card.mode === "sudden") disc(c, look, { above: card.made ? "I holed" : "", big: String(card.made), below: "in a row" });
+  else if (famous) disc(c, look, { big: card.tile, below: card.putts === "1" ? "putt" : "putts" });
   else levelDisc(c, card, look);
-  const major = card.mode === "major";
-  plate(c, major ? ["Nine Greens", "The Major"] : ["Nine Greens"], { y: 0, tall: major ? 256 : 158 });
+  const second = { major: "The Major", sudden: "Sudden Death" }[card.mode];
+  plate(c, second ? ["Nine Greens", second] : ["Nine Greens"], { y: 0, tall: second ? 256 : 158 });
   if (card.name && card.name !== card.tile) plate(c, [card.name], { y: look.art - 130, tall: 130, right: true });
-  (famous ? famousPanel : roundPanel)(c, card, look);
+  ({ famous: famousPanel, sudden: suddenPanel }[card.mode] ?? roundPanel)(c, card, look);
   write(c, "doglegdata.com/nine-greens", EDGE, H - EDGE, { font: SANS, size: 60, color: look.accent });
   return canvas;
 }
