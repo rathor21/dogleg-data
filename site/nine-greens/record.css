@@ -1,5 +1,5 @@
-/* Nine Greens: the record, the collections, the badges, everyone's putts and the duel. Colors, type, tiles and folds are dd.css.
-   .record expects a white band. .crowd and .duel bring a white card, so they sit on any band. */
+/* Nine Greens: the record, the collections, the badges, everyone's putts, the duel and the groups. Colors, type, tiles and folds are dd.css.
+   .record expects a white band. .crowd, .duel and .group bring a white card, so they sit on any band. */
 
 /* ---------------------------------------------------------------- the record, on white */
 
@@ -91,6 +91,32 @@
 .duel .is-friend .is-won { background: var(--h20); color: #fff; }
 .duel .duel-total { background: none; font-size: 32px; }
 
+/* A group's board: place, player with the nine scores under the name, days won, putts. */
+.group { padding: 16px 18px; border-radius: 6px; background: #fff; color: var(--ink); min-width: 0; }
+#groups { display: grid; gap: 10px; min-width: 0; }
+.group h3 { font-size: 36px; line-height: 1; text-wrap: balance; overflow-wrap: anywhere; }
+#answer .group p { max-width: none; margin-top: 6px; font-size: 16px; line-height: 1.35; overflow-wrap: anywhere; }
+.group table { width: 100%; margin-top: 10px; table-layout: fixed; border-collapse: collapse; }
+.group thead th { padding: 0 0 4px; font-size: 14px; font-weight: 600; line-height: 1.2; text-align: center; }
+.group tbody tr { border-top: 1px solid var(--line); }
+.group tbody :is(th, td) { padding: 7px 0; vertical-align: middle; }
+.group :is(thead th, td):first-child { width: 30px; }
+.group :is(thead th, td):nth-child(3) { width: 74px; }
+.group :is(thead th, td):last-child { width: 56px; }
+.group tbody th { text-align: left; font-size: 17px; line-height: 1.25; overflow-wrap: anywhere; }
+.group tbody th b { font-weight: 800; }
+.group tbody th span { font-weight: 400; }
+.group small { display: block; font-size: 14px; font-weight: 400; letter-spacing: .04em; }
+.group-place { text-align: center; font-weight: 800; }
+.group-won { text-align: center; font-weight: 600; }
+.group-putts { text-align: center; font: 400 34px/1 var(--display); }
+.group .is-first .group-putts { border-radius: 3px; background: var(--g); color: #fff; }
+.group .is-you { background: var(--rough); }
+.group .btns { margin-top: 12px; }
+.group details { margin-top: 8px; }
+.group summary { min-height: 32px; font-weight: 600; cursor: pointer; }
+details.group > summary { font: 400 28px/1.1 var(--display); }
+
 @media (max-width: 860px) {
   .record-duo { grid-template-columns: minmax(0, 1fr); }
   .record-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 520px; }
@@ -99,10 +125,15 @@
   .record-facts li { padding-inline: 8px 4px; font-size: 15px; }
   .record-facts b { font-size: 40px; }
   .record-plot { height: 210px; }
-  .crowd, .duel { padding: 14px 12px; }
+  .crowd, .duel, .group { padding: 14px 12px; }
+  .group h3 { font-size: 32px; }
   .duel table { border-spacing: 2px; }
 }
 @media (max-width: 359px) {
+  .group small { letter-spacing: 0; word-spacing: -1px; }
+  .group :is(thead th, td):nth-child(3) { width: 54px; }
+  .group :is(thead th, td):last-child { width: 46px; }
+  .group :is(thead th, td):first-child { width: 24px; }
   .record-facts b { font-size: 34px; }
   .record-month td svg { right: 2px; }
   .duel th:first-child { width: 46px; }

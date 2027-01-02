@@ -1,14 +1,19 @@
 // Score service for Nine Greens: one counted round a day for each player and
-// mode, that player's rounds over time, and the "You vs. everyone" totals.
+// mode, that player's rounds over time, the "You vs. everyone" totals, and the
+// groups in which friends see each other's rounds.
 //
-//   POST /round   { day, mode, scores, player, extra? } -> { rounds, totals, one_putts, counted, yours, history }
+//   POST /round   { day, mode, scores, player, extra? } -> { rounds, totals, one_putts, counted, yours, history, groups }
+//   POST /groups  { day, player?, code? }     -> { groups }, the caller's and the one in code
+//   POST /join    { day, player, code, name } -> the same, once the caller is in
+//   POST /leave   { day, player, code }       -> the same, once the caller is out
 //   POST /forget  { player } -> { forgotten }
 //   GET  /stats   -> { made, groups, left_out }, over many players at once
 //   each minute   add new rounds to the summary rows
 //   once an hour  work out /stats
 //
-// A player id is all it takes to read or delete that player's rounds. It leaves
-// here in the caller's own cookie and nowhere else: no body, no error, no log.
+// A player id is all it takes to read or delete that player's rounds, and to act
+// for them in their groups. It leaves here in the caller's own cookie and nowhere
+// else: no body, no error, no log.
 // The caller's address is the rate limiter's key and goes nowhere else. Never
 // log a request or an error here.
 
@@ -20,6 +25,17 @@ const MAX_BODY_BYTES = 1024; // the page keeps a round under 1,000
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 const PLAYER_ID = /^[A-Za-z0-9_-]{16,64}$/;
+
+const MOST_MEMBERS = 100; // in a group
+const MOST_GROUPS = 10; // for a player
+const CARD_DAYS = 8; // the day asked for and the 7 before it
+// A member's row keeps two days more: callers' dates are up to two days apart.
+const KEPT_DAYS = CARD_DAYS + 2;
+const GROUP_CODE = /^[a-z0-9]{12}$/;
+// Default_Ignorable_Code_Point is the characters that print nothing. Some of them
+// count as letters or marks, such as the Hangul filler.
+const NAME = /^(?:(?!\p{Default_Ignorable_Code_Point})[\p{L}\p{M}\p{Nd} .'’-]){1,16}$/u;
+const LETTER_OR_DIGIT = /[\p{L}\p{Nd}]/u;
 
 // __Host- makes the browser refuse the cookie unless it is Secure, for the whole
 // path and for this host alone. Browsers keep a cookie 400 days at most.
@@ -87,6 +103,47 @@ const FOLD = `
 
 const EMPTY_QUEUE = "DELETE FROM pending";
 
+// ---------------------------------------------------------------- groups
+
+const READ_CODES = "SELECT code FROM members WHERE player = ? ORDER BY code";
+
+// RENAME and JOIN run in one transaction. A member gets the new name, in a full
+// group too, and JOIN then changes nothing for them.
+const RENAME = "UPDATE members SET name = ?3 WHERE code = ?1 AND player = ?2 AND name <> ?3";
+
+// The caps are part of the insert, so two joins at once cannot both take the last place.
+// A new member brings the round they have already played that day.
+const JOIN = `
+  INSERT INTO members (code, player, name, since, place, cards)
+  SELECT ?1, ?2, ?3, ?4, last + 1,
+    (SELECT json_group_object(day, scores) FROM rounds WHERE player = ?2 AND day >= ?4 AND mode = 'regular')
+  FROM (SELECT count(*) AS n, coalesce(max(place), 0) AS last FROM members WHERE code = ?1)
+  WHERE n < ${MOST_MEMBERS} AND (SELECT count(*) FROM members WHERE player = ?2) < ${MOST_GROUPS}
+  ON CONFLICT (code, player) DO NOTHING`;
+
+const LEAVE = "DELETE FROM members WHERE code = ? AND player = ?";
+const LEAVE_ALL = "DELETE FROM members WHERE player = ?";
+
+// Puts a round on the player's row in each of their groups. Like QUEUE, it runs before
+// STORE in one transaction, so the cards change only with the round STORE keeps. ?4 is
+// the oldest day worth keeping.
+const DEAL = `
+  UPDATE members SET cards = (
+    SELECT json_group_object(key, value) FROM (
+      SELECT key, value FROM json_each(members.cards) WHERE key >= ?4
+      UNION ALL SELECT ?2, ?3
+    )
+  )
+  WHERE player = ?1 AND since <= ?2
+    AND NOT EXISTS (SELECT 1 FROM rounds WHERE player = ?1 AND day = ?2 AND mode = 'regular')`;
+
+// The members of the caller's groups and of the one in ?2, one row read for each. Either
+// may be null, which matches nothing. An ORDER BY would read every row a second time.
+const READ_GROUPS = `
+  SELECT m.code, m.name, m.place, m.cards, m.player = ?1 AS you
+  FROM (SELECT code FROM members WHERE player = ?1 UNION SELECT ?2) AS mine
+  CROSS JOIN members AS m ON m.code = mine.code`;
+
 // ---------------------------------------------------------------- /stats
 
 const LEAST_ROUNDS = 20; // a smaller group stays out of /stats
@@ -139,7 +196,18 @@ const LENGTHS = `
 const KEEP_STATS = "UPDATE stats SET body = ?, due = ? WHERE id = 1";
 const READ_STATS = "SELECT body FROM stats WHERE id = 1";
 
-const PATHS = { "/round": postRound, "/forget": postForget };
+// What runs for each path, and the binding that limits it. Somebody who only opened
+// a group's link has no id yet, so /groups does without one. A browser asks permission
+// before it sends application/json to another host, and never for text/plain. So the
+// group paths take their JSON as text too, which saves a call and a round trip each
+// time. Another site still gets a 403: the check of the origin is what keeps it out.
+const PATHS = {
+  "/round": { handle: postRound, limiter: "LIMITER" },
+  "/forget": { handle: postForget, limiter: "LIMITER" },
+  "/groups": { handle: postGroups, limiter: "GROUP_LIMITER", asText: true, playerOptional: true },
+  "/join": { handle: postJoin, limiter: "GROUP_LIMITER", asText: true },
+  "/leave": { handle: postLeave, limiter: "GROUP_LIMITER", asText: true },
+};
 
 export default {
   async fetch(request, env) {
@@ -185,10 +253,10 @@ export default {
   },
 };
 
-/** The checks both paths share. The cookie's id wins over the body's. */
-async function post(request, env, handle) {
-  if (!(await underLimit(request, env))) return [429, { error: "too many calls" }];
-  if (!/^application\/json\s*(;|$)/i.test(request.headers.get("content-type") ?? "")) {
+/** The checks every POST path shares. The cookie's id wins over the body's. */
+async function post(request, env, { handle, limiter, asText, playerOptional }) {
+  if (!(await underLimit(request, env[limiter]))) return [429, { error: "too many calls" }];
+  if (!(asText ? /^(application\/json|text\/plain)\s*(;|$)/i : /^application\/json\s*(;|$)/i).test(request.headers.get("content-type") ?? "")) {
     return [400, { error: "send JSON" }];
   }
   const text = await readBody(request);
@@ -196,7 +264,7 @@ async function post(request, env, handle) {
   const body = parseObject(text);
   if (!body) return [400, { error: "send a JSON object" }];
   const player = cookiePlayer(request) ?? goodPlayer(body.player);
-  if (!player) return [400, { error: "no player" }];
+  if (!player && !(playerOptional && missing(body.player))) return [400, { error: "no player" }];
   return handle(env.DB, player, body);
 }
 
@@ -206,13 +274,16 @@ async function postRound(db, player, body) {
   const row = [player, day, mode, body.scores.join("")];
   const extra = goodExtra(body);
   const full = [...row, ...(extra ?? [null, null, null, null, null])];
-  const [, stored, summary, history] = await db.batch([
+  const deal = mode === "regular" ? [db.prepare(DEAL).bind(player, day, row[3], daysBefore(day, KEPT_DAYS - 1))] : [];
+  const [stored, summary, history, codes] = (await db.batch([
+    ...deal,
     db.prepare(QUEUE).bind(...row),
     db.prepare(STORE).bind(...full),
     db.prepare(READ_SUMMARY).bind(day, mode),
     db.prepare(READ_HISTORY).bind(player),
+    db.prepare(READ_CODES).bind(player),
     ...(extra ? [db.prepare(FILL).bind(...full)] : []),
-  ]);
+  ])).slice(deal.length + 1);
   const totals = summary.results[0] ?? { rounds: 0, totals: "{}", one_putts: JSON.stringify(HOLES.map(() => 0)) };
   // Open days are the newest a history can hold, so the round that stands is always in it.
   const standing = history.results.find((r) => r.day === day && r.mode === mode);
@@ -225,24 +296,60 @@ async function postRound(db, player, body) {
       counted: stored.results.length === 1,
       yours: [...standing.scores].map(Number),
       history: history.results.map((r) => [r.day, r.mode, r.scores]),
+      groups: codes.results.map((r) => r.code),
     },
-    { "set-cookie": `${COOKIE}=${player}; Max-Age=${COOKIE_SECONDS}; ${COOKIE_RULES}` },
+    keepPlayer(player),
   ];
 }
 
 // A round still in the queue stays there and counts. The day's totals come out
 // the same whether the job ran before the player asked or after.
 async function postForget(db, player) {
-  const [{ results }] = await db.batch([db.prepare(FORGET).bind(player)]);
+  const [{ results }] = await db.batch([db.prepare(FORGET).bind(player), db.prepare(LEAVE_ALL).bind(player)]);
   return [200, { forgotten: results.length }, { "set-cookie": `${COOKIE}=; Max-Age=0; ${COOKIE_RULES}` }];
 }
 
-// No limiter, or one that fails, lets the call through. The game's rank matters
-// more than the limit, and the free plan stops a flood at its daily allowance.
-async function underLimit(request, env) {
-  if (!env.LIMITER) return true;
+async function postGroups(db, player, { day, code }) {
+  if (!openDays().includes(day) || !(missing(code) || isCode(code))) return [400, { error: "not a group" }];
+  return [200, await groupsAfter(db, [], player, day, code ?? null)];
+}
+
+async function postJoin(db, player, { day, code, name: typed }) {
+  if (!openDays().includes(day) || !isCode(code)) return [400, { error: "not a group" }];
+  const name = goodName(typed);
+  if (!name) return [400, { error: "not a name" }];
+  const join = [db.prepare(RENAME).bind(code, player, name), db.prepare(JOIN).bind(code, player, name, day)];
+  return [200, await groupsAfter(db, join, player, day, code), keepPlayer(player)];
+}
+
+async function postLeave(db, player, { day, code }) {
+  if (!openDays().includes(day) || !isCode(code)) return [400, { error: "not a group" }];
+  return [200, await groupsAfter(db, [db.prepare(LEAVE).bind(code, player)], player, day, code)];
+}
+
+/** The answer of the three group paths, read in one transaction with the changes before it. The caller's
+ *  groups come in the order of their codes, then the one in `code` if they are not in it. */
+async function groupsAfter(db, changes, player, day, code) {
+  const read = db.prepare(READ_GROUPS).bind(player, code);
+  const { results } = (await db.batch([...changes, read])).at(-1);
+  const first = daysBefore(day, CARD_DAYS - 1);
+  const shown = (cards) => Object.fromEntries(Object.entries(JSON.parse(cards)).filter(([d]) => d >= first && d <= day));
+  results.sort((a, b) => (a.code < b.code ? -1 : a.code > b.code ? 1 : a.place - b.place));
+  const groups = [...Map.groupBy(results, (row) => row.code)].map(([of, rows]) => ({
+    code: of,
+    joined: rows.some((row) => row.you === 1),
+    members: rows.map((row) => ({ name: row.name, you: row.you === 1, cards: shown(row.cards) })),
+  }));
+  if (code && !groups.some((g) => g.code === code)) groups.push({ code, joined: false, members: [] }); // nobody is in it
+  return { groups: [...groups.filter((g) => g.joined), ...groups.filter((g) => !g.joined)] };
+}
+
+// No limiter, or one that fails, lets the call through. The game matters more
+// than the limit, and the free plan stops a flood at its daily allowance.
+async function underLimit(request, limiter) {
+  if (!limiter) return true;
   try {
-    const { success } = await env.LIMITER.limit({ key: request.headers.get("cf-connecting-ip") ?? "none" });
+    const { success } = await limiter.limit({ key: request.headers.get("cf-connecting-ip") ?? "none" });
     return success;
   } catch {
     return true;
@@ -271,12 +378,25 @@ function parseObject(text) {
   }
 }
 
+const missing = (v) => v === undefined || v === null;
+
 const goodPlayer = (id) => (typeof id === "string" && PLAYER_ID.test(id) ? id : null);
 
 /** The id in the caller's cookie, or null. A damaged one counts as none. */
 function cookiePlayer(request) {
   const pairs = (request.headers.get("cookie") ?? "").split(";").map((pair) => pair.trim());
   return goodPlayer(pairs.find((pair) => pair.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1));
+}
+
+const keepPlayer = (player) => ({ "set-cookie": `${COOKIE}=${player}; Max-Age=${COOKIE_SECONDS}; ${COOKIE_RULES}` });
+
+const isCode = (code) => typeof code === "string" && GROUP_CODE.test(code);
+
+/** The name as the row keeps it, with no space at the ends and one at a time between words. Null when it breaks a rule. */
+function goodName(typed) {
+  if (typeof typed !== "string") return null;
+  const name = typed.normalize("NFC").replace(/ +/g, " ").replace(/^ | $/g, "");
+  return NAME.test(name) && LETTER_OR_DIGIT.test(name) ? name : null;
 }
 
 function isRound({ day, mode, scores }) {
@@ -315,10 +435,12 @@ function isFirstPutt(hole, putts) {
   return within(past, -999, 999) && within(wide, -999, 999) && [pace, aim].every((v) => v === null || within(v, -999, 999));
 }
 
+const ymd = (ms) => new Date(ms).toISOString().slice(0, 10).replaceAll("-", "");
+
 /** Yesterday, today and tomorrow in UTC, as YYYYMMDD. A player's local date is always one of them. */
-function openDays() {
-  return [-1, 0, 1].map((n) => new Date(Date.now() + n * DAY_MS).toISOString().slice(0, 10).replaceAll("-", ""));
-}
+const openDays = () => [-1, 0, 1].map((n) => ymd(Date.now() + n * DAY_MS));
+
+const daysBefore = (day, n) => ymd(Date.parse(day.replace(/(....)(..)(..)/, "$1-$2-$3")) - n * DAY_MS);
 
 function answer(status, body, headers = {}) {
   return Response.json(body, { status, headers: { "cache-control": "no-store", ...headers } });

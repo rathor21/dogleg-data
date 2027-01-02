@@ -60,6 +60,7 @@
  *
  * COPY BUTTONS, wired on every page that loads this file
  *   <button data-copy="link">            copies the address with the reader's inputs in it, without campaign tags
+ *   <button data-copy="link" data-secret="g">   the same without g, which only some people should have
  *   <button data-copy="cite">            copies: Dogleg Data, "<h1>", doglegdata.com/<page>/
  *   <button data-copy="any other text">  copies that text
  *
@@ -365,13 +366,13 @@ export function typedSlider(el, { value, min, max, step = 1, decimals = 0, trim 
 // ---------------------------------------------------------------- copy buttons
 
 const pagePath = () => location.pathname.replace(/index\.html$/, "");
-/** The reader's inputs as the address has them, without the tags that say how this reader got here. */
-const inputs = () => {
-  const kept = location.search.slice(1).split("&").filter((pair) => !/^(utm_[^=]*|tally)(=|$)/.test(pair)).join("&");
+/** The reader's inputs as the address has them, without the tags that say how this reader got here and without the key called `secret`. */
+const inputs = (secret) => {
+  const kept = location.search.slice(1).split("&").filter((pair) => !/^(utm_[^=]*|tally)(=|$)/.test(pair) && pair.split("=")[0] !== secret).join("&");
   return kept && `?${kept}`;
 };
 const COPY = {
-  link: () => SITE + pagePath() + inputs(),
+  link: (b) => SITE + pagePath() + inputs(b.dataset.secret),
   cite: () => `Dogleg Data, "${document.querySelector("h1").innerText.replace(/\s+/g, " ").trim()}", ${SITE.replace("https://", "")}${pagePath()}`,
 };
 
@@ -397,7 +398,7 @@ document.addEventListener("click", async (e) => {
   if (!b || b.dataset.busy) return;
   const was = b.textContent;
   b.dataset.busy = "1";
-  const ok = await copy(COPY[b.dataset.copy]?.() ?? b.dataset.copy);
+  const ok = await copy(COPY[b.dataset.copy]?.(b) ?? b.dataset.copy);
   b.focus();
   b.textContent = ok ? "Copied" : "Copy failed";
   let status = document.getElementById("dd-status");

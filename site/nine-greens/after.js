@@ -72,10 +72,10 @@ export function drawStops(round, tint) {
 }
 
 /**
- * How the round did today, from the score service. `sent` is true once this browser has sent it a round. While the answer is on its way its line keeps its place. Without an answer nothing shows.
+ * How the round did today, from the score service. `sent` is true once this browser has sent it a round, and `named` for a player in a group. While the answer is on its way its line keeps its place. Without an answer nothing shows.
  * Returns how many of 100 one-putted each hole, for the card, or null.
  */
-export function showField(round, { day, waiting, leaveOut, sent }) {
+export function showField(round, { day, waiting, leaveOut, sent, named }) {
   const mixed = mixedDay(day), got = round.again ? null : round.rank, rank = mixed ? null : got, scores = round.holes.map((h) => h.n), putts = sum(scores), enough = Boolean(rank) && rank.rounds >= ENOUGH;
   const one = scores.length === 1, share = enough ? rank.one_putts.map((n) => Math.min(100, Math.round(100 * n / rank.rounds))) : null;
   let line = "";
@@ -88,7 +88,7 @@ export function showField(round, { day, waiting, leaveOut, sent }) {
   fill("crowd", enough ? crowd(rank.totals, putts) : "");
   fill("rank-more", enough ? `${V.roundsLine(rank.rounds)}${one ? "" : ` ${V.ONES_NOTE}`}` : "");
   $("sent").hidden = !got && !leaveOut;
-  $("stored").textContent = leaveOut ? (sent ? "We send no more rounds. The ones we have stay until you press Delete my scores." : "Your scores stay in this browser.") : "We keep your putts under a random id. No name.";
+  $("stored").textContent = leaveOut ? (sent ? "We send no more rounds. The ones we have stay until you press Delete my scores." : "Your scores stay in this browser.") : `We keep your putts under a random id. ${named ? "Your group sees the name you gave it." : "No name."}`;
   return one ? null : share;
 }
 

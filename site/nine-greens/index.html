@@ -91,9 +91,9 @@ greens.js is the model. The parts between "slot" comments and the search answers
 <!-- slot:files --><script type="application/json" id="game-files">
 {
  "integrity": {
-  "../assets/js/dd.js": "sha256-G4TVrONw8mG6JZM4VBbzOF9h11Qy3yeWmqE4YJtD+Og=",
+  "../assets/js/dd.js": "sha256-BrnIH8HdSJOFjhumyOkHdexLoX7btybN16+u0sTz0Mk=",
   "../make-putt/makeputt.js": "sha256-dY6F24YoowqeLgj0/aQUz9DFoUYAqKz6/ofp7o8Z1u8=",
-  "./after.js": "sha256-JDECtnZTHsg+U+8gED1hJr0H9juOagJr0LBPoysFXlw=",
+  "./after.js": "sha256-ciFRLGQvLMjdEjKGDFyp1+OPSIv8ezC3BG9sPiXbp3M=",
   "./board.js": "sha256-mpeRBVe5ZOH28pSNviSZjoLbU39V4pakyCfPCWAm9SQ=",
   "./camera.js": "sha256-ecuZ325okQjkPZWeVQeMi2SQLDZChDYotcgxYE97E8c=",
   "./card.js": "sha256-pY3by/FDF5vGjl1CgTWk/5rPVQ4pg5kPeNl/gLuthk0=",
@@ -105,6 +105,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
   "./finish/sky.js": "sha256-onNkpZZtkQQqlgSiF4u7E2Ccx5TUwzUEAMN72OEgyek=",
   "./finish/sparks.js": "sha256-cN11laoD/bZogW5YCGxR0RXtlXui3LOysGkComLiSPQ=",
   "./folds.js": "sha256-J3G7AzgmNAZjjm0qKFK8qsk+l8Qajr23i1E/KEcaAX4=",
+  "./friends.js": "sha256-wC9Sa93fGY77o5Yz/Arbsr2xgGB+ouPlUDy3YQ4fqeU=",
   "./gl/budget.js": "sha256-F8DswFfbkjDZiGkDJirDOeUzsQB8sBQmhY6pWGXO4R4=",
   "./gl/camera.js": "sha256-ARgi+cMZYMMogX2RhJIqzzzDRa8yvro27HHCYUEwQwE=",
   "./gl/context.js": "sha256-SotzuJyeuS0jJ4cR26v25FKGPlVAFPtPQoISYMQvzww=",
@@ -116,16 +117,17 @@ greens.js is the model. The parts between "slot" comments and the search answers
   "./gl/shaders.js": "sha256-vkuMY7bp9sh2BbwvYQ4fLoE+6GhHmydcZHb2j1N3L40=",
   "./gl/view3d.js": "sha256-taAl3cdH3DY9wt/0LEk+HhfXeCIXBHNXaAKehAsHVfA=",
   "./greens.js": "sha256-XLr9AlpNseyX8J5bR2nPViv254XVAolz8DgDcct+bDE=",
+  "./groups.js": "sha256-fgoU3rHcFrmlIjUHbpg6vlBO4j+PYTdVSPnW1ISj83U=",
   "./maps.js": "sha256-piGjmAFTttmXUJPp6CasUePU61A3A2++aA8ihEAoXp0=",
-  "./memory.js": "sha256-zd2dvZJ9s1fSTI9Z2tsEprLXE9gW7S45NKgT/tsokoM=",
+  "./memory.js": "sha256-BNa7PtCm8AVTgfBaLzoBFwdgGNjebzlCULvXUu6FT00=",
   "./people.js": "sha256-xW22com7nouwcFmSWpsOJwjXMPB5RhdYDvERJFtkRwY=",
   "./places.js": "sha256-kGoo253nHxiBOm1GRrwk+Js72+giRyZDedsOBaPKeK0=",
-  "./play.js": "sha256-8OG0zjsK+0YFxQgcIPnRSUp5gOej3csanevDLRQiVd4=",
+  "./play.js": "sha256-lMpa/Jgg0HAfFrFBD10RuGahJoNFek0h2WgkBIw6Luc=",
   "./pull.js": "sha256-FO/EMDYQ9Tmot11ZOquEPQG0UGvrISHPFTXW6IeXjgM=",
   "./record.js": "sha256-Yow/X4ZVWB+hZcWczHgrhKP1jEtN72tJTN488wPiMfE=",
   "./rolling.js": "sha256-VPcdmCIpyHAl5XrUQFZ6F2mt4TqpKKnIdEFSyf0T0LI=",
   "./scene.js": "sha256-F+bZaAr2IeSgbz4gMxArPt1AB9f5FRnKq+sePx2MVcE=",
-  "./service.js": "sha256-dh7pEOqvZ3hriKRLNZtdsquqr6vrYctXSnQLFrTY+yw=",
+  "./service.js": "sha256-h3xVcuWhgTRxzcgsLTlh/64EOfsvmp815s2nSATYB/Y=",
   "./share.js": "sha256-HFXvXAOItHam6bc0mIVLz5T9lvHVWaum0CVAYjg/GxA=",
   "./sound.js": "sha256-iNcOPMNBqQlsUQoFT0ESVjzEmLDUXyJMVSCXOjRXdf0=",
   "./terrain.js": "sha256-EE5dOcVo0Vg8HXsE91GUWVpFuW4bvNFsrVqTgs6TTh4=",
@@ -227,6 +229,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
       <div class="result" id="result" hidden>
         <div class="score">
           <h2 id="duel-line" hidden></h2>
+          <div id="groups" hidden></div>
           <div class="verdict" data-photo="The score board at the end of a round, with the level, its name and its tagline.">
             <div class="big"><div class="tile is-red" id="level"></div><p class="unit" id="unit"></p></div>
             <h2 id="nickname"></h2>
@@ -241,6 +244,11 @@ greens.js is the model. The parts between "slot" comments and the search answers
           <p id="rank-line" hidden></p>
           <button class="btn is-pink" type="button" id="share" data-copy="">Share my score</button>
           <div class="onward" id="onward" role="group" aria-label="Play another game" hidden></div>
+          <div id="friends" hidden>
+            <h2>Play your friends</h2>
+            <p>Send one link to a friend or a group chat. Everyone plays the same nine, and the fewest putts wins.</p>
+            <button class="btn is-pink" type="button" id="start-group">Make a link</button>
+          </div>
           <p id="counted"></p>
           <button class="btn is-plain" type="button" id="again">Replay these, for fun</button>
         </div>
@@ -297,6 +305,24 @@ greens.js is the model. The parts between "slot" comments and the search answers
       <button class="btn is-plain" type="button" id="share-close">Close</button>
     </dialog>
 
+    <dialog class="map-box share-box" id="group-box" aria-labelledby="group-title">
+      <h2 id="group-title"></h2>
+      <form id="group-form" novalidate>
+        <label class="field">Your name <input id="group-name" type="text" maxlength="40" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-describedby="group-who group-error"></label>
+        <p id="group-who"></p>
+        <p id="group-error" role="alert"></p>
+        <button class="btn is-pink" type="submit" id="group-go"></button>
+        <button class="btn is-plain" type="button" id="group-leave">Leave this group</button>
+      </form>
+      <div id="group-send" hidden>
+        <p>Your name is on the board. Anyone who opens this link today plays the same nine.</p>
+        <p id="group-address"></p>
+        <button class="btn is-pink" type="button" id="group-share">Send the link</button>
+        <button class="btn is-plain" type="button" id="group-copy" data-copy="">Copy the link</button>
+      </div>
+      <button class="btn is-plain" type="button" id="group-close">Close</button>
+    </dialog>
+
     <p class="sr-only" id="aim-said" aria-live="polite"></p>
     <p class="msg is-error needs-js" id="app-error" role="alert" hidden>The greens did not load. Reload the page, or try a newer browser.</p>
     <noscript><p class="msg">The game needs JavaScript. Turn it on to putt. The levels and the table of putts by handicap below work without it.</p></noscript>
@@ -319,7 +345,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
       <li><h3>1. Pull back and let go</h3><p>Press anywhere on the green and pull. The red dot shows how far the putt rolls. Let go to hit it, or slide back to where you started to cancel.</p></li>
       <li><h3>2. Aim to the high side</h3><p>The arrows point downhill, and the ball turns that way. More arrows, more turn. Slide left as you pull to aim right, and right to aim left. The red tag counts in cups from the edge of the hole: "1 cup left" is one hole's width outside the left edge.</p></li>
       <li><h3>3. Take the fewest putts</h3><p>Stop within <span data-gimme>3</span> feet and we give you the next one: it adds one putt.</p></li>
-      <li><h3>4. See who you putted like</h3><p>Your first round each day counts. Send it to a friend, and come back for new greens tomorrow.</p></li>
+      <li><h3>4. See who you putted like</h3><p>Your first round each day counts. <span data-groups="off">Send it to a friend, and come back for new greens tomorrow.</span><span data-groups="on" hidden>Make a link for a friend or a group chat, and see who takes the fewest. New greens come tomorrow.</span></p></li>
     </ol>
   </div>
 </section>
@@ -388,18 +414,20 @@ greens.js is the model. The parts between "slot" comments and the search answers
           <li><b>The streak</b> counts the days you play today's nine. One missed day in any seven does not end it. A longer streak opens new colors for your ball and flag.</li>
           <li><b>The rank</b> compares today's rounds of this game. It starts at 50 rounds a day, and we show it to the better half of the field. Rounds with the same putts share a rank. Everyone else gets their rarest one-putt, or the day's average.</li>
           <li><b>A friend's link</b> holds the day, the game and the putts on each hole, nothing else.</li>
+          <li data-groups="on" hidden><b>A group</b> plays today's nine together, and your first round is the one on its board. The fewest putts wins the day, and level totals share it. A day counts once two of you have played. A group holds 100 players, and you can be in 10.</li>
         </ul>
       </details>
 
       <details class="fold" id="privacy"><summary>What we keep, and how to delete it</summary>
         <ul>
-          <li><b>What we send.</b> After a round that counts, the page sends the day, the game, your putts on each hole and a random id. It also sends your level, which rules the round had, how long it took, and how far away your missed first putts stopped on average. For each hole it sends the length of your first putt, where the ball stopped, and how far off your pace and aim were. The id joins your days, so we can keep your record. It sends the same round again each time you open today's card, to bring your rank up to date. A round that found no signal goes out the next time you are here, until the day after. We ask for no name and no email, and our database holds no internet address.</li>
+          <li><b>What we send.</b> After a round that counts, the page sends the day, the game, your putts on each hole and a random id. It also sends your level, which rules the round had, how long it took, and how far away your missed first putts stopped on average. For each hole it sends the length of your first putt, where the ball stopped, and how far off your pace and aim were. The id joins your days, so we can keep your record. It sends the same round again each time you open today's card, to bring your rank up to date. A round that found no signal goes out the next time you are here, until the day after. We ask for no name<span data-groups="on" hidden> unless you join a group</span>, and for no email. Our database holds no internet address.</li>
+          <li data-groups="on" hidden><b>If you join a group.</b> We also keep the name you type, next to your id and the group's code. Anyone with the group's link sees that name and your putts on today's nine for the last 8 days, from the day you joined. Nobody sees your id. Leaving the group deletes the name there.</li>
           <li><b>Why we keep it.</b> To see how people putt here, so we can fix the scoring, improve the game and write about what we find. The averages we publish hold no id, and each one covers at least 20 rounds by 10 players.</li>
-          <li><b>What our host logs.</b> Cloudflare runs the score service. It logs each call with its internet address and browser, for 7 days at most. Those logs hold no scores and no id.</li>
+          <li><b>What our host logs.</b> Cloudflare runs the score service. It logs each call with its internet address and browser, for 7 days at most. Those logs hold no scores, no name and no id.</li>
           <li><b>What we count.</b> The site adds up how many people start a game and finish each hole. Those are daily totals, with no score and no id. <a href="../about/#privacy">What this site counts</a> has the rest.</li>
           <li><b>Where the id lives.</b> In this browser, and in a cookie from scores.doglegdata.com that lasts 400 days after your last round. Safari can clear the browser's copy after 7 days without a visit. We use the id for this game only.</li>
           <li><b>Leave my score out</b> keeps new rounds in this browser and stops that count of holes. Rounds we already have stay until you delete them. Untick it, and your rounds from today and yesterday go out.</li>
-          <li><b>Delete my scores</b> takes your rounds out of this browser and out of our database. The day's totals keep the count, with nothing that points to you. The averages drop your rounds the next time we work them out. The logs and the database's backup copies are not deleted by it. They run out within 7 days. Deleting sends us your id, and our host logs that call.</li>
+          <li><b>Delete my scores</b> takes your rounds out of this browser and out of our database<span data-groups="on" hidden>, and your name out of every group</span>. The day's totals keep the count, with nothing that points to you. The averages drop your rounds the next time we work them out. The logs and the database's backup copies are not deleted by it. They run out within 7 days. Deleting sends us your id, and our host logs that call.</li>
         </ul>
         <div class="needs-js keep-out">
           <p><label class="check"><input type="checkbox" data-leave-out> Leave my score out</label></p>
@@ -713,7 +741,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
 
     </div>
     <div class="share needs-js">
-      <button class="btn is-green" type="button" data-copy="link">Copy link</button>
+      <button class="btn is-green" type="button" data-copy="link" data-secret="g">Copy link</button>
       <button class="btn is-green" type="button" data-copy="cite">Copy citation</button>
     </div>
   </div>

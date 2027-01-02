@@ -186,6 +186,13 @@ html:has(.map-box[open]) { overflow: hidden; }
 .share-box h2 { font-size: 32px; text-align: center; color: #fff; text-wrap: balance; }
 .share-box img { display: block; justify-self: center; width: auto; max-width: 100%; height: auto; max-height: max(220px, 100dvh - 290px); border-radius: 12px; }
 .share-box .btn { min-height: 48px; }
+#group-box[open] { grid-template: none; }
+#group-box p { font-size: 16px; line-height: 1.35; color: #fff; }
+#group-box :is(form, #group-send:not([hidden])) { display: grid; gap: 10px; }
+#group-box form[hidden], #group-error:empty { display: none; }
+#group-box .field { color: #fff; }
+#group-box #group-error { padding: 8px 12px; border-left: 6px solid var(--red); background: #fff; color: var(--ink); font-weight: 600; }
+#group-box #group-address { padding: 10px 12px; border-radius: 4px; background: #fff; color: var(--ink); font-weight: 600; overflow-wrap: anywhere; user-select: all; }
 .credit { font-size: 14px; line-height: 1.4; }
 @media (max-width: 860px) { .credit span { display: block; } }
 
@@ -231,6 +238,9 @@ html:has(.map-box[open]) { overflow: hidden; }
 .onward a span { font-size: 15px; font-weight: 600; line-height: 1.25; }
 @media (hover: hover) { .onward a:hover { background: #000; } }
 .is-major .onward a { background: #04251a; }
+#friends { display: grid; gap: 8px; padding: 14px 16px 16px; border-radius: 8px; background: var(--gd); }
+#friends[hidden] { display: none; }
+#friends h2 { font-size: 36px; line-height: 1; }
 #tomorrow { font-weight: 800; }
 #opened { padding: 10px 14px; border-radius: 4px; background: var(--gd); font-weight: 600; }
 #opened span { display: block; }
