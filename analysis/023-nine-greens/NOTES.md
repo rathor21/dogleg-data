@@ -264,3 +264,8 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 - The count of heights is the whole-meter points on the green. Our files hold four times as many, since the service fills in between.
 - USGS pages refuse our reader. The fact sheet (S45) says lidar and nothing of planes, so neither does the page.
 - Not verified: a real phone, Safari, a screen reader.
+
+## Follow-ups from the gate on #310 (2027-01-02)
+
+- **The sign cut off names.** `.is-long` guessed a size from the count of letters and not from the width of the tile. 14 sizes cut at least one course name, and 740 x 360 in Sudden Death showed "TPC Scottsdale Stadiu". The tile is a container now, and the name takes the size that fits. Sudden Death drops the tile "Putt 4", since the ladder shows it.
+- **#300 against #310.** On 547 simulated putts that drop, the slow stretch starts at the same step as for the same ball with no cup there. Left: a slow miss can take up to 1.4 s longer, and some misses 1 to 3 cups wide get the slow look. Both follow from a choice in #310: what happens by the cup is settled by where the ball heads.

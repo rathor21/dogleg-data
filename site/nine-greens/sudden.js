@@ -1,13 +1,12 @@
 // Sudden Death: hole a putt and the next one is a foot longer, miss and the run is over. Which putts a run has, what real golfers would hole
 // from the same lengths, the link that dares a friend, and the words. No page access. play.js runs it and run.js shows how it ended.
-import { FT, dayName, dayNumber, onePuttPct } from "./greens.js";
+import { FT, beatLink, dayName, dayNumber, onePuttPct } from "./greens.js";
 import { readPulls } from "./theirs.js";
 
 export const FIRST_FT = 3, LAST_FT = 30;
 /** Feet of each putt. Holing the last one ends the run, and nobody is expected to. */
 export const LADDER = Object.freeze(Array.from({ length: LAST_FT - FIRST_FT + 1 }, (_, k) => FIRST_FT + k));
 export const MOST_SEED = 999999;
-const LINK = "https://doglegdata.com/nine-greens/";
 
 /** mulberry32: the same seed deals the same run in every browser. */
 function dice(seed) {
@@ -26,17 +25,17 @@ export const newSeed = (random = Math.random) => 1 + Math.floor(random() * MOST_
 export const ninesOf = (entry) => [...new Set([entry.regular, entry.major])];
 
 /**
- * The putts of a run: [{ hole, ball, cup }], one for each length of LADDER. Every green has two putts of its own, the regular one and The Major's.
+ * The putts of a run: [{ hole, ball, cup }], one for each of `lengths` in feet. Every green has two putts of its own, the regular one and The Major's.
  * A run takes one that is long enough and moves the ball up along its line, so the ball is on the green and a putt goes in.
  * No green comes twice in a row.
  */
-export function deal(holes, seed) {
+export function deal(holes, seed, lengths = LADDER) {
   const random = dice(seed), lines = holes.flatMap((hole) => ["regular", "major"].map((mode) => {
     const { ball, hole: cup } = hole.putts[mode];
     return { hole, ball, cup, m: Math.hypot(ball[0] - cup[0], ball[1] - cup[1]) };
   }));
   let last = null;
-  return LADDER.map((ft) => {
+  return lengths.map((ft) => {
     const long = lines.filter((l) => l.m >= (ft - 0.1) * FT && l.hole !== last), { hole, ball, cup, m } = long[Math.floor(random() * long.length)], part = ft * FT / m;
     last = hole;
     return { hole, cup, ball: [cup[0] + (ball[0] - cup[0]) * part, cup[1] + (ball[1] - cup[1]) * part] };
@@ -59,7 +58,7 @@ export function readDare(search, launch, today) {
   return q.get("m") === "sudden" && d >= launch && n <= dayNumber(today) + 1 && seed && made ? { d, seed, made, ...(pull && { pull }) } : null;
 }
 
-export const dareLink = ({ d, seed, made, pull = "" }) => `${LINK}?m=sudden${made ? `&d=${d}&s=${seed}&b=${made}${pull && `&p=${pull}`}` : ""}`;
+export const dareLink = ({ d, seed, made, pull = "" }) => `${beatLink("sudden", made)}?m=sudden${made ? `&d=${d}&s=${seed}&b=${made}${pull && `&p=${pull}`}` : ""}`;
 
 /** What the button shares. A run of none dares nobody, so its link only opens the game. */
 export function dareText(run) {
