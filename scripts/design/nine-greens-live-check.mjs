@@ -29,7 +29,8 @@ const WATCH = `addEventListener("DOMContentLoaded", () => {
   new MutationObserver(() => { const text = call.hidden ? "" : [...call.children].map((e) => e.textContent).filter(Boolean).join(" "); if (text !== (window.__calls.at(-1) ?? "")) window.__calls.push(text); }).observe(call, { subtree: true, childList: true, attributes: true, characterData: true });
 });`;
 const calls = (v) => v.page.evaluate(() => window.__calls.filter(Boolean)), hole = (v) => v.text("#sign-hole").then(Number), score = (v) => v.page.$$eval("#card li b", (all) => all.map((b) => Number(b.textContent)));
-const aims = (v, h) => until(`hole ${h + 1}`, async () => await v.phase() === "aim" && await hole(v) === h + 1);
+/** The match is up on this page with hole h in play. The nine under the box stands on its own first hole too. */
+const aims = (v, h) => until(`hole ${h + 1}`, async () => await v.page.$("#game.is-duel") && await v.phase() === "aim" && await hole(v) === h + 1);
 /** A player's hands: hits the putt of hole h, off by this much. */
 function hands(v, seed) {
   const spots = M.dealMatch(holes, seed), me = player({ ...m, deal: async () => ({ holes: spots.map(({ hole: h, ball, cup }, k) => ({ h, ball, cup, ft: M.LENGTHS[k] })), shift: 0 }) }, v, { day: DAY, mode: "sudden", rules });
