@@ -2,10 +2,10 @@
 // Two browsers play a live match against each other: the link, the start, whose ball shows when, who wins, a dropped line, a reload, a player who
 // goes silent, a rematch and leaving. The server is a stand-in on this machine, or a running one with --server <port>.
 //
-//   node scripts/design/nine-greens-live-check.mjs [--out <folder for pictures>] [--view 3d] [--server 8799] [--only whole,silence,absent]
+//   node scripts/design/nine-greens-live-check.mjs [--out <folder for pictures>] [--view 3d] [--server 8799] [--only whole,silence,late,absent]
 //
 // The real server wants to know the page: give it --port 8080 here and --var EXTRA_ORIGINS:http://127.0.0.1:8080 there.
-// About two minutes. Exit 1 when something is wrong. Nothing goes out.
+// About three minutes. Exit 1 when something is wrong. Nothing goes out.
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -139,6 +139,23 @@ async function silence() {
   for (const v of all) { check("three players, no errors", !v.errors.length, v.errors); await v.close(); }
 }
 
+/** A third friend comes in the middle and waits for the next match. It starts when one of the two leaves. */
+async function late() {
+  const all = await Promise.all([0, 1, 2].map(() => site.visitor({ kept, still: true, before: WATCH }))), [a, b, c] = all, ears = await listen(a), code = await host(a);
+  await guest(b, code, "Blue");
+  await a.press("#live-go");
+  await Promise.all([aims(a, 0), aims(b, 0)]);
+  const first = ears.seed;
+  await guest(c, code, "Yellow");
+  check("who comes late hears that they play", /You are in the next one/.test(await c.text("#live-box")) && !(await c.text("#live-go")), await c.text("#live-box"));
+  await hands(a, first)(0, {});
+  await until("Red waits for Blue alone", async () => /^Blue is lining up\.$/.test(await a.words("#say")));
+  await b.press('#modes [data-mode="regular"]');
+  await Promise.all([aims(a, 0), aims(c, 0)]);
+  check("Red and Yellow play a new match", ears.seed !== first && JSON.stringify(await score(a)) === "[0,0]" && JSON.stringify(await score(c)) === "[0,0]", [await score(a), await score(c)]);
+  for (const v of all) { check("a late friend, no errors", !v.errors.length, v.errors); await v.close(); }
+}
+
 /** No server, no button. */
 async function absent() {
   const v = await site.visitor({ kept });
@@ -152,7 +169,7 @@ async function absent() {
   await v.close();
 }
 
-for (const [name, job] of Object.entries({ whole, silence, absent })) if (!only || only.split(",").includes(name)) await job().catch((e) => faults.push(`${name} stopped: ${e.stack.split("\n").slice(0, 3).join(" ")}`));
+for (const [name, job] of Object.entries({ whole, silence, late, absent })) if (!only || only.split(",").includes(name)) await job().catch((e) => faults.push(`${name} stopped: ${e.stack.split("\n").slice(0, 3).join(" ")}`));
 await site.close();
 server.close();
 console.log(faults.length ? `${faults.length} wrong:\n  ${faults.join("\n  ")}` : `A live match: every check passes, against ${real ? `the server on port ${real}` : "the stand-in"}.`);

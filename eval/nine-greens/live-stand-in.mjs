@@ -20,7 +20,7 @@ export async function standIn() {
     const hole = () => { const inside = room.players.filter((p) => p.in); let h = 0; while (inside.length && inside.every((p) => struck(p.seat, h))) h++; return h; };
     const book = (seat, h, p) => { const was = hole(); room.strikes.push([seat, h, p]); if (hole() !== was) room.openAt = Date.now(); };
     const go = () => {
-      Object.assign(room, { m: Math.max(room.m + 1, Math.floor(Date.now() / 1000)), seed: 1 + Math.floor(Math.random() * 999999), state: "play", strikes: [], openAt: Date.now() });
+      Object.assign(room, { m: Math.max(room.m + 1, Math.floor(Date.now() / 1000)), seed: 1 + Math.floor(Math.random() * 999999), state: "play", strikes: [], openAt: Date.now() + 3000 });
       for (const p of room.players) Object.assign(p, { in: Boolean(p.ws), again: false });
       all({ t: "go", m: room.m, seed: room.seed, in: 3000 });
       all();
@@ -30,6 +30,7 @@ export async function standIn() {
         me = room.players.find((p) => p.key === key);
         if (!me) room.players.push(me = { seat: room.players.length, key, in: false, again: false });
         me.ws = ws;
+        if (room.state === "play" && !me.in) me.again = true; // whoever can only watch wants the next one
         room.day ||= day;
         all();
       },
