@@ -2,6 +2,8 @@
 
 **Asked by:** Sunny, 2026-12-30. **Status:** the post cap waits for Sunny's comment on [issue 46](https://github.com/rathor21/dogleg-data/issues/46), the merge and a relay deploy. The outreach waits for Sunny to send it.
 
+**Added 2027-01-02:** ranking race videos, two a day for ten posts. See [the plan](2027-01-02-ranking-races.md).
+
 ## Where we start (read 2026-12-30)
 
 | Measure | Reading |

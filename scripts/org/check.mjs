@@ -309,6 +309,9 @@ export function queueProblems(lines, fileExists) {
     if (weightedLength(e.text) > MAX_WEIGHTED_LENGTH) say(`weighs ${weightedLength(e.text)}; X stops at ${MAX_WEIGHTED_LENGTH}`);
     if (e.image && !fileExists(e.image)) say(`no file at ${e.image}`);
     if (e.image && !e.alt_text) say("image without alt_text");
+    if (e.video && !fileExists(e.video)) say(`no file at ${e.video}`);
+    if (e.video && (e.image || e.alt_text)) say("a video goes out alone; the relay refuses an image or alt_text with it");
+    if (e.until && !/^\d{4}-\d{2}-\d{2}$/.test(e.until)) say(`until is "${e.until}", not a date`);
     if (!fileExists(e.source)) say(`no source file at ${e.source}`);
     for (const f of lintProse(e.text)) say(`prose, ${f.rule}: "${f.sample}"`);
   });

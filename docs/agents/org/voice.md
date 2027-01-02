@@ -42,7 +42,16 @@ The shapes come from [a list of 30](https://x.com/Denche2005/status/213599589226
 Left out, so nobody proposes them again:
 
 - **They break a rule here:** the all-caps chant, "I'm leaking the system", the milestone brag, "I'm begging you", a rant about a named product, "your swing doesn't need X, it needs Y".
-- **They need video, and the relay sends images only:** the odd demo with a short clip, the bar chart race.
+- **It needs a clip nobody makes yet:** the odd demo. The bar chart race moved to [Ranking races](#ranking-races) on 2027-01-02.
+
+## Ranking races
+
+A race is a 30-second video of a golf ranking that changes year by year. The video carries the numbers and its source line, so the post carries the argument.
+
+- **Say the thing golfers will fight about.** Who passed whom, who is one short, who is missing. Entry 900-04: "Norman, Scheffler and Rory ended 2026 with 677 weeks at world No. 1 between them. Tiger has 683."
+- **Two numbers at most**, and do not read the top ten out. People watch to find out.
+- **The names are facts, not targets.** Give a player's record and tease the rest of us.
+- The source on the video counts as the source. The question rule below holds: one a day, and only a real one.
 
 ## Rules
 

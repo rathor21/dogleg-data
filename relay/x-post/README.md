@@ -18,7 +18,7 @@ From [X account identity and posting rules](https://github.com/rathor21/dogleg-d
 | Account the Worker posts from | `ALLOWED_USERNAME` | doglegdata |
 | Posting switch | `DRY_RUN` | `true` (validates, posts nothing) |
 
-The Worker also refuses text it posted in the last 7 days, text over 280 weighted characters, and images that are not PNG, JPEG, GIF or WEBP under 5 MB.
+The Worker also refuses text it posted in the last 7 days, text over 280 weighted characters, images that are not PNG, JPEG, GIF or WEBP under 5 MB, and videos that are not MP4 under 16 MB.
 
 A bare domain such as `doglegdata.com` counts as a link, since X turns it into one. A post that names the site without spending the link slot writes "Dogleg Data".
 
@@ -49,11 +49,20 @@ Every route below needs `Authorization: Bearer <RELAY_TOKEN>`.
 
 `image_base64` and `alt_text` are optional. A post returns 201 with `id` and `url`.
 
+A video goes as a form with two parts, `text` and `video`. Every rule and cap of a text post holds.
+
+```bash
+curl -s -X POST https://dogleg-x-relay.sunnyrathor3921.workers.dev/post -H "Authorization: Bearer proxy" -F "text=<post.txt" -F "video=@launch/races/video/tour-wins.mp4;type=video/mp4"
+```
+
+The Worker sends the file to X in 4 MB chunks, waits up to two minutes for X to process it, then posts. If X refuses at any step, the day's slot comes back. `"video": true` in `/health` says the deployed relay can do this.
+
 | Status | Meaning |
 |---|---|
 | 401 | Missing or wrong relay token |
 | 409 | Same text posted in the last 7 days |
-| 422 | Text, image or alt text breaks a rule; `error` names it |
+| 413 | The file is too big |
+| 422 | Text, image, video or alt text breaks a rule; `error` names it |
 | 429 | Daily cap reached |
 | 502 | X refused the call; `error` carries X's status and detail |
 | 503 | The Worker holds no valid X authorization; rerun the browser step |
@@ -132,10 +141,11 @@ The tests run the Worker against a fake X API. No test calls X.
 ## Not verified
 
 - A live text post reached X on 2026-12-20. The media upload, alt text and metrics calls follow the X API v2 reference and have not reached X. A live reply and its post lookup went through on 2026-12-20.
+- No video has gone through the relay to X yet. The calls follow [X's chunked upload guide](https://docs.x.com/x-api/media/quickstart/media-upload-chunked), read on 2027-01-02, and the tests run against a fake of it. The relay's `media` scope covers video by X's scope table.
 - X limits API replies to conversations where the account was mentioned or engaged. The engagement check mirrors that rule, but X's exact test has not been seen.
 - KV has no atomic counter. Two posts sent in the same second could both pass the cap check. One publisher run at a time keeps that from happening.
 - X's weighted length has rules this Worker skips, such as CJK characters weighing 2. X rejects what the Worker misjudges, and the Worker returns X's error.
 
 ## Out of scope
 
-- Video and multi-image posts.
+- Multi-image posts, and captions or alt text on a video.
