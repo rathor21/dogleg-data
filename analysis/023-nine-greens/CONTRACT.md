@@ -184,6 +184,17 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - While the word shows, it covers neither the ball, the hole, the last foot of the putt, the button nor the help. It stays on the screen, and nothing moves when it goes.
 - The check: `scripts/design/nine-greens-word-check.mjs`.
 
+**Proposed 2027-01-02, for the evaluator to accept or change**: the trophy room knows your miss ([#320](https://github.com/rathor21/dogleg-data/issues/320)).
+
+- "Your stats" opens on one line and one picture: a green from above, the ball from the foot, an arrow to the downhill side on the right, and a red smudge where the missed first putts of the last 5 counted rounds of today's nine finished. Far ones are drawn nearer, so they stay on the green. No number stands in the panel but the 3 of the next point.
+- The line is "You leave it short.", "You hammer it.", "You miss low.", "You miss high." or "No pattern. Nice." Under 3 rounds it says "Play 3 rounds and we'll tell you your miss." with no smudge.
+- Over `miss-sim.mjs`, with 3 rounds and with 5, a player with no lean reads "No pattern. Nice." at least 95 times in 100, and one who is 15% short or hard, or half the break off, gets their own line at least 90 times.
+- "Closer than last week." shows when the first putts of the last 7 days finished a tenth closer than those of the 7 before, or more, with at least 3 rounds in each. One in the hole is no distance away. A worse week goes unsaid.
+- On the day a round that counts changes the line, the More fold of its result gives the new one, once. Nothing is stored for it.
+- An entry of today's nine in the browser's list may carry `f`, one item a hole: 0 for a first putt in the hole, else `[low, past]` in whole inches, 240 at most either way. `low` is plus on the side the ground falls to and 0 on a putt that does not break. `past` is minus for a putt that stopped short. An `f` that is damaged or does not fit the scores goes, and its round stays. A round begun before this release has none.
+- The score service gets what it got before, and "Delete my scores" takes all of it. `/tally` takes the feature `your-miss`, once a page load when the line shows, and never which line.
+- The checks: `site/nine-greens/tests/miss.test.mjs` and `node analysis/023-nine-greens/miss-sim.mjs`.
+
 **Accepted by the evaluator, 2027-01-01, asked for by Sunny**: more players should find and play the other games.
 
 - **The row of games** is four raised buttons, each with the game's name and its state: Play, Playing, Hole 4 (a nine left on the 4th), 16 putts, Locked, Example, or Learn for the Tutorial. Same place and order as before. Under 360 px "Famous putt" is "Famous", and a finished game drops its check.
