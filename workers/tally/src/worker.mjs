@@ -24,6 +24,7 @@ const EVENTS = new Map([
   ["view", /^(\/[a-z0-9/-]{0,79})?$/], // the page before it on our site, "" from outside
   ["use", /^$/],
   ["game", /^(regular|major|famous|practice|past|again|sudden|match) (start|[1-9])$/], // a round started, or this hole finished
+  ["feature", /^[a-z][a-z0-9-]{0,39}$/], // the name of a button or a fold, on its first use in a page load. Any name, so a new feature needs no deploy
   ["share", /^[a-z][a-z0-9-]{0,39}$/], // link, cite, text or the button's id
   ["out", /^(?=.{4,80}$)[a-z0-9-]+(\.[a-z0-9-]+)+$/], // the other site's hostname
 ]);

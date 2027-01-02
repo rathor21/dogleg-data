@@ -136,6 +136,15 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - The score service gets none of this. The fold on friends' links says what a link holds.
 - The checks: `site/nine-greens/tests/theirs.test.mjs` and `scripts/design/nine-greens-friend-check.mjs`.
 
+**Proposed 2027-01-02, for the evaluator to accept or change**: a shared score says itself in the chat ([#318](https://github.com/rathor21/dogleg-data/issues/318)).
+
+- A shared score links to a page that says it: `/nine-greens/beat/<putts>/` for 9 to 30 putts in a nine or The Major, `beat/famous-<putts>/` for 1 to 9 on a famous putt, and `beat/sudden-<made>/` for 1 to 28 in a row. What follows the question mark is as before. `BEAT` in `greens.js` lists them. Past 30 putts, and for a run of none, the link goes to `/nine-greens/` itself.
+- Each page has its own `og:title`, such as "15 putts. Beat that.", and its own picture of 1200 by 630. A score nobody can beat says "Match that."
+- A browser goes on to the game at once, with the question mark and all after it kept, and Back leaves for where the player came from. Without scripts there is one button, Play.
+- The pages are `noindex`, stand in no sitemap, and have no `og:url` and no canonical link, since an app that followed one would lose the card.
+- Links from before work as they did.
+- The checks: `site/nine-greens/tests/beat.test.mjs`, `scripts/design/nine-greens-beat-check.mjs` and `scripts/design/nine-greens-friend-check.mjs`, which plays its links through these pages.
+
 **Proposed 2027-01-02, for the evaluator to accept or change**: play any nine from the past ([#284](https://github.com/rathor21/dogleg-data/issues/284)).
 
 - Every nine from the first day to yesterday is two taps from a result: "Pick an older nine" opens the fold `older`, and a row opens the nine. The games page has the same list. Each row gives the course, the day, and the putts where this browser knows them, or "Play".
@@ -149,6 +158,8 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - A run is kept nowhere but as the longest one, `sudden` in the browser's memory. It sends nothing to the score service, and leaves the list, the rounds, the streak and today's nine as they were.
 - The average runs of real golfers are in `results/sudden.csv`, and the board calls them estimates and says that the game is easier than a real green.
 - The row of games has today's nine, the famous putt, The Major and Sudden Death for everyone. On a tablet or a laptop (wider than 620 px and taller than 480 px) it also has the tutorial, for a player with no finished round and no tutorial.
+- Proposed 2027-01-02 (conductor): on a phone the tutorial takes the place of The Major in that row while it is on, so the game in play is always the one marked.
+- Proposed 2027-01-02 (conductor): the sign shows every course name whole, at 14 px or more. In Sudden Death it has the course and the putts in a row, and the ladder under it shows which putt is up. A screen reader still hears "Putt 4".
 - `/tally` takes `sudden start` and `sudden 1` to `sudden 9`. Until the counter's Worker is deployed again, it drops those and keeps the rest.
 - The checks: `site/nine-greens/tests/sudden.test.mjs` and `scripts/design/nine-greens-sudden-check.mjs`.
 
@@ -249,7 +260,7 @@ The tests put this folder on `sys.path` and import `greens`. Standard library on
 | `tile(number)`, `golfer({"number"})` | `+3`, `Scratch`, `12`, `30+`; "a +3 handicap", "a scratch golfer", "a 12 handicap", "a 30-plus handicap" |
 | `result_line(mode, putts, miss_ft=None, course=None, shift=0)` | "You putted like a 12 handicap at Bethpage Black." No course means "on today's mix" |
 | `famous_line(putts, player, took=1)` | "You holed it in 1, same as J.J. Spaun." or "You took 2. J.J. Spaun took 1." |
-| `share_link(mode, day, scores)` | the https address with `d`, `m` unless regular, and `c`, the card |
+| `share_link(mode, day, scores)` | the https address with `d`, `m` unless regular, and `c`, the card. Its path is the page of the score, by "a shared score says itself" above |
 | `share_text(mode, scores, day, miss_ft=None, course=None, shift=0, person=None, top=None, famous=None)` | five lines, by "The share text" below, and a sixth for a holed famous 9th. `mode` may be `"famous"`, with one score. `famous` is the row of `famous.json`: the putt in Famous putts, the 9th in the regular nine |
 | `top_share(putts, totals)` | the share of rounds with as many putts or fewer, ties in full, rounded up, 1 at least. `None` under 50 rounds |
 | `rank_line(putts, totals)` | `totals` maps a total to its rounds. Under 50 rounds, "You are one of the first 50 today." With `top_share` at 25 or less, "Top N% of players today". Else `b` is the share with as many putts or more, rounded down: from 50, "Level with or better than b% of players today", and below 50 `None` |
@@ -460,7 +471,7 @@ Nine Greens at Bethpage Black: 17 putts
 I putted like a 15 handicap. Like Justin Rose.
 ⛳🟢⛳🟢🟢⛳🟢⚪🟢
 Top 20% today. Beat that:
-https://doglegdata.com/nine-greens/?d=20261230&c=121221242
+https://doglegdata.com/nine-greens/beat/17/?d=20261230&c=121221242
 ```
 
 - A flag is a one-putt, green is two, white is three or more. The rank goes in when `top` is 25 or less.

@@ -28,7 +28,7 @@ const next = async (v, n) => {
   const from = Date.now();
   for (const end = Date.now() + 25000; Date.now() < end; await sleep(50)) {
     const at = await v.phase();
-    if (at === "over" || (at === "aim" && await v.text("#sign-hole") === String(n + 1))) { waits.push(Date.now() - from); return at; }
+    if (at === "over" || (at === "aim" && await v.page.evaluate(() => document.getElementById("sign-hole").textContent) === String(n + 1))) { waits.push(Date.now() - from); return at; }
   }
   throw new Error(`putt ${n + 1} never came, the page is at ${await v.phase()}`);
 };
@@ -78,7 +78,7 @@ async function run(size, makes, { keep = played, service = null } = {}) {
   const kept = await v.kept(), copy = await v.page.$eval("#run-dare", (b) => b.dataset.copy);
   is("the best is kept", kept.sudden === makes, kept.sudden);
   is("the record and the rounds are left alone", kept.list.length === keep.list.length && !Object.keys(kept.rounds).length, kept.rounds);
-  is("the dare holds the same putts", (makes ? new RegExp(`\\?m=sudden&d=${DAY}&s=${SEED}&b=${makes}&p=[0-9A-Za-z]{6}$`) : /\?m=sudden$/).test(copy), copy); // a run of none dares nobody
+  is("the dare holds the same putts", (makes ? new RegExp(`/beat/sudden-${makes}/\\?m=sudden&d=${DAY}&s=${SEED}&b=${makes}&p=[0-9A-Za-z]{6}$`) : /nine-greens\/\?m=sudden$/).test(copy), copy); // a run of none dares nobody
   const box = await shareBox(v, "#run-dare"), link = copy.split("\n").at(-1);
   is("the share box has the run's picture", box.picture === 1350, box);
   is("every app gets the dare", box.messages.endsWith(copy) && box.story.link === link && !box.story.note && (!v.touch || box.messenger === `fb-messenger://share/?link=${link}`), box);
@@ -100,7 +100,7 @@ async function run(size, makes, { keep = played, service = null } = {}) {
 /** Who sees which button, and a run nobody dared. */
 async function doors() {
   const names = (v) => v.page.$$eval("#modes button", (all) => all.filter((b) => b.getClientRects().length).map((b) => b.dataset.mode).join());
-  await Promise.all([["phone", false, "", "regular,famous,major,sudden,match"], ["phone", false, "?m=practice", "regular,famous,major,sudden,match"], ["phone", true, "", "regular,famous,major,sudden,match"],
+  await Promise.all([["phone", false, "", "regular,famous,major,sudden,match"], ["phone", false, "?m=practice", "regular,famous,practice,sudden,match"], ["phone", true, "", "regular,famous,major,sudden,match"],
     ["landscape", false, "", "regular,famous,major,sudden,match"], ["tablet", false, "", "regular,famous,major,practice,sudden,match"], ["desktop", false, "", "regular,famous,major,practice,sudden,match"], ["desktop", true, "", "regular,famous,major,sudden,match"], ["desktop", true, "?m=practice", "regular,famous,major,practice,sudden,match"]].map(async ([size, practiced, query, want]) => {
     const v = await site.visitor({ size, day: DAY, kept: memoryOf({ practiced }) });
     await v.open(query);

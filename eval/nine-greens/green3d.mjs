@@ -325,8 +325,8 @@ add("the same pulls give the same putts in 2D and 3D", async (faults) => {
   flat.stops.forEach((x, i) => { if (x !== deep.stops[i]) faults.push(`putt ${i + 1}: ${x} in 2D, ${deep.stops[i]} in 3D`); });
   return `${flat.stops.length} putts`;
 });
-for (const q of [1, 2, 3, 4]) add(`the budget at level ${q}`, async (faults) => {
-  const { v, me } = await table({ query: `?view=3d&fps=1&q=${q}`, digits: "2" });
+for (const [q, digits, hot = ""] of [[1, "2"], [2, "2"], [3, "2"], [4, "2"], [4, "1111", " with the ball on fire"]]) add(`the budget at level ${q}${hot}`, async (faults) => {
+  const { v, me } = await table({ query: `?view=3d&fps=1&q=${q}`, digits });
   await live(v);
   // The page allots about as much in a second whatever it draws. The limit for a frame was set on a green this tall, and a software renderer gives a taller one fewer frames.
   await v.page.addStyleTag({ content: "#play { height: 398px; align-self: start; }" });
@@ -334,7 +334,7 @@ for (const q of [1, 2, 3, 4]) add(`the budget at level ${q}`, async (faults) => 
   const start = await seen(v);
   await v.page.evaluate(() => { let last = null; window.__mem = { grown: 0, frames: 0 }; const look = () => { const now = performance.memory.usedJSHeapSize; if (last !== null && window.__gl.rolling && document.getElementById("play").dataset.phase === "roll") { window.__mem.grown += Math.max(0, now - last); window.__mem.frames++; } last = now; requestAnimationFrame(look); }; look(); });
   for (let n = 0; n < 3; n++) {
-    const { down } = await me.putt(n ? {} : { turn: 0.04 });
+    const { down } = await me.putt(n || hot ? {} : { turn: 0.04 });
     await sleep(300);
     await v.page.evaluate(() => { window.__gl.rolling = document.getElementById("play").dataset.phase === "roll"; });
     await v.page.waitForFunction(() => document.getElementById("play").dataset.phase !== "roll", { polling: 20, timeout: 60000 });
@@ -352,8 +352,8 @@ for (const q of [1, 2, 3, 4]) add(`the budget at level ${q}`, async (faults) => 
   if (each > 10240) faults.push(`${(each / 1024).toFixed(1)} KB of new memory for each frame of a roll`);
   faults.push(...me.faults, ...v.errors);
   await v.close();
-  (report.budget ??= {})[q] = { draws: s.gl.most, triangles: Math.round(s.gl.mostTris), textureMb: +(s.gl.texture / 1048576).toFixed(1), kbAFrame: +(each / 1024).toFixed(1), loadMs: s.loadMs };
-  return JSON.stringify(report.budget[q]);
+  (report.budget ??= {})[q + hot] = { draws: s.gl.most, triangles: Math.round(s.gl.mostTris), textureMb: +(s.gl.texture / 1048576).toFixed(1), kbAFrame: +(each / 1024).toFixed(1), loadMs: s.loadMs };
+  return JSON.stringify(report.budget[q + hot]);
 });
 add("the files of the 3D view", async (faults) => {
   const size = readdirSync(GL).reduce((a, f) => a + statSync(join(GL, f)).size, 0);

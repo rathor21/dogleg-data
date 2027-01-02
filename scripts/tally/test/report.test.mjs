@@ -12,7 +12,7 @@ import { format } from "../report.mjs";
 const END = new Date("2027-01-29T09:00:00Z"); // reports on 2027-01-01 to 2027-01-28
 
 /** Prints the report for these counts, each [day, event, { page, detail, source, device, country }, n], and these [player, day] rounds. */
-async function report(counts, { rounds = [], end = END, days } = {}) {
+async function report(counts, { rounds = [], end = END, days, known = ["greens", "map", "sound", "walk"], older = false } = {}) {
   const tally = d1().db, scores = new DatabaseSync(":memory:");
   const add = tally.prepare("INSERT INTO counts (day, event, page, detail, source, device, country, n) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
   for (const [day, event, { page = "/", detail = "", source = "direct", device = "phone", country = "US" }, n] of counts) add.run(day, event, page, detail, source, device, country, n);
@@ -21,7 +21,9 @@ async function report(counts, { rounds = [], end = END, days } = {}) {
     for (const [player, day, mode = "regular"] of rounds) scores.prepare("INSERT INTO rounds VALUES (?, ?, ?, '222222222')").run(player, day, mode);
   }
   const ask = async (database, { sql, params }) => ({ tally, scores })[database].prepare(sql).all(...params);
-  return format(await gather(ask, windows(end, days)));
+  const data = await gather(ask, windows(end, days));
+  if (older) delete data.features; // a Worker from before the features were counted
+  return format(data, known);
 }
 
 /** The cells of the table row that starts with this name, in the section with this heading. */
@@ -64,6 +66,26 @@ test("unique browsers come by calendar month, and a month that is not over says 
   assert.deepEqual(row(text, "Visits", "2027-01 so far"), ["2", "2"]);
   const done = await report(counts, { end: new Date("2027-02-01T00:00:00Z") });
   assert.deepEqual(row(done, "Visits", "2027-01"), ["7", "3"]);
+});
+
+test("each feature of the game stands against the page loads since its first use, and the unused ones are named", async () => {
+  const game = "/nine-greens/";
+  const text = await report([
+    ["2026-12-10", "view", { page: game }, 50], ["2026-12-20", "view", { page: game }, 40], ["2027-01-01", "view", { page: game }, 60], ["2027-01-10", "view", { page: game }, 100], ["2027-01-20", "view", { page: game }, 40],
+    ["2026-12-20", "feature", { page: game, detail: "map" }, 10], ["2027-01-01", "feature", { page: game, detail: "map" }, 20], ["2027-01-10", "feature", { page: game, detail: "map", country: "CA" }, 30],
+    ["2027-01-10", "feature", { page: game, detail: "walk" }, 70],
+    ["2027-01-29", "feature", { page: game, detail: "sound" }, 9], // the day of the report is not over
+    ["2027-01-10", "view", { page: "/tee-height/" }, 12], ["2027-01-10", "feature", { page: "/tee-height/", detail: "sources" }, 3], ["2027-01-10", "feature", { page: "/nine-greens/how/", detail: "greens" }, 1],
+  ]);
+  assert.deepEqual(row(text, "What readers use", "map"), ["25% (50 of 200)", "25% (10 of 40)", "2026-12-20"]); // the 50 views of December 10 came before it
+  assert.deepEqual(row(text, "What readers use", "walk"), ["50% (70 of 140)", "", "2027-01-10"]);
+  assert.match(text, /Not used once in these days: sound\./);
+  assert.match(text, /\| \/tee-height\/ \| sources \| too few to read \(3 of 12\) \|/);
+});
+
+test("a counter that is older than the report says so, and one with no features yet names none as unused", async () => {
+  assert.match(await report([], { older: true }), /## What readers use\n\nNot read\. The counter on Cloudflare is older/);
+  assert.match(await report([["2027-01-01", "view", {}, 5]]), /## What readers use\n\nNothing counted\./);
 });
 
 test("each source shows what its readers did, the 15 largest first", async () => {

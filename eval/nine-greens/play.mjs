@@ -498,7 +498,7 @@ add("a new round on the day of the change is the easier one", async (is) => {
 add("a friend's link to the day before plays by that day's rules", async (is) => {
   const v = await site.visitor({ day: CHANGE, still: true, kept: memoryOf() }), day = step(CHANGE, -1);
   await v.open(q(`?d=${day}&c=121221241`));
-  is(/A friend took 16 putts here/.test(await v.text("#status")), `the friend's card is missing: "${await v.text("#status")}"`);
+  is(await v.text("#question") === "Beat 16 putts", `the friend's card is missing: "${await v.text("#question")}"`);
   const me = await player(m, v, { day });
   await me.finish();
   await me.result({ counts: false });
@@ -512,7 +512,7 @@ add("a friend's link to a day after the change", async (is) => {
   const me = await player(m, v, { day });
   const { down } = await me.putt({ turn: 0.03 });
   await me.onward(down);
-  is(/A friend took 16 putts here/.test(await v.text("#status")), "the friend's card is missing");
+  is(await v.text("#question") === "Beat 16 putts", "the friend's card is missing");
   is.faults.push(...me.faults, ...v.errors);
   await v.close();
 });
@@ -582,7 +582,7 @@ for (const mode of ["regular", "major", "famous"]) for (const [when, day, hidden
     if (/Top \d+%/.test(share)) seen.push("the share text");
     if (hidden) is(!seen.length, `${where}: ranked by ${seen.join(", ")}`);
     else is(seen.includes("#rank-line") && seen.includes("the share text") && (mode === "famous" || seen.includes("#crowd")), `${where}: only ${seen.join(", ") || "nothing"} came back`);
-    is(share.includes("doglegdata.com/nine-greens/?d="), "the share text lost its link");
+    is(/doglegdata\.com\/nine-greens\/(beat\/(famous-)?\d+\/)?\?d=/.test(share), "the share text lost its link");
   };
   await look("the result");
   const rounds = v.sent.filter((s) => s.path === "/round" && s.body.mode === mode);

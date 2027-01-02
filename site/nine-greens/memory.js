@@ -30,6 +30,10 @@ export const rankOf = (mode, putts, missFt, shift = 0, rules = RULES[0]) => leve
 /** The code of a group, as its link has it. */
 export const goodCode = (code) => typeof code === "string" && /^[a-z0-9]{12}$/.test(code);
 
+/** Last week's winner in each group, as { code: { week, who } }. groups.js writes and reads what `who` holds. */
+const goodCrowns = (crowns) => Object.fromEntries(Object.entries(isObject(crowns) ? crowns : {}).filter(([code, c]) => goodCode(code) && isObject(c) && dayNumber(String(c.week)) !== null && Array.isArray(c.who) && c.who.every((w) => typeof w === "string"))
+  .map(([code, { week, who }]) => [code, { week, who }]));
+
 /** The day's totals from the score service, or null when they make no sense. */
 export function goodTotals(d, holes) {
   const n = (v) => Number.isInteger(v) && v >= 0;
@@ -123,6 +127,7 @@ export function readMemory(raw) {
     sudden: whole(m.sudden, 0, 99) ? m.sudden : 0, // the longest run of Sudden Death. It stays in this browser
     met: goodMet(m.met), // the golfers putted like. Null until the game has read them off the list. They stay in this browser
     groups: Array.isArray(m.groups) ? m.groups.filter(goodCode) : null, // the codes of the player's groups. Null until the service says that it keeps groups
+    crowns: goodCrowns(m.crowns), // they stay in this browser
   });
 }
 
@@ -208,7 +213,7 @@ export function openMemory() {
     /** The random id that joins this player's days. Made with the first round that goes out. */
     player: () => m.player ?? change(() => (m.player ??= newId())),
     /** Drops every score from this browser. The settings stay, and so does the id until the server has deleted its rounds too. */
-    clear: () => change(() => { Object.assign(m, { list: [], before: null, rounds: {}, done: {}, met: [], sudden: 0, groups: m.groups && [], forget: true }); }),
+    clear: () => change(() => { Object.assign(m, { list: [], before: null, rounds: {}, done: {}, met: [], sudden: 0, groups: m.groups && [], crowns: {}, forget: true }); }),
     forgotten: () => change(() => { Object.assign(m, { player: null, forget: false }); }),
     opened,
     tint: () => opened().find((t) => t.key === m.tint) ?? TINTS[0],

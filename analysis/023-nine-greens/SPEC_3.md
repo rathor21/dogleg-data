@@ -18,7 +18,7 @@ A challenge to a friend is a group of two. So there is one object, a **group**, 
 2. Whoever opens the link plays today's nine as usual. Nobody signs up and nobody waits for a turn.
 3. After the round they see the board and can put their name on it.
 4. The fewest putts wins. The nine closes at midnight, when the next one opens.
-5. The group stays. The next day's nine is the next match, and the board counts who won in the last 7 days.
+5. The group stays. The next day's nine is the next match, and the days won from Monday to Sunday make a champion of the week ([#314](https://github.com/rathor21/dogleg-data/issues/314), 2027-01-02). Level on days, the fewest putts on the days all of them played decide. The champion wears a crown until the next one. The browser works it out on the Monday, when the cards still hold the whole week, and keeps it. The service knows nothing of it.
 
 ## Rules
 
@@ -67,7 +67,8 @@ Three `POST` paths in `workers/scores/`, with the checks `/round` has, and one a
 
 ## The page
 
-- **Before the round**, the status line: "Mike leads with 15 putts. Beat that." With no score in yet: "Mike is waiting for your score."
+- **Before the round**, the heading: "Beat Mike's 15". With no score in yet, the status line says "Mike is waiting for your score."
+- **After each hole**, the status line says "1 up on Mike", "All square" or "2 down", and on the last one "Hole this to win" when that is true. The leader at the first putt stays the one to beat.
 - **On the result of today's nine**, in a group or with a group's link: the headline says who leads or who won, and by how many over second place. A player farther back reads their own gap: "Mike won. You were 3 back." The board stands under it, above the red tile. Each row has the name, the nine scores, the putts and the days won.
 - **With no group**, "Play your friends" comes after the day's other games, so the order Sunny set on 2027-01-01 stands: share, the other games, then this.
 - The board is as fresh as the last time the page showed. It does not poll.
