@@ -20,6 +20,8 @@ Written by the evaluator of the build session, 2026-12-31. Each check runs on an
 | `node scripts/design/nine-greens-friend-check.mjs` | a round sent from one browser and played in another: the friend's ball on each hole, in 2D and in 3D, The Major, a famous putt, Sudden Death and links that somebody typed (the conductor's, 2027-01-02) | 50 s |
 | `node scripts/design/nine-greens-clip-check.mjs` | the clip of the best putt: made after a nine, The Major and a famous putt, played back, sent and saved, in under 5 s with the processor slowed 4 times, and the browsers and rounds that get no button (the conductor's, 2027-01-02) | 35 s |
 | `node eval/nine-greens/look.mjs --out <folder>` | the pictures to judge by eye | 40 s |
+| `export FONTS_FROM=$(node eval/nine-greens/fonts.mjs)` | fetches the site's fonts, so that `look.mjs` and `film.mjs` show the real layout (the game director's, 2027-01-02) | 2 s |
+| `node eval/nine-greens/film.mjs --out <folder> --putt near` | films one putt frame by frame, a drop or a near miss, in 2D or 3D (the game director's, 2027-01-02) | 15 s |
 | `WEBKIT_FROM=<folder> node eval/nine-greens/webkit.mjs` | three holes in WebKit | 40 s |
 | `node --test site/nine-greens/tests/*.test.mjs`, `pytest analysis/023-nine-greens/tests` | the contract | 15 s |
 

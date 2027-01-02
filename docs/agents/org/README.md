@@ -1,6 +1,6 @@
 # Dogleg Data agent org
 
-Three cloud scheduled tasks build and run doglegdata.com with no standing time from Sunny. This folder holds their charters. Each task reads this file and its own charter at the start of every run.
+Four cloud scheduled tasks build and run doglegdata.com with no standing time from Sunny. This folder holds their charters. Each task reads this file and its own charter at the start of every run.
 
 The decisions behind every rule here live on the map, [Map: Dogleg Data agent org](https://github.com/rathor21/dogleg-data/issues/39). A charter that disagrees with a closed map ticket loses. Two changes since. On 2026-12-23 Sunny added comments on posts by people who have not engaged us, which [issue 46](https://github.com/rathor21/dogleg-data/issues/46) had ruled out. Agents write them and a person sends them. On 2026-12-30 Sunny gave replies to people who engage first their own cap of 10 a day, apart from the posts, and let a reply be a joke as well as a fact or a link. The rest of issue 46 stands. Change a rule through a PR under the gate-edit rule: before-and-after evidence, and a line in [Gate changelog](https://github.com/rathor21/dogleg-data/issues/64) when it touches the gate.
 
@@ -10,6 +10,7 @@ The decisions behind every rule here live on the map, [Map: Dogleg Data agent or
 |---|---|---|---|---|
 | Conductor | [conductor.md](conductor.md) | Hourly, plus on each merge to main | Picks the top ready issue, plans, directs the build crew, opens PRs | Merges, posts to X, requests repo access |
 | Evaluator | [evaluator.md](evaluator.md) | On PRs to main, plus hourly | Done contracts, the holdout set, the gate, merges, the soak live check, promotion, reverts, audits, the gate changelog | Builds features |
+| Game director | [director.md](director.md) | Every three hours | The plan for Nine Greens, the game queue, game studies, design reviews | Builds for main, merges, posts to X, blocks the gate |
 | Publisher | [publisher.md](publisher.md) | Three times a day | X posts and replies through the relay, comments for Sunny to send, post metrics, the Monday scoreboard, the backlog order, LinkedIn drafts for Sunny, playbook pruning | Edits site code |
 
 The conductor runs five subagents, one at a time, five at most per run. Their briefs sit in [crew/](crew/): researcher, builder, writer, artist, search specialist.
@@ -20,17 +21,19 @@ This table is the one place that names a model. A subagent's row is the `model` 
 
 | Role | Model |
 |---|---|
-| Conductor, evaluator | Opus 5.6 |
+| Conductor, evaluator, game director | Opus 5.6 |
 | Builder, artist | Opus 5.6 (`opus`) |
 | Researcher, writer, search specialist, scoreboard writer, post judge, comment judge | Sonnet 5.5 (`sonnet`) |
 | Judge | Sonnet 5.5 (`sonnet`). Changing it is a gate edit: rescore shipped tools first. |
 | Publisher | Opus 5.6. It writes every X post and comment. |
 
-The three tasks' own models are set in their cloud task configs. Change the config and this table together.
+The four tasks' own models are set in their cloud task configs. Change the config and this table together.
 
 ## The game comes first
 
-Since 2027-01-02, by Sunny's order, all three agents work on Nine Greens ahead of anything new. [game.md](game.md) has the goal, the loop, and what waits for Sunny. Read it after your charter on every run while the order is ON in Org control.
+Since 2027-01-02, by Sunny's order, all four agents work on Nine Greens ahead of anything new. [game.md](game.md) has the goal, the loop, and what waits for Sunny. Read it after your charter on every run while the order is ON in Org control.
+
+The game director joined on 2027-01-02, by Sunny's order. It adds a fourth task to the three in [issue 51](https://github.com/rathor21/dogleg-data/issues/51). It may run two subagents a run, one at a time. Its usage cap is 0.50 on both windows (`--lane design`), so near the cap it stops before the builders do.
 
 ## The stores
 
@@ -42,6 +45,7 @@ Since 2027-01-02, by Sunny's order, all three agents work on Nine Greens ahead o
 | Build notes | `analysis/<slug>/NOTES.md` on the tool's branch | 150 lines | The conductor; it trims the oldest attempts to one line each |
 | Playbook | [docs/agents/playbook.md](../playbook.md) | 200 lines | Any agent proposes by PR with an evidence link; the evaluator merges; the publisher prunes monthly |
 | Usage ledger | [Usage ledger](https://github.com/rathor21/dogleg-data/issues/69), one comment per run | | Every task, at the end of each run |
+| Game plan | Body of the open `org:control` issue `Nine Greens: the plan` | 60 lines | The game director; the publisher comments with the day's counts |
 | Post queue | `docs/agents/post-queue.jsonl` on main, append only | | The writer, through the tool's PR |
 | Post log | [Post log](https://github.com/rathor21/dogleg-data/issues/70), one comment per post | | The publisher |
 | Comments to send | The open `org:control` issue with that title, body rewritten in place by `scripts/org/engage.mjs` | 10 waiting, 24 hours each | The publisher |
