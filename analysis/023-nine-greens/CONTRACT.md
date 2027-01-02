@@ -98,6 +98,15 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - "Show the line" is the **Start line hint**. It says "1 time use", then "Used this round", and stands apart from the switches. Colors and Grid carry a switch that shows on or off.
 - The result has "Replay these, for fun" as a button under the share button, then a button for each of today's other games that is open and has no score yet. The result of another day offers today's games the same way.
 
+**Proposed 2027-01-02, for the evaluator to accept or change**: slopes a player can see, asked for by Sunny.
+
+- The tile keeps its words, "Downhill 6 in", and gains a gauge: 1 to 4 arrows by the steps of `arrows`, from the rise over the length, with Gentle, Medium, Steep or Severe. A putt that names any inches has one arrow at least, and a level one has no gauge. It stands in every mode, as the rise does.
+- The arrows on the green have a color for each step. Their number, their place and the count in "Read a green" stay as they were.
+- On a putt of 2.9 m or more, `walk` takes the view to 1.3 m before the hole and back. A pull on the way is no putt. A player's first putt does not offer it, and The Major does.
+- `green-map` shows the putt and not the whole green, which is small in its corner. `side-map`, the putt from the side, takes the place of `hole-map`. The small map has arrows, except in The Major.
+- Unchanged: no word on the page says what a putt plays like, which way it breaks or where to aim. The first screen has 12 controls at most, with the trophy room.
+- The checks: `site/nine-greens/tests/slopes.test.mjs` and `scripts/design/nine-greens-slopes-check.mjs`.
+
 **Proposed 2027-01-02, for the evaluator to accept or change**: a clip of the best putt ([#286](https://github.com/rathor21/dogleg-data/issues/286)).
 
 - A finished nine, Major or famous putt has "Share my best putt" under the share button. It is the longest first putt that went in, or the one that stopped nearest the hole when none did. A replay never takes the place of the round that counts.
@@ -128,7 +137,7 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - `?m=sudden` opens a run: putts of 3, 4, 5 feet and on to 30, no gimmes, no hint, and one miss ends it. `&d=`, `&s=` (1 to 999999) and `&b=` (1 to 28) together name a friend's run, and the same three deal the same putts in every browser. Any of them missing, out of range or from a day later than tomorrow gives a plain run.
 - A run is kept nowhere but as the longest one, `sudden` in the browser's memory. It sends nothing to the score service, and leaves the list, the rounds, the streak and today's nine as they were.
 - The average runs of real golfers are in `results/sudden.csv`, and the board calls them estimates and says that the game is easier than a real green.
-- The row of games has today's nine, the famous putt, The Major and Sudden Death for everyone. From 621 px up it also has the tutorial, for a player with no finished round and no tutorial.
+- The row of games has today's nine, the famous putt, The Major and Sudden Death for everyone. On a tablet or a laptop (wider than 620 px and taller than 480 px) it also has the tutorial, for a player with no finished round and no tutorial.
 - `/tally` takes `sudden start` and `sudden 1` to `sudden 9`. Until the counter's Worker is deployed again, it drops those and keeps the rest.
 - The checks: `site/nine-greens/tests/sudden.test.mjs` and `scripts/design/nine-greens-sudden-check.mjs`.
 
@@ -137,6 +146,11 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - On one putt under one row of rules, the same line and distance give the same roll, in every browser and both views, to the millimeter. No random call enters the pull, the roll, the playback or what they load.
 - How to play and the games page say so. They say "the same line and distance", since the same thumb travel reaches another distance on a screen of another height.
 - The checks: `site/nine-greens/tests/luck.test.mjs` and `scripts/design/nine-greens-luck-check.mjs`.
+
+**Proposed 2027-01-02, for the evaluator to accept or change**: the red word leaves the green ([#299](https://github.com/rathor21/dogleg-data/issues/299)).
+
+- While the word shows, it covers neither the ball, the hole, the last foot of the putt, the button nor the help. It stays on the screen, and nothing moves when it goes.
+- The check: `scripts/design/nine-greens-word-check.mjs`.
 
 **Accepted by the evaluator, 2027-01-01, asked for by Sunny**: more players should find and play the other games.
 

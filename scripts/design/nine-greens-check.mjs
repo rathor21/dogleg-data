@@ -59,7 +59,7 @@ for (const [width, height] of PHONES) {
   const say = (what) => site.problems.push(`${width} x ${height}, maps: ${what}`);
   await page.click("#mini");
   await new Promise((done) => setTimeout(done, 100));
-  const open = await page.evaluate(() => ["green-map", "hole-map", "back"].filter((id) => {
+  const open = await page.evaluate(() => ["green-map", "side-map", "back"].filter((id) => {
     const r = document.getElementById(id).getBoundingClientRect();
     return !document.getElementById("map-box").open || r.height < 44 || r.top < 0 || r.bottom > innerHeight || r.right > innerWidth;
   }));

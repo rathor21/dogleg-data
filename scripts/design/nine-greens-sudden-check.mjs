@@ -98,7 +98,7 @@ async function run(size, makes, { keep = played, service = null } = {}) {
 async function doors() {
   const names = (v) => v.page.$$eval("#modes button", (all) => all.filter((b) => b.getClientRects().length).map((b) => b.dataset.mode).join());
   await Promise.all([["phone", false, "", "regular,famous,major,sudden"], ["phone", false, "?m=practice", "regular,famous,major,sudden"], ["phone", true, "", "regular,famous,major,sudden"],
-    ["desktop", false, "", "regular,famous,major,practice,sudden"], ["desktop", true, "", "regular,famous,major,sudden"], ["desktop", true, "?m=practice", "regular,famous,major,practice,sudden"]].map(async ([size, practiced, query, want]) => {
+    ["landscape", false, "", "regular,famous,major,sudden"], ["tablet", false, "", "regular,famous,major,practice,sudden"], ["desktop", false, "", "regular,famous,major,practice,sudden"], ["desktop", true, "", "regular,famous,major,sudden"], ["desktop", true, "?m=practice", "regular,famous,major,practice,sudden"]].map(async ([size, practiced, query, want]) => {
     const v = await site.visitor({ size, day: DAY, kept: memoryOf({ practiced }) });
     await v.open(query);
     check(`${size}, ${practiced ? "taught" : "new"}, "${query}": the row of games`, await names(v) === want, await names(v));
