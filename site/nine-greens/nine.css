@@ -155,8 +155,8 @@ html:has(.map-box[open]) { overflow: hidden; }
 }
 /* A short phone: the row of help stays on the first screen. */
 @media (max-width: 359px) {
-  .games { gap: 3px; }
-  .games button { border-width: 1px; }
+  .games { gap: 2px; }
+  .games button { padding-inline: 0; border-width: 1px; }
   .games b { font-size: 21px; line-height: 24px; }
   .games span { gap: 3px; }
   .games [data-state="on"] span::before { display: none; } /* the white button says it */
