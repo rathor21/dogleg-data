@@ -370,7 +370,7 @@ describe("worker", () => {
     assert.equal(rules["default-src"], "'none'");
     assert.equal(rules["connect-src"], "https://api.github.com");
     const page = await response.text();
-    const nonces = [...page.matchAll(/<(?:script|style)[^>]*>/g)].map(([tag]) => tag.match(/nonce="([^"]+)"/)[1]);
+    const nonces = [...page.matchAll(/<(?:script|style)[^>]*>/gi)].map(([tag]) => tag.match(/nonce="([^"]+)"/)[1]);
     assert.equal(nonces.length, 2);
     for (const nonce of nonces) assert.deepEqual([rules["script-src"], rules["style-src"]], [`'nonce-${nonce}'`, `'nonce-${nonce}'`]);
     assert.doesNotMatch(page, /<[^>]+\s(?:style|on\w+)=/, "nothing the policy would block");
