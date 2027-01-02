@@ -13,7 +13,9 @@ Every agent that writes prose uses the skill on its row, then the de-AI pass on 
 | Rewriting existing site copy | writer | `sepia` refactor (minimal edits) | `sepia` review |
 | Anything a player reads in a game | writer, builder | [game-rules.md](../design/game-rules.md): cut first, then make it funny | read it out loud |
 | Headlines, meta descriptions, home page heading, button labels | writer | `brand-copywriter` | `humanizer` |
-| Outreach and cold email (Sunny sends) | local session only | `outreach-specialist` (Sunny's machine) | `humanizer` |
+| Posts, threads and captions about the game | publisher, copywriter | [voice.md](org/voice.md#the-game) and the [copywriter brief](org/crew/copywriter.md) | `post.mjs check`, then read it out loud |
+| Outreach email and listings | studio | [studio.md](org/studio.md#email); `outreach-specialist` where the session has it | `humanizer`, then `outreach.mjs check` |
+| Posts for Reddit and forums (Sunny sends) | studio | [studio.md](org/studio.md#posts-for-sunny) | `humanizer` |
 | Issue comments, handoffs, PR descriptions | everyone | none | Sunny's rules below, no skill |
 
 ## Rules that override every skill

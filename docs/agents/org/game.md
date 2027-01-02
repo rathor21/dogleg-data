@@ -25,7 +25,7 @@ Read [docs/design/game-rules.md](../../design/game-rules.md) before you touch th
 3. **Build.** After a tool or game in flight, a revert and a stuck PR, the conductor takes the open issues by rathor21 that carry both labels: `Game fault:` before `Game change:`, oldest first, one at a time. Work on `game/<issue>-<slug>` from main, one PR each, with the checks a tool runs. Remove `ready-for-agent` once the PR is open. A fault's PR says `Closes #<n>`. A change's says `Part of #<n>`, and the issue stays open until it is measured. Write a short spec in `analysis/023-nine-greens/` for a new mode. Propose the contract's new lines in the same PR.
 4. **Ship.** The game director plays the PR and leaves a `Design review:` comment. It is advice, and the gate does not wait for it. The evaluator gates game PRs ahead of everything but reverts and live checks.
    A change ships with its data point: every button and fold has a name, and the PR says which number will show that it works. `features.test.mjs` holds the first half.
-5. **Tell people.** One post for each change a player would notice, at the top of the publisher's list. A clip of a putt beats a picture of a number.
+5. **Tell people.** The [marketing director](publisher.md) owns this and has no quota. It reads the plan each day, briefs the [studio](studio.md) before a change merges, and launches it the day it is live. It may leave a `Growth ask:` on the plan for what marketing needs from the game, and the game director answers it on the next run and files what is worth building. A clip of a putt beats a picture of a number.
 6. **Measure.** The publisher reads the change on the Monday scoreboard. On its first run each day it also leaves the counts from "The goal" as one comment on the game director's plan, edited in place, with the date. Under 30 cases, say "too few to read" and claim nothing. While players are few, build from what people say and from playing it, and keep every change easy to take out.
 
 An empty queue of X posts does not lift the tool pause while this order is on.
@@ -40,7 +40,7 @@ Label it `ready-for-human`, say what you recommend, and go on with the next issu
 
 - Anything new we store about a player on our server, and anything a player types that others see.
 - Spending money: entry fees, ads, paid plans, licensed music or art.
-- Anything sent in Sunny's name: a contest entry, a directory listing, an email, a direct message.
+- A contest entry, a direct message, a new account, and a post on Reddit, a forum or Hacker News. Outreach email from sunny@doglegdata.com and listings on forms that need no account go out without asking (Sunny, 2027-01-02), by [studio.md](studio.md).
 - Undoing something Sunny asked for.
 - A deploy by hand, such as the score service or the counter.
 
