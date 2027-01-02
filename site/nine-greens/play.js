@@ -224,9 +224,9 @@ function games() {
     const under = free(m) || examples[m] ? null : memory.round(day, m);
     return V.gameState({ mode: m, on: m === mode, over: phase === "over", best: m === "sudden" ? set.sudden : 0, putts: free(m) || examples[m] ? null : memory.done(day, m), holes: under?.holes.length, strokes: under?.strokes, locked: m === "major" && !majorOpen(), example: Boolean(examples[m]) });
   };
-  // The tutorial leaves the row once it has done its work. A phone fits four, so nine.css leaves it out there: Settings has the link.
-  const taught = mode === "sudden" || (mode !== "practice" && (set.practiced || Boolean(memory.before) || memory.list.some((e) => e.m !== "famous"))); // one famous putt teaches too little, as in newcomer()
-  $("modes").querySelector('[data-mode="practice"]').hidden = taught;
+  // The tutorial leaves the row once it has done its work, and a phone never has room for it: it stands under the green there. One famous putt teaches too little, as in newcomer().
+  const taught = set.practiced || Boolean(memory.before) || memory.list.some((e) => e.m !== "famous");
+  $("modes").querySelector('[data-mode="practice"]').hidden = taught && mode !== "practice";
   showGames(Object.fromEntries([...$("modes").children].map((b) => [b.dataset.mode, state(b.dataset.mode)])));
 }
 
