@@ -185,13 +185,13 @@ add("a service without groups: no offer, no word of it, no call, no error", asyn
   await v.finish();
   await sleep(500);
   is(!(await aboutGroups(v)).length, `after a round the page says: ${(await aboutGroups(v)).join(" | ")}`);
-  is(/Send it to a friend/.test(await v.text("#how")), "the last step lost its old sentence");
   const on = await visitor(service());
   await on.finish();
   await waitFor(on, "#friends", "Play your friends");
   const told = (await aboutGroups(on)).join(" | ");
-  is(/Make a link for a friend or a group chat/.test(told) && /plays today's nine together/.test(told) && /If you join a group/.test(told) && /out of every group/.test(told), `with groups the page says only: ${told}`);
-  is(!/Send it to a friend/.test(await on.text("#how")), "the last step says both sentences");
+  is(/If you join a group/.test(told) && /out of every group/.test(told), `with groups the page says only: ${told}`);
+  const how = readFileSync(join(root, "site/nine-greens/how/index.html"), "utf8"); // the rules of a group are there. The game page keeps three steps and the word on privacy
+  is(/<b>A group<\/b> plays today's nine together/.test(how) && /<b>If you join a group\.<\/b>/.test(how), "How it works lost the rules of a group");
   is(!(await v.text("#friends")) && !(await v.text("#groups")), "the page offers what the service cannot do");
   is(v.sent.every((s) => s.path === "/round"), `it sent ${v.sent.map((s) => s.path)}`);
   is.faults.push(...v.errors);
@@ -351,15 +351,13 @@ add("closing the box before the answer does not hide what came of it", async (is
   is.faults.push(...v.errors);
 });
 
-add("a guest: what a dead board says, what Copy link gives away, and what a deletion leaves", async (is) => {
+add("a guest: what a dead board says, and what a deletion leaves", async (is) => {
   const net = service();
   await fill(net, CREW);
   const v = await visitor(net, { query: `?g=${CODE}` });
   await v.finish();
   await waitFor(v, "#groups h3", "lead");
-  await v.page.evaluate(() => { navigator.clipboard ??= {}; Object.defineProperty(navigator, "clipboard", { value: { writeText: async (t) => { window.copied = t; } } }); document.querySelector('[data-copy="link"]').click(); });
-  await sleep(100);
-  is(/nine-greens\/$/.test(await v.page.evaluate(() => window.copied)), `Copy link gives ${await v.page.evaluate(() => window.copied)}`);
+  is(!(await v.page.$('[data-copy="link"]')), "Copy link is back on the game page, and it must not give the group away"); // it left with the sources on 2027-01-02
   await v.press("[data-join]");
   await name(v, "Lee");
   await waitFor(v, "#groups", "Lee (you)");
