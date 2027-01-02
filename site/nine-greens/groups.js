@@ -6,7 +6,8 @@ import { nextIn } from "./versus.js";
 
 const LINK = "https://doglegdata.com/nine-greens/?g=";
 export const MOST_MEMBERS = 100, MOST_GROUPS = 10; // the service holds both
-const PAST_DAYS = 7;
+const DAYS = 7;
+const COUNT = ["", "one", "two", "three", "four", "five", "six", "seven"];
 const SHOWN = 6; // rows before the rest of a big group goes in a fold
 
 const sum = (xs) => xs.reduce((a, b) => a + b, 0);
@@ -40,28 +41,58 @@ export function readGroups(got) {
 
 // ---------------------------------------------------------------- who leads
 
-/** The names with the fewest putts on a day, and how many that was. Null until two have played: nobody wins alone. */
+const total = (card) => sum([...card].map(Number));
+const before = (day, n) => dayName(dayNumber(day) - n);
+
+/** The members with the fewest putts on a day. None until two have played: nobody wins alone. */
 function winners(members, day) {
-  const played = members.filter((m) => m.cards[day]).map((m) => ({ m, n: sum([...m.cards[day]].map(Number)) }));
-  if (played.length < 2) return null;
-  const best = Math.min(...played.map((p) => p.n));
-  return { best, members: played.filter((p) => p.n === best).map((p) => p.m) };
+  const played = members.filter((m) => m.cards[day]), best = Math.min(...played.map((m) => total(m.cards[day])));
+  return played.length < 2 ? [] : played.filter((m) => total(m.cards[day]) === best);
 }
 
-const before = (day, n) => dayName(dayNumber(day) - n);
+/** Monday is 0. Day 0 of dayNumber, 1 January 1970, was a Thursday. */
+const weekday = (day) => (dayNumber(day) + 3) % DAYS;
+
+/** The first `over` days of the week from `monday`: who won each day, how many each has, and who is on top. Level on days, the fewest putts
+ *  decide, on the days that everyone still level has played. */
+function weekOf(members, monday, over = DAYS) {
+  const days = Array.from({ length: over }, (_, i) => before(monday, -i)), won = days.map((d) => winners(members, d));
+  const wins = (m) => won.filter((w) => w.includes(m)).length, most = Math.max(0, ...members.map(wins));
+  let top = most ? members.filter((m) => wins(m) === most) : [];
+  for (let level = 0; level !== top.length;) { // one who drops out may free a day that the others share
+    level = top.length;
+    const shared = days.filter((d) => top.every((m) => m.cards[d])), putted = (m) => sum(shared.map((d) => total(m.cards[d]))), best = Math.min(...top.map(putted));
+    top = top.filter((m) => putted(m) === best);
+  }
+  return { won, wins, top };
+}
+
+/** Names a member in a crown. The service sends no id, so two friends with one name go by the order they joined. */
+const tag = (m, members) => (m.you ? "/you" : `${m.name}/${members.filter((o) => o.name === m.name).indexOf(m)}`);
+
+/** Who won last week, as { week, who }, or null. The cards hold all of that week on a Monday only, so from Tuesday on it is the crown this browser
+ *  kept. */
+export function lastWeek({ members }, today, kept = null) {
+  const week = before(today, weekday(today) + DAYS);
+  if (weekday(today)) return kept?.week === week ? kept : null;
+  const { top } = weekOf(members, week);
+  return top.length ? { week, who: top.map((m) => tag(m, members)) } : null;
+}
 
 /** The board of a day: the members who have played, fewest putts first, then the rest in the order they joined. `mine` is the player's own card
  *  from this browser, or null. It stands in until the service has one, and puts a player on the board who has not joined yet. `closed` is true once the
- *  day is over. */
-export function standings(group, today, mine = null, closed = false) {
-  const won = Array.from({ length: PAST_DAYS }, (_, i) => winners(group.members, before(today, i + 1))).flatMap((w) => w?.members ?? []);
-  const rows = group.members.map((m) => {
-    const card = m.cards[today] || (m.you && mine?.join("")) || "";
-    return { name: m.name, you: m.you, guest: false, card, putts: card ? sum([...card].map(Number)) : null, won: won.filter((w) => w === m).length };
+ *  day is over. `crown` is what lastWeek gave. */
+export function standings(group, today, mine = null, closed = false, crown = null) {
+  const members = group.members.map((m) => (m.you && mine && !m.cards[today] ? { ...m, cards: { ...m.cards, [today]: mine.join("") } } : m));
+  const settled = closed || members.every((m) => m.cards[today]), week = weekOf(members, before(today, weekday(today)), weekday(today) + settled);
+  const rows = members.map((m) => {
+    const card = m.cards[today] ?? "";
+    return { name: m.name, you: m.you, guest: false, card, putts: card ? total(card) : null, won: Array.from({ length: DAYS }, (_, i) => Boolean(week.won[i]?.includes(m))), wins: week.wins(m), top: week.top.includes(m), crowned: Boolean(crown?.who.includes(tag(m, members))) };
   });
-  if (!group.joined && mine && rows.length) rows.push({ name: "You", you: true, guest: true, card: mine.join(""), putts: sum(mine), won: 0 });
+  const friends = [...rows];
+  if (!group.joined && mine && rows.length) rows.push({ name: "You", you: true, guest: true, card: mine.join(""), putts: sum(mine) });
   const played = rows.filter((r) => r.putts !== null).sort((a, b) => a.putts - b.putts || b.you - a.you), waiting = rows.filter((r) => r.putts === null);
-  return { rows: [...played.map((r) => ({ ...r, place: 1 + played.filter((p) => p.putts < r.putts).length })), ...waiting.map((r) => ({ ...r, place: null }))], played, waiting, closed, over: (closed || !waiting.length) && played.length > 1 };
+  return { rows: [...played.map((r) => ({ ...r, place: 1 + played.filter((p) => p.putts < r.putts).length })), ...waiting.map((r) => ({ ...r, place: null }))], played, waiting, closed, over: (closed || !waiting.length) && played.length > 1, friends, settled };
 }
 
 /** "Mike", "Mike and Jo", "Mike, Jo and 3 more". */
@@ -84,6 +115,21 @@ function headline({ rows, played, over }) {
   return you && you.putts > next.putts ? `${who} ${leads}. You ${over ? "were" : "are"} ${you.putts - best} back` : `${who} ${leads} by ${putts(next.putts - best)}`;
 }
 
+const CROWN = '<svg class="crown" viewBox="0 0 22 17" aria-hidden="true"><path d="M3 15h16l2-10-5.5 3.5L11 2 6.5 8.5 1 5z"/></svg>';
+const crowned = (r) => (r.crowned ? `${CROWN}<span class="sr-only">Last week's winner, </span>` : "");
+
+/** The week in one line: who won the last one on a Monday, how close this one is on a Sunday, and the days won in between. "" before anyone has won. */
+function weekLine({ friends, settled }, today) {
+  const at = weekday(today), last = friends.filter((r) => r.crowned), top = friends.filter((r) => r.top), who = capital(names(top));
+  if (!at && last.length) return `${CROWN}${capital(names(last))} won last week`;
+  if (!top.length) return "";
+  if (at < DAYS - 1) return `This week: ${friends.filter((r) => r.wins).sort((a, b) => b.wins - a.wins || b.top - a.top || b.you - a.you).filter((r, i) => i < 3 || r.you).map((r) => `${crowned(r)}${names([r])} ${r.wins}`).join(", ")}`;
+  if (settled) return `${who} won the week`;
+  if (top.length > 1) return `Last day. ${who} are level`;
+  const lead = top[0].wins - Math.max(0, ...friends.filter((r) => !r.top).map((r) => r.wins));
+  return `Last day. ${who} ${top[0].you ? "lead" : "leads"} the week by ${lead ? COUNT[lead] : "a hair"}`;
+}
+
 /** The line over the first putt of the day, from the group whose link was opened, else from the first one with a score to beat. "" when there is none. */
 export function dare(groups, today, code = "") {
   const asked = groups.find((g) => g.code === code), lines = (asked ? [asked] : groups).map((g) => {
@@ -100,24 +146,24 @@ export const groupLink = (code) => LINK + code;
 /** The words for a message. The link stands alone on the last line, so a chat makes a card of it. */
 export const inviteText = (code, { course, putts: n }) => `Play me at Nine Greens. ${course ? `${course} today` : "Nine courses today"}, the same nine for everyone.\n${n ? `I took ${putts(n)}. ` : ""}Fewest putts wins.\n${groupLink(code)}`;
 
-const row = (r) => `<tr class="${r.you ? "is-you" : ""}${r.place === 1 ? " is-first" : ""}"><td class="group-place">${r.place ?? ""}</td><th scope="row"><b>${r.guest ? "You" : safe(r.name)}</b>${r.you && !r.guest ? " <span>(you)</span>" : ""}` +
-  `<small>${r.card ? [...r.card].join(" ") : "Still to play"}</small></th><td class="group-won">${r.guest ? "" : r.won}</td><td class="group-putts">${r.putts ?? "–"}</td></tr>`;
-const table = (rows) => `<table><thead><tr><th scope="col"><span class="sr-only">Place</span></th><th scope="col"><span class="sr-only">Player</span></th><th scope="col">Wins, ${PAST_DAYS}&nbsp;days</th><th scope="col">Putts</th></tr></thead><tbody>${rows.map(row).join("")}</tbody></table>`;
+const dots = (r) => `<span class="dots" aria-hidden="true">${r.won.map((w) => (w ? '<i class="is-on"></i>' : "<i></i>")).join("")}</span><span class="sr-only">${r.wins} won</span>`;
+const row = (r) => `<tr class="${r.you ? "is-you" : ""}${r.place === 1 ? " is-first" : ""}"><td class="group-place">${r.place ?? ""}</td><th scope="row">${crowned(r)}<b>${r.guest ? "You" : safe(r.name)}</b>${r.you && !r.guest ? " <span>(you)</span>" : ""}` +
+  `<small>${r.card ? [...r.card].join(" ") : "Still to play"}</small></th><td class="group-won">${r.guest ? "" : dots(r)}</td><td class="group-putts">${r.putts ?? "–"}</td></tr>`;
+const table = (rows) => `<table><thead><tr><th scope="col"><span class="sr-only">Place</span></th><th scope="col"><span class="sr-only">Player</span></th><th scope="col">This week</th><th scope="col">Putts</th></tr></thead><tbody>${rows.map(row).join("")}</tbody></table>`;
 
-/** What stands under the headline: who is still to play and the time left, then who won yesterday. */
-function lines(group, { waiting, rows, closed }, today, now) {
-  const left = nextIn(now), last = winners(group.members, before(today, 1)), others = waiting.filter((r) => !r.you);
-  const open = closed ? "This nine has closed." : rows.length === 1 && rows[0].you ? "Send the link to a friend or a group chat. They play the nine you just played."
+/** What the fold opens with: who is still to play and the time left. */
+function open({ waiting, rows, closed }, now) {
+  const left = nextIn(now), others = waiting.filter((r) => !r.you);
+  return closed ? "This nine has closed." : rows.length === 1 && rows[0].you ? "Send the link to a friend or a group chat. They play the nine you just played."
     : others.length ? `Still to play: ${names(others)}. This nine closes in ${left}.` : `Everyone has played. The next nine opens in ${left}.`;
-  return [open, last ? `Yesterday: ${names(last.members)} won with ${putts(last.best)}.` : ""].filter(Boolean);
 }
 
 const isOver = (today, now) => now >= new Date(+today.slice(0, 4), today.slice(4, 6) - 1, +today.slice(6) + 1);
 
-/** One group as a strip that says who leads and folds its board away. `unseen` is true when the player's own score stays in this browser.
- *  `buttons` is the HTML of the buttons in the fold, `main` that of the one a player has to see. */
-export function groupHtml(group, { today, mine, now, unseen = false, buttons = "", main = "" }) {
-  const board = standings(group, today, mine, isOver(today, now)), { rows } = board, near = rows.length > SHOWN + 1 ? rows.filter((r, i) => i < SHOWN || r.you) : rows, rest = rows.filter((r) => !near.includes(r));
-  return `<section class="group${board.played.length > 1 && board.played[0].you ? " is-won" : ""}"><details id="group-${group.code}"><summary><h3>${headline(board)}</h3></summary>${[...lines(group, board, today, now), ...(unseen ? ["<b>Your friends do not see your score.</b> Open More and untick Leave my score out to send it."] : [])].map((l) => `<p>${l}</p>`).join("")}${table(near)}` +
+/** One group as a strip that says who leads, today and this week, and folds its board away. `kept` is the crown this browser has for it.
+ *  `unseen` is true when the player's own score stays in this browser. `buttons` is the HTML of the buttons in the fold, `main` that of the one a player has to see. */
+export function groupHtml(group, { today, mine, now, kept = null, unseen = false, buttons = "", main = "" }) {
+  const board = standings(group, today, mine, isOver(today, now), lastWeek(group, today, kept)), { rows } = board, week = weekLine(board, today), near = rows.length > SHOWN + 1 ? rows.filter((r, i) => i < SHOWN || r.you) : rows, rest = rows.filter((r) => !near.includes(r));
+  return `<section class="group${board.played.length > 1 && board.played[0].you ? " is-won" : ""}"><details id="group-${group.code}"><summary><h3>${headline(board)}</h3>${week && `<span class="group-week">${week}</span>`}</summary>${[open(board, now), ...(unseen ? ["<b>Your friends do not see your score.</b> Open More and untick Leave my score out to send it."] : [])].map((l) => `<p>${l}</p>`).join("")}${table(near)}` +
     `${rest.length ? `<details><summary>Show ${rest.length} more</summary>${table(rest)}</details>` : ""}${buttons && `<div class="btns">${buttons}</div>`}</details>${main}</section>`;
 }
