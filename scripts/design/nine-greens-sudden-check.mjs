@@ -28,7 +28,7 @@ const next = async (v, n) => {
   const from = Date.now();
   for (const end = Date.now() + 25000; Date.now() < end; await sleep(50)) {
     const at = await v.phase();
-    if (at === "over" || (at === "aim" && await v.text("#sign-hole") === String(n + 1))) { waits.push(Date.now() - from); return at; }
+    if (at === "over" || (at === "aim" && await v.page.evaluate(() => document.getElementById("sign-hole").textContent) === String(n + 1))) { waits.push(Date.now() - from); return at; }
   }
   throw new Error(`putt ${n + 1} never came, the page is at ${await v.phase()}`);
 };
@@ -100,7 +100,7 @@ async function run(size, makes, { keep = played, service = null } = {}) {
 /** Who sees which button, and a run nobody dared. */
 async function doors() {
   const names = (v) => v.page.$$eval("#modes button", (all) => all.filter((b) => b.getClientRects().length).map((b) => b.dataset.mode).join());
-  await Promise.all([["phone", false, "", "regular,famous,major,sudden"], ["phone", false, "?m=practice", "regular,famous,major,sudden"], ["phone", true, "", "regular,famous,major,sudden"],
+  await Promise.all([["phone", false, "", "regular,famous,major,sudden"], ["phone", false, "?m=practice", "regular,famous,practice,sudden"], ["phone", true, "", "regular,famous,major,sudden"],
     ["landscape", false, "", "regular,famous,major,sudden"], ["tablet", false, "", "regular,famous,major,practice,sudden"], ["desktop", false, "", "regular,famous,major,practice,sudden"], ["desktop", true, "", "regular,famous,major,sudden"], ["desktop", true, "?m=practice", "regular,famous,major,practice,sudden"]].map(async ([size, practiced, query, want]) => {
     const v = await site.visitor({ size, day: DAY, kept: memoryOf({ practiced }) });
     await v.open(query);
