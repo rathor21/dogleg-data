@@ -127,7 +127,7 @@ greens.js is the model. The parts between "slot" comments come from scripts/seo/
   "./older.js": "sha256-R6ufsOC7V2cD1FkbptzKQkVskxJPQOBsj1jM6NG8/yY=",
   "./people.js": "sha256-xW22com7nouwcFmSWpsOJwjXMPB5RhdYDvERJFtkRwY=",
   "./places.js": "sha256-kGoo253nHxiBOm1GRrwk+Js72+giRyZDedsOBaPKeK0=",
-  "./play.js": "sha256-1HOqeI3DISWxty/3JV+26mf9EsEFY2I6oMC5caS/un0=",
+  "./play.js": "sha256-Zfq6eAY/qYrIZ6ec2Kp738h8+EQ7Szdils2f6bYD70o=",
   "./pull.js": "sha256-+9bxqvGLvvnu/1G3KM+bLSJyZW1LMi/2zVJka2gf5VI=",
   "./record.js": "sha256-ZaQWTsVGEKEETn+f7SQU/gK+sTaeCW/r/fGOdyYg8Z0=",
   "./rolling.js": "sha256-IwTeEh3Hl83Z6SEQmMb91KILark0muIYXuvMgkxDh4Y=",
@@ -141,7 +141,7 @@ greens.js is the model. The parts between "slot" comments come from scripts/seo/
   "./theirs.js": "sha256-sdhLgqXHMwqilQZaj38scrlBtDZo99QNU0jvK2NUNqQ=",
   "./trophies.js": "sha256-weZP6sELZIyh8eN0gf9aMcnNKK0AnfErszu8w+YHHko=",
   "./versus.js": "sha256-GoGB3r4L88TBb7/KWQ9HAmzZYbNwC3B1dlMYRpCP0bU=",
-  "./view.js": "sha256-ZRt3O/bb2MGTzVNSwwjWZ62UwOvf6Dn6q0GKZ6kJzbM=",
+  "./view.js": "sha256-e0yGJdCsxunF8UXBytRTy1CLC/IGnsKpRlimAdMvtp0=",
   "./yours.js": "sha256-Qg2vtRY/fygWirEbxPsTRHEn5JXYlphTaDARioud9FE=",
   "../putting-speed/putt.js": "sha256-JyaHJjmeB3u1ECtrWc/puGw1SOmQxXTcW/6e/5oBLp0="
  }
@@ -221,7 +221,6 @@ greens.js is the model. The parts between "slot" comments come from scripts/seo/
       <p class="chip" id="speed"></p>
       <span id="thumb" aria-hidden="true" hidden></span>
       <p class="chip" id="tag" aria-hidden="true" hidden><b></b><span></span></p>
-      <p id="call" aria-hidden="true" hidden></p>
       <button type="button" id="sound" aria-label="Sound" aria-pressed="false" title="Turn the sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.6 5.6a9 9 0 0 1 0 12.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="off" d="M16.5 9l5 6M21.5 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Sound</span></button>
       <button type="button" id="trophies" data-room aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6.5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H3.5v1.5A4 4 0 0 0 7.4 10.5M17 5h3.5v1.5A4 4 0 0 1 16.6 10.5M12 14v4.5M7.5 20.5h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Trophy room</span></button>
       <button type="button" id="mini"><canvas id="mini-map"></canvas><span>Maps</span></button>
@@ -317,6 +316,7 @@ greens.js is the model. The parts between "slot" comments come from scripts/seo/
 
     <p class="needs-js" id="say" role="status"></p>
     <p class="needs-js" id="first" hidden><a class="btn is-plain" id="try-practice" href="?m=practice">New here? Take the tutorial</a> <a href="#how">How to play</a></p>
+    <p id="call" aria-hidden="true" hidden></p>
     <div class="act needs-js" id="act">
       <div id="tools" role="group" aria-label="Help on the green">
         <div class="seg">
