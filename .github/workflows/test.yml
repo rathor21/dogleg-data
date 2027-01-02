@@ -34,5 +34,8 @@ jobs:
       # workers/tally/test/browser.test.mjs is left out: it needs Playwright, which package.json does not have.
       - name: Scores and tally Workers, and their reports
         run: node --test workers/scores/test/*.test.mjs site/nine-greens/tests/memory.test.mjs site/nine-greens/tests/luck.test.mjs site/nine-greens/tests/giveaways.test.mjs workers/tally/test/worker.test.mjs workers/tally/test/reader.test.mjs scripts/tally/test/*.test.mjs scripts/scores/test/*.test.mjs
+      # workers/live/test/serve.test.mjs is left out: it downloads Wrangler and takes a minute.
+      - name: Live match Worker
+        run: node --test workers/live/test/room.test.mjs
       - name: Models, parity and post queue
         run: node scripts/org/check.mjs --models --queue
