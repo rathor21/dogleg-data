@@ -36,8 +36,8 @@ A player is a ball color with its name and its letter. Nobody types a name.
 - Silent for 20 seconds: "Go on without Blue".
 - A dropped line comes back by itself, with the seat, the score and the putt it owed. So does a reload.
 - "Rematch" starts once two have asked. A friend who comes late watches nothing and plays the next one.
-- **What goes out**: a key made for this match, the day, and each putt as six signs. No name, no player id. The server keeps nothing on disk, and every phone works out the match by itself.
-- The button shows only while the server answers. Without it the box asks how many, as before.
+- **What goes out**: a key made for this match, the day, and each putt as six signs. No name, no player id. We store none of it, and every phone works out the match by itself. Cloudflare logs each connection for up to 7 days, with the internet address, the browser and the code in the link, and no putts.
+- The button shows only while the server answers. Without it the box asks how many, as before. A friend who opens a link while the server is off reads "Live matches are off right now." within five seconds, with one big button: "Play on one phone".
 
 The protocol is in `workers/live/README.md`.
 

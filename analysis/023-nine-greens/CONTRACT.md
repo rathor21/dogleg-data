@@ -179,7 +179,8 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - Until a player has struck, the page says that a friend has putted and nothing of how. No ball, line, score, sound or word gives it away.
 - Every page works out the match from the strikes alone, and all of them show the same score and winner.
 - A dropped line or a reload in the middle of a hole comes back to the same seat, hole and score, and a strike or a wish for a rematch the server never got goes out again.
-- What goes out is a key made for the match, the day and each putt. Never the player's id, a name or a score.
+- A link opened with no word from the server within five seconds says "Live matches are off right now." and offers the match with one phone. The address keeps the match, so a reload tries again. Once the server has answered, a dropped line comes back by itself.
+- What goes out is a key made for the match, the day and each putt. Never the player's id, a name or a score. We store none of it. The page says that Cloudflare logs the code in the link, and no putts.
 - The checks: `site/nine-greens/tests/live.test.mjs` and `scripts/design/nine-greens-live-check.mjs`, with a stand-in server and with `--server` against the real one.
 
 **Proposed 2027-01-02, for the evaluator to accept or change**: no luck in a putt ([#283](https://github.com/rathor21/dogleg-data/issues/283)).

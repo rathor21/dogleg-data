@@ -131,9 +131,9 @@ greens.js is the model. The hashes in the "files" slot come from scripts/seo/gam
   "./heat.js": "sha256-+HZOr7bb+qz+UbxCsQbkKxM1w9KOom9yXBVcAlD7m/8=",
   "./highlight.js": "sha256-2cZf+KXYXaBnOch6IvN/mXZXXZ2kXxLfbl7HPtL9a+s=",
   "./live-service.js": "sha256-Us1XAZIB0fxvplwDa7nFOv5IgGe3nbSfrZ7TVAVjBog=",
-  "./live.js": "sha256-p+SoGtuzE//D1dPyCTQgVaTnGxDVD1SLpkInw9lzHiA=",
+  "./live.js": "sha256-EacKVN/bdtbseuLlqe9Nb7pTWgguf/AvoZYbWj2SqcI=",
   "./maps.js": "sha256-pQm6b5Fa8n7EjfLzCwvV9iI0OnfuE6iScltybxQzHhg=",
-  "./match-page.js": "sha256-c9/r93Wcvj4bctaeTmrUrhMRoRKdl4EsYQHCKWWZm2g=",
+  "./match-page.js": "sha256-ixpy53ir4Ttdd7ZlCRY+9gfUFWjqpDHsaaG2CMxe+ts=",
   "./match.js": "sha256-9EZddjXlfob+DOTXgJxquieKrIwqzwO+aOvWFbFxuC4=",
   "./medals.js": "sha256-81NL/utld06qhl6qxn7JT083/CG+MdMjI0pLuqATho0=",
   "./memory.js": "sha256-+Wk6LsCWlv4ronmMyubjy7nJUOEmvuuphi6aMBddrpc=",
@@ -399,6 +399,7 @@ greens.js is the model. The hashes in the "files" slot come from scripts/seo/gam
       <p id="live-said" role="status"></p>
       <button class="btn is-pink" type="button" id="live-go" data-feature="live-start" hidden>Start</button>
       <button class="btn is-pink" type="button" id="live-send" data-feature="live-send" data-copy="">Send the link</button>
+      <button class="btn is-pink" type="button" id="live-alone" data-feature="live-one-phone" hidden>Play on one phone</button>
       <button class="btn is-plain" type="button" id="live-close" data-feature="live-leave">Close</button>
     </dialog>
 
@@ -513,7 +514,7 @@ greens.js is the model. The hashes in the "files" slot come from scripts/seo/gam
           <li><b>What we never ask.</b> No email, and no name<span data-groups="on" hidden> unless you join a group</span>. We keep no internet address with your scores.</li>
           <li data-groups="on" hidden><b>If you join a group,</b> we keep the name you type. Its link shows that name and your last 8 days, never your id. Leaving deletes the name.</li>
           <li><b>A friend's link</b> holds your putts on each hole and where each first putt went. The page shows your ball once they have putted.</li>
-          <li><b>A live match</b> sends your putts to your friends' phones, with a key made for that match. Nothing is kept.</li>
+          <li><b>A live match</b> sends your putts to your friends' phones, with a key made for that match. We store none of it.</li>
           <li><b>What stays here.</b> Your medals, golfers and best run of Sudden Death never leave this browser.</li>
           <li><b>Why.</b> To fix the scoring, improve the game and write about it. What we publish covers at least 20 rounds by 10 players, with no id.</li>
           <li><b>Logs.</b> Cloudflare runs our server. It logs your internet address and browser for up to 7 days, without your scores. For a live match it logs the code in the link too, and no putts.</li>

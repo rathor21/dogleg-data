@@ -10,6 +10,7 @@ const LINK = "https://doglegdata.com/nine-greens/?match=";
 /** What a seat sends on a hole it does not play: the server waits for everybody, and no hand can hit this one. */
 const NO_PUTT = "zzzzzz";
 const SKIP_MS = 20000; // of silence before the others may go on
+const WAIT_MS = 5000, OFF = "Live matches are off right now."; // how long a player waits for a first word from the server, and what they read then
 const COUNT_MS = 3000; // from a new match to its first hole, as the server counts
 const OVER = { full: "This match is full.", old: "Reload the page to play.", day: "Check the date on your phone.", moved: "This match is open in another tab.", bad: "The match has ended." };
 
@@ -31,11 +32,13 @@ export const seatsOf = ({ players, strikes }) => [...new Set([...players.filter(
 /**
  * `begin({ seats, me, seed, day, strikes })` opens a match, `put(seat, h, p)` takes a strike from elsewhere with p null for a skipped one, and `changed()`
  * runs when something else did. `moved()` runs when the address should name another match, or none.
- * `isOver()` says whether the match on screen has a winner, and `ended()` runs when the player closes the box of a match that broke off. Until join() nothing loads and nothing is asked.
+ * `isOver()` says whether the match on screen has a winner, and `ended()` runs when the player closes the box of a match that broke off.
+ * `alone()` opens the match with one phone, for a player who finds the server off. Until join() nothing loads and nothing is asked.
  */
-export function createLive({ begin, put, changed, moved, isOver, ended }) {
+export function createLive({ begin, put, changed, moved, isOver, ended, alone }) {
   let code = "", wire = null, room = null, playing = 0, up = false; // playing: the match on screen, by the server's m
   let sent = null, quietFrom = 0, asked = false; // our last strike { m, h, p }, when the open hole opened, and whether we asked for a rematch
+  let waiting = 0; // the timer of a first word from the server. It runs out into off()
   const away = new Map(); // seat -> since when its phone is gone
   const box = $("live-box"), others = () => room?.players.filter((p) => p.here && p.seat !== room.seat) ?? [];
 
@@ -44,6 +47,7 @@ export function createLive({ begin, put, changed, moved, isOver, ended }) {
 
   /** The box where friends meet. It closes by itself when the match starts. */
   function lobby(words = "") {
+    $("live-alone").hidden = words !== OFF;
     const ready = others().length > 0, busy = room?.state === "play" && !dead();
     $("live-who").innerHTML = (room?.players ?? []).filter((p) => p.here).map(({ seat }) => `<li><i class="seat" style="--ball:${PLAYERS[seat].ball};--on:${PLAYERS[seat].ink}" aria-hidden="true">${PLAYERS[seat].letter}</i>${seat === room.seat ? `You are ${PLAYERS[seat].name}` : PLAYERS[seat].name}</li>`).join("");
     $("live-said").textContent = words || (!room ? "Opening the match." : busy ? "They are playing. You are in the next one." : ready ? "Everybody here?" : "Send the link. Your friend taps it.");
@@ -52,7 +56,7 @@ export function createLive({ begin, put, changed, moved, isOver, ended }) {
     $("live-send").className = `btn ${ready ? "is-plain" : "is-pink"}`;
     $("live-send").dataset.copy = `Putt against me, live. One putt each, closest wins.\n${LINK}${code}`;
     if (!box.open) box.showModal();
-    const way = [$("live-go"), $("live-send")].find((b) => !b.hidden);
+    const way = [$("live-go"), $("live-send"), $("live-alone")].find((b) => !b.hidden);
     if (way && document.activeElement === $("live-close")) way.focus(); // the keyboard starts on what to do next
   }
 
@@ -75,6 +79,7 @@ export function createLive({ begin, put, changed, moved, isOver, ended }) {
 
   /** The whole state. It settles every doubt: what is on screen follows it, and what it lacks of ours goes out again. */
   function seen(next) {
+    clearTimeout(waiting);
     room = next;
     for (const { seat, here } of room.players) if (here) away.delete(seat); else if (!away.has(seat)) away.set(seat, performance.now());
     const me = room.players.find((p) => p.seat === room.seat), others = room.players.filter((p) => p.in && p.seat !== room.seat);
@@ -103,34 +108,48 @@ export function createLive({ begin, put, changed, moved, isOver, ended }) {
   function end(words) {
     const ours = wire;
     wire = null;
+    code = "";
     ours?.leave();
     moved();
     lobby(words);
   }
 
+  /** No word from the server. The address keeps the match, so a reload tries again. */
+  function off() {
+    const ours = wire;
+    clearTimeout(waiting);
+    [wire, waiting] = [null, 0];
+    ours?.leave();
+    lobby(OFF);
+  }
+
   const live = {
     get on() { return Boolean(wire); },
-    get code() { return wire ? code : ""; },
+    get code() { return code; },
     get up() { return up; },
     /** Shows the way into a live match while the server answers, and nothing otherwise. */
     async offer(button) {
       button.hidden = true;
       button.hidden = !(await liveUp());
     },
-    join(day, to = newCode()) {
-      if (wire) live.leave();
+    async join(day, to = newCode()) {
+      live.leave();
       if (!goodCode(to)) return;
       [code, room, playing, sent] = [to, null, 0, null];
       away.clear();
-      lobby();
-      wire = connect({ code, day, heard, line(on) { up = on; changed(); }, over(why) { wire = null; moved(); lobby(OVER[why] ?? OVER.bad); } });
       moved();
+      lobby();
+      const mine = waiting = setTimeout(off, WAIT_MS), there = await liveUp();
+      if (mine !== waiting) return; // closed, or given up on, meanwhile
+      if (!there) return off();
+      wire = connect({ code, day, heard, line(on) { up = on; changed(); }, over(why) { clearTimeout(waiting); wire = null; code = ""; moved(); lobby(OVER[why] ?? OVER.bad); } });
     },
     leave() {
-      const ours = wire;
-      [wire, room, playing] = [null, null, 0];
+      const ours = wire, had = code;
+      clearTimeout(waiting);
+      [wire, room, playing, code, waiting] = [null, null, 0, "", 0];
       ours?.leave();
-      if (ours) moved();
+      if (had) moved();
       if (box.open) box.close();
     },
     strike(h, p) {
@@ -167,6 +186,10 @@ export function createLive({ begin, put, changed, moved, isOver, ended }) {
   };
   box.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
   $("live-close").addEventListener("click", close);
+  $("live-alone").addEventListener("click", () => {
+    live.leave();
+    alone();
+  });
   $("live-go").addEventListener("click", () => wire?.send(dead() ? { t: "again", m: room.m } : { t: "start" }));
   $("live-send").addEventListener("click", (e) => {
     if (!navigator.share || !matchMedia("(pointer: coarse)").matches) return; // dd.js copies the words

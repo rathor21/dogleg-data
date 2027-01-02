@@ -36,7 +36,7 @@ export function createMatchPage({ play, arrived, moved, ended }) {
     match.take(seat, h, p && rolled(p, spots[h], rules));
     if (news) arrived();
   }
-  const live = createLive({ begin(of) { ready(of); play(); }, put, changed() { if (loaded && me !== null) arrived(); }, moved, ended, isOver: () => loaded && match.state().over });
+  const live = createLive({ begin(of) { ready(of); play(); }, put, changed() { if (loaded && me !== null) arrived(); }, moved, ended, alone: () => ask(), isOver: () => loaded && match.state().over });
   /** Who left has no putt on the holes still to come. */
   function fill() {
     for (let state = match.state(); !state.over; state = match.state()) {
@@ -48,6 +48,10 @@ export function createMatchPage({ play, arrived, moved, ended }) {
 
   const box = $("match-box");
   let today = "";
+  function ask() {
+    box.showModal();
+    live.offer($("match-live"));
+  }
   box.addEventListener("click", (e) => {
     const n = Number(e.target.closest("[data-players]")?.dataset.players);
     if (e.target === box || e.target.id === "match-close") return box.close();
@@ -79,13 +83,15 @@ export function createMatchPage({ play, arrived, moved, ended }) {
     /** Asks how many play, over whatever is on screen. */
     ask(on) {
       today = on;
-      box.showModal();
-      live.offer($("match-live"));
+      ask();
     },
     get me() { return me; },
     /** The code of the live match on screen or in its box, for the address. */
     get code() { return live.code; },
-    join(code, on) { live.join(on, code); },
+    join(code, on) {
+      today = on;
+      live.join(on, code);
+    },
     leave() { live.leave(); },
     /** Live: the others' putts on hole h that have not rolled on this screen yet. Asking counts as rolling them. */
     arriving(h) {

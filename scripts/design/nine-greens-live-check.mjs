@@ -2,11 +2,12 @@
 // Two browsers play a live match against each other: the link, the start, whose ball shows when, who wins, a dropped line, a reload, a player who
 // goes silent, a rematch and leaving. The server is a stand-in on this machine, or a running one with --server <port>.
 //
-//   node scripts/design/nine-greens-live-check.mjs [--out <folder for pictures>] [--view 3d] [--server 8799] [--only whole,silence,late,absent]
+//   node scripts/design/nine-greens-live-check.mjs [--out <folder for pictures>] [--view 3d] [--server 8799] [--only whole,silence,late,absent,off]
 //
 // The real server wants to know the page: give it --port 8080 here and --var EXTRA_ORIGINS:http://127.0.0.1:8080 there.
 // About three minutes. Exit 1 when something is wrong. Nothing goes out.
 import { mkdirSync } from "node:fs";
+import http from "node:http";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { standIn } from "../../eval/nine-greens/live-stand-in.mjs";
@@ -171,7 +172,34 @@ async function absent() {
   await v.close();
 }
 
-for (const [name, job] of Object.entries({ whole, silence, late, absent })) if (!only || only.split(",").includes(name)) await job().catch((e) => faults.push(`${name} stopped: ${e.stack.split("\n").slice(0, 3).join(" ")}`));
+/** A friend's link while the server is off: nothing there, and one that says it is up but never opens the line. An answer comes soon, with something to play. */
+async function off() {
+  const held = [], mute = http.createServer((req, res) => res.writeHead(200, { "content-type": "application/json", "access-control-allow-origin": "*" }).end('{"ok":true,"v":1}')).on("upgrade", (req, socket) => held.push(socket));
+  await new Promise((done) => mute.listen(0, "127.0.0.1", done));
+  for (const [name, port] of [["no server", 1111], ["a server that never opens the line", mute.address().port]]) {
+    const v = await site.visitor({ kept }), from = Date.now(), is = (what, ok, got) => check(`${name}, ${what}`, ok, got);
+    await v.open(`?match=abcdefghijk1&live=${port}${view}`);
+    await until(`${name}, the answer`, async () => /Live matches are off right now\./.test(await v.text("#live-box")), 10000);
+    is("the answer comes within about 5 seconds of the open page", Date.now() - from < 8000, Date.now() - from);
+    is("one big button and Close", await v.text("#live-box") === "Live match Live matches are off right now. Play on one phone Close", await v.text("#live-box"));
+    is("a reload would try again", v.page.url().includes("match=abcdefghijk1"), v.page.url());
+    await shot(v, `11-off-${port === 1111 ? "absent" : "mute"}`);
+    await sleep(3000);
+    is("it stays the answer", /off right now/.test(await v.text("#live-box")), await v.text("#live-box"));
+    await v.press("#live-alone");
+    await until(`${name}, how many`, async () => /^How many\?/.test(await v.text("#match-box")));
+    is("the match is out of the address", !/match=/.test(v.page.url()), v.page.url());
+    await v.press('#match-box [data-players="2"]');
+    await aims(v, 0);
+    is("a match with one phone is on", /Red's turn/.test(await v.words("#say")), await v.words("#say"));
+    is("no errors", v.errors.every((e) => /WebSocket connection to/.test(e)), v.errors); // the browser's own line on a socket that never opened
+    await v.close();
+  }
+  for (const socket of held) socket.destroy();
+  mute.close();
+}
+
+for (const [name, job] of Object.entries({ whole, silence, late, absent, off })) if (!only || only.split(",").includes(name)) await job().catch((e) => faults.push(`${name} stopped: ${e.stack.split("\n").slice(0, 3).join(" ")}`));
 await site.close();
 server.close();
 console.log(faults.length ? `${faults.length} wrong:\n  ${faults.join("\n  ")}` : `A live match: every check passes, against ${real ? `the server on port ${real}` : "the stand-in"}.`);

@@ -46,7 +46,7 @@ Before a socket opens the Worker can answer 403 (the page is not ours), 404 (no 
 
 ## What it stores
 
-**Nothing on disk.** No name, no player id, no score, no history. The class has a database because the free plan takes no other kind, and the code never touches it.
+**We store nothing.** Nothing goes to disk: no name, no player id, no score, no history. The class has a database because the free plan takes no other kind, and the code never touches it.
 
 An open match is in memory: the day, the seed, the seats with their keys, and the putts. Cloudflare drops the object from memory after 10 quiet seconds and builds it again for the next frame, so each open socket carries a copy of the match. The longest match we allow takes under 8 KB of the [16 KB a socket may carry](https://developers.cloudflare.com/durable-objects/best-practices/websockets/). When the last socket closes, the last copy goes with it.
 
@@ -60,7 +60,7 @@ So a match has an end that players can meet:
 
 On, like the score service's. By [Cloudflare's page on logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/), each connection leaves a log with the caller's internet address, the browser and the address asked for, which has the match code in it, for 7 days at most. Each frame leaves one that names the kind of event. We print no frame, so no putt and no key is in them. Nobody has looked at a real log yet: step 6 of the setup does.
 
-Before live play shows on the page, "Logs" in `site/nine-greens/index.html` should say that it covers live matches too.
+The page says so: "Logs" in `site/nine-greens/index.html` and "What our host logs" on the How it works page name the code in the link.
 
 ## Setup
 
