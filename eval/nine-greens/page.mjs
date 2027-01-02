@@ -250,12 +250,13 @@ export async function player(m, v, { day, mode = "regular", rules = m.rulesFor(d
     const feet = async () => Number((await said()).match(/^([\d.]+) ft/)?.[1]);
     const side = async () => {
       const w = (await said()).replace(/^[\d.]+ ft, /, ""), n = w.match(/(½|\d+½?)/), size = !n ? (/edge/i.test(w) ? 2.1 : /inside/i.test(w) ? 1 : 0) : (parseFloat(n[1]) || 0) + (n[1].includes("½") ? 0.5 : 0);
-      return size * (/\d (in|inches)\b/.test(w) || !n ? 1 : /ft|feet/.test(w) ? 12 : 4.25) * (/right/i.test(w) ? -1 : 1);
+      const inches = !n || /\d (in|inches)\b/.test(w) ? size : /\bft\b|feet/.test(w) ? size * 12 : size * 4.25 + 2.125; // cups count from the edge of the hole, the rest from its middle
+      return inches * (/right/i.test(w) ? -1 : 1);
     };
     const goal = Math.tan(want.a) * L / G.IN;
     for (let n = 0; n < 400 && Math.abs(await feet() - want.m / G.FT) > 0.14; n++) await press(await feet() < want.m / G.FT ? "ArrowUp" : "ArrowDown");
     let presses = 0;
-    for (; presses < 400 && Math.abs(await side() - goal) > (Math.abs(goal) > 23 ? 6.5 : 0.8); presses++) { const way = await side() < goal; await press(way ? "ArrowLeft" : "ArrowRight"); if ((await side() < goal) !== way) break; }
+    for (; presses < 400 && Math.abs(await side() - goal) > 0.8; presses++) { const way = await side() < goal; await press(way ? "ArrowLeft" : "ArrowRight"); if ((await side() < goal) !== way) break; }
     const dot = await feet(), off = await side();
     me.said = await said(); // the aim the page read out, before the strike puts other words there
     await press("Enter");
