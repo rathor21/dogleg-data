@@ -6,18 +6,27 @@
 .how-many { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .how-many button { min-height: 96px; padding: 0 0 6px; border: 0; border-radius: 6px; background: var(--tile); color: var(--ink); font: 400 72px/1 var(--display); cursor: pointer; }
 .how-many button:active { translate: 0 2px; }
-#match-box p { font-size: 18px; font-weight: 600; text-align: center; color: #fff; }
+#live-who { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; margin: 0; padding: 0; list-style: none; font-size: 18px; font-weight: 600; color: #fff; }
+#live-who li { display: flex; align-items: center; gap: 7px; }
+:is(#live-go, #live-alone) { min-height: 64px; font: 400 32px/1 var(--display); }
+#match-again:disabled { background: #11573f; color: #fff; box-shadow: none; cursor: default; }
+:is(#match-box, #live-box) p { font-size: 18px; font-weight: 600; text-align: center; color: #fff; }
 
 /* In play: the players in one slim row. Nobody's card shows here. */
 .is-duel:not(.is-over) .tee { grid-template-columns: auto minmax(0, 1fr); }
 .is-duel:not(.is-over) .tee p:nth-child(3) { display: none; }
 .is-duel #card li { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; color: #fff; }
-.is-duel #card li span { font: 400 22px/1 var(--display); }
+.is-duel #card li :is(span, b) { font: 400 22px/1 "League Gothic", "Games Stand-in", var(--display); } /* the stand-in until the font is here, as on the sign */
 .is-duel #card li b { font-size: 26px; }
 .is-duel #card .is-now { background: var(--tile); color: var(--ink); outline: none; }
 .is-duel #card .is-now b { color: inherit; }
 @media (max-width: 400px) { .is-duel #card li { gap: 4px; } .is-duel #card li span { font-size: 20px; } .is-duel #card .seat { width: 20px; height: 20px; border-width: 1px; } }
 @media (max-width: 359px), (max-height: 480px) { .is-duel #card:has(li:nth-child(4)) .seat { display: none; } } /* four names leave no room for it */
+/* Five to eight players have room for the ball with its letter and the score. A screen reader still gets the name. */
+.is-duel #card:has(li:nth-child(5)) li span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.is-duel #card:has(li:nth-child(5)) li { position: relative; gap: 4px; }
+.is-duel #card:has(li:nth-child(5)) .seat { display: grid; width: 20px; height: 20px; border-width: 1px; }
+@media (max-width: 359px), (max-height: 480px) { .is-duel #card:has(li:nth-child(5)) li { gap: 2px; } .is-duel #card:has(li:nth-child(5)) .seat { width: 18px; height: 18px; } .is-duel #card:has(li:nth-child(5)) li b { font-size: 22px; } } /* eight cells of 31 px */
 
 /* The board at the end. */
 #match { grid-template-columns: minmax(0, 560px); justify-content: center; }

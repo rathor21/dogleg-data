@@ -46,9 +46,10 @@ export function closest(path, [cx, cy]) {
  * Plays the path of a putt in real time. `look(way)` turns the scene to the cup, and back with no way. `alive()` is false once something else took
  * the screen, `next(fn)` asks for a frame and `over()` runs a moment after the ball has stopped or dropped.
  * `clock` has the wait at the end. film.js has one of its own, since it draws as fast as it can.
+ * `others` are balls that left at the same time: { path, track, holed, ball }. They roll by the same clock, and the last one to stop ends the putt.
  * `heard` gets the speed the ball is seen to roll at on each frame, 0 when it stops, and the moment it hits the cup.
  */
-export function watch({ scene, path, holed, cup, look, alive, next, over, heard = SILENT, clock = REAL }) {
+export function watch({ scene, path, holed, cup, look, alive, next, over, heard = SILENT, clock = REAL, others = [] }) {
   const n = path.length - 1, near = nearCup(path, cup, holed);
   const at = (q) => {
     const j = Math.min(n - 1, Math.floor(q)), w = q - j;
@@ -60,13 +61,18 @@ export function watch({ scene, path, holed, cup, look, alive, next, over, heard 
     return Math.hypot(path[j + 1][0] - path[j][0], path[j + 1][1] - path[j][1]) / DT;
   };
   const after = (ms) => clock.wait(() => alive() && over(), ms);
+  const longest = Math.max(0, ...others.map((o) => o.path.length - 1));
+  let all = 0; // steps since the balls left, past the end of this one too
   let q = 0, pace = 1, before = null, cut = false, fall = 0, rattled = false;
 
+  const beside = others.length ? { balls: others, step: 0 } : undefined; // one object for the whole putt
+
   function draw() {
+    if (beside) beside.step = all;
     const here = at(q), u = Math.min(1, q / n * 1.5); // the 2D view's zoom ends well before the ball does
-    if (fall) scene.draw({ phase: "cup", at: cup, trail: path, step: q, falls: true, drop: Math.min(1, fall) });
-    else if (cut) scene.draw({ phase: "cup", at: here, trail: path, step: q, falls: holed, drop: null });
-    else scene.draw({ phase: "roll", at: here, trail: path, step: q, falls: holed, upTo: Math.floor(q) + 1, zoom: 1 + PACE_ZOOM * u * u * (3 - 2 * u), focus: here });
+    if (fall) scene.draw({ phase: "cup", at: cup, trail: path, step: q, falls: true, drop: Math.min(1, fall), others: beside });
+    else if (cut) scene.draw({ phase: "cup", at: here, trail: path, step: q, falls: holed, drop: null, others: beside });
+    else scene.draw({ phase: "roll", at: here, trail: path, step: q, falls: holed, upTo: Math.floor(q) + 1, zoom: 1 + PACE_ZOOM * u * u * (3 - 2 * u), focus: here, others: beside });
   }
 
   next(function step(t) {
@@ -79,7 +85,8 @@ export function watch({ scene, path, holed, cup, look, alive, next, over, heard 
       look([(cup[0] - x) / d, (cup[1] - y) / d]);
     } else pace = slow ? Math.max(SLOW, pace - (1 - SLOW) * ms / EASE_MS) : Math.min(1, pace + (1 - SLOW) * ms / EASE_MS);
     q = Math.min(n, q + ms / 1000 / DT * pace); // never faster than real time
-    const drops = holed && q >= (cut || !scene.glides ? n : n - 1), done = drops ? fall >= 1 : q >= n;
+    all += ms / 1000 / DT * pace;
+    const drops = holed && q >= (cut || !scene.glides ? n : n - 1), done = (drops ? fall >= 1 : q >= n) && all >= longest;
     if (drops) fall = Math.max(1e-3, fall + ms / FALL_MS);
     if (cut && !holed && (q >= n || (q > near.past && Math.hypot(at(q)[0] - cup[0], at(q)[1] - cup[1]) > NEAR_M))) {
       cut = false;

@@ -2,6 +2,7 @@
 // Which putts a match has, who won what, whose turn it is, and the words. No page access. A strike may come from a thumb on this phone or from
 // anywhere else: the state is worked out from the strikes alone, so a page can be rebuilt from nothing.
 import { FT, dotSpeed, roll } from "./greens.js";
+import { trackOf } from "./beside.js";
 import { deal } from "./sudden.js";
 import { unpack } from "./theirs.js";
 import { away } from "./view.js";
@@ -23,12 +24,13 @@ const nameOf = (seat) => PLAYERS[seat].name;
 /** The putts of a match, the same for a seed in every browser. */
 export const dealMatch = (holes, seed) => deal(holes, seed, LENGTHS);
 
-/** A strike as theirs.js packs it, rolled from its spot: { p, r, path, at, holed, left }, or null for one no hand can hit. `left` is meters from the cup. */
+/** A strike as theirs.js packs it, rolled from its spot: { p, r, path, track, at, holed, left }, or null for one no hand can hit. `left` is meters from the cup, and `track` the path as beside.js draws it. */
 export function rolled(p, { hole, ball, cup }, { stimp, cup: wide }) {
   const aim = unpack(p, ball, cup);
   if (!aim) return null;
   const v = dotSpeed(aim.m / FT, stimp), r = roll(hole, ball, [v * Math.cos(aim.a), v * Math.sin(aim.a)], cup, stimp, wide);
-  return { p, r, path: r.path.map((q) => [q[1], q[2]]), at: r.end, holed: r.holed, left: r.holed ? 0 : Math.hypot(r.end[0] - cup[0], r.end[1] - cup[1]) };
+  const path = r.path.map((q) => [q[1], q[2]]);
+  return { p, r, path, track: trackOf(path, hole), at: r.end, holed: r.holed, left: r.holed ? 0 : Math.hypot(r.end[0] - cup[0], r.end[1] - cup[1]) };
 }
 
 // ---------------------------------------------------------------- who won what
@@ -87,13 +89,20 @@ export function createMatch({ seats, no = 0 }) {
 
 export const turnOf = (seat) => `${nameOf(seat)}'s turn`;
 
+/** The line of help in a live match: what the others are up to, and never how their putts went. `struck` and `waits` are seats. */
+export function liveLine({ struck, waits, mine }) {
+  if (mine) return waits.length ? `${names(waits.map(nameOf))} ${waits.length > 1 ? "are" : "is"} lining up.` : "";
+  return struck.length ? `${names(struck.map(nameOf))} ${struck.length > 1 ? "have" : "has"} putted.` : "Closest wins.";
+}
+
 /** What a player has to beat, from the putts in so far. It says how close and never on which side, so it gives no read away. */
 export function toBeat(putts) {
   const best = putts.filter(Boolean).sort((a, b) => inches(a) - inches(b))[0];
   return !best ? "Closest wins." : best.holed ? "Hole it to tie." : inches(best) === 0 ? "Hole it to win." : `Beat ${away(best.left)}.`;
 }
 
-const list = (names) => (names.length < 3 ? names.join(" and ") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
+/** "Red", "Red and Blue", "Red, Blue and White". */
+export const names = (list) => (list.length < 3 ? list.join(" and ") : `${list.slice(0, -1).join(", ")} and ${list.at(-1)}`);
 
 const far = (putt) => (putt.holed ? "In the hole." : inches(putt) ? `${away(putt.left)} away.` : "On the lip.");
 
@@ -104,7 +113,7 @@ export const puttCall = (putt, close) => (putt.holed ? { text: "In!", sub: "", t
 export function holeCall({ putts, won, playing }, me = null) {
   if (!won.length) return { text: "No putts", sub: "", tier: 0 };
   const putt = putts.get(won[0]), sub = far(putt);
-  if (won.length > 1) return { text: won.length === playing.length ? "Level" : `${list(won.map(nameOf))} win`, sub, tier: putt.holed ? 1 : 0 };
+  if (won.length > 1) return { text: won.length === playing.length ? "Level" : `${names(won.map(nameOf))} win`, sub, tier: putt.holed ? 1 : 0 };
   return { text: won[0] === me ? "Your hole!" : `${nameOf(won[0])} wins it`, sub, tier: me !== null && won[0] !== me ? 0 : putt.holed ? 3 : 2 };
 }
 
@@ -138,7 +147,7 @@ export function consolation({ rows, top }, seats, me = null) {
 /** One line to send, and the game's address. */
 export function shareText(state, seats) {
   const score = scoreOf(state.points, seats), [first] = state.top, rest = seats.filter((s) => s !== first).map(nameOf);
-  return `${state.top.length > 1 ? `We finished level, ${score}` : `${nameOf(first)} beat ${list(rest)} ${score}`} on Nine Greens. One putt each, closest wins.\n${LINK}`;
+  return `${state.top.length > 1 ? `We finished level, ${score}` : `${nameOf(first)} beat ${names(rest)} ${score}`} on Nine Greens. One putt each, closest wins.\n${LINK}`;
 }
 
 /** What a tile of the board says: how close, short enough for a phone. */

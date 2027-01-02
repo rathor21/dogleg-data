@@ -26,14 +26,25 @@ A player is a ball color with its name and its letter. Nobody types a name.
 - The end: who won and by how much, one thing the loser did better when there is one, the holes as tiles, "Rematch" and "Share". The link opens the box that asks how many.
 - The tab keeps the strikes, so a reload comes back to the same putt. Closing the tab ends the match.
 
-## Live, on two phones
+## Live, on your own phones
 
-The next change. The same rules and the same board, with each player on a phone of their own and a link to send. Everybody is on the same green at once and putts when ready. A friend's ball shows only after the player's own strike. `match.js` works out the whole match from the strikes, wherever they come from, so a live match adds a connection and no rules. It waits for a server, which Sunny deploys.
+"Each on your own phone" in the same box makes a link. The friend taps it, one of them taps "Start", and the first green is up on every screen. Two to eight players.
+
+- Everybody is on the same green at once and putts when ready. A player's own ball rolls the moment they let go.
+- **Nobody reads off a friend.** Until you have putted, all you learn is "Blue has putted." Then their ball rolls beside yours. A friend who putts later rolls live on your screen.
+- The hole ends when the last ball stops, and the next one comes by itself.
+- Silent for 20 seconds: "Go on without Blue".
+- A dropped line comes back by itself, with the seat, the score and the putt it owed. So does a reload.
+- "Rematch" starts once two have asked. A friend who comes late watches nothing and plays the next one.
+- **What goes out**: a key made for this match, the day, and each putt as six signs. No name, no player id. We store none of it, and every phone works out the match by itself. Cloudflare logs each connection for up to 7 days, with the internet address, the browser and the code in the link, and no putts.
+- The button shows only while the server answers. Without it the box asks how many, as before. A friend who opens a link while the server is off reads "Live matches are off right now." within five seconds, with one big button: "Play on one phone".
+
+The protocol is in `workers/live/README.md`.
 
 ## Files
 
-`match.js` has the rules and the words, `match-page.js` the box, the score row and the board, `balls.js` draws the balls with their names, `match.css` the look. `play.js` rolls the putts.
+`match.js` has the rules and the words, `match-page.js` the box, the score row and the board, `balls.js` draws the balls with their names, `match.css` the look. `play.js` rolls the putts. `live.js` has the box where friends meet and what the server said, `live-service.js` the line to it.
 
 ## How we know
 
-`site/nine-greens/tests/match.test.mjs` has the rules. `scripts/design/nine-greens-pass-check.mjs` plays whole matches in a browser and compares each putt with the model. Nobody has watched two people pass a phone yet.
+`site/nine-greens/tests/match.test.mjs` has the rules. `scripts/design/nine-greens-pass-check.mjs` plays whole matches in a browser and compares each putt with the model. `nine-greens-live-check.mjs` plays two browsers against each other, with a stand-in server or the real one on the same machine. Nobody has watched two people play yet.

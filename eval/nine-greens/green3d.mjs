@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 // The 3D green: every hole in every file drawn and rolled on, the way back to 2D when something breaks, and the budget.
 //
-//   node eval/nine-greens/green3d.mjs [--root <checkout>] [--only holes,colors,<words in a case>] [--files <words in a file name>] [--json <file>] [--shots <folder>] [--fault holes|blank|fight|shift|dull]
+//   node eval/nine-greens/green3d.mjs [--root <checkout>] [--only holes,colors,<words in a case>] [--files <words in a file name>] [--json <file>] [--jobs 1, for numbers off a quiet machine] [--shots <folder>] [--fault holes|blank|fight|shift|dull]
 //
 // This machine draws WebGL in software, so it says nothing about speed on a phone. It forces ?view=3d, which takes a software renderer.
 import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { WebSocket } from "ws";
+import { standIn } from "./live-stand-in.mjs";
 import { flag, memoryOf, model, openBrowser, player, roundOf, sleep } from "./page.mjs";
 import { stamp } from "../../scripts/seo/game-files.mjs";
 
@@ -325,23 +327,20 @@ add("the same pulls give the same putts in 2D and 3D", async (faults) => {
   flat.stops.forEach((x, i) => { if (x !== deep.stops[i]) faults.push(`putt ${i + 1}: ${x} in 2D, ${deep.stops[i]} in 3D`); });
   return `${flat.stops.length} putts`;
 });
-for (const [q, digits, hot = ""] of [[1, "2"], [2, "2"], [3, "2"], [4, "2"], [4, "1111", " with the ball on fire"]]) add(`the budget at level ${q}${hot}`, async (faults) => {
-  const { v, me } = await table({ query: `?view=3d&fps=1&q=${q}`, digits });
-  await live(v);
-  // The page allots about as much in a second whatever it draws. The limit for a frame was set on a green this tall, and a software renderer gives a taller one fewer frames.
-  await v.page.addStyleTag({ content: "#play { height: 398px; align-self: start; }" });
+const LIMIT = { draws: 12, triangles: 90000, textureBytes: 8 * 1048576, bufferBytes: 2 * 1048576 }, LIMIT_KB = 10; // of a frame, and of new memory in one frame of a roll
+/** The page allots about as much in a second whatever it draws. The limit for a frame was set on a green this tall, and a software renderer gives a taller one fewer frames. */
+const shorten = async (v) => { await v.page.addStyleTag({ content: "#play { height: 398px; align-self: start; }" }); await sleep(300); };
+const weigh = (v) => v.page.evaluate(() => { let last = null; window.__mem = { grown: 0, frames: 0 }; const look = () => { const now = performance.memory.usedJSHeapSize; if (last !== null && window.__gl.rolling && document.getElementById("play").dataset.phase === "roll") { window.__mem.grown += Math.max(0, now - last); window.__mem.frames++; } last = now; requestAnimationFrame(look); }; look(); });
+/** Counts until the balls of the putt just hit have stopped. */
+async function rolled(v) {
   await sleep(300);
-  const start = await seen(v);
-  await v.page.evaluate(() => { let last = null; window.__mem = { grown: 0, frames: 0 }; const look = () => { const now = performance.memory.usedJSHeapSize; if (last !== null && window.__gl.rolling && document.getElementById("play").dataset.phase === "roll") { window.__mem.grown += Math.max(0, now - last); window.__mem.frames++; } last = now; requestAnimationFrame(look); }; look(); });
-  for (let n = 0; n < 3; n++) {
-    const { down } = await me.putt(n || hot ? {} : { turn: 0.04 });
-    await sleep(300);
-    await v.page.evaluate(() => { window.__gl.rolling = document.getElementById("play").dataset.phase === "roll"; });
-    await v.page.waitForFunction(() => document.getElementById("play").dataset.phase !== "roll", { polling: 20, timeout: 60000 });
-    await v.page.evaluate(() => { window.__gl.rolling = false; });
-    await me.onward(down);
-  }
-  const s = await seen(v), mem = await v.page.evaluate(() => window.__mem), LIMIT = { draws: 12, triangles: 90000, textureBytes: 8 * 1048576, bufferBytes: 2 * 1048576 }, each = mem.grown / Math.max(1, mem.frames);
+  await v.page.evaluate(() => { window.__gl.rolling = document.getElementById("play").dataset.phase === "roll"; });
+  await v.page.waitForFunction(() => document.getElementById("play").dataset.phase !== "roll", { polling: 20, timeout: 60000 });
+  await v.page.evaluate(() => { window.__gl.rolling = false; });
+}
+/** What the putts cost against the limits. `start` is what seen() gave before them. */
+async function costs(v, q, start, faults) {
+  const s = await seen(v), mem = await v.page.evaluate(() => window.__mem), each = mem.grown / Math.max(1, mem.frames);
   if (s.view !== "3d" || s.level !== q) faults.push(`it is at ${s.view}, level ${s.level}: ${s.why}`);
   if (s.gl.most > LIMIT.draws) faults.push(`${s.gl.most} draw calls in a frame`);
   if (s.gl.mostTris > LIMIT.triangles) faults.push(`${Math.round(s.gl.mostTris)} triangles in a frame`);
@@ -349,11 +348,98 @@ for (const [q, digits, hot = ""] of [[1, "2"], [2, "2"], [3, "2"], [4, "2"], [4,
   for (const [k, most] of Object.entries(LIMIT)) { if (s.budget?.[k] > most) faults.push(`its own budget allows ${s.budget[k]} ${k}, and the contract ${most}`); if (s.counts?.[k] > most) faults.push(`it counts ${s.counts[k]} ${k}`); }
   if (start.counts && s.counts.textureBytes > start.counts.textureBytes) faults.push("a new hole adds textures");
   if (s.gl.late) faults.push(`${s.gl.late} textures, buffers or shaders were built in mid-roll`);
-  if (each > 10240) faults.push(`${(each / 1024).toFixed(1)} KB of new memory for each frame of a roll`);
+  if (each > LIMIT_KB * 1024) faults.push(`${(each / 1024).toFixed(1)} KB of new memory for each frame of a roll`);
+  return { draws: s.gl.most, triangles: Math.round(s.gl.mostTris), textureMb: +(s.gl.texture / 1048576).toFixed(1), kbAFrame: +(each / 1024).toFixed(1), frames: mem.frames, loadMs: s.loadMs };
+}
+for (const [q, digits, hot = ""] of [[1, "2"], [2, "2"], [3, "2"], [4, "2"], [4, "1111", " with the ball on fire"]]) add(`the budget at level ${q}${hot}`, async (faults) => {
+  const { v, me } = await table({ query: `?view=3d&fps=1&q=${q}`, digits });
+  await live(v);
+  await shorten(v);
+  const start = await seen(v);
+  await weigh(v);
+  for (let n = 0; n < 3; n++) {
+    const { down } = await me.putt(n || hot ? {} : { turn: 0.04 });
+    await rolled(v);
+    await me.onward(down);
+  }
+  (report.budget ??= {})[q + hot] = await costs(v, q, start, faults);
   faults.push(...me.faults, ...v.errors);
   await v.close();
-  (report.budget ??= {})[q + hot] = { draws: s.gl.most, triangles: Math.round(s.gl.mostTris), textureMb: +(s.gl.texture / 1048576).toFixed(1), kbAFrame: +(each / 1024).toFixed(1), loadMs: s.loadMs };
   return JSON.stringify(report.budget[q + hot]);
+});
+
+/** A friend in a live match with no page: strikes each hole as soon as it opens, or once `after` has. `putt(h)` gives the six signs. */
+function friend({ port, code, key, putt, after = null }) {
+  const ws = new WebSocket(`ws://127.0.0.1:${port}/match/${code}`), struck = new Set(), me = { ws, room: null };
+  const send = (frame) => ws.send(JSON.stringify(frame));
+  const act = () => {
+    const { room } = me, inside = room.players.filter((p) => p.in).map((p) => p.seat), has = (s, h) => room.strikes.some(([a, b]) => a === s && b === h);
+    if (room.state !== "play" || !inside.includes(room.seat)) return;
+    let h = 0;
+    while (inside.every((s) => has(s, h))) h++;
+    if (has(room.seat, h) || struck.has(h) || (after !== null && !has(after, h))) return;
+    struck.add(h);
+    send({ t: "strike", m: room.m, h, p: putt(h, room.seed) });
+  };
+  ws.on("open", () => send({ t: "hi", v: 1, day: DAY, key }));
+  ws.on("message", (data) => {
+    const frame = JSON.parse(data);
+    if (frame.t === "room") me.room = frame;
+    if (frame.t === "strike") me.room.strikes.push([frame.seat, frame.h, frame.p]);
+    if (me.room) act();
+  });
+  me.start = () => send({ t: "start" });
+  return me;
+}
+/** A live hole with `many` friends' balls rolling beside the player's own. With none, one friend waits until the player has putted. */
+async function crowd(many, { query, size = "phone" }) {
+  const server = await standIn(), M = await import(new URL(`file://${root}/site/nine-greens/match.js`)), T = await import(new URL(`file://${root}/site/nine-greens/theirs.js`)), S = await import(new URL(`file://${root}/site/nine-greens/sudden.js`));
+  const nines = await Promise.all(S.ninesOf(G.dayEntry(m.calendar, DAY)).map(m.nine)), holes = nines.flatMap((n) => n.holes), rules = m.rulesFor(DAY), deals = new Map(), code = "abcdefghijk1";
+  const spots = (seed) => { if (!deals.has(seed)) deals.set(seed, M.dealMatch(holes, seed)); return deals.get(seed); };
+  /** Each friend goes their own way, a little long or wide, so all the balls are out on the green for the whole roll. */
+  const putt = (i) => (h, seed) => { const { ball, cup } = spots(seed)[h], L = Math.hypot(cup[0] - ball[0], cup[1] - ball[1]); return T.pack({ a: Math.atan2(cup[1] - ball[1], cup[0] - ball[0]) + (i % 2 ? 1 : -1) * (0.07 + 0.05 * i), m: L * (1.05 + 0.07 * (i % 4)) }, ball, cup); };
+  const v = await site.visitor({ size, day: DAY, before: SPY, kept: memoryOf() });
+  await v.open(`?match=${code}&live=${server.port}&${query}`);
+  await v.page.waitForFunction(() => /You are Red/.test(document.getElementById("live-box").innerText), { timeout: 20000, polling: 50 });
+  const friends = [];
+  for (let i = 0; i < Math.max(1, many); i++) {
+    friends.push(friend({ port: server.port, code, key: `friend${String(i).padStart(10, "0")}`, putt: putt(i), after: many ? null : 0 }));
+    while (!friends[i].room) await sleep(20);
+  }
+  friends[0].start();
+  await v.page.waitForFunction(() => document.querySelector("#game.is-duel") && document.getElementById("play").dataset.phase === "aim", { timeout: 20000, polling: 50 });
+  const { seed } = friends[0].room, mine = { ...m, deal: async () => ({ holes: spots(seed).map(({ hole: h, ball, cup }, k) => ({ h, ball, cup, ft: M.LENGTHS[k] })), shift: 0 }) }, me = await player(mine, v, { day: DAY, mode: "sudden", rules });
+  return {
+    v,
+    /** The player's own strike on hole h, once the friends have struck. */
+    async strike(h) {
+      await v.page.waitForFunction((n, all) => document.getElementById("play").dataset.phase === "aim" && document.getElementById("sign-hole").textContent === String(n) && (!all || /putted/.test(document.getElementById("say").textContent)), { timeout: 60000, polling: 50 }, h + 1, many);
+      await sleep(400);
+      Object.assign(me, { card: Array(h).fill(1), ball: null, strokes: 0 });
+      await me.putt({ check: false, turn: 0.05, pace: 1.1 });
+    },
+    async close() { await v.close(); for (const f of friends) f.ws.terminate(); server.close(); },
+  };
+}
+for (const q of [1, 4]) for (const many of [0, 1, 3, 7]) add(`the budget at level ${q} with ${many || "no"} friend${many === 1 ? "" : "s"} beside`, async (faults) => {
+  const game = await crowd(many, { query: `view=3d&fps=1&q=${q}` }), { v } = game;
+  await live(v);
+  await shorten(v);
+  const start = await seen(v);
+  await weigh(v);
+  for (let h = 1; h < 4; h++) { // the first hole brings the 3D view up
+    if (h === 1) { await game.strike(0); await v.page.waitForFunction(() => document.getElementById("sign-hole").textContent === "2", { timeout: 60000, polling: 50 }); }
+    if (h === 1) await v.page.evaluate(() => { window.__gl.most = window.__gl.mostTris = 0; }); // the cost of a live hole starts here. The cases above have the way up
+    await game.strike(h);
+    await rolled(v);
+  }
+  const wide = await v.page.$$eval("#card li", (all) => all.filter((li) => li.scrollWidth > li.clientWidth + 1).length);
+  if (wide) faults.push(`${wide} of the ${Math.max(1, many) + 1} players do not fit in the row with the score`);
+  const key = `${q}, ${many} beside`;
+  (report.budget ??= {})[key] = await costs(v, q, start, faults);
+  faults.push(...v.errors);
+  await game.close();
+  return JSON.stringify(report.budget[key]);
 });
 add("the files of the 3D view", async (faults) => {
   const size = readdirSync(GL).reduce((a, f) => a + statSync(join(GL, f)).size, 0);
@@ -419,7 +505,7 @@ add("the level that worked is remembered", async (faults) => {
 });
 
 const queue = cases.filter(([name]) => wanted(name));
-await Promise.all([1, 2].map(async () => {
+await Promise.all(Array.from({ length: Number(flag("jobs", 2)) }, async () => {
   for (let c; (c = queue.shift());) {
     const faults = [], note = await c[1](faults).catch((e) => { faults.push(`it stopped: ${e.message.split("\n")[0]}`); });
     tell(c[0], faults, note ?? "");

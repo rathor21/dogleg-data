@@ -6,6 +6,7 @@ import { FT, IN, RH, breakIn, countRead, dayEntry, dayNumber, dotSpeed, gameRule
 import { drawStops, revealResult, showField, showNext, showNote, showResult, tick } from "./after.js";
 import { golferFor } from "./album.js";
 import { showCard, showClimb, showGames, showSign, showTale } from "./board.js";
+import { trackOf } from "./beside.js";
 import { burst } from "./burst.js";
 import { loadGame, loadJson, loadMatch, loadRun } from "./course.js";
 import { START, demoAt } from "./demo.js";
@@ -14,7 +15,7 @@ import { showTints } from "./folds.js";
 import { createFriends } from "./friends.js";
 import { drawMaps } from "./maps.js";
 import { createMatchPage } from "./match-page.js";
-import { KEY, MOST, freshRound, openMemory, rankOf } from "./memory.js";
+import { KEY, MOST, freshRound, goodCode, openMemory, rankOf } from "./memory.js";
 import { showOlder } from "./older.js";
 import { listen } from "./pull.js";
 import { heatOf, hotTint } from "./heat.js";
@@ -54,7 +55,7 @@ const friends = createFriends({
 });
 const finale = createFinish({ scene, sound, quiet: () => phase === "aim" && !aim });
 const walk = createWalk({ button: $("walk"), view: $("view"), still, length: () => lineTo().L, redraw, changed: (on) => say(on ? V.WALKING : help()) });
-const duel = createMatchPage({ play: () => open("match", { focus: true }) });
+const duel = createMatchPage({ play: () => open("match", { focus: true }), arrived: () => arrived(), moved: () => keepAddress(), ended: () => playToday("regular") });
 const dayOf = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
 const localDay = () => dayOf(new Date());
 /** The day whose run Sudden Death deals, by the clock of now. `day` may be an older nine's, and `today` is the day the page was opened. */
@@ -175,6 +176,7 @@ function takeRun(opening) {
 
 async function open(next, { notice = "", focus = false } = {}) {
   const turn = ++run;
+  if (next !== "match") duel.leave();
   best = false;
   foe = null;
   cancelAnimationFrame(frame);
@@ -230,7 +232,8 @@ function keepAddress() {
   if (friend?.mode === mode) wish = null; // it is open now
   const url = new URL(location.href), q = url.searchParams, waits = wish === mode, asks = waits ? start.m : mode;
   const put = (key, value) => (value ? q.set(key, value) : q.delete(key));
-  put("m", asks === "regular" ? "" : asks);
+  put("match", duel.code);
+  put("m", asks === "regular" || (asks === "match" && duel.code) ? "" : asks);
   put("r", examples[mode] ? start.r : "");
   put("c", waits ? start.c : friend?.mode === mode ? friend.card : "");
   const dared = mode === "sudden" && dare, ran = q.has("s");
@@ -274,6 +277,7 @@ function showStatus(settled = false) {
 
 /** Puts the view behind the ball at the first putt of hole k, or at the lie the round was left at. */
 function tee(notice = "") {
+  resting = false;
   if (mode === "match") duel.next();
   const spot = nine.spots?.[k], putts = nine.holes[k].putts, putt = spot ?? putts[mode === "major" ? "major" : "regular"];
   hole = nine.holes[k];
@@ -288,7 +292,8 @@ function tee(notice = "") {
   help = mode === "practice" ? coach : mode === "match" ? () => (newcomer() && !duel.begun ? "Pull back. Let go. Closest wins." : duel.help(k)) : () => V.tip({ mode, k, ...of, keys: mouse.matches, fresh: first, famous: hole.famous, daily, forBest: mode === "sudden" && longest > 0 && k === longest });
   say(help());
   showTale(hole.famous && !round.strokes && !round.again ? V.tale(hole.famous, { mode, now: day === today }) : null);
-  if (mode === "match") callTurn();
+  if (mode === "match" && duel.me !== null && !duel.mine(k)) sitOut();
+  else if (mode === "match") callTurn();
   offerSound();
   finale.tee();
   if (k === count() - 1 && live() && !round.again) finale.near(() => phase === "aim" && ninth());
@@ -416,6 +421,7 @@ function hit(hand) {
   const p = pack(hand, ball, cup), { a, m } = unpack(p, ball, cup) ?? hand;
   const turn = ++run, { stimp, cup: wide } = rules(), v = dotSpeed(m / FT, stimp);
   const r = roll(hole, ball, [v * Math.cos(a), v * Math.sin(a)], cup, stimp, wide);
+  const beside = mode === "match" && duel.me !== null ? duel.arriving(k) : [];
   const path = r.path.map((p) => [p[1], p[2]]), putt = { r, path, ...(mode === "match" ? strike(r, path, p) : book(r, path, { a, m }, p)) };
   cancelAnimationFrame(frame);
   enter("roll");
@@ -429,7 +435,7 @@ function hit(hand) {
     if (r.holed) sound.drop(0.3);
     return settle(putt);
   }
-  watch({ scene, path, holed: r.holed, cup, look, heard: { roll: sound.roll, drop() { sound.drop(); buzz(25); } }, alive: () => turn === run, next: (fn) => { frame = requestAnimationFrame(fn); }, over: () => settle(putt) });
+  watch({ scene, path, holed: r.holed, cup, look, heard: { roll: sound.roll, drop() { sound.drop(); buzz(25); } }, alive: () => turn === run, next: (fn) => { frame = requestAnimationFrame(fn); }, over: () => settle(putt), others: beside });
 }
 
 const MISS_MS = 1000, TAP_MS = 500; // from a miss to the next putt, and from a putt that is in to the first tap on the green that goes on
@@ -489,8 +495,10 @@ function settle(putt) {
 }
 
 /** The picture of a putt that is over, and what it shows. One that dropped keeps the view into the cup. */
-function showEnd({ r, path }, good) {
-  const rest = { phase, at: r.end, trail: path, right: good, holed: r.holed };
+/** Balls that lie still, for scene.js, which draws them as it draws balls on their way. */
+const atRest = (balls) => (balls.length ? { balls: balls.map(({ at, ball }) => ({ path: [at], track: trackOf([at], hole), holed: false, ball })), step: 0 } : undefined);
+function showEnd({ r, path }, good, others) {
+  const rest = { phase, at: r.end, trail: path, right: good, holed: r.holed, others };
   sight = inSight({ r, path });
   scene.draw(r.holed && !still.matches ? undefined : { ...rest, zoom: still.matches ? 1 : 1 + PACE_ZOOM, focus: r.end });
   return rest;
@@ -603,16 +611,102 @@ function strike(r, path, p) {
 /** A ball of a match has stopped. The next player gets a clean green: where this one went would give the read away. After the last, all of them show. */
 function settleMatch(hit) {
   const { putt, last, close } = hit, called = duel.puttCall(putt, close);
-  showEnd(hit, null);
+  showEnd(hit, null, duel.me === null ? undefined : atRest(duel.lying(k).filter((b) => !b.holed && b.at !== putt.at)));
   call(called);
   say(V.forEars(`${called.text}. ${called.sub}`));
   if (putt.holed) sound.onePutt(still.matches ? 0.8 : 0, 1);
-  soon(last ? 1000 : 1200, last ? settleHole : tee);
+  if (duel.me !== null) soon(900, others);
+  else soon(last ? 1000 : 1200, last ? settleHole : tee);
+}
+
+// With each player on a phone of their own: a friend's ball rolls here once this player has putted, and until then only that it did is said.
+
+let resting = false; // this player has putted, every ball here lies still, and somebody has not putted yet
+
+/** What lies on the green now, in the player's own picture. */
+function showLying() {
+  const list = duel.lying(k), own = duel.own(k);
+  look();
+  scene.draw({ phase, at: own?.at ?? cup, holed: !own || own.holed, theirs: list, others: atRest(list.filter((b) => !b.holed && b.at !== own?.at)) });
+}
+
+/** After a ball has stopped: the next friend's, or the end of the hole, or the wait for who is still to putt. */
+function others() {
+  duel.catchUp();
+  const list = duel.arriving(k);
+  resting = false;
+  $("match-skip").hidden = true;
+  if (list.length) return rollTheirs(list);
+  if (duel.closed(k)) return settleHole();
+  quit();
+  showLying();
+  say(help());
+  resting = true;
+  offerSkip();
+}
+
+function rollTheirs(list) {
+  const turn = ++run, [first, ...rest] = list, lain = duel.lying(k).filter((b) => !b.holed && !list.some((n) => n.at === b.at));
+  const stopped = () => {
+    enter("rest");
+    const called = duel.stopLine(first.seat, first);
+    showLying();
+    sight = [cup, ...duel.lying(k).map((b) => b.at)];
+    call(called);
+    say(V.forEars(`${called.text}.`));
+    soon(900, others);
+  };
+  quit();
+  if (still.matches) return stopped();
+  enter("roll");
+  duel.show(first.seat);
+  look();
+  sound.tap(1.5);
+  watch({ scene, path: first.path, holed: first.holed, cup, look, heard: { roll: sound.roll, drop: sound.drop }, alive: () => turn === run, next: (fn) => { frame = requestAnimationFrame(fn); },
+    over() { duel.show(duel.me); stopped(); }, others: [...rest, ...(atRest(lain)?.balls ?? [])] });
+}
+
+/** Somebody has not putted for a long time: the others may go on. */
+function offerSkip() {
+  const turn = run, late = duel.late(k);
+  duel.skipIdle(k);
+  $("match-skip").hidden = !late.length;
+  if (late.length) $("match-skip").textContent = duel.lateLine(late);
+  else setTimeout(() => { if (turn === run && resting) offerSkip(); }, Math.min(60000, duel.lateIn(k)) + 100);
+}
+$("match-skip").addEventListener("click", () => {
+  $("match-skip").hidden = true;
+  duel.skip(k, duel.late(k));
+});
+
+/** This seat has putted here before a reload, or has no part in an extra hole. */
+function sitOut() {
+  run++;
+  cancelAnimationFrame(frame);
+  duel.pass(k);
+  enter("rest");
+  others();
+}
+
+/** News from the other phones. */
+function arrived() {
+  if (mode !== "match" || phase === "load" || phase === "roll") return; // others() asks once the balls lie still
+  duel.catchUp();
+  if (phase === "over") return duel.board();
+  if (phase === "aim" && duel.now !== k) { // the others went on without this phone
+    duel.settle((duel.now ?? k + 1) - 1);
+    if (duel.now === null) return finish({ fresh: true });
+    k = duel.now;
+    return tee();
+  }
+  if (phase === "aim" && !aim) say(help());
+  else if (phase === "rest" && resting) others();
 }
 
 /** Every ball of the hole where it lies, then whose hole it is, then the next one. */
 function settleHole() {
-  const turn = run, balls = duel.balls(k), picture = { phase, at: balls.at(-1).at, holed: balls.at(-1).holed, theirs: balls };
+  const turn = run, balls = duel.balls(k), { at, holed } = balls.at(-1) ?? { at: cup, holed: true }; // none when everybody was skipped
+  const picture = { phase, at, holed, theirs: balls, others: atRest(balls.slice(0, -1).filter((b) => !b.holed)) };
   quit();
   look();
   scene.draw({ ...picture, flag: duel.plain });
@@ -1092,9 +1186,10 @@ async function begin() {
   const left = wanted === null && !start.r && !memory.round(day, start.m) && memory.round(yesterday, start.m);
   const notice = ahead ? V.notOpen(start.m) : astray ? V.noSuchDay(start.m) : locked ? V.majorWhy(day === today) : sudden ? "" : gone ? "The famous putt did not load. Here is today's nine."
     : left && !finished(left, start.m) ? V.leftOver(start.m, yesterday) : "";
-  const match = query.get("m") === "match", back = match && duel.resume(launch, now);
+  const match = query.get("m") === "match", back = match && duel.resume(launch, now), code = goodCode(query.get("match")) ? query.get("match") : "";
   await open(back ? "match" : sudden ? "sudden" : first, { notice });
-  if (match && !back) duel.ask(day);
+  if (code) duel.join(code, day);
+  else if (match && !back) duel.ask(day);
   if (location.hash === "#yours") openRoom(); // the link from the home page
   sendWaiting();
 }

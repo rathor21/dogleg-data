@@ -46,7 +46,7 @@ export async function model(root = HERE) {
 export const noon = (day, hour = 12) => new Date(+day.slice(0, 4), day.slice(4, 6) - 1, +day.slice(6), hour).getTime();
 
 /** `extra` maps a path on the site to a file of ours, to null for one that will not load, or to { late: ms } for one that is slow. */
-export async function openBrowser(root = HERE, { args = [], extra = {} } = {}) {
+export async function openBrowser(root = HERE, { args = [], extra = {}, port: at = 0 } = {}) {
   const site = resolve(root, "site"), server = http.createServer(async (req, res) => {
     const path = decodeURIComponent(new URL(req.url, "http://x").pathname), late = extra[path]?.late, file = (late ? null : extra[path]) ?? resolve(site, `.${path.replace(/\/$/, "/index.html")}`);
     if (extra[path] === null) return res.writeHead(500).end();
@@ -55,7 +55,7 @@ export async function openBrowser(root = HERE, { args = [], extra = {} } = {}) {
     try { body = readFileSync(file); } catch { return res.writeHead(404).end(); }
     res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream", "cache-control": "no-store" }).end(body);
   });
-  await new Promise((done) => server.listen(0, "127.0.0.1", done));
+  await new Promise((done) => server.listen(at, "127.0.0.1", done));
   const port = server.address().port, started = {};
   /** One browser that believes in a finger, and one with a mouse. */
   const browser = (mouse) => (started[mouse] ??= puppeteer.launch({
