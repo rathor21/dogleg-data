@@ -202,8 +202,6 @@ html:has(.map-box[open]) { overflow: hidden; }
 .game .check input { accent-color: var(--pink); }
 
 #yours[hidden] + #how { padding-top: 56px; } /* the white band above it is not there yet */
-#yours .wrap { display: grid; gap: 56px; }
-#yours h2 { font-size: clamp(38px, 4vw, 56px); }
 
 /* How to play: three pictures with a line each. */
 .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-block: 20px 44px; }
@@ -218,11 +216,6 @@ html:has(.map-box[open]) { overflow: hidden; }
 #forget-ask .btns { margin-top: 12px; }
 #forget-said:empty { display: none; }
 .data:not(.is-stack) th[scope="row"] { white-space: nowrap; }
-.tints { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 8px; }
-.tints button { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 14px; border: 2px solid var(--line); border-radius: 4px; background: #fff; color: var(--ink); font-weight: 600; text-align: left; cursor: pointer; }
-.tints button[aria-pressed="true"] { border-color: var(--g); box-shadow: inset 0 0 0 2px var(--g); }
-.tints button:disabled { color: var(--soft); cursor: default; }
-.tints i { flex: none; width: 24px; height: 24px; border: 2px solid var(--gd); border-radius: 50%; }
 
 /* ---------------------------------------------------------------- where the parts go */
 
@@ -308,7 +301,6 @@ html:has(.map-box[open]) { overflow: hidden; }
   .maps { display: none; }
   .map-box .maps { display: grid; grid-template-rows: minmax(0, 3fr) minmax(0, 2fr); }
   #yours[hidden] + #how { padding-top: 44px; }
-  #yours .wrap { gap: 44px; }
 }
 /* A narrow phone: the line over a famous putt takes two rows, so the view gives up one. The four games sit closer. */
 @media (max-width: 419px) { .games [data-mode="sudden"] b { font-size: 21px; line-height: 24px; } }

@@ -4,6 +4,7 @@
 import { tally } from "../assets/js/dd.js";
 import { FT, breakIn, countRead, dayEntry, dayNumber, dotSpeed, gameRules, grade, roll, rulesFor, solve, stateFromUrl } from "./greens.js";
 import { drawStops, revealResult, showField, showNext, showNote, showResult, tick } from "./after.js";
+import { golferFor } from "./album.js";
 import { burst, showCard, showGames, showSign, showTale } from "./board.js";
 import { loadGame, loadJson, loadRun } from "./course.js";
 import { START, demoAt } from "./demo.js";
@@ -415,9 +416,9 @@ function settleRun({ r, path, left, ft, stop, side, last, said, best }) {
 
 /** The board of the run that has ended. */
 function board() {
-  const n = made(), { list, before, met = [] } = memory, best = Math.max(n, set.sudden);
+  const n = made(), { list, before, met } = memory, best = Math.max(n, set.sudden);
   showRun({ made: n, best, isBest: n > longest, dare, seed, day: dare?.d ?? day, open: memory.done(today, "regular") === null,
-    prize: { now: { list, met, sudden: best }, was: { list, met, sudden: longest }, before, calendar, famous, today } });
+    before: longest, state: { list, before, calendar, famous, met, sudden: best, today } });
 }
 
 function lineTo() {
@@ -440,6 +441,7 @@ function complete() {
   if (!round.again) {
     const s = scoresOf(round), h = mode === "famous" ? null : rankOf(mode, s.reduce((a, b) => a + b, 0), missFeet(round.holes, row()), nine.shift, row());
     counted = memory.finish({ d: day, m: mode, s, h }, live());
+    if (counted && h !== null) memory.meet({ id: golferFor(h > 30 ? null : h, day, mode, s).id, d: day });
     best = counted && newBest(memory.list, { d: day, m: mode, s }, row().plays, (e) => rulesFor(e.d, memory.round(e.d, e.m)?.rules).plays, memory.before);
     round.again = live() && !counted; // another tab finished first
   }
@@ -508,7 +510,10 @@ function finish({ fresh = false } = {}) {
   scrollTo(0, 0);
   if (!fresh) return;
   const landed = () => { if (best) finale.fireworks({ box: $("level").closest(".verdict"), flag: memory.tint().flag }); };
-  if (mode === "sudden") revealRun(made(), landed);
+  if (mode === "sudden") {
+    yours(); // a run can win a medal
+    revealRun(made(), landed);
+  }
   else revealResult(round, landed);
 }
 

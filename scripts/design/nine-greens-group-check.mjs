@@ -53,7 +53,7 @@ async function visitor(net, { eight = "21222122", size = "phone", query = "", mo
   await setDay(v, TODAY);
   await v.open(query);
   const press = v.press;
-  v.press = async (css) => { await unfold(v.page); await press(css); };
+  v.press = async (css) => { await unfold(v.page, css); await press(css); };
   v.finish = async () => {
     const me = await player(m, v, { day: TODAY, holes: [...eight].map(Number) });
     await me.finish();
@@ -61,8 +61,11 @@ async function visitor(net, { eight = "21222122", size = "phone", query = "", mo
   };
   return v;
 }
-/** Each board sits in a fold under the line that says who leads. Open them, as a player who wants the whole board does. */
-const unfold = (page) => page.evaluate(() => { for (const d of document.querySelectorAll("#groups .group > details")) d.open = true; return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))); }); // a tap before the next frame lands where the button was
+/** Each board sits in a fold under the line that says who leads. Opens them, as a player who wants the whole board does, until `css` shows. */
+const unfold = (page, css) => page.waitForFunction((s) => {
+  for (const d of document.querySelectorAll("#groups .group > details")) d.open = true;
+  return document.querySelector(s)?.checkVisibility();
+}, { timeout: 5000, polling: 50 }, css);
 const waitFor = (v, css, words) => v.page.waitForFunction((s, w) => [...document.querySelectorAll("#groups .group > details:not([open])")].map((d) => { d.open = true; }) && [...document.querySelectorAll(s)].some((e) => e.checkVisibility() && e.innerText.replace(/\s+/g, " ").includes(w)), { timeout: 5000, polling: 50 }, css, words).then(() => true, () => false);
 const again = (v) => v.page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
 async function name(v, text) {
@@ -296,7 +299,7 @@ async function tab(v, query = "") {
   await page.evaluateOnNewDocument((off) => { const R = Date; window.Date = class extends R { constructor(...a) { super(...(a.length ? a : [R.now() + off])); } static now() { return R.now() + off; } }; }, noon(TODAY) + shift - Date.now());
   await page.goto(`${v.base}/nine-greens/${query}`, { waitUntil: "load" });
   await page.waitForSelector(".game.is-over");
-  return { page, press: async (css) => { await unfold(page); await (await page.waitForSelector(css, { visible: true, timeout: 5000 })).click(); } };
+  return { page, press: async (css) => { await unfold(page, css); await (await page.waitForSelector(css, { visible: true, timeout: 5000 })).click(); } };
 }
 
 add("Delete my scores takes the deleted round off the board and out of the message", async (is) => {

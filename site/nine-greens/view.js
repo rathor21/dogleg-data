@@ -125,9 +125,6 @@ const surname = (name) => {
 /** What the golfer did beside what the player did. Every putt in famous.json went in. */
 export const beside = (row, putts) => `${surname(row.player)} holed it. ${putts === 1 ? "So did you" : `You took ${putts}`}.`;
 
-/** A famous putt in a few words, for the button that opens it. */
-export const puttLine = (row) => `${surname(row.player)}, ${row.ft} feet`;
-
 /** The tutorial: one thing to learn on each of its three putts, then what to do. The first two run straight. The third, and any putt after a miss, aims at the ring that scene.js draws. */
 export function coach({ k, ground, ball, cup, keys = false, rules = RULES[0] }) {
   const ft = Math.hypot(cup[0] - ball[0], cup[1] - ball[1]) / FT, rise = (height(ground, ...cup) - height(ground, ...ball)) / IN;

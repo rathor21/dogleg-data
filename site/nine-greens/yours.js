@@ -1,16 +1,38 @@
-// The player's own band under the game: the record, the badges, the collections, and the way to delete it all.
-import { badgePanel, badges, collectionPanel, monthPanel, recordPanel } from "./record.js";
+// The player's own band under the game: the trophy room, the numbers behind its fold, and the way to delete it all.
+import { album, metIn } from "./album.js";
+import { medals, nextPrize } from "./medals.js";
+import { monthPanel, nextTint, recordPanel, stats } from "./record.js";
 import { forgetScores, reachable } from "./service.js";
+import { albumPanel, collectionPanel, medalCard, medalPanel, streakPanel } from "./shelf.js";
 
 const $ = (id) => document.getElementById(id);
 
+/** Draws a panel when it has changed, so the same buttons keep the keyboard's place and an open fold stays open. */
+const shows = new Map();
+function fill(id, html) {
+  if (shows.get(id) === html) return;
+  shows.set(id, html);
+  $(id).innerHTML = html;
+}
+
 export function showYours(memory, { calendar, famous, today }) {
-  const { list, before } = memory;
-  $("yours").hidden = !list.length && !before;
+  const { list, before } = memory, { sudden } = memory.settings;
+  $("yours").hidden = !list.length && !before && !sudden;
   if ($("yours").hidden) return;
-  $("record-panel").innerHTML = recordPanel(list, today, undefined, before);
-  $("badge-panel").innerHTML = badgePanel(badges(list, { calendar, before }));
-  $("collection-panel").innerHTML = collectionPanel(list, calendar, famous);
+  if (memory.met === null) memory.meet(...metIn(list)); // a player from before the album
+  const s = stats(list, today, before), all = medals({ list, before, calendar, famous, met: memory.met, sudden, today });
+  fill("streak-panel", streakPanel(s, today));
+  fill("medal-panel", medalPanel(all, nextPrize({ medals: all, streak: s.streak, tint: nextTint(s) })));
+  fill("album-panel", albumPanel(album(list, memory.met), today));
+  fill("collection-panel", collectionPanel(list, calendar, famous));
+  fill("record-panel", recordPanel(list, today, undefined, before));
+  $("medal-panel").onclick = (e) => {
+    const id = e.target.closest("[data-medal]")?.dataset.medal;
+    if (!id) return;
+    $("medal-card").innerHTML = medalCard(all.find((m) => m.id === id));
+    $("medal-box").showModal();
+  };
+  $("medal-box").onclick = (e) => { if (e.target === $("medal-box") || e.target.closest("button")) $("medal-box").close(); };
   $("record-panel").onclick = (e) => {
     const month = e.target.closest("[data-month]")?.dataset.month;
     if (!month) return;

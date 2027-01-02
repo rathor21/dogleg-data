@@ -3,6 +3,7 @@
 import { golferFor } from "./album.js";
 import { RULES, dayEntry, rankLine, shareLink, shareText, topShare } from "./greens.js";
 import { stopsPicture } from "./maps.js";
+import { stateBefore } from "./medals.js";
 import { prizeHtml } from "./prize.js";
 import { missFeet, stats } from "./record.js";
 import { reveal } from "./reveal.js";
@@ -141,9 +142,8 @@ export function showNext({ memory, calendar, famous, rows, mode, day, today, exa
   fill("streak", now && streak > 1 ? V.streakChip(streak) : "");
   $("come-back").hidden = !now;
 
-  const met = memory.met ?? [], { sudden } = memory.settings, state = { list, met, sudden }, mine = memory.standing(day, mode);
-  const person = mine && mode !== "famous" && golferFor(mine.h === 31 ? null : mine.h, day, mode, mine.s), was = { ...state, list: list.filter((e) => e !== mine), met: met.filter((e) => !(e.d === day && e.id === person?.id)) };
-  fill("prize", now ? prizeHtml({ now: state, was: news && !round.again ? was : state, before, calendar, famous, today }) : "");
+  const state = { list, before, calendar, famous, met: memory.met, sudden: memory.settings.sudden, today };
+  fill("prize", now ? prizeHtml({ state, was: news && !round.again ? stateBefore(state, { d: day, m: mode }) : null }) : "");
 
   const all = TODAY.filter((m) => m !== "famous" || rows.get(dayEntry(calendar, today)?.famous)), todo = all.filter((m) => memory.done(today, m) === null), majorOpen = memory.done(today, "regular") !== null;
   const left = todo.filter((m) => !(now && m === mode) && (m !== "major" || majorOpen)), next = now || left.length ? left : ["regular"]; // another day's result always has a way back

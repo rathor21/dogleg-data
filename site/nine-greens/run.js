@@ -22,9 +22,9 @@ function ladder(made) {
 
 /**
  * made: putts holed in a row. best: the most so far, this run included. isBest: this run set it. dare: the friend's run or null. open: today's nine has no score yet.
- * prize: what prizeHtml() needs, where the run may have won a medal.
+ * state: what medals() takes, this run included. before: the best before the run.
  */
-export function showRun({ made, best, isBest, dare, seed, day, open, prize }) {
+export function showRun({ made, best, isBest, dare, seed, day, open, state, before }) {
   $("run-made").textContent = String(made);
   $("run-unit").textContent = "in a row";
   $("run-best").textContent = isBest ? "New best!" : `Best: ${best}`;
@@ -35,7 +35,7 @@ export function showRun({ made, best, isBest, dare, seed, day, open, prize }) {
   $("run-ladder").innerHTML = ladder(made);
   fill("run-duel", dare ? versus(made, dare.made) : "");
   $("run-duel").classList.toggle("is-won", Boolean(dare) && made > dare.made);
-  fill("run-prize", prizeHtml({ ...prize, next: false }));
+  fill("run-prize", prizeHtml({ state, was: { ...state, sudden: before }, next: false }));
   $("run-dare").dataset.copy = dareText({ d: day, seed, made });
   $("run-dare").textContent = made ? "Dare a friend" : "Send it to a friend";
   $("run-new").hidden = !dare;
