@@ -26,7 +26,7 @@ const onGreen = () => {
   if (me.height < 44 || me.width < 44) out.push(`is ${Math.round(me.width)} x ${Math.round(me.height)} px`);
   if (me.right > (stage.left + stage.right) / 2 - 12) out.push("lies over the ball");
   if (el("trophies").scrollWidth > el("trophies").clientWidth) out.push("cuts off its name");
-  for (const id of ["putt", "mini", "sound", "next"]) if (seen(id) && box(id).width) {
+  for (const id of ["putt", "mini", "sound", "walk", "next"]) if (seen(id) && box(id).width) {
     const b = box(id);
     if (me.left < b.right && b.left < me.right && me.top < b.bottom && b.top < me.bottom) out.push(`touches #${id}`);
   }

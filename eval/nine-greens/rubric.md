@@ -39,6 +39,7 @@ Nine Greens is a daily putting game for the average golf fan, on a phone, with o
 
 ### c8 polish
 - It looks like a game someone made with care: consistent type, even spacing, color with a purpose, words that sound like a friend. **Fail** for dashboard looks: rows of stat tiles, tables, small gray notes.
+- The arrows run from white through yellow to orange as the ground gets steeper, on the green and in the gauge beside the length. No red on the green but the player's own line.
 
 ## Not yours to grade
 

@@ -1,6 +1,7 @@
 // The parts around the view: the sign with the course and the hole, the card of holes, the story before a famous putt.
 import { flip } from "../assets/js/dd.js";
 import { PLACES } from "./places.js";
+import { ARROW, MOST_ARROWS } from "./slopes.js";
 import * as V from "./view.js";
 
 const $ = (id) => document.getElementById(id);
@@ -14,8 +15,17 @@ export function showSign({ mode, k, hole }) {
   $("sign-course").classList.toggle("is-long", s.course.length > 18);
   $("hole-said").textContent = `${s.word} ${s.number}, ${s.course}. `;
   if (was && was !== s.course) flip($("sign-course").parentElement);
-  $("hole-cap").innerHTML = V.keep(`${hole.famous ? `The ${V.nth(hole.number)} at ${s.course}` : `Hole ${hole.number}`}, par ${hole.par}, about ${Math.round(hole.yards / 5) * 5} yards. The red ring marks the green.`);
+  $("hole-cap").innerHTML = V.keep(`${hole.famous ? `The ${V.nth(hole.number)} at ${s.course}` : `Hole ${hole.number}`}, par ${hole.par}, about ${Math.round(hole.yards / 5) * 5} yards.`);
   $("fact").textContent = hole.famous ? "We set the ball and the hole from reports of the putt." : PLACES[s.course]?.fact ?? "";
+}
+
+/** The gauge beside the length: arrows up or down as on the green, as many and in the same color, and a word. `climb` is from slopes.js. None for a level putt. */
+export function showClimb({ up, step }) {
+  $("climb").hidden = !step;
+  $("putt").dataset.step = step;
+  if (!step) return;
+  const arrow = (k) => `<path d="M${k * 13 + 3} ${up > 0 ? 11 : 3}l5 ${up > 0 ? -8 : 8} 5 ${up > 0 ? 8 : -8}"${k < step ? ` stroke="${ARROW[step]}"` : ""}/>`;
+  $("climb").innerHTML = `<svg viewBox="0 0 55 14" aria-hidden="true">${Array.from({ length: MOST_ARROWS }, (_, k) => arrow(k)).join("")}</svg><span>${V.STEEP[step]}</span>`;
 }
 
 /** The story before a famous putt lies over the view until the player takes the putt on. Null takes it away. */

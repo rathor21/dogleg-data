@@ -72,6 +72,17 @@ export function puttWords({ ground, ball, cup, ft }) {
 /** The dot's own numbers: `aim` is where the line points, from cups.js, then how far the dot is from the ball. */
 export const tagText = (ft, aim) => [aim, `${ft < 9.95 ? oneDecimal(ft) : halfUp(ft)} ft`];
 
+/** How steep the climb or the fall is, by the steps of slopes.js. It says nothing of how far to hit it or where to aim. */
+export const STEEP = ["", "Gentle", "Medium", "Steep", "Severe"];
+
+/** The words with the picture from the side. `up` is meters from the ball to the cup. */
+export function sideWords(up) {
+  const inches = halfUp(Math.abs(up) / IN);
+  return `From the side. The hole is ${inches ? `${inches} in ${up > 0 ? "above" : "below"}` : "level with"} the ball.`;
+}
+
+export const WALKING = "Drag to look along the putt.";
+
 /** Where the line points, for a player who cannot see it. */
 export function aimSaid({ a, m }, ball, cup, unit) {
   const way = [Math.cos(a), Math.sin(a)], dx = cup[0] - ball[0], dy = cup[1] - ball[1];

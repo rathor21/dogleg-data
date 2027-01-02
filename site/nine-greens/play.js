@@ -5,7 +5,7 @@ import { tally } from "../assets/js/dd.js";
 import { FT, IN, RH, breakIn, countRead, dayEntry, dayNumber, dotSpeed, gameRules, grade, height, roll, rulesFor, solve, stateFromUrl } from "./greens.js";
 import { drawStops, revealResult, showField, showNext, showNote, showResult, tick } from "./after.js";
 import { golferFor } from "./album.js";
-import { showCard, showGames, showSign, showTale } from "./board.js";
+import { showCard, showClimb, showGames, showSign, showTale } from "./board.js";
 import { burst } from "./burst.js";
 import { loadGame, loadJson, loadRun } from "./course.js";
 import { START, demoAt } from "./demo.js";
@@ -23,11 +23,13 @@ import { PACE_ZOOM, closest, watch } from "./rolling.js";
 import { revealRun, showRun, wireRun } from "./run.js";
 import { createScene } from "./scene.js";
 import { extraOf, sendRound } from "./service.js";
+import { climb } from "./slopes.js";
 import { createSound } from "./sound.js";
 import * as Sudden from "./sudden.js";
 import { pack, pullAt, readPulls, theirLine, theirPutt, unpack } from "./theirs.js";
 import { duelIntro } from "./versus.js";
 import * as V from "./view.js";
+import { WALK_FROM, createWalk } from "./walk.js";
 import { forget, openRoom, showYours, wireForget, wireRoom } from "./yours.js";
 
 const $ = (id) => document.getElementById(id);
@@ -47,6 +49,7 @@ const friends = createFriends({
   },
 });
 const finale = createFinish({ scene, sound, quiet: () => phase === "aim" && !aim });
+const walk = createWalk({ button: $("walk"), view: $("view"), still, length: () => lineTo().L, redraw, changed: (on) => say(on ? V.WALKING : help()) });
 const dayOf = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
 const localDay = () => dayOf(new Date());
 const later = (day, n) => new Date(+day.slice(0, 4), day.slice(4, 6) - 1, +day.slice(6) + n);
@@ -111,6 +114,7 @@ function remark(text) {
 }
 function enter(next) {
   phase = next;
+  walk.drop();
   $("play").dataset.phase = next;
   if (next !== "aim") $("thumb").hidden = true;
   if (next !== "rest") quit();
@@ -268,15 +272,20 @@ function address() {
   $("length").textContent = w.length;
   $("rise").textContent = w.rise;
   $("rise-said").textContent = w.said;
+  const rise = climb(hole, ball, cup);
+  showClimb(rise);
+  $("side-words").innerHTML = V.keep(V.sideWords(rise.up));
   $("game").classList.toggle("is-fresh", fresh());
   enter("aim");
   look();
-  drawMaps({ hole, ball, cup, tint: memory.tint() });
+  maps();
   tools();
   card();
   demoFrom = performance.now() + DEMO_WAIT_MS;
   redraw();
 }
+
+const maps = (now) => drawMaps({ hole, ball, cup, tint: memory.tint(), bare: mode === "major" }, now); // The Major has no arrows on its first screen
 
 /** A player who has never putted sees the pull done once before they try it. */
 const teaches = () => newcomer() && mode !== "major" && !round.strokes && !round.holes.length && !shown("tale") && !scene.waits;
@@ -284,7 +293,7 @@ const teaches = () => newcomer() && mode !== "major" && !round.strokes && !round
 /** The ghost thumb at this moment. Gives the line that goes with it, or null. */
 function demo(now) {
   if (scene.waits) demoFrom = now + DEMO_WAIT_MS; // the 3D green is on its way, and the thumb starts once it shows
-  const on = !aim && now > demoFrom && teaches(), thumb = $("thumb");
+  const on = !aim && !walk.on && now > demoFrom && teaches(), thumb = $("thumb");
   if (!on) {
     thumb.hidden = true;
     return null;
@@ -300,7 +309,7 @@ function look(toward = null) {
   scene.show({ hole, ball, cup, major: mode === "major", plain: !set.colors, tint: memory.tint(), unit: set.aimIn, rules: rules(), night: mode === "regular" && Boolean(hole.famous), toward });
 }
 
-/** In play the arrows keep moving, so frames keep coming. Otherwise one frame for each change. */
+/** In play the arrows keep moving, and so does a player on a walk, so frames keep coming. Otherwise one frame for each change. */
 function redraw() {
   cancelAnimationFrame(frame);
   const net = set.grid && mode !== "major", moving = net && !still.matches;
@@ -308,11 +317,12 @@ function redraw() {
   const paint = (t) => {
     if (phase !== "aim") return;
     const ghost = moving ? demo(performance.now()) : null;
-    if (!moving || aim || ghost || t - last > 30) {
+    if (!moving || aim || ghost || walk.moving || t - last > 30) {
       last = t;
-      scene.draw({ phase, at: ball, aim: aim ?? ghost, peek, lesson, grid: net, beat: moving ? (t / 2000) % 1 : null });
+      const stand = walk.on ? scene.stand(walk.step(performance.now()), walk.moving) : null;
+      scene.draw({ phase, at: ball, aim: aim ?? ghost, peek, lesson, grid: net, beat: moving ? (t / 2000) % 1 : null, walk: stand });
     }
-    if (moving) frame = requestAnimationFrame(paint);
+    if (moving || walk.moving) frame = requestAnimationFrame(paint);
   };
   if (moving) frame = requestAnimationFrame(paint);
   else paint(0);
@@ -669,6 +679,7 @@ function inSight({ r, path }) {
 
 function tools() {
   $("tools").hidden = fresh();
+  $("walk").hidden = phase !== "aim" || fresh() || lineTo().L < WALK_FROM;
   $("colors").setAttribute("aria-pressed", String(set.colors));
   $("grid").setAttribute("aria-pressed", String(set.grid));
   $("aim-unit").querySelector("b").textContent = set.aimIn;
@@ -682,7 +693,7 @@ function tools() {
 // ---------------------------------------------------------------- the controls
 
 const hands = listen($("view"), {
-  view: () => (phase === "aim" && !scene.waits && !shown("tale") ? { cam: scene.cam, height: scene.height, rules: row() } : null),
+  view: () => (phase === "aim" && !walk.on && !scene.waits && !shown("tale") ? { cam: scene.cam, height: scene.height, rules: row() } : null),
   onAim(next, byKey) {
     aim = next;
     if (!set.grid || mode === "major" || still.matches) redraw();
@@ -842,10 +853,10 @@ $("back").addEventListener("click", () => mapBox.close());
 mapBox.addEventListener("click", (e) => { if (e.target === mapBox) mapBox.close(); });
 mapBox.addEventListener("close", () => {
   $("act").after($("maps"));
-  if (phase === "aim") drawMaps({ hole, ball, cup, tint: memory.tint() });
+  if (phase === "aim") maps();
   $("view").focus({ preventScroll: true });
 });
-new ResizeObserver(() => { if (mapBox.open) drawMaps({ hole, ball, cup, tint: memory.tint() }, true); }).observe(mapBox);
+new ResizeObserver(() => { if (mapBox.open) maps(true); }).observe(mapBox);
 $("tints").addEventListener("click", (e) => {
   const key = e.target.closest("button")?.dataset.tint;
   if (!key) return;
@@ -853,7 +864,7 @@ $("tints").addEventListener("click", (e) => {
   showTints(memory);
   $("tints").querySelector(`[data-tint="${key}"]`).focus();
   if (phase === "over") drawStops(round, memory.tint());
-  else if (phase === "aim") { look(); drawMaps({ hole, ball, cup, tint: memory.tint() }); redraw(); }
+  else if (phase === "aim") { look(); maps(); redraw(); }
 });
 const switches = document.querySelectorAll("[data-leave-out]");
 for (const box of switches) box.addEventListener("change", () => {
@@ -871,10 +882,10 @@ wireForget(memory, () => {
 function resized() {
   if (phase === "load" || !round) return;
   if (phase === "over") return drawStops(round, memory.tint());
-  if (scene.resize()) {
-    drawMaps({ hole, ball, cup, tint: memory.tint() });
-    placeCall();
-  }
+  if (!scene.resize()) return;
+  maps();
+  placeCall();
+  if (walk.on) redraw();
 }
 setInterval(() => { if (phase === "over" && shown("come-back")) tick({ calendar, rows, today, mode }); }, 20000);
 new ResizeObserver(resized).observe($("play"));
