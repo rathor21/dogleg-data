@@ -28,9 +28,10 @@ test("every record is complete", () => {
     assert.equal(p.hcp, Math.round(p.hcp * 10) / 10, p.id);
     assert.match(p.as_of, /^20\d\d-(0[1-9]|1[0-2])-\d\d$/, p.id);
     assert.equal(new URL(p.source).protocol, "https:", p.id);
-    assert.ok(p.weight === undefined || p.weight === 2, p.id);
+    assert.ok(p.weight === undefined || p.weight === 5, p.id);
     assert.ok(p.kind === "tour" || p.known_for, `${p.id} says who they are`);
-    assert.doesNotMatch(p.known_for ?? "", /^[a-z]/, `${p.id}: the page prints it first`);
+    assert.doesNotMatch(p.known_for ?? "", /^[a-z]|[.!?]$/, `${p.id}: the page prints it first, with a full stop`);
+    assert.ok((p.known_for ?? "").length <= 40, `${p.id}: a short line`);
     assert.ok(p.by || (p.kind === "tour" && p.basis === "estimate"), `${p.id}: only a Tour pro can carry our own estimate`);
   }
 });
@@ -42,11 +43,18 @@ test("the page and the research log hold the same people", () => {
   assert.deepEqual(table.map((row) => row.split("|").slice(1, 4).filter((_, i) => i !== 1).map((c) => c.trim()).join(" ")).sort(), PEOPLE.map((p) => `${p.name} ${hcp(p.hcp)}`).sort());
 });
 
-test("every level from +10 to 30 has three people or more, within reach", () => {
+test("every level from +10 to 30 has four people or more, within reach", () => {
   for (const level of LEVELS) {
     const pool = near(level), far = Math.max(...pool.map((p) => Math.abs(p.hcp - level)));
-    assert.ok(pool.length >= 3, `${level}: ${pool.length}`);
-    assert.ok(far <= (level === 30 ? 4 : 3), `${level}: ${far}`);
+    assert.ok(pool.length >= 4, `${level}: ${pool.length}`);
+    assert.ok(far <= (level === 30 ? 6 : level > 28 ? 5 : level > 24 ? 4 : 2), `${level}: ${far}`);
+  }
+});
+
+test("at every level at least 2 in 3 players get a household name", () => {
+  for (const level of [...LEVELS, null]) {
+    const known = SEEDS.filter((s) => playedLike(level, s).weight).length / SEEDS.length;
+    assert.ok(known >= 2 / 3, `${level}: ${known}`);
   }
 });
 
@@ -58,19 +66,17 @@ test("same input, same person", () => {
 test("past 30 the highest handicaps on the list stand in", () => {
   const seen = new Set(SEEDS.map((s) => playedLike(null, s)));
   assert.equal(playedLike(null, "a"), playedLike(null, "a"));
-  assert.deepEqual([...seen].map((p) => p.name).sort(), ["Kevin Hart", "Miniminter", "Randolph", "The Duke", "Zerkaa"]);
-  assert.ok(PEOPLE.every((p) => seen.has(p) || Math.round(p.hcp) < 25));
+  assert.deepEqual([...seen].map((p) => p.name).sort(), ["Arnold Schwarzenegger", "Cameron Diaz", "Flea", "Kevin Hart", "The Duke", "Tom Selleck"]);
+  assert.ok(PEOPLE.every((p) => seen.has(p) || Math.round(p.hcp) < 24));
   const [person] = seen;
   assert.equal(likeLine(person), `You putted like ${person.name}.`);
 });
 
-test("each person of a kind comes up as often as their weight says, and no kind takes over", () => {
+test("each person comes up as often as their weight says", () => {
   for (const level of LEVELS) {
-    const n = tally(level), pool = near(level), size = (kind) => pool.filter((p) => p.kind === kind).length;
-    const weight = (kind) => pool.filter((p) => p.kind === kind).reduce((sum, p) => sum + (p.weight ?? 1), 0);
-    const slots = ["tour", "youtube", "invitational"].reduce((sum, kind) => sum + Math.min(size(kind), 5), 0);
+    const n = tally(level), pool = near(level), total = pool.reduce((sum, p) => sum + (p.weight ?? 1), 0);
     for (const p of pool) {
-      const fair = (SEEDS.length * Math.min(size(p.kind), 5) * (p.weight ?? 1)) / slots / weight(p.kind), times = n.get(p.id) || 0;
+      const fair = (SEEDS.length * (p.weight ?? 1)) / total, times = n.get(p.id) || 0;
       assert.ok(Math.abs(times - fair) < 4.5 * Math.sqrt(fair), `${level} ${p.id}: ${times} of a fair ${fair}`);
     }
   }
@@ -84,26 +90,24 @@ test("the answer changes from day to day", () => {
   }
 });
 
-test("the kinds mix, and everyone on the list can come up", () => {
-  for (const level of LEVELS.filter((l) => l >= -9 && l <= 30)) assert.ok(new Set(near(level).map((p) => p.kind)).size >= 2, `${level}`);
+test("everyone on the list can come up", () => {
   const seen = new Set([...LEVELS, null].flatMap((l) => near(l).map((p) => p.id)));
   assert.deepEqual(PEOPLE.filter((p) => !seen.has(p.id)).map((p) => p.id), []);
 });
 
-test("the small line says where the number came from", () => {
+test("the small line is short, and says about when the number is a guess", () => {
   const line = (id) => matchLine(PEOPLE.find((p) => p.id === id));
-  assert.equal(line("justin-rose"), "Plays off about +6.2, by our math.");
-  assert.equal(line("scottie-scheffler"), "Plays off about +9.2, says Golf Monthly.");
-  assert.equal(line("lottie-woad"), "Played off +6.5 in 2023, says Golf Monthly.");
-  assert.equal(line("fat-perez"), "Plays off 0.4, says Handicap Tracker.");
-  assert.equal(line("the-duke"), "Plays off about 28, says Handicap Tracker.");
-  assert.equal(line("josh-allen"), "Plays off 3.8, says the USGA.");
-  assert.equal(line("kevin-hart"), "Plays off 36, says Handicap Tracker.");
-  assert.equal(line("charles-leclerc"), "Plays off about 18, says Glenmuir.");
-  assert.equal(line("steph-houghton"), "Played off 24 in 2025, says GolfMagic.");
-  assert.equal(line("lebron-james"), "Plays off about 22, by their own word.");
+  assert.equal(line("josh-allen"), "Plays off a 3.8.");
+  assert.equal(line("baker-mayfield"), "Plays off an 11.8.");
+  assert.equal(line("colin-jost"), "Plays off an 8.1.");
+  assert.equal(line("brad-dalke"), "Plays off a +8.");
+  assert.equal(line("annika-sorenstam"), "Plays off scratch.");
+  assert.equal(line("scottie-scheffler"), "About a +9 handicap.");
+  assert.equal(line("snoop-dogg"), "About an 18 handicap.");
+  assert.equal(line("rafael-nadal"), "About a scratch golfer.");
+  assert.equal(line("lebron-james"), "About a 22 handicap.", "his own word");
   for (const text of [...PEOPLE.map(matchLine), NOT_CONNECTED]) {
-    assert.ok(text.length <= 130, text);
+    assert.ok(text.length <= 40, text);
     assert.doesNotMatch(text, /undefined|null|NaN|—|–/);
   }
 });

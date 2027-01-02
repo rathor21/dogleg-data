@@ -116,7 +116,7 @@ function catchUp(memory, calendar, today) {
 }
 
 /** What comes next: each of today's games that is open and has no score yet, then a replay, tomorrow's course, the streak and what the round opened.
- *  `best` is true for the fewest putts so far. `news` is false while the service may still send older rounds, which could have earned the badges before. */
+ *  `best` is true for the fewest putts so far. `news` is false while the service may still send older rounds, which could have won the medals before. */
 export function showNext({ memory, calendar, rows, mode, day, today, example, news, best }) {
   const now = day === today && !example, { list, before } = memory;
   if (now) tick({ calendar, rows, today, mode });

@@ -268,21 +268,19 @@ html:has(.map-box[open]) { overflow: hidden; }
 
 #yours[hidden] + #how { padding-top: 56px; } /* the white band above it is not there yet */
 
-#courses .data :is(th, td) { background: none; }
-#courses .data tr.is-on > * { background: #fff; }
-.putts { display: grid; gap: 14px; }
-.data.is-golfers { table-layout: fixed; }
-.data.is-golfers :is(th, td, small) { white-space: normal; }
-.data.is-golfers small { display: block; }
+/* How to play: three pictures with a line each. */
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-block: 20px 44px; }
+.steps svg { display: block; width: 100%; border-radius: 6px; }
+.steps h3 { margin: 12px 0 4px; color: var(--g); }
+@media (max-width: 620px) {
+  .steps { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-block: 16px 32px; }
+  .steps li { display: grid; grid-template-columns: 38% minmax(0, 1fr); gap: 14px; align-items: center; }
+  .steps h3 { margin-top: 0; font-size: 28px; }
+}
 .keep-out { display: grid; gap: 12px; justify-items: start; margin-top: 16px; }
 #forget-ask .btns { margin-top: 12px; }
 #forget-said:empty { display: none; }
-.data.is-long th small { display: block; font-weight: 400; white-space: nowrap; }
 .data:not(.is-stack) th[scope="row"] { white-space: nowrap; }
-.data.is-tight-rows :where(th, td) { padding-block: 4px; }
-.data.is-levels :is(th, td) + td, .data.is-levels th + th { padding-inline: 14px 0; }
-@media (max-width: 420px) { .data.is-levels { font-size: 15px; } .data.is-levels th small { white-space: normal; } }
-@media (max-width: 359px) { .data.is-levels :is(th, td) + td, .data.is-levels th + th { padding-left: 10px; } }
 
 /* ---------------------------------------------------------------- where the parts go */
 
