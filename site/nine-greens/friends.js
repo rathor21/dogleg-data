@@ -1,6 +1,6 @@
 // Groups on the page: the boards on the result, the offer to start one, and the box that asks for a name. groups.js has the standings and the
 // words, service.js the calls. Without an answer from the service the game is what it was.
-import { MOST_GROUPS, MOST_MEMBERS, dare, goodName, groupHtml, groupLink, inviteText, newCode } from "./groups.js";
+import { MOST_GROUPS, MOST_MEMBERS, dare, goodName, groupHtml, groupLink, inviteText, lastWeek, newCode } from "./groups.js";
 import { goodCode } from "./memory.js";
 import { askGroups } from "./service.js";
 import { openShare } from "./share.js";
@@ -30,8 +30,10 @@ export function createFriends({ memory, changed, joined }) {
   function tell() {
     for (const el of document.querySelectorAll("[data-groups]")) el.hidden = (el.dataset.groups === "on") !== Boolean(set.groups);
   }
-  function keep(codes) {
-    if (codes.join() !== set.groups?.join()) memory.set({ groups: codes });
+  /** Each answer settles the crowns too. One goes when its week is over or the player leaves the group. */
+  function keep(joined) {
+    const groups = joined.map((g) => g.code), crowns = Object.fromEntries(joined.map((g) => [g.code, lastWeek(g, day, set.crowns[g.code])]).filter(([, crown]) => crown));
+    if (JSON.stringify([groups, crowns]) !== JSON.stringify([set.groups, set.crowns])) memory.set({ groups, crowns });
     tell();
   }
 
@@ -45,7 +47,7 @@ export function createFriends({ memory, changed, joined }) {
     failed = !got;
     if (got) {
       boards = got;
-      keep(got.filter((g) => g.joined).map((g) => g.code));
+      keep(got.filter((g) => g.joined));
     }
     return got;
   }
@@ -74,7 +76,7 @@ export function createFriends({ memory, changed, joined }) {
   function show(what) {
     on = what;
     const list = on ? known() : [], now = new Date();
-    const html = list.map((g, i) => groupHtml(g, { today: day, mine: on.mine, now, unseen: set.leaveOut && g.members.some((m) => m.you && !m.cards[day]), ...buttons(g, i) })).join("") || (on && instead() ? `<section class="group"><p>${instead()}</p></section>` : "");
+    const html = list.map((g, i) => groupHtml(g, { today: day, mine: on.mine, now, kept: set.crowns[g.code], unseen: set.leaveOut && g.members.some((m) => m.you && !m.cards[day]), ...buttons(g, i) })).join("") || (on && instead() ? `<section class="group"><p>${instead()}</p></section>` : "");
     $("groups").hidden = !html;
     if (html !== drawn) draw(html);
     for (const [i, g] of list.entries()) if (g.joined) $("groups").children[i].querySelector("[data-copy]").dataset.copy = words(g.code);

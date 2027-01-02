@@ -196,7 +196,7 @@ add("the row of games says how each stands, and a full day offers an older nine"
   const entry = { regular: { d: NOW, m: "regular", s: [2, 2, 2, 2, 2, 2, 2, 2, 2], h: 20 }, famous: { d: NOW, m: "famous", s: [1], h: null }, major: { d: NOW, m: "major", s: [3, 2, 2, 2, 2, 2, 2, 2, 2], h: 20 } };
   const kept = (...modes) => memoryOf({ list: modes.map((mode) => entry[mode]), rounds: Object.fromEntries(modes.map((mode) => [`${NOW}:${mode}`, roundOf(entry[mode].s.join(""), { rules: 2 })])) });
   const row = (v) => v.page.$$eval("#modes button:not([hidden])", (all) => all.map((b) => `${b.dataset.state} ${b.querySelector("span").textContent}`).join(", "));
-  for (const [modes, want] of [[[], "on Playing, play Play, locked Locked, play Play"], [["regular"], "done 18 putts, play Play, play Play, play Play"], [["regular", "famous", "major"], "done 18 putts, done 1 putt, done 19 putts, play Play"]]) {
+  for (const [modes, want] of [[[], "on Playing, play Play, locked Locked, play Play, play Play"], [["regular"], "done 18 putts, play Play, play Play, play Play, play Play"], [["regular", "famous", "major"], "done 18 putts, done 1 putt, done 19 putts, play Play, play Play"]]) {
     const v = await site.visitor({ day: NOW, still: true, kept: kept(...modes) });
     await v.open(q());
     is(await row(v) === want, `after ${modes.join() || "nothing"}: "${await row(v)}", not "${want}"`);
@@ -216,7 +216,7 @@ add("the row of games says how each stands, and a full day offers an older nine"
   while (me.card.length < 1) { const { down } = await me.putt(); await me.onward(down); }
   await v.press('#modes [data-mode="famous"]');
   await v.until(["aim"]);
-  is(await row(v) === "play Hole 2, on Playing, locked Locked, play Play", `a nine left on hole 2 says "${await row(v)}"`);
+  is(await row(v) === "play Hole 2, on Playing, locked Locked, play Play, play Play", `a nine left on hole 2 says "${await row(v)}"`);
   is.faults.push(...me.faults, ...v.errors);
   await v.close();
 });
@@ -582,7 +582,7 @@ for (const mode of ["regular", "major", "famous"]) for (const [when, day, hidden
     if (/Top \d+%/.test(share)) seen.push("the share text");
     if (hidden) is(!seen.length, `${where}: ranked by ${seen.join(", ")}`);
     else is(seen.includes("#rank-line") && seen.includes("the share text") && (mode === "famous" || seen.includes("#crowd")), `${where}: only ${seen.join(", ") || "nothing"} came back`);
-    is(share.includes("doglegdata.com/nine-greens/?d="), "the share text lost its link");
+    is(/doglegdata\.com\/nine-greens\/(beat\/(famous-)?\d+\/)?\?d=/.test(share), "the share text lost its link");
   };
   await look("the result");
   const rounds = v.sent.filter((s) => s.path === "/round" && s.body.mode === mode);

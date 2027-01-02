@@ -195,8 +195,15 @@ export function famousLine(putts, player, took = 1) {
   const you = putts === 1 ? "You holed it in 1" : `You took ${putts}`;
   return putts === took ? `${you}, same as ${player}.` : `${you}. ${player} took ${took}.`;
 }
+/** The scores with a page of their own under beat/, so the chat itself says what to beat: [name in the address, fewest, most]. scripts/seo/beat-pages.mjs makes them. */
+export const BEAT = { putts: ["", 9, 30], famous: ["famous-", 1, 9], sudden: ["sudden-", 1, 28] };
+/** The page of a score, which goes on to the game. A score without one gets the game itself. */
+export function beatLink(kind, made) {
+  const [name, fewest, most] = BEAT[kind];
+  return fewest <= made && made <= most ? `${SITE}beat/${name}${made}/` : SITE;
+}
 /** The address a friend gets. `c` is the sender's card. */
-export const shareLink = (mode, day, scores) => `${SITE}?d=${day}${mode === "regular" ? "" : `&m=${mode}`}&c=${scores.join("")}`;
+export const shareLink = (mode, day, scores) => `${beatLink(mode === "famous" ? mode : "putts", scores.reduce((a, b) => a + b, 0))}?d=${day}${mode === "regular" ? "" : `&m=${mode}`}&c=${scores.join("")}`;
 
 /** Five lines, words before the squares. `person` is the known golfer at this level, and past 30 the nickname stands instead. `top` is topShare.
  *  `famous` is the row of famous.json: the putt itself in Famous putts, the 9th in the regular nine. Holing that 9th adds a line. */
