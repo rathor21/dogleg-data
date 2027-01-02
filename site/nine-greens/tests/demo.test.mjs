@@ -43,7 +43,7 @@ test("the line over the next games counts the day", () => {
 });
 
 test("the result says who the golfer is in one short line, with no source and no decimals", () => {
-  const plain = (p) => whoLine({ as_of: "2026-12-30", basis: "reported", ...p }).replace(/<[^>]*>/g, "");
+  const plain = (p) => whoLine({ as_of: "2026-12-30", basis: "reported", ...p }).split("<").map((part) => part.slice(part.indexOf(">") + 1)).join("");
   assert.equal(plain({ known_for: "Comedy", hcp: 12.4 }), "Comedy. A 12 handicap.");
   assert.equal(plain({ known_for: "Comedy", hcp: 2, basis: "estimate" }), "Comedy. About a 2 handicap.");
   assert.equal(plain({ known_for: "Ozark", hcp: 8, as_of: "2023-07-13" }), "Ozark. About an 8 handicap.");

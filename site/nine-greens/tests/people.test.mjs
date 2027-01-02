@@ -95,7 +95,7 @@ test("everyone on the list can come up", () => {
 });
 
 test("the small line is short for everyone", () => {
-  for (const text of PEOPLE.map((p) => whoLine(p).replace(/<[^>]*>/g, ""))) {
+  for (const text of PEOPLE.map((p) => whoLine(p).split("<").map((part) => part.slice(part.indexOf(">") + 1)).join(""))) {
     assert.match(text, /^.{2,42}\. (A|An|About a|About an) (\+?\d+ handicap|scratch golfer)\.$/);
   }
 });
