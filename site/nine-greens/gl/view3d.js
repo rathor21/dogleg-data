@@ -4,7 +4,7 @@ import { DT, FT, RH, slope } from "../greens.js";
 import { STEEPER, behindBall, clamp, smooth } from "../camera.js";
 import { aimAt, copyCam, follow, freshCam, glide, planGlide, planRoll, poleGap } from "./camera.js";
 import { createKit, openContext } from "./context.js";
-import { FLAME, TRAILS, flameOf } from "../heat.js";
+import { FLAME, RIGHT, RING, TRAILS, flameOf } from "../heat.js";
 import { FLOATS, MASK, farMask, landMesh, levelsOf, nearMask, surfaceOf, surveyMesh } from "./ground.js";
 import { FLOATS as LINE_FLOATS, circle, createRibbon } from "./lines.js";
 import { LEVELS } from "./quality.js";
@@ -15,14 +15,13 @@ const MOST_TREES = 700, BLADES = 11000, GRASS = 512, SKIN = 128;
 const BLUR = 1.15; // radians in a frame: the skin of the ball is a blur from here on
 const DEEP = 0.112, LANDS = 0.55; // meters to the bed of the cup, and when in the fall the ball gets there
 
-const rgb = (hex) => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2);
+const rgb = (hex) => Float32Array.of(1, 3, 5).map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2);
 const unit = (v) => v.map((x) => x / Math.hypot(...v));
 
 // The two looks of one shader. Light and sky are squared colors. `haze` ends in how thick the air is.
 const SUN = unit([0.75, -0.66, 0.92]); // from the southeast, as in the 2D picture
 const DAY = { night: 0, key: [0.80, 0.765, 0.655], amb: [0.235, 0.275, 0.30], haze: [0.62, 0.80, 0.90, 5e-6], zen: [0.10, 0.36, 0.70], edges: 0.14, slope: 0.66 };
 const NIGHT = { night: 1, key: [0.98, 0.93, 0.76], amb: [0.035, 0.085, 0.075], haze: [0.012, 0.036, 0.034, 9e-5], zen: [0.002, 0.009, 0.014], edges: 0.45, slope: 0.6 };
-const PINK = [...[0xf6, 0xb3, 0xc6].map((v) => v / 255), 0.95], RING = [1, 1, 1, 0.85];
 
 /** `canvas` has never been drawn on. `anyKind` takes a software renderer. Throws without 3D. `warm()` gives the work before the first picture in slices. */
 export function createDeep({ canvas, anyKind, level: first }) {
@@ -134,7 +133,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
     for (const [name, mask] of [["near", nearMask], ["far", farMask]]) {
       const { box, reach, data } = mask(hole);
       textures[name].fill(data);
-      ground.box[name] = [box[0], box[1], 1 / (box[2] - box[0]), 1 / (box[3] - box[1])];
+      ground.box[name] = Float32Array.of(box[0], box[1], 1 / (box[2] - box[0]), 1 / (box[3] - box[1]));
       ground.reach[name] = reach;
       yield;
     }
@@ -378,12 +377,12 @@ export function createDeep({ canvas, anyKind, level: first }) {
       paint(shapes.trees, gl.TRIANGLE_STRIP, 4, ground.trees);
     }
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    if (frame.phase !== "aim" && frame.phase !== "rest" && !major && ribbons.ring.count) ink("ring", RING, 0.006, 0.8, 0.17);
-    if (frame.right) ink("right", PINK, 0.008, 2, 0.12);
+    if (frame.phase !== "aim" && frame.phase !== "rest" && !major && ribbons.ring.count) ink("ring", RING, 0.17);
+    if (frame.right) ink("right", RIGHT, 0.12);
     if (frame.trail) {
       const heat = look.heat ?? 0, end = frame.phase === "rest" ? 1e6 : trailed(), tail = Math.min(end, flameOf(heat, frame));
-      for (const t of TRAILS[heat]) ink("trail", t.rgba, t.half, t.least, 0, end);
-      if (tail > 0.05) ink("trail", FLAME.rgba, slot.ball[3] * 1.7, 6, -tail, end + slot.ball[3]); // from under the ball
+      for (const t of TRAILS[heat]) ink("trail", t, 0, end);
+      if (tail > 0.05) ink("trail", { ...FLAME, half: slot.ball[3] * 2.4 }, -tail, end + slot.ball[3]); // from under the ball
     }
     const at = use("cup");
     gl.uniform2f(at.uTilt, spot.gx, spot.gy);
@@ -451,9 +450,9 @@ export function createDeep({ canvas, anyKind, level: first }) {
     spent.draws++;
     spent.triangles += (kind === gl.TRIANGLES ? count / 3 : count - 2) * times;
   }
-  function ink(name, color, half, least, dash, end = 1e6) {
+  function ink(name, { rgba, half, least }, dash, end = 1e6) {
     const at = use("line");
-    gl.uniform4fv(at.uInk, color);
+    gl.uniform4fv(at.uInk, rgba);
     gl.uniform4f(at.uWide, half, least, dash, end);
     paint(shapes[name], gl.TRIANGLE_STRIP, ribbons[name].count);
   }
