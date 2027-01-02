@@ -46,11 +46,11 @@ export function readFrame(text) {
   return SHAPES[frame.t](frame) && (frame.t !== "hi" || frame.v === 1) ? frame : null;
 }
 
-/** Whether a YYYYMMDD is a real date within two days of the clock, which covers every time zone. */
+/** Whether a YYYYMMDD is a real date, at most two from the clock's. Time zones need one, a slow clock the other. */
 function isNear(day, now) {
   if (!/^\d{8}$/.test(day)) return false;
   const iso = `${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6)}`, at = Date.parse(iso);
-  return !Number.isNaN(at) && new Date(at).toISOString().startsWith(iso) && Math.abs(at - now) <= 2 * DAY_MS;
+  return !Number.isNaN(at) && new Date(at).toISOString().startsWith(iso) && Math.abs(at / DAY_MS - Math.floor(now / DAY_MS)) <= 2;
 }
 
 /** A room nobody has entered. Plain data, so it goes through JSON and back. */
@@ -63,7 +63,7 @@ const blank = (m) => ({
   hole: 0, // the open hole: each player in the match strikes it or is skipped
   openAt: 0,
   emptyAt: 0,
-  players: [], // { seat, key, here, in, again, seen, goneAt }, by seat
+  players: [], // { seat, key, here, in, again, goneAt }, by seat
   strikes: [], // [seat, hole, signs or null]
 });
 
@@ -90,9 +90,19 @@ export class Room {
     if (frame.t === "hi") return this.#hi(seat, frame, now);
     const player = this.#at(seat);
     if (!player) return refuse("bad");
-    const result = this[FRAMES[frame.t]](player, frame, now);
+    const result = this.#act(player, frame, now);
     if (result !== SAME) this.s.rev++;
     return result;
+  }
+
+  #act(player, frame, now) {
+    switch (frame.t) {
+      case "start": return this.#start(now);
+      case "strike": return this.#strike(player, frame, now);
+      case "skip": return this.#skip(player, frame, now);
+      case "again": return this.#again(player, frame, now);
+      case "bye": return this.#bye(player, now);
+    }
   }
 
   /** The socket in `seat` is gone. The seat waits for its key. */
@@ -140,12 +150,11 @@ export class Room {
     if (!player) {
       const free = this.#freeSeat();
       if (free === null) return refuse("full");
-      player = { seat: free, key, here: true, in: false, again: false, seen: now, goneAt: 0 };
+      player = { seat: free, key, here: true, in: false, again: false, goneAt: 0 };
       this.s.players.push(player);
       this.s.players.sort((a, b) => a.seat - b.seat);
     }
     player.here = true;
-    player.seen = now;
     // Somebody who can only watch this match wants the next one.
     if (this.s.state === "play" && !player.in) player.again = true;
     this.s.day ||= day;
@@ -164,7 +173,7 @@ export class Room {
     return left.seat;
   }
 
-  _start(_player, _frame, now) {
+  #start(now) {
     if (this.s.state === "play") return SAME; // the other of two at once
     if (this.s.players.filter((p) => p.here).length < 2) return answer("room");
     return this.#go(now);
@@ -185,16 +194,15 @@ export class Room {
     return tell({ t: "go", m: s.m, seed: s.seed, in: COUNTDOWN_MS }, "room");
   }
 
-  _strike(player, { m, h, p }, now) {
+  #strike(player, { m, h, p }, now) {
     const s = this.s;
     if (m !== s.m || !player.in || h !== s.hole || this.#struck(player.seat)) return answer("room");
     s.strikes.push([player.seat, h, p]);
-    player.seen = now;
     this.#openNext(now);
     return tell({ t: "strike", m, h, seat: player.seat, p });
   }
 
-  _skip(player, { m, h, seat }, now) {
+  #skip(player, { m, h, seat }, now) {
     const s = this.s, other = this.#at(seat);
     const fits = m === s.m && h === s.hole && player.in && other?.in && other !== player && !this.#struck(seat);
     if (!fits || now - this.#silentSince(other) < SILENT_MS) return answer("room");
@@ -203,10 +211,9 @@ export class Room {
     return tell("room");
   }
 
-  /** Nobody is late for a hole before it opens. A player who left before that is late since they left. */
+  /** Coming back does not start the wait again, or a phone that drops and returns could hold up a hole for good. */
   #silentSince(p) {
-    const since = Math.max(this.s.openAt, p.seen);
-    return p.here ? since : Math.min(since, p.goneAt);
+    return p.here ? this.s.openAt : Math.min(this.s.openAt, p.goneAt);
   }
 
   #openNext(now) {
@@ -216,18 +223,17 @@ export class Room {
     this.s.openAt = now;
   }
 
-  _again(player, { m }, now) {
+  #again(player, { m }, now) {
     const s = this.s;
     if (s.state !== "play" || m !== s.m) return answer("room");
     player.again = true;
-    player.seen = now;
     // Two who came late cannot cut short a match that others are in.
     const mayCall = player.in || !s.players.some((p) => p.in && p.here);
     if (mayCall && s.players.filter((p) => p.here && p.again).length >= 2) return this.#go(now);
     return tell("room");
   }
 
-  _bye(player, _frame, now) {
+  #bye(player, now) {
     const s = this.s;
     // A seat with putts in this match stays taken, so its color keeps its owner.
     if (s.strikes.some(([seat]) => seat === player.seat)) {
@@ -240,5 +246,3 @@ export class Room {
     return { ...tell("room"), left: true };
   }
 }
-
-const FRAMES = { start: "_start", strike: "_strike", skip: "_skip", again: "_again", bye: "_bye" };
