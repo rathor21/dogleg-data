@@ -11,7 +11,7 @@ export const GAMES = ["nine-greens", "games"]; // the folders that hold games
 /** Every button and fold in a file, HTML or a script that writes HTML: { tag, name, filled, share }. name is null without one. A name that a script fills in is no name, and `filled` says so: it could carry what a player did. */
 export function controls(text) {
   const made = [...text.matchAll(/createElement\("(?:button|details)"\).*/g)].map(([line]) => ({ tag: line, name: null, filled: false, share: false }));
-  return [...text.matchAll(/<(?:button|details)\b(?:\$\{[^}]*\}|[^>])*>/g)].map(([tag]) => {
+  return [...text.matchAll(/<(?:button|details)\b(?:\$\{[^}]*\}|\$(?!\{)|[^>$])*>/g)].map(([tag]) => {
     const value = (key) => new RegExp(`\\s${key}="([^"]*)"`).exec(tag)?.[1], name = value("data-feature") || value("id") || null, filled = Boolean(name?.includes("${"));
     return { tag, filled, name: filled ? null : name, share: /\sdata-copy\b/.test(tag) };
   }).concat(made);

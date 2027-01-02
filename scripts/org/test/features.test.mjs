@@ -29,6 +29,12 @@ describe("every feature of a game is counted", () => {
     assert.deepEqual(env.DB.db.prepare("SELECT detail FROM counts ORDER BY detail").all().map((r) => r.detail), names);
   });
 
+  it("reads a tag that never ends without trying it every way", () => {
+    const began = performance.now();
+    assert.deepEqual(controls(`<button ${"${}".repeat(5000)}`), []);
+    assert.ok(performance.now() - began < 1000);
+  });
+
   it("reads the names out of pages and scripts", () => {
     const of = (text) => controls(text).map((c) => (c.share ? "share" : c.name));
     assert.deepEqual(of('<button type="button" id="walk" hidden>'), ["walk"]);
