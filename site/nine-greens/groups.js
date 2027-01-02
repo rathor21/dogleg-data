@@ -118,6 +118,6 @@ const isOver = (today, now) => now >= new Date(+today.slice(0, 4), today.slice(4
  *  `buttons` is the HTML of the buttons in the fold, `main` that of the one a player has to see. */
 export function groupHtml(group, { today, mine, now, unseen = false, buttons = "", main = "" }) {
   const board = standings(group, today, mine, isOver(today, now)), { rows } = board, near = rows.length > SHOWN + 1 ? rows.filter((r, i) => i < SHOWN || r.you) : rows, rest = rows.filter((r) => !near.includes(r));
-  return `<section class="group${board.played.length > 1 && board.played[0].you ? " is-won" : ""}"><details id="group-${group.code}"><summary><h3>${headline(board)}</h3></summary>${[...lines(group, board, today, now), ...(unseen ? ["<b>Your friends do not see your score.</b> Open More and untick Leave my score out to send it."] : [])].map((l) => `<p>${l}</p>`).join("")}${table(near)}` +
-    `${rest.length ? `<details><summary>Show ${rest.length} more</summary>${table(rest)}</details>` : ""}${buttons && `<div class="btns">${buttons}</div>`}</details>${main}</section>`;
+  return `<section class="group${board.played.length > 1 && board.played[0].you ? " is-won" : ""}"><details data-feature="group-open" id="group-${group.code}"><summary><h3>${headline(board)}</h3></summary>${[...lines(group, board, today, now), ...(unseen ? ["<b>Your friends do not see your score.</b> Open More and untick Leave my score out to send it."] : [])].map((l) => `<p>${l}</p>`).join("")}${table(near)}` +
+    `${rest.length ? `<details data-feature="group-more"><summary>Show ${rest.length} more</summary>${table(rest)}</details>` : ""}${buttons && `<div class="btns">${buttons}</div>`}</details>${main}</section>`;
 }
