@@ -115,6 +115,18 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - **The next color.** Under the streak: "Play 2 more days in a row to open the yellow ball and flag." Gone when every color is open.
 - **Hat Trick**, a badge for all three games on one day.
 
+**Amended 2027-01-02, asked for by Sunny, for the evaluator to accept or change**: the page gives less away and says things once.
+
+- The search answers under the folds are gone. They repeated "The levels, and what real golfers take", which keeps both tables. The `abstract` in the JSON-LD stays.
+- The list of golfers a level can match is gone. The result still names one golfer, the handicap and who says so. How the match works is in "Where the numbers come from", with no names.
+- The list of famous putts is gone, since it said how each one breaks. "Where the greens come from" says the ball and hole spots are ours, set from reports. `placed` stays in `famous.json` and is not printed.
+- The check: `site/nine-greens/tests/giveaways.test.mjs`.
+- The record, the badges and the collection left the band under the game for the **trophy room**, a box that a button on the green opens in every game, and one on each result. `#yours` in the address opens it. Opening it changes nothing in the round under it.
+- A tenth badge, `green-jacket`, is earned with every other badge on offer. Like the others it is worked out from the list of rounds and stored nowhere.
+- The record adds the longest run of Sudden Death, which stays in this browser.
+- The collection names only the famous putts the player has met, and says how many are still to come.
+- The check: `scripts/design/nine-greens-room-check.mjs`.
+
 ## Corrections to the spec
 
 1. **Expected putts above a 10 handicap.** The spec's table (16.73 / 16.93 / 17.18 / 17.24 at 15 to 30) does not follow from the rule it states. The source for three-putts from 20 feet and out (015 S11) prints three groups, 1-5, 6-10 and 11-15, and says "not given" past 15. The rule is now: put each group at its middle (3, 8, 13), draw straight lines between them, and hold the end values outside. The table under "Reference values" replaces the spec's.
@@ -442,11 +454,11 @@ The spec's "Page outline", "How a round goes" and "The result" stand. The gate a
 7. Reduced motion: no camera move in either view, arrows still, ball straight to its finish, and the line still follows the pull.
 8. Storage blocked: the game plays and forgets.
 9. Before the calendar's first day the page shows the first day. On a Saturday the course line, the result and the share text all speak of the mix.
-10. Without JavaScript: the question, a plain sentence and the table of putts for handicaps 0 to 30.
+10. Without JavaScript: the question, a plain sentence and the table of putts for handicaps 0 to 30, in its fold.
 11. The first-screen limit of 12 controls holds in play, after a round, in The Major and in Practice. The row of help holds the switch for cups or inches. After a hole, "Next hole" is on the green and on the first screen at every size.
 12. On the day a row of rules starts, from row 2 on, scores from both games can sit in the service's totals. So for that day the page shows no rank line, no chart of everyone's putts, no one-putt counts on the card and no "Top N%" in the share text, in every mode. The round still counts, goes out once with the same fields and joins the streak. The day after, all of it is back. A friend's card still compares putts, on any day.
 
-What the page must say: the slopes are an estimate from a survey with 1 m steps; the hole locations are ours; the ground is drawn 2.5 times steeper; what is sent, beside the rank, with the switch; the credits and the license link; "Not connected with any golf course." What it must never say: that the game measures real putting, what the reader's handicap is ("your handicap is 12", "you are a 12"), that the scale comes from data on golfers, that a rank is data on real golf, or what a putt plays like. In play the rise reads "Uphill 3 in", "Downhill 4 in", "Level", or "Level" with the side it breaks to. Practice may say where to pull the dot and why.
+What the page must say: the slopes are an estimate from a survey with 1 m steps; the hole locations are ours; the ground is drawn 2.5 times steeper; what is sent, beside the rank, with the switch; the credits and the license link; "Not connected with any golf course." What it must never say: which golfers a level can match, how a famous putt breaks before the player hits it, that the game measures real putting, what the reader's handicap is ("your handicap is 12", "you are a 12"), that the scale comes from data on golfers, that a rank is data on real golf, or what a putt plays like. In play the rise reads "Uphill 3 in", "Downhill 4 in", "Level", or "Level" with the side it breaks to. Practice may say where to pull the dot and why.
 
 ## Hard checks at the gate
 
