@@ -309,6 +309,7 @@ export const memoryOf = (more = {}) => ({ list: [], before: null, rounds: {}, do
 export async function shareBox(v, button) {
   await v.press(button);
   await v.page.waitForSelector("#share-box[open]", { timeout: 5000 });
+  await v.page.waitForFunction(() => { const p = document.getElementById("share-picture"); return !p.checkVisibility() || p.naturalHeight; }, { timeout: 5000 }); // it loads after the box opens
   const first = await v.page.evaluate(() => ({
     said: document.getElementById("share-said").textContent, picture: document.getElementById("share-picture").checkVisibility() && document.getElementById("share-picture").naturalHeight,
     messages: decodeURIComponent(document.getElementById("share-messages").getAttribute("href")), messenger: decodeURIComponent(document.getElementById("share-messenger").getAttribute("href")),

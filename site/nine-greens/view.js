@@ -155,7 +155,7 @@ export function missSide(path, ball, cup, aimIn) {
   return Math.abs(right) < RH ? null : right > 0 === (way === "right") ? "low" : "high";
 }
 
-/** The word over the view when a ball stops. `close` is what nearing() in rolling.js gave: one that came within a cup of the edge. */
+/** The word under the view when a ball stops. `close` is what nearing() in rolling.js gave: one that came within a cup of the edge. */
 export function call({ holed, close, gimme, first, short, left, ft, side }) {
   if (holed) return first && ft >= 20 ? "Bomb!" : "In the hole";
   if (close) return "So close";
