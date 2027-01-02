@@ -93,7 +93,7 @@
 .burst { position: absolute; left: 50%; top: 60%; pointer-events: none; }
 .burst i { position: absolute; width: 11px; height: 11px; border: 1px solid var(--gd); border-radius: 2px; }
 /* The word when a ball stops. It takes the row of help, which is empty by then, so the ball, the hole and the line stay in sight. */
-#call { grid-area: act; align-self: start; justify-self: center; padding: 3px 16px 7px; border-radius: 3px; background: var(--red); color: #fff; font: 400 38px/1 var(--display); white-space: nowrap; pointer-events: none; }
+#call { grid-area: act; align-self: start; justify-self: center; padding: 3px 16px 7px; border-radius: 3px; background: var(--red); color: #fff; font: 400 38px/1 "League Gothic", "Games Stand-in", var(--display); white-space: nowrap; pointer-events: none; }
 #call.is-long { font-size: 28px; line-height: 38px; }
 /* The way on sits on the green, where the thumb is, so no browser bar covers it and nobody scrolls to it. */
 #next { position: absolute; z-index: 1; left: 176px; right: 120px; bottom: 8px; min-height: 52px; max-width: 440px; margin-inline: auto; scroll-margin: 12px; }

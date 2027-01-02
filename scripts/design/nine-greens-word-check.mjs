@@ -11,7 +11,7 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { flag, memoryOf, model, openBrowser, player, sleep } from "../../eval/nine-greens/page.mjs";
 
-const root = resolve(flag("root", new URL("../..", import.meta.url).pathname)), out = flag("out"), DAY = "20270106", FOOT = 0.3048, AT_ONCE = 12;
+const root = resolve(flag("root", new URL("../..", import.meta.url).pathname)), out = flag("out"), DAY = "20270106", FOOT = 0.3048, AT_ONCE = 10;
 if (out) mkdirSync(out, { recursive: true });
 const load = (file) => import(pathToFileURL(resolve(root, "site/nine-greens", file)).href), SEED = 4217;
 const m = await model(root), V = await load("view.js"), S = await load("sudden.js"), site = await openBrowser(root), faults = [], words = new Set();
@@ -122,6 +122,10 @@ async function one({ size, kind, deep = false, still = false, mode = "regular" }
       if (s.moved.length) { bad(`#${s.moved.join(", #")} moves when the word goes`); break; }
       if (s.wide) { bad("the page scrolls sideways"); break; }
       await sleep(150);
+    }
+    if (mode === "sudden" && !r.holed) {
+      await v.until(["over"]);
+      if (await v.text("#call")) bad("the word stays on the board");
     }
     if (v.errors.length) bad(v.errors.join(" "));
   } catch (e) { bad(e.message); } finally { await v.close(); }
