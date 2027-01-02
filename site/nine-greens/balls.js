@@ -19,7 +19,8 @@ export function labels(spots, W, H) {
   return placed;
 }
 
-/** `list` holds { at, holed, name, ball, ink }, `where` puts a point of the ground on the screen as [x, y, depth], or null. `size` gives a ball's radius at a depth, px. */
+/** `list` holds { at, holed, name, ball, ink, won }, and whoever won the hole gets a place for their name first. Gives what a word over the green must know: a box
+ *  { at: [left, top, right, bottom], won } for each name and for the ball of each winner. `where` puts a point of the ground on the screen as [x, y, depth], or null. `size` gives a ball's radius at a depth, px. */
 export function drawBalls(c, list, { where, size, cup, W, H }) {
   c.font = '600 15px "Libre Franklin", sans-serif';
   const spots = list.map((b) => {
@@ -28,7 +29,7 @@ export function drawBalls(c, list, { where, size, cup, W, H }) {
     const r = b.holed ? 11 : Math.max(6, size(s[2])), words = b.holed ? `${b.name}: in` : b.name;
     return { ...b, x: s[0], y: s[1] - (b.holed ? 0 : r * 0.7), r, words, wide: c.measureText(words).width + 16 };
   }).filter(Boolean);
-  const disc = (x, y, r, color) => { c.fillStyle = color; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
+  const boxes = [], disc = (x, y, r, color) => { c.fillStyle = color; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
   let ring = 0;
   for (const s of spots) {
     if (!s.holed) {
@@ -46,12 +47,17 @@ export function drawBalls(c, list, { where, size, cup, W, H }) {
     }
   }
   c.textBaseline = "middle";
-  labels(spots, W, H).forEach(([x, y, w, h], i) => {
+  const order = [...spots].sort((a, b) => Boolean(b.won) - Boolean(a.won));
+  labels(order, W, H).forEach(([x, y, w, h], i) => {
+    const { won, ball, ink, words, x: bx, y: by, r } = order[i];
+    boxes.push({ at: [x, y, x + w, y + h], won: Boolean(won) });
+    if (won) boxes.push({ at: [bx - r, by - r, bx + r, by + r], won });
     c.fillStyle = DARK;
     c.fillRect(x - 1.5, y - 1.5, w + 3, h + 3);
-    c.fillStyle = spots[i].ball;
+    c.fillStyle = ball;
     c.fillRect(x, y, w, h);
-    c.fillStyle = spots[i].ink;
-    c.fillText(spots[i].words, x + 8, y + h / 2 + 1);
+    c.fillStyle = ink;
+    c.fillText(words, x + 8, y + h / 2 + 1);
   });
+  return boxes;
 }

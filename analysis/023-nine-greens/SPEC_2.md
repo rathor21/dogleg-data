@@ -106,7 +106,7 @@ With `None` the page names the green the player one-putted that the fewest other
 
 ## 5. A friend's link
 
-`c=` in the address holds nine digits, a friend's putts on each hole, with `d=` and `m=`. The page says "A friend took 16 putts here. Beat that." The result shows both cards hole by hole and who won. The digits are all that is in the link. A bad `c` is ignored. There is one share button: every shared link carries the player's card, so "Challenge a friend" goes.
+`c=` in the address holds nine digits, a friend's putts on each hole, with `d=` and `m=`. The heading says "Beat 16 putts", and after each hole a flag says who is up. The result shows both cards hole by hole and who won. The digits are all that is in the link. A bad `c` is ignored. There is one share button: every shared link carries the player's card, so "Challenge a friend" goes.
 
 The share text, words before the squares, and a flag for a one-putt since red and green look alike to some people:
 
