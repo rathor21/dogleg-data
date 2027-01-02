@@ -30,7 +30,7 @@ Cut to the lessons. The full text is in this file's history, at `cfe79d3`.
 - `PEOPLE.md` names nobody who is off the list, and does not say what a search found about anyone on it.
 - **Heights.** The view gives up room for the rows around it, by the tallest version of the page: a first putt has two more links, and a narrow phone has a two-row line over a famous putt. On the 9th a phone names the golfer alone.
 - **Left as it is.** The source line sits below the first screen on a phone under 706 px tall and at 1024 x 768.
-- **Not verified.** A real phone, Safari (the 400-day cookie, the share sheet, the back button), a real thumb behind the scale, and the rank on a real day with 50 rounds or more.
+- **Not verified.** On an iPhone (the 400-day cookie, the share sheet, the back button), a real thumb behind the scale, and the rank on a real day with 50 rounds or more.
 
 ## After Sunny played it on a phone
 
@@ -82,7 +82,7 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 - **Cups** count from the edge of the hole (S44). The experts there disagree, and How to play says which way we count.
 - **Sound** is made in the browser and off until tapped. Nobody has listened to it: the checks read levels, lengths and clicks.
 - 2026-12-31, conductor. With Google Fonts blocked, the first heading on a phone ran 59 to 214 px past the screen, since `white-space: nowrap` held the wider fallback font on one row. It wraps now. `nine-greens-check.mjs` measures it at 31 phone widths, with our font and without.
-- Not verified: a real phone, a real thumb, Safari on iOS and a real screen reader.
+- Not verified: a real screen reader.
 
 ## After the gate on PR #252
 
@@ -125,7 +125,7 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 - Sunny: the share button should put an image on the clipboard, for iMessage and Messenger, in the way of Spotify Wrapped. Three designs ran on one brief with eight real rounds: a type poster, a green as a contour poster, and a board of nine tiles. The contour poster won at the size of a message bubble: its picture changes with the day, and the scores stay numbers.
 - Safari takes a picture only as a promise handed over during the tap, so `share.js` awaits nothing before `clipboard.write`. Where the clipboard takes no picture, the box says to press and hold it. A phone also gets "Send the picture", which opens the share sheet with the picture and the friend's link.
 - `scripts/design/nine-greens-share-check.mjs` reads the real clipboard. Planted faults it caught: words on the clipboard in place of the picture, and `dd.js` copying at the same time.
-- Not verified: a real iPhone, a paste into iMessage or Messenger, and the browsers inside X and Facebook.
+- Played on real iPhones, and it runs without a stutter (our own rounds, reported 2027-01-02). Not verified: a paste into iMessage or Messenger, and the browsers inside X and Facebook.
 
 ## Getting people to the other games, 2027-01-01
 
@@ -160,4 +160,4 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 - **Found by the check:** the board can arrive before the greens do, and the first version stopped on a round that was not there yet.
 - Names are escaped on the page and limited by the service. The check has a service that sends HTML as a name.
 - Not built: playing a stranger, removing a member, a board that refreshes while it is on screen, messages when somebody plays. The chat does the last one.
-- Not verified: a real iPhone, the share sheet, and a link opened inside the browsers of iMessage, WhatsApp or Instagram. Those keep a memory of their own, so a player may be a stranger there until they join again.
+- Not verified: the share sheet on an iPhone, and a link opened inside the browsers of iMessage, WhatsApp or Instagram. Those keep a memory of their own, so a player may be a stranger there until they join again.

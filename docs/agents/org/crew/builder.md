@@ -26,4 +26,5 @@
 - Read the row of [engineering-skills.md](../../engineering-skills.md) that fits when you fix a bug or touch a file another tool loads.
 - No nav link and no sitemap entry. The evaluator adds them at promotion.
 - Crawlable answer. Add the tool to `scripts/seo/prerender.mjs`: an h2 phrased as the golfer's question, an answer-first lead with the headline number and its source, and a sourced table, all computed from the page's own JS model. Place it outside any element hidden until JS loads. Run the script twice; the second run must report every page unchanged.
+- When the conductor gives you a list of files you own, other builders are at work beside you. The rules in [conductor.md](../conductor.md#builders-side-by-side) then replace the two lines above on `measure.mjs` and `check.mjs`: run your own part's tests, and leave the rest to the conductor.
 - Report what you changed and the test results to the conductor in under 20 lines.

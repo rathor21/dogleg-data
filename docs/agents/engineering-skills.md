@@ -17,7 +17,7 @@
 ## Rules that override every skill
 
 1. A skill never widens a charter. Crew limits, the budget, the gate and "only the evaluator merges" stand.
-2. No fan-out. The crew runs one subagent at a time. Skip any step that spawns parallel agents (`blast-radius` step 6).
+2. No fan-out. The crew runs one subagent at a time, but for [builders side by side](org/conductor.md#builders-side-by-side). Skip any step that spawns parallel agents (`blast-radius` step 6).
 3. Never wait for approval. Nobody is there to give it. Where `reflect` waits for a yes, open a PR: the evaluator is the reviewer.
 4. A step that names a skill we did not vendor (`arena`, `how`, `why`, `unslop`, `poteto-mode`) is skipped. Our prose rules replace `unslop`.
 5. Cursor tool names map through [claude-code.md](pstack/docs/harness/claude-code.md).
@@ -26,7 +26,7 @@
 
 | pstack skill | Why |
 |---|---|
-| `poteto-mode`, `figure-it-out`, `swarm`, `arena`, `interrogate` | They spawn many agents at once. The charters run one at a time under a usage cap, and the evaluator with its holdout set is already the adversary. |
+| `poteto-mode`, `figure-it-out`, `swarm`, `arena`, `interrogate` | They spawn many agents at once. The charters run one at a time under a usage cap, with one narrow exception for builders, and the evaluator with its holdout set is already the adversary. |
 | `show-me-your-work` | `NOTES.md`, the handoffs and the ledger hold that trail. |
 | `unslop`, `technical-writing` | [writing-skills.md](writing-skills.md) routes prose. |
 | `create-verification-skill`, `maintain-verification-skill` | Used once, to design `scripts/org/check.mjs`. Each tool's `eval/<slug>/cases.json` is the feature map. |
