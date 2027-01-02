@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
 import {
-  checkCaps,
   checkEngagement,
   checkImage,
   checkText,
@@ -89,23 +88,10 @@ describe("policy", () => {
     assert.match(checkVideo(new Uint8Array(0), 0).error, /empty/);
   });
 
-  it("applies the post, reply and link caps", () => {
-    const caps = { postCap: 3, replyCap: 2, linkCap: 1 };
-    const ok = (counts, kind, hasLink) => checkCaps({ posts: 0, replies: 0, links: 0, ...counts }, kind, hasLink, caps).ok;
-    assert.equal(ok({ posts: 2 }, "posts", false), true);
-    assert.equal(ok({ posts: 3 }, "posts", false), false);
-    assert.equal(ok({ posts: 3 }, "replies", false), true);
-    assert.equal(ok({ replies: 2 }, "replies", false), false);
-    assert.equal(ok({ replies: 2 }, "posts", false), true);
-    assert.equal(ok({ posts: 1, links: 1 }, "posts", true), false);
-    assert.equal(ok({ posts: 1, links: 1 }, "replies", true), false);
-    assert.equal(ok({ posts: 1, links: 1 }, "posts", false), true);
-  });
-
   it("accepts a post that replies to, quotes or mentions the account first", () => {
     const me = { id: "42", username: "doglegdata" };
     const reply = { id: "900", author_id: "7", in_reply_to_user_id: "42" };
-    assert.deepEqual(checkEngagement(reply, {}, me), { ok: true, authorId: "7" });
+    assert.equal(checkEngagement(reply, {}, me).ok, true);
 
     const quote = { id: "901", author_id: "7", referenced_tweets: [{ type: "quoted", id: "500" }] };
     assert.equal(checkEngagement(quote, { tweets: [{ id: "500", author_id: "42" }] }, me).ok, true);
@@ -115,14 +101,11 @@ describe("policy", () => {
     assert.equal(checkEngagement(mention, {}, me).ok, true);
   });
 
-  it("accepts the account's own original post, and refuses a cold post and its own reply", () => {
+  it("accepts the account's own posts, its replies included, and refuses a cold post", () => {
     const me = { id: "42", username: "doglegdata" };
     assert.match(checkEngagement({ id: "903", author_id: "7" }, {}, me).error, /did not reply to/);
-    const own = { id: "904", author_id: "42", in_reply_to_user_id: "42" };
-    assert.match(checkEngagement(own, {}, me).error, /own reply/);
-    const quoted = { id: "905", author_id: "42", referenced_tweets: [{ type: "replied_to", id: "1" }] };
-    assert.match(checkEngagement(quoted, {}, me).error, /own reply/);
-    assert.deepEqual(checkEngagement({ id: "906", author_id: "42" }, {}, me), { ok: true, own: true, authorId: "42" });
+    assert.equal(checkEngagement({ id: "904", author_id: "42", in_reply_to_user_id: "42" }, {}, me).ok, true);
+    assert.equal(checkEngagement({ id: "906", author_id: "42" }, {}, me).ok, true);
     assert.equal(checkEngagement(undefined, {}, me).ok, false);
   });
 });
@@ -154,9 +137,6 @@ function makeEnv(overrides = {}) {
     X_CLIENT_ID: "client-id",
     X_CLIENT_SECRET: "client-secret",
     ALLOWED_USERNAME: "doglegdata",
-    DAILY_POST_CAP: "3",
-    DAILY_REPLY_CAP: "2",
-    DAILY_LINK_CAP: "1",
     MAX_MENTIONS: "1",
     LINK_HOSTS: "doglegdata.com,www.doglegdata.com",
     DRY_RUN: "false",
@@ -197,7 +177,6 @@ describe("worker", () => {
       902: { id: "902", author_id: "8", in_reply_to_user_id: "42" },
       903: { id: "903", author_id: "9", text: "a cold post" },
       910: { id: "910", author_id: "42", text: "our race" },
-      911: { id: "911", author_id: "42", text: "our other race" },
       912: { id: "912", author_id: "42", in_reply_to_user_id: "42", text: "our own reply" },
     };
     let nextId = 100;
@@ -328,7 +307,7 @@ describe("worker", () => {
       assert.equal(calls[5].query.get("media_id"), "777");
     });
 
-    it("gives the slot back when X cannot process it", async () => {
+    it("does not count a video X cannot process", async () => {
       const env = makeEnv();
       states = [{ state: "failed", error: { message: "InvalidMedia" } }];
       const response = await worker.fetch(form({ text: "Tiger has 36.", video }), env);
@@ -357,9 +336,8 @@ describe("worker", () => {
       assert.equal(calls.length, 0);
       const noToken = new Request("https://relay.doglegdata.com/post", { method: "POST", body: new FormData() });
       assert.equal((await worker.fetch(noToken, env)).status, 401);
-      for (const text of ["one", "two", "three"]) assert.equal(await status({ text, video }), 201);
+      assert.equal(await status({ text: "one", video }), 201);
       assert.equal(await status({ text: "one", video }), 409);
-      assert.equal(await status({ text: "four", video }), 429);
     });
 
     it("uploads nothing in dry run, and says it takes video", async () => {
@@ -371,45 +349,30 @@ describe("worker", () => {
     });
   });
 
-  it("adds one reply with a link under each of its own posts, and keeps the day's link", async () => {
-    const env = makeEnv({ DAILY_REPLY_CAP: "3" });
+  it("writes a thread under its own post, one reply to each part", async () => {
+    const env = makeEnv();
     const reply = (id, text) => send(env, "/reply", { method: "POST", body: { in_reply_to: id, text } });
     assert.equal((await reply("910", "Play: doglegdata.com/a")).status, 201);
-    assert.equal((await reply("911", "Play: doglegdata.com/b")).status, 201);
+    assert.equal((await reply("912", "And the source: doglegdata.com/b")).status, 201, "912 is a reply of our own");
     assert.equal((await reply("910", "Again: doglegdata.com/c")).status, 409);
-    assert.equal((await reply("912", "Chain: doglegdata.com/d")).status, 403);
-    assert.deepEqual((await (await send(env, "/health")).json()).today, { posts: 0, replies: 2, links: 0 });
-    assert.equal((await send(env, "/post", { method: "POST", body: { text: "Clip: doglegdata.com/e" } })).status, 201);
-    assert.equal((await reply("900", "No link here.")).status, 201, "somebody else can still be answered");
-    assert.equal((await reply("902", "Nor here.")).status, 429, "all three count toward the reply cap");
   });
 
-  it("still holds a reply to somebody else to the day's one link", async () => {
+  it("posts as often as it is asked, links included", async () => {
     const env = makeEnv();
-    assert.equal((await send(env, "/post", { method: "POST", body: { text: "Clip: doglegdata.com/e" } })).status, 201);
-    const response = await send(env, "/reply", { method: "POST", body: { in_reply_to: "900", text: "Source: doglegdata.com/f" } });
-    assert.equal(response.status, 429);
-    assert.match((await response.json()).error, /link/);
-    assert.equal(calls.filter((c) => c.path === "/2/tweets").length, 1);
-  });
-
-  it("stops at the daily post cap", async () => {
-    const env = makeEnv();
-    for (const text of ["one", "two", "three"]) {
-      assert.equal((await send(env, "/post", { method: "POST", body: { text } })).status, 201);
+    for (let i = 0; i < 12; i++) {
+      assert.equal((await send(env, "/post", { method: "POST", body: { text: `Hole ${i}: doglegdata.com/a` } })).status, 201);
     }
-    const fourth = await send(env, "/post", { method: "POST", body: { text: "four" } });
-    assert.equal(fourth.status, 429);
-    assert.equal(calls.filter((c) => c.path === "/2/tweets").length, 3);
+    assert.equal(calls.filter((c) => c.path === "/2/tweets").length, 12);
   });
 
-  it("allows one link post a day", async () => {
+  it("answers for a post that went out even when KV refuses the count", async () => {
     const env = makeEnv();
-    const first = await send(env, "/post", { method: "POST", body: { text: "New: doglegdata.com/a" } });
-    assert.equal(first.status, 201);
-    const second = await send(env, "/post", { method: "POST", body: { text: "Also: doglegdata.com/b" } });
-    assert.equal(second.status, 429);
-    assert.equal((await send(env, "/post", { method: "POST", body: { text: "no link" } })).status, 201);
+    const put = env.STATE.put;
+    env.STATE.put = async (key, ...rest) => {
+      if (key.startsWith("count:")) throw new Error("KV PUT failed: 429 Too Many Requests");
+      return put(key, ...rest);
+    };
+    assert.equal((await send(env, "/post", { method: "POST", body: { text: "hello" } })).status, 201);
   });
 
   it("rejects a foreign link before any call to X", async () => {
@@ -427,7 +390,7 @@ describe("worker", () => {
     assert.equal(calls.filter((c) => c.path === "/2/tweets").length, 1);
   });
 
-  it("gives the slot back when X refuses the post", async () => {
+  it("does not count a post X refuses", async () => {
     const env = makeEnv();
     const ok = respond;
     respond = (path) => (path === "/2/tweets" ? [403, { detail: "restricted" }] : ok(path));
@@ -558,41 +521,26 @@ describe("worker", () => {
     assert.equal(calls.length, 0);
   });
 
-  it("replies once per post and once per person a day", async () => {
+  it("replies once per post, and to one person as often as they engage", async () => {
     const env = makeEnv();
     assert.equal((await reply(env, { in_reply_to: "900", text: "one" })).status, 201);
     assert.equal((await reply(env, { in_reply_to: "900", text: "two" })).status, 409);
-    const sameAuthor = await reply(env, { in_reply_to: "901", text: "three" });
-    assert.equal(sameAuthor.status, 429);
-    assert.match((await sameAuthor.json()).error, /already replied to this person today/);
-    assert.equal((await reply(env, { in_reply_to: "902", text: "four" })).status, 201);
+    assert.equal((await reply(env, { in_reply_to: "901", text: "three" })).status, 201, "901 is by the same person");
   });
 
-  it("counts replies apart from posts, with one link between them", async () => {
+  it("reports what went out today, and holds no cap but the mentions", async () => {
     const env = makeEnv();
     assert.equal((await reply(env, { in_reply_to: "900", text: "Tool: doglegdata.com/a" })).status, 201);
-    assert.equal((await send(env, "/post", { method: "POST", body: { text: "doglegdata.com/b" } })).status, 429);
-    assert.equal((await reply(env, { in_reply_to: "902", text: "two" })).status, 201);
-    for (const text of ["one", "two", "three"]) {
-      assert.equal((await send(env, "/post", { method: "POST", body: { text } })).status, 201);
-    }
+    assert.equal((await reply(env, { in_reply_to: "910", text: "Play: doglegdata.com/b" })).status, 201);
+    assert.equal((await reply(env, { in_reply_to: "902", text: "no link" })).status, 201);
+    assert.equal((await send(env, "/post", { method: "POST", body: { text: "doglegdata.com/b" } })).status, 201);
     const health = await (await send(env, "/health")).json();
-    assert.deepEqual(health.today, { posts: 3, replies: 2, links: 1 });
-    assert.deepEqual(health.caps, { posts: 3, replies: 2, links: 1, mentions: 1 });
-    assert.equal((await send(env, "/post", { method: "POST", body: { text: "four" } })).status, 429);
-    const third = await reply(env, { in_reply_to: "901", text: "three" });
-    assert.equal(third.status, 429);
-    assert.match((await third.json()).error, /daily reply cap of 2/);
+    assert.deepEqual(health.today, { posts: 1, replies: 3, links: 3 });
+    assert.deepEqual(health.caps, { mentions: 1 });
+    assert.equal(health.own_replies, true);
   });
 
-  it("reads a count saved before replies had their own cap", async () => {
-    const env = makeEnv();
-    env.STATE.store.set(`count:${new Date().toISOString().slice(0, 10)}`, JSON.stringify({ posts: 3, links: 0 }));
-    assert.equal((await reply(env, { in_reply_to: "900", text: "one" })).status, 201);
-    assert.deepEqual((await (await send(env, "/health")).json()).today, { posts: 3, replies: 1, links: 0 });
-  });
-
-  it("frees the person and the post when X refuses the reply", async () => {
+  it("frees the post when X refuses the reply", async () => {
     const env = makeEnv();
     const ok = respond;
     respond = (path) => (path === "/2/tweets" ? [403, { detail: "reply restricted" }] : ok(path));
@@ -662,7 +610,7 @@ describe("worker", () => {
     assert.equal(calls.length, 0);
   });
 
-  it("does not count metrics reads toward the post caps", async () => {
+  it("does not count metrics reads", async () => {
     const env = makeEnv();
     await metrics(env, "700");
     const health = await (await send(env, "/health")).json();

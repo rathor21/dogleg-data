@@ -6,13 +6,13 @@ The publisher cannot hold an X posting credential as a network secret. OAuth 2.0
 
 ## Rules the Worker enforces
 
-From [X account identity and posting rules](https://github.com/rathor21/dogleg-data/issues/46). A steered publisher cannot talk past them, because the Worker checks each request before it calls X.
+From [X account identity and posting rules](https://github.com/rathor21/dogleg-data/issues/46). A steered publisher cannot talk past them, because the Worker checks each request before it calls X. Sunny took the daily caps on posts, replies and links off on 2027-01-02, and the limit of one reply a day to each person.
 
 | Rule | Setting | Default |
 |---|---|---|
-| Posts per UTC day | `DAILY_POST_CAP` | 6 |
-| Replies per UTC day, to people who engaged first | `DAILY_REPLY_CAP` | 10 |
-| Posts and replies with a link per UTC day | `DAILY_LINK_CAP` | 1 |
+| How many posts, replies and links | none | no cap |
+| Who a reply may answer | none | someone who replied to, quoted or mentioned the account first, or the account itself |
+| Replies to one post | none | 1 |
 | Hosts a post may link to | `LINK_HOSTS` | doglegdata.com, www.doglegdata.com |
 | Mentions per post | `MAX_MENTIONS` | 1 |
 | Account the Worker posts from | `ALLOWED_USERNAME` | doglegdata |
@@ -20,7 +20,7 @@ From [X account identity and posting rules](https://github.com/rathor21/dogleg-d
 
 The Worker also refuses text it posted in the last 7 days, text over 280 weighted characters, images that are not PNG, JPEG, GIF or WEBP under 5 MB, and videos that are not MP4 under 16 MB.
 
-A bare domain such as `doglegdata.com` counts as a link, since X turns it into one. A post that names the site without spending the link slot writes "Dogleg Data".
+A bare domain such as `doglegdata.com` counts as a link, since X turns it into one. X bills a post with a link at $0.20 and one without at $0.015, so a post that only names the site writes "Dogleg Data".
 
 Hosts in any script and full-width dots (`evil。com`) count as links too. The Worker refuses a URL whose host it cannot read, such as an IP address. A full-width `＠name` and `RT@name` count as mentions.
 
@@ -39,7 +39,7 @@ Scripts stay off the custom domain. The doglegdata.com zone runs on Cloudflare's
 
 Every route below needs `Authorization: Bearer <RELAY_TOKEN>`.
 
-`GET /health` returns the authorization state, today's counts and the caps.
+`GET /health` returns the authorization state and how many posts, replies and links went out today. A count holds nothing back. `caps` lists only `mentions`: a relay deployed before 2027-01-02 lists `posts`, `replies` and `links` there too, and still refuses past them.
 
 `POST /post` takes JSON:
 
@@ -49,13 +49,13 @@ Every route below needs `Authorization: Bearer <RELAY_TOKEN>`.
 
 `image_base64` and `alt_text` are optional. A post returns 201 with `id` and `url`.
 
-A video goes as a form with two parts, `text` and `video`. Every rule and cap of a text post holds.
+A video goes as a form with two parts, `text` and `video`. Every rule of a text post holds.
 
 ```bash
 curl -s -X POST https://dogleg-x-relay.sunnyrathor3921.workers.dev/post -H "Authorization: Bearer proxy" -F "text=<post.txt" -F "video=@launch/races/video/tour-wins.mp4;type=video/mp4"
 ```
 
-The Worker sends the file to X in 4 MB chunks, waits up to two minutes for X to process it, then posts. If X refuses at any step, the day's slot comes back. `"video": true` in `/health` says the deployed relay can do this.
+The Worker sends the file to X in 4 MB chunks, waits up to two minutes for X to process it, then posts. If X refuses at any step, nothing is counted and the same text may go again. `"video": true` in `/health` says the deployed relay can do this.
 
 | Status | Meaning |
 |---|---|
@@ -63,7 +63,6 @@ The Worker sends the file to X in 4 MB chunks, waits up to two minutes for X to 
 | 409 | Same text posted in the last 7 days |
 | 413 | The file is too big |
 | 422 | Text, image, video or alt text breaks a rule; `error` names it |
-| 429 | Daily cap reached |
 | 502 | X refused the call; `error` carries X's status and detail |
 | 503 | The Worker holds no valid X authorization; rerun the browser step |
 
@@ -73,20 +72,19 @@ The Worker sends the file to X in 4 MB chunks, waits up to two minutes for X to 
 { "in_reply_to": "2134450704039240062", "text": "Source: the 004 results CSV." }
 ```
 
-The Worker reads the target post from X and replies when another account wrote it and it replies to, quotes or mentions @doglegdata. It also adds one reply under an original post of our own, such as the link to the game under a ranking race, and never under a reply of our own. It replies once to each post and once to each other person per UTC day. A reply counts toward its own daily cap and never costs a post. A reply with a link counts toward the link cap, which posts share, but for one under our own post: the post cap already limits those. `"own_replies": true` in `/health` says the deployed relay can do this. Replies take text only. A reply returns 201 with `id`, `url` and `in_reply_to`. In dry run the Worker checks the text and the caps, skips the call to X, and answers `"engagement": "unchecked"`.
+The Worker reads the target post from X and replies when another account wrote it and it replies to, quotes or mentions @doglegdata. It also replies under any post of our own, such as the link to the game under a ranking race. A reply of our own counts as one, so a thread goes out by answering the last part each time. `"own_replies": true` in `/health` says the deployed relay can reply to our own posts. It replies once to each post, and to one person as often as they engage. Replies take text only. A reply returns 201 with `id`, `url` and `in_reply_to`. In dry run the Worker checks the text, skips the call to X, and answers `"engagement": "unchecked"`.
 
 | Status | Meaning |
 |---|---|
-| 403 | The target did not engage @doglegdata first, or is a reply by @doglegdata |
+| 403 | The target did not engage @doglegdata first |
 | 409 | The relay replied to this post already |
 | 422 | Bad `in_reply_to`, a text rule broken, or X found no such post |
-| 429 | Daily cap reached, or the relay replied to this person today |
 
 Each reply reads one post from X before it posts, so it costs a read plus a post.
 
-`GET /metrics?ids=<id>,<id>` returns metrics for up to 100 @doglegdata posts: `public_metrics`, plus `non_public_metrics` and `organic_metrics` (link clicks, profile clicks) for posts under 30 days old. The answer lists the posts, the ids X did not find under `missing`, and other X errors under `x_errors`. A post by another account gets a 403 that names it under `foreign`. The route reads only and counts toward no cap.
+`GET /metrics?ids=<id>,<id>` returns metrics for up to 100 @doglegdata posts: `public_metrics`, plus `non_public_metrics` and `organic_metrics` (link clicks, profile clicks) for posts under 30 days old. The answer lists the posts, the ids X did not find under `missing`, and other X errors under `x_errors`. A post by another account gets a 403 that names it under `foreign`. The route only reads.
 
-`GET /traffic/visits?start=&end=` and `GET /traffic/report?days=&end=` return the site's traffic for `scripts/org/scoreboard.mjs` and `scripts/tally/report.mjs`. The relay checks the token and passes the address to the `reader` in [`workers/tally/`](../../workers/tally/README.md), which runs fixed questions and cannot write. They touch neither X nor a cap. A 502 carries the reader's reason.
+`GET /traffic/visits?start=&end=` and `GET /traffic/report?days=&end=` return the site's traffic for `scripts/org/scoreboard.mjs` and `scripts/tally/report.mjs`. The relay checks the token and passes the address to the `reader` in [`workers/tally/`](../../workers/tally/README.md), which runs fixed questions and cannot write. They do not touch X. A 502 carries the reader's reason.
 
 ## Setup (Sunny, once)
 
@@ -143,7 +141,8 @@ The tests run the Worker against a fake X API. No test calls X.
 - A live text post reached X on 2026-12-20. The media upload, alt text and metrics calls follow the X API v2 reference and have not reached X. A live reply and its post lookup went through on 2026-12-20.
 - No video has gone through the relay to X yet. The calls follow [X's chunked upload guide](https://docs.x.com/x-api/media/quickstart/media-upload-chunked), read on 2027-01-02, and the tests run against a fake of it. The relay's `media` scope covers video by X's scope table.
 - X limits API replies to conversations where the account was mentioned or engaged. The engagement check mirrors that rule, but X's exact test has not been seen.
-- KV has no atomic counter. Two posts sent in the same second could both pass the cap check. One publisher run at a time keeps that from happening.
+- X's prices for an API post, $0.015 and $0.20 with a link, come from search results for [its pricing page](https://docs.x.com/x-api/getting-started/pricing), read on 2027-01-02. We have not checked them against a bill.
+- KV has no atomic add, so two sends in the same second can count as one in `/health`. Post log is the full record.
 - X's weighted length has rules this Worker skips, such as CJK characters weighing 2. X rejects what the Worker misjudges, and the Worker returns X's error.
 
 ## Out of scope

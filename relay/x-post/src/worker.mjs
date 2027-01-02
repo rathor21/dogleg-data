@@ -5,7 +5,7 @@
 // in KV, and enforces the posting rules from issue 46 before calling X.
 //
 // Routes
-//   GET  /health          relay token   state, counts, caps
+//   GET  /health          relay token   state and today's counts
 //   POST /post            relay token   { text, image_base64?, alt_text? }, or a form with text and video
 //   POST /reply           relay token   { in_reply_to, text }
 //   GET  /metrics?ids=    relay token   owner metrics for the account's posts
@@ -16,7 +16,6 @@
 
 import {
   checkAltText,
-  checkCaps,
   checkEngagement,
   checkImage,
   checkText,
@@ -90,9 +89,6 @@ function json(status, body) {
 function config(env) {
   return {
     username: String(env.ALLOWED_USERNAME ?? "").toLowerCase(),
-    postCap: parseCap(env.DAILY_POST_CAP, 3),
-    replyCap: parseCap(env.DAILY_REPLY_CAP, 10),
-    linkCap: parseCap(env.DAILY_LINK_CAP, 1),
     maxMentions: parseCap(env.MAX_MENTIONS, 1),
     linkHosts: parseList(env.LINK_HOSTS),
     // Anything but the exact string "false" keeps the relay from posting.
@@ -286,12 +282,22 @@ function today() {
 }
 
 async function readCounts(env, day) {
-  // A count saved before replies had their own cap holds no `replies`.
   return { posts: 0, replies: 0, links: 0, ...(await env.STATE.get(`count:${day}`, "json")) };
 }
 
-async function writeCounts(env, day, counts) {
-  await env.STATE.put(`count:${day}`, JSON.stringify(counts), { expirationTtl: COUNT_TTL_SECONDS });
+// Counts what went out, for /health alone: a count holds nothing back. KV has no
+// atomic add, so two sends in one second can count as one. What went out stays
+// out, so a count KV refuses is logged and the caller still gets its answer.
+async function countSent(env, kind, hasLink) {
+  const day = today();
+  try {
+    const counts = await readCounts(env, day);
+    counts[kind] += 1;
+    if (hasLink) counts.links += 1;
+    await env.STATE.put(`count:${day}`, JSON.stringify(counts), { expirationTtl: COUNT_TTL_SECONDS });
+  } catch (error) {
+    console.error("count not saved", kind, error?.message);
+  }
 }
 
 // ---------- routes ----------
@@ -304,9 +310,9 @@ async function health(env) {
     username: settings.username,
     dry_run: settings.dryRun,
     today: await readCounts(env, today()),
-    caps: { posts: settings.postCap, replies: settings.replyCap, links: settings.linkCap, mentions: settings.maxMentions },
+    caps: { mentions: settings.maxMentions }, // a relay deployed before 2027-01-02 lists daily caps here too
     link_hosts: settings.linkHosts,
-    own_replies: true, // one reply under each of the account's own posts
+    own_replies: true, // one reply under each of the account's own posts and replies
     video: true, // a relay deployed before 2027-01-02 takes images only and leaves this out
   });
 }
@@ -403,62 +409,43 @@ async function post(request, env) {
   const earlier = await env.STATE.get(dedupeKey);
   if (earlier) return json(409, { error: "this text was posted already", id: earlier });
 
-  const day = today();
-  const counts = await readCounts(env, day);
-  const caps = checkCaps(counts, "posts", text.hasLink, settings);
-  if (!caps.ok) return json(429, { error: caps.error });
-
   if (settings.dryRun) {
     return json(200, { dry_run: true, would_post: true, has_link: text.hasLink, ...(video ? { has_video: true } : {}) });
   }
 
   const token = await accessToken(env);
 
-  // Reserve the slot before the call to X, and give it back if X refuses.
-  const reserved = {
-    ...counts,
-    posts: counts.posts + 1,
-    links: counts.links + (text.hasLink ? 1 : 0),
-  };
-  await writeCounts(env, day, reserved);
-  try {
-    const body = { text: input.text };
-    if (image) {
-      const upload = await xJson(token, "/2/media/upload", {
-        media: input.image_base64,
-        media_category: image.category,
-      });
-      const mediaId = upload.data?.id;
-      if (!mediaId) throw new RelayError(502, "X returned no media id");
-      if (input.alt_text) {
-        await xJson(token, "/2/media/metadata", {
-          id: mediaId,
-          metadata: { alt_text: { text: input.alt_text } },
-        });
-      }
-      body.media = { media_ids: [mediaId] };
-    }
-    if (video) body.media = { media_ids: [await uploadVideo(token, input.video, video)] };
-    const created = await xJson(token, "/2/tweets", body);
-    const id = created.data?.id;
-    if (!id) throw new RelayError(502, "X returned no post id");
-    await env.STATE.put(dedupeKey, id, { expirationTtl: DEDUPE_TTL_SECONDS });
-    console.log("posted", id, "link", text.hasLink, "image", Boolean(image), "video", Boolean(video));
-    return json(201, {
-      id,
-      url: `https://x.com/${settings.username}/status/${id}`,
-      has_link: text.hasLink,
-      today: reserved,
+  const body = { text: input.text };
+  if (image) {
+    const upload = await xJson(token, "/2/media/upload", {
+      media: input.image_base64,
+      media_category: image.category,
     });
-  } catch (error) {
-    await writeCounts(env, day, counts);
-    throw error;
+    const mediaId = upload.data?.id;
+    if (!mediaId) throw new RelayError(502, "X returned no media id");
+    if (input.alt_text) {
+      await xJson(token, "/2/media/metadata", {
+        id: mediaId,
+        metadata: { alt_text: { text: input.alt_text } },
+      });
+    }
+    body.media = { media_ids: [mediaId] };
   }
+  if (video) body.media = { media_ids: [await uploadVideo(token, input.video, video)] };
+  const created = await xJson(token, "/2/tweets", body);
+  const id = created.data?.id;
+  if (!id) throw new RelayError(502, "X returned no post id");
+  await env.STATE.put(dedupeKey, id, { expirationTtl: DEDUPE_TTL_SECONDS });
+  await countSent(env, "posts", text.hasLink);
+  console.log("posted", id, "link", text.hasLink, "image", Boolean(image), "video", Boolean(video));
+  return json(201, {
+    id,
+    url: `https://x.com/${settings.username}/status/${id}`,
+    has_link: text.hasLink,
+  });
 }
 
-// One reply per target post and per person per UTC day. Replies have their own
-// daily cap and share the link cap with posts. A reply under the account's own
-// post leaves the link cap alone: the post cap already limits how many there are.
+// One reply per target post.
 async function replyTo(request, env) {
   const settings = config(env);
   const input = await readJson(request);
@@ -473,11 +460,6 @@ async function replyTo(request, env) {
   const targetKey = `replied-post:${target}`;
   const earlier = await env.STATE.get(targetKey);
   if (earlier) return json(409, { error: "this post has a reply already", id: earlier });
-
-  const day = today();
-  const counts = await readCounts(env, day);
-  const caps = checkCaps(counts, "replies", false, settings);
-  if (!caps.ok) return json(429, { error: caps.error });
 
   if (settings.dryRun) {
     return json(200, { dry_run: true, would_reply: true, has_link: text.hasLink, engagement: "unchecked" });
@@ -506,46 +488,25 @@ async function replyTo(request, env) {
     return json(status, { error: engagement.error });
   }
 
-  const spendsLink = text.hasLink && !engagement.own;
-  const linkCap = checkCaps(counts, "replies", spendsLink, settings);
-  if (!linkCap.ok) return json(429, { error: linkCap.error });
-
-  const personKey = engagement.own ? null : `replied-user:${day}:${engagement.authorId}`;
-  if (personKey && (await env.STATE.get(personKey))) {
-    return json(429, { error: "already replied to this person today" });
-  }
-
-  const reserved = {
-    ...counts,
-    replies: counts.replies + 1,
-    links: counts.links + (spendsLink ? 1 : 0),
-  };
-  await writeCounts(env, day, reserved);
-  try {
-    const created = await xJson(token, "/2/tweets", {
-      text: input.text,
-      reply: { in_reply_to_tweet_id: target },
-    });
-    const id = created.data?.id;
-    if (!id) throw new RelayError(502, "X returned no post id");
-    await env.STATE.put(targetKey, id, { expirationTtl: DEDUPE_TTL_SECONDS });
-    if (personKey) await env.STATE.put(personKey, id, { expirationTtl: COUNT_TTL_SECONDS });
-    console.log("replied", id, "to", target, "link", text.hasLink);
-    return json(201, {
-      id,
-      url: `https://x.com/${settings.username}/status/${id}`,
-      in_reply_to: target,
-      has_link: text.hasLink,
-      today: reserved,
-    });
-  } catch (error) {
-    await writeCounts(env, day, counts);
-    throw error;
-  }
+  const created = await xJson(token, "/2/tweets", {
+    text: input.text,
+    reply: { in_reply_to_tweet_id: target },
+  });
+  const id = created.data?.id;
+  if (!id) throw new RelayError(502, "X returned no post id");
+  await env.STATE.put(targetKey, id, { expirationTtl: DEDUPE_TTL_SECONDS });
+  await countSent(env, "replies", text.hasLink);
+  console.log("replied", id, "to", target, "link", text.hasLink);
+  return json(201, {
+    id,
+    url: `https://x.com/${settings.username}/status/${id}`,
+    in_reply_to: target,
+    has_link: text.hasLink,
+  });
 }
 
 // Owner metrics (link clicks, profile clicks) need the account's own token,
-// so the publisher reads them here. Read only: no cap, no counter.
+// so the publisher reads them here. Read only, and not counted.
 const MAX_METRIC_IDS = 100;
 
 async function metrics(url, env) {

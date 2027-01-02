@@ -1,6 +1,7 @@
 // Posting rules the relay enforces before a request reaches X.
 // Pure functions, no I/O, so node --test covers them without a Worker runtime.
-// Source of the rules: issue 46 (X account identity and posting rules).
+// Source of the rules: issue 46 (X account identity and posting rules). Sunny
+// took its daily caps off on 2027-01-02.
 
 export const MAX_WEIGHTED_LENGTH = 280;
 export const URL_WEIGHT = 23; // X counts every link as 23 characters.
@@ -125,29 +126,13 @@ export function checkAltText(altText) {
   return { ok: true };
 }
 
-// Returns { ok: true } or the cap the post or reply would break. `kind` is "posts" or "replies":
-// each has its own cap, so answering people never costs a post. They share the link cap.
-export function checkCaps(counts, kind, hasLink, { postCap, replyCap, linkCap }) {
-  const [cap, name] = kind === "replies" ? [replyCap, "reply"] : [postCap, "post"];
-  const { links } = counts;
-  if (counts[kind] >= cap) return { ok: false, error: `daily ${name} cap of ${cap} reached` };
-  if (hasLink && links >= linkCap) {
-    return { ok: false, error: `daily link-post cap of ${linkCap} reached` };
-  }
-  return { ok: true };
-}
-
-// Issue 46 allows one reply to each person who engages first. A target post
-// qualifies when another account wrote it and it replies to, quotes or
-// mentions the relay's account. Takes the X v2 tweet object and its includes.
-// The account may also add one reply under its own original post (issue 46,
-// 2027-01-02), never under its own reply, so a thread cannot grow past two.
+// X refuses an API reply to someone who did not engage the account first. A
+// target post qualifies when it replies to, quotes or mentions the relay's
+// account, or when the account wrote it, so it can write a thread. Takes the
+// X v2 tweet object and its includes.
 export function checkEngagement(tweet, includes, me) {
   if (!tweet?.id || !tweet.author_id) return { ok: false, error: "post not found" };
-  if (tweet.author_id === me.id) {
-    const isReply = tweet.in_reply_to_user_id || (tweet.referenced_tweets ?? []).some((ref) => ref.type === "replied_to");
-    return isReply ? { ok: false, error: "the target is the account's own reply" } : { ok: true, own: true, authorId: me.id };
-  }
+  if (tweet.author_id === me.id) return { ok: true };
   const repliedToUs = tweet.in_reply_to_user_id === me.id;
   const quoted = (tweet.referenced_tweets ?? [])
     .filter((ref) => ref.type === "quoted")
@@ -159,5 +144,5 @@ export function checkEngagement(tweet, includes, me) {
   if (!repliedToUs && !quotedUs && !mentionedUs) {
     return { ok: false, error: `the target did not reply to, quote or mention @${me.username} first` };
   }
-  return { ok: true, authorId: tweet.author_id };
+  return { ok: true };
 }
