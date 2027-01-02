@@ -1,0 +1,36 @@
+{
+  // Live matches for Nine Greens. Deploys apart from the site Worker in the repo root.
+  "name": "dogleg-live",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-12-17",
+  // The custom domain is the only address.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "live.doglegdata.com", "custom_domain": true }],
+  // One object for each match code.
+  "durable_objects": {
+    "bindings": [{ "name": "MATCHES", "class_name": "Match" }]
+  },
+  // The free plan takes only classes with SQLite behind them. This one never
+  // touches its storage. To remove the class for good, set "state": "deleted"
+  // here in place of "storage" and deploy once more.
+  "exports": {
+    "Match": { "type": "durable-object", "storage": "sqlite" }
+  },
+  // As on the score service. The logs hold the caller's internet address and the
+  // match code, and no frame: see "Request logs" in the README.
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+      "persist": true
+    }
+  },
+  // New connections a minute from one address, counted in each Cloudflare location.
+  // Eight friends in one house share an address, and a phone connects again after
+  // each drop. The Worker still runs if you delete this block. An id belongs to the
+  // whole account: 2301 and 2302 are the score service's and the counter's.
+  "ratelimits": [
+    { "name": "LIMITER", "namespace_id": "2303", "simple": { "limit": 60, "period": 60 } }
+  ]
+}

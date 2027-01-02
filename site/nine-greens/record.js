@@ -207,7 +207,7 @@ ${rounds.map(tip).join("")}
 </div>
 <div class="record-ends"><span>${dayWords(rounds[0].d)}</span><span>${dayWords(rounds[last].d)}</span></div>
 </figure>
-<details class="fold record-table"><summary>See these rounds in a table</summary><table class="data is-compact"><thead><tr><th scope="col">Day</th><th scope="col">Putts</th><th scope="col">Level</th></tr></thead><tbody>${rounds.slice().reverse().map(row).join("")}</tbody></table></details>`;
+<details class="fold record-table" data-feature="record-table"><summary>See these rounds in a table</summary><table class="data is-compact"><thead><tr><th scope="col">Day</th><th scope="col">Putts</th><th scope="col">Level</th></tr></thead><tbody>${rounds.slice().reverse().map(row).join("")}</tbody></table></details>`;
 }
 
 const FLAG = '<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M2 14V1l9 3.5L2 8" fill="var(--g)" stroke="var(--g)" stroke-width="1.6"/></svg>';
@@ -219,7 +219,7 @@ const step = (month, by) => {
 /** One month as a table of days. The two buttons carry `data-month`; the page draws that month in place of this one when one is tapped. */
 export function monthPanel(list, today, month = today.slice(0, 6)) {
   const rounds = readList(list), first = dayNumber(`${month}01`), days = dayNumber(`${step(month, 1)}01`) - first, blanks = (first + 4) % 7; // day 0 was a Thursday
-  const button = (to, open, mark) => `<button type="button" data-month="${to}" aria-label="Show ${monthWords(to)}"${open ? "" : " hidden"}>${mark}</button>`;
+  const button = (to, open, mark) => `<button type="button" data-feature="record-month" data-month="${to}" aria-label="Show ${monthWords(to)}"${open ? "" : " hidden"}>${mark}</button>`;
   const cell = (i) => {
     if (i < 1 || i > days) return "<td></td>";
     const d = `${month}${String(i).padStart(2, "0")}`, on = rounds.filter((e) => e.d === d), regular = on.find((e) => e.m === "regular"), other = on.filter((e) => e !== regular);
