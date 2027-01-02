@@ -597,6 +597,9 @@ html:has(#yours[open]) { overflow: hidden; }
   #answer .btn { min-height: 46px; padding-block: 6px; }
 }
 
+/* A phone, upright or held sideways: four games. Five names do not fit upright, and sideways they make 13 controls. #first and How to play offer the tutorial. */
+@media (max-width: 620px), (max-height: 480px) { .games [data-mode="practice"] { display: none; } }
+
 /* A small view: the chip stays clear of the ball, which lies low on a long putt. */
 @media (max-width: 620px), (max-height: 480px) { #speed span { display: none; } #sound { padding: 0; justify-content: center; } #sound span { display: none; }
   #trophies { gap: 6px; padding: 0 8px 0 6px; } #trophies span { font-size: 14px; }
