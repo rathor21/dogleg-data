@@ -67,7 +67,7 @@
 .stage { position: relative; height: var(--view); border-radius: 6px; overflow: hidden; background: #9fd4ea; }
 #land { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } /* the 3D green, behind the view that takes the pointer */
 #view { position: relative; display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; }
-.stage[data-phase="load"] > canvas, .stage:not([data-phase]) > canvas, .stage[data-phase="load"] :is(#mini, #sound), .stage:not([data-phase]) :is(#mini, #sound) { visibility: hidden; }
+.stage[data-phase="load"] > canvas, .stage:not([data-phase]) > canvas, .stage[data-phase="load"] :is(#mini, #sound, #walk), .stage:not([data-phase]) :is(#mini, #sound, #walk), .stage[data-wait] #walk { visibility: hidden; }
 .stage[data-wait] > #view { opacity: 0; } /* the 3D green is on its way. The view keeps the focus */
 .stage[data-wait] > #app-loading { display: block !important; } /* over [hidden] in dd.css */
 #view:focus-visible { outline-offset: -4px; box-shadow: none; }
@@ -100,11 +100,22 @@
 .stage:has(#next:not([hidden])) #call { top: min(74%, 100% - 100px); }
 .stage:has(#next:not([hidden])) #call.is-long { top: min(74%, 100% - 116px); }
 #mini { display: none; position: absolute; right: 8px; top: 8px; padding: 0; border: 3px solid var(--tile); border-radius: 5px; background: var(--tile); color: var(--ink); overflow: hidden; cursor: pointer; font: 600 14px/1.6 var(--text); }
+/* The bar under the small map says that it opens. */
+#mini > span { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 2px 0; background: var(--pink); color: var(--gd); white-space: nowrap; }
+#mini :is(b, i) { font-weight: 800; font-style: normal; }
+#mini svg { flex: none; width: 13px; height: 13px; }
 #mini canvas { display: block; width: 92px; height: 88px; }
 #sound { position: absolute; right: 8px; bottom: 8px; display: flex; align-items: center; gap: 7px; min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 5px; background: var(--tile); color: var(--ink); cursor: pointer; font: 600 15px/1 var(--text); }
 #sound[hidden] { display: none; }
 #sound svg { width: 24px; height: 24px; }
 #sound[aria-pressed="true"] .off, #sound:not([aria-pressed="true"]) .on { display: none; }
+/* The walk to the hole and back. Pink is the way back to the putt. */
+#walk { position: absolute; left: 8px; bottom: 48px; display: flex; align-items: center; gap: 7px; min-width: 44px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 5px; background: var(--tile); color: var(--ink); cursor: pointer; font: 600 15px/1 var(--text); white-space: nowrap; }
+#walk[hidden] { display: none; }
+#walk .short { display: none; }
+#walk svg { flex: none; width: 13px; height: 17px; color: var(--g); }
+#walk.is-back { background: var(--pink); color: var(--gd); font-weight: 800; }
+#walk.is-back svg { rotate: 180deg; color: inherit; }
 /* The help on the green. A switch shows on or off, two arrows swap cups and inches, and the hint stands apart: it is spent once. */
 #tools { display: flex; gap: 8px; }
 #tools .seg { flex: 1 1 auto; }
@@ -148,10 +159,17 @@
 #putt > :not(.sr-only) { display: block; }
 #putt > :empty { display: none; }
 #putt b { font: 400 46px/1 var(--display); }
+/* The gauge: how steep the climb or the fall is, in the arrows of the green. */
+#putt:not([data-step="0"]) { display: grid; grid-template-columns: auto auto; column-gap: 9px; align-items: center; justify-content: space-between; }
+#putt #climb { padding: 5px 6px 3px; border-radius: 3px; background: var(--gd); color: #fff; font-size: 14px; line-height: 1.15; text-align: center; }
+#putt #climb[hidden] { display: none; }
+#climb svg { display: block; max-width: none; margin-inline: auto; width: 55px; height: 14px; fill: none; stroke: rgba(255, 255, 255, .28); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+#climb span { display: block; }
+#rise { grid-column: 1 / -1; }
 #answer:focus, #answer:focus-visible { outline: none; box-shadow: none; }
 
 /* The story before a famous putt, over the view until the player takes it on. The numbers of the putt wait under it. */
-.game:has(#tale:not([hidden])) :is(#putt, #speed, #mini, #sound) { visibility: hidden; }
+.game:has(#tale:not([hidden])) :is(#putt, #speed, #mini, #sound, #walk) { visibility: hidden; }
 .tale { z-index: 2; align-self: stretch; display: grid; align-content: center; justify-items: start; gap: 10px; padding: 20px 24px; border-radius: 6px; background: var(--gd); overflow: auto; }
 .tale h2 { font-size: 64px; }
 .tale small { display: block; margin-top: 8px; font-size: .56em; color: var(--pink); }
@@ -173,6 +191,13 @@
 .maps figure { display: grid; grid-template-rows: minmax(0, 1fr) auto; padding: 6px; border-radius: 5px; background: var(--tile); color: var(--ink); min-height: 0; }
 .maps canvas { display: block; width: 100%; height: 100%; border-radius: 3px; }
 .maps figcaption { padding: 5px 2px 0; font-size: 14px; font-weight: 600; line-height: 1.3; }
+.key { white-space: nowrap; }
+.key i { display: inline-block; width: 15px; height: 11px; border: 1px solid #8ba79b; vertical-align: -1px; background: #e6f5de; } /* GROUND in slopes.js */
+.key i + i { margin-left: -1px; }
+.key i:nth-child(2) { background: #c3e6b0; }
+.key i:nth-child(3) { background: #9dd38c; }
+.key i:nth-child(4) { background: #f2cf63; }
+.key i:nth-child(5) { background: #e58a4e; }
 .map-box { box-sizing: border-box; width: calc(100% - 16px); max-width: none; height: calc(100dvh - 16px); max-height: none; padding: 8px; border: 0; border-radius: 8px; background: var(--g); }
 .map-box[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; }
 .map-box::backdrop { background: rgba(4, 37, 26, .8); }
@@ -463,7 +488,7 @@ html:has(.map-box[open]) { overflow: hidden; }
   .game .wrap { --view: clamp(180px, 100svh - 432px, 260px); }
   .game.is-fresh .wrap { --view: clamp(180px, 100svh - 398px, 260px); }
 }
-@media (max-width: 350px) { #rise { width: max-content; max-width: 104px; white-space: normal; } } /* "Level with the cup" would cover the flag */
+@media (max-width: 350px), (max-height: 480px) and (min-width: 621px) and (max-width: 760px) { #rise { width: max-content; max-width: 104px; white-space: normal; } } /* "Level with the cup" would cover the flag */
 
 /* The maps side by side on any phone held sideways. */
 @media (max-height: 480px) {
@@ -536,7 +561,7 @@ html:has(.map-box[open]) { overflow: hidden; }
 }
 
 /* A small view: the chip stays clear of the ball, which lies low on a long putt. */
-@media (max-width: 620px), (max-height: 480px) { #speed span { display: none; } #sound { padding: 0; justify-content: center; } #sound span { display: none; } }
+@media (max-width: 620px), (max-height: 480px) { #speed span { display: none; } #sound { padding: 0; justify-content: center; } #sound span { display: none; } #walk { gap: 6px; padding-inline: 9px; } #walk .long { display: none; } #walk .short { display: inline; } }
 
 /* The smallest phones, either way up: a smaller tile, and the small map in the lower corner, so the flag stays clear. */
 @media (max-width: 359px), (max-height: 480px) and (min-width: 621px) and (max-width: 760px) {
@@ -545,6 +570,14 @@ html:has(.map-box[open]) { overflow: hidden; }
   #mini { top: auto; bottom: 8px; }
   #sound { top: 8px; bottom: auto; }
   #mini canvas { width: 72px; height: 66px; }
+  #mini i { display: none; }
+}
+/* No room for the word of the gauge beside the flag. The arrows say it. */
+@media (max-width: 389px), (max-height: 480px) and (max-width: 760px) {
+  #putt:not([data-step="0"]) { column-gap: 6px; }
+  #putt #climb { min-width: 57px; padding: 5px; }
+  #climb svg { width: 47px; height: 12px; }
+  #climb span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 
 @media (prefers-reduced-motion: reduce) { #view { cursor: default; } .run span { animation: none; transform: translateX(50cqi); } }
@@ -553,4 +586,4 @@ html:has(.map-box[open]) { overflow: hidden; }
 .is-card .game .wrap { --view: 456px; gap: 14px; grid-template: "ask" "view" / 1fr; }
 .is-card #question { font-size: 76px; }
 .is-card .game :is(.stage, #answer) { display: block; }
-.is-card :is(#status, #modes, .tee, .card, #say, #first, .act, .maps, .credit, #mini, #sound) { display: none; }
+.is-card :is(#status, #modes, .tee, .card, #say, #first, .act, .maps, .credit, #mini, #sound, #walk) { display: none; }

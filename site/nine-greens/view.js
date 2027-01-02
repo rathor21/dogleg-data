@@ -77,6 +77,15 @@ export function puttWords({ mode, ground, ball, cup, ft, rules = RULES[0] }) {
   };
 }
 
+/** How steep the climb or the fall is, by the steps of slopes.js. It says nothing of how far to hit it or where to aim. */
+export const STEEP = ["", "Gentle", "Medium", "Steep", "Severe"];
+
+/** The words with the picture from the side. `up` is meters from the ball to the cup. */
+export function sideWords(up) {
+  const inches = halfUp(Math.abs(up) / IN);
+  return `From the side, with the hill drawn taller. The hole is ${inches ? `${inches} in ${up > 0 ? "above" : "below"}` : "level with"} the ball.`;
+}
+
 /** The dot's own numbers: `aim` is where the line points, from cups.js, then how far the dot is from the ball and how far up or down. */
 export function tagText(ft, riseIn, aim) {
   const inches = halfUp(Math.abs(riseIn));
@@ -87,7 +96,9 @@ const HOW = (keys) => (keys ? "Drag back anywhere on the green and let go, or us
 
 const ARROWS = "The arrows point downhill.";
 /** The help over a putt. It never says which way the putt breaks or where to aim: working that out is the game. */
-const READ = `${ARROWS} Read the break, then pull back and let go.`;
+const READ = "Arrows point downhill, and orange is steep. Pull back and let go.";
+
+export const WALKING = "Drag up or down to look along the putt. Go back to the ball to hit it.";
 
 /** Where the line points, for a player who cannot see it. */
 export function aimSaid({ a, m }, ball, cup, unit) {

@@ -194,3 +194,14 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 - An older nine that counted in its day opens as a replay once the browser has dropped its holes. Its first score stands.
 - The courses repeat after 63 days and the list goes on by date. The check runs on March 5, past that point, with 65 nines.
 - Not verified: a real phone, a screen reader.
+
+## Slopes a player can see, 2027-01-02
+
+- Sunny: "2 inches downhill" and "6 inches downhill" read alike, and players get frustrated. The end of a long putt cannot be seen, the map shows one arrow between ball and hole, and nobody can tell that the map opens. Never give the answer away.
+- **How others show it.** PGA Tour 2K turns its grid yellow and then red where it is steep ([2K](https://pgatour.2k.com/2k23/up-your-game/how-to-putt/)). EA moves beads by the slope between two points of the grid ([EA](https://www.ea.com/able/resources/ea-sports-pga-tour/ea-sports-pga-tour/ps5/gameplay)). GolfLogix green books draw longer arrows on steeper ground ([GOLF.com](https://golf.com/news/features/making-golf-logix-green-book)). We stop at orange, since red is the reader's line.
+- **Inches need the length.** The gauge is the rise over the length, on the scale of the arrows. Of the 526 putts in the files, 130 are level on it, 175 have one arrow, 99 two, 114 three and 8 four.
+- The old map drew the whole green, so an 8-foot putt was a few pixels. The map of the whole hole told a player nothing about the putt. The course fact that stood under it is still there.
+- The colored arrows were muddy beside the line at first: a dark edge shows through a faded arrow. The edge now fades faster than its color.
+- `gl/` is 7 bytes under its 90 KB. The walk lives in `walk.js`, `camera.js` and `scene.js`, and `view3d.js` only takes the camera it is given.
+- In 2D each step of the walk paints the ground again, plainer while it moves. With the processor slowed 4 times that is about 10 frames a second here, up from 5. The 3D walk ran at 15 with WebGL drawn in software. No real phone was measured.
+- `share.png` and `view.webp` are the same putt as before, drawn again.

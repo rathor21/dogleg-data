@@ -1,0 +1,116 @@
+// What a player of Nine Greens sees of the slope, and the walk to the hole.
+// Run it with: node scripts/design/nine-greens-slopes-check.mjs
+// It fails if the tile, the buttons or the small map on the green touch each other, or if the tile covers the flagpole, or if the gauge is missing on a putt
+// that climbs or falls, or if the arrows on the green have no color, or if the walk does not reach the hole, hits a putt, or comes back to another view
+// than the one it left, or if the big map lacks its arrows, or if a short putt or a first visit offers the walk.
+
+import { countArrows, FEWEST_ARROWS } from "../org/arrows.mjs";
+import { openSite, siteText } from "./page-check.mjs";
+
+const SIZES = [[320, 640], [359, 641], [375, 553], [375, 667], [390, 664], [390, 844], [430, 932], [667, 375], [844, 390], [768, 1024], [1440, 900]];
+const HOLES = 9, KEPT = { practiced: true };
+const site = await openSite(), { days } = JSON.parse(siteText("nine-greens/data/days.json"));
+const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+let states = 0;
+
+const ready = (kept, motion = "reduce") => async (page) => {
+  await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: motion }]);
+  await page.evaluateOnNewDocument((k) => localStorage.setItem("dd-nine-greens", JSON.stringify(k)), kept);
+};
+/** Opens hole `n` of a nine, with the story of a famous putt out of the way. */
+async function hole(n, { kept = KEPT, motion, mode = "", day = days[0].date, width = 390 } = {}) {
+  const page = await site.open(`nine-greens/?view=2d&d=${day}${mode}${n > 1 ? `&r=${"2".repeat(n - 1)}` : ""}`, width, ready(kept, motion));
+  await page.waitForSelector('#play[data-phase="aim"]');
+  await page.evaluate(() => { if (!document.getElementById("tale").hidden) document.getElementById("tale-go").click(); });
+  return page;
+}
+
+// Every hole of a nine, at every size.
+const holes = Array.from({ length: HOLES }, (_, k) => k + 1);
+await Promise.all([0, 1, 2].map(async (lane) => {
+  for (const n of holes.filter((k) => k % 3 === lane)) {
+    const page = await hole(n);
+    for (const [width, height] of SIZES) {
+      states++;
+      await page.setViewport({ width, height });
+      await pause(160);
+      const say = (what) => site.problems.push(`${width} x ${height}, hole ${n}: ${what}`);
+      const seen = await page.evaluate(async () => {
+        const el = (id) => document.getElementById(id), view = el("view").getBoundingClientRect(), { FT } = await import("./greens.js");
+        const shown = ["putt", "speed", "walk", "mini", "sound"].filter((id) => el(id).checkVisibility({ visibilityProperty: true })).map((id) => ({ id, r: el(id).getBoundingClientRect() }));
+        const hits = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom, touch = [];
+        shown.forEach((a, i) => { for (const b of shown.slice(i + 1)) if (hits(a.r, b.r)) touch.push(`${a.id} on ${b.id}`); });
+        const walk = el("walk").getBoundingClientRect(), gauge = el("climb");
+        return { touch, pole: el("putt").getBoundingClientRect().right - (view.left + view.width / 2), ft: parseFloat(el("length").textContent), rise: el("rise").textContent, gauge: gauge.hidden ? 0 : gauge.querySelectorAll("[stroke]").length, wide: gauge.hidden ? null : gauge.querySelector("svg").getBoundingClientRect().width, word: gauge.textContent, walk: el("walk").hidden ? null : [walk.width, walk.height], FT };
+      });
+      for (const what of seen.touch) say(what);
+      if (seen.pole > -2) say(`the tile ends ${Math.round(seen.pole)} px past the flagpole`);
+      if (/hill/.test(seen.rise) !== seen.gauge > 0 || (seen.gauge && (!seen.word || seen.wide < 40))) say(`"${seen.rise}" has a gauge of ${seen.gauge} arrows, "${seen.word}", ${seen.wide} px wide`);
+      if ((seen.ft >= 10) !== Boolean(seen.walk)) say(`a putt of ${seen.ft} ft ${seen.walk ? "offers" : "lacks"} the walk`);
+      if (seen.walk && Math.min(...seen.walk) < 44) say(`the button of the walk is ${seen.walk.join(" x ")} px`);
+    }
+    // The big map and the picture from the side, on a phone.
+    await page.setViewport({ width: 390, height: 664 });
+    await page.click("#mini");
+    await pause(250);
+    const arrows = await page.evaluate(countArrows), colors = await page.evaluate(() => { const c = document.getElementById("side-map"), d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; return new Set(Array.from({ length: d.length / 4 }, (_, i) => `${d[4 * i]},${d[4 * i + 1]},${d[4 * i + 2]}`)).size; });
+    if (arrows < FEWEST_ARROWS) site.problems.push(`hole ${n}: the big map has ${arrows} arrows`);
+    if (colors < 5) site.problems.push(`hole ${n}: the picture from the side is blank`);
+    await page.browserContext().close();
+  }
+}));
+
+// The walk: there, a look back, a pull that is no putt, and home. Once with less motion asked for and once with all of it.
+await Promise.all(["reduce", "no-preference"].flatMap((motion) => [2, 8].map(async (n) => {
+  states++;
+  const page = await hole(n, { motion, kept: { ...KEPT, grid: motion === "reduce" } }), say = (what) => site.problems.push(`the walk on hole ${n}, motion ${motion}: ${what}`);
+  await page.setViewport({ width: 390, height: 844 });
+  await pause(300);
+  const picture = () => page.evaluate(() => document.getElementById("view").toDataURL()), at = () => page.evaluate(() => ({ back: document.getElementById("walk").classList.contains("is-back"), words: document.getElementById("say").textContent, putts: document.getElementById("so-far").textContent, phase: document.getElementById("play").dataset.phase }));
+  const home = await picture(), before = await at();
+  await page.click("#walk");
+  await pause(motion === "reduce" ? 300 : 4200);
+  const there = await picture(), far = await at();
+  if (there === home) say("nothing moved");
+  if (!far.back) say("no way back on the button");
+  const box = await (await page.$("#view")).boundingBox(), x = box.x + box.width / 2;
+  await page.mouse.move(x, box.y + box.height * 0.7);
+  await page.mouse.down();
+  await page.mouse.move(x, box.y + box.height * 0.4, { steps: 4 });
+  await page.mouse.up();
+  await pause(300);
+  if (await picture() === there) say("a drag does not look along the putt");
+  await page.click("#walk");
+  await pause(motion === "reduce" ? 300 : 4200);
+  const after = await at();
+  if (await picture() !== home) say("it comes back to another view");
+  if (after.phase !== "aim" || after.putts !== before.putts) say(`it took the round from ${JSON.stringify(before)} to ${JSON.stringify(after)}`);
+  if (after.back || after.words !== before.words) say(`it left the words "${after.words}"`);
+  // Now a pull is a putt again.
+  await page.mouse.move(x, box.y + box.height * 0.3);
+  await page.mouse.down();
+  await page.mouse.move(x, box.y + box.height * 0.6, { steps: 4 });
+  await page.mouse.up();
+  await pause(200);
+  if ((await at()).phase === "aim") say("no putt could be hit after it");
+  await page.browserContext().close();
+})));
+
+// The arrows carry their colors, in 2D, on ground without slope colors.
+{
+  states++;
+  const page = await hole(8, { kept: { ...KEPT, colors: false } });
+  await page.setViewport({ width: 390, height: 844 });
+  await pause(300);
+  const orange = await page.evaluate(() => { const c = document.getElementById("view"), d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 235 && d[i + 1] > 90 && d[i + 1] < 205 && d[i + 2] < 90) n++; return n; });
+  if (orange < 60) site.problems.push(`hole 8 has ${orange} pixels of steep arrow`);
+  await page.browserContext().close();
+}
+// A first visit has the green to itself.
+{
+  states++;
+  const page = await site.open("nine-greens/?view=2d", 390);
+  await page.waitForSelector('#play[data-phase="aim"]');
+  if (!(await page.$eval("#walk", (el) => el.hidden))) site.problems.push("a first visit offers the walk on its first putt");
+}
+await site.close("nine-greens slopes", states);

@@ -21,17 +21,17 @@ function ramp(pct) {
 }
 const lit = (color, light) => `rgb(${mix(color, light > 0 ? SUN : SHADE, Math.abs(light)).map(Math.round)})`;
 
-/** The picture as a canvas, `scale` pixels for each CSS pixel. `plain` leaves out slope colors, `bare` the contour lines. */
-export function paintGround(hole, cam, { scale, plain, bare }) {
+/** The picture as a canvas, `scale` pixels for each CSS pixel. `plain` leaves out slope colors, `bare` the contour lines. `quick` is plainer, for a picture on the move. */
+export function paintGround(hole, cam, { scale, plain, bare, quick = false }) {
   const { W, H } = cam;
   const canvas = Object.assign(document.createElement("canvas"), { width: Math.round(W * scale), height: Math.round(H * scale) });
   const c = canvas.getContext("2d");
   c.scale(scale, scale);
   backdrop(c, hole, cam);
-  ground(c, hole, cam, plain, bare);
+  ground(c, hole, cam, plain, bare, quick ? 3.6 : cam.L * 1.1 + 4);
   edge(c, cam, hole.outline, "#8fd3a0", cam.close ? 4 : 3);
   for (const s of hole.cover.layers) if (s.kind === "bunker") edge(c, cam, s.outline, "#c9b78a", 1.5);
-  if (!cam.close) stripes(c, hole, cam);
+  if (!cam.close && !quick) stripes(c, hole, cam);
   if (!bare) contours(c, hole, cam);
   return canvas;
 }
@@ -77,8 +77,9 @@ function evenSlope(hole, x, y) {
   return [0, 1].map((k) => four.reduce((sum, g) => sum + g[k], 0) / 4);
 }
 
-function ground(c, hole, cam, plain, major) {
-  const { layers, on } = hole.cover, green = layers.length - 1, fine = cam.L * 1.1 + 4, gap = 0.012; // squares overlap a hair, so no seam shows
+/** `fine` is how far from the eye each square is drawn in ninths, in meters. */
+function ground(c, hole, cam, plain, major, fine) {
+  const { layers, on } = hole.cover, green = layers.length - 1, gap = 0.012; // squares overlap a hair, so no seam shows
   const levels = hole.outline.map(([x, y]) => height(hole, x, y)), low = Math.min(...levels), rise = Math.max(...levels) - low || 1;
   const light = (x, y, [gx, gy], putting) => {
     let l = (-gx * 0.75 + gy * 0.66) * (putting ? (major ? 7 : 4.5) : 2.4);

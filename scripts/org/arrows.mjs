@@ -2,8 +2,8 @@
 // short laptop screens, and nothing on the page said so. This counts the arrows in the pixels.
 //
 // An arrow is a group of touching dark pixels. Its ink lets some of the green through, so it stays lighter than the
-// ball's ring, the flag and the dashed line. On all 252 greens in the calendar at 1024 x 768 the count is 5 to 26,
-// and on the pages that failed it is 0.
+// ball's ring, the flag and the dashed line. The map shows the putt from close by since January 2027, so an arrow on a
+// steep slope has up to 400 pixels. On 112 greens of 28 days at 1024 x 768 the count is 18 to 46. On the pages that failed the count was 0.
 //
 // countArrows runs inside the page, so it uses nothing from this file's scope. Take the picture at one device pixel
 // per CSS pixel. It gives null when no map shows, as after a round.
@@ -11,7 +11,7 @@
 export const FEWEST_ARROWS = 3;
 
 export function countArrows() {
-  const DARK = 120, LINE = 60, SIZE = [10, 60]; // brightness 0 to 255; pixels in one arrow
+  const DARK = 120, LINE = 60, SIZE = [10, 400]; // brightness 0 to 255; pixels in one arrow
   const map = document.getElementById("green-map");
   if (!map?.clientWidth || !map.checkVisibility()) return null;
   const { width: W, height: H } = map, rgba = map.getContext("2d").getImageData(0, 0, W, H).data;
