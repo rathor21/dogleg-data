@@ -88,6 +88,7 @@ async function match(size, n, plan, { still = false, keys = false, most = M.MOST
     is("the board", await v.text("#match-line") === M.endLine(end, seats), await v.text("#match-line"));
     is("what the loser did better", await v.text("#match-but") === M.consolation(end, seats), await v.text("#match-but"));
     is("the tiles", (await v.page.$$eval("#match-holes .is-won", (all) => all.length)) === end.rows.slice(-7).reduce((a, x) => a + x.won.length, 0));
+    is("each name has room beside the tiles", await v.page.$$eval("#match-holes tbody tr", (all) => all.every((tr) => tr.querySelector("th span").getBoundingClientRect().right <= tr.querySelector("td").getBoundingClientRect().left)));
     is("rematch on the first screen", await v.page.$eval("#match-again", (b) => b.getBoundingClientRect().bottom <= innerHeight));
     is("the words to send", await v.page.$eval("#match-share", (b) => b.dataset.copy) === M.shareText(end, seats));
     is("no page wider than the screen, after", await wide(v) <= 0, await wide(v));

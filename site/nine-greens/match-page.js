@@ -112,7 +112,7 @@ export function createMatchPage({ play }) {
       $("match-but").textContent = consolation(state, seats);
       $("match-but").hidden = !$("match-but").textContent;
       const tile = (s, r) => { const putt = r.putts.get(s), won = r.won.includes(s); return `<td class="${won ? "is-won" : ""}"><b>${r.playing.includes(s) ? closeness(putt) : ""}</b>${won ? '<span class="sr-only">, won</span>' : ""}</td>`; };
-      $("match-holes").innerHTML = `<thead class="sr-only"><tr><td></td>${rows.map((_, i) => `<th scope="col">Hole ${from + i + 1}</th>`).join("")}<th scope="col">Won</th></tr></thead><tbody>${
+      $("match-holes").innerHTML = `<colgroup><col></colgroup><thead class="sr-only"><tr><td></td>${rows.map((_, i) => `<th scope="col">Hole ${from + i + 1}</th>`).join("")}<th scope="col">Won</th></tr></thead><tbody>${
         seats.map((s) => `<tr><th scope="row">${ball(s)}<span>${PLAYERS[s].name}</span></th>${rows.map((r) => tile(s, r)).join("")}<td class="sum"><b>${state.points.get(s)}</b></td></tr>`).join("")}</tbody>`;
       $("match-share").dataset.copy = shareText(state, seats);
     },
