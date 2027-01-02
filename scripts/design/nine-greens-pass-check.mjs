@@ -43,7 +43,7 @@ addEventListener("DOMContentLoaded", () => {
     const text = call.hidden ? "" : [...call.children].map((e) => e.textContent).filter(Boolean).join(" "), won = [...document.querySelectorAll("#card li b")].map((b) => Number(b.textContent));
     if (text && text !== window.__calls.at(-1)?.text) {
       const { names, balls, flag } = window.__drawn, ring = call.dataset.tier > 2 ? 9 : 0; // the ring around a big call
-      window.__calls.push({ text, won, phase: document.getElementById("play").dataset.phase, flag, names, balls, at: [call.offsetLeft - ring, call.offsetTop - ring, call.offsetLeft + call.offsetWidth + ring, call.offsetTop + call.offsetHeight + ring] });
+      window.__calls.push({ text, won, phase: document.getElementById("play").dataset.phase, flag, names, balls, at: [call.offsetLeft - ring, call.offsetTop - ring, call.offsetLeft + call.offsetWidth + ring, call.offsetTop + call.offsetHeight + ring], view: [call.parentElement.clientWidth, call.parentElement.clientHeight] });
     }
     else if (text) window.__calls.at(-1).won = won;
     else if (window.__calls.length && window.__calls.at(-1).text) window.__calls.push({ text: "", won });
@@ -100,7 +100,11 @@ async function match(size, n, plan, { still = false, keys = false, most = M.MOST
     const winners = now.rows[h].won.map((s) => M.PLAYERS[s]), named = (p) => winners.some((w) => w.name === p.name), covered = (list) => list.filter(({ at: [l, t, r, b] }) => l < won.at[2] && won.at[0] < r && t < won.at[3] && won.at[1] < b);
     is(`hole ${h + 1}, every ball has its name`, won.names.length === n, won.names);
     is(`hole ${h + 1}, the call leaves the winner's name and ball in sight`, !covered(won.names.filter(named)).length && !covered(won.balls.filter((b) => winners.some((w) => w.ball === b.color))).length, won);
-    is(`hole ${h + 1}, the call leaves the other names in sight`, !covered(won.names.filter((p) => !named(p))).length, { at: won.at, names: won.names });
+    // Four names in the middle of the smallest phone can leave no place for the call. Then a name of somebody who lost may go, and only then.
+    const [wide_, tall] = [won.at[2] - won.at[0], won.at[3] - won.at[1]], keepOff = [...won.names, ...won.balls].map(({ at: [l, t, r, b] }) => [l - 12, t - 12, r + 12, b + 12]), steps = (most) => Array.from({ length: Math.max(0, Math.floor(most / 6) + 1) }, (_, i) => 6 * i);
+    const room = steps(won.view[1] - tall).some((y) => steps(won.view[0] - wide_).some((x) => keepOff.every(([l, t, r, b]) => l >= x + wide_ || r <= x || t >= y + tall || b <= y)));
+    if (!room) console.log(`${name}, hole ${h + 1}: no place clear of every name`);
+    is(`hole ${h + 1}, the call leaves the other names in sight`, !room || !covered(won.names.filter((p) => !named(p))).length, { at: won.at, names: won.names, view: won.view });
     if (!/3d/.test(view)) is(`hole ${h + 1}, the flag has the color of the winner, or the game's own after a tie`, won.flag === (winners.length === 1 ? winners[0].ball : "#f6b3c6"), won.flag);
     is(`hole ${h + 1}, the score`, JSON.stringify((await until("the score", async () => (await calls(v)).find((c) => c.text === won.text && JSON.stringify(c.won) === JSON.stringify([...now.points.values()])), 3000).catch(() => won)).won) === JSON.stringify([...now.points.values()]), won);
   }
