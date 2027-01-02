@@ -1,5 +1,6 @@
 // The walk from the ball to the hole and back, so the last yards of a long putt show their arrows from close by. A button starts it,
-// a drag up or down looks along the line, and the same button goes back to the ball. No putt can be hit on the way.
+// a drag up or down looks along the line, and the same button goes back to the ball. No putt can be hit on the way there.
+// A thumb on the green on the way back wants to putt, so it ends the walk at once.
 // This file knows where on the walk the player is, 0 at the ball to 1 at the hole. camera.js says what they see from there.
 import { clamp } from "./camera.js";
 
@@ -9,7 +10,7 @@ const KEY_STEP = 0.12;
 
 const ease = (t) => t * t * (3 - 2 * t);
 
-/** `length()` is the putt in meters, `redraw()` asks for a frame, and `changed(on)` hears when a walk starts and ends. */
+/** `length()` is the putt in meters, `redraw(now)` asks for a frame, drawn before it returns when `now` is true, and `changed(on)` hears when a walk starts and ends. */
 export function createWalk({ button, view, still, length, redraw, changed }) {
   let on = false, spot = 0, from = 0, to = 0, began = null, hand = null;
 
@@ -21,7 +22,7 @@ export function createWalk({ button, view, still, length, redraw, changed }) {
   }
   function go(next) {
     const starts = !on;
-    [on, from, to, began] = [true, spot, next, performance.now()];
+    [on, from, to, began, hand] = [true, spot, next, performance.now(), null];
     label();
     if (starts) changed(true);
     redraw();
@@ -29,6 +30,12 @@ export function createWalk({ button, view, still, length, redraw, changed }) {
   function leave() {
     [on, spot, began, hand] = [false, 0, null, null];
     label();
+  }
+  const returning = () => began !== null && to === 0;
+  /** Ends the way back where it was going. The view is the ball's again when this returns. */
+  function arrive() {
+    began = -Infinity;
+    redraw(true);
   }
   function look(next) {
     [spot, began, to] = [clamp(next), null, 1];
@@ -39,6 +46,7 @@ export function createWalk({ button, view, still, length, redraw, changed }) {
   button.addEventListener("click", () => go(on && to > 0 ? 0 : 1));
   view.addEventListener("pointerdown", (e) => {
     if (!on || hand) return;
+    if (returning()) return arrive(); // pull.js hears this press next, and takes it for a putt
     hand = { id: e.pointerId, y: e.clientY, spot };
     view.setPointerCapture(e.pointerId);
   });
@@ -54,7 +62,8 @@ export function createWalk({ button, view, still, length, redraw, changed }) {
     const step = { ArrowUp: KEY_STEP, ArrowDown: -KEY_STEP }[e.key];
     if (!on || !(step || e.key === "Escape")) return;
     e.preventDefault();
-    if (!step || spot + step <= 0) go(0);
+    if (returning()) arrive();
+    else if (!step || spot + step <= 0) go(0);
     else look(spot + step);
   });
 

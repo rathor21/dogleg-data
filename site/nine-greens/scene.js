@@ -340,7 +340,7 @@ export function createFlat(canvas, tag, size = onPage) {
     const top = cup[1] - flagHeight(scale), wide = flagWide(scale), pole = Math.max(2, 0.019 * scale);
     c.globalCompositeOperation = "destination-out";
     if (s) { // on the walk to the hole the ball is behind the player
-      const size = Math.max(4, BALL * cam.k / s[2] * 2), [bx, by] = onGround(cam, x, y, size * s[2] / cam.k);
+      const size = Math.max(4, BALL * cam.k / s[2] * 2), [bx, by] = onGround(cam, x, y, size * s[2] / cam.k, 0.1); // a ball just in front of the eye has its top behind it
       disc(bx, by, size + 1.5, "#000"); // and a hair more, so a white line does not run into a white ball
     }
     c.fillRect(cup[0] - pole / 2, top, pole, cup[1] - top);
