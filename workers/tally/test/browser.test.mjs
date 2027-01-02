@@ -161,6 +161,7 @@ test("a visit names its source in the Worker's letters", async (t) => {
     ["/?utm_source=", "https://www.bing.com/search", "bing.com"],
     [`/?utm_source=${"a".repeat(90)}`, undefined, "a".repeat(60)],
     ["/nine-greens/?d=20261230", "https://www.reddit.com/", "shared-game"],
+    ["/nine-greens/beat/15/?d=20261230&c=222221121", "https://www.reddit.com/", "shared-game"], // goes on to the game
     ["/nine-greens/?g=abcdefghij12", "https://www.reddit.com/", "group-link"],
     ["/nine-greens/", "https://www.reddit.com/", "reddit.com"],
     ["/nine-greens/?d=20261230&utm_source=x", undefined, "x"],
@@ -170,7 +171,7 @@ test("a visit names its source in the Worker's letters", async (t) => {
   for (const [url, referer] of from) await leave(await r.open(url, { referer }));
   await r.counts(["visit"], ["source"], [
     ["visit", "a".repeat(60), 1], ["visit", "bing.com", 1], ["visit", "direct", 3], ["visit", "golf-digest---co", 1], ["visit", "group-link", 1], ["visit", "reddit.com", 1],
-    ["visit", "shared-game", 1], ["visit", "x", 1],
+    ["visit", "shared-game", 2], ["visit", "x", 1],
   ]);
 });
 
@@ -224,12 +225,24 @@ test("a page Chrome loads early counts when the reader opens it", async (t) => {
   await r.counts(["visit", "view"], [], [["view", 1], ["visit", 1]]);
 });
 
+const HOPS = /^nine-greens\/beat\/[^/]+\/index\.html$/; // these send the reader on to the game before anything loads. The next test has them
 test("every page of the site counts its view", async (t) => {
   const r = await reader(t);
-  const pages = readdirSync(FILES, { recursive: true }).filter((f) => f.endsWith(".html") && f !== "404.html").map((f) => `/${f.replace(/(index)?\.html$/, "")}`).sort();
+  const pages = readdirSync(FILES, { recursive: true }).filter((f) => f.endsWith(".html") && f !== "404.html" && !HOPS.test(f)).map((f) => `/${f.replace(/(index)?\.html$/, "")}`).sort();
   assert.ok(pages.length > 30, "found too few pages");
   for (const page of pages) await leave(await r.open(page));
   await r.counts(["view"], ["page"], pages.map((page) => ["view", page, 1]));
+});
+
+test("a shared score counts as one view of the game, and its own page as none", async (t) => {
+  const hops = readdirSync(FILES, { recursive: true }).filter((f) => HOPS.test(f));
+  assert.ok(hops.length > 50, "found too few pages");
+  for (const f of hops) assert.match(readFileSync(path.join(FILES, f), "utf8"), /location\.replace\("\/nine-greens\/" \+ location\.search/, f);
+  const r = await reader(t);
+  const page = await r.open("/nine-greens/beat/15/?d=20270102&c=212122212");
+  await page.waitForURL(/\/nine-greens\/\?d=/);
+  await leave(page);
+  await r.counts(["view"], ["page"], [["view", "/nine-greens/", 1]]);
 });
 
 // ---------------------------------------------------------------- what the reader does

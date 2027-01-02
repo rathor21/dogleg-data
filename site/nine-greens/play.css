@@ -11,10 +11,13 @@
 #status[hidden] { display: none; }
 
 /* One board: the hole, the course and the putts so far in a row, and under it a slot for each hole. */
-.tee { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 3px; padding: 4px; background: var(--gd); border-radius: 6px; }
+.tee { --size: 27px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 3px; padding: 4px; background: var(--gd); border-radius: 6px; }
 .tee p { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 10px 2px; border-radius: 3px; background: var(--tile); color: var(--ink); white-space: nowrap; }
-.tee p:nth-child(2) { justify-content: flex-start; overflow: hidden; }
-.tee b { font: 400 27px/1 "League Gothic", "Games Stand-in", var(--display); }
+.tee p:nth-child(2) { container-type: inline-size; justify-content: flex-start; overflow: hidden; }
+.tee p[hidden] { display: none; } /* Sudden Death has no number of the putt: the ladder under it shows which one it is */
+.tee:has(> [hidden]) { grid-template-columns: minmax(0, 1fr) auto; }
+.tee b { font: 400 var(--size)/1 "League Gothic", "Games Stand-in", var(--display); }
+#sign-course { font-size: min(var(--size), 100cqi / (.295 * var(--len, 13))); } /* whole at every width: a letter is .295 of the size at most, over the letters of a name. board.js counts them */
 .tee span { font-size: 14px; font-weight: 600; line-height: 1; }
 #card { display: grid; grid-template-columns: repeat(var(--n, 9), minmax(0, 1fr)); gap: 3px; padding: 4px; border-radius: 6px; background: var(--gd); }
 #card[hidden] { display: none; }
@@ -112,6 +115,7 @@
 @media (hover: hover) { #tools button:not([aria-disabled="true"]):hover { background: var(--gd); } }
 .credit { font-size: 14px; line-height: 1.3; color: #b9cfc4; }
 .credit a { color: inherit; }
+.game:not(.is-over) .credit span { display: none; } /* one line in play. The result has it all */
 
 /* The settings, a sheet from the foot of the screen. */
 .set-box { width: min(100%, 460px); height: fit-content; max-height: 100dvh; margin: auto auto 0; padding: 18px 20px max(20px, env(safe-area-inset-bottom)); border-radius: 14px 14px 0 0; color: #fff; overflow: auto; animation: sheet-up .2s ease-out; }
@@ -165,7 +169,7 @@
   .game:not(.is-over) .wrap > :is(#question, #modes) { margin-top: 0; }
   .tee, #card { align-self: stretch; }
   .tee p { min-height: 44px; }
-  .tee b { font-size: 34px; }
+  .tee { --size: 34px; }
   #card li { min-height: 44px; }
   #card b { font-size: 30px; }
   .act { justify-self: end; }
@@ -176,7 +180,8 @@
 @media (min-width: 861px) and (max-width: 1140px) and (min-height: 481px) {
   .game:not(.is-over) .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 240px; }
   #question { font-size: 40px; }
-  .tee b { font-size: 28px; }
+  .tee { --size: 28px; }
+  .tee p { padding-inline: 7px; }
 }
 
 /* A tablet: the maps side by side under the green. */
@@ -189,7 +194,6 @@
   #card li { min-height: 40px; }
   .act { justify-self: end; }
   #call b { font-size: 60px; }
-  .game:not(.is-over) .credit span { display: none; }
 }
 
 /* A phone: one column, and the maps one tap away. The question stands in for the empty card of a first visit. */
@@ -205,9 +209,7 @@
   .is-fresh #card { display: none; }
   .is-fresh .tee { border-radius: 6px; }
   .tee p:not(:nth-child(2)) { padding-inline: 9px; }
-  .tee .is-long { font-size: 23px; }
   #mini { display: block; }
-  .game:not(.is-over) .credit span { display: none; }
   .tale { padding: 14px 18px; gap: 10px; }
   .tale h2 { font-size: 60px; }
 }
@@ -226,8 +228,7 @@
   #walk { padding: 0 8px; font-size: 14px; }
 }
 @media (max-width: 359px) {
-  .tee b { font-size: 24px; }
-  .tee .is-long { font-size: 20px; }
+  .tee { --size: 24px; }
   .tee p { padding-inline: 7px; }
   #putt b { font-size: 42px; }
   #say { font-size: 16px; }
@@ -259,7 +260,8 @@
   .game { --head: 61px; --least: 250px; --gap: 6px; }
   .game:not(.is-over) .wrap { grid-template: "view modes" auto "view ask" auto "view status" auto "view sign" auto "view card" auto "view say" 1fr "view act" auto / minmax(0, 1fr) 270px; }
   .game:not(.is-over) .wrap > :is(#modes, .stage, #answer, .tale) { margin-top: 0; }
-  .game:not(.is-over) .games { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .game:not(.is-over) .games { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .game:not(.is-over) .games b i { display: none; }
   .games button { min-height: 44px; }
   .game:not(.is-over) .games b { font-size: 21px; line-height: 1; }
   .game:not(.is-fresh) #question { position: absolute; inset-inline: 0; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
@@ -271,8 +273,7 @@
   .is-fresh #card { display: none; }
   .is-fresh .tee { border-radius: 6px; }
   .tee p { min-height: 32px; padding-inline: 7px; }
-  .tee b { font-size: 24px; }
-  .tee .is-long { font-size: 20px; }
+  .tee { --size: 24px; }
   #card li { min-height: 28px; }
   #card b { font-size: 20px; }
   #putt b { font-size: 42px; }
@@ -296,7 +297,6 @@
   #tale-what { font-size: 16px; }
   .tale .btn { min-height: 46px; margin-top: 4px; }
   .game:not(.is-over) .credit { grid-area: act; justify-self: start; max-width: 150px; }
-  .game:not(.is-over) .credit span { display: none; }
   .set-box { width: min(100%, 680px); padding-block: 12px; }
   .set-box[open] { grid-template-columns: 1fr 1fr; gap: 0 36px; }
   .set-box :is(h2, .btn) { grid-column: 1 / -1; margin-block: 0 4px; }

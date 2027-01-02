@@ -2,6 +2,7 @@
 // of the ground. play.js says what to show with show(), then calls draw() for each frame.
 // This file is the 2D view. gl/front.js puts the 3D green behind it where the device can keep up, and then only the lines, the arrows
 // and the numbers are drawn here. They stay as sharp as they were, whatever the 3D view leaves out to stay quick.
+import { drawBalls } from "./balls.js";
 import { FT, IN, RH, SQUARE, arrows, breakIn, height, squareSlope } from "./greens.js";
 import { STEEPER, behindBall, canSee, onGround, onTheWay, overCup, project } from "./camera.js";
 import { inside } from "./course.js";
@@ -372,6 +373,9 @@ export function createFlat(canvas, tag, size = onPage) {
     c.stroke();
   }
 
+  /** One friend's ball, or each ball of a match. */
+  const drawOthers = ({ theirs, at: mine }) => (Array.isArray(theirs) ? drawBalls(c, theirs, { where: (p) => onGround(cam, ...p), size: (depth) => BALL * cam.k / depth * 2, cup: look.cup, W, H }) : drawTheirs(theirs, mine));
+
   /** The friend's ball with its name beside it, on the side away from the player's own. One that went in is a ring around the hole. */
   function drawTheirs({ at, holed }, mine) {
     const s = onGround(cam, ...(holed ? look.cup : at)), own = onGround(cam, ...mine);
@@ -486,7 +490,7 @@ export function createFlat(canvas, tag, size = onPage) {
     else if (still) c.drawImage(still, 0, 0, W, H);
     else passing(c, cam);
     if (f.phase === "cup") return drawCup(f);
-    if (above && f.theirs) return drawTheirs(f.theirs, f.at); // the rest is in the 3D view
+    if (above && f.theirs) return drawOthers(f); // the rest is in the 3D view
     if (!look.major && f.phase !== "rest") gimmeRing(zoom);
     if (f.phase === "aim" && f.grid && net) drawNet(f.beat);
     if (f.phase === "aim" && f.lesson) drawLesson(f.lesson);
@@ -497,7 +501,7 @@ export function createFlat(canvas, tag, size = onPage) {
     if (above) return cutOut(f.at, cup);
     drawFlag(cup[0], cup[1], cam.k / cup[2], zoom > 1.25);
     if (!f.holed) drawBall(f, zoom);
-    if (f.theirs) drawTheirs(f.theirs, f.at);
+    if (f.theirs) drawOthers(f);
   }
 
   return {

@@ -19,6 +19,7 @@ const step = (day, n) => G.dayName(G.dayNumber(day) + n), TODAY = step(m.RULES.a
 // The service takes today's rounds only, so its clock stands at noon of the day under test.
 const Real = Date;
 let shift = noon(TODAY) - Real.now();
+const TODAY_SHIFT = shift;
 globalThis.Date = class extends Real { constructor(...a) { super(...(a.length ? a : [Real.now() + shift])); } static now() { return Real.now() + shift; } };
 
 /** Noon of a day for a page. page.mjs counts from Date.now(), which is the service's clock here. */
@@ -133,9 +134,10 @@ add("two friends, one link, and both see who won", async (is) => {
   is(!/leads/.test(await sunny.text("#status")), "the new day starts with yesterday's score");
   const me = await player(m, sunny, { day });
   await me.finish();
-  is(await waitFor(sunny, "#groups", "Yesterday: you won with"), `the next day reads "${await sunny.text("#groups")}"`);
+  const fresh = (G.dayNumber(day) + 3) % 7 === 0; // on a Monday yesterday belongs to last week
+  is(await waitFor(sunny, "#groups .group-week", fresh ? "You won last week" : "This week: you 1"), `the next day reads "${await sunny.text("#groups")}"`);
   is(await waitFor(sunny, "#groups", "Still to play: Mike"), "nobody says that Mike is still to play");
-  is(await waitFor(sunny, "#groups .is-you .group-won", "1"), "yesterday's win is not counted");
+  is(await waitFor(sunny, "#groups .is-you .group-won", fresh ? "0 won" : "1 won"), "yesterday's win is not counted");
   await shot(sunny, "next-day");
   shift -= 864e5;
 });
@@ -175,6 +177,37 @@ for (const [what, people] of [["five", CREW], ["thirteen", BIG]]) for (const siz
   await v.page.$eval("#groups", (el) => el.scrollIntoView());
   await shot(v, `board-${what}-${size}`);
   is.faults.push(...v.errors);
+});
+
+add("the week ends on a Sunday, and the crown stays until the next one", async (is) => {
+  const net = service(), monday = step(TODAY, 7 - ((G.dayNumber(TODAY) + 3) % 7)), ahead = G.dayNumber(monday) - G.dayNumber(TODAY);
+  const to = (n) => { shift = TODAY_SHIFT + n * 864e5; };
+  const play = async (n, card, player) => { to(n); await net.answer({ day: step(TODAY, n), mode: "regular", scores: [...card].map(Number), player }, "/round"); };
+  const join = async (n, who, player) => { to(n); await net.answer({ day: step(TODAY, n), code: CODE, name: who, player }, "/join"); };
+  const me = "friend-sunny-abcdef", jo = "friend-jo-abcdefghi";
+  await join(ahead - 7, "Maximilian Smith", me); await join(ahead - 7, "Christopher John", jo);
+  for (const [n, mine, theirs] of [[-7, "222222222", "122222222"], [-6, "122222222", "222222222"], [-3, "222222222", "112222222"]]) { await play(ahead + n, mine, me); await play(ahead + n, theirs, jo); }
+  to(ahead - 1);
+  const v = await visitor(net, { eight: "", more: { player: me, groups: [CODE] } });
+  const see = async (n, name) => {
+    to(n);
+    await setDay(v, step(TODAY, n));
+    await v.open();
+    await (await player(m, v, { day: step(TODAY, n) })).finish();
+    await v.page.waitForSelector("#groups h3", { visible: true, timeout: 5000 });
+    await v.page.$eval("#groups", (el) => el.scrollIntoView({ block: "center" }));
+    await shot(v, `week-${name}-closed`);
+    await unfold(v.page, "#groups table");
+    await v.page.$eval("#groups", (el) => el.scrollIntoView({ block: "center" }));
+    await shot(v, `week-${name}`);
+    return v.page.evaluate(() => ({ line: document.querySelector("#groups .group-week")?.innerText ?? "", crowned: [...document.querySelectorAll("#groups tbody .crown + .sr-only + b")].map((b) => b.innerText), wide: document.documentElement.scrollWidth - innerWidth, cells: [...document.querySelectorAll("#groups :is(h3, .group-week, th, td)")].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.innerText) }));
+  };
+  for (const [n, name, line, crown] of [[-1, "sunday", "Last day. Christopher John leads the week by one", []], [0, "monday", "Christopher John won last week", ["Christopher John"]], [2, "wednesday", "", ["Christopher John"]], [7, "next-monday", "", []]]) {
+    const got = await see(ahead + n, name);
+    is(got.line.replace(/^Last week's winner, /, "") === line && got.crowned.join() === crown.join() && got.wide <= 0 && !got.cells.length, `${name}: ${JSON.stringify(got)}`);
+  }
+  is.faults.push(...v.errors);
+  to(0);
 });
 
 add("a name from the service is text and never HTML", async (is) => {
