@@ -35,10 +35,10 @@ Every change answers one of these. If it answers none, leave it out.
 
 What a player sees after the last putt, top to bottom. Nothing else goes here.
 
-1. The handicap, in the red tile, with the nickname and its one joke.
+1. The handicap, in the red tile, with the nickname and its one joke. A streak burns in a flame beside it, and "2 new medals!" sits on the edge of the board when the round won some.
 2. The putts, and the nine holes as a row of tiles.
 3. **You putted like** and a famous name.
-4. **Share**, the one big button.
+4. **Share**, the one big button, with a small one to the trophy room beside it. The clip of the best putt is the next button down.
 5. Friends, if the player is in a group or came from a friend's link.
 6. What is next: today's games not played yet, one tap each.
 7. The prize: what this round won, or the one thing the player is closest to.
@@ -50,7 +50,7 @@ Where putts stopped, field numbers, older nines, the replay and settings sit beh
 
 A typical American golf fan, or a typical American, knows the name with no line under it. Three groups pass: golfers any fan knows, anyone who played in the Internet Invitational, and people famous away from golf in America, such as quarterbacks, actors, comedians and singers. An Olympic medal, a big following abroad or a good handicap does not pass by itself. In doubt, leave them out. A short list of stars beats a long list of strangers.
 
-Each handicap still needs a page that printed it. Keep that in `analysis/<game>/PEOPLE.md` and off the screen.
+Each handicap still needs a page that printed it. Keep that in `analysis/<game>/PEOPLE.md` and off the screen. No page lists the golfers or says how a famous putt breaks: finding out is the game.
 
 ## Coming back
 
@@ -78,6 +78,8 @@ Simple on screen does not mean loose underneath. These are what make the game fa
 - Sound starts off, and its button is easy to find.
 - Numbers count up, medals pop in, tiles turn over. Nothing moves while the player lines up a putt but the green.
 - No flashing faster than three times a second.
+- The word for a putt never lies over the ball, the hole or the end of the putt. Seeing how close it came is the fun of a miss.
+- No part of the page tells how a putt ends before the ball does: not the row of games, not a score, not a sound.
 
 ## Why we think so
 

@@ -94,3 +94,25 @@ export function album(list, met)                     // -> [{ person, first }] n
 2. A whole round by touch, by mouse and by keyboard counts right, and every check that passed before passes, or its line changed for a reason named in the PR.
 3. Nothing a player could do before is gone.
 4. Someone who has never seen the page can say their score, their handicap and who they putted like within three seconds of the last putt.
+
+## Built, 2027-01-02
+
+The redesign met five changes that reached main the same night: the friend's ball, the clip, the share box, the trophy room on the green, and the slope gauge with the walk. Sunny had asked for most of them, so they all stay. What changed here to fit them:
+
+- **The trophy room is a box**, as on main, with the new room in it: streak, ball colors, medals, golfers, courses, famous putts, stats. It opens from the green and from a result.
+- **29 medals.** The Green Jacket came over from main. It asked for every other badge, which took 100 days. It asks for 20 medals now, and has a shelf of its own.
+- **The gauge** stands in the tile with the length. The walk sits over the sound button. The map's pink bar says "Open map".
+- **Sudden Death is always on the row.** On a phone the tutorial leaves it, and stands under the green on a first visit and in the settings after that.
+- **The call** is put where it hides neither the ball nor the hole (`room-for.js`). It reads where they are from the camera in use.
+
+A reviewer who had never seen the game then played it. What came of that:
+
+- The row of games showed the final putts, and opened The Major, while the last ball still rolled. It waits for the ball now.
+- "Flat" stood over putts that broke two cups. A putt with 1% of slope or more across its line says "Sidehill" instead. That gives no side away.
+- A first-time player's lesson on the arrows lost its place to the gimme rule on most holes. The lesson comes first now, and the rule is told once.
+- "Last putt: more to the right" read as advice on the next putt. It goes after 2.5 seconds.
+- The share picture names the golfer: "I putted like Matt Damon". The text beside it always did.
+- New medals and the streak stood below the fold. They are on the board now.
+- Fireworks also go up for a round as good as scratch, and for a run past a Tour pro.
+
+Left for Sunny: 23 of the golf YouTubers from the Internet Invitational are names a casual fan may not know, and a round of +4 to scratch gives one of those 13 to 23 times in 100 by the reviewer's count. Sunny asked to keep everyone from the Invitational, so they stay. The Major still makes a player hit a putt of a few inches, since it has no gimmes.

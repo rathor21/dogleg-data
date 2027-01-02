@@ -100,6 +100,15 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - "Show the line" is the **Start line hint**. It says "1 time use", then "Used this round", and stands apart from the switches. Colors and Grid carry a switch that shows on or off.
 - The result has "Replay these, for fun" as a button under the share button, then a button for each of today's other games that is open and has no score yet. The result of another day offers today's games the same way.
 
+**Proposed 2027-01-02, for the evaluator to accept or change**: the game redesigned as a game, asked for by Sunny. [SPEC_5.md](SPEC_5.md) has the whole of it and [game-rules.md](../../docs/design/game-rules.md) the rules.
+
+- Unchanged: the physics, the lengths, the cup, the gimme, the level, what counts, what is stored on the server, the score service, and the links.
+- `putt_words` says "Sidehill" for a putt that ends as high as it starts and has 1% of slope or more across its line. It never names a side. "Flat" stays for the rest.
+- The method, the tables and the sources stand on `nine-greens/how/`, one link from the game. No page lists the golfers or the famous putts.
+- The word for a putt lies on the green again, where it hides neither the ball, the hole nor the last foot of the putt. This replaces the place in the row of help, and keeps what #299 asked for. The same check holds it.
+- The Green Jacket asks for 20 of the 29 medals.
+- The checks: `scripts/design/game-rules-check.mjs`, and the ones below.
+
 **Proposed 2027-01-02, for the evaluator to accept or change**: slopes a player can see, asked for by Sunny.
 
 - The tile keeps its words, "Downhill 6 in", and gains a gauge: 1 to 4 arrows by the steps of `arrows`, from the rise over the length, with Gentle, Medium, Steep or Severe. A putt that names any inches has one arrow at least, and a level one has no gauge. It stands in every mode, as the rise does.

@@ -216,3 +216,10 @@
 .week li { display: grid; align-content: start; gap: 4px; min-height: 92px; padding: 10px 12px; border-radius: 3px; background: var(--tile); font: 400 26px/1 var(--display); scroll-snap-align: start; scroll-margin-left: 8px; }
 .week b { font: 600 15px/1.2 var(--text); }
 .week .is-on { background: var(--pink); color: var(--gd); }
+
+/* The share image of the home page: the question, the button and the green. Nothing that changes with the day. */
+.is-card .marquee { height: 548px; min-height: 0; }
+.is-card .marquee :is(.today, .scene .btn) { display: none; }
+.is-card .marquee h1 { font-size: 92px; }
+.is-card .marquee h1 small { font-size: 26px; }
+.is-card .marquee .stand { font-size: 24px; }
