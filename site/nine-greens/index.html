@@ -136,13 +136,13 @@ greens.js is the model. The hashes in the "files" slot come from scripts/seo/gam
   "./match-page.js": "sha256-c9/r93Wcvj4bctaeTmrUrhMRoRKdl4EsYQHCKWWZm2g=",
   "./match.js": "sha256-9EZddjXlfob+DOTXgJxquieKrIwqzwO+aOvWFbFxuC4=",
   "./medals.js": "sha256-81NL/utld06qhl6qxn7JT083/CG+MdMjI0pLuqATho0=",
-  "./memory.js": "sha256-Wstm8bijZhMkFyuDt2SoHyT6DgCvnyPQRopgFSCyYt4=",
+  "./memory.js": "sha256-+Wk6LsCWlv4ronmMyubjy7nJUOEmvuuphi6aMBddrpc=",
   "./mp4.js": "sha256-7uFIXiEinb1HEA1Q6zOh1zol7IwrCjdyKr3bUqsiuAU=",
   "./older.js": "sha256-EV9M9npX3ZSOxndMgNXCZjlcv27UexjlRTM6YI/rJTg=",
   "./passing.js": "sha256-s4y5MeKwsbGYLq9InB+jDAZWRNYLqrS6PsMvoaMaHCI=",
   "./people.js": "sha256-h9/QmxLBvEAiC5JfJ+lLJ6kqhTqp8ye/u7r5hKd96Vc=",
   "./places.js": "sha256-kGoo253nHxiBOm1GRrwk+Js72+giRyZDedsOBaPKeK0=",
-  "./play.js": "sha256-+LcZLehwwF5onUBX0laclJlw6uJ6kdxbRwbRqHDbofI=",
+  "./play.js": "sha256-vdQuFHffLYjY/eVW6vTWoSJzjmlJG60qkbyqnzwHSag=",
   "./prize.js": "sha256-RHrwMG1FIIm0rjBYBG7TgXpkmo3mnSzf+jWBTCm0N+A=",
   "./pull.js": "sha256-+9bxqvGLvvnu/1G3KM+bLSJyZW1LMi/2zVJka2gf5VI=",
   "./record.js": "sha256-gOARXrjSfyAYm/Jhrs3KKk1QaS3hM3Sbxr8/OW6Mvis=",
@@ -375,7 +375,7 @@ greens.js is the model. The hashes in the "files" slot come from scripts/seo/gam
       <button type="button" data-feature="sound" data-sound aria-pressed="false"><span>Sound</span><i class="switch" aria-hidden="true"></i></button>
       <button type="button" id="colors" class="in-play" aria-pressed="true"><span>Slope colors</span><i class="switch" aria-hidden="true"></i></button>
       <button type="button" id="grid" class="in-play" aria-pressed="true"><span>Arrows and grid</span><i class="switch" aria-hidden="true"></i></button>
-      <button type="button" id="aim-unit" class="in-play"><span>Show my aim in</span><b>cups</b></button>
+      <div class="aim-unit in-play" role="group" aria-labelledby="aim-in"><span id="aim-in">Show my aim in</span><span class="seg"><button type="button" id="aim-cups" aria-pressed="true">Cups</button><button type="button" id="aim-inches" aria-pressed="false">Inches</button></span></div>
       <a id="try-practice" href="?m=practice" data-learn>Tutorial</a>
       <a id="to-how" href="#how">How to play</a>
       <button class="btn is-pink" type="button" id="set-close">Done</button>
