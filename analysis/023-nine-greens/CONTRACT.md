@@ -344,7 +344,7 @@ A target may move if it makes the game feel automatic. The PR gives the numbers 
 - Cups count from the edge of the hole, to the nearest half up to 3 and to a whole one past that. The right side is the mirror of the left.
 - `leftIn` null, a line that points away from the cup, is "Away". `moveWords` counts from where the aim was, so 4.25 is "1 cup more left". It is "good" for 0 and never "good" for null.
 - The tag on the dot, the words after a miss, Practice and the text for a screen reader use the same unit. They say where the player's own line points or pointed. The Major's tag keeps no numbers.
-- `#aim-unit` switches it from the help row, and the browser remembers. How to play explains the count in one line, with its source under the sources.
+- `#aim-cups` and `#aim-inches` in the settings pick it, the picked one lit, and the browser remembers. A tap on Cups always gives cups (Sunny, 2027-01-02). How to play explains the count in one line, with its source under the sources.
 
 ### Sound
 

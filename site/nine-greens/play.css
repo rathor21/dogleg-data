@@ -133,7 +133,9 @@
 .set-box > :is(button, a):not(.btn) { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0; border: 0; border-bottom: 1px solid #2f6f57; background: none; color: #fff; font: 600 18px/1.2 var(--text); text-align: left; text-decoration: none; cursor: pointer; }
 .set-box > [hidden] { display: none !important; }
 .set-box > a::after { content: ""; width: 10px; height: 10px; margin-right: 4px; border: solid var(--pink); border-width: 3px 3px 0 0; rotate: 45deg; }
-.set-box > button b { color: var(--pink); font-weight: 800; }
+.set-box .aim-unit { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; border-bottom: 1px solid #2f6f57; font: 600 18px/1.2 var(--text); }
+.set-box .seg { flex: none; flex-wrap: nowrap; }
+.set-box .seg button { min-height: 44px; padding-inline: 14px; }
 .set-box .btn { margin-top: 18px; min-height: 54px; }
 .switch { flex: none; position: relative; width: 48px; height: 28px; border: 2px solid #b9cfc4; border-radius: 14px; }
 .switch::before { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #b9cfc4; }
