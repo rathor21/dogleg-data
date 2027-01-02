@@ -64,7 +64,8 @@ const on = (day, members, { closed = false, kept = null, mine = null } = {}) => 
   const y = +day.slice(0, 4), m = +day.slice(4, 6) - 1, d = +day.slice(6);
   return groupHtml(group(members), { today: day, mine, now: new Date(y, m, d + closed, 9), kept });
 };
-const text = (html) => html.replace(/<span class="sr-only">.*?<\/span>/g, "").replace(/<[^>]+>/g, "");
+/** What the eye reads: the text after each tag, without what only a screen reader gets. */
+const text = (html) => html.replace(/<span class="sr-only">.*?<\/span>/g, "").split("<").map((part, i) => (i ? part.slice(part.indexOf(">") + 1) : part)).join("");
 const line = (...a) => text(on(...a).match(/<span class="group-week">(.*)<\/span><\/summary>/)?.[1] ?? "");
 const crowned = (...a) => [...on(...a).matchAll(/<th scope="row"><svg.*?<b>(.*?)<\/b>/g)].map((m) => m[1]);
 
