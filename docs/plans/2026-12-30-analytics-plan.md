@@ -39,6 +39,7 @@ Cloudflare Web Analytics has run since July 2026. For December 2 to 30, UTC, bot
 | 1 | Which posts and sites send readers who do something? | Visits by source, and uses and game starts from each | Where the publisher spends its posts. A source with visits and no use gets fewer |
 | 2 | Which tools earn their place? | Uses per 100 views, by page | The top tool gets the featured spot. A page with many views and few uses gets a new first screen |
 | 3 | Where do players quit? | Game funnel: start, holes 1 to 9 | The hole with the largest drop is the next fix |
+| 3b | Which features do players use? (asked by Sunny, 2027-01-02) | "What readers use": the share of page loads that used each feature, beside the days before | A feature under 5% after 100 page loads gets a better place or goes. One nobody uses is named |
 | 4 | Do players come back? | Players who return the next day, and within 7 days | If few return, work on the daily habit before promotion |
 | 4b | Does a player go on to another game? (asked by Sunny, 2027-01-02) | Finished nines whose player also played a famous putt or The Major that day | If few do, the finish screen is the next fix |
 | 5 | Does the game spread? | Shares per finished round, and visits from `shared-game` | Whether to work on the share card or on posts |
@@ -89,7 +90,7 @@ Before any ad runs, the site needs more than this plan adds:
 | Our own visits drown out readers at this size | Open `https://doglegdata.com/?tally=off` once on each of our devices. Automated browsers do not count |
 | Anyone can post false counts | Rate limit, same-site check, fixed list of events. Good enough to steer by. Not an audit |
 | European rules may treat the stored date as needing consent, even with no id | The About page says what we keep and has a switch. Ask a lawyer before a European push |
-| D1's free plan allows 100,000 row writes a day, shared with the score service | A full game visit takes about 15. That is room for over 6,000 such visits a day |
+| D1's free plan allows 100,000 row writes a day, shared with the score service | A full game visit takes about 25, each feature it uses among them. That is room for about 4,000 such visits a day |
 
 ## Routine
 

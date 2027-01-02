@@ -12,7 +12,7 @@ export function showTints(memory) {
   const mine = memory.opened(), on = memory.tint(), { rounds } = stats(memory.list, "", memory.before);
   const html = TINTS.map((t) => {
     const open = mine.includes(t), name = t.name.split(" ")[0], left = t.rounds - rounds;
-    return `<button type="button" data-tint="${t.key}" aria-pressed="${t === on}"${open ? "" : ` disabled aria-label="${name}, opens after ${left} more round${left === 1 ? "" : "s"}"`}>${ballArt(t, open)}<span>${open ? name : `${Math.min(rounds, t.rounds)}/${t.rounds}`}</span></button>`;
+    return `<button type="button" data-feature="tint" data-tint="${t.key}" aria-pressed="${t === on}"${open ? "" : ` disabled aria-label="${name}, opens after ${left} more round${left === 1 ? "" : "s"}"`}>${ballArt(t, open)}<span>${open ? name : `${Math.min(rounds, t.rounds)}/${t.rounds}`}</span></button>`;
   }).join("");
   const box = document.getElementById("tints");
   document.getElementById("tints-more").hidden = mine.length === TINTS.length;
