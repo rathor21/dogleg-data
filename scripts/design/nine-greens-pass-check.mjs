@@ -137,9 +137,10 @@ const jobs = [
   // Red holes the first, Blue the second and so on: 3-2. The reload comes in the middle of hole 2.
   () => match("phone", 2, (h, seat) => (h % 2 === seat ? {} : loses(0.75, 0.05)), { reload: true }),
   () => match("desktop", 3, (h, seat) => (seat === 1 ? {} : loses(1.25, seat * 0.1)), { most: 2 }),
-  () => match([320, 568, true], 4, (h, seat) => loses(0.6 + seat * 0.1, 0.1)), // to the board: four names on the narrowest phone
+  () => match([320, 568, true], 4, (h, seat) => loses(0.6 + seat * 0.1, 0.1), { most: 2 }),
   () => match("landscape", 2, (h, seat) => (seat ? {} : loses(0.7)), { still: true }),
   () => match("desktop", 2, (h, seat) => (seat ? {} : loses(0.7)), { keys: true, most: 1, still: true }),
+  () => match([320, 568, true], 4, (h, seat) => (seat ? loses(0.6 + seat * 0.1, 0.1) : {}), { still: true }), // to the board: four names on the narrowest phone
   doors,
 ].filter((_, i) => only === undefined || only.split(",").includes(String(i)));
 await Promise.all([0, 1].map(async () => { while (jobs.length) { const job = jobs.shift(); await job().catch((e) => faults.push(`stopped: ${e.stack.split("\n").slice(0, 3).join(" ")}`)); } }));
