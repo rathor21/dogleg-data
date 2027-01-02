@@ -67,7 +67,8 @@ Three `POST` paths in `workers/scores/`, with the checks `/round` has, and one a
 
 ## The page
 
-- **Before the round**, the status line: "Mike leads with 15 putts. Beat that." With no score in yet: "Mike is waiting for your score."
+- **Before the round**, the heading: "Beat Mike's 15". With no score in yet, the status line says "Mike is waiting for your score."
+- **After each hole**, the status line says "1 up on Mike", "All square" or "2 down", and on the last one "Hole this to win" when that is true. The leader at the first putt stays the one to beat.
 - **On the result of today's nine**, in a group or with a group's link: the headline says who leads or who won, and by how many over second place. A player farther back reads their own gap: "Mike won. You were 3 back." The board stands under it, above the red tile. Each row has the name, the nine scores, the putts and the days won.
 - **With no group**, "Play your friends" comes after the day's other games, so the order Sunny set on 2027-01-01 stands: share, the other games, then this.
 - The board is as fresh as the last time the page showed. It does not poll.
