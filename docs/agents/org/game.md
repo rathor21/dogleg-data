@@ -52,7 +52,7 @@ Label it `ready-for-human`, say what you recommend, and go on with the next issu
 
 What publishers of awards say they score, turned into work. File each as a `Game fault:` when it fails.
 
-- [ ] The first putt of a new player works on a real iPhone and a real Android phone, with the sound on.
+- [ ] The first putt of a new player works on a real Android phone, with the sound on. Sunny has played on an iPhone.
 - [ ] A whole round by keyboard alone and with a screen reader, and one with reduced motion.
 - [ ] No color carries meaning alone.
 - [ ] Playable within 3 seconds on a mid-range phone on 4G.
