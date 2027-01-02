@@ -7,7 +7,7 @@ import { memoryOf, roundOf } from "../../eval/nine-greens/page.mjs";
 import { openSite } from "./page-check.mjs";
 
 const PHONE = [390, 844], SMALL = [390, 664], WIDE = [1440, 900];
-const MOST = { play: 45, result: 60, sentence: 12, page: 450 };
+const MOST = { first: 30, play: 45, result: 60, sentence: 12, page: 450 };
 // What a fan never says, and what a formula or a footnote looks like.
 const BANNED = [/\bstimp/i, /\baverages?\b/i, /\bestimate/i, /\bexpected\b/i, /\bpercentile/i, /\bmodel(ed)?\b/i, /\bdata\b/i, /\bsample\b/i, /\bstrokes gained/i, /\bsurvey/i,
   /\bsays [A-Z]/, /\bby our math\b/i, /\baccording to\b/i, /\d\s*[+×*/]\s*\d[^]*?=/, /=\s*\d/];
@@ -20,7 +20,7 @@ const played = (mode, digits, h) => memoryOf({ list: [...(mode === "major" ? [{ 
   rounds: { [`${today}:${mode}`]: roundOf(digits, { rules: 3, shot: { id: null, ft: 18 } }) }, done: { [`${today}:${mode}`]: [...digits].reduce((a, b) => a + +b, 0) } });
 
 const SCREENS = [
-  { name: "first visit", kind: "play" },
+  { name: "first visit", kind: "first" },
   { name: "the middle of a round", kind: "play", query: "?r=2121" },
   { name: "The Major in play", kind: "play", query: "?m=major&r=21" },
   { name: "the tutorial", kind: "play", query: "?m=practice" },

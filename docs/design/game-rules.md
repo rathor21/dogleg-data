@@ -21,12 +21,12 @@ Every change answers one of these. If it answers none, leave it out.
 ## The ten rules
 
 1. **One thing per screen.** Each screen has one thing to look at and one big button. Anything else is smaller or one tap away.
-2. **Few words.** At most 45 words on a phone's first screen in play, and 60 on the result. No sentence on the game runs past 12 words. If a picture, a number or a sound can say it, cut the words.
+2. **Few words.** On a phone's first screen: 30 words at most on a player's first hole ever, 45 on any other, and 60 on the result, where 40 is the aim. No sentence on the game runs past 12 words. If a picture, a number or a sound can say it, cut the words.
 3. **Never show the math.** No formulas, no how-the-score-is-worked-out, no averages, no sample sizes, no "says GolfMagic", no sources in the game. They live on the [How it works](../../site/nine-greens/how/index.html) page, one quiet link away.
 4. **Words a fan uses.** "Uphill", "fast greens", "tap-in", "just short". Never "average miss", "Stimp", "expected", "estimate", "percentile", "data".
 5. **Play first.** A new player putts within ten seconds and learns by doing. No story, menu, notice or sign-up stands in front of the first putt.
-6. **Good things are loud, bad things are quick.** A one-putt, a long bomb, a run of one-putts, a new best, a new medal: each gets its own moment, and the rarer it is, the bigger. A miss gets a word or two and the next putt. Never scold.
-7. **The result is a reveal.** Score, handicap, the famous golfer, share, what to play next. In that order, and nothing above the share button but the first three and the scorecard. See below.
+6. **Good things are loud, bad things are quick, and nobody knows until the ball drops.** Slow motion near the hole runs for a miss as well, so it never gives the answer away. A one-putt, a long bomb, a run of one-putts, a new best, a new medal: each gets its own moment, and the rarer it is, the bigger. A miss gets a word or two and the next putt. Never scold.
+7. **The result is a reveal.** Four things fill a phone's first screen: the handicap, the putts, the famous golfer and Share. Everything else comes after Share, one slim idea to a row. See below.
 8. **Always show the next prize.** After a round the player sees one thing they are close to: a medal, a ball color, a golfer, a game not played yet. One, the closest.
 9. **Only names people know.** See below.
 10. **Keep every feature, hide the clutter.** Adding a feature never adds a row to the screen in play. It gets a place in the menu, the result or the trophy room, or it takes the place of something.
@@ -74,10 +74,14 @@ Simple on screen does not mean loose underneath. These are what make the game fa
 
 ## Feel
 
-- A ball that drops gets a sound, a shake where the phone has one, a word and a burst. Most holes: under a second. The best moments of a round: three seconds at most, and a tap skips any of them.
+- A ball that drops gets a word and a burst, a sound when sound is on, and a shake where the phone has one. iPhones have no shake and most players have sound off, so the picture has to carry it alone. Most holes: under a second. The best moments of a round: three seconds at most, and a tap skips any of them.
 - Sound starts off, and its button is easy to find.
 - Numbers count up, medals pop in, tiles turn over. Nothing moves while the player lines up a putt but the green.
 - No flashing faster than three times a second.
+
+## Why we think so
+
+[GAME_UX_RESEARCH.md](../../analysis/023-nine-greens/GAME_UX_RESEARCH.md) has the evidence for these rules, how strong it is, and what other games do. Read it before you argue with one. Change a rule when players show it wrong.
 
 ## Voice
 
