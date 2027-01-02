@@ -194,7 +194,7 @@ if (greens.practiced === greens.gridOff) site.problems.push("hole 1: turning the
 if (greens.first !== greens.practiced) site.problems.push("hole 1: a first visit does not show the arrows a later one does");
 
 // A first visit offers the tutorial on the first screen, and the hint stands there on every other. Both hold at every size, on every course and on a Saturday.
-const FIRSTS = COURSES.flatMap((day) => [{ ...day, kept: null, last: "practice" }, { ...day, kept: { practiced: true, aimIn: "inches" }, last: "line" }]);
+const FIRSTS = COURSES.flatMap((day) => [{ ...day, kept: null, last: "practice" }, { ...day, kept: { practiced: true, aimUnit: "inches" }, last: "line" }]);
 await each(FIRSTS, async ({ course, date, kept, last }) => {
   const page = await site.open("nine-greens/", 390, async (fresh) => {
     await onDay(date)(fresh);
