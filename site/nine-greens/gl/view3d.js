@@ -1,10 +1,10 @@
 // The 3D view: the green as a surface, one pass a frame, seen from where the player aims and then from behind the ball.
 // front.js loads it and decides when it shows. scene.js draws the arrows, the aim line and the numbers over it.
 import { DT, FT, RH, slope } from "../greens.js";
-import { STEEPER, behindBall } from "../camera.js";
-import { aimAt, clamp, copyCam, follow, freshCam, glide, planGlide, planRoll, poleGap } from "./camera.js";
+import { STEEPER, behindBall, clamp, smooth } from "../camera.js";
+import { aimAt, copyCam, follow, freshCam, glide, planGlide, planRoll, poleGap } from "./camera.js";
 import { createKit, openContext } from "./context.js";
-import { FLOATS, MASK, farMask, landMesh, levelsOf, nearMask, smooth, surfaceOf, surveyMesh } from "./ground.js";
+import { FLOATS, MASK, farMask, landMesh, levelsOf, nearMask, surfaceOf, surveyMesh } from "./ground.js";
 import { FLOATS as LINE_FLOATS, circle, createRibbon } from "./lines.js";
 import { LEVELS } from "./quality.js";
 import * as S from "./shaders.js";

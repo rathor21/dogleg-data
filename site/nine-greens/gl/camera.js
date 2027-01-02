@@ -6,6 +6,7 @@
 //   chase  low behind the ball, off to one side of the bend and over to the other
 //   drop   over the lip, looking into the cup (a ball that comes to it, in or out)
 //   stop   the ball and the cup in one picture (a putt that stays out, once past)
+import { clamp, mix } from "../camera.js";
 import { DT } from "../greens.js";
 import { nearCup } from "../rolling.js";
 
@@ -21,10 +22,8 @@ const TURN = 2 * Math.PI, MOST_TURN = 1.3; // radians. The view never turns fart
 const POLE = 0.4; // and from the flagpole
 const GLIDE_MS = 520, TURN_MS = 600; // back to the aiming view, and more for a half turn
 
-export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const ease = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 const seg = (v, a, b) => ease(clamp((v - a) / (b - a)));
-export const mix = (a, b, t) => a + (b - a) * t;
 
 /** Fills `cam` with a camera at `eye` that looks at `to`, with the horizon level. */
 export function aimAt(cam, ex, ey, ez, tx, ty, tz, k) {

@@ -11,7 +11,7 @@
  */
 
 const GAME = new URL("../../nine-greens/", import.meta.url);
-const MIXED = { course: "Nine courses", city: "Saturday takes one green from each" };
+const MIXED = { course: "Saturday mix", city: "A green from each of nine courses" };
 const COUNTED = ["regular", "famous", "major"]; // the games of a day. Sudden Death has no limit
 
 const pad = (n) => String(n).padStart(2, "0");

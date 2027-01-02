@@ -1,6 +1,6 @@
 // The board after a run of Sudden Death: how many in a row, the player's best, a Tour pro and a friend, and the way back in.
 // sudden.js has the rules and the numbers. The button to go again is the big one, since that is what the player came to this screen for.
-import { prizeHtml } from "./prize.js";
+import { prizeOf } from "./prize.js";
 import { reveal } from "./reveal.js";
 import { openShare } from "./share.js";
 import { LADDER, PERFECT, PRO, dareLink, dareText, outFrom, said, versus } from "./sudden.js";
@@ -33,15 +33,16 @@ export function showRun({ made, best, isBest, dare, seed, day, open, pull, green
   showRunNote("");
   $("run-made").textContent = String(made);
   $("run-unit").textContent = "in a row";
-  $("run-best").textContent = isBest ? "New best!" : `Best: ${best}`;
-  $("run-best").classList.toggle("is-quiet", !isBest);
+  const news = isBest && before > 0; // a first run is always the best so far
+  $("run-best").textContent = news ? "New best!" : `Best: ${best}`;
+  $("run-best").classList.toggle("is-quiet", !news);
   $("run-said").textContent = said(made);
   $("run-said").style.setProperty("--letters", said(made).length);
   $("run-how").textContent = made === LADDER.length ? PERFECT : `${outFrom(made)} ${PRO}`;
   $("run-ladder").innerHTML = ladder(made);
   fill("run-duel", dare ? versus(made, dare.made) : "");
   $("run-duel").classList.toggle("is-won", Boolean(dare) && made > dare.made);
-  fill("run-prize", prizeHtml({ state, was: { ...state, sudden: before }, next: false }));
+  fill("run-prize", prizeOf({ state, was: { ...state, sudden: before }, next: false }).html);
   const run = { d: day, seed, made, pull };
   offer = { text: dareText(run), link: dareLink(run), card: { mode: "sudden", made, day: dayWords(day), course: null, greens: [green] } };
   $("run-dare").dataset.copy = offer.text;

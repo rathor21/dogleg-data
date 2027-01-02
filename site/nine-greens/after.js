@@ -5,7 +5,7 @@ import { RULES, dayEntry, rankLine, rulesFor, shareLink, shareText, topShare } f
 import { setClip } from "./clip.js";
 import { stopsPicture } from "./maps.js";
 import { stateBefore } from "./medals.js";
-import { prizeHtml } from "./prize.js";
+import { prizeOf } from "./prize.js";
 import { missFeet, stats } from "./record.js";
 import { reveal } from "./reveal.js";
 import { setShare } from "./share.js";
@@ -74,7 +74,7 @@ export function showResult({ mode, day, course, nine, round, example, standing, 
   // A friend's page rolls these by the rules of the day.
   const pulls = example || sent.rules.plays !== rulesFor(day).plays ? "" : pullsOf(standing ? standing.holes ?? [] : round.holes);
   setShare({
-    card: { mode, day: V.dayWords(day), course: famous?.course ?? course, scores: sent.scores, ...told, top, famous: nine.famous, greens: nine.holes },
+    card: { mode, day: V.dayWords(day), course: famous?.course ?? course, scores: sent.scores, ...told, top, famous: nine.famous, greens: nine.holes, like: like?.name ?? null },
     text: shareText(mode, sent.scores, day, sent.missFt, course, nine.shift, like?.name ?? null, top, nine.famous, sent.rules) + pulls, // the link is its last line
     link: shareLink(mode, day, sent.scores) + pulls,
   });
@@ -122,6 +122,8 @@ export function tick({ calendar, rows, today, mode }) {
 // In the order they are offered. Each picture is drawn in the color of its button.
 const draw = (path) => `<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
 const FLAG = draw('<path d="M19 38V7l17 8-17 8" fill="currentColor"/><ellipse cx="21" cy="40" rx="14" ry="4"/>');
+/** The streak on the board, as in the trophy room and on the home page. */
+const FLAME = '<svg viewBox="0 0 100 120" aria-hidden="true"><path d="M54 3C58 26 92 38 92 76A42 42 0 0 1 8 76C8 56 20 48 24 28C35 33 40 42 40 51C50 41 57 24 54 3Z" fill="#f6b3c6"/><path d="M52 36C55 51 79 58 79 82A29 29 0 0 1 21 82C21 69 29 63 32 51C38 55 41 60 42 66C49 59 53 48 52 36Z" fill="#fff"/></svg>';
 const GAMES = {
   regular: { name: "Today's nine", href: "./", art: FLAG },
   famous: { name: "Famous putt", href: "?m=famous", art: draw('<path d="M24 5l5.7 12.2 13.3 1.7-9.8 9.2 2.5 13.2L24 34.8l-11.7 6.5 2.5-13.2L5 18.9l13.3-1.7z" fill="currentColor"/>') },
@@ -144,11 +146,14 @@ export function showNext({ memory, calendar, famous, rows, mode, day, today, exa
   const now = day === today && !example, { list, before } = memory;
   if (now) tick({ calendar, rows, today, mode });
   const { streak } = stats(list, today, before);
-  fill("streak", now && streak > 1 ? V.streakChip(streak) : "");
+  fill("streak", now && streak > 1 ? `${FLAME}<b>${streak}</b><span class="sr-only">${V.streakChip(streak)}</span>` : "");
   $("come-back").hidden = !now;
 
   const state = { list, before, calendar, famous, met: memory.met, sudden: memory.settings.sudden, today };
-  fill("prize", now ? prizeHtml({ state, was: news && !round.again ? stateBefore(state, { d: day, m: mode }) : null }) : "");
+  const was = news && !round.again ? stateBefore(state, { d: day, m: mode }) : null;
+  const { html, news: won } = now ? prizeOf({ state, was }) : { html: "", news: "" };
+  fill("prize", html);
+  fill("won", won);
 
   const all = TODAY.filter((m) => m !== "famous" || rows.get(dayEntry(calendar, today)?.famous)), todo = all.filter((m) => memory.done(today, m) === null), majorOpen = memory.done(today, "regular") !== null;
   const left = todo.filter((m) => !(now && m === mode) && (m !== "major" || majorOpen)), next = now || left.length ? left : ["regular"]; // another day's result always has a way back

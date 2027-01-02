@@ -61,16 +61,16 @@ p.next-up { display: block; font-weight: 600; }
 .prize-bar i { display: block; height: 100%; min-width: 8px; border-radius: 4px; background: var(--red); }
 
 /* Each cell draws its piece of the shelf, and with no gap between the cells a row makes one board. */
-.shelf { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.shelf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .shelf li { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
 .shelf button { position: relative; z-index: 1; display: grid; justify-items: center; align-items: end; margin-bottom: -5px; padding: 4px 0 0; border: 0; background: none; cursor: pointer; }
-.shelf svg { display: block; width: min(76px, 96%); }
+.shelf svg { display: block; width: min(88px, 92%); }
 .shelf p { min-height: 18px; margin-bottom: 14px; padding: 7px 2px 6px; border-top: 5px solid #2f7d5c; background: var(--g); text-align: center; font-size: 15px; font-weight: 600; line-height: 1.15; }
-.shelf b { display: none; }
+.shelf b { display: block; font-weight: 600; }
 /* The Green Jacket stands on a shelf of its own. */
 .shelf li:has([data-medal="green-jacket"]) { grid-column: 1 / -1; }
 .shelf [data-medal="green-jacket"] svg { width: 128px; }
-.shelf [data-medal="green-jacket"] + p b { display: block; }
+.shelf span { display: block; margin-top: 3px; color: var(--pink); }
 .shelf button:focus-visible { outline-offset: -2px; }
 @media (hover: hover) { .shelf button:hover svg { translate: 0 -3px; } }
 
@@ -129,8 +129,6 @@ p.next-up { display: block; font-weight: 600; }
   .shelf { grid-template-columns: repeat(7, minmax(0, 1fr)); }
   .shelf svg { width: min(112px, 90%); }
   .shelf [data-medal="green-jacket"] svg { width: 160px; }
-  .shelf b { display: block; font-weight: 600; }
-  .shelf span { display: block; margin-top: 3px; color: var(--pink); }
   .names { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @container (min-width: 860px) {

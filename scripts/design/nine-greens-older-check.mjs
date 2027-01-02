@@ -21,7 +21,7 @@ const shot = async (v, css, name) => { if (out) await (await v.page.$(css)).scre
 
 function list(is, all, n, newest) {
   is("every nine is there", all.length === n && all[0]?.day === newest && all.at(-1)?.day === "20261230", [all.length, all[0]]);
-  is("each row has its course", all.every((r) => r.text.includes(m.G.dayEntry(m.calendar, r.day).course ?? "Nine courses")));
+  is("each row has its course", all.every((r) => r.text.includes(m.G.dayEntry(m.calendar, r.day).course ?? "Saturday mix")));
   is("it says what was played, where it knows", all.every((r) => (r.day === "20270101" ? / 16 putts$/ : / Play$/).test(r.text)), all.map((r) => r.text).slice(0, 8));
   is("each row fits a thumb and its box", all.every((r) => r.tall >= 44 && !r.cut && r.path === "/nine-greens/"), all[0]);
 }

@@ -1,6 +1,6 @@
 // Every sentence and number the page prints. No page access, so play.js, scripts/seo/prerender.mjs and
 // tests/parity.mjs all print the same words. analysis/023-nine-greens/export.py mirrors screen().
-import { FT, IN, LENGTHS, LEVELS, RH, RULES, TOP_SHOWN, breakIn, countRead, dayEntry, dayNumber, expectedPutts, famousLine, famousShift, height, level, oneDecimal, onePuttPct, playsLikeFt, resultLine, rulesFor, sideWord, stateFromUrl, threePuttPct, tile, topShare } from "./greens.js";
+import { FT, IN, LENGTHS, LEVELS, RH, RULES, TOP_SHOWN, breakIn, countRead, dayEntry, dayNumber, expectedPutts, famousLine, famousShift, height, level, oneDecimal, onePuttPct, playsLikeFt, resultLine, rulesFor, sideWord, slope, stateFromUrl, threePuttPct, tile, topShare } from "./greens.js";
 import { missFeet } from "./record.js";
 import { aimWords } from "./cups.js";
 
@@ -35,11 +35,11 @@ export function status({ mode, day, today, standing = null, friend = "", example
 
 /** What the button of a game says: the state picks its look, the words say it too. `putts` is today's finished round or null, `holes` and `strokes`
  *  how far one under way has come. */
-export function gameState({ mode, on, putts = null, holes = 0, strokes = 0, locked = false, example = false, best = 0 }) {
+export function gameState({ mode, on, over = false, putts = null, holes = 0, strokes = 0, locked = false, example = false, best = 0 }) {
   if (locked) return { state: "locked", words: "Locked" };
   if (on && example) return { state: "on", words: "Example" };
   if (putts !== null) return { state: "done", words: count(putts, "putt") };
-  if (on) return { state: "on", words: "Playing" };
+  if (on) return { state: "on", words: over && best ? `Best: ${best}` : "Playing" };
   if (mode === "practice") return { state: "play", words: "Learn" };
   if (best) return { state: "play", words: `Best: ${best}` };
   return { state: "play", words: holes ? `Hole ${holes + 1}` : strokes ? "Go on" : "Play" };
@@ -61,12 +61,20 @@ export const sign = ({ mode, k, hole }) => ({ word: mode === "practice" || mode 
 
 /** The putt to be hit: its length, its rise for the eye and the same for the ear. `ft` is the card's length for a first putt, null from any later lie. */
 export function puttWords({ ground, ball, cup, ft }) {
-  const real = Math.hypot(cup[0] - ball[0], cup[1] - ball[1]) / FT, rise = (height(ground, ...cup) - height(ground, ...ball)) / IN, inches = halfUp(Math.abs(rise));
+  const run = Math.hypot(cup[0] - ball[0], cup[1] - ball[1]), real = run / FT, rise = (height(ground, ...cup) - height(ground, ...ball)) / IN, inches = halfUp(Math.abs(rise));
+  const level = Math.abs(across(ground, ball, cup)) >= TILTS ? "Sidehill" : "Flat";
   return {
     length: `${ft ?? (real < 9.95 ? oneDecimal(real) : halfUp(real))} ft`,
-    rise: inches ? `${rise > 0 ? "▲" : "▼"} ${inches} in` : "Flat", // the height alone: a flat putt can still break a foot or two
-    said: inches ? `${rise > 0 ? "Uphill" : "Downhill"} ${count(inches, "inch").replace("inchs", "inches")}` : "Flat",
+    rise: inches ? `${rise > 0 ? "▲" : "▼"} ${inches} in` : level, // it never says which way the ball turns
+    said: inches ? `${rise > 0 ? "Uphill" : "Downhill"} ${count(inches, "inch").replace("inchs", "inches")}` : level,
   };
+}
+
+const TILTS = 0.01; // of slope across the line, from where a putt that ends as high as it starts is no flat one
+/** The slope across the line of a putt, rise per meter, as the mean of five spots on the way. */
+function across(ground, ball, cup) {
+  const dx = cup[0] - ball[0], dy = cup[1] - ball[1], L = Math.hypot(dx, dy) || 1;
+  return [0.1, 0.3, 0.5, 0.7, 0.9].reduce((sum, t) => { const [gx, gy] = slope(ground, ball[0] + t * dx, ball[1] + t * dy); return sum + (gx * dy - gy * dx) / L; }, 0) / 5;
 }
 
 /** The dot's own numbers: `aim` is where the line points, from cups.js, then how far the dot is from the ball. */
@@ -176,6 +184,7 @@ export function call({ holed, down, putts, ft, run = 0, short, left, close, gimm
     if (famous) return { text: "You made it!", sub: `So did ${surname(famous.player)}.`, tier: 5 };
     return { text: bomb ? "Bomb!" : streak || "One putt!", sub: bomb ? [`${ft} feet.`, streak && `${streak}.`].filter(Boolean).join(" ") : run > 2 ? `${run} in a row.` : ft >= 10 ? `${ft} feet.` : "", tier: Math.max(bomb ? 4 : ft >= 10 ? 2 : 1, Math.min(4, run)) };
   }
+  if (putts === 2 && ft >= 25 && !near && left <= 3 * FT) return { text: "Nice lag!", sub: `Two putts from ${ft} feet.`, tier: 0 };
   if (putts > 2) return { text: HOW_MANY[putts], sub: joke(day, k), tier: 0 };
   return { text: near || (gimme || left <= 3 * FT ? "Tap-in" : "Two putts"), sub: near ? "Tap-in." : "", tier: 0 };
 }
@@ -202,7 +211,7 @@ export const afterMiss = ({ called, left, offGreen, fixed }) => `${forEars(`${ca
 export function afterHole({ mode, called, putts, gimme, fixed, last, explain = false }) {
   const rule = gimme ? `Gimme: inside ${gimme} feet, so we add one putt.` : "", words = [called.text, called.sub, count(putts, "putt")].map((s) => s && (/[.!]$/.test(s) ? s : `${s}.`)).filter(Boolean).join(" ");
   if (mode === "practice" && last) return `${forEars(`${words} ${rule}`)}Pull for distance, aim to the high side. That is the game.`;
-  return explain && rule ? `${forEars(words)}${rule}` : `${forEars(`${words} ${rule}`)}${fixed ? lastPutt(fixed) : ""}`;
+  return explain && rule && !fixed.startsWith("The slope") ? `${forEars(words)}${rule}` : `${forEars(`${words} ${rule}`)}${fixed ? lastPutt(fixed) : ""}`;
 }
 
 export const soFar = (scores) => ({ putts: String(sum(scores)), word: sum(scores) === 1 ? "putt" : "putts" });

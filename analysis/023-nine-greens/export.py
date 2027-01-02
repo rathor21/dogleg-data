@@ -346,13 +346,21 @@ def rise_in(p):
     return (g.height(p, *p["hole"]) - g.height(p, *p["ball"])) / g.IN
 
 
+def across(p):
+    """The slope across the line of a putt, rise per meter, as the mean of five spots on the way."""
+    (x, y), dx, dy = p["ball"], p["hole"][0] - p["ball"][0], p["hole"][1] - p["ball"][1]
+    spots = [g.slope(p, x + t * dx, y + t * dy) for t in (0.1, 0.3, 0.5, 0.7, 0.9)]
+    return sum((gx * dy - gy * dx) / math.hypot(dx, dy) for gx, gy in spots) / 5
+
+
 def putt_words(p, ft):
     rise = rise_in(p)
     inches = half_up(abs(rise))
+    level = "Sidehill" if abs(across(p)) >= 0.01 else "Flat"
     return {
         "length": f"{ft} ft",
-        "rise": f"{'▲' if rise > 0 else '▼'} {inches} in" if inches else "Flat",
-        "said": f"{'Uphill' if rise > 0 else 'Downhill'} {inches} {'inch' if inches == 1 else 'inches'}" if inches else "Flat",
+        "rise": f"{'▲' if rise > 0 else '▼'} {inches} in" if inches else level,
+        "said": f"{'Uphill' if rise > 0 else 'Downhill'} {inches} {'inch' if inches == 1 else 'inches'}" if inches else level,
     }
 
 

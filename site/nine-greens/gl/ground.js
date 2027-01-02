@@ -5,8 +5,7 @@
 // slightly twisted sheet. On the green each square is four triangles that meet in its middle and follow it to
 // millimeters. Other squares are two. Both share the sides, so no gap opens.
 import { height } from "../greens.js";
-import { STEEPER } from "../camera.js";
-import { mix } from "./camera.js";
+import { STEEPER, mix, smooth } from "../camera.js";
 
 export const FLOATS = 4; // of a point: x, y, height as drawn, and the slope both ways in two halves
 const CLOSE = [2, 5, 10], FAR = [18, 34, 60, 120, 280, 900]; // meters past the edge of the survey: rings with a point for each on the edge, and with one for six
@@ -15,7 +14,6 @@ const REACH = { near: 0.625, far: 2.5 }; // meters: how far from an edge the mas
 export const MASK = 512; // points to a side
 const FAR_BOX = 170; // meters from the middle of the green to the side of the far mask
 
-export const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
 /** Lowest and highest point of the green, meters. */
 export function levelsOf(hole) {
