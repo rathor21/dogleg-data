@@ -7,8 +7,9 @@ import { PEOPLE } from "../people.js";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const page = read("../index.html"), famous = JSON.parse(read("../data/famous.json")).putts;
-// The page with its tags, for alt and meta text, then without them, for words split by a tag.
-const words = `${page}\n${page.split("<").map((part) => part.slice(part.indexOf(">") + 1)).join("")}`.replace(/&#39;|&rsquo;|’/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ");
+// The page with its tags, for alt and meta text. Then its text alone, run together for a word split by a tag, and spaced for two blocks side by side.
+const text = page.split("<").map((part) => part.slice(part.indexOf(">") + 1));
+const words = [page, text.join(""), text.join(" ")].join("\n").replace(/&#39;|&rsquo;|’/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ");
 const named = (name) => new RegExp(`(?<![\\w-])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-])`).test(words);
 
 test("the page names no golfer a level can match, and nobody who holed a famous putt", () => {
