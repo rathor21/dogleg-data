@@ -65,41 +65,65 @@ def measure(h, ball, hole):
     return rise / IN, 100 * side / (n + 1), 100 * rise / L, top
 
 
-def place(h, ft, mode, kind, seed):
-    """The liveliest of a dozen fair putts of this length, uphill, downhill or across. None if the green has none."""
-    rnd = random.Random(f"{h['course']} {h['number']} {mode} {ft} {kind} {seed}")
-    near, line = RULES[mode]
+def fair_spots(h, ball, hole, near):
+    """Ball and hole on the green and far enough from its edge, and no more than `near` percent of slope around the hole."""
+    if not g.on_green(h, *hole) or not g.on_green(h, *ball) or steep(h, *hole) > near:
+        return False
+    if edge(h["green"], *hole) < EDGE[0] or edge(h["green"], *ball) < EDGE[1]:
+        return False
+    x, y = hole
+    return all(steep(h, x + r * math.cos(k * math.pi / 8), y + r * math.sin(k * math.pi / 8)) <= near for r in (0.3, 0.6, 0.9) for k in range(16))
+
+
+def liveliness(m, kind):
+    """Percent of slope along a putt that goes up or down, across any other. None if what measure() gave is not of this kind."""
+    rise, side, along, _ = m
+    if kind and not (rise >= 2.2 if kind == "up" else rise <= -2.2 if kind == "down" else abs(side) >= 1.1):
+        return None
+    return abs(along) if kind in ("up", "down") else abs(side)
+
+
+def line_in(h, ball, hole, stimp, cup=1):
+    """The start of a putt that goes in, turned less than 18 degrees from the hole. None if there is none."""
+    try:
+        v = g.solve(h, ball, hole, stimp, cup)
+    except ValueError:
+        return None
+    turn = math.atan2(v[1], v[0]) - math.atan2(hole[1] - ball[1], hole[0] - ball[0])
+    turn = abs((turn + math.pi) % (2 * math.pi) - math.pi)
+    return v if turn < math.radians(18) and g.roll(h, ball, v, hole, stimp, cup)["holed"] else None
+
+
+def spots(h, ft, rnd):
+    """TRIES random putts of this length, [ball, hole], anywhere around the green."""
     xs, ys = zip(*h["green"])
-    found = []
     for _ in range(TRIES):
         x, y = rnd.uniform(min(xs), max(xs)), rnd.uniform(min(ys), max(ys))
         a = rnd.uniform(0, 2 * math.pi)
-        bx, by = x - ft * FT * math.cos(a), y - ft * FT * math.sin(a)
-        if not g.on_green(h, x, y) or not g.on_green(h, bx, by) or steep(h, x, y) > near:
+        yield [x - ft * FT * math.cos(a), y - ft * FT * math.sin(a)], [x, y]
+
+
+def millimeters(p):
+    return [round(v, 3) for v in p]
+
+
+def place(h, ft, mode, kind, seed):
+    """The liveliest of a dozen fair putts of this length, uphill, downhill or across. None if the green has none."""
+    near, line = RULES[mode]
+    found = []
+    for ball, hole in spots(h, ft, random.Random(f"{h['course']} {h['number']} {mode} {ft} {kind} {seed}")):
+        if not fair_spots(h, ball, hole, near):
             continue
-        if edge(h["green"], x, y) < EDGE[0] or edge(h["green"], bx, by) < EDGE[1]:
+        ball, hole = millimeters(ball), millimeters(hole)
+        m = measure(h, ball, hole)
+        life = liveliness(m, kind)
+        if m[3] > line or life is None:
             continue
-        ring = [(x + r * math.cos(k * math.pi / 8), y + r * math.sin(k * math.pi / 8)) for r in (0.3, 0.6, 0.9) for k in range(16)]
-        if max(steep(h, *p) for p in ring) > near:
-            continue
-        ball, hole = [round(bx, 3), round(by, 3)], [round(x, 3), round(y, 3)]
-        rise, side, along, top = measure(h, ball, hole)
-        if top > line:
-            continue
-        fits = rise >= 2.2 if kind == "up" else rise <= -2.2 if kind == "down" else abs(side) >= 1.1
-        if kind and not fits:
-            continue
-        found.append((abs(along) if kind in ("up", "down") else abs(side), ball, hole))
+        found.append((life, ball, hole))
         if len(found) >= ENOUGH:
             break
     for _, ball, hole in sorted(found, reverse=True):
-        try:
-            v = g.solve(h, ball, hole, g.STIMP[mode])
-        except ValueError:
-            continue
-        turn = math.atan2(v[1], v[0]) - math.atan2(hole[1] - ball[1], hole[0] - ball[0])
-        turn = abs((turn + math.pi) % (2 * math.pi) - math.pi)
-        if turn < math.radians(18) and g.roll(h, ball, v, hole, g.STIMP[mode])["holed"]:
+        if line_in(h, ball, hole, g.STIMP[mode]):
             return {"ball": ball, "hole": hole}
     return None
 

@@ -433,6 +433,8 @@ for (const q of [1, 4]) for (const many of [0, 1, 3, 7]) add(`the budget at leve
     await game.strike(h);
     await rolled(v);
   }
+  const wide = await v.page.$$eval("#card li", (all) => all.filter((li) => li.scrollWidth > li.clientWidth + 1).length);
+  if (wide) faults.push(`${wide} of the ${Math.max(1, many) + 1} players do not fit in the row with the score`);
   const key = `${q}, ${many} beside`;
   (report.budget ??= {})[key] = await costs(v, q, start, faults);
   faults.push(...v.errors);

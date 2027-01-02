@@ -351,8 +351,8 @@ function look(toward = null) {
   scene.show({ hole, ball, cup, major: mode === "major", plain: !set.colors, tint: tint(), heat, unit: set.aimUnit, rules: rules(), night: mode === "regular" && Boolean(hole.famous), toward });
 }
 
-/** In play the arrows keep moving, and so does a player on a walk, so frames keep coming. Otherwise one frame for each change. */
-function redraw() {
+/** In play the arrows keep moving, and so does a player on a walk, so frames keep coming. Otherwise one frame for each change. `now` draws the first one at once. */
+function redraw(now = false) {
   cancelAnimationFrame(frame);
   const net = set.grid && mode !== "major", moving = net && !still.matches;
   let last = 0;
@@ -366,7 +366,7 @@ function redraw() {
     }
     if (moving || walk.moving) frame = requestAnimationFrame(paint);
   };
-  if (moving) frame = requestAnimationFrame(paint);
+  if (moving && !now) frame = requestAnimationFrame(paint);
   else paint(0);
 }
 
@@ -405,6 +405,7 @@ function book(r, path, { a, m }, p) {
   // tally() counts how far a round got, never the score.
   const kind = free() || mode === "famous" ? mode : round.again ? "again" : day !== today ? "past" : mode, counts = !examples[mode] && !set.leaveOut;
   if (counts && strokes === 1 && !round.holes.length) tally("game", `${kind} start`);
+  if (counts && kind === "sudden" && daily && !round.holes.length) tally("feature", "todays-run"); // the start above counts any run
   if (counts && down && !out && round.holes.length < 9) tally("game", `${kind} ${round.holes.length + 1}`);
   if (down) {
     round.holes.push({ ...first, n: Math.min(MOST, strokes + (gimme ? 1 : 0)) });
