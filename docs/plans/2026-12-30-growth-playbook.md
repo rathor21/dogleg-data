@@ -2,6 +2,8 @@
 
 **Asked by:** Sunny, 2026-12-30. **Status:** the post cap waits for Sunny's comment on [issue 46](https://github.com/rathor21/dogleg-data/issues/46), the merge and a relay deploy. The outreach waits for Sunny to send it.
 
+**Changed 2027-01-02:** Sunny took the limits off. Posts, replies and links have no cap, and agents send outreach email and listings. [publisher.md](../agents/org/publisher.md) and [studio.md](../agents/org/studio.md) win wherever this page disagrees. The evidence below still stands, and so does what we do not do, but for the email line.
+
 **Added 2027-01-02:** ranking race videos, two a day for ten posts. See [the plan](2027-01-02-ranking-races.md).
 
 ## Where we start (read 2026-12-30)

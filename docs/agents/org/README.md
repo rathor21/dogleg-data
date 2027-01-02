@@ -1,8 +1,10 @@
 # Dogleg Data agent org
 
-Four cloud scheduled tasks build and run doglegdata.com with no standing time from Sunny. This folder holds their charters. Each task reads this file and its own charter at the start of every run.
+Five cloud scheduled tasks build, run and market doglegdata.com with no standing time from Sunny. This folder holds their charters. Each task reads this file and its own charter at the start of every run.
 
 The decisions behind every rule here live on the map, [Map: Dogleg Data agent org](https://github.com/rathor21/dogleg-data/issues/39). A charter that disagrees with a closed map ticket loses. Four changes since. On 2026-12-23 Sunny added comments on posts by people who have not engaged us, which [issue 46](https://github.com/rathor21/dogleg-data/issues/46) had ruled out. Agents write them and a person sends them. On 2026-12-30 Sunny gave replies to people who engage first their own cap of 10 a day, apart from the posts, and let a reply be a joke as well as a fact or a link. The rest of issue 46 stands. On 2027-01-02 Sunny let the agents run [swarms](../engineering-skills.md#swarms), which [issue 52](https://github.com/rathor21/dogleg-data/issues/52) had held to one subagent at a time and five a run. The same day Sunny took off the rest of issue 52's limits on usage and helpers: the 0.60 and 0.90 caps, the game director's 0.50, the sweep, the shed order, and the count of subagents. Its kill switch, its ledger and its five attempts at the judge bar stand. Change a rule through a PR under the gate-edit rule: before-and-after evidence, and a line in [Gate changelog](https://github.com/rathor21/dogleg-data/issues/64) when it touches the gate.
+
+**Marketing, 2027-01-02.** Sunny took the limits off the publisher and made it the marketing director: no cap on posts, replies or links, no fixed slots, outreach email from sunny@doglegdata.com, and listings and communities. This replaces the caps, the one-reply rule and "no agent emails anyone" in issue 46 and after. The [studio](studio.md) joined the same day, as a fifth task, to do the outreach and make the material. What X and the law do not allow still holds, and [publisher.md](publisher.md#what-holds-and-why) lists it.
 
 ## Who does what
 
@@ -11,7 +13,8 @@ The decisions behind every rule here live on the map, [Map: Dogleg Data agent or
 | Conductor | [conductor.md](conductor.md) | Hourly, plus on each merge to main | Picks the top ready issue, plans, directs the build crew, opens PRs | Merges, posts to X, requests repo access |
 | Evaluator | [evaluator.md](evaluator.md) | On PRs to main, plus hourly | Done contracts, the holdout set, the gate, merges, the soak live check, promotion, reverts, audits, the gate changelog | Builds features |
 | Game director | [director.md](director.md) | Every three hours | The plan for Nine Greens, the game queue, game studies, design reviews | Builds for main, merges, posts to X, blocks the gate |
-| Publisher | [publisher.md](publisher.md) | Three times a day | X posts and replies through the relay, comments for Sunny to send, post metrics, the Monday scoreboard, the backlog order, LinkedIn drafts for Sunny, playbook pruning | Edits site code |
+| Publisher, the marketing director | [publisher.md](publisher.md) | Every two hours, 07:20 to 23:20 | The campaign for Nine Greens, everything on X, feature launches, comments for Sunny to send, the numbers, and the [slow jobs](scoreboard.md): the Monday scoreboard, the backlog order, LinkedIn drafts, playbook pruning | Edits site code, scripts a browser on X |
+| Studio | [studio.md](studio.md) | Four times a day | Outreach email, listings, posts for Sunny to put up, clips, copy and pictures, scouting | Posts to X, makes accounts, edits site code, merges |
 
 The conductor runs as many of its crew as the work needs, side by side when they share no file, by the rules in [Swarms](../engineering-skills.md#swarms). Their briefs sit in [crew/](crew/): researcher, builder, writer, artist, search specialist.
 
@@ -21,13 +24,13 @@ This table is the one place that names a model. A subagent's row is the `model` 
 
 | Role | Model |
 |---|---|
-| Conductor, evaluator, game director | Opus 5.6 |
-| Builder, artist | Opus 5.6 (`opus`) |
-| Researcher, writer, search specialist, scoreboard writer, post judge, comment judge | Sonnet 5.5 (`sonnet`) |
+| Conductor, evaluator, game director, studio | Opus 5.6 |
+| Builder, artist, copywriter, motion | Opus 5.6 (`opus`) |
+| Researcher, scout, writer, search specialist, scoreboard writer, post judge, comment judge | Sonnet 5.5 (`sonnet`) |
 | Judge | Sonnet 5.5 (`sonnet`). Changing it is a gate edit: rescore shipped tools first. |
 | Publisher | Opus 5.6. It writes every X post and comment. |
 
-The four tasks' own models are set in their cloud task configs. Change the config and this table together.
+The five tasks' own models are set in their cloud task configs. Change the config and this table together.
 
 ## The game comes first
 
@@ -48,14 +51,18 @@ The game director joined on 2027-01-02, by Sunny's order. It adds a fourth task 
 | Game plan | Body of the open `org:control` issue `Nine Greens: the plan` | 60 lines | The game director; the publisher comments with the day's counts |
 | Post queue | `docs/agents/post-queue.jsonl` on main, append only | | The writer, through the tool's PR |
 | Post log | [Post log](https://github.com/rathor21/dogleg-data/issues/70), one comment per post | | The publisher |
-| Comments to send | The open `org:control` issue with that title, body rewritten in place by `scripts/org/engage.mjs` | 10 waiting, 24 hours each | The publisher |
+| Comments to send | The open `org:control` issue with that title, body rewritten in place by `scripts/org/engage.mjs` | 24 hours each | The publisher |
+| Campaign | Body of the open `org:control` issue `Nine Greens: the campaign` | 80 lines | The publisher; the studio writes its own part |
+| Outreach targets | [outreach-targets.json](../outreach-targets.json) on main | No email addresses | The studio, by PR |
+| Outreach log | [Outreach log](https://github.com/rathor21/dogleg-data/issues/341), one comment per action | | `scripts/org/outreach.mjs` |
+| Posts for Sunny | Body of [issue 246](https://github.com/rathor21/dogleg-data/issues/246), rewritten in place | 8 waiting | The studio |
 
 No state file changes on main outside a PR. The ledger and the post log live in issues for that reason.
 
 ## Labels
 
 - One issue per tool moves through `stage:spec` → `stage:contract` → `stage:build` → `stage:review` → `stage:unlisted` → `stage:live`. Add the new stage label and remove the old one in the same edit.
-- `ready-for-agent`: backlog work any agent may take. `ready-for-human`: waits on Sunny (LinkedIn drafts, comments to send).
+- `ready-for-agent`: backlog work any agent may take. `ready-for-human`: waits on Sunny (LinkedIn drafts, comments to send, posts to put up).
 - `game` with `ready-for-agent`: work on a live game, filed by the rules in [Game issues](#game-issues).
 - `shelved`: the tool missed the judge bar five times. The publisher's weekly review may bring it back.
 - `org:paused` on Org control stops every task. `org:control` marks the org's own issues.
@@ -100,7 +107,7 @@ Before you launch helpers or a judge, call `node scripts/org/usage.mjs`. A stop 
 - **Design.** `.impeccable.md` is the source of truth for every tool, analysis and other page: one question, one answer and one picture on the first screen, at most 12 controls there, no text under 14px, handicaps 0 to 30. Pages use the shared parts shown in `docs/design/parts.html`. Tools carry no generated art.
 - **Standing content rules.** Art of a real place must look like the real place: generate from scratch and fit the camera to the art. Never name anyone who tested a tool before it went public, or say that they did. Benoit's data stays out.
 - **Prose** follows Sunny's stop-slop rules: no em dashes, no words ending in -ly used as adverbs, active voice, plain statements, no throat-clearing.
-- **Pings** go through the `PushNotification` tool, one line under 200 characters that ends with the full link to the issue to open, `https://github.com/rathor21/dogleg-data/issues/<n>`. An issue number alone gives Sunny nothing to tap on a phone. Only four events ping Sunny: a LinkedIn draft is ready, comments are ready to send, an automatic pause fired, and the Monday scoreboard.
+- **Pings** go through the `PushNotification` tool, one line under 200 characters that ends with the full link to the issue to open, `https://github.com/rathor21/dogleg-data/issues/<n>`. An issue number alone gives Sunny nothing to tap on a phone. Comments to send link to their own page, https://relay.doglegdata.com/send. Only five events ping Sunny: a LinkedIn draft is ready, comments are ready to send, a post is ready to put up, an automatic pause fired, and the Monday scoreboard.
 - **One tool in flight.** A tool is in flight from `stage:spec` through `stage:review`. Once the evaluator merges it and moves it to `stage:unlisted`, the conductor starts the next tool while the 4-hour soak runs. A revert or failed soak check on a shipped tool jumps ahead of new work. Small fixes to shipped pages may run between stages.
 - **Notes expire.** An item you carry from one run to the next in your Org state lines ends with the day somebody last checked it: `(checked 2027-01-02)`. At 7 days, check it again and write the new date, or delete it. An item you have no way to check, or one that waits for Sunny, moves to an open `ready-for-human` issue, and your lines keep its number alone. "Carried over, not rechecked" is no longer a state. Give an undated item today's check or today's move on your next run. Sunny's standing orders do not expire.
 - **Usage.** No budget (Sunny, 2027-01-02). Run at full speed and waste nothing. Work stops only when the plan's own limit is reached or paid overage is in use, since overage bills Sunny beyond the plan. Neither sets `org:paused`: the run ends, and the next one tries again, so work picks up by itself when the plan's window resets.
