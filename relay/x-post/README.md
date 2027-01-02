@@ -73,11 +73,11 @@ The Worker sends the file to X in 4 MB chunks, waits up to two minutes for X to 
 { "in_reply_to": "2134450704039240062", "text": "Source: the 004 results CSV." }
 ```
 
-The Worker reads the target post from X and replies only when another account wrote it and it replies to, quotes or mentions @doglegdata. It replies once to each post and once to each person per UTC day. A reply counts toward its own daily cap and never costs a post. A reply with a link counts toward the link cap, which posts share. Replies take text only. A reply returns 201 with `id`, `url` and `in_reply_to`. In dry run the Worker checks the text and the caps, skips the call to X, and answers `"engagement": "unchecked"`.
+The Worker reads the target post from X and replies when another account wrote it and it replies to, quotes or mentions @doglegdata. It also adds one reply under an original post of our own, such as the link to the game under a ranking race, and never under a reply of our own. It replies once to each post and once to each other person per UTC day. A reply counts toward its own daily cap and never costs a post. A reply with a link counts toward the link cap, which posts share, but for one under our own post: the post cap already limits those. `"own_replies": true` in `/health` says the deployed relay can do this. Replies take text only. A reply returns 201 with `id`, `url` and `in_reply_to`. In dry run the Worker checks the text and the caps, skips the call to X, and answers `"engagement": "unchecked"`.
 
 | Status | Meaning |
 |---|---|
-| 403 | The target did not engage @doglegdata first, or @doglegdata wrote it |
+| 403 | The target did not engage @doglegdata first, or is a reply by @doglegdata |
 | 409 | The relay replied to this post already |
 | 422 | Bad `in_reply_to`, a text rule broken, or X found no such post |
 | 429 | Daily cap reached, or the relay replied to this person today |

@@ -115,11 +115,14 @@ describe("policy", () => {
     assert.equal(checkEngagement(mention, {}, me).ok, true);
   });
 
-  it("refuses a cold post and the account's own post", () => {
+  it("accepts the account's own original post, and refuses a cold post and its own reply", () => {
     const me = { id: "42", username: "doglegdata" };
     assert.match(checkEngagement({ id: "903", author_id: "7" }, {}, me).error, /did not reply to/);
     const own = { id: "904", author_id: "42", in_reply_to_user_id: "42" };
-    assert.match(checkEngagement(own, {}, me).error, /own post/);
+    assert.match(checkEngagement(own, {}, me).error, /own reply/);
+    const quoted = { id: "905", author_id: "42", referenced_tweets: [{ type: "replied_to", id: "1" }] };
+    assert.match(checkEngagement(quoted, {}, me).error, /own reply/);
+    assert.deepEqual(checkEngagement({ id: "906", author_id: "42" }, {}, me), { ok: true, own: true, authorId: "42" });
     assert.equal(checkEngagement(undefined, {}, me).ok, false);
   });
 });
@@ -193,6 +196,9 @@ describe("worker", () => {
       901: { id: "901", author_id: "7", entities: { mentions: [{ username: "doglegdata" }] } },
       902: { id: "902", author_id: "8", in_reply_to_user_id: "42" },
       903: { id: "903", author_id: "9", text: "a cold post" },
+      910: { id: "910", author_id: "42", text: "our race" },
+      911: { id: "911", author_id: "42", text: "our other race" },
+      912: { id: "912", author_id: "42", in_reply_to_user_id: "42", text: "our own reply" },
     };
     let nextId = 100;
     owned = {
@@ -363,6 +369,28 @@ describe("worker", () => {
       assert.equal(calls.length, 0);
       assert.equal((await (await send(env, "/health")).json()).video, true);
     });
+  });
+
+  it("adds one reply with a link under each of its own posts, and keeps the day's link", async () => {
+    const env = makeEnv({ DAILY_REPLY_CAP: "3" });
+    const reply = (id, text) => send(env, "/reply", { method: "POST", body: { in_reply_to: id, text } });
+    assert.equal((await reply("910", "Play: doglegdata.com/a")).status, 201);
+    assert.equal((await reply("911", "Play: doglegdata.com/b")).status, 201);
+    assert.equal((await reply("910", "Again: doglegdata.com/c")).status, 409);
+    assert.equal((await reply("912", "Chain: doglegdata.com/d")).status, 403);
+    assert.deepEqual((await (await send(env, "/health")).json()).today, { posts: 0, replies: 2, links: 0 });
+    assert.equal((await send(env, "/post", { method: "POST", body: { text: "Clip: doglegdata.com/e" } })).status, 201);
+    assert.equal((await reply("900", "No link here.")).status, 201, "somebody else can still be answered");
+    assert.equal((await reply("902", "Nor here.")).status, 429, "all three count toward the reply cap");
+  });
+
+  it("still holds a reply to somebody else to the day's one link", async () => {
+    const env = makeEnv();
+    assert.equal((await send(env, "/post", { method: "POST", body: { text: "Clip: doglegdata.com/e" } })).status, 201);
+    const response = await send(env, "/reply", { method: "POST", body: { in_reply_to: "900", text: "Source: doglegdata.com/f" } });
+    assert.equal(response.status, 429);
+    assert.match((await response.json()).error, /link/);
+    assert.equal(calls.filter((c) => c.path === "/2/tweets").length, 1);
   });
 
   it("stops at the daily post cap", async () => {
