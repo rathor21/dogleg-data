@@ -291,3 +291,16 @@ Issue #315 asked for applause, an "ohhh" and a murmur, and for the applause alon
 - **Loudness is set, not the peak.** Scaled by its loudest sample, one stray clap made size 2 quieter than size 1 in one test run. Each visit still bakes its own, and size 1 ran from 0.11 to 0.50 with YAMNet.
 - **What did not pass.** YAMNet called the murmur speech (0.61) and the "ohhh" a groan (0.29). The other called the murmur music (0.28) and the "ohhh" a sound effect (0.35), with groan at 0.02. Shouts mixed into the roar never raised cheering. The code for the murmur, the hush by the cup and the "ohhh" is at `4a5282d`, for someone who can listen.
 - `crowd-wav.mjs` writes each size to a WAV and prints its length, loudness and bands.
+
+## Today's run, 2027-01-02
+
+- Conductor, #319. The first run of Sudden Death each day is the same for everybody, so friends can talk about it. The evidence that this brings people back is weak: a search summary, and what Wordle does.
+- **One record, three facts about a run.** `daily` holds the day, the putts holed and whether it is over. The putts are not stored, since the day deals them. `nextRun()` in `sudden.js` picks the run in one place: a friend's, then today's while it waits, then any.
+- **Written at release** (principle: make operations idempotent). A putt is taken only when the record stands where that putt began. So a reload, a second tab or a page closed in mid-roll can repeat the write and change nothing.
+- **A fourth field, `before`**, the longest run ahead of this one. Without it a run taken up again at 5 compared itself with its own 5. It lost "New best!" and the medal it had won.
+- **A page follows a second tab** in today's run, as today's nine does. Else the tab left behind was free practice on the same putts.
+- **Three days can differ.** `day` is the nine on the page, `today` the day the page opened, and `runDay()` the clock of now. `today` does not move at midnight: a page reloads when it comes back into view with nothing under way, and else keeps the old day. Sudden Death asks the clock each time a run opens, so "Go again" after midnight gives the new day's run. Today's nine on such a page still counts for the old day, as before.
+- Runs opened from the page of an older nine now use today's greens, as How it works says. They used the older nine's.
+- The chip "Today's run" reached over the red tile on a phone and lost a corner behind it. The chips lie on top now, on every result.
+- Left: a friend a day ahead can send a link to tomorrow's run. It opens as a dare, and tomorrow the player has seen those putts. Keeping it as tomorrow's first try would need a second record, or take today's run away.
+- Not verified: a real phone, Safari, a screen reader, and whether anybody talks about it.
