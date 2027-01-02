@@ -46,6 +46,13 @@ describe("usage gate", () => {
     assert.equal(decide(info(0.91, 0.1, { weeklyInHours: 5 }), { now: NOW }).ok, false);
   });
 
+  it("stops the design lane at 0.50, and lifts it in the sweep", () => {
+    assert.equal(decide(info(0.2, 0.49), { now: NOW, lane: "design" }).ok, true);
+    assert.equal(decide(info(0.2, 0.5), { now: NOW, lane: "design" }).code, 3);
+    assert.equal(decide(info(0.5, 0.2), { now: NOW, lane: "design" }).code, 3);
+    assert.equal(decide(info(0.7, 0.7, { weeklyInHours: 5 }), { now: NOW, lane: "design" }).ok, true);
+  });
+
   it("lets the protect lane run to 0.90 at any time", () => {
     assert.equal(decide(info(0.8, 0.8), { now: NOW, lane: "protect" }).ok, true);
     assert.equal(decide(info(0.9, 0.1), { now: NOW, lane: "protect" }).ok, false);

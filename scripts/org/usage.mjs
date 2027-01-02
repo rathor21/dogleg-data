@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Usage gate for the Dogleg Data agent org.
 //
-//   node scripts/org/usage.mjs [--lane work|protect] [--event-file <path>]
+//   node scripts/org/usage.mjs [--lane work|design|protect] [--event-file <path>]
 //
 // Reads the plan's rate-limit event from a tiny headless call, applies the
 // caps from "Budget rules and kill switch" (issue 52), prints one JSON line,
@@ -10,6 +10,8 @@
 // Caps: both the 5-hour and 7-day windows under 0.60. In the 6 hours before
 // the 7-day reset, both rise to 0.90 (the sweep). The "protect" lane (the
 // evaluator's live checks and reverts) may run up to 0.90 at any time.
+// The "design" lane (the game director) stops at 0.50, so a plan never uses up
+// the room to build it. It rises with the sweep like the others.
 // Paid overage in use is always a stop.
 
 import { spawnSync } from "node:child_process";
@@ -17,6 +19,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 export const WORK_CAP = 0.6;
+export const DESIGN_CAP = 0.5;
 export const SWEEP_CAP = 0.9;
 export const SWEEP_HOURS = 6;
 
@@ -51,7 +54,7 @@ export function decide(info, { now = Date.now(), lane = "work" } = {}) {
   const weeklyReset = Number(windows.seven_day?.resetsAt ?? 0) * 1000;
   const hoursToWeeklyReset = weeklyReset ? (weeklyReset - now) / 3_600_000 : null;
   const sweep = hoursToWeeklyReset !== null && hoursToWeeklyReset >= 0 && hoursToWeeklyReset <= SWEEP_HOURS;
-  const cap = lane === "protect" || sweep ? SWEEP_CAP : WORK_CAP;
+  const cap = lane === "protect" || sweep ? SWEEP_CAP : lane === "design" ? DESIGN_CAP : WORK_CAP;
 
   const reading = {
     five_hour: fiveHour,

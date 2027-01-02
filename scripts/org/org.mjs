@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Start-of-run and end-of-run steps every Dogleg Data agent runs.
 //
-//   node scripts/org/org.mjs preflight <agent> [--lane work|protect]
+//   node scripts/org/org.mjs preflight <agent> [--lane work|design|protect]
 //       Reads the kill switch on "Org control" and the usage gate. Prints one
 //       JSON line and saves it for the ledger. Exit 0: go. Exit 3: stop
 //       (paused or over the cap). Exit 2: a read failed, so stop. Exit 4:
@@ -33,7 +33,8 @@
 // The repo is public, so anyone can comment or open a PR. Every command here
 // reads only comments by OWNER, the account the agents write as.
 //
-// Agents: conductor, evaluator, publisher.
+// Agents: conductor, evaluator, publisher, director. The director's lane is
+// design unless it names another.
 
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -48,7 +49,7 @@ export const CONTROL_ISSUE = 63;
 export const LEDGER_ISSUE = 69;
 export const POST_LOG_ISSUE = 70;
 export const PAUSE_LABEL = "org:paused";
-const AGENTS = new Set(["conductor", "evaluator", "publisher"]);
+const AGENTS = new Set(["conductor", "evaluator", "publisher", "director"]);
 
 // The conductor has two triggers (hourly, and each merge to main), so two runs
 // can overlap. The first to claim works; the other stands aside. A claim is a
@@ -157,6 +158,10 @@ function readClaims(agent) {
   } catch (error) {
     return { error: error.message };
   }
+}
+
+export function defaultLane(agent) {
+  return agent === "director" ? "design" : "work";
 }
 
 function takeClaim(agent, usage) {
@@ -342,7 +347,7 @@ function main([command, agent, ...rest]) {
     return 2;
   }
   if (command === "preflight") {
-    const lane = rest.includes("--lane") ? rest[rest.indexOf("--lane") + 1] : "work";
+    const lane = rest.includes("--lane") ? rest[rest.indexOf("--lane") + 1] : defaultLane(agent);
     return preflight(agent, lane);
   }
   if (command === "ledger") return ledger(agent, rest.join(" ").trim() || "no summary given");
