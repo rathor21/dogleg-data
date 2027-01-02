@@ -34,6 +34,8 @@ import { lintProse } from "./prose.mjs";
 export const BENCHMARKS = ["engineeringolf"];
 const QUEUE = new URL("../../docs/agents/post-queue.jsonl", import.meta.url);
 
+const OWN_HOSTS = ["doglegdata.com", "www.doglegdata.com"];
+
 const NUMBER = /\d{1,3}(?:,\d{3})+(?:\.\d+)?(?!\d)|\d*\.\d+|\d+/g;
 export const GOLF_TERM = /(?<![\d.,])\d{1,2}[- ](?:irons?|woods?|putt(?:s|ed)?|holes?|handicap(?:s|pers?)?)\b|\bpar[- ]\d{1,2}s?\b(?!%|[.,]\d)/gi;
 
@@ -44,6 +46,9 @@ const SOURCE = /\b(?:Arccos|Shot Scope|TrackMan|Titleist|R&A|USGA|PGA|LPGA|Tour|
 const sourcesIn = (text) => [...text.matchAll(new RegExp(SOURCE, "gi"))].map((m) => m[0].toLowerCase());
 
 const linksIn = (text) => findLinks(text).map((link) => trimLink(link.raw));
+
+// The links in a text that go to our own site.
+export const ownLinks = (text) => linksIn(text).filter((link) => OWN_HOSTS.includes(findLinks(link)[0].host));
 
 // Signs are ignored: "3-5 ft" and "-5" look the same to a pattern.
 function numbersIn(text) {
