@@ -8,7 +8,7 @@ Written by the evaluator of the build session, 2026-12-31. Each check runs on an
 | `node eval/nine-greens/play.mjs` | plays the game by touch, mouse and keyboard and compares each putt with the model | 2 min |
 | `node eval/nine-greens/faults.mjs` | puts faults into a copy and runs the case that should see each | 3 min |
 | `node eval/nine-greens/speed.mjs --gate` | frame times at 4x slowdown, page weight, heap over four rounds | 1 min |
-| `node eval/nine-greens/green3d.mjs` | all 526 putts drawn and rolled on in 3D, slope colors, the hole's size, 26 cases, budget and parity | 20 min |
+| `node eval/nine-greens/green3d.mjs` | all 526 putts drawn and rolled on in 3D, slope colors, the hole's size, 26 cases, budget and parity. The budget cases roll one ball, and in a live match one, three and seven friends' beside it, with a control that has none. `--only budget --jobs 1` off a quiet machine | 20 min |
 | `node eval/nine-greens/play.mjs --view 3d` | the same rounds with the 3D view on screen. It counts the putts and fails under 90% in 3D | 3 min |
 | `node scripts/design/nine-greens-older-check.mjs` | from a result and from the games page to an older nine, and two of them played to the end (the conductor's, 2027-01-02) | 15 s |
 | `node scripts/design/nine-greens-group-check.mjs` | friends in one group: several browsers and the real score service on SQLite (the build session's, 2027-01-01) | 90 s |
@@ -16,7 +16,7 @@ Written by the evaluator of the build session, 2026-12-31. Each check runs on an
 | `node scripts/design/nine-greens-sudden-check.mjs` | Sudden Death by touch and by mouse on four screens, each putt against the model (the build session's, 2027-01-02). `--view 3d` for the 3D view | 40 s |
 | `node scripts/design/nine-greens-pass-check.mjs` | a match with one phone: whose turn, who wins each hole, the board, a rematch, a reload in the middle and the row of games on six screens (the swarm's, 2027-01-02). `--view 3d` for the 3D view | 2 min |
 | `FONTS_FROM=<folder> node scripts/design/nine-greens-live-check.mjs` | a live match between two browsers, one of three players with one gone silent, the score row for two to eight players on 14 screens, and no button without a server (the swarm's, 2027-01-02). `--server <port>` for the real server. The row needs `FONTS_FROM` | 2 min |
-| `node scripts/design/nine-greens-slopes-check.mjs` | the gauge, the parts on the green clear of each other on 11 screens, the maps, and the walk to the hole and back (the build session's, 2027-01-02) | 40 s |
+| `node scripts/design/nine-greens-slopes-check.mjs` | the gauge, the parts on the green clear of each other on 13 screens, the maps, and the walk to the hole and back (the build session's, 2027-01-02) | 40 s |
 | `node scripts/design/nine-greens-luck-check.mjs` | the same putts in two browsers stop within 1 mm of each other: two phones, 2D against 3D, and a phone against a laptop (the conductor's, 2027-01-02) | 40 s |
 | `FONTS_FROM=<folder> node scripts/design/nine-greens-word-check.mjs` | the red word covers neither the ball, the hole nor the last foot of the putt: a gimme, a short one, a miss on each side, a holed putt and Sudden Death on 13 screens, three of them in 3D too (the conductor's, 2027-01-02) | 80 s |
 | `node scripts/design/nine-greens-friend-check.mjs` | a round sent from one browser and played in another: the friend's ball on each hole, in 2D and in 3D, The Major, a famous putt, Sudden Death and links that somebody typed (the conductor's, 2027-01-02) | 50 s |

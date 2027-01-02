@@ -1,13 +1,14 @@
 // What a player of Nine Greens sees of the slope, and the walk to the hole.
 // Run it with: node scripts/design/nine-greens-slopes-check.mjs
-// It fails if the tile, the buttons or the small map on the green touch each other, or if the tile covers the flagpole, with our fonts or without them, or if the gauge is missing on a putt
-// that climbs or falls, or if the arrows on the green have no color, or if the walk does not reach the hole, hits a putt, or comes back to another view
+// It fails if the tile, the buttons or the small map on the green touch each other, or if the tile covers the flagpole, with our fonts or without them, or if the gauge has no arrows on a putt
+// that climbs or falls, or does not hold the inches, or if the arrows on the green have no color, or if the walk does not reach the hole, hits a putt, or comes back to another view
 // than the one it left, or if a thumb on the green on the way back strands the player, or if a match against a friend changes the size of the green after the first hole, or if the big map lacks its arrows, or if a short putt or a first visit offers the walk.
 
 import { countArrows, FEWEST_ARROWS } from "../org/arrows.mjs";
 import { openSite, siteText } from "./page-check.mjs";
 
-const SIZES = [[320, 568], [320, 640], [359, 641], [375, 553], [375, 667], [390, 664], [390, 844], [430, 932], [667, 375], [844, 390], [768, 1024], [1440, 900]];
+const SIZES = [[320, 568], [320, 640], [359, 641], [361, 700], [375, 553], [375, 667], [390, 664], [390, 844], [430, 932], [667, 375], [844, 390], [768, 1024], [1440, 900]];
+const WIDEST = ["45 ft", "▲ 30 in"]; // the widest tile a first putt of the calendar has
 const HOLES = 9, KEPT = { practiced: true };
 const site = await openSite(), { days } = JSON.parse(siteText("nine-greens/data/days.json"));
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -40,16 +41,25 @@ await Promise.all([0, 1, 2].map(async (lane) => {
         const shown = ["putt", "walk", "mini", "sound", "trophies"].filter((id) => el(id).checkVisibility({ visibilityProperty: true })).map((id) => ({ id, r: el(id).getBoundingClientRect() }));
         const hits = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom, touch = [];
         shown.forEach((a, i) => { for (const b of shown.slice(i + 1)) if (hits(a.r, b.r)) touch.push(`${a.id} on ${b.id}`); });
-        const walk = el("walk").getBoundingClientRect(), gauge = el("climb");
-        return { touch, pole: el("putt").getBoundingClientRect().right - (view.left + view.width / 2), ft: parseFloat(el("length").textContent), rise: el("rise").textContent, gauge: gauge.hidden ? 0 : gauge.querySelectorAll("[stroke]").length, wide: gauge.hidden ? null : gauge.querySelector("svg").getBoundingClientRect().width, word: gauge.textContent, walk: el("walk").hidden ? null : [walk.width, walk.height], FT, out: shown.filter(({ r }) => r.left < view.left || r.right > view.right || r.top < view.top || r.bottom > view.bottom).map(({ id }) => id), ball: [...shown].filter(({ id, r }) => id !== "putt" && r.bottom > view.top + view.height * 0.6 && r.left < view.left + view.width / 2 + 10 && r.right > view.left + view.width / 2 - 10).map(({ id }) => id) };
+        const walk = el("walk").getBoundingClientRect(), gauge = el("climb"), edge = gauge.getBoundingClientRect(), svg = gauge.querySelector("svg");
+        return { touch, pole: el("putt").getBoundingClientRect().right - (view.left + view.width / 2), ft: parseFloat(el("length").textContent), rise: el("rise").textContent, gauge: svg.querySelectorAll("[stroke]").length, wide: svg.getBoundingClientRect().width, word: el("steep").textContent, spills: [svg, el("rise"), el("steep")].filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect()).some((r) => r.left < edge.left || r.right > edge.right || r.top < edge.top || r.bottom > edge.bottom), walk: el("walk").hidden ? null : [walk.width, walk.height], FT, out: shown.filter(({ r }) => r.left < view.left || r.right > view.right || r.top < view.top || r.bottom > view.bottom).map(({ id }) => id), ball: [...shown].filter(({ id, r }) => id !== "putt" && r.bottom > view.top + view.height * 0.6 && r.left < view.left + view.width / 2 + 10 && r.right > view.left + view.width / 2 - 10).map(({ id }) => id) };
       });
       for (const id of seen.out) say(`${id} leaves the green`);
       for (const id of seen.ball) say(`${id} lies over the ball`);
       for (const what of seen.touch) say(what);
       if (seen.pole > -2) say(`the tile ends ${Math.round(seen.pole)} px past the flagpole`);
       if (/[▲▼]/.test(seen.rise) !== seen.gauge > 0 || (seen.gauge && (!seen.word || seen.wide < 40))) say(`"${seen.rise}" has a gauge of ${seen.gauge} arrows, "${seen.word}", ${seen.wide} px wide`);
+      if (seen.spills) say(`"${seen.rise}" is not inside the gauge`);
       if ((seen.ft >= 10) !== Boolean(seen.walk)) say(`a putt of ${seen.ft} ft ${seen.walk ? "offers" : "lacks"} the walk`);
       if (seen.walk && Math.min(...seen.walk) < 44) say(`the button of the walk is ${seen.walk.join(" x ")} px`);
+    }
+    // The widest tile of the calendar is clear of the flagpole too.
+    if (n === 1) for (const [width, height] of SIZES) {
+      states++;
+      await page.setViewport({ width, height });
+      await pause(160);
+      const past = await page.evaluate(([ft, rise]) => { const el = (id) => document.getElementById(id), v = el("view").getBoundingClientRect(); el("length").textContent = ft; el("rise").textContent = rise; return el("putt").getBoundingClientRect().right - (v.left + v.width / 2); }, WIDEST);
+      if (past > -2) site.problems.push(`${width} x ${height}: a tile of "${WIDEST.join(" ")}" ends ${Math.round(past)} px past the flagpole`);
     }
     // The big map and the picture from the side, on a phone.
     await page.setViewport({ width: 390, height: 664 });

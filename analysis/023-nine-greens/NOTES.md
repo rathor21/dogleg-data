@@ -345,3 +345,13 @@ Issue #315 asked for applause, an "ohhh" and a murmur, and for the applause alon
 - The case is `crowd` in `nine-greens-live-check.mjs` and takes 5 seconds. It needs the real fonts.
 - **First wrong step:** the row was sized for a match of four, and tried only upright.
 - Not verified: a real phone.
+
+## A live match: friends' balls in 3D (#333, 2027-01-02)
+
+- The gate failed because each friend's ball was a draw call of its own: 15 or 16 with seven friends, and 12 is the limit. New memory rose with each friend too. The budget cases rolled one ball, so they never saw it.
+- **First wrong step:** the 3D view drew the balls one by one, with a new color list for each ball on each frame. Now `beside.js` draws them on the canvas over the 3D green, by its camera. A frame takes 8 or 9 draws for any number of friends.
+- A heap sample named the rest. At level 4 a roll has about 40 frames on this machine, so its code is never compiled and every fraction takes new memory: the work for each ball is in whole numbers. `roomFor()` made 9 MB for each call over the green. Friends' strikes were worked out in the middle of a roll.
+- New memory a frame, in KB, median of 3 runs alone, no friend, one and seven. Level 1: 2.0, 3.5, 3.5 now, and 2.0, 3.8, 6.6 before. Level 4: 3.7, 5.6, 5.7 now. Before, the 9 MB landed in some runs at level 4, so those read from 4 to 93 and say little.
+- The `?fps=1` meter no longer prints during a roll, since its own lists were counted. That part is no gain of the game: one ball on main reads 4.3 KB at level 1 and 7.1 at level 4, and 4.2 and 5.4 with this meter. This branch reads 3.7 and 5.3.
+- Principles that decided it: explain-the-number (the series by frame showed bursts and no rise) and fix-root-causes.
+- Not verified: a real phone.
