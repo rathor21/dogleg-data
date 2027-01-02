@@ -4,7 +4,7 @@ import test from "node:test";
 import { nextGame } from "../../assets/js/today.js";
 import { START, demoAt } from "../demo.js";
 import { RULES } from "../greens.js";
-import { dayLine, gameState, pastNine } from "../view.js";
+import { dayLine, gameState, moreGames, pastNine } from "../view.js";
 
 const view = { height: 230, L: 2.44, rules: RULES.at(-1) }, loop = Array.from({ length: 320 }, (_, i) => demoAt(i * 10, view));
 
@@ -36,9 +36,11 @@ test("each game says what a tap does or how it went", () => {
 });
 
 test("the line over the next games counts the day", () => {
-  assert.equal(dayLine({ left: 2, of: 3, opened: true }), "<b>1 of 3 played.</b> The Major is open.");
-  assert.equal(dayLine({ left: 2, of: 3 }), "<b>1 of 3 played.</b> 2 to go.");
-  assert.equal(dayLine({ left: 1, of: 3 }), "<b>2 of 3 played.</b> One to go.");
+  assert.equal(dayLine({ left: 2, of: 3, opened: true }), "<b>1 of 3 played.</b> You opened The Major.");
+  assert.equal(dayLine({ left: 2, of: 3 }), "<b>1 of 3 played.</b>");
+  assert.equal(dayLine({ left: 2, of: 3, locked: true }), "<b>1 of 3 played.</b> Today's nine opens The Major.");
+  assert.equal(dayLine({ left: 1, of: 3 }), "<b>2 of 3 played.</b>");
+  assert.deepEqual([2, 1].map(moreGames), ["2 more games today", "1 more game today"]);
   assert.equal(dayLine({ left: 0, of: 3, putts: 38 }), "<b>All 3 played today:</b> 38 putts.");
   assert.equal(pastNine("20270101", "20270102"), "Yesterday's nine");
   assert.equal(pastNine("20261231", "20270102"), "Thursday's nine");

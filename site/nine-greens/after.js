@@ -5,7 +5,7 @@ import { likeLine, matchLine, playedLike } from "./people.js";
 import { PLACES } from "./places.js";
 import { TINTS, badges, missFeet, newBadges, nextColorLine, stats, streakLine } from "./record.js";
 import { setShare } from "./share.js";
-import { crowd, duel, rarest, tomorrowLine } from "./versus.js";
+import { crowd, duel, comeBack, rarest } from "./versus.js";
 import * as V from "./view.js";
 
 const $ = (id) => document.getElementById(id);
@@ -94,11 +94,13 @@ export function showField(round, { day, waiting, leaveOut, sent, named }) {
 
 const dayOf = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
 
-/** Tomorrow's course, or tomorrow's famous putt, and the time left. Past midnight the new one is the news. */
+/** The card that says to come back: a new course every day, tomorrow's and the time left. After a famous putt it is tomorrow's putt. Past midnight it opens the new one. */
 export function tick({ calendar, rows, today, mode }) {
   const now = new Date(), next = dayEntry(calendar, dayOf(new Date(+today.slice(0, 4), today.slice(4, 6) - 1, +today.slice(6) + 1)));
-  const putt = mode === "famous" ? rows.get(next?.famous) : null, what = putt ? { course: `${putt.player}, ${putt.year} ${putt.event}` } : next;
-  $("tomorrow").innerHTML = dayOf(now) > today ? `The new ${putt ? "putt" : "nine"} is open. <a href="./${putt ? "?m=famous" : ""}">Play it</a>` : V.keep(tomorrowLine(what, putt ? "" : PLACES[next?.course], now));
+  const putt = mode === "famous" ? rows.get(next?.famous) : null, open = dayOf(now) > today, { head, what, where, left } = comeBack({ entry: next, place: PLACES[next?.course], putt, now, open });
+  const html = `<h2>${head}</h2>` + (open ? `<a class="btn is-pink" href="./${putt ? "?m=famous" : ""}">Play it now</a>`
+    : `<p>${what ? `<b>${what}</b>` : ""}${where ? `<span>${where}</span>` : ""}</p><p class="opens"><b class="tile">${left}</b><span>until it opens</span></p>`);
+  if (html !== $("tomorrow").innerHTML) $("tomorrow").innerHTML = html; // the same button keeps the keyboard's place
 }
 
 // In the order they are offered.
@@ -129,10 +131,10 @@ export function showNext({ memory, calendar, rows, mode, day, today, example, ne
   const all = Object.keys(GAMES).filter((m) => m !== "famous" || putt), todo = all.filter((m) => memory.done(today, m) === null), past = todo.length ? null : catchUp(memory, calendar, today);
   const links = next.map((m) => `<a href="${GAMES[m][1]}"${now ? ` data-mode="${m}"` : ""}><b>${GAMES[m][0]}</b><span>${about[m]}</span></a>`);
   if (past) links.push(`<a href="?d=${past.day}"><b>${V.pastNine(past.day, today)}</b><span>${past.course}, for fun</span></a>`);
-  if (now) links.push('<a href="?m=sudden" data-mode="sudden"><b>Sudden Death</b><span>Miss and you\'re out</span></a>'); // as often as the player likes, so it is always there
-  const line = now ? V.keep(V.dayLine({ left: todo.length, of: all.length, opened: mode === "regular" && todo.includes("major"), putts: sum(all.map((m) => memory.done(today, m) ?? 0)) })) : "";
+  if (now) links.push('<a href="?m=sudden" data-mode="sudden"><b>Sudden Death</b><span>As often as you like</span></a>'); // the heading counts the games of the day, and this one has no day
+  const line = now ? V.keep(V.dayLine({ left: todo.length, of: all.length, opened: mode === "regular" && todo.includes("major"), locked: todo.includes("major") && !open.major, putts: sum(all.map((m) => memory.done(today, m) ?? 0)) })) : "";
   const pips = now ? `<span class="pips" aria-hidden="true">${all.map((m) => `<i${todo.includes(m) ? "" : ' class="is-done"'}></i>`).join("")}</span>` : "";
-  const html = (line && `<p>${pips}<span>${line}</span></p>`) + links.join("");
+  const html = (now && todo.length ? `<h2>${V.moreGames(todo.length)}</h2>` : "") + (line && `<p>${pips}<span>${line}</span></p>`) + links.join("");
   $("other-day").classList.toggle("is-spare", Boolean(past)); // the button above goes there
   if (html !== $("onward").innerHTML) fill("onward", html); // the same buttons keep the keyboard's place
   $("again").hidden = example;

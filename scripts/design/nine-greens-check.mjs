@@ -4,6 +4,7 @@
 // starts below the first screen, or if the source line leaves the screen of a phone held sideways, or if the story of any famous putt moves the rows under it, or if the story of an old putt calls it today's,
 // or if a name or a state runs past its button in the row of games, with our fonts or without them, or if that row starts below the first screen of a phone held sideways,
 // or if the first heading of a phone leaves the screen when the web fonts do not load, or takes two rows when they do. On a phone it also opens the maps, goes back to the putt, and holes a putt to tap on to the next.
+// After a nine, the words of the games on offer must fit their buttons.
 // After that putt "Next hole" must sit on the green and on the screen, at every size.
 // The words over the green change with the day, so it sets the browser's clock: the rows are measured on a Saturday and on a weekday, and the first putt on every course.
 
@@ -126,6 +127,31 @@ for (const [width, height] of SIDEWAYS) {
   const { row, green } = await sideways.evaluate(() => ({ row: document.getElementById("modes").getBoundingClientRect().top, green: Math.max(...["play", "first"].map((id) => document.getElementById(id).getBoundingClientRect().bottom)) }));
   if (row > height || row > green + 12) site.problems.push(`${width} x ${height}, the first putt: the row of games starts at ${Math.round(row)} px, and the green and the words beside it end at ${Math.round(green)}`);
 }
+
+// After today's nine, with the others still to play: the words of each game offered stay clear of its arrow and its edge, and no button grows past three rows of words.
+await each(DAYS, async ({ course, date }) => {
+  const page = await site.open("nine-greens/", 390, async (fresh) => {
+    await onDay(date)(fresh);
+    await fresh.evaluateOnNewDocument((d) => localStorage.setItem("dd-nine-greens", JSON.stringify({ practiced: true, done: { [`${d}:regular`]: 18 }, list: [{ d, m: "regular", s: Array(9).fill(2), h: 18 }], rounds: { [`${d}:regular`]: { holes: Array(9).fill({ holed: false, x: 0.2, y: 0.4, n: 2 }), strokes: 0, ball: null, first: null, rules: 3 } } })), date);
+  });
+  await page.waitForSelector("#onward a");
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 330, 340, 350, 359, 360, 370, 380, 390, 430, 621, 820, 1024, 1440]) {
+    await page.setViewport({ width, height: 844 });
+    const { n, bad } = await page.evaluate(() => {
+      const links = [...document.querySelectorAll("#onward a")], bad = [];
+      for (const a of links) {
+        const box = a.getBoundingClientRect(), css = getComputedStyle(a), right = box.right - parseFloat(css.paddingRight) + 1;
+        for (const el of a.children) { const range = document.createRange(); range.selectNodeContents(el); if (range.getBoundingClientRect().right > right) bad.push(`"${el.textContent}" runs under its arrow`); }
+        if (box.height > 130) bad.push(`"${a.textContent}" is ${Math.round(box.height)} px tall`);
+      }
+      return { n: links.length, bad };
+    });
+    if (n !== 3) bad.push(`${n} games on offer, not 3`);
+    for (const what of bad) site.problems.push(`${width} wide, ${course}, after a nine: ${what}`);
+  }
+  await page.browserContext().close();
+});
 
 // A first visit has the arrows on hole 1: the green looks as it does to a player who has practiced, and not as it does with the grid off.
 const VISITS = { first: null, practiced: { practiced: true }, gridOff: { practiced: true, grid: false } };

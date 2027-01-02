@@ -93,7 +93,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
  "integrity": {
   "../assets/js/dd.js": "sha256-BrnIH8HdSJOFjhumyOkHdexLoX7btybN16+u0sTz0Mk=",
   "../make-putt/makeputt.js": "sha256-dY6F24YoowqeLgj0/aQUz9DFoUYAqKz6/ofp7o8Z1u8=",
-  "./after.js": "sha256-S/u3U0IK8cO7u1j6TJF+pMpnbJDdkNC/E4M/BbP5PDQ=",
+  "./after.js": "sha256-tOw9c4A0lHn/NqxydUVRgfjBbejdhdHxWmmHDpyRQv8=",
   "./board.js": "sha256-RzmA1WjygVZu992dXEP5898aFpJI4TUgCbJs6IFFGvw=",
   "./camera.js": "sha256-ecuZ325okQjkPZWeVQeMi2SQLDZChDYotcgxYE97E8c=",
   "./card.js": "sha256-pY3by/FDF5vGjl1CgTWk/5rPVQ4pg5kPeNl/gLuthk0=",
@@ -133,8 +133,8 @@ greens.js is the model. The parts between "slot" comments and the search answers
   "./sound.js": "sha256-iNcOPMNBqQlsUQoFT0ESVjzEmLDUXyJMVSCXOjRXdf0=",
   "./sudden.js": "sha256-JgHld36KBBETfD2CnFatVZQxYzeQ5Zp+oOMBSy86iG8=",
   "./terrain.js": "sha256-EE5dOcVo0Vg8HXsE91GUWVpFuW4bvNFsrVqTgs6TTh4=",
-  "./versus.js": "sha256-frZggLUKRjyYPrlpRyU7ZBYc/aRD/0eGWXnnlrJ0ITk=",
-  "./view.js": "sha256-2SqaG8JQAFOxAznFLhidv/Vd9ylPpM3rcvzFUbkU+TE=",
+  "./versus.js": "sha256-GoGB3r4L88TBb7/KWQ9HAmzZYbNwC3B1dlMYRpCP0bU=",
+  "./view.js": "sha256-qG0XiSlFrK6MkwU57akkxm5mFxUKFaj3uIGyuku5/gU=",
   "./yours.js": "sha256-bM2rIg8NLluBW/GizXTfpZxmd7LKxIMcw6+9aCYATeg=",
   "../putting-speed/putt.js": "sha256-JyaHJjmeB3u1ECtrWc/puGw1SOmQxXTcW/6e/5oBLp0="
  }
@@ -265,20 +265,19 @@ greens.js is the model. The parts between "slot" comments and the search answers
           <p id="rank-line" hidden></p>
           <button class="btn is-pink" type="button" id="share" data-copy="">Share my score</button>
           <div class="onward" id="onward" role="group" aria-label="Play another game" hidden></div>
+          <p id="counted"></p>
+        </div>
+        <div class="seen">
+          <div class="come-back">
+            <div id="tomorrow"></div>
+            <p id="streak"></p>
+            <p id="next-color"></p>
+          </div>
+          <p id="opened" hidden></p>
           <div id="friends" hidden>
             <h2>Play your friends</h2>
             <p>Send one link to a friend or a group chat. Everyone plays the same nine, and the fewest putts wins.</p>
             <button class="btn is-pink" type="button" id="start-group">Make a link</button>
-          </div>
-          <p id="counted"></p>
-          <button class="btn is-plain" type="button" id="again">Replay these, for fun</button>
-        </div>
-        <div class="seen">
-          <div class="ahead">
-            <p id="tomorrow"></p>
-            <p id="streak"></p>
-            <p id="next-color"></p>
-            <p id="opened" hidden></p>
           </div>
           <div id="duel"></div>
           <div id="crowd"></div>
@@ -292,7 +291,10 @@ greens.js is the model. The parts between "slot" comments and the search answers
             <p><span id="stored"></span> <a href="#privacy">What we keep, and how to delete it</a></p>
             <label class="check"><input type="checkbox" data-leave-out> Leave my score out</label>
           </div>
-          <a class="see" id="other-day" href="./">Play yesterday's nine</a>
+          <div class="old">
+            <button class="see" type="button" id="again">Replay these, for fun</button>
+            <a class="see" id="other-day" href="./">Play yesterday's nine</a>
+          </div>
         </div>
       </div>
     </div>
