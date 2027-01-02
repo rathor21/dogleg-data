@@ -85,3 +85,23 @@ A box that holds one number in League Gothic, or a few words when the answer is 
 ## Estimate
 
 The word a reader sees for a number our model or a fit produced, where no source measured it. The same number is MODELED in analysis files, source logs and the sources fold. An average a source published is never an estimate, even when we read it off a chart.
+
+## Game
+
+Something people play for fun, such as Nine Greens. Its player is an average golf fan. `docs/design/game-rules.md` decides what it shows. The terms answer, estimate and fold describe tools and analyses, and a game owes a player none of them.
+
+## Tool
+
+A page that gives a golfer a number they can trust, such as the ball flight lab. `.impeccable.md` decides what it shows.
+
+## Medal
+
+Something a player wins in a game and keeps. Earlier files say "badge".
+
+## Album
+
+The famous golfers a player has putted like so far.
+
+## Prize
+
+The one thing the result screen says a player is closest to winning: a medal, a ball color or a game not played yet.

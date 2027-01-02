@@ -14,6 +14,8 @@ The built page and the spec.
 
 ## Rules
 
+**A game?** [docs/design/game-rules.md](../../../design/game-rules.md) comes first. Search text goes in the title, the description, the JSON-LD and the How it works page. It never goes on the game.
+
 - The h1 is the page's one question, in the golfer's words. Keep the title close to it.
 - The search answers written by `scripts/seo/prerender.mjs` stay in the page for everyone to read, below the folds. Add no text to the first screen for search engines.
 - The share image is `site/<slug>/share.png`, made by `scripts/seo/share-cards.mjs`. Check that `og:image` points at it with width 1200 and height 630 and that its alt text states the finding.

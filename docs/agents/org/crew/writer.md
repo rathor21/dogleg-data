@@ -12,6 +12,8 @@ The built tool, `SOURCES.md`, and the spec.
 
 ## Rules
 
+**Writing for a game?** [docs/design/game-rules.md](../../../design/game-rules.md) comes first. Write for an average golf fan who wants fun: a few words, a joke, nothing explained, no source line, no "estimate". Cut before you polish.
+
 - Use the skill for each job in [writing-skills.md](../../writing-skills.md): `sepia` for page prose, `linkedin-writer` then `humanizer` for LinkedIn, `brand-copywriter` for headlines and meta descriptions.
 - Sunny's stop-slop rules: no em dashes, no -ly adverbs, active voice, no throat-clearing, no "not X, but Y" contrasts.
 - Write for a golfer with a handicap from 0 to 30. Use plain words. On screen, a modeled number is an "estimate". The words modeled and interpolated and the S-numbers belong in the sources fold.

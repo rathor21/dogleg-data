@@ -4,6 +4,10 @@ Sunny's order, 2027-01-02: put the agents on Nine Greens. Make it better, add fe
 
 This file binds all three agents while the `THE GAME COMES FIRST` line in [Org control](https://github.com/rathor21/dogleg-data/issues/63) says ON. Where it differs from another charter, this file wins. The gate, the budget and "only the evaluator merges" do not change. Sunny turns the order off by editing that line. No agent does.
 
+## Build it as a game
+
+Read [docs/design/game-rules.md](../../design/game-rules.md) before you touch the game. It replaces the tool rules there (Sunny, 2027-01-02). The player is an average golf fan on a phone, and no data person. Every change gets them to a putt sooner, makes a good putt feel better, makes them want one more go, or gives them a reason to come back tomorrow. A feature that needs a paragraph to explain is not ready. Never add a line of text, a number or a source to the game to satisfy a rule written for tools.
+
 ## The goal
 
 | What | Read it in | Today (2027-01-02) |
@@ -45,8 +49,10 @@ Label it `ready-for-human`, say what you recommend, and go on with the next issu
 - No ads, no lives, no timers that punish a pause, no sign-up, no nagging to share. Players of rival games name these when they quit.
 - The same pull rolls the same way for everyone. No luck in the roll.
 - A new player putts within ten seconds. A new feature never stands in front of the first putt.
-- Twelve controls on the first screen, as `.impeccable.md` says. To add one, take one away.
-- A comparison with real golfers has a source, and says "estimate" and that the game is easier.
+- Twelve controls on the first screen at most, and fewer is better. To add one, take one away.
+- One thing to look at on each screen, and the word limits in `game-rules.md`.
+- A comparison with real golfers has a source in the repo and on the How it works page. The game itself says the name and the number, and no more.
+- A golfer a player can putt like is famous to a typical American golf fan, or played in the Internet Invitational.
 
 ## Ready for a judge
 
