@@ -75,7 +75,7 @@ export function versus(made, theirs) {
 
 // ---------------------------------------------------------------- the words
 
-export const status = (dare) => (dare ? `<b>A friend holed ${dare.made} in a row.</b> Beat that.` : "<b>Miss and you're out.</b> Each putt gets longer."); // one row on a phone
+export const status = (dare) => (dare ? `<b>A friend holed ${dare.made} in a row.</b> Beat that.` : "");
 export const inRow = (n) => `${n} in a row`;
 export const outFrom = (k) => `Out from ${LADDER[k]} feet.`;
 /** How far a Tour pro gets, in whole putts either side of inARow(). */

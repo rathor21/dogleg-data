@@ -1,9 +1,8 @@
-// The one view play.js talks to. The 2D view is the truth: it takes the pointer, sets the aiming camera and draws the arrows, the aim
-// line and the numbers, over the 3D green where that runs. The first green is covered until 3D is warm, has failed or is late. Late 3D
-// comes in with the next hole, so no hole changes its look. It leaves at the first sign of trouble.
+// The one view play.js talks to. The 2D view is the truth: it takes the pointer, sets the aiming camera and draws the arrows, the line and
+// the numbers, over the 3D green where that runs. The first green is covered until 3D is warm, fails or is late. Late 3D waits for the next
+// hole. It leaves at the first sign of trouble.
 //
-// In the address: ?view=2d or ?view=3d, ?q=0 to 4 for one level that holds, ?fps=1 for the counts. ?view=3d takes a software renderer
-// and still steps down. ?q holds even when frames are slow. Both fall back when 3D cannot run at all.
+// In the address: ?view=2d or ?view=3d, ?q=0 to 4 for one level that holds, ?fps=1 for the counts. ?view=3d takes a software renderer.
 import { GL_ON } from "./on.js";
 import { BUDGET, over } from "./budget.js";
 import { KEY, LIMITS, TRIAL, createQuality, readLevel, writeLevel } from "./quality.js";

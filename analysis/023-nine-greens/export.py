@@ -326,45 +326,41 @@ def half_up(x):
     return math.floor(x + 0.5)
 
 
-def status(mode, course, day, today, friend, example):
-    """What the round on screen is worth. The checks open the page as a new player, so no round of today stands."""
+def status(mode, day, today, friend, example):
+    """News about the round on screen, or nothing. The checks open the page as a new player, so no round of today stands."""
     if example:
         return "Example round. It does not count."
     if mode == "practice":
-        return "<b>Tutorial.</b> Three putts. Nothing counts."
-    dare = f"<b>{friend}</b> " if friend else ""
+        return ""
+    dare = f"<b>{friend}</b>" if friend else ""
     date = datetime.strptime(day, "%Y%m%d")
     ago = (datetime.strptime(today, "%Y%m%d") - date).days
-    if ago > 0:
-        when = "yesterday" if ago == 1 else WEEKDAYS[date.weekday()] if ago < 7 else f"{MONTHS[date.month - 1]} {date.day}"
-        link = "./" if mode == "regular" else f"./?m={mode}"
-        return f"{dare}This {'putt' if mode == 'famous' else 'nine'} is from {when}, so it does not count. <a href=\"{link}\">Play today's</a>"
-    if friend:
-        return f"{dare}<b>This one counts.</b>"
-    what = {"famous": "One famous putt, one try a day.", "major": "The Major: fast greens, no gimmes."}.get(mode) or (
-        "The same nine for everyone." if course else "Saturday mix: nine courses.")
-    return f"<b>This one counts.</b> {what}"
+    if ago <= 0:
+        return dare
+    when = "yesterday" if ago == 1 else WEEKDAYS[date.weekday()] if ago < 7 else f"{MONTHS[date.month - 1]} {date.day}"
+    link = "./" if mode == "regular" else f"./?m={mode}"
+    return f"{dare}{' ' if dare else ''}From {when}, just for fun. <a href=\"{link}\">Play today's</a>"
 
 
 def rise_in(p):
     return (g.height(p, *p["hole"]) - g.height(p, *p["ball"])) / g.IN
 
 
-def putt_words(mode, p, ft, rules):
+def putt_words(p, ft):
     rise = rise_in(p)
     inches = half_up(abs(rise))
     return {
         "length": f"{ft} ft",
-        "rise": f"{'Uphill' if rise > 0 else 'Downhill'} {inches} in" if inches else "Level with the cup",
-        "speed": f"Green speed: Stimp {rules['stimp']['major' if mode == 'major' else 'regular']}",
+        "rise": f"{'▲' if rise > 0 else '▼'} {inches} in" if inches else "Flat",
+        "said": f"{'Uphill' if rise > 0 else 'Downhill'} {inches} {'inch' if inches == 1 else 'inches'}" if inches else "Flat",
     }
 
 
 def coach(k, p, rules):
     """The first two putts of the tutorial. The aim of the third comes from count_read, which the fixture checks."""
     like = max(1, half_up(g.plays_like_ft(math.hypot(p["hole"][0] - p["ball"][0], p["hole"][1] - p["ball"][1]) / g.FT, rise_in(p), rules["stimp"]["regular"])))
-    way = "<b>Pull back, then let go.</b> Uphill takes more." if k == 0 else "<b>Downhill takes less.</b>"
-    return f"{way} Pull until the red dot reads {like} ft."
+    pull = f"Pull until the red dot reads {like} ft."
+    return f"<b>Uphill takes more.</b> {pull} Let go." if k == 0 else f"<b>Downhill takes less.</b> {pull}"
 
 
 def result(mode, scores, course, last, famous, rules):
@@ -384,7 +380,7 @@ def screen(query, launch, today, calendar, nines, rows):
     famous = rows[entry["famous"]] if mode == "famous" else None  # Famous putts: the one putt
     last = rows[entry["ninth"]] if mode == "regular" else None  # the regular nine: the putt on its last hole
     file = "practice" if mode == "practice" else f"famous-{famous['id']}" if famous else entry[mode]
-    out = {"file": file, "card": scores, "status": status(mode, entry["course"], s["d"], today, "friend" if s["c"] else "", bool(scores))}
+    out = {"file": file, "card": scores, "status": status(mode, s["d"], today, "friend" if s["c"] else "", bool(scores))}
     k = len(scores)
     if k == (1 if famous else 9):
         return dict(out, result=result(mode, scores, entry["course"], last, famous, rules))
@@ -394,7 +390,7 @@ def screen(query, launch, today, calendar, nines, rows):
     ft = here["ft"] if here else (8, 8, 12)[k] if mode == "practice" else g.LENGTHS[mode][k]
     number = k + 1 if mode == "practice" else nines(file)["holes"][8]["number"] if last and here else p["number"]
     sign = {"word": "Putt" if mode == "practice" else "Hole", "number": str(number), "course": here["course"] if here else p["course"]}
-    return dict(out, sign=sign, putt=putt_words(mode, p, ft, rules), coach=coach(k, p, rules) if mode == "practice" else "")
+    return dict(out, sign=sign, putt=putt_words(p, ft), coach=coach(k, p, rules) if mode == "practice" else "")
 
 
 def published(calendar):

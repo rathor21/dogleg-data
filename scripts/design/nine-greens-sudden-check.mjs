@@ -89,7 +89,7 @@ async function run(size, makes, { keep = played, service = null } = {}) {
   await v.press('#modes [data-mode="regular"]');
   await v.until(["aim"]);
   is("today's nine drops it", !/[?&](s|b|d|m)=/.test(await url()), await url());
-  is("today's nine counts as ever", /This one counts/.test(await v.text("#status")), await v.text("#status"));
+  is("today's nine is the day's own round again", await v.text("#status") === "" && /^Hole 1/.test(await v.text("#sign")), [await v.text("#status"), await v.text("#sign")]);
   is("no errors", !v.errors.length, v.errors);
   await v.close();
 }
@@ -100,7 +100,7 @@ async function doors() {
   await fresh.open();
   check("a new player has the tutorial", /Tutorial/.test(await fresh.text("#modes")) && !/Sudden/.test(await fresh.text("#modes")), await fresh.text("#modes"));
   await fresh.open("?m=sudden&s=9999999&b=<b>&d=x");
-  check("a bad link opens a plain run", /^Miss and you're out\./.test(await fresh.text("#status")), await fresh.text("#status"));
+  check("a bad link opens a plain run", /Miss and you're out\./.test(await fresh.text("#say")) && !(await fresh.text("#status")), [await fresh.text("#say"), await fresh.text("#status")]);
   check("a bad link, no errors", !fresh.errors.length, fresh.errors);
   await fresh.close();
   const done = await site.visitor({ day: DAY, kept: memoryOf({ list: [{ d: DAY, m: "regular", s: [2, 1, 2, 2, 2, 1, 2, 2, 2], h: 9 }], rounds: { [`${DAY}:regular`]: roundOf("212221222", { rules: m.rulesFor(DAY).key }) }, sudden: 6 }) });
