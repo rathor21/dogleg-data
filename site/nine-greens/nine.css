@@ -183,12 +183,21 @@
 .map-box .btn { width: 100%; }
 .is-major .map-box { background: #04251a; }
 html:has(.map-box[open]) { overflow: hidden; }
-/* The picture a player shares, as it went on the clipboard. */
+/* The box of every share button: the picture, the apps, and the steps of a story. */
 .share-box { width: min(100% - 16px, 460px); height: fit-content; max-height: calc(100dvh - 16px); margin: auto; padding: 14px; overflow: auto; }
 .share-box[open] { grid-template-rows: none; gap: 10px; }
 .share-box h2 { font-size: 32px; text-align: center; color: #fff; text-wrap: balance; }
-.share-box img { display: block; justify-self: center; width: auto; max-width: 100%; height: auto; max-height: max(220px, 100dvh - 290px); border-radius: 12px; }
+.share-box img { display: block; justify-self: center; width: auto; max-width: 100%; height: auto; max-height: max(214px, 100dvh - 360px); border-radius: 12px; }
 .share-box .btn { min-height: 48px; }
+#share-said:focus { outline: none; box-shadow: none; }
+:is(#share-ways, #share-steps):not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#share-box .btn { padding-inline: 6px; font-size: 16px; }
+@media (max-width: 350px) { #share-ways .btn { padding-inline: 2px; font-size: 15px; } }
+#share-text:has(+ [hidden]), #share-steps > :not(#share-link, #share-back) { grid-column: 1 / -1; }
+#share-list { display: grid; gap: 4px; margin: 0; padding-left: 1.3em; list-style: decimal; font-size: 16px; line-height: 1.3; color: #fff; }
+#share-steps p { font-size: 16px; line-height: 1.3; color: #fff; }
+#share-steps #share-address { padding: 10px 12px; border-radius: 4px; background: #fff; color: var(--ink); font-weight: 600; overflow-wrap: anywhere; user-select: all; }
+.share-box:has(#share-steps:not([hidden])) img { max-height: max(150px, 100dvh - 380px); }
 #group-box[open] { grid-template: none; }
 #group-box p { font-size: 16px; line-height: 1.35; color: #fff; }
 #group-box :is(form, #group-send:not([hidden])) { display: grid; gap: 10px; }
@@ -492,8 +501,10 @@ html:has(#yours[open]) { overflow: hidden; }
   /* The picture on the left, the words and the buttons on the right, so "Close" shows whole. */
   .share-box { width: min(100% - 16px, 620px); }
   .share-box[open]:has(img:not([hidden])) { grid-template: 1fr / auto minmax(0, 1fr); column-gap: 16px; }
-  .share-box img { grid-row: 1 / span 4; max-height: calc(100dvh - 44px); }
+  .share-box img, .share-box:has(#share-steps:not([hidden])) img { grid-row: 1 / span 3; max-height: calc(100dvh - 44px); }
   .share-box h2 { align-self: center; font-size: 28px; }
+  #share-list { gap: 0; font-size: 15px; line-height: 1.25; }
+  #share-steps .btn { min-height: 44px; padding-block: 6px; }
 }
 
 /* A phone held sideways: the view on the left, the rest beside it. */
