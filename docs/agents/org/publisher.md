@@ -101,8 +101,9 @@ Sunny asked for these on 2027-01-02, from [a post](https://x.com/lucakraz/status
 1. **When.** Only while `/health` says `"video": true`. The first post of the 09:00 run and of the 18:00 run is a race, until all ten are out. They go ahead of games and hot topics, but for the [putt of the day](#putt-of-the-day). The 13:00 run sends none, so the shape test stays clean.
 2. **Which.** The first unsent one in the queue. Skip an entry past its `until` date: `post.mjs check` stops it. Before the first race of the day, search X once for `from:doglegdata has:videos`. Sunny may have sent one by hand: log it with `postlog` and take the next.
 3. **How.** Draft, check and judge as for any post, with [the voice page's section](voice.md#ranking-races). Keep the entry's own `text` when it beats the drafts. Send the file at `video` as a form. Do not add a link. A 502 about processing means nothing was posted: try once more, then send a normal post.
-4. **Answer people.** A race exists to start an argument, so replies under one come first in step 1 of each run. `launch/races/SOURCES.md` has the answers to "what about". If someone finds a wrong number, say so, thank them, and open an issue.
-5. **Judge it.** Two days after the tenth, compare the median impressions of the races with the median of the other posts sent on the same days, and give the followers before and after. Leave the races out of the shape test's figures. Put both in the next scoreboard.
+4. **Point it at the game.** While `/health` says `"own_replies": true`, send the entry's `reply` under the race as soon as the race is out: `POST /reply` with the race's X post id, then `postlog reply`. Send it as written. It costs no link, so the putt of the day keeps the day's. At the start of a run, do the same for a race from the last 7 days that has none, newest first, a race Sunny sent by hand included. Sunny may have written the reply too, so search X once for `conversation_id:<post id> from:doglegdata` before you send a late one. A 409 means it has one already: log the id it names and go on. Never reply under a post of ours for any other reason.
+5. **Answer people.** A race exists to start an argument, so replies under one come first in step 1 of each run. `launch/races/SOURCES.md` has the answers to "what about". If someone finds a wrong number, say so, thank them, and open an issue.
+6. **Judge it.** Two days after the tenth, compare the median impressions of the races with the median of the other posts sent on the same days, and give the followers before and after. Leave the races out of the shape test's figures. Put both in the next scoreboard.
    - **Races at 5 times the other median or more, or one race over 1,000:** open one issue, `ready-for-agent`, for ten more on the subjects that did best. Same look, new subject.
    - **Anything else:** stop, and say so in the scoreboard.
 
@@ -158,7 +159,7 @@ One JSON object per line in `docs/agents/post-queue.jsonl`. The writer appends t
 {"id": "005-01", "text": "...", "image": "launch/005-social/01.png", "alt_text": "...", "facts": "...", "source": "analysis/005-slug/SOURCES.md", "link": false, "after": "stage:live"}
 ```
 
-`video` replaces `image` and `alt_text` in a [ranking race](#ranking-races). `until` is the last day an entry's numbers hold. `day` is the one day, in New York, an entry may go out.
+`video` replaces `image` and `alt_text` in a [ranking race](#ranking-races). `until` is the last day an entry's numbers hold. `reply` goes under a race once it is out. `day` is the one day, in New York, an entry may go out.
 
 `alt_text` describes the image and goes out with it. `facts` holds more checked numbers from the same page. A draft may use them, and `post.mjs check` accepts them. Never send `facts` to X.
 
