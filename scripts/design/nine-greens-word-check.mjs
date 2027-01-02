@@ -107,11 +107,11 @@ async function one({ size, kind, deep = false, still = false, mode = "regular" }
     await v.page.waitForFunction(() => !document.getElementById("call").hidden, { timeout: 20000, polling: 20 });
     const { nx, ny, x0, y0, step, z_mm } = spot.h, arg = { path, holed: r.holed, ball: spot.ball, cup: spot.cup, still, ground: { nx, ny, x0, y0, step, z_mm: [...z_mm] } };
     let pictured = false;
-    for (const text of await v.page.evaluate(tooLong, LONG)) bad(`"${text.replace("\n", " ")}" does not fit`);
+    for (const text of await v.page.evaluate(tooLong, LONG)) bad(`"${text.replaceAll("\n", " ")}" does not fit`);
     for (let n = 0; n < 5; n++) {
       const s = await v.page.evaluate(seen, arg);
       if (!s.word) break;
-      words.add(s.text.replace("\n", " "));
+      words.add(s.text.replaceAll("\n", " "));
       if (out && !pictured) { pictured = true; await v.page.screenshot({ path: join(out, `${name.replace(/[ ,]+/g, "-")}.png`) }); }
       if (deep && !s.deep) bad("the 3D view was not on");
       const hit = Object.entries(s.spots).filter(([what, at]) => at.some(([x, y]) => meets(s.word, [x, y, x, y], what === "the last foot" ? 0 : 5))).map(([what]) => what);
