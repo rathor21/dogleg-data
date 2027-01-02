@@ -502,7 +502,7 @@ add("a friend's link to the day before plays by that day's rules", async (is) =>
   const me = await player(m, v, { day });
   await me.finish();
   await me.result({ counts: false });
-  is(/putt|square/i.test(await v.text("#duel-line")), "no word on who won");
+  is(/won|lost|square/i.test(await v.text("#duel-line")), "no word on who won");
   is.faults.push(...me.faults, ...v.errors);
   await v.close();
 });
