@@ -18,7 +18,7 @@ A challenge to a friend is a group of two. So there is one object, a **group**, 
 2. Whoever opens the link plays today's nine as usual. Nobody signs up and nobody waits for a turn.
 3. After the round they see the board and can put their name on it.
 4. The fewest putts wins. The nine closes at midnight, when the next one opens.
-5. The group stays. The next day's nine is the next match, and the board counts who won in the last 7 days.
+5. The group stays. The next day's nine is the next match, and the days won from Monday to Sunday make a champion of the week ([#314](https://github.com/rathor21/dogleg-data/issues/314), 2027-01-02). Level on days, the fewest putts on the days all of them played decide. The champion wears a crown until the next one. The browser works it out on the Monday, when the cards still hold the whole week, and keeps it. The service knows nothing of it.
 
 ## Rules
 

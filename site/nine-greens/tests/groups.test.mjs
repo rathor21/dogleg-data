@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { dare, goodName, groupHtml, inviteText, newCode, readGroups, standings } from "../groups.js";
+import { dare, goodName, groupHtml, inviteText, lastWeek, newCode, readGroups, standings } from "../groups.js";
 import { goodCode, readMemory } from "../memory.js";
 
 const TODAY = "20270110", NOW = new Date(2027, 0, 10, 16, 30), CODE = "abcdefghij12";
@@ -58,14 +58,115 @@ test("a player with the link but not in the group sees their score beside the ot
   assert.equal(head(g, card(C15)), "You won by 1 putt");
 });
 
+/** A group's week: each card by its day of the month in January 2027, where the 4th is a Monday. */
+const jan = (cards) => Object.fromEntries(Object.entries(cards).map(([d, c]) => [`202701${d.padStart(2, "0")}`, c]));
+const on = (day, members, { closed = false, kept = null, mine = null } = {}) => {
+  const y = +day.slice(0, 4), m = +day.slice(4, 6) - 1, d = +day.slice(6);
+  return groupHtml(group(members), { today: day, mine, now: new Date(y, m, d + closed, 9), kept });
+};
+const text = (html) => html.replace(/<span class="sr-only">.*?<\/span>/g, "").replace(/<[^>]+>/g, "");
+const line = (...a) => text(on(...a).match(/<span class="group-week">(.*)<\/span><\/summary>/)?.[1] ?? "");
+const crowned = (...a) => [...on(...a).matchAll(/<th scope="row"><svg.*?<b>(.*?)<\/b>/g)].map((m) => m[1]);
+
 test("a day is won by the fewest putts, shared when level, and only when two have played", () => {
   const g = group([
-    who("Sunny", C15, { 20270109: C15, 20270108: C16, 20270107: C15, 20270103: C15, 20270102: C15 }, true),
-    who("Mike", C16, { 20270109: C17, 20270108: C16, 20270103: C16, 20270102: C17 }),
+    who("Sunny", null, jan({ 9: C15, 8: C16, 7: C15, 4: C15, 3: C15 }), true),
+    who("Mike", null, jan({ 9: C17, 8: C16, 4: C16, 3: C17 })),
   ]);
-  const won = Object.fromEntries(standings(g, TODAY).rows.map((r) => [r.name, r.won]));
-  assert.deepEqual(won, { Sunny: 3, Mike: 1 }); // the 9th, half the 8th, not the 7th alone, the 3rd is the last of seven days, the 2nd is too old
-  assert.match(html(g), /Yesterday: you won with 15 putts\./);
+  const won = Object.fromEntries(standings(g, TODAY).rows.map((r) => [r.name, r.won.map(Number).join("")]));
+  assert.deepEqual(won, { Sunny: "1000110", Mike: "0000100" }); // not the 7th alone, and the 3rd is last week's
+});
+
+test("today counts once everyone has played, or the day is over", () => {
+  const you = who("Sunny", null, {}, true), mike = who("Mike", null, jan({ 6: C16 }));
+  assert.equal(line("20270106", [you, mike]), "");
+  assert.equal(line("20270106", [you, mike], { mine: card(C15) }), "This week: you 1");
+  assert.equal(line("20270106", [you, mike, who("Jo")], { mine: card(C15) }), "");
+  assert.equal(line("20270106", [you, mike, who("Jo")], { mine: card(C15), closed: true }), "This week: you 1");
+});
+
+test("the week's line has the most days first, three friends and the player", () => {
+  const days = (d, c) => jan(Object.fromEntries([...d].map((n) => [n, c])));
+  const crew = [who("Mike", null, { ...days("4567", C17), ...days("7", C15) }), who("Sunny", null, { ...days("4567", C17), ...days("56", C15) }, true), who("Jo", null, { ...days("4567", C17), ...days("456", C15) })];
+  assert.equal(line("20270108", crew), "This week: Jo 3, you 2, Mike 1");
+  const more = [who("Ana", null, days("45", C15)), who("Ben", null, days("45", C15)), who("Cal", null, days("45", C15)), who("Dee", null, days("45", C15)), who("Sunny", null, { ...days("6", C15) }, true), who("Eve", null, days("6", C16))];
+  assert.equal(line("20270108", more), "This week: Ana 2, Ben 2, Cal 2, you 1");
+});
+
+test("level on days, fewer putts on the days both played put a friend in front", () => {
+  const jo = who("Jo", null, jan({ 4: C15, 5: C17, 6: "111111111" })), mike = who("Mike", null, jan({ 4: C17, 5: C16 })); // Jo's 9 on the 6th were putted alone
+  assert.equal(line(TODAY, [jo, mike]), "Last day. Jo leads the week by a hair");
+  assert.equal(line("20270107", [mike, jo]), "This week: Jo 1, Mike 1");
+  assert.equal(line(TODAY, [who("Jo", null, jan({ 4: C15, 5: C17 })), who("Mike", null, jan({ 4: C17, 5: C15 }))]), "Last day. Jo and Mike are level");
+});
+
+test("Sunday says how close it is, and who won once the day is done", () => {
+  const you = (today) => who("Sunny", today, jan({ 4: C15, 5: C15, 6: C17 }), true), mike = (today) => who("Mike", today, jan({ 4: C16, 5: C16, 6: C15 }));
+  assert.equal(line(TODAY, [you(), mike()]), "Last day. You lead the week by one");
+  assert.equal(line(TODAY, [you(C16), mike(C15)]), "Mike won the week"); // 2 days each, and 62 putts to 63
+  assert.equal(line(TODAY, [you(C16), mike()], { closed: true }), "You won the week");
+});
+
+test("Monday names last week's winner, and the crown stays by the name until the next one", () => {
+  const jo = who("Jo", null, jan({ 4: C15, 10: C15 })), you = who("Sunny", null, jan({ 4: C16, 10: C16 }), true), crew = [you, jo];
+  const won = lastWeek(group(crew), "20270111");
+  assert.equal(line("20270111", crew), "Jo won last week");
+  assert.deepEqual(crowned("20270111", crew), ["Jo"]);
+  assert.match(on("20270111", crew), /Last week's winner, <\/span><b>Jo/);
+  for (const day of ["20270112", "20270117"]) { // the cards of Monday are gone from the answer
+    const now = [who("Sunny", null, jan({ 10: C16 }), true), who("Jo", null, jan({ 10: C15 }))];
+    assert.deepEqual(crowned(day, now, { kept: won }), ["Jo"]);
+    assert.equal(line(day, now, { kept: won }), "");
+    assert.deepEqual(crowned(day, now), []); // this browser never had it
+  }
+  assert.equal(lastWeek(group(crew), "20270118", won), null); // the week after, in which nobody won
+  assert.equal(lastWeek(group(crew), "20270119", won), null);
+});
+
+test("the crown finds the player under a new name, and the right one of two Mikes", () => {
+  const you = who("Sunny", null, jan({ 9: C15 }), true), mike = who("Mike", null, jan({ 9: C17 })), other = who("Mike", null, jan({ 9: C15 }));
+  const won = lastWeek(group([you, mike, other]), "20270111"), rows = standings(group([{ ...you, name: "S" }, mike, other]), "20270112", null, false, won).rows;
+  assert.deepEqual(rows.map((r) => r.crowned), [true, false, true]);
+  assert.equal(line("20270111", [you, mike, other]), "You and Mike won last week");
+});
+
+test("a week with one player has no winner", () => {
+  const me = who("Sunny", C15, jan({ 4: C15, 5: C15 }), true);
+  assert.equal(line(TODAY, [me]), "");
+  assert.equal(line(TODAY, [me, who("Mike")], { closed: true }), "");
+  assert.equal(lastWeek(group([me, who("Mike")]), "20270111"), null);
+});
+
+test("a member who joined on Thursday can win the week, and misses nothing but days", () => {
+  const sunny = who("Sunny", C17, jan({ 4: C15, 5: C17, 7: C17, 8: C17 }), true), mike = who("Mike", C17, jan({ 4: C17, 5: C15, 7: C17, 8: C17 })), jo = who("Jo", C15, jan({ 7: C15, 8: C15 }));
+  assert.equal(line(TODAY, [sunny, mike, jo]), "Jo won the week");
+  assert.equal(line("20270111", [sunny, mike, jo]), "Jo won last week");
+});
+
+test("a week runs over the new year", () => {
+  const jo = who("Jo", null, { 20261227: C15, 20261228: C15, 20261231: C15, 20270101: C15 }), mike = who("Mike", null, { 20261227: C17, 20261228: C17, 20261231: C17, 20270101: C17 });
+  assert.equal(line("20270102", [jo, mike]), "This week: Jo 3"); // the 27th was a Sunday
+  assert.equal(line("20270104", [jo, mike]), "Jo won last week");
+});
+
+test("the days hold when the clocks change", () => {
+  const was = process.env.TZ;
+  try {
+    for (const [zone, day, next] of [["America/New_York", "20270314", "20270315"], ["America/New_York", "20271107", "20271108"], ["Pacific/Auckland", "20270404", "20270405"]]) {
+      process.env.TZ = zone; // each is a Sunday whose clocks change
+      const jo = who("Jo", null, { [day]: C15 }), crew = [jo, who("Mike", null, { [day]: C16 }), who("Ana")];
+      const at = (h, m, more = 0) => groupHtml(group(crew), { today: day, mine: null, now: new Date(+day.slice(0, 4), day.slice(4, 6) - 1, +day.slice(6) + more, h, m) });
+      assert.doesNotMatch(at(23, 59), /won the week/);
+      assert.match(at(0, 0, 1), /Jo won the week/);
+      assert.equal(line(next, crew), "Jo won last week");
+    }
+  } finally { if (was === undefined) delete process.env.TZ; else process.env.TZ = was; }
+});
+
+test("the browser keeps a crown that makes sense and no other", () => {
+  const good = { week: "20270104", who: ["Jo/0", "/you"] };
+  assert.deepEqual(readMemory({ crowns: { [CODE]: good } }).crowns, { [CODE]: good });
+  for (const bad of [null, [], 5, { nope: good }, { [CODE]: null }, { [CODE]: { ...good, week: "x" } }, { [CODE]: { ...good, who: "Jo" } }, { [CODE]: { ...good, who: [5] } }]) assert.deepEqual(readMemory({ crowns: bad }).crowns, {});
 });
 
 test("the board says who is still to play and when the nine closes", () => {
@@ -75,7 +176,7 @@ test("the board says who is still to play and when the nine closes", () => {
 
 test("after midnight the nine is closed and the lead is a win", () => {
   const out = groupHtml(group([who("Sunny", C15, {}, true), who("Mike", C17), who("Jo")]), { today: TODAY, mine: null, now: new Date(2027, 0, 11, 0, 5) });
-  assert.match(out, /<h3>You won by 2 putts<\/h3><\/summary><p>This nine has closed\.<\/p>/);
+  assert.match(out, /<h3>You won by 2 putts<\/h3><span class="group-week">You won the week<\/span><\/summary><p>This nine has closed\.<\/p>/);
 });
 
 test("a big group shows six rows and the player's own, and folds the rest", () => {
