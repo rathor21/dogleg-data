@@ -52,6 +52,8 @@ const inRoom = () => {
   if (!room.open) return ["did not open"];
   if (r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight) out.push("leaves the screen");
   if (body.scrollWidth > body.clientWidth) out.push(`scrolls sideways by ${body.scrollWidth - body.clientWidth} px`);
+  for (const part of body.querySelectorAll("button, summary, a, #collection-panel")) part.scrollIntoView(); // as the browser does for the Tab key
+  if (room.scrollTop) out.push(`slides its own name away by ${Math.round(room.scrollTop)} px`);
   const close = document.getElementById("room-close").getBoundingClientRect();
   if (close.top < r.top || close.right > r.right || close.height < 44) out.push("has no whole way out");
   for (const e of body.querySelectorAll("*")) if (!e.children.length && e.textContent.trim() && e.checkVisibility() && !e.closest(".sr-only") && parseFloat(getComputedStyle(e).fontSize) < 14) { out.push(`has text of ${getComputedStyle(e).fontSize}`); break; }

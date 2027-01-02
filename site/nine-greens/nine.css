@@ -280,7 +280,7 @@ html:has(#yours[open]) { overflow: hidden; }
 .room-head h2 { display: flex; align-items: center; gap: 12px; font-size: 40px; line-height: 1; color: #fff; }
 .room-head svg { width: 34px; height: 34px; color: var(--pink); }
 .room-head .btn { min-height: 44px; padding-block: 6px; }
-.room { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 40px; padding: 22px 24px 28px; overflow-y: auto; overscroll-behavior: contain; }
+.room { position: relative; container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 40px; padding: 22px 24px 28px; overflow-y: auto; overscroll-behavior: contain; }
 .room:focus-visible { outline-offset: -4px; box-shadow: none; }
 #yours .room h2 { font-size: 44px; }
 /* On a result its button stays small and dark, so the share button and the next game lead. */
