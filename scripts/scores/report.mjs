@@ -5,7 +5,8 @@
 //
 // Reads https://scores.doglegdata.com/stats, or the same JSON from a file, and
 // prints Markdown. Exit 2 means it could not read. It draws no conclusion from
-// fewer than 100 rounds or 30 players. A player counts once for each round.
+// fewer than 100 rounds or 30 players, and judges only the rules in play today:
+// /stats keeps the rounds of retired rules for good. A player counts once for each round.
 //
 // It goes through curl, as scripts/org/traffic.mjs does: node's fetch skips the proxy.
 
@@ -14,7 +15,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
-import { LEVELS } from "../../site/nine-greens/greens.js";
+import { LEVELS, rulesFor } from "../../site/nine-greens/greens.js";
 
 const STATS = "https://scores.doglegdata.com/stats";
 const ENOUGH = { rounds: 100, players: 30 };
@@ -42,14 +43,14 @@ function median(rows) {
 }
 const share = (rows, test) => total(rows.filter(([at]) => test(at))) / total(rows);
 
-function levels(g) {
+function levels(g, inPlay) {
   const rows = rowsOf(g.levels), n = total(rows);
   if (!n) return g.mode === "famous" ? "A famous putt has no level." : "No round here came with its level.";
   const bands = LEVELS.map(([best, worst, , name]) => {
     const [lo, hi] = best === null ? [PAST_30, PAST_30] : [best, worst], had = total(rows.filter(([at]) => at >= lo && at <= hi));
     return [`${levelName(lo)}${lo === hi ? "" : ` to ${levelName(hi)}`}, ${name}`, had, percent(had / n)];
   });
-  return `${table(["Level", "Rounds", "Share"], bands)}\n\n${scale(rows, { rounds: n, players: g.players })}`;
+  return `${table(["Level", "Rounds", "Share"], bands)}\n\n${inPlay ? scale(rows, { rounds: n, players: g.players }) : "These rules are retired, so their scale is not judged."}`;
 }
 
 function scale(rows, g) {
@@ -92,7 +93,8 @@ function facts(g) {
 
 export function format({ made, groups, left_out }) {
   if (!made) return "# How people putt in Nine Greens\n\nThe service has not worked out its numbers yet. No conclusion.\n";
-  const order = Object.keys(GAMES), sorted = [...groups].sort((a, b) => order.indexOf(a.mode) - order.indexOf(b.mode) || (b.rules ?? 0) - (a.rules ?? 0)), posts = sorted.flatMap(facts);
+  const today = rulesFor(made.slice(0, 10).replaceAll("-", "")).key, inPlay = (g) => g.rules === today;
+  const order = Object.keys(GAMES), sorted = [...groups].sort((a, b) => order.indexOf(a.mode) - order.indexOf(b.mode) || (b.rules ?? 0) - (a.rules ?? 0)), posts = sorted.filter(inPlay).flatMap(facts);
   const left = left_out.groups || left_out.lengths ? `The service left out ${count(left_out.groups, "group")} (${count(left_out.rounds, "round")}) and ${count(left_out.lengths, "putt length")} under 20 rounds or 10 players.` : "The service left nothing out.";
   return `# How people putt in Nine Greens
 
@@ -102,13 +104,13 @@ ${sorted.map((g) => `
 
 ${sample(g)}. One-putts on ${percent(g.one_putt_rate)} of holes, three-putts or worse on ${percent(g.three_putt_rate)}.${g.average_miss_ft === null ? "" : ` First putts that miss stop ${g.average_miss_ft.toFixed(1)} ft away on average.`}
 
-${levels(g)}
+${levels(g, inPlay(g))}
 
 ${lengths(g)}
 `).join("")}
 ## Worth a post or a page
 
-${posts.length ? posts.map((line) => `- ${line}`).join("\n") : `Too little data. It takes ${ENOUGH.rounds} rounds and ${ENOUGH.players} players in one game.`}
+${posts.length ? posts.map((line) => `- ${line}`).join("\n") : `Too little data. It takes ${ENOUGH.rounds} rounds and ${ENOUGH.players} players in one game, under rules ${today}.`}
 `;
 }
 

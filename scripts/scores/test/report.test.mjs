@@ -11,18 +11,21 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import worker from "../../../workers/scores/src/worker.mjs";
+import { rulesFor } from "../../../site/nine-greens/greens.js";
 import { format } from "../report.mjs";
+
+const TODAY = rulesFor(new Date().toISOString().slice(0, 10).replaceAll("-", "")).key; // the Worker stamps its answer with the real date
 
 const length = (ft, over = {}) => ({ ft, rounds: 200, players: 60, misses: 150, average_putts: 1.9, one_putt_rate: 0.25, three_putt_rate: 0.02, leave_ft: 2.04, short_rate: 0.4, ...over });
 const group = (over = {}) => ({
-  mode: "regular", rules: 2, rounds: 200, players: 60, putts: { 15: 50, 16: 90, 17: 60 }, levels: { "-10": 4, 10: 60, 15: 80, 20: 46, 31: 10 }, miss_ft: { 1.5: 200 },
+  mode: "regular", rules: 3, rounds: 200, players: 60, putts: { 15: 50, 16: 90, 17: 60 }, levels: { "-10": 4, 10: 60, 15: 80, 20: 46, 31: 10 }, miss_ft: { 1.5: 200 },
   average_miss_ft: 1.52, one_putt_rate: 0.3, three_putt_rate: 0.04, lengths: [length(5, { one_putt_rate: 0.52, average_putts: 1.48, misses: 96 }), length(35, { average_putts: 2.15, three_putt_rate: 0.21, short_rate: 0.7 })], ...over,
 });
 const stats = (groups, left_out = { groups: 0, rounds: 0, lengths: 0 }) => ({ made: "2027-02-01T10:00:12.000Z", groups, left_out });
 
 test("spreads the rounds over the levels and says the scale fits", () => {
   const text = format(stats([group()]));
-  assert.match(text, /## Today's nine, rules 2\n\n200 rounds, 60 players\. One-putts on 30% of holes, three-putts or worse on 4%\. First putts that miss stop 1\.5 ft away on average\./);
+  assert.match(text, /## Today's nine, rules 3\n\n200 rounds, 60 players\. One-putts on 30% of holes, three-putts or worse on 4%\. First putts that miss stop 1\.5 ft away on average\./);
   assert.match(text, /\| \+10 to \+8, The Cheat Code \| 4 \| 2% \|/);
   assert.match(text, /\| 11 to 15, The Weekend Warrior \| 80 \| 40% \|/);
   assert.match(text, /\| past 30, The Lawn Mower \| 10 \| 5% \|/);
@@ -67,17 +70,28 @@ test("draws no conclusion from too little data", () => {
 });
 
 test("old rounds and famous putts have no levels, and the newest rules come first", () => {
-  const text = format(stats([group({ mode: "famous", levels: {}, putts: { 2: 200 } }), group({ rules: null, levels: {}, lengths: [], average_miss_ft: null }), group({ rules: 3 }), group()]));
+  const text = format(stats([group({ mode: "famous", rules: 2, levels: {}, putts: { 2: 200 } }), group({ rules: null, levels: {}, lengths: [], average_miss_ft: null }), group(), group({ rules: 2 })]));
   assert.deepEqual(text.match(/^## .*/gm), ["## Today's nine, rules 3", "## Today's nine, rules 2", "## Today's nine, rounds stored without their rules", "## Famous putt, rules 2", "## Worth a post or a page"]);
   assert.match(text, /No round here came with its level\./);
   assert.match(text, /A famous putt has no level\./);
+});
+
+test("retired rules are shown and never judged, even when today's have too few rounds to show", () => {
+  const bad = { 31: 200 }, text = format(stats([group(), group({ rules: 2, levels: bad })]));
+  assert.match(text, /The scale fits/);
+  assert.doesNotMatch(text, /The scale is off/);
+  assert.match(text, /These rules are retired, so their scale is not judged\./);
+  assert.equal(text.split("the most common score is").length, 2, "one line of facts, from the rules in play");
+  const alone = format(stats([group({ rules: 2, levels: bad })]));
+  assert.doesNotMatch(alone, /The scale (fits|is off)/);
+  assert.match(alone, /## Worth a post or a page\n\nToo little data\..*under rules 3\./);
 });
 
 test("reads what the Worker answers, from a file, and exits 2 on no file", async () => {
   const db = new DatabaseSync(":memory:"), sql = new URL("../../../workers/scores/migrations/", import.meta.url);
   for (const file of readdirSync(sql).sort()) db.exec(readFileSync(new URL(file, sql), "utf8"));
   const env = { DB: { prepare: (text) => ({ text, args: [], bind: (...args) => ({ text, args }) }), batch: async (list) => list.map(({ text, args }) => ({ results: db.prepare(text).all(...args) })) } };
-  const add = db.prepare("INSERT INTO rounds (player, day, mode, scores, rules, level, miss_ft, secs, detail) VALUES (?, ?, 'famous', ?, 2, NULL, ?, 9, ?)");
+  const add = db.prepare(`INSERT INTO rounds (player, day, mode, scores, rules, level, miss_ft, secs, detail) VALUES (?, ?, 'famous', ?, ${TODAY}, NULL, ?, 9, ?)`);
   for (let i = 0; i < 120; i++) add.run(`player-${i % 40}`, `202701${10 + Math.floor(i / 40)}`, i % 4 ? "2" : "1", i % 4 ? 2 : null, i % 4 ? "[[18,-2,0,0,-3,0]]" : "[[18,0,0,1,null,null]]");
   await worker.scheduled({}, env);
   const dir = mkdtempSync(join(tmpdir(), "scores-")), file = join(dir, "stats.json"), run = (path) => spawnSync(process.execPath, [fileURLToPath(new URL("../report.mjs", import.meta.url)), "--file", path], { encoding: "utf8" });
