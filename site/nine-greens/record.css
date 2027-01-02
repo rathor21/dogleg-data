@@ -1,4 +1,4 @@
-/* Nine Greens: the record, the collections, the badges, everyone's putts, the duel and the groups. Colors, type, tiles and folds are dd.css.
+/* Nine Greens: the record, everyone's putts, the duel and the groups. Colors, type, tiles and folds are dd.css.
    .record expects a white band. .crowd, .duel and .group bring a white card, so they sit on any band. */
 
 /* ---------------------------------------------------------------- the record, on white */
@@ -51,17 +51,6 @@
 .record-month td svg { position: absolute; right: 5px; top: 4px; width: 10px; height: 12px; }
 .record-month p { margin-top: 8px; font-size: 16px; line-height: 1.4; }
 .record-month p svg { width: 11px; height: 13px; margin: 0 2px -1px 4px; }
-
-/* Badges, courses and famous putts: ruled rows. */
-.record-tally { margin-top: 4px; font-size: 17px; font-weight: 600; }
-.record-tally b { font: 400 44px/1 var(--display); }
-.record-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 0 56px; }
-.fold > .record-list { gap: 0; max-width: none; }
-.record-list li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 11px 0; border-top: 1px solid var(--line); }
-.record-list svg { width: 28px; height: 28px; }
-.record-list b { display: block; font-weight: 800; line-height: 1.25; }
-.record-list div span { display: block; font-size: 15px; line-height: 1.35; }
-.record-list em { font-style: normal; font-size: 15px; font-weight: 600; white-space: nowrap; }
 
 /* ---------------------------------------------------------------- everyone's putts, and a friend's card: a white card on any band */
 

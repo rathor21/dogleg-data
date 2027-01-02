@@ -267,8 +267,6 @@ html:has(.map-box[open]) { overflow: hidden; }
 #stops svg { height: 100%; }
 
 #yours[hidden] + #how { padding-top: 56px; } /* the white band above it is not there yet */
-#yours .wrap { display: grid; gap: 56px; }
-#yours h2 { font-size: clamp(38px, 4vw, 56px); }
 
 #courses .data :is(th, td) { background: none; }
 #courses .data tr.is-on > * { background: #fff; }
@@ -285,11 +283,6 @@ html:has(.map-box[open]) { overflow: hidden; }
 .data.is-levels :is(th, td) + td, .data.is-levels th + th { padding-inline: 14px 0; }
 @media (max-width: 420px) { .data.is-levels { font-size: 15px; } .data.is-levels th small { white-space: normal; } }
 @media (max-width: 359px) { .data.is-levels :is(th, td) + td, .data.is-levels th + th { padding-left: 10px; } }
-.tints { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 8px; }
-.tints button { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 14px; border: 2px solid var(--line); border-radius: 4px; background: #fff; color: var(--ink); font-weight: 600; text-align: left; cursor: pointer; }
-.tints button[aria-pressed="true"] { border-color: var(--g); box-shadow: inset 0 0 0 2px var(--g); }
-.tints button:disabled { color: var(--soft); cursor: default; }
-.tints i { flex: none; width: 24px; height: 24px; border: 2px solid var(--gd); border-radius: 50%; }
 
 /* ---------------------------------------------------------------- where the parts go */
 
@@ -397,7 +390,6 @@ html:has(.map-box[open]) { overflow: hidden; }
   .onward a { min-height: 60px; padding-block: 5px 7px; }
   #stops { height: 230px; }
   #yours[hidden] + #how { padding-top: 44px; }
-  #yours .wrap { gap: 44px; }
 }
 /* A narrow phone: the line over a famous putt takes two rows, so the view gives up one. The four games sit closer. */
 @media (max-width: 419px) { .games [data-mode="sudden"] b { font-size: 21px; line-height: 24px; } }

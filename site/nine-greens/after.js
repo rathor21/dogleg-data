@@ -1,9 +1,10 @@
 // The screen after a round: the red tile, the golfer, the numbers, sharing, and how the round did against a friend and against everyone.
 import { RULES, dayEntry, rankLine, shareLink, shareText, topShare } from "./greens.js";
 import { stopsPicture } from "./maps.js";
+import { medals, stateBefore, wonBy } from "./medals.js";
 import { likeLine, matchLine, playedLike } from "./people.js";
 import { PLACES } from "./places.js";
-import { TINTS, badges, missFeet, newBadges, nextColorLine, stats, streakLine } from "./record.js";
+import { missFeet, nextColorLine, openTints, stats, streakLine } from "./record.js";
 import { setShare } from "./share.js";
 import { crowd, duel, comeBack, rarest } from "./versus.js";
 import * as V from "./view.js";
@@ -122,8 +123,9 @@ export function showNext({ memory, calendar, rows, mode, day, today, example, ne
   $("tomorrow").hidden = !now;
   fill("streak", now ? V.keep(streakLine(list, today, before)) : "");
   fill("next-color", now ? V.keep(nextColorLine(list, today, before)) : "");
-  const [had, has] = [list.filter((e) => e.d !== day || e.m !== mode), list].map((l) => ({ badges: badges(l, { calendar, before }), days: stats(l, today, before).longest }));
-  const tint = TINTS.findLast((t) => t.days > had.days && t.days <= has.days), won = newBadges(had.badges, has.badges);
+  const state = { list, before, calendar, famous: { putts: [...rows.values()] }, met: memory.met, sudden: memory.settings.sudden, today };
+  const [had, has] = [stateBefore(state, { d: day, m: mode }), state].map((s) => ({ medals: medals(s), tints: openTints(stats(s.list, today, before)) }));
+  const tint = has.tints.find((t) => !had.tints.includes(t)), won = wonBy(had.medals, has.medals);
   fill("opened", news && now ? [best ? V.BEST : "", won.length ? V.badgeLine(won) : "", tint ? V.unlockLine(tint) : ""].filter(Boolean).map((l) => `<span>${l}</span>`).join("") : "");
   const entry = dayEntry(calendar, today), putt = rows.get(entry?.famous), open = { regular: true, famous: Boolean(putt), major: memory.done(today, "regular") !== null };
   const about = { regular: entry?.course ?? "Nine greens, nine courses", famous: putt && V.keep(V.puttLine(putt)), major: "Faster greens" };
