@@ -46,7 +46,7 @@ async function run(size, makes, { keep = played, service = null } = {}) {
   is("no hint on offer", !(await v.text("#line")));
   is("no page wider than the screen", await wide(v) <= 0, await wide(v));
   const row = await v.page.evaluate(() => { const r = [...document.querySelectorAll("#modes button:not([hidden])")].map((b) => b.getBoundingClientRect()); return { n: r.length, right: Math.max(...r.map((b) => b.right)), cut: [...document.querySelectorAll("#modes button:not([hidden]) b")].filter((b) => b.scrollWidth > b.parentElement.clientWidth).map((b) => b.textContent) }; });
-  is("four games on the row, all on the screen", row.n === 4 && row.right <= v.width && !row.cut.length, row);
+  is("five games on the row, all on the screen", row.n === 5 && row.right <= v.width && !row.cut.length, row);
   await shot(v, `${name}-first`);
   const me = await player(mine, v, { day: DAY, mode: "sudden", rules: m.rulesFor(DAY) });
   for (let n = 0; n < makes; n++) {
@@ -80,7 +80,7 @@ async function run(size, makes, { keep = played, service = null } = {}) {
   const kept = await v.kept(), copy = await v.page.$eval("#run-dare", (b) => b.dataset.copy);
   is("the best is kept", kept.sudden === makes, kept.sudden);
   is("the record and the rounds are left alone", kept.list.length === keep.list.length && !Object.keys(kept.rounds).length, kept.rounds);
-  is("the dare holds the same putts", (makes ? new RegExp(`\\?m=sudden&d=${DAY}&s=${SEED}&b=${makes}&p=[0-9A-Za-z]{6}$`) : /\?m=sudden$/).test(copy), copy); // a run of none dares nobody
+  is("the dare holds the same putts", (makes ? new RegExp(`/beat/sudden-${makes}/\\?m=sudden&d=${DAY}&s=${SEED}&b=${makes}&p=[0-9A-Za-z]{6}$`) : /nine-greens\/\?m=sudden$/).test(copy), copy); // a run of none dares nobody
   const box = await shareBox(v, "#run-dare"), link = copy.split("\n").at(-1);
   is("the share box has the run's picture", box.picture === 1350, box);
   is("every app gets the dare", box.messages.endsWith(copy) && box.story.link === link && !box.story.note && (!v.touch || box.messenger === `fb-messenger://share/?link=${link}`), box);
@@ -102,8 +102,8 @@ async function run(size, makes, { keep = played, service = null } = {}) {
 /** Who sees which button, and a run nobody dared. */
 async function doors() {
   const names = (v) => v.page.$$eval("#modes button", (all) => all.filter((b) => b.getClientRects().length).map((b) => b.dataset.mode).join());
-  await Promise.all([["phone", false, "", "regular,famous,major,sudden"], ["phone", false, "?m=practice", "regular,famous,practice,sudden"], ["phone", true, "", "regular,famous,major,sudden"],
-    ["landscape", false, "", "regular,famous,major,sudden"], ["tablet", false, "", "regular,famous,major,practice,sudden"], ["desktop", false, "", "regular,famous,major,practice,sudden"], ["desktop", true, "", "regular,famous,major,sudden"], ["desktop", true, "?m=practice", "regular,famous,major,practice,sudden"]].map(async ([size, practiced, query, want]) => {
+  await Promise.all([["phone", false, "", "regular,famous,major,sudden,match"], ["phone", false, "?m=practice", "regular,famous,practice,sudden,match"], ["phone", true, "", "regular,famous,major,sudden,match"],
+    ["landscape", false, "", "regular,famous,major,sudden,match"], ["tablet", false, "", "regular,famous,major,practice,sudden,match"], ["desktop", false, "", "regular,famous,major,practice,sudden,match"], ["desktop", true, "", "regular,famous,major,sudden,match"], ["desktop", true, "?m=practice", "regular,famous,major,practice,sudden,match"]].map(async ([size, practiced, query, want]) => {
     const v = await site.visitor({ size, day: DAY, kept: memoryOf({ practiced }) });
     await v.open(query);
     check(`${size}, ${practiced ? "taught" : "new"}, "${query}": the row of games`, await names(v) === want, await names(v));
@@ -213,7 +213,7 @@ async function everybody() {
     is("the board's chips", await v.text(".chips"), "Today's run Best: 4");
     is("the button over the board", await button(v), "Today: 1");
     const copy = await v.page.$eval("#run-dare", (b) => b.dataset.copy);
-    is("the words to share", copy.replace(/&p=[0-9A-Za-z]{6}$/, ""), `Today's Sudden Death: 1 in a row.\nSame putts for everyone. Your turn:\nhttps://doglegdata.com/nine-greens/?m=sudden&d=${DAY}&s=${FIRST}&b=1`);
+    is("the words to share", copy.replace(/&p=[0-9A-Za-z]{6}$/, ""), `Today's Sudden Death: 1 in a row.\nSame putts for everyone. Your turn:\nhttps://doglegdata.com/nine-greens/beat/sudden-1/?m=sudden&d=${DAY}&s=${FIRST}&b=1`);
     await press(v, "#run-again");
     is("go again", await at(v), `3 ft, 0 in, ${ANY}`);
     me = await hands(v, S.newSeed(() => 0.7));

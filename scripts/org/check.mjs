@@ -302,9 +302,10 @@ export function queueProblems(lines, fileExists) {
     if (links.length > 0 !== (e.link === true)) say(`link is ${e.link} but the text holds ${links.length} links`);
     for (const l of links) if (l.host !== LINK_HOST) say(`links to ${l.host}; the relay refuses it`);
     if (links.length) {
-      const tool = e.id.split("-")[0];
-      if (linkPost.has(tool)) say(`second link post for ${tool}, after ${linkPost.get(tool)}`);
-      linkPost.set(tool, e.id);
+      // One link post for a tool, ever. An entry made for one day, such as the game's putt of the day, is one link post for that day.
+      const slot = e.day ?? e.id.split("-")[0];
+      if (linkPost.has(slot)) say(`second link post for ${slot}, after ${linkPost.get(slot)}`);
+      linkPost.set(slot, e.id);
     }
     if (weightedLength(e.text) > MAX_WEIGHTED_LENGTH) say(`weighs ${weightedLength(e.text)}; X stops at ${MAX_WEIGHTED_LENGTH}`);
     if (e.image && !fileExists(e.image)) say(`no file at ${e.image}`);
@@ -312,6 +313,7 @@ export function queueProblems(lines, fileExists) {
     if (e.video && !fileExists(e.video)) say(`no file at ${e.video}`);
     if (e.video && (e.image || e.alt_text)) say("a video goes out alone; the relay refuses an image or alt_text with it");
     if (e.until && !/^\d{4}-\d{2}-\d{2}$/.test(e.until)) say(`until is "${e.until}", not a date`);
+    if (e.day !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(e.day)) say(`day is "${e.day}", not a date`);
     if (!fileExists(e.source)) say(`no source file at ${e.source}`);
     for (const f of lintProse(e.text)) say(`prose, ${f.rule}: "${f.sample}"`);
   });

@@ -118,7 +118,7 @@ test("a dare comes first and leaves today's run alone, but a friend's today's ru
 
 test("today's run is shared as today's, and other runs keep their words", () => {
   const run = { d: TODAY, seed: daySeed(TODAY), made: 6, daily: true };
-  assert.equal(dareText(run), `Today's Sudden Death: 6 in a row.\nSame putts for everyone. Your turn:\nhttps://doglegdata.com/nine-greens/?m=sudden&d=20270102&s=607858&b=6`);
+  assert.equal(dareText(run), `Today's Sudden Death: 6 in a row.\nSame putts for everyone. Your turn:\nhttps://doglegdata.com/nine-greens/beat/sudden-6/?m=sudden&d=20270102&s=607858&b=6`);
   assert.equal(dareText({ ...run, made: 0 }), "Today's Sudden Death: I missed the first one, from 3 feet.\nSame putts for everyone. Your turn:\nhttps://doglegdata.com/nine-greens/?m=sudden");
   assert.match(dareText({ ...run, daily: false }), /^Sudden Death on Nine Greens: I holed 6 in a row\.\n.*\nSame putts, your turn:\n/);
 });

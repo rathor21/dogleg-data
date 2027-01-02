@@ -90,7 +90,7 @@ async function clipOf(mode, { size = "phone", slow = 0, hands = () => ({}), name
     await v.page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
     await v.press("#clip-send");
     const sent = await v.page.evaluate(() => window.sent);
-    is("the share sheet", sent?.type === "video/mp4" && /\.mp4$/.test(sent.name) && sent.bytes > 1e5 && sent.bytes < 16e6 && /^https:\/\/doglegdata\.com\/nine-greens\/\?d=\d{8}/.test(sent.text), sent);
+    is("the share sheet", sent?.type === "video/mp4" && /\.mp4$/.test(sent.name) && sent.bytes > 1e5 && sent.bytes < 16e6 && /^https:\/\/doglegdata\.com\/nine-greens\/beat\/(famous-)?\d+\/\?d=\d{8}/.test(sent.text), sent);
   } else is("a laptop saves it", await v.page.$eval("#clip-save", (a) => !a.hidden && a.download === "nine-greens-putt.mp4" && a.href.startsWith("blob:")) && (await v.text("#clip-send")) === "");
   await v.press("#clip-close");
   is("closing goes back to the button", await v.page.evaluate(() => !document.getElementById("clip-box").open && document.activeElement.id === "clip"));

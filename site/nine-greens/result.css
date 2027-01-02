@@ -59,9 +59,10 @@
 #groups { display: grid; gap: 8px; min-width: 0; }
 #groups .group { padding: 0; }
 .group > details { margin: 0; }
-.group > details > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 6px 16px 8px; list-style: none; }
+.group > details > summary { display: grid; grid-template-columns: 1fr auto; align-content: center; align-items: center; gap: 2px 12px; min-height: 48px; padding: 6px 16px 8px; list-style: none; }
 .group > details > summary::-webkit-details-marker { display: none; }
 .group > details > summary::after, .more > summary::after { content: ""; flex: none; width: 11px; height: 11px; margin-right: 3px; border: solid currentColor; border-width: 0 3px 3px 0; rotate: 45deg; translate: 0 -3px; }
+.group > details > summary::after { grid-area: 1 / 2; }
 .group > details[open] > summary::after, .more[open] > summary::after { rotate: 225deg; translate: 0 3px; }
 .group > details > :not(summary) { margin-inline: 16px; }
 .group > details > table { width: calc(100% - 32px); }

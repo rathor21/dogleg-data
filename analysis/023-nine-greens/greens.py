@@ -79,6 +79,7 @@ TOP_SHOWN = 25  # percent: a better rank than this is worth bragging about
 NINTH_FT = 6  # what hole 9 of the regular nine is when no famous putt stands in for it
 
 SITE = "https://doglegdata.com/nine-greens/"
+BEAT = {"putts": ("", 9, 30), "famous": ("famous-", 1, 9)}  # name in the address, fewest, most
 
 
 # ---------------------------------------------------------------- checks
@@ -278,8 +279,11 @@ def famous_line(putts, player, took=1):
 
 
 def share_link(mode, day, scores):
-    """The address a friend gets. `c` is the sender's card."""
-    return f"{SITE}?d={day}{'' if mode == 'regular' else f'&m={mode}'}&c={''.join(str(s) for s in scores)}"
+    """The address a friend gets. `c` is the sender's card. A score in BEAT has a page of its own, which says it in the chat and goes on to the game."""
+    name, fewest, most = BEAT["famous" if mode == "famous" else "putts"]
+    made = sum(scores)
+    page = f"beat/{name}{made}/" if fewest <= made <= most else ""
+    return f"{SITE}{page}?d={day}{'' if mode == 'regular' else f'&m={mode}'}&c={''.join(str(s) for s in scores)}"
 
 
 def share_text(mode, scores, day, miss_ft=None, course=None, shift=0, person=None, top=None, famous=None, rules=RULES[0]):
