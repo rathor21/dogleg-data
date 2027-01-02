@@ -223,3 +223,15 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 - At full speed the same clip takes 1.4 s here, and 1 to 3 MB.
 - A clip shows the break of a green that others may not have played that day, so the box says so.
 - Not verified: an iPhone, an Android phone, Messages and X. The file is H.264 Baseline, which ffprobe and Chrome read. Not built: sound, the 3D view, Sudden Death.
+
+## Share to stories and chats, 2027-01-02
+
+- Sunny: every share button should post to an Instagram story, a Facebook story, Messenger or iMessage, with a link people can tap to play.
+- **One box.** `share.js` opens it for the score, the Sudden Death dare and a group's invitation. The last two went to the phone's share sheet before, with words and no picture.
+- **What a web page can do.** Meta documents sharing to a story for native apps only, with an app ID and the phone's clipboard or an Android intent ([Instagram](https://developers.facebook.com/docs/instagram-platform/sharing-to-stories), [Facebook](https://developers.facebook.com/docs/sharing/sharing-to-stories)). It documents no link a shared story could carry. So the share sheet hands over the picture, the link waits on the clipboard, and the player adds it with the Link sticker. Any Instagram account [can](https://buffer.com/resources/how-to-add-link-to-instagram-story/).
+- The picture goes to the sheet alone with `title: ""`. With words or a link beside it, [one report](https://zenn.dev/tgfjt/articles/befba855ee4095?locale=en) got a reel and no story.
+- Many personal Facebook accounts seem to have no Link sticker. We found no word from Meta on it. The step says so, and the picture shows the address.
+- `fb-messenger://share/?link=` is in wide use, and we found no page of Meta's that documents it. `sms:?&body=` is a common form for both phones and no standard. Both buttons copy the words first, so a player whose app does not open still has them.
+- A story of an invitation carries the player's own round. A group's link shows names and lets anyone in, as with Copy link at the foot of the page.
+- `copy()` in `dd.js` put its old-browser field behind an open dialog, where it cannot be selected, so a copy inside another app's browser would fail. The field goes in the dialog now.
+- Checked by the share, group and Sudden Death scripts in `scripts/design/`. Not verified: a real phone. Whether each app opens, and what Instagram and Facebook offer for the picture, needs a hand on an iPhone and an Android.

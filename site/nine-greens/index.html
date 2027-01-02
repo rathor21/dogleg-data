@@ -91,12 +91,12 @@ greens.js is the model. The parts between "slot" comments come from scripts/seo/
 <!-- slot:files --><script type="application/json" id="game-files">
 {
  "integrity": {
-  "../assets/js/dd.js": "sha256-BrnIH8HdSJOFjhumyOkHdexLoX7btybN16+u0sTz0Mk=",
+  "../assets/js/dd.js": "sha256-ZNSqEdPAZuV2OM+99KvgzDAeNsUn9lmfu6dOWDKl7kc=",
   "../make-putt/makeputt.js": "sha256-dY6F24YoowqeLgj0/aQUz9DFoUYAqKz6/ofp7o8Z1u8=",
   "./after.js": "sha256-no5NPDRRmPGdLxAf1982UcAQxrU8H882pGGAamJNdrI=",
   "./board.js": "sha256-RzmA1WjygVZu992dXEP5898aFpJI4TUgCbJs6IFFGvw=",
   "./camera.js": "sha256-ecuZ325okQjkPZWeVQeMi2SQLDZChDYotcgxYE97E8c=",
-  "./card.js": "sha256-pY3by/FDF5vGjl1CgTWk/5rPVQ4pg5kPeNl/gLuthk0=",
+  "./card.js": "sha256-P0XZeGxBHI2Dj6+mBNc4YPIb3IUqoNFYgPDO72WUPKE=",
   "./clip.js": "sha256-OFJ9aCW+50S5V9C8HwD938XEfyauuPMStjlGOrNMKzM=",
   "./course.js": "sha256-uSLSl6Qnkg9Xc/mRxuXwfZSRz5K0EuBv5DupUn85iZs=",
   "./cups.js": "sha256-4oJQl95812gbgk8MjtJhov601FQfnVk2QLebYpFxdF8=",
@@ -107,7 +107,7 @@ greens.js is the model. The parts between "slot" comments come from scripts/seo/
   "./finish/sky.js": "sha256-onNkpZZtkQQqlgSiF4u7E2Ccx5TUwzUEAMN72OEgyek=",
   "./finish/sparks.js": "sha256-cN11laoD/bZogW5YCGxR0RXtlXui3LOysGkComLiSPQ=",
   "./folds.js": "sha256-J3G7AzgmNAZjjm0qKFK8qsk+l8Qajr23i1E/KEcaAX4=",
-  "./friends.js": "sha256-wC9Sa93fGY77o5Yz/Arbsr2xgGB+ouPlUDy3YQ4fqeU=",
+  "./friends.js": "sha256-zRF6iGFrSzcgQv7e62tGWc+fY+6XGKGweqNic/mEWSk=",
   "./gl/budget.js": "sha256-F8DswFfbkjDZiGkDJirDOeUzsQB8sBQmhY6pWGXO4R4=",
   "./gl/camera.js": "sha256-ARgi+cMZYMMogX2RhJIqzzzDRa8yvro27HHCYUEwQwE=",
   "./gl/context.js": "sha256-SotzuJyeuS0jJ4cR26v25FKGPlVAFPtPQoISYMQvzww=",
@@ -131,10 +131,10 @@ greens.js is the model. The parts between "slot" comments come from scripts/seo/
   "./pull.js": "sha256-+9bxqvGLvvnu/1G3KM+bLSJyZW1LMi/2zVJka2gf5VI=",
   "./record.js": "sha256-ZaQWTsVGEKEETn+f7SQU/gK+sTaeCW/r/fGOdyYg8Z0=",
   "./rolling.js": "sha256-IwTeEh3Hl83Z6SEQmMb91KILark0muIYXuvMgkxDh4Y=",
-  "./run.js": "sha256-FNtoPSS8Zz+0q8QBBY1JSWhGzBJpEkoDsNvVSdAz/NE=",
+  "./run.js": "sha256-L1ylhMFzJvRWKY3vIJyOtMujlAJDagSRSyMrOF7saxU=",
   "./scene.js": "sha256-iiSGODc1pxlyLhhendWWmNy5QJWR8WVCJnx89eOrm2Y=",
   "./service.js": "sha256-h3xVcuWhgTRxzcgsLTlh/64EOfsvmp815s2nSATYB/Y=",
-  "./share.js": "sha256-HFXvXAOItHam6bc0mIVLz5T9lvHVWaum0CVAYjg/GxA=",
+  "./share.js": "sha256-BQqIiBZqftJH0L4p8kPB/i93kbn7oOsBCKBPB4ufzV4=",
   "./sound.js": "sha256-iNcOPMNBqQlsUQoFT0ESVjzEmLDUXyJMVSCXOjRXdf0=",
   "./sudden.js": "sha256-3kGil20tiX5V7/3zbkKFkpYy8E2qf+9tVSc6CIDn3ws=",
   "./terrain.js": "sha256-EE5dOcVo0Vg8HXsE91GUWVpFuW4bvNFsrVqTgs6TTh4=",
@@ -336,14 +336,6 @@ greens.js is the model. The parts between "slot" comments come from scripts/seo/
       <button class="btn is-pink is-big" type="button" id="back">Back to the putt</button>
     </dialog>
 
-    <dialog class="map-box share-box" id="share-box" aria-labelledby="share-said">
-      <h2 id="share-said"></h2>
-      <img id="share-picture" width="1080" height="1350" alt="Your score as a picture, with your level, your putts on each hole and the course.">
-      <button class="btn is-pink" type="button" id="share-send">Send the picture</button>
-      <button class="btn is-plain" type="button" id="share-text" data-copy="">Copy the words and link</button>
-      <button class="btn is-plain" type="button" id="share-close">Close</button>
-    </dialog>
-
     <dialog class="map-box share-box" id="clip-box" aria-labelledby="clip-said">
       <h2 id="clip-said" role="status"></h2>
       <progress id="clip-bar" max="1" value="0" aria-label="How far the clip is"></progress>
@@ -370,6 +362,30 @@ greens.js is the model. The parts between "slot" comments come from scripts/seo/
         <button class="btn is-plain" type="button" id="group-copy" data-copy="">Copy the link</button>
       </div>
       <button class="btn is-plain" type="button" id="group-close">Close</button>
+    </dialog>
+
+    <!-- After the group's box in the page, since it opens on top of it. -->
+    <dialog class="map-box share-box" id="share-box" aria-labelledby="share-said">
+      <h2 id="share-said" tabindex="-1"></h2>
+      <img id="share-picture" width="1080" height="1350" alt="Your result as a picture, with the name of the game and its address.">
+      <div id="share-ways">
+        <button class="btn is-pink" type="button" id="share-instagram" data-copy="">Instagram story</button>
+        <button class="btn is-pink" type="button" id="share-facebook" data-copy="">Facebook story</button>
+        <a class="btn is-pink" id="share-messenger" data-copy="">Messenger</a>
+        <a class="btn is-pink" id="share-messages" data-copy="">Messages</a>
+        <button class="btn is-plain" type="button" id="share-text" data-copy="">Copy the words</button>
+        <button class="btn is-plain" type="button" id="share-send">More apps</button>
+      </div>
+      <div id="share-steps" hidden>
+        <p id="share-address" hidden></p>
+        <ol id="share-list"></ol>
+        <p id="share-note" hidden>A story is public, so this link opens today's game and leaves your group out.</p>
+        <button class="btn is-pink" type="button" id="share-pick"></button>
+        <a class="btn is-pink" id="share-save" download="nine-greens.png" hidden>Save the picture</a>
+        <button class="btn is-plain" type="button" id="share-link" data-copy="">Copy the link</button>
+        <button class="btn is-plain" type="button" id="share-back">Back</button>
+      </div>
+      <button class="btn is-plain" type="button" id="share-close">Close</button>
     </dialog>
 
     <p class="sr-only" id="aim-said" aria-live="polite"></p>

@@ -8,7 +8,7 @@
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { KEY, flag, memoryOf, model, openBrowser, player, roundOf, sleep } from "../../eval/nine-greens/page.mjs";
+import { KEY, flag, memoryOf, model, openBrowser, player, roundOf, shareBox, sleep } from "../../eval/nine-greens/page.mjs";
 
 const root = resolve(flag("root", new URL("../..", import.meta.url).pathname)), out = flag("out"), view = flag("view") ? `&view=${flag("view")}` : "";
 if (out) mkdirSync(out, { recursive: true });
@@ -76,6 +76,9 @@ async function run(size, makes, { keep = played, service = null } = {}) {
   is("the best is kept", kept.sudden === makes, kept.sudden);
   is("the record and the rounds are left alone", kept.list.length === keep.list.length && !Object.keys(kept.rounds).length, kept.rounds);
   is("the dare holds the same putts", (makes ? new RegExp(`\\?m=sudden&d=${DAY}&s=${SEED}&b=${makes}&p=[0-9A-Za-z]{6}$`) : /\?m=sudden$/).test(copy), copy); // a run of none dares nobody
+  const box = await shareBox(v, "#run-dare"), link = copy.split("\n").at(-1);
+  is("the share box has the run's picture", box.picture === 1350, box);
+  is("every app gets the dare", box.messages.endsWith(copy) && box.story.link === link && !box.story.note && (!v.touch || box.messenger === `fb-messenger://share/?link=${link}`), box);
   if (service) is("nothing goes to the score service", !v.sent.some((s) => s.path === "/round" && s.body.day === DAY), v.sent);
   await v.press("#run-again");
   await v.until(["aim"]);
