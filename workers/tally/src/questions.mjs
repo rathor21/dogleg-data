@@ -46,6 +46,13 @@ export function questions({ start, end, before, months }) {
         GROUP BY page ORDER BY views DESC, page`,
       params: [start, end],
     },
+    // Each feature with the first day it was used, its uses in the window and in the days before. viewDays gives the views to set them against.
+    features: {
+      sql: `SELECT page, detail AS name, min(day) AS since, ${sumOf("day BETWEEN ? AND ?")} AS used, ${sumOf("day BETWEEN ? AND ?")} AS used_before
+        FROM counts WHERE event = 'feature' AND day <= ? GROUP BY page, detail ORDER BY used DESC, page, detail`,
+      params: [start, end, before.start, before.end, end],
+    },
+    viewDays: { sql: `SELECT page, day, sum(n) AS views ${IN_WINDOW} AND event = 'view' GROUP BY page, day`, params: [before.start, end] },
     game: { sql: `SELECT detail, sum(n) AS rounds ${IN_WINDOW} AND event = 'game' GROUP BY detail`, params: [start, end] },
     gameFrom: {
       sql: `SELECT detail AS page, sum(n) AS views ${IN_WINDOW} AND event = 'view' AND page = '${GAME}' GROUP BY detail ORDER BY views DESC, detail`,

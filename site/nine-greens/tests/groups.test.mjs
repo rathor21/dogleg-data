@@ -79,7 +79,7 @@ test("after midnight the nine is closed and the lead is a win", () => {
 });
 
 test("a big group shows six rows and the player's own, and folds the rest", () => {
-  const g = group([...Array.from({ length: 11 }, (_, i) => who(`P${i}`, C15)), who("Sunny", C17, {}, true)]), [top, fold] = html(g).split("<details>");
+  const g = group([...Array.from({ length: 11 }, (_, i) => who(`P${i}`, C15)), who("Sunny", C17, {}, true)]), [top, fold] = html(g).split("<details");
   assert.equal(top.match(/<tr class/g).length, 7);
   assert.match(top, /Sunny/);
   assert.equal(fold.match(/<tr class/g).length, 5);

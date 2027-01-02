@@ -330,6 +330,36 @@ test("a hole of the game counts the start and the hole, and no score", async (t)
   await r.counts(["game"], ["detail"], [["game", "regular 1", 1], ["game", "regular 2", 1], ["game", "regular start", 1]]);
 });
 
+test("each feature of the game counts once a page load, by its name alone", async (t) => {
+  const r = await reader(t, { device: PHONE });
+  const page = await game(r, "/nine-greens/?r=2"); // the second putt is long enough to walk
+  await press(page, "#mini");
+  await press(page, "#back");
+  await press(page, "#mini"); // twice is once
+  await press(page, "#back");
+  await press(page, "#walk");
+  await page.waitForFunction(() => document.getElementById("walk").classList.contains("is-back"));
+  await page.evaluate(() => document.getElementById("trophies").click()); // a script is no player
+  await page.evaluate(() => document.querySelector("#play").insertAdjacentHTML("beforeend", '<button type="button" class="nameless" style="position:absolute;z-index:9;left:50%;top:50%;width:60px;height:44px">x</button>'));
+  await page.evaluate(() => document.getElementById("yours").close());
+  await press(page, ".nameless");
+  await leave(page);
+  await r.counts(["feature"], ["page", "detail"], [["feature", "/nine-greens/", "back", 1], ["feature", "/nine-greens/", "map", 1], ["feature", "/nine-greens/", "walk", 1]]);
+  const again = await game(r, "/nine-greens/?r=2");
+  await press(again, "#mini");
+  await leave(again);
+  await r.counts(["feature"], ["detail"], [["feature", "back", 1], ["feature", "map", 2], ["feature", "walk", 1]]);
+});
+
+test("a fold counts when it opens, and a copy button stays a share", async (t) => {
+  const r = await reader(t);
+  const page = await r.open("/nine-greens/");
+  await press(page, "#by-handicap > summary");
+  await press(page, '[data-copy="cite"]');
+  await leave(page);
+  await r.counts(["feature", "share"], ["detail"], [["feature", "by-handicap", 1], ["share", "cite", 1]]);
+});
+
 test("practice on any day, another day and a replay each count as their own kind", async (t) => {
   const r = await reader(t);
   await leave(await playOne("/nine-greens/?m=practice&d=20270609"));

@@ -118,7 +118,7 @@ const isOver = (today, now) => now >= new Date(+today.slice(0, 4), today.slice(4
 export function groupHtml(group, { today, mine, now, unseen = false, buttons = "" }) {
   const board = standings(group, today, mine, isOver(today, now)), { rows } = board, near = rows.length > SHOWN + 1 ? rows.filter((r, i) => i < SHOWN || r.you) : rows, rest = rows.filter((r) => !near.includes(r));
   return `<h3>${headline(board)}</h3>${[...lines(group, board, today, now), ...(unseen ? ["<b>Your friends do not see your score.</b> Untick Leave my score out to send it."] : [])].map((l) => `<p>${l}</p>`).join("")}${table(near)}` +
-    `${rest.length ? `<details><summary>Show ${rest.length} more</summary>${table(rest)}</details>` : ""}<div class="btns">${buttons}</div>`;
+    `${rest.length ? `<details data-feature="group-more"><summary>Show ${rest.length} more</summary>${table(rest)}</details>` : ""}<div class="btns">${buttons}</div>`;
 }
 
 /** The same group in one line, for a player who is in more than one. */

@@ -106,8 +106,8 @@ greens.js is the model. The parts between "slot" comments come from scripts/seo/
   "./finish/opening.js": "sha256-16iYgr3j7bbeywm8B4x+eoMOOuSHM2BSHY0S3jOLO0s=",
   "./finish/sky.js": "sha256-onNkpZZtkQQqlgSiF4u7E2Ccx5TUwzUEAMN72OEgyek=",
   "./finish/sparks.js": "sha256-cN11laoD/bZogW5YCGxR0RXtlXui3LOysGkComLiSPQ=",
-  "./folds.js": "sha256-J3G7AzgmNAZjjm0qKFK8qsk+l8Qajr23i1E/KEcaAX4=",
-  "./friends.js": "sha256-zRF6iGFrSzcgQv7e62tGWc+fY+6XGKGweqNic/mEWSk=",
+  "./folds.js": "sha256-HnFH/+IohZzCyRSxBGJeqO/Xa7sDo/dqo5RydTdIrjU=",
+  "./friends.js": "sha256-dG7fmPiZp6TdWJ5j28Vkdg2sc4FkUrAIOww191LcVGE=",
   "./gl/budget.js": "sha256-F8DswFfbkjDZiGkDJirDOeUzsQB8sBQmhY6pWGXO4R4=",
   "./gl/camera.js": "sha256-ARgi+cMZYMMogX2RhJIqzzzDRa8yvro27HHCYUEwQwE=",
   "./gl/context.js": "sha256-SotzuJyeuS0jJ4cR26v25FKGPlVAFPtPQoISYMQvzww=",
@@ -119,7 +119,7 @@ greens.js is the model. The parts between "slot" comments come from scripts/seo/
   "./gl/shaders.js": "sha256-vkuMY7bp9sh2BbwvYQ4fLoE+6GhHmydcZHb2j1N3L40=",
   "./gl/view3d.js": "sha256-undYejaIsI9h2rRAERD7P52Q4nx9GU8soKSFIkCJ0Wc=",
   "./greens.js": "sha256-XLr9AlpNseyX8J5bR2nPViv254XVAolz8DgDcct+bDE=",
-  "./groups.js": "sha256-fgoU3rHcFrmlIjUHbpg6vlBO4j+PYTdVSPnW1ISj83U=",
+  "./groups.js": "sha256-5j1vcRo+fEREwlUSuk9X11HUYcM3G6t6BoNokfbA1Kg=",
   "./highlight.js": "sha256-2cZf+KXYXaBnOch6IvN/mXZXXZ2kXxLfbl7HPtL9a+s=",
   "./maps.js": "sha256-pQm6b5Fa8n7EjfLzCwvV9iI0OnfuE6iScltybxQzHhg=",
   "./memory.js": "sha256-OYXpHT3f6dRPUhsST0zyW3YUM6zbe0rumUDcCbDWOsc=",
@@ -130,7 +130,7 @@ greens.js is the model. The parts between "slot" comments come from scripts/seo/
   "./places.js": "sha256-kGoo253nHxiBOm1GRrwk+Js72+giRyZDedsOBaPKeK0=",
   "./play.js": "sha256-LGDjtXKjXlNYKAp8ub3QJQr/ocEiVWJ5Cl1fpLI2918=",
   "./pull.js": "sha256-+9bxqvGLvvnu/1G3KM+bLSJyZW1LMi/2zVJka2gf5VI=",
-  "./record.js": "sha256-ZaQWTsVGEKEETn+f7SQU/gK+sTaeCW/r/fGOdyYg8Z0=",
+  "./record.js": "sha256-CGt+w5ZNd+EEX3Jy/g1NoYTc35i4TIpk9cbQyd+IYNo=",
   "./rolling.js": "sha256-IwTeEh3Hl83Z6SEQmMb91KILark0muIYXuvMgkxDh4Y=",
   "./run.js": "sha256-L1ylhMFzJvRWKY3vIJyOtMujlAJDagSRSyMrOF7saxU=",
   "./scene.js": "sha256-+K+CG7Fd9moXj1o7uK+sPVr/SUpJpXlnBYqsxS7wXWo=",
@@ -205,11 +205,11 @@ greens.js is the model. The parts between "slot" comments come from scripts/seo/
     <h1 id="question">What handicap do you putt like?</h1>
     <p id="status">Putt nine real greens. The same nine for everyone, and a new nine each day.</p>
     <div class="games needs-js" id="modes" role="group" aria-label="Pick a game">
-      <button type="button" data-mode="regular" data-state="play" aria-pressed="true"><b>Today's nine</b><span>Play</span></button>
-      <button type="button" data-mode="famous" data-state="play" aria-pressed="false"><b>Famous<i> putt</i></b><span>Play</span></button>
-      <button type="button" data-mode="major" data-state="locked" aria-pressed="false"><b>The Major</b><span>Locked</span></button>
-      <button type="button" data-mode="practice" data-state="play" aria-pressed="false"><b>Tutorial</b><span>Learn</span></button>
-      <button type="button" data-mode="sudden" data-state="play" aria-pressed="false"><b>Sudden<i> Death</i></b><span>Play</span></button>
+      <button type="button" data-feature="mode-regular" data-mode="regular" data-state="play" aria-pressed="true"><b>Today's nine</b><span>Play</span></button>
+      <button type="button" data-feature="mode-famous" data-mode="famous" data-state="play" aria-pressed="false"><b>Famous<i> putt</i></b><span>Play</span></button>
+      <button type="button" data-feature="mode-major" data-mode="major" data-state="locked" aria-pressed="false"><b>The Major</b><span>Locked</span></button>
+      <button type="button" data-feature="mode-practice" data-mode="practice" data-state="play" aria-pressed="false"><b>Tutorial</b><span>Learn</span></button>
+      <button type="button" data-feature="mode-sudden" data-mode="sudden" data-state="play" aria-pressed="false"><b>Sudden<i> Death</i></b><span>Play</span></button>
     </div>
     <div class="tee needs-js" id="sign" role="group" aria-label="Where you are putting">
       <p><span id="sign-word">Hole</span><b id="sign-hole">1</b></p>
@@ -227,7 +227,7 @@ greens.js is the model. The parts between "slot" comments come from scripts/seo/
       <button type="button" id="sound" aria-label="Sound" aria-pressed="false" title="Turn the sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.6 5.6a9 9 0 0 1 0 12.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="off" d="M16.5 9l5 6M21.5 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Sound</span></button>
       <button type="button" id="trophies" data-room aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6.5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H3.5v1.5A4 4 0 0 0 7.4 10.5M17 5h3.5v1.5A4 4 0 0 1 16.6 10.5M12 14v4.5M7.5 20.5h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Trophy room</span></button>
       <button type="button" id="walk" hidden><svg viewBox="0 0 14 18" aria-hidden="true"><path d="M7 16V3M2 8l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="long">Walk to the hole</span><span class="short">To&nbsp;the hole</span></button>
-      <button type="button" id="mini"><canvas id="mini-map"></canvas><span><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M8.5 1.5h4v4M12.5 1.5L8 6M5.5 12.5h-4v-4M1.5 12.5L6 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Open<i> map</i></b></span></button>
+      <button type="button" id="mini" data-feature="map"><canvas id="mini-map"></canvas><span><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M8.5 1.5h4v4M12.5 1.5L8 6M5.5 12.5h-4v-4M1.5 12.5L6 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Open<i> map</i></b></span></button>
       <button class="btn is-pink" type="button" id="next" hidden>Next hole</button>
     </div>
     <div class="tale" id="tale" hidden>
@@ -250,7 +250,7 @@ greens.js is the model. The parts between "slot" comments come from scripts/seo/
           </div>
           <div class="lead-row">
             <button class="btn is-pink" type="button" id="run-again">Go again</button>
-            <button class="btn is-plain" type="button" data-room aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6.5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H3.5v1.5A4 4 0 0 0 7.4 10.5M17 5h3.5v1.5A4 4 0 0 1 16.6 10.5M12 14v4.5M7.5 20.5h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Trophy room</span></button>
+            <button class="btn is-plain" type="button" data-feature="trophies-after-run" data-room aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6.5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H3.5v1.5A4 4 0 0 0 7.4 10.5M17 5h3.5v1.5A4 4 0 0 1 16.6 10.5M12 14v4.5M7.5 20.5h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Trophy room</span></button>
           </div>
         </div>
         <div class="seen">
@@ -279,7 +279,7 @@ greens.js is the model. The parts between "slot" comments come from scripts/seo/
           <p id="rank-line" hidden></p>
           <div class="lead-row">
             <button class="btn is-pink" type="button" id="share" data-copy="">Share my score</button>
-            <button class="btn is-plain" type="button" data-room aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6.5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H3.5v1.5A4 4 0 0 0 7.4 10.5M17 5h3.5v1.5A4 4 0 0 1 16.6 10.5M12 14v4.5M7.5 20.5h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Trophy room</span></button>
+            <button class="btn is-plain" type="button" data-feature="trophies-after" data-room aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6.5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H3.5v1.5A4 4 0 0 0 7.4 10.5M17 5h3.5v1.5A4 4 0 0 1 16.6 10.5M12 14v4.5M7.5 20.5h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Trophy room</span></button>
           </div>
           <button class="btn is-plain" type="button" id="clip" aria-haspopup="dialog" hidden>Share my best putt</button>
           <div class="onward" id="onward" role="group" aria-label="Play another game" hidden></div>
@@ -504,7 +504,7 @@ greens.js is the model. The parts between "slot" comments come from scripts/seo/
           <li data-groups="on" hidden><b>If you join a group.</b> We also keep the name you type, next to your id and the group's code. Anyone with the group's link sees that name and your putts on today's nine for the last 8 days, from the day you joined. Nobody sees your id. Leaving the group deletes the name there.</li>
           <li><b>Why we keep it.</b> To see how people putt here, so we can fix the scoring, improve the game and write about what we find. The averages we publish hold no id, and each one covers at least 20 rounds by 10 players.</li>
           <li><b>What our host logs.</b> Cloudflare runs the score service. It logs each call with its internet address and browser, for 7 days at most. Those logs hold no scores, no name and no id.</li>
-          <li><b>What we count.</b> The site adds up how many people start a game and finish each hole. Those are daily totals, with no score and no id. <a href="../about/#privacy">What this site counts</a> has the rest.</li>
+          <li><b>What we count.</b> The site adds up how many people start a game, finish each hole and use each button. Those are daily totals, with no score and no id. <a href="../about/#privacy">What this site counts</a> has the rest.</li>
           <li><b>Where the id lives.</b> In this browser, and in a cookie from scores.doglegdata.com that lasts 400 days after your last round. Safari can clear the browser's copy after 7 days without a visit. We use the id for this game only.</li>
           <li><b>Leave my score out</b> keeps new rounds in this browser and stops that count of holes. Rounds we already have stay until you delete them. Untick it, and your rounds from today and yesterday go out.</li>
           <li><b>Delete my scores</b> takes your rounds out of this browser and out of our database<span data-groups="on" hidden>, and your name out of every group</span>. The day's totals keep the count, with nothing that points to you. The averages drop your rounds the next time we work them out. The logs and the database's backup copies are not deleted by it. They run out within 7 days. Deleting sends us your id, and our host logs that call.</li>

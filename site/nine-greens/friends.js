@@ -59,7 +59,7 @@ export function createFriends({ memory, changed, joined }) {
 
   // ---------------------------------------------------------------- the result
 
-  const button = (kind, of, label, main) => `<button class="btn ${main ? "is-green" : "is-plain"}" type="button" data-${kind}="${of}">${label}</button>`;
+  const button = (kind, of, label, main) => `<button class="btn ${main ? "is-green" : "is-plain"}" type="button" data-feature="group-edit" data-${kind}="${of}">${label}</button>`;
   const buttons = (g, i) => (g.joined ? `<button class="btn is-green" type="button" id="group-invite${i ? `-${i + 1}` : ""}" data-copy="">Invite friends</button>${button("name", g.code, "Name or leave")}` : button("join", g.code, "Put my name on the board", true));
 
   /** What stands where the boards go when there is none to show. */
@@ -74,7 +74,7 @@ export function createFriends({ memory, changed, joined }) {
     const list = on ? known() : [], now = new Date();
     const html = list.map((g, i) => {
       const card = groupHtml(g, { today: day, mine: on.mine, now, unseen: set.leaveOut && g.members.some((m) => m.you && !m.cards[day]), buttons: buttons(g, i) });
-      return i ? `<details class="group" id="group-${g.code}"><summary>${groupLine(g, { today: day, mine: on.mine, now })}</summary>${card}</details>` : `<section class="group">${card}</section>`;
+      return i ? `<details class="group" data-feature="group-open" id="group-${g.code}"><summary>${groupLine(g, { today: day, mine: on.mine, now })}</summary>${card}</details>` : `<section class="group">${card}</section>`;
     }).join("") || (on && instead() ? `<section class="group"><p>${instead()}</p></section>` : "");
     $("groups").hidden = !html;
     if (html !== drawn) draw(html);

@@ -14,6 +14,7 @@ import { parseArgs } from "node:util";
 
 import { shift } from "../../workers/tally/src/questions.mjs";
 import { traffic } from "../org/traffic.mjs";
+import { gameFeatures } from "./features.mjs";
 
 const FEW = 30;
 const LAST_HOLE = { regular: 9, major: 9, famous: 1, practice: 3, past: 9, again: 9, sudden: 9 };
@@ -27,7 +28,30 @@ const table = (head, rows) => (rows.length
   ? [head, head.map((_, i) => (i ? "---:" : "---")), ...rows].map((cells) => `| ${cells.join(" | ")} |`).join("\n")
   : "Nothing counted.");
 
-export function format({ range, visits: [now], visitsBefore: [then], months, sources, pages, game, gameFrom, hosts, devices, countries, players, habits }) {
+const GAME = "/nine-greens/", MOST_ELSEWHERE = 20;
+
+/** How many page loads used each feature, out of the views since its first use. `known` are the names the game's files have, so the ones nobody uses show too. */
+function featuresPart({ features, viewDays }, range, known) {
+  if (!features) return "Not read. The counter on Cloudflare is older than this report: deploy `workers/tally/`.";
+  if (!features.length) return "Nothing counted.";
+  const views = (page, from, to) => viewDays.reduce((t, v) => t + (v.page === page && v.day >= from && v.day <= to ? v.views : 0), 0);
+  const later = (a, b) => (a > b ? a : b), { start, end, before } = range;
+  const cells = (f) => [rate(f.used, Math.max(f.used, views(f.page, later(f.since, start), end))), f.since > before.end ? "" : rate(f.used_before, Math.max(f.used_before, views(f.page, later(f.since, before.start), before.end))), f.since];
+  const heads = ["Used in, of page loads", "The days before", "First used"];
+  const game = features.filter((f) => f.page === GAME), rest = features.filter((f) => f.page !== GAME && f.used).slice(0, MOST_ELSEWHERE);
+  const unused = known.filter((name) => !game.some((f) => f.name === name && f.used));
+  return `The game, by feature. A page load counts a feature once, however often it is used.
+
+${table(["Feature", ...heads], game.map((f) => [f.name, ...cells(f)]))}
+
+Not used once in these days: ${unused.join(", ") || "none"}.
+
+Other pages, the ${MOST_ELSEWHERE} most used:
+
+${table(["Page", "Feature", ...heads], rest.map((f) => [f.page, f.name, ...cells(f)]))}`;
+}
+
+export function format({ range, features, viewDays, visits: [now], visitsBefore: [then], months, sources, pages, game, gameFrom, hosts, devices, countries, players, habits }, known = gameFeatures()) {
   const { start, end, before } = range;
   const month = (name) => {
     const row = months.find((m) => m.month === name) ?? { browsers: 0, days: 0 };
@@ -76,6 +100,10 @@ ${table(["Page", "Views", "Uses", "Uses per 100 views", "Shares"], pages.map((p)
 Rounds that finished each hole. Percents are of the rounds started. For sudden, each column is a putt holed in a row.
 
 ${table(["Kind", "Start", ...HOLES, "Finished"], funnel)}
+
+## What readers use
+
+${featuresPart({ features, viewDays }, range, known)}
 
 ## What sends readers to the game
 
