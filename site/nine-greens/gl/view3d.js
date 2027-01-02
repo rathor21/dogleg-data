@@ -299,28 +299,28 @@ export function createDeep({ canvas, anyKind, level: first }) {
     tint = { ball: rgb(look.tint.ball).map((v) => v * 0.96), flag: rgb(look.tint.flag) };
   }
 
-  /** Where the ball is and how big: its real size up close, twice that from the aiming view, as in 2D. */
-  function lie(x, y) {
+  /** Places the ball: its real size up close, twice that from the aiming view, as in 2D. Gives its depth. */
+  function lie([x, y]) {
     const z = surface(x, y), q = depth(x, y, z), r = Math.max(BALL * clamp(1 + (q - 1.3) / 2.4, 1, 2), LEAST_BALL * q / cam.k);
     four("ball", x, y, z + r, r);
+    return q;
   }
   function placeBall() {
     const { cup } = look, fall = frame.drop ?? 0;
     if (frame.holed) return;
-    if (frame.phase === "cup") {
-      const from = planned[planned.length - 2], wx = cup[0] - from[0], wy = cup[1] - from[1];
-      const on = clamp(fall / 0.4), off = clamp((fall - 0.4) / 0.6), m = Math.hypot(wx, wy) || 1, over = (RH - BALL) * 0.8;
-      const s = (m + over) * on - over * 0.7 * smooth(off), t = fall / LANDS, b = clamp((fall - LANDS) / (1 - LANDS)); // to the far wall, and back
-      const down = t < 1 ? DEEP * t * t : DEEP - 0.016 * 4 * b * (1 - b);
-      four("ball", from[0] + wx / m * s, from[1] + wy / m * s, spot.z + BALL - down, BALL);
-    } else lie(...frame.at);
-    return true;
+    if (frame.phase !== "cup") return lie(frame.at);
+    const from = planned[planned.length - 2], wx = cup[0] - from[0], wy = cup[1] - from[1];
+    const on = clamp(fall / 0.4), off = clamp((fall - 0.4) / 0.6), m = Math.hypot(wx, wy) || 1, over = (RH - BALL) * 0.8;
+    const s = (m + over) * on - over * 0.7 * smooth(off), t = fall / LANDS, b = clamp((fall - LANDS) / (1 - LANDS)); // to the far wall, and back
+    const down = t < 1 ? DEEP * t * t : DEEP - 0.016 * 4 * b * (1 - b);
+    four("ball", from[0] + wx / m * s, from[1] + wy / m * s, spot.z + BALL - down, BALL);
+    return 1;
   }
 
   /** Turns the ball by as much as it has rolled. */
   function rollBall() {
     const { ball } = slot, dx = ball[0] - was[0], dy = ball[1] - was[1], way = Math.hypot(dx, dy), a = way / BALL;
-    [was[0], was[1]] = ball;
+    was[0] = ball[0]; was[1] = ball[1];
     if (way > 1 || way < 1e-6) return (spin = way > 1 ? 0 : spin * 0.8);
     if (a > BLUR) return (spin = a);
     const x = -dy / way, y = dx / way, c = Math.cos(a), s = Math.sin(a), t = 1 - c; // around the level line across its way
@@ -336,15 +336,15 @@ export function createDeep({ canvas, anyKind, level: first }) {
   function render() {
     if (!ready || gl.isContextLost()) return;
     dirty = false;
-    const { cup, major } = look, { blades, shadows } = LEVELS[level], q = depth(...cup, spot.z), hasBall = placeBall(), falls = frame.phase === "cup";
-    if (hasBall) rollBall();
+    const { cup, major } = look, { blades, shadows } = LEVELS[level], q = depth(cup[0], cup[1], spot.z), away = placeBall(), falls = frame.phase === "cup";
+    if (away) rollBall();
     else four("ball", 0, 0, -99, 0.01);
     const shown = smooth((poleGap(cam, cup) - 0.65) / 0.7);
     put("eye", cam.eye, cam.k);
     put("fwd", cam.f, W);
     put("rgt", cam.r, H);
     put("upw", cam.u, 0);
-    four("cup", ...cup, spot.z, Math.max(RH, LEAST_CUP * q / cam.k));
+    four("cup", cup[0], cup[1], spot.z, Math.max(RH, LEAST_CUP * q / cam.k));
     four("opt", blades, shadows, spot.slope, major ? 0 : 1);
     four("wind", home.r[0], home.r[1], 0, shown);
     slot.zen[3] = ratio;
@@ -389,12 +389,12 @@ export function createDeep({ canvas, anyKind, level: first }) {
     gl.uniform1f(at.uIn, +falls);
     paint(shapes.none, gl.TRIANGLE_STRIP, 4);
     if (falls) gl.disable(gl.DEPTH_TEST); // the ground has no hole in it: the patch only looks like one
-    const behind = hasBall && !falls && depth(...slot.ball) > q;
+    const behind = !falls && away > q;
     if (behind) drawBall(0);
     if (shown > 0.01) drawFlag(q);
-    if (hasBall && !behind) drawBall(+falls);
-    for (const o of frame.others ?? []) {
-      lie(...o.at);
+    if (away && !behind) drawBall(+falls);
+    if (frame.others) for (const o of frame.others) {
+      lie(o.at);
       gl.bufferSubData(gl.UNIFORM_BUFFER, 0, numbers);
       drawBall(0, rgb(o.ball));
     }
