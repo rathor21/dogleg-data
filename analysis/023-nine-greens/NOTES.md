@@ -338,3 +338,8 @@ Issue #315 asked for applause, an "ohhh" and a murmur, and for the applause alon
 - `book()` sends `todays-run` at the first putt of today's run, after `puttDaily()` has taken it. Two browser cases in `workers/tally/test/browser.test.mjs`. Without the line, the first case fails.
 - One builder, 17 minutes, nothing done again. `check.mjs nine-greens --queue`, `game-rules-check.mjs` and `measure.mjs --gate` exit 0.
 - Not covered by a browser case: a second tab that putted first.
+
+## The clock line keeps to one row (2027-01-02)
+
+- `game-rules-check.mjs` failed "a poor result" in some runs and passed in others, on main too. It looked like a busy machine and was the time of day: "New course in 3 h 24 min" beside "Updates daily" took two rows on phones up to 393 px, and "3 h 8 min" or "3 h" took one. Two rows push the next games off the first screen.
+- Now the clock keeps its row, and "Updates daily" shows where both fit. `nine-greens-clock-check.mjs` sets the clock to ten times of day.

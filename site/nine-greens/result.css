@@ -80,7 +80,10 @@
 .daily[hidden] { display: none; }
 .daily svg { flex: none; width: 20px; height: 20px; color: var(--g); }
 .daily b { font-weight: 800; }
-.daily span:last-child { margin-left: auto; text-align: right; }
+.daily span:last-child { margin-left: auto; white-space: nowrap; }
+/* One row at any time of day. "Updates daily" has no room beside a long clock on most phones, and then it drops out of sight below. */
+.daily:not([hidden]):has(b) { flex-wrap: wrap; row-gap: 20px; height: 36px; align-content: flex-start; overflow: hidden; }
+.daily b { white-space: nowrap; line-height: 25px; }
 .daily a { color: inherit; font-weight: 800; }
 
 /* Today's other games: a picture, a name, one tap. */
