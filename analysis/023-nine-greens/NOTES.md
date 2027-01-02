@@ -156,6 +156,13 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 - `free()` in `play.js` names the two games that leave nothing behind. A new one of that kind goes there.
 - Not verified: a real phone, and how often anybody comes back for it.
 
+## No luck in a putt, 2027-01-02
+
+- Conductor, #283. The claim held when tested: the ball's path is the same twice, and a change of 1 part in a trillion in the launch speed, which stands in for a browser that rounds another way, moves no ball by a millimeter.
+- The issue asked for "the same pull rolls the same way for everyone". The same thumb travel reaches another distance on a taller screen, so the page says "the same line and distance".
+- Found on the way: the games page still gave today's nine as 10 stimp. It is 9 since 2026-12-31.
+- Not verified: Safari. Both browsers in the check are Chrome.
+
 ## Play your friends, 2027-01-01
 
 - Sunny: friends should be able to play each other, one to one and in a group chat. A stranger online waits until more people play.
