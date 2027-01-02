@@ -143,22 +143,21 @@ html:has(.map-box[open]) { overflow: hidden; }
   .maps { display: none; }
   .map-box .maps { display: grid; grid-template-rows: minmax(0, 3fr) minmax(0, 2fr); }
 }
-/* A narrow phone: the line over a famous putt takes two rows, so the view gives up one. The four games sit closer. */
-@media (max-width: 419px) { .games [data-mode="sudden"] b { font-size: 21px; line-height: 24px; } }
-@media (max-width: 389px) {
-  .games [data-mode="sudden"] i { display: none; }
-  .games [data-mode="sudden"] b { font-size: 24px; }
-  .games [data-mode="sudden"][data-state="play"] span::before { display: none; } /* "Best: 28" needs the room */
+/* A phone has room for five games and not for their whole names. */
+@media (max-width: 479px) {
   .games { gap: 4px; }
+  .games b i { display: none; }
   .games button { padding-inline: 1px; }
+  .games [data-state="play"] span::before { width: 9px; }
+  .games :is([data-state="done"], [data-mode="sudden"][data-state="play"]) span::before { display: none; } /* "20 putts" and "Best: 28" need the room */
 }
 /* A short phone: the row of help stays on the first screen. */
 @media (max-width: 359px) {
   .games { gap: 3px; }
   .games button { border-width: 1px; }
-  .games b i { display: none; } /* "Famous" alone */
+  .games b { font-size: 21px; line-height: 24px; }
   .games span { gap: 3px; }
-  .games [data-state="done"] span::before { display: none; } /* "20 putts" says it */
+  .games [data-state="on"] span::before { display: none; } /* the white button says it */
 }
 
 /* The maps side by side on any phone held sideways. */

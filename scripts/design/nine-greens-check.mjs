@@ -92,7 +92,7 @@ await Promise.all(Object.entries(HEADINGS).map(async ([fonts, blocked]) => {
     const { over, rows, past } = await fresh.evaluate(() => {
       const h1 = document.getElementById("question"), past = [];
       const all = [...document.getElementById("modes").children], now = all.map((b) => [b.dataset.state, b.querySelector("span").textContent]);
-      const finished = [["done", "20 putts"], ["done", "3 putts"], ["done", "20 putts"], now[3], ["play", "Best: 28"]];
+      const finished = [["done", "20 putts"], ["done", "3 putts"], ["done", "20 putts"], now[3], ["play", "Best: 28"], ["play", "Play"]];
       for (const states of [finished, now]) { // a finished day, then the page as it opened
         all.forEach((b, i) => { [b.dataset.state, b.querySelector("span").textContent] = states[i]; });
         const buttons = all.filter((b) => b.getClientRects().length);

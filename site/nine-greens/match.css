@@ -1,0 +1,38 @@
+/* Nine Greens: a match. The box that asks how many, the row with the score in place of the card, and the board at the end. */
+
+/* A player is a ball in their color with their letter on it. The name stands beside it, so color never stands alone. */
+.seat { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid var(--gd); border-radius: 50%; background: var(--ball); color: var(--on); font: 800 14px/1 var(--text); font-style: normal; }
+
+.how-many { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.how-many button { min-height: 96px; padding: 0 0 6px; border: 0; border-radius: 6px; background: var(--tile); color: var(--ink); font: 400 72px/1 var(--display); cursor: pointer; }
+.how-many button:active { translate: 0 2px; }
+#match-box p { font-size: 18px; font-weight: 600; text-align: center; color: #fff; }
+
+/* In play: the players in one slim row. Nobody's card shows here. */
+.is-duel:not(.is-over) .tee { grid-template-columns: auto minmax(0, 1fr); }
+.is-duel:not(.is-over) .tee p:nth-child(3) { display: none; }
+.is-duel #card li { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; color: #fff; }
+.is-duel #card li span { font: 400 22px/1 var(--display); }
+.is-duel #card li b { font-size: 26px; }
+.is-duel #card .is-now { background: var(--tile); color: var(--ink); outline: none; }
+.is-duel #card .is-now b { color: inherit; }
+@media (max-width: 400px) { .is-duel #card li { gap: 4px; } .is-duel #card li span { font-size: 20px; } .is-duel #card .seat { width: 20px; height: 20px; border-width: 1px; } }
+@media (max-width: 359px), (max-height: 480px) { .is-duel #card:has(li:nth-child(4)) .seat { display: none; } } /* four names leave no room for it */
+
+/* The board at the end. */
+#match { grid-template-columns: minmax(0, 560px); justify-content: center; }
+#match .verdict h2 { margin-top: 0; }
+#match-but { margin-top: 6px; font-size: 18px; line-height: 1.3; }
+#match-holes { width: 100%; margin-top: 14px; border-collapse: separate; border-spacing: 3px; table-layout: fixed; }
+#match-holes th[scope="row"] { width: 96px; padding: 0; text-align: left; white-space: nowrap; }
+#match-holes th[scope="row"] > * { display: inline-grid; vertical-align: middle; }
+#match-holes th span { margin-left: 7px; font: 400 26px/1 var(--display); color: #fff; }
+#match-holes td { height: 46px; padding: 0; border-radius: 4px; background: #11573f; color: #fff; text-align: center; }
+#match-holes td b { font: 400 24px/1 var(--display); }
+#match-holes .is-won { background: var(--pink); color: var(--gd); }
+#match-holes .sum { background: var(--tile); color: var(--ink); }
+#match-holes .sum b { font-size: 32px; }
+#match-again { flex: 1; min-height: 64px; font: 400 32px/1 var(--display); }
+#match-share { min-height: 56px; font-size: 19px; }
+@media (max-width: 400px) { #match-holes th[scope="row"] { width: 84px; } #match-holes th span { margin-left: 5px; font-size: 23px; } }
+@media (max-height: 480px) { #match-holes td { height: 36px; } #match-again { min-height: 46px; font-size: 26px; } }
