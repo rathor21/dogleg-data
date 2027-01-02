@@ -332,3 +332,9 @@ Issue #315 asked for applause, an "ohhh" and a murmur, and for the applause alon
 - **Principles.** Make-operations-idempotent: a run from nothing, on 3 cores and not 4, gave the same bytes. Build-the-lever: `pins.py breaks` prints the table above. Test-behavior-not-implementation: the rules are measured in the tests with code of their own, on the files that ship. Explain-the-number: the table by kind, which showed why the plain one misses.
 - **Pictures of 12 greens**, the smallest, the steepest and the scarcest among them: holes sit on the calm parts, no putt leaves the green, and the short ones crowd together where the calm part is small.
 - Not verified: Firefox and Safari, and the files on a phone. Nobody has played these putts.
+
+## The count of today's run (#319, 2027-01-02)
+
+- `book()` sends `todays-run` at the first putt of today's run, after `puttDaily()` has taken it. Two browser cases in `workers/tally/test/browser.test.mjs`. Without the line, the first case fails.
+- One builder, 17 minutes, nothing done again. `check.mjs nine-greens --queue`, `game-rules-check.mjs` and `measure.mjs --gate` exit 0.
+- Not covered by a browser case: a second tab that putted first.
