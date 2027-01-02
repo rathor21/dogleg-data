@@ -48,11 +48,11 @@ Where poteto mode and this repo differ, this repo wins:
 
 ## Swarms
 
-All four agents may run [swarm](pstack/skills/swarm/SKILL.md) (Sunny, 2027-01-02). `arena` and `interrogate` start agents the same way, so these limits cover all three.
+All four agents may run [swarm](pstack/skills/swarm/SKILL.md) (Sunny, 2027-01-02). `arena` and `interrogate` start agents the same way, so these rules cover all three. Sunny took the limits on usage and on the number of helpers off the same day: this game is the top priority, so run at full speed and waste nothing.
 
 1. **When.** The work splits into slices that share no file, or a hard part deserves several attempts side by side. For a small fix one builder is faster.
-2. **Size.** Eight workers at work at once, at most. They do not count toward the conductor's five crew runs or the game director's two subagents. Workers start no agents of their own. In a session Sunny runs, Sunny may set another number.
-3. **Budget.** Run `node scripts/org/usage.mjs` before each launch. The game director adds `--lane design`, which stops at 0.50. On a stop, launch nothing.
+2. **Size.** As many workers as there are slices that stand alone. There is no cap. Each worker has a question or a piece of work whose result changes what you do next, and nobody does a slice twice unless you are racing attempts on purpose. Workers start no agents of their own, so one agent knows who does what and joins it.
+3. **Usage.** No budget. Run `node scripts/org/usage.mjs` before each launch. It stops only at the plan's own limit or on paid overage, and then you launch nothing. Commit and push finished slices as you go, since the plan's limit can end a run without warning.
 4. **Time.** A conductor's claim on the run lasts 90 minutes, and then a second conductor may start. Launch no swarm after minute 45. At minute 75 stop the workers, push the joined work that passes, and hand off. Leave time to join: the full Nine Greens checks alone take about 30 minutes.
 5. **Room.** A worker that writes gets its own worktree and its own local branch, and runs `npm ci` there. Name in its brief the files it owns and the functions and data that pass between slices. It commits to its branch and does not push. If it needs a file outside its slice, it reports that and stops.
 6. **Joining.** The agent that launched the swarm merges the branches, reads the whole diff, runs the generators (`export.py`, `game-files.mjs`, `prerender.mjs`) and then every check on the joined branch. A worker's own pass does not count as the pass.
@@ -62,8 +62,8 @@ All four agents may run [swarm](pstack/skills/swarm/SKILL.md) (Sunny, 2027-01-02
 
 ## Rules that override every skill
 
-1. A skill never widens a charter. The budget, the gate and "only the evaluator merges" stand.
-2. Fan out under the limits in [Swarms](#swarms), and no other way. The crew otherwise runs one subagent at a time.
+1. A skill never widens a charter. The gate and "only the evaluator merges" stand.
+2. Fan out by the rules in [Swarms](#swarms). A few helpers on separate slices need no swarm: run them side by side.
 3. Never wait for approval. Nobody is there to give it. Where `reflect` waits for a yes, open a PR: the evaluator is the reviewer.
 4. A step that names a skill we did not vendor is skipped, or done as the table above says.
 5. Cursor tool names map through [claude-code.md](pstack/docs/harness/claude-code.md).
