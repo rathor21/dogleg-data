@@ -50,6 +50,7 @@ function look() {
     go: go && { words: text(go), bottom: box(go).bottom + scrollY, tall: box(go).height, href: go.getAttribute("href") },
     label: scene ? (shown(label) ? over(box(label), box(scene)) : over(box(go), box(scene))) : null,
     ball: scene && go ? box(scene.querySelector("i")).bottom <= box(go).top || box(scene.querySelector("i")).right < box(go).left || box(scene.querySelector("i")).left > box(go).right : true,
+    hidden: Boolean(scene) && shown(label) && ((a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)(box(label), box(scene.querySelector("i"))),
     stand: stand && text(stand),
     cards: [...main.querySelectorAll("[data-game]")].map((li) => ({ state: li.dataset.state, name: text(li.querySelector("h2, h3")), line: text(li.querySelector(".line")), go: text(li.querySelector(".go")), left: Math.round(box(li).left), top: Math.round(box(li).top), tall: box(li.querySelector("a")).height, art: li.querySelector("img").naturalWidth > 0 })),
     misfits: [...main.querySelectorAll(".go-big, .marquee-name, .today dd, .stand, .games :is(h2, h3, p, .go), .week li, .tally")].filter((e) => shown(e) && !fits(e)).map(text),
@@ -105,7 +106,7 @@ await Promise.all([1, 2].map(async () => {
       if (name !== "games") {
         if (seen.go?.words !== button) say(`the button says "${seen.go?.words}"`);
         if (!seen.label) say("the picture has no Play label");
-        if (!seen.ball) say("the button covers the ball");
+        if (!seen.ball || seen.hidden) say("the button covers the ball");
         if (stand && !stand.test(seen.stand)) say(`the reader stands at "${seen.stand}"`);
       }
       if (name === "home") {
