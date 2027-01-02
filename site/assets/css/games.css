@@ -22,9 +22,6 @@
 .marquee h1, .marquee h2 { grid-area: ask; font-size: clamp(42px, 12.6vw, 76px); line-height: .92; }
 .marquee :is(h1, h2) small { display: block; margin-bottom: 5px; color: var(--pink); font: 800 17px/1.2 var(--text); }
 .marquee :is(h1, h2) > span { display: block; white-space: nowrap; }
-/* The name on the board. Its seam is the fold of a flap. */
-.marquee-name { display: block; width: fit-content; min-width: min(100%, 6.6em); margin-top: .18em; padding: .09em .2em .12em; border-radius: 4px; background: linear-gradient(#0000 calc(50% - 1px), #0002 0 calc(50% + 1px), #0000 0) var(--tile); box-shadow: inset 0 -4px 0 #d9d9cf, 0 5px 0 var(--gd); color: var(--ink); white-space: nowrap; }
-.marquee-name b { display: inline-block; font-weight: 400; }
 .marquee .stand { grid-area: stand; }
 .marquee .scene { grid-area: scene; margin: 14px 0 0; }
 .marquee .go-big { grid-area: scene; align-self: end; translate: 0 32px; }
@@ -52,7 +49,6 @@
   }
   .marquee > * { margin-inline: 0; max-width: 520px; }
   .marquee h1, .marquee h2 { font-size: clamp(54px, 5.9vw, 86px); }
-  .marquee-name { width: 100%; }
   .marquee :is(h1, h2) small { margin-bottom: 8px; font-size: 19px; }
   .marquee .scene { max-width: none; margin: 0; }
   .marquee .go-big { grid-area: play; justify-self: stretch; min-width: 0; margin-top: 20px; translate: none; }
@@ -119,16 +115,14 @@
   98% { opacity: 1; }
   100% { left: 50%; top: 27.7%; scale: .3; opacity: 0; }
 }
-/* The drop: the name lands, the flag shakes, and dots fly out of the cup. */
+/* The drop: the flag shakes, and dots fly out of the cup. */
 .is-holed .scene i { opacity: 0; }
 .is-holed .scene .flag { animation: dd-shake .5s ease-out; }
-.is-holed .marquee-name { animation: dd-land .45s cubic-bezier(.3, 1.7, .5, 1); }
 .scene b { position: absolute; left: 50%; top: 26.3%; width: 1.5%; aspect-ratio: 1; margin-left: -.75%; border-radius: 50%; opacity: 0; }
 .is-holed .scene b { animation: dd-burst .9s cubic-bezier(.1, .8, .3, 1) both; }
 @keyframes dd-burst { 0% { opacity: 1; } 60% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)); } }
 @keyframes dd-shake { 20% { transform: rotate(7deg); } 50% { transform: rotate(-5deg); } 75% { transform: rotate(3deg); } }
-@keyframes dd-land { 0% { transform: scale(.9); } 60% { transform: scale(1.04); } }
-@media (prefers-reduced-motion: reduce) { .scene *, .marquee-name { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .scene * { animation: none !important; } }
 
 /* ---------------------------------------------------------------- 3 the big button */
 

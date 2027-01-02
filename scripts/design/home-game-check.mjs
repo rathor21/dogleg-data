@@ -7,7 +7,6 @@
 // picture, reads the four cards and where each says it stands, and looks for words that do not fit. Half a minute.
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { NAMES, nameOf } from "../../site/assets/js/marquee.js";
 import { cards, nextGame, standing } from "../../site/assets/js/today.js";
 import { PEOPLE } from "../../site/nine-greens/people.js";
 import { flag, memoryOf, roundOf } from "../../eval/nine-greens/page.mjs";
@@ -53,7 +52,7 @@ function look() {
     hidden: Boolean(scene) && shown(label) && ((a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)(box(label), box(scene.querySelector("i"))),
     stand: stand && text(stand),
     cards: [...main.querySelectorAll("[data-game]")].map((li) => ({ state: li.dataset.state, name: text(li.querySelector("h2, h3")), line: text(li.querySelector(".line")), go: text(li.querySelector(".go")), left: Math.round(box(li).left), top: Math.round(box(li).top), tall: box(li.querySelector("a")).height, art: li.querySelector("img").naturalWidth > 0 })),
-    misfits: [...main.querySelectorAll(".go-big, .marquee-name, .today dd, .stand, .games :is(h2, h3, p, .go), .week li, .tally")].filter((e) => shown(e) && !fits(e)).map(text),
+    misfits: [...main.querySelectorAll(".go-big, .marquee h1 > span, .today dd, .stand, .games :is(h2, h3, p, .go), .week li, .tally")].filter((e) => shown(e) && !fits(e)).map(text),
     cut: [...main.querySelectorAll(".marquee > *")].filter((e) => shown(e) && box(e).bottom > box(e.parentElement).bottom + 1).map((e) => e.className || e.localName),
   };
 }
@@ -62,8 +61,6 @@ const site = await openSite(), out = flag("out"), count = (text) => text.split(/
 const fail = (what) => site.problems.push(what);
 if (out) mkdirSync(out, { recursive: true });
 
-for (const name of NAMES) if (!PEOPLE.some((p) => p.name === name)) fail(`${name} is on the board and not in people.js`);
-if (new Set(Array.from({ length: NAMES.length }, (_, i) => nameOf(new Date(2027, 0, 1 + i)))).size !== NAMES.length) fail("the board does not go through its names");
 // What no page below reaches.
 for (const [what, got, want] of [
   ["a level the browser never kept", standing({ putts: 17, streak: 1 }), { tile: "17", text: "putts today", streak: 0 }],
@@ -110,6 +107,8 @@ await Promise.all([1, 2].map(async () => {
         if (stand && !stand.test(seen.stand)) say(`the reader stands at "${seen.stand}"`);
       }
       if (name === "home") {
+        const star = PEOPLE.find((p) => seen.h1.includes(p.name)); // a name up front read as a riddle (Sunny, 2027-01-02)
+        if (star) say(`the headline names ${star.name}`);
         if (!/putting game/i.test(seen.h1)) say(`the h1 does not say it is a putting game: "${seen.h1}"`);
         if (MUST_SHOW.includes(size) && seen.go.bottom > height) say(`the big button ends at ${Math.round(seen.go.bottom)} px`);
         if (seen.go.tall < 60) say(`the big button is ${seen.go.tall} px tall`);
