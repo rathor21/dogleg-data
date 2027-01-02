@@ -145,16 +145,14 @@
 
 /* In play the answer is the putt to be hit, on a tile over the corner of the view. */
 .game:not(.is-over) #answer { position: relative; align-self: start; justify-self: start; pointer-events: none; }
-#putt { left: 8px; top: 8px; padding: 4px 12px 7px; font-size: 18px; font-weight: 800; }
-#putt > :not(.sr-only) { display: block; }
+#putt { left: 8px; top: 8px; display: grid; grid-template-columns: max-content max-content; column-gap: 10px; align-items: center; padding: 6px 6px 6px 12px; }
+#putt[hidden] { display: none; }
 #putt b { font: 400 52px/1 "League Gothic", "Games Stand-in", var(--display); }
-/* The gauge: how steep the climb or the fall is, in the arrows of the green. */
-#putt:not([data-step="0"]) { display: grid; grid-template-columns: auto auto; column-gap: 9px; align-items: center; justify-content: space-between; }
-#putt #climb { padding: 5px 6px 4px; border-radius: 4px; background: var(--gd); color: #fff; font-size: 14px; font-weight: 600; line-height: 1.15; text-align: center; }
-#putt #climb[hidden] { display: none; }
-#climb svg { display: block; max-width: none; margin-inline: auto; width: 55px; height: 14px; fill: none; stroke: rgba(255, 255, 255, .28); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
-#climb span { display: block; }
-#rise { grid-column: 1 / -1; }
+/* The gauge, the one place for the slope: the arrows of the green, the inches, and how steep that is. */
+#climb { align-self: stretch; display: grid; align-content: center; justify-items: center; gap: 3px; min-width: 67px; padding: 6px; border-radius: 4px; background: var(--gd); color: #fff; font-size: 14px; font-weight: 600; line-height: 1; }
+#climb > :empty { display: none; }
+#climb svg { max-width: none; width: 55px; height: 14px; fill: none; stroke: rgba(255, 255, 255, .28); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+#rise { font-size: 18px; font-weight: 800; }
 #answer:focus, #answer:focus-visible { outline: none; box-shadow: none; }
 
 /* The story before a famous putt, over the view until the player takes it on. The numbers of the putt wait under it. */
@@ -232,16 +230,18 @@
   #trophies { gap: 5px; padding: 0 7px 0 6px; font-size: 14px; }
   #trophies svg { width: 20px; height: 20px; }
 }
-@media (max-width: 360px) { #putt:not([data-step="0"]) { grid-template-columns: auto; } } /* the gauge under the length, clear of the flagpole */
 @media (max-width: 340px) { #trophies { gap: 3px; padding: 0 5px 0 4px; } }
-@media (max-width: 420px) { #putt { padding-inline: 9px; } #putt:not([data-step="0"]) { column-gap: 5px; } }
+@media (max-width: 420px) { #putt { column-gap: 6px; padding-left: 9px; } #climb { padding-inline: 5px; } #rise { font-size: 16px; } }
 /* A narrow green has no room for the word of the gauge beside the flag. The arrows say it. */
 @media (max-width: 374px), (max-height: 480px) and (max-width: 760px) {
-  #putt #climb { padding: 5px 4px; }
+  #putt { column-gap: 6px; padding-left: 9px; }
+  #climb { min-width: 59px; padding-inline: 5px; }
+  #rise { font-size: 16px; }
   #climb svg { width: 47px; height: 12px; }
-  #climb span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #steep { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #walk { padding: 0 8px; font-size: 14px; }
 }
+@media (max-width: 374px) { #putt { grid-template-columns: max-content; padding-left: 6px; } #length { padding-left: 3px; } } /* the gauge under the length, clear of the flagpole */
 @media (max-width: 359px) {
   .tee { --size: 24px; }
   .tee p { padding-inline: 7px; }
