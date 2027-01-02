@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Start-of-run and end-of-run steps every Dogleg Data agent runs.
 //
-//   node scripts/org/org.mjs preflight <agent> [--lane work|design|protect]
+//   node scripts/org/org.mjs preflight <agent>
 //       Reads the kill switch on "Org control" and the usage gate. Prints one
 //       JSON line and saves it for the ledger. Exit 0: go. Exit 3: stop
-//       (paused or over the cap). Exit 2: a read failed, so stop. Exit 4:
-//       another run of the same agent is working, so end the run and write
-//       nothing (this command has already recorded it on the ledger).
+//       (paused, at the plan's own limit, or on paid overage). Exit 2: a read
+//       failed, so stop. Exit 4: another run of the same agent is working, so
+//       end the run and write nothing (this command has already recorded it on
+//       the ledger). A --lane from an older task prompt changes nothing.
 //
 //   node scripts/org/org.mjs ledger <agent> "<what the run did>"
 //       Takes a second usage reading and posts one comment on "Usage ledger"
@@ -33,8 +34,7 @@
 // The repo is public, so anyone can comment or open a PR. Every command here
 // reads only comments by OWNER, the account the agents write as.
 //
-// Agents: conductor, evaluator, publisher, director, studio. The director's lane is
-// design unless it names another.
+// Agents: conductor, evaluator, publisher, director, studio.
 
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -114,8 +114,8 @@ function readPause() {
   return { paused: isPaused(JSON.parse(view.out)) };
 }
 
-function readUsage(lane) {
-  const gate = run("node", [path.join(HERE, "usage.mjs"), "--lane", lane]);
+function readUsage() {
+  const gate = run("node", [path.join(HERE, "usage.mjs")]);
   try {
     return JSON.parse(gate.out.split("\n").pop());
   } catch {
@@ -168,10 +168,6 @@ function readClaims(agent) {
   }
 }
 
-export function defaultLane(agent) {
-  return agent === "director" ? "design" : "work";
-}
-
 function takeClaim(agent, usage) {
   // A second preflight in the same run keeps the claim it already holds.
   const held = existsSync(startFile(agent)) ? JSON.parse(readFileSync(startFile(agent), "utf8")).claim : null;
@@ -192,7 +188,7 @@ function takeClaim(agent, usage) {
   return { code: 4, reason: `another ${agent} run is working: ${holder.html_url}` };
 }
 
-function preflight(agent, lane) {
+function preflight(agent) {
   const pause = readPause();
   if (pause.error) {
     console.log(JSON.stringify({ go: false, code: 2, reason: pause.error }));
@@ -202,7 +198,7 @@ function preflight(agent, lane) {
     console.log(JSON.stringify({ go: false, code: 3, reason: "org:paused is on Org control" }));
     return 3;
   }
-  const usage = readUsage(lane);
+  const usage = readUsage();
   if (usage.ok === true && CLAIMING.has(agent)) {
     const claimed = takeClaim(agent, usage);
     if (claimed.code) {
@@ -219,7 +215,7 @@ function preflight(agent, lane) {
 
 function ledger(agent, did) {
   const start = existsSync(startFile(agent)) ? JSON.parse(readFileSync(startFile(agent), "utf8")) : null;
-  const end = readUsage("protect");
+  const end = readUsage();
   const body = ledgerComment(agent, start, end, did);
   const post = start?.claim
     ? editComment(start.claim, body)
@@ -354,10 +350,7 @@ function main([command, agent, ...rest]) {
     console.error(`agent must be one of ${[...AGENTS].join(", ")}`);
     return 2;
   }
-  if (command === "preflight") {
-    const lane = rest.includes("--lane") ? rest[rest.indexOf("--lane") + 1] : defaultLane(agent);
-    return preflight(agent, lane);
-  }
+  if (command === "preflight") return preflight(agent);
   if (command === "ledger") return ledger(agent, rest.join(" ").trim() || "no summary given");
   console.error("command must be preflight, ledger, postlog, prs, queue or stuck");
   return 2;
