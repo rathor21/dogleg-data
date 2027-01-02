@@ -98,6 +98,13 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - "Show the line" is the **Start line hint**. It says "1 time use", then "Used this round", and stands apart from the switches. Colors and Grid carry a switch that shows on or off.
 - The result has "Replay these, for fun" as a button under the share button, then a button for each of today's other games that is open and has no score yet. The result of another day offers today's games the same way.
 
+**Proposed 2027-01-02, for the evaluator to accept or change**: play any nine from the past ([#284](https://github.com/rathor21/dogleg-data/issues/284)).
+
+- Every nine from the first day to yesterday is two taps from a result: "Pick an older nine" opens the fold `older`, and a row opens the nine. The games page has the same list. Each row gives the course, the day, and the putts where this browser knows them, or "Play".
+- With more than seven nines the list offers a choice of course.
+- None of them counts: the list of rounds, the streak and the service stay as they were. The first screen has no new control. On the first day there is no list.
+- The checks: `site/nine-greens/tests/older.test.mjs` and `scripts/design/nine-greens-older-check.mjs`.
+
 **Proposed 2027-01-02, for the evaluator to accept or change**: Sudden Death, [SPEC_4.md](SPEC_4.md), under Sunny's order that the game comes first.
 
 - `?m=sudden` opens a run: putts of 3, 4, 5 feet and on to 30, no gimmes, no hint, and one miss ends it. `&d=`, `&s=` (1 to 999999) and `&b=` (1 to 28) together name a friend's run, and the same three deal the same putts in every browser. Any of them missing, out of range or from a day later than tomorrow gives a plain run.
@@ -106,6 +113,12 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - The row of games has four buttons for everyone: the tutorial for a player with no finished round and no tutorial, Sudden Death for the rest.
 - `/tally` takes `sudden start` and `sudden 1` to `sudden 9`. Until the counter's Worker is deployed again, it drops those and keeps the rest.
 - The checks: `site/nine-greens/tests/sudden.test.mjs` and `scripts/design/nine-greens-sudden-check.mjs`.
+
+**Proposed 2027-01-02, for the evaluator to accept or change**: no luck in a putt ([#283](https://github.com/rathor21/dogleg-data/issues/283)).
+
+- On one putt under one row of rules, the same line and distance give the same roll, in every browser and both views, to the millimeter. No random call enters the pull, the roll, the playback or what they load.
+- How to play and the games page say so. They say "the same line and distance", since the same thumb travel reaches another distance on a screen of another height.
+- The checks: `site/nine-greens/tests/luck.test.mjs` and `scripts/design/nine-greens-luck-check.mjs`.
 
 **Accepted by the evaluator, 2027-01-01, asked for by Sunny**: more players should find and play the other games.
 

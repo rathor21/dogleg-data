@@ -156,6 +156,13 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 - `free()` in `play.js` names the two games that leave nothing behind. A new one of that kind goes there.
 - Not verified: a real phone, and how often anybody comes back for it.
 
+## No luck in a putt, 2027-01-02
+
+- Conductor, #283. The claim held when tested: the ball's path is the same twice, and a change of 1 part in a trillion in the launch speed, which stands in for a browser that rounds another way, moves no ball by a millimeter.
+- The issue asked for "the same pull rolls the same way for everyone". The same thumb travel reaches another distance on a taller screen, so the page says "the same line and distance".
+- Found on the way: the games page still gave today's nine as 10 stimp. It is 9 since 2026-12-31.
+- Not verified: Safari. Both browsers in the check are Chrome.
+
 ## Play your friends, 2027-01-01
 
 - Sunny: friends should be able to play each other, one to one and in a group chat. A stranger online waits until more people play.
@@ -189,3 +196,11 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 - The reports of the famous putts moved to `SOURCES.md`, part K, without the breaks. `placed` is still in `famous.json`, which the browser loads, so a player who reads the code can find it.
 - The Green Jacket carries no club's logo.
 - Not verified: Safari and Firefox, since neither is on the machine, and a real phone.
+
+## Any nine from the past, 2027-01-02
+
+- Conductor, #284. `older.js` draws one list for two places, the fold under the game and the games page, so the two cannot differ.
+- The list of rounds knows the putts of every day that counted. A nine played late is known for about three days, since `done` is cut with the rounds. Then its row says "Play" again.
+- An older nine that counted in its day opens as a replay once the browser has dropped its holes. Its first score stands.
+- The courses repeat after 63 days and the list goes on by date. The check runs on March 5, past that point, with 65 nines.
+- Not verified: a real phone, a screen reader.

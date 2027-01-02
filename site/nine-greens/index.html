@@ -120,9 +120,10 @@ greens.js is the model. The parts between "slot" comments come from scripts/seo/
   "./groups.js": "sha256-fgoU3rHcFrmlIjUHbpg6vlBO4j+PYTdVSPnW1ISj83U=",
   "./maps.js": "sha256-piGjmAFTttmXUJPp6CasUePU61A3A2++aA8ihEAoXp0=",
   "./memory.js": "sha256-OYXpHT3f6dRPUhsST0zyW3YUM6zbe0rumUDcCbDWOsc=",
+  "./older.js": "sha256-R6ufsOC7V2cD1FkbptzKQkVskxJPQOBsj1jM6NG8/yY=",
   "./people.js": "sha256-xW22com7nouwcFmSWpsOJwjXMPB5RhdYDvERJFtkRwY=",
   "./places.js": "sha256-kGoo253nHxiBOm1GRrwk+Js72+giRyZDedsOBaPKeK0=",
-  "./play.js": "sha256-9h9FDGHkGq0a3ZdMwbaRDhVs/ezfrVgd4rWX9mDgmC0=",
+  "./play.js": "sha256-OsCYyklLXdYX1MWD5uqwqhPSM+W1WJmLzvSsnYsBcWU=",
   "./pull.js": "sha256-FO/EMDYQ9Tmot11ZOquEPQG0UGvrISHPFTXW6IeXjgM=",
   "./record.js": "sha256-ZaQWTsVGEKEETn+f7SQU/gK+sTaeCW/r/fGOdyYg8Z0=",
   "./rolling.js": "sha256-VPcdmCIpyHAl5XrUQFZ6F2mt4TqpKKnIdEFSyf0T0LI=",
@@ -302,6 +303,7 @@ greens.js is the model. The parts between "slot" comments come from scripts/seo/
           <div class="old">
             <button class="see" type="button" id="again">Replay these, for fun</button>
             <a class="see" id="other-day" href="./">Play yesterday's nine</a>
+            <a class="see" id="to-older" href="#older" hidden>Pick an older nine</a>
           </div>
         </div>
       </div>
@@ -381,7 +383,7 @@ greens.js is the model. The parts between "slot" comments come from scripts/seo/
     <ol class="parts steps">
       <li><h3>1. Pull back and let go</h3><p>Press anywhere on the green and pull. The red dot shows how far the putt rolls. Let go to hit it, or slide back to where you started to cancel. <a href="?m=practice">Take the tutorial</a></p></li>
       <li><h3>2. Aim to the high side</h3><p>The arrows point downhill, and the ball turns that way. More arrows, more turn. Slide left as you pull to aim right, and right to aim left. The red tag counts in cups from the edge of the hole: "1 cup left" is one hole's width outside the left edge.</p></li>
-      <li><h3>3. Take the fewest putts</h3><p>Stop within <span data-gimme>3</span> feet and we give you the next one: it adds one putt.</p></li>
+      <li><h3>3. Take the fewest putts</h3><p>Stop within <span data-gimme>3</span> feet and we give you the next one: it adds one putt. <b>No putt has luck in it.</b> The same line and distance roll the same way every time, for everyone. Every miss is yours.</p></li>
       <li><h3>4. See who you putted like</h3><p>Your first round each day counts. <span data-groups="off">Send it to a friend, and come back for new greens tomorrow.</span><span data-groups="on" hidden>Make a link for a friend or a group chat, and see who takes the fewest. New greens come tomorrow.</span></p></li>
     </ol>
   </div>
@@ -587,6 +589,10 @@ greens.js is the model. The parts between "slot" comments come from scripts/seo/
 <tr><th scope="row">Whistling Straits</th><td data-label="Survey" class="l">WI Oshkosh 3Rivers 2018 D19</td><td data-label="Flown">May 21, 2019</td></tr></tbody><!-- /slot:surveys --></table>
       </details>
 
+      <details class="fold needs-js" id="older" hidden><summary>Play an older nine</summary>
+        <p>Every nine since the first day is here. They are for fun: none of them counts toward your streak or your record.</p>
+        <div class="older" id="older-list"></div>
+      </details>
       <details class="fold needs-js" id="tint-fold"><summary>Ball and flag colors</summary>
         <p>A streak on today's nine opens a color. It stays yours after the streak ends, and it never changes the putt.</p>
         <div class="tints" id="tints" role="group" aria-label="Ball and flag colors"></div>

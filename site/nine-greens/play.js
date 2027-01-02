@@ -12,6 +12,7 @@ import { showTints } from "./folds.js";
 import { createFriends } from "./friends.js";
 import { drawMaps } from "./maps.js";
 import { KEY, MOST, freshRound, openMemory, rankOf } from "./memory.js";
+import { showOlder } from "./older.js";
 import { listen } from "./pull.js";
 import { HOLES, missFeet, newBest } from "./record.js";
 import { PACE_ZOOM, watch } from "./rolling.js";
@@ -488,10 +489,11 @@ function catchUp() {
   tools();
 }
 
-/** What hangs on the list of rounds: the trophy room, the colors and The Major. */
+/** What hangs on the list of rounds: the trophy room, the colors, the older nines and The Major. */
 function yours() {
   showYours(memory, { calendar, famous, today });
   showTints(memory);
+  $("older").hidden = $("to-older").hidden = !showOlder($("older-list"), { calendar, today, puttsOn: (d) => memory.done(d, "regular"), base: "./" });
   games();
 }
 
