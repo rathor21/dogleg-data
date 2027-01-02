@@ -20,6 +20,7 @@ import { listen } from "./pull.js";
 import { heatOf, hotTint } from "./heat.js";
 import { roomFor } from "./room-for.js";
 import { endReveal } from "./reveal.js";
+import { firstPutts, lowSide } from "./miss.js";
 import { HOLES, missFeet, newBest } from "./record.js";
 import { PACE_ZOOM, closest, watch } from "./rolling.js";
 import { revealRun, showRun, wireRun } from "./run.js";
@@ -383,7 +384,7 @@ function book(r, path, { a, m }, p) {
     const deg = a * 180 / Math.PI, turnTo = deg + ((best.deg - deg + 540) % 360 + 360) % 360 - 180;
     marks = grade(L / FT, m / FT, deg, best.ft, turnTo, path.some((p) => past(p) >= 0));
   }
-  const stop = { holed: r.holed, x: (r.end[0] - cup[0]) * uy - (r.end[1] - cup[1]) * ux, y, side, ft: nine.lengths[k], pace: best ? m / FT - best.ft : null, aim: marks?.offIn ?? null, p };
+  const stop = { holed: r.holed, x: (r.end[0] - cup[0]) * uy - (r.end[1] - cup[1]) * ux, y, side, low: lowSide(ball, cup, best?.v), ft: nine.lengths[k], pace: best ? m / FT - best.ft : null, aim: marks?.offIn ?? null, p };
   const first = round.first ?? stop;
   const out = mode === "sudden" && !r.holed, down = r.holed || gimme || picked || out;
   if (hole.famous || (mode === "regular" && k === 8)) round.shot = { id: hole.famous?.id ?? null, ft: nine.lengths[k] };
@@ -741,7 +742,7 @@ function complete() {
   let counted = false;
   if (!round.again) {
     const s = scoresOf(round), h = mode === "famous" ? null : rankOf(mode, s.reduce((a, b) => a + b, 0), missFeet(round.holes, row()), nine.shift, row());
-    counted = memory.finish({ d: day, m: mode, s, h }, live());
+    counted = memory.finish({ d: day, m: mode, s, h, f: firstPutts(round.holes) }, live());
     if (counted && h !== null) memory.meet({ id: golferFor(h > 30 ? null : h, day, mode, s).id, d: day });
     best = counted && newBest(memory.list, { d: day, m: mode, s }, row().plays, (e) => rulesFor(e.d, memory.round(e.d, e.m)?.rules).plays, memory.before);
     round.again = live() && !counted; // another tab finished first
