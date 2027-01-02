@@ -60,7 +60,7 @@ node scripts/tally/report.mjs --days 28
 
 The publisher's environment attaches the relay token. Elsewhere, set `RELAY_TOKEN`.
 
-The script asks the X relay, and the relay asks this Worker's `reader`, a second entrypoint with no address. Only a Worker with a service binding can call it. It runs the fixed questions in `src/questions.mjs` on this database and on the score service's, and reads Cloudflare's own visit count. It takes no SQL. This way no agent holds a Cloudflare token: "D1 Read" lets a token write, tested on 2026-12-30.
+The script asks the X relay, and the relay asks this Worker's `reader`, a second entrypoint with no address. Only a Worker with a service binding can call it. It runs the fixed questions in `src/questions.mjs` on this database and on the score service's, and reads Cloudflare's own visit count. It takes no SQL. A change to `src/questions.mjs` shows in the report only after a deploy of this Worker. This way no agent holds a Cloudflare token: "D1 Read" lets a token write, tested on 2026-12-30.
 
 ## Add an event
 

@@ -77,12 +77,49 @@ export function playersQuestion({ end }) {
   };
 }
 
+/** The last change meant to send players on to another game and back the next day. The report compares the days before it with the days since. */
+export const CHANGE = { day: "2027-01-02", what: "the new finish screen" };
+
+/** For the score service's database, over every round up to the end, as totals with no ids.
+ *  nines: finished nines before and since the change, and how many of their players also played another game that day.
+ *  firsts: new players by the day they first played, and how many played again the next day and within 7 days. */
+export function habitsQuestions({ end }) {
+  return {
+    nines: {
+      sql: `
+        WITH days AS (
+          SELECT player, day, max(mode = 'regular') AS nine, max(mode = 'famous') AS famous, max(mode = 'major') AS major FROM rounds WHERE day <= ? GROUP BY player, day
+        )
+        SELECT day >= ? AS since, count(*) AS nines, count(DISTINCT player) AS players, sum(famous) AS famous, sum(major) AS major, sum(famous OR major) AS other
+        FROM days WHERE nine GROUP BY 1 ORDER BY 1`,
+      params: [end.replaceAll("-", ""), CHANGE.day.replaceAll("-", "")],
+    },
+    firsts: {
+      sql: `
+        WITH played AS (
+          SELECT DISTINCT player, substr(day, 1, 4) || '-' || substr(day, 5, 2) || '-' || substr(day, 7, 2) AS day FROM rounds WHERE day <= ?
+        ), began AS (
+          SELECT player, min(day) AS day FROM played GROUP BY player
+        ), back AS (
+          SELECT began.day, max(played.day = date(began.day, '+1 day')) AS next_day, max(played.day > began.day AND played.day <= date(began.day, '+7 days')) AS week
+          FROM began JOIN played USING (player) GROUP BY player
+        )
+        SELECT day, count(*) AS players, sum(next_day) AS back_next_day, sum(week) AS back_in_week FROM back GROUP BY day ORDER BY day`,
+      params: [end.replaceAll("-", "")],
+    },
+  };
+}
+
 /** Asks everything. ask(database, question) returns the rows, with database "tally" or "scores". */
 export async function gather(ask, range) {
   const answers = await Promise.all(Object.entries(questions(range)).map(async ([name, question]) => [name, await ask("tally", question)]));
   // The score service has its own database and may be down or not deployed. The rest of the report does not need it.
-  const players = await ask("scores", playersQuestion(range)).then(([row]) => row, (error) => ({ error: error.message }));
-  return { range, ...Object.fromEntries(answers), players };
+  const failed = (error) => ({ error: error.message }), { nines, firsts } = habitsQuestions(range);
+  const [players, habits] = await Promise.all([
+    ask("scores", playersQuestion(range)).then(([row]) => row, failed),
+    Promise.all([ask("scores", nines), ask("scores", firsts)]).then(([n, f]) => ({ change: CHANGE, nines: n, firsts: f }), failed),
+  ]);
+  return { range, ...Object.fromEntries(answers), players, habits };
 }
 
 // ---------------------------------------------------------------- Cloudflare's own count

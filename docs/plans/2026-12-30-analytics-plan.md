@@ -40,6 +40,7 @@ Cloudflare Web Analytics has run since July 2026. For December 2 to 30, UTC, bot
 | 2 | Which tools earn their place? | Uses per 100 views, by page | The top tool gets the featured spot. A page with many views and few uses gets a new first screen |
 | 3 | Where do players quit? | Game funnel: start, holes 1 to 9 | The hole with the largest drop is the next fix |
 | 4 | Do players come back? | Players who return the next day, and within 7 days | If few return, work on the daily habit before promotion |
+| 4b | Does a player go on to another game? (asked by Sunny, 2027-01-02) | Finished nines whose player also played a famous putt or The Major that day | If few do, the finish screen is the next fix |
 | 5 | Does the game spread? | Shares per finished round, and visits from `shared-game` | Whether to work on the share card or on posts |
 | 6 | Which pages feed the game? | Views of the game by the page before it | Where the game's link goes |
 | 7 | What can a sponsor buy? | Monthly unique browsers, share from the US, phone share, outbound clicks by host | The media kit, and which brands to write to |

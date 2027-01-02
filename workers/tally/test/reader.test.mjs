@@ -11,7 +11,7 @@ import { d1 } from "./d1.mjs";
 function setup() {
   const DB = d1(), scores = new DatabaseSync(":memory:");
   DB.db.exec("INSERT INTO counts VALUES ('2027-01-02', 'visit', '/', 'first', 'x', 'phone', 'US', 7), ('2027-01-04', 'visit', '/', 'first', 'x', 'phone', 'US', 9)");
-  scores.exec("CREATE TABLE rounds (player TEXT, day TEXT); INSERT INTO rounds VALUES ('a', '20270101'), ('a', '20270102')");
+  scores.exec("CREATE TABLE rounds (player TEXT, day TEXT, mode TEXT); INSERT INTO rounds VALUES ('a', '20270101', 'regular'), ('a', '20270102', 'regular'), ('a', '20270102', 'famous')");
   const SCORES = { prepare: (sql) => ({ bind: (...args) => ({ all: async () => ({ results: scores.prepare(sql).all(...args) }) }) }) };
   return { DB, SCORES, ANALYTICS_TOKEN: "secret-token" };
 }
@@ -24,6 +24,9 @@ test("the report counts the days before its end, and the players who came back",
   assert.equal(data.range.end, "2027-01-03");
   assert.equal(data.visits[0].visits, 7);
   assert.equal(data.players.back_next_day, 1);
+  assert.deepEqual(data.habits.nines, [{ since: 0, nines: 1, players: 1, famous: 0, major: 0, other: 0 }, { since: 1, nines: 1, players: 1, famous: 1, major: 0, other: 1 }]);
+  assert.deepEqual(data.habits.firsts, [{ day: "2027-01-01", players: 1, back_next_day: 1, back_in_week: 1 }]);
+  assert.doesNotMatch(JSON.stringify(data.habits), /"player"/); // totals only
 });
 
 test("a score database that fails leaves the rest of the report", async () => {
@@ -32,6 +35,7 @@ test("a score database that fails leaves the rest of the report", async () => {
   const data = await (await ask(env, "/traffic/report?days=28&end=2027-01-04")).json();
   assert.equal(data.visits[0].visits, 7);
   assert.equal(data.players.error, "no such table");
+  assert.equal(data.habits.error, "no such table");
 });
 
 test("visits come from Cloudflare for the days asked, and a refusal says so without the token", async (t) => {
