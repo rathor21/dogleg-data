@@ -206,8 +206,6 @@ export const PEOPLE = [
   ...KNOWN.map(([id, name, hcp, [by, as_of, source, basis], known_for]) => ({ id, name, kind: id === "nadeshot" ? "invitational" : "youtube", hcp, basis, by, as_of, source, known_for, ...(!LESS_KNOWN.has(id) && { weight: OFTEN }) })),
 ].map((p) => (STARS.has(p.id) ? { ...p, weight: OFTEN } : p));
 
-export const NOT_CONNECTED = "Not connected with any player.";
-
 const REACH = [[1.5, 5], [2, 5], [3, 5], [4, 4], [5, 4], [6, 1]]; // strokes either side, widened until this many people fit
 
 const LAST = 24; // past 30 the list has few people, so its highest handicaps stand in
@@ -235,14 +233,4 @@ function hash(text) {
 export function playedLike(number, seed) {
   const names = near(number).flatMap((p) => Array(p.weight ?? 1).fill(p));
   return names[hash(String(seed)) % names.length];
-}
-
-export const likeLine = (person) => `You putted like ${person.name}.`;
-
-/** The small line under the name: their handicap, with "about" when it is a guess. Who says so is on the list page. */
-export function matchLine({ name, basis, by, hcp }) {
-  const about = basis === "estimate" || by === name, n = about ? Math.round(Math.abs(hcp)) : Math.abs(hcp);
-  const a = /^(8|11|18)/.test(n) && hcp >= 0 ? "an" : "a";
-  if (n === 0) return about ? "About a scratch golfer." : "Plays off scratch.";
-  return about ? `About ${a} ${hcp < 0 ? "+" : ""}${n} handicap.` : `Plays off ${a} ${hcp < 0 ? "+" : ""}${n}.`;
 }

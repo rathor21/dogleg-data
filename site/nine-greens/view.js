@@ -198,10 +198,11 @@ export function legend(putts) {
 /** A name to be read first, under two or three small words. One heading, so a screen reader hears "You putted like Kevin Hart". */
 export const bigName = (words, name) => `<small>${words}</small> <span>${name}</span>`;
 
-/** Who the golfer is and what they play off: "Comedian. Plays off 12." A number from an earlier year says so. */
+/** Who the golfer is and their handicap: "Comedian. A 12 handicap." A guess or a number from an earlier year says "about". */
 export function whoLine({ kind, known_for, hcp, basis, as_of }) {
-  const n = Math.round(hcp), year = as_of.slice(0, 4), old = year < "2026", who = known_for ?? (kind === "tour" ? "Tour pro" : "");
-  return `${who ? `${who}. ` : ""}<span class="nw">${old ? "Played" : "Plays"} off ${n ? `${basis === "estimate" && kind !== "tour" ? "about " : ""}${tile(n)}` : "scratch"}${old ? ` in ${year}` : ""}.</span>`;
+  const n = Math.round(hcp), about = as_of.slice(0, 4) < "2026" || (basis === "estimate" && kind !== "tour"), who = known_for ?? (kind === "tour" ? "Tour pro" : "");
+  const words = n ? `${[8, 11, 18].includes(n) ? "an" : "a"} ${tile(n)} handicap` : "a scratch golfer";
+  return `${who ? `${who}. ` : ""}<span class="nw">${about ? `About ${words}` : `A${words.slice(1)}`}.</span>`;
 }
 
 /** Good news about the day in a few words, or "". A low rank makes people try less, so it goes unsaid. */

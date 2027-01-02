@@ -44,11 +44,12 @@ test("the line over the next games counts the day", () => {
 
 test("the result says who the golfer is in one short line, with no source and no decimals", () => {
   const plain = (p) => whoLine({ as_of: "2026-12-30", basis: "reported", ...p }).replace(/<[^>]*>/g, "");
-  assert.equal(plain({ known_for: "Comedy", hcp: 12.4 }), "Comedy. Plays off 12.");
-  assert.equal(plain({ known_for: "Comedy", hcp: 2, basis: "estimate" }), "Comedy. Plays off about 2.");
-  assert.equal(plain({ kind: "tour", hcp: -9.2, basis: "estimate" }), "Tour pro. Plays off +9.");
-  assert.equal(plain({ known_for: "Golf YouTuber", hcp: 0.3 }), "Golf YouTuber. Plays off scratch.");
-  assert.equal(plain({ known_for: "LPGA Tour", hcp: -7.1, as_of: "2023-08-17" }), "LPGA Tour. Played off +7 in 2023.");
+  assert.equal(plain({ known_for: "Comedy", hcp: 12.4 }), "Comedy. A 12 handicap.");
+  assert.equal(plain({ known_for: "Comedy", hcp: 2, basis: "estimate" }), "Comedy. About a 2 handicap.");
+  assert.equal(plain({ known_for: "Ozark", hcp: 8, as_of: "2023-07-13" }), "Ozark. About an 8 handicap.");
+  assert.equal(plain({ kind: "tour", hcp: -9.2, basis: "estimate" }), "Tour pro. A +9 handicap.");
+  assert.equal(plain({ known_for: "Golf YouTuber", hcp: 0.3 }), "Golf YouTuber. A scratch golfer.");
+  assert.equal(plain({ known_for: "LPGA Tour", hcp: -7.1, as_of: "2023-08-17" }), "LPGA Tour. About a +7 handicap.");
 });
 
 test("the rank shows when it is good news, and a low one goes unsaid", () => {

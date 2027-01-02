@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { likeLine, matchLine, near, NOT_CONNECTED, PEOPLE, playedLike } from "../people.js";
+import { near, PEOPLE, playedLike } from "../people.js";
+import { whoLine } from "../view.js";
 
 const LEVELS = Array.from({ length: 41 }, (_, i) => i - 10);
 const SEEDS = [];
@@ -68,8 +69,6 @@ test("past 30 the highest handicaps on the list stand in", () => {
   assert.equal(playedLike(null, "a"), playedLike(null, "a"));
   assert.deepEqual([...seen].map((p) => p.name).sort(), ["Arnold Schwarzenegger", "Cameron Diaz", "Flea", "Kevin Hart", "The Duke", "Tom Selleck"]);
   assert.ok(PEOPLE.every((p) => seen.has(p) || Math.round(p.hcp) < 24));
-  const [person] = seen;
-  assert.equal(likeLine(person), `You putted like ${person.name}.`);
 });
 
 test("each person comes up as often as their weight says", () => {
@@ -95,19 +94,8 @@ test("everyone on the list can come up", () => {
   assert.deepEqual(PEOPLE.filter((p) => !seen.has(p.id)).map((p) => p.id), []);
 });
 
-test("the small line is short, and says about when the number is a guess", () => {
-  const line = (id) => matchLine(PEOPLE.find((p) => p.id === id));
-  assert.equal(line("josh-allen"), "Plays off a 3.8.");
-  assert.equal(line("baker-mayfield"), "Plays off an 11.8.");
-  assert.equal(line("colin-jost"), "Plays off an 8.1.");
-  assert.equal(line("brad-dalke"), "Plays off a +8.");
-  assert.equal(line("annika-sorenstam"), "Plays off scratch.");
-  assert.equal(line("scottie-scheffler"), "About a +9 handicap.");
-  assert.equal(line("snoop-dogg"), "About an 18 handicap.");
-  assert.equal(line("rafael-nadal"), "About a scratch golfer.");
-  assert.equal(line("lebron-james"), "About a 22 handicap.", "his own word");
-  for (const text of [...PEOPLE.map(matchLine), NOT_CONNECTED]) {
-    assert.ok(text.length <= 40, text);
-    assert.doesNotMatch(text, /undefined|null|NaN|—|–/);
+test("the small line is short for everyone", () => {
+  for (const text of PEOPLE.map((p) => whoLine(p).replace(/<[^>]*>/g, ""))) {
+    assert.match(text, /^.{2,42}\. (A|An|About a|About an) (\+?\d+ handicap|scratch golfer)\.$/);
   }
 });
