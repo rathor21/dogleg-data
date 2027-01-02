@@ -68,10 +68,7 @@ async function run(size, makes, { keep = played, service = null } = {}) {
   await shot(v, `${name}-board`);
   is("the tile", await v.words("#run-made") === String(makes), await v.words("#run-made"));
   is("against the friend", await v.text("#run-duel") === S.versus(makes, 3), await v.text("#run-duel"));
-  is("the best", await v.text("#run-best") === (makes > 2 ? "New best!" : `Best: ${makes}`), await v.text("#run-best"));
-  const pro = S.inARow("tour");
-  is("where it ended, and a Tour pro beside it", await v.text("#run-how") === `Out from ${S.LADDER[makes]} feet. A Tour pro makes ${Math.floor(pro)} or ${Math.ceil(pro)}.`, await v.text("#run-how"));
-  if (v.height > 600) is("the ladder", await v.page.$$eval("#run-ladder li", (all) => all.map((li) => `${li.textContent}${li.classList.contains("is-one") ? "+" : "-"}`).join(" ")) === [...S.LADDER.slice(0, makes).map((ft) => `1${ft}′+`), `✕${S.LADDER[makes]}′-`].join(" "), await v.text("#run-ladder"));
+  is("the facts", new RegExp(`^${makes} your best ${m.G.oneDecimal(S.inARow("tour"))} Tour pro ${m.G.oneDecimal(S.inARow(15))} 15 handicap$`).test(await v.text("#run-facts")), await v.text("#run-facts"));
   is("the board of a nine stays away", !(await v.text("#result")));
   is("go again on the first screen", await v.page.$eval("#run-again", (b) => b.getBoundingClientRect().bottom <= innerHeight));
   is("no page wider than the screen, after", await wide(v) <= 0, await wide(v));
@@ -92,7 +89,7 @@ async function run(size, makes, { keep = played, service = null } = {}) {
   await v.press('#modes [data-mode="regular"]');
   await v.until(["aim"]);
   is("today's nine drops it", !/[?&](s|b|d|m)=/.test(await url()), await url());
-  is("today's nine is the day's own round again", await v.text("#status") === "" && /^Hole 1/.test(await v.text("#sign")), [await v.text("#status"), await v.text("#sign")]);
+  is("today's nine counts as ever", /This one counts/.test(await v.text("#status")), await v.text("#status"));
   is("no errors", !v.errors.length, v.errors);
   await v.close();
 }
@@ -105,17 +102,16 @@ async function doors() {
     const v = await site.visitor({ size, day: DAY, kept: memoryOf({ practiced }) });
     await v.open(query);
     check(`${size}, ${practiced ? "taught" : "new"}, "${query}": the row of games`, await names(v) === want, await names(v));
-    if (!practiced && !query) check(`${size}, a new player is offered the tutorial, on the row or under the green`, await v.page.evaluate(() => ["#learn", "#modes [data-mode=practice]"].some((s) => document.querySelector(s).checkVisibility())), await v.text("#modes"));
+    if (!practiced && !query) check(`${size}, a new player is offered the tutorial under the green`, /Take the tutorial/.test(await v.text("#first")), await v.text("#first"));
     await v.close();
   }));
   const fresh = await site.visitor({ day: DAY, kept: memoryOf({ practiced: false }) });
   await fresh.open();
-  check("a new player has Sudden Death and the tutorial", /Sudden/.test(await fresh.text("#modes")) && await fresh.page.$eval("#learn", (a) => a.checkVisibility()), await fresh.text("#modes"));
   await fresh.press('#modes [data-mode="sudden"]');
   await fresh.until(["aim"]);
   check("a new player's button opens a run", /^3 ft/.test(await fresh.text("#length")) && /[?&]m=sudden/.test(await fresh.page.evaluate(() => location.search)), await fresh.text("#length"));
   await fresh.open("?m=sudden&s=9999999&b=<b>&d=x");
-  check("a bad link opens a plain run", /Miss and you're out\./.test(await fresh.text("#say")) && !(await fresh.text("#status")), [await fresh.text("#say"), await fresh.text("#status")]);
+  check("a bad link opens a plain run", /^Miss and you're out\./.test(await fresh.text("#status")), await fresh.text("#status"));
   check("a bad link, no errors", !fresh.errors.length, fresh.errors);
   await fresh.close();
   const done = await site.visitor({ day: DAY, kept: memoryOf({ list: [{ d: DAY, m: "regular", s: [2, 1, 2, 2, 2, 1, 2, 2, 2], h: 9 }], rounds: { [`${DAY}:regular`]: roundOf("212221222", { rules: m.rulesFor(DAY).key }) }, sudden: 6 }) });

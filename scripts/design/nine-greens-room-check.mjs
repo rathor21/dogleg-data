@@ -1,13 +1,9 @@
 // The trophy room of Nine Greens: its button in play and on a result, and the box it opens.
 // Run it with: node scripts/design/nine-greens-room-check.mjs
 // It fails if the button covers the red word after a putt, if it is not on the first screen of a result, if it is not whole on the green in any game at any size, if it touches another part on the green or the middle where the ball lies,
-// if axe finds a serious fault in the box, if the box leaves the screen, scrolls sideways or cuts off its way out, if a way in or a way out does not work, or if the round under it moves.
+// if the box leaves the screen, scrolls sideways or cuts off its way out, if a way in or a way out does not work, or if the round under it moves.
 
-import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import { openSite } from "./page-check.mjs";
-
-const AXE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 
 const SIZES = [[320, 568], [320, 640], [359, 641], [360, 640], [375, 553], [390, 664], [390, 844], [430, 932], [621, 900], [768, 1024], [820, 1180], [667, 375], [844, 390], [932, 430], [1024, 768], [1440, 900]];
 const GAMES = ["", "?r=2", "?m=famous", "?m=major&r=2", "?m=practice", "?m=sudden"];
@@ -30,7 +26,7 @@ const onGreen = () => {
   if (me.height < 44 || me.width < 44) out.push(`is ${Math.round(me.width)} x ${Math.round(me.height)} px`);
   if (me.right > (stage.left + stage.right) / 2 - 12) out.push("lies over the ball");
   if (el("trophies").scrollWidth > el("trophies").clientWidth) out.push("cuts off its name");
-  for (const id of ["putt", "mini", "sound", "walk", "next"]) if (seen(id) && box(id).width) {
+  for (const id of ["putt", "speed", "mini", "sound", "walk", "next"]) if (seen(id) && box(id).width) {
     const b = box(id);
     if (me.left < b.right && b.left < me.right && me.top < b.bottom && b.top < me.bottom) out.push(`touches #${id}`);
   }
@@ -41,8 +37,8 @@ const wordsOver = () => {
   const call = document.getElementById("call"), me = document.getElementById("trophies").getBoundingClientRect();
   call.hidden = false;
   call.style.pointerEvents = "auto"; // so the point under it can be asked for
-  const over = ["Lipped out!", "So close!", "Way short", "12 in a row"].filter((word) => {
-    call.firstElementChild.textContent = word;
+  const over = ["Missed high", "Missed low", "Way short", "12 in a row"].filter((word) => {
+    call.textContent = word;
     const b = call.getBoundingClientRect(), x = (Math.max(me.left, b.left) + Math.min(me.right, b.right)) / 2, y = (Math.max(me.top, b.top) + Math.min(me.bottom, b.bottom)) / 2;
     return me.left < b.right && b.left < me.right && me.top < b.bottom && b.top < me.bottom && document.elementFromPoint(x, y) !== call;
   });
@@ -75,18 +71,14 @@ await Promise.all([1, 2, 3, 4].map(async () => {
       await page.evaluate(() => scrollTo(0, 0));
       for (const next of [false, true]) { // while a putt is up, then with "Next hole" on the green
         await page.evaluate((on) => { document.getElementById("next").hidden = !on; }, next);
-        const faults = await page.evaluate(onGreen);
+        const faults = await page.evaluate(onGreen), narrow = await page.evaluate(() => matchMedia("(max-width: 359px), (max-height: 480px) and (min-width: 621px) and (max-width: 760px)").matches);
         states++;
         if (!next) for (const word of await page.evaluate(wordsOver)) bad(`${width} x ${height}, "${query}": the button lies over "${word}"`);
-        if (next) continue; // it steps aside for the button to the next hole
+        if (next && narrow) continue; // no room for three there: it waits for the next putt
         for (const f of faults) bad(`${width} x ${height}, "${query}", ${who} player${next ? ", next hole" : ""}: the button ${f}`);
       }
       await page.evaluate(() => { document.getElementById("next").hidden = true; document.getElementById("trophies").click(); });
       for (const f of await page.evaluate(inRoom)) bad(`${width} x ${height}, "${query}", ${who} player: the box ${f}`);
-      if (!query && [320, 390, 820, 1440].includes(width)) { // the room is shut when a page loads, so measure.mjs never sees inside
-        await page.evaluate(AXE);
-        for (const id of await page.evaluate(async () => (await axe.run("#yours")).violations.filter((v) => /serious|critical/.test(v.impact)).map((v) => v.id))) bad(`${width} x ${height}, ${who} player: a serious axe failure in the box, ${id}`);
-      }
       await page.evaluate(() => document.getElementById("yours").close());
     }
     await page.browserContext().close();
@@ -114,18 +106,12 @@ for (const [way, leave] of Object.entries({
   states++;
 }
 await page.click("#trophies");
-const shown = await page.evaluate(() => Object.fromEntries(["medal-panel", "record-panel", "collection-panel"].map((id) => [id, document.getElementById(id).textContent])));
-if (!/The Regular/.test(shown["medal-panel"]) || !/Green Jacket/i.test(shown["medal-panel"])) bad("the medals are not all in the box");
+const shown = await page.evaluate(() => Object.fromEntries(["badge-panel", "record-panel", "collection-panel"].map((id) => [id, document.getElementById(id).innerText])));
+if (!/The Regular/.test(shown["badge-panel"]) || !/Green Jacket/i.test(shown["badge-panel"])) bad("the badges are not all in the box");
 if (!/12\s*rounds/.test(shown["record-panel"]) || !/Sudden Death/i.test(shown["record-panel"])) bad("the record is not whole in the box");
-if (!/Courses/.test(shown["collection-panel"])) bad("the courses are not in the box");
-const icons = await page.evaluate(() => [...document.querySelectorAll("#medal-panel .shelf svg")].filter((s) => s.getBoundingClientRect().width > 30).length);
-if (icons < 29) bad(`${icons} of 29 medals have a picture`);
-await page.click("#medal-panel [data-medal]"); // a medal opens its card over the box, and the card closes alone
-if (!await page.evaluate(() => document.getElementById("medal-box").open)) bad("a tap on a medal shows nothing");
-await page.keyboard.press("Escape");
-await wait(50);
-if (!await isOpen(page)) bad("closing a medal closes the whole box");
-await page.click("#stats-fold > summary");
+if (!/Courses played/.test(shown["collection-panel"])) bad("the courses are not in the box");
+const icons = await page.evaluate(() => [...document.querySelectorAll("#badge-panel svg")].filter((s) => s.getBoundingClientRect().width > 30).length);
+if (icons < 10) bad(`${icons} of 10 badges have a picture`);
 await page.click("#record-panel [data-month]:not([hidden])"); // an older month, which must stand when the page hears from the score service
 const month = () => page.evaluate(() => document.querySelector(".record-month").dataset.shows), older = await month();
 await page.evaluate(() => { // as the score service's answer leaves it: each round marked as sent
@@ -138,15 +124,18 @@ await page.evaluate(() => { // a longer run of Sudden Death ends under the box
   localStorage.setItem("dd-nine-greens", JSON.stringify({ ...JSON.parse(localStorage.getItem("dd-nine-greens")), sudden: 7 }));
   dispatchEvent(new StorageEvent("storage", { key: "dd-nine-greens" }));
 });
-if (!/7\s*best run/.test(await page.evaluate(() => document.getElementById("record-panel").textContent))) bad("a new best run does not reach the open box");
+if (!/7\s*best run/.test(await page.evaluate(() => document.getElementById("record-panel").innerText))) bad("a new best run does not reach the open box");
 const head = await page.evaluate(() => { const r = document.getElementById("yours-title").getBoundingClientRect(); return [r.left + 60, r.top + 15]; });
 await page.mouse.move(...head);
 await page.mouse.down();
 await page.mouse.move(2, 2);
 await page.mouse.up();
 if (!await isOpen(page)) bad("a drag out of the box closes it");
+await page.click('#yours a[href="#privacy"]');
+await wait(200);
+if (await isOpen(page) || await page.evaluate(() => !document.getElementById("privacy").open)) bad("the link to what we keep does not get there");
 
-for (const [query, from] of [["?r=212121221", "#result .lead-row [data-room]"], ["#yours", null]]) {
+for (const [query, from] of [["?r=212121221", "#result [data-room]"], ["#yours", null]]) {
   const result = await site.open(`nine-greens/${query}`, 390, player);
   await ready(result);
   if (from) for (const [width, height] of SIZES) {

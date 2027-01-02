@@ -49,7 +49,7 @@ for (const [digits, off] of [["", {}], ["212", {}], ["2122212", {}], ["212", { p
     const { JSHeapUsedSize, Nodes } = await v.page.metrics();
     if (view === "3d") (out.deepAfterRound ??= []).push(await v.page.evaluate(() => [window.nineView.view, window.nineView.counts?.textureBytes, window.nineView.counts?.bufferBytes]));
     out.heapMb.push([+(JSHeapUsedSize / 1048576).toFixed(1), Nodes]);
-    if (round < 3) { if (!await v.page.$eval("#more", (e) => e.open)) await v.press("#more > summary"); await v.press("#again"); await v.until(["aim"]); }
+    if (round < 3) { await v.press("#again"); await v.until(["aim"]); }
   }
   await v.close();
 }

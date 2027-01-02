@@ -57,7 +57,7 @@ export function* frames(canvas, { putt, words, tint }, { width: W, height: H, fr
   watch({
     scene, path, holed, cup, look, alive: () => true, next: (fn) => { step = fn; },
     over: () => { over = true; },
-    clock: { wait: (fn) => fn() },
+    clock: { now: () => now, wait: (fn) => fn(), buzz() {} },
   });
   while (step && !over) {
     const draw = step;

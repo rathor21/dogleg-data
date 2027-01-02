@@ -85,9 +85,11 @@ export function nextIn(now) {
   return [h ? `${h} h` : "", min ? `${min} min` : ""].filter(Boolean).join(" ");
 }
 
-/** The words of the row that brings a player back: what is on tomorrow, as a plan, and the time left. `entry` is tomorrow's from the calendar.
+/** The words of the card that brings a player back: a promise, what is on tomorrow and the time left. `entry` is tomorrow's from the calendar, `place` its row in places.js.
  *  `putt` is tomorrow's famous putt, after a famous putt. `open` is true once midnight has passed. */
-export function comeBack({ entry, putt = null, now, open = false }) {
-  if (open) return { head: putt ? "A new famous putt is open" : "A new nine is open" };
-  return { head: putt ? `Next up: ${putt.player}` : !entry ? "See you tomorrow" : `See you at ${entry.course ?? "the Saturday mix"}`, left: nextIn(now) };
+export function comeBack({ entry, place, putt = null, now, open = false }) {
+  if (open) return { head: putt ? "The new putt is open" : "The new course is open" };
+  const course = entry?.course, left = nextIn(now);
+  if (putt) return { head: "A new putt every day", what: `Tomorrow: ${putt.player}, ${putt.year} ${putt.event}`, where: `And a new nine ${course ? `at ${course}` : "from nine courses"}.`, left };
+  return { head: "A new course every day", what: entry ? `Tomorrow: ${course ?? "nine greens from nine courses"}` : "", where: (course && place?.city) || "", left };
 }

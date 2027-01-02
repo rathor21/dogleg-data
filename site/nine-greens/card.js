@@ -150,16 +150,12 @@ function scorecard(c, scores, y, look) {
   });
 }
 
-function roundPanel(c, { scores, putts: total, top, course, day, like }, look) {
+function roundPanel(c, { scores, putts: total, top, course, day }, look) {
   scorecard(c, scores, 918, look);
-  if (like) {
-    write(c, `I putted like ${like}`, EDGE, 1096, { size: 120, color: look.text });
-    return write(c, `${total} putts${top !== null && top <= TOP_SHOWN ? `, top ${top}%` : ""}. ${course ?? "Saturday mix"}, ${day}`, EDGE, 1202, { size: 84, color: look.accent });
-  }
   const putts = write(c, `${total} putts`, EDGE, 1096, { size: 120, color: look.text }), ones = scores.filter((n) => n === 1).length;
   const side = top !== null && top <= TOP_SHOWN ? `Top ${top}% today` : `${ones || "No"} one-putt${ones === 1 ? "" : "s"}`;
   write(c, side, W - EDGE, 1096, { size: 120, max: W - 2 * EDGE - putts - 50, color: look.accent, align: "right" });
-  write(c, `${course ?? "Saturday mix"}, ${day}`, EDGE, 1202, { size: 84, color: look.text });
+  write(c, `${course ?? "Nine courses"}, ${day}`, EDGE, 1202, { size: 84, color: look.text });
 }
 
 function famousPanel(c, { famous, putts, course, day }, look) {
@@ -175,7 +171,7 @@ function suddenPanel(c, { made }, look) {
   write(c, made ? `A Tour pro averages ${oneDecimal(inARow("tour"))}. Your turn.` : "Your turn.", EDGE, 1202, { size: 84, color: look.accent });
 }
 
-/** card: what result() in view.js gave, with { mode, day, course, scores, top, famous, greens, like }. `like` is the golfer the player putted like, or null. `day` is in words, `course` is null for nine holes from nine courses.
+/** card: what result() in view.js gave, with { mode, day, course, scores, top, famous, greens }. `day` is in words, `course` is null for nine holes from nine courses.
  *  A run of Sudden Death is { mode: "sudden", made, day, course: null, greens }, with the green it ended on. `story` draws the tall one. */
 export async function drawCard(card, story = false) {
   await Promise.allSettled([GOTHIC(96), SANS(60)].map((font) => document.fonts.load(font))); // a canvas does not wait for a font

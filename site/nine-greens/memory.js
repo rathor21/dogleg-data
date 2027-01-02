@@ -1,9 +1,9 @@
 // What the browser remembers: one list of the rounds that counted, the rounds under way, the player's id and the settings.
-// record.js and medals.js work out the streak, the average, the medals and the ball colors from the list, so none of them is stored.
+// record.js works out the streak, the average, the badges and the ball colors from the list, so none of them is stored.
 // Storage may be blocked, full or damaged. Then the game plays on and forgets.
 // Two tabs share the storage, and the back button shows a page as it was, so each change reads first and then writes.
 import { LENGTHS, RULES, dayNumber, level } from "./greens.js";
-import { HOLES, TINTS, mergeHistory, missFeet, openTints, readList, stats } from "./record.js";
+import { HOLES, TINTS, mergeHistory, missFeet, readList, stats } from "./record.js";
 
 export const KEY = "dd-nine-greens";
 const DAYS_KEPT = 3; // of rounds hole by hole. The list keeps every day
@@ -55,13 +55,6 @@ function goodRound(r, mode) {
 
 const SLOT = /^\d{8}:(regular|major|famous)(:again)?$/;
 const slots = (o, good) => Object.fromEntries(Object.entries(isObject(o) ? o : {}).filter(([k]) => SLOT.test(k)).map(([k, v]) => [k, good(v, k.split(":")[1])]).filter(([, v]) => v !== null));
-
-/** The golfers met, as [{ id, d }], one for each golfer and day. Null for no list at all. */
-function goodMet(met) {
-  if (!Array.isArray(met)) return null;
-  const good = met.filter((g) => isObject(g) && typeof g.id === "string" && /^[a-z0-9-]{1,60}$/.test(g.id) && typeof g.d === "string" && dayNumber(g.d) !== null);
-  return [...new Map(good.map(({ id, d }) => [`${d} ${id}`, { id, d }])).values()];
-}
 
 const goodRun = (s) => (isObject(s) && dayNumber(String(s.last)) !== null && whole(s.days, 1, 1e4) ? { last: String(s.last), days: s.days, best: whole(s.best, s.days, 1e4) ? s.best : s.days } : null);
 const goodSum = (a) => (isObject(a) && whole(a.rounds, 1, 1e6) && Number.isFinite(a.putts) && a.putts > 0 ? { rounds: a.rounds, putts: a.putts, best: whole(a.best, -10, PAST_30) ? a.best : null } : null);
@@ -121,7 +114,6 @@ export function readMemory(raw) {
     aimIn: m.aimIn === "inches" ? "inches" : "cups", sound: m.sound === true, // the first release stored `unit`. It is left unread, so a player it had in inches starts in cups again
     tint: TINTS.some((t) => t.key === m.tint) ? m.tint : "white",
     sudden: whole(m.sudden, 0, 99) ? m.sudden : 0, // the longest run of Sudden Death. It stays in this browser
-    met: goodMet(m.met), // the golfers putted like. Null until the game has read them off the list. They stay in this browser
     groups: Array.isArray(m.groups) ? m.groups.filter(goodCode) : null, // the codes of the player's groups. Null until the service says that it keeps groups
   });
 }
@@ -163,12 +155,11 @@ export function openMemory() {
   const standing = (day, mode) => m.list.find((e) => e.d === day && e.m === mode) ?? null;
   /** Putts of the round that stands for that day and mode, or of the first one finished on another day's nine. Null before that. */
   const done = (day, mode) => (standing(day, mode) ? sum(standing(day, mode).s) : m.done[key(day, mode)] ?? null);
-  const opened = () => openTints(stats(m.list, "", m.before));
+  const longest = () => stats(m.list, "", m.before).longest;
   return {
     settings: m, standing, done, refresh,
     get list() { return m.list; },
     get before() { return m.before; },
-    get met() { return m.met; },
     stats: (today) => stats(m.list, today, m.before),
     /** The day on the page, whose rounds are kept however old it is. */
     openDay(day) { open = day; },
@@ -190,8 +181,6 @@ export function openMemory() {
         return true;
       });
     },
-    /** Keeps golfers the player has putted like, each { id, d }. Keeping one again changes nothing. */
-    meet: (...people) => change(() => { m.met = goodMet([...(m.met ?? []), ...people]); }),
     /** The rounds of these days that the service has not answered for. */
     unsent: (days) => m.list.filter((e) => !e.sent && days.includes(e.d)),
     /** Takes in the service's answer to `entry`: this player's rounds, whose scores stand where the two differ, and the day's totals.
@@ -208,9 +197,9 @@ export function openMemory() {
     /** The random id that joins this player's days. Made with the first round that goes out. */
     player: () => m.player ?? change(() => (m.player ??= newId())),
     /** Drops every score from this browser. The settings stay, and so does the id until the server has deleted its rounds too. */
-    clear: () => change(() => { Object.assign(m, { list: [], before: null, rounds: {}, done: {}, met: [], sudden: 0, groups: m.groups && [], forget: true }); }),
+    clear: () => change(() => { Object.assign(m, { list: [], before: null, rounds: {}, done: {}, sudden: 0, groups: m.groups && [], forget: true }); }),
     forgotten: () => change(() => { Object.assign(m, { player: null, forget: false }); }),
-    opened,
-    tint: () => opened().find((t) => t.key === m.tint) ?? TINTS[0],
+    opened: () => TINTS.filter((t) => t.days <= longest()),
+    tint: () => TINTS.find((t) => t.key === m.tint && t.days <= longest()) ?? TINTS[0],
   };
 }

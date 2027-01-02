@@ -52,8 +52,6 @@ async function visitor(net, { eight = "21222122", size = "phone", query = "", mo
   const v = await site.visitor({ size, still: true, service: (...call) => net.answer(...call), kept: memoryOf({ ...(eight && { rounds: { [`${TODAY}:regular`]: roundOf(eight, { rules: key }) } }), ...more }) });
   await setDay(v, TODAY);
   await v.open(query);
-  const press = v.press;
-  v.press = async (css) => { await unfold(v.page, css); await press(css); };
   v.finish = async () => {
     const me = await player(m, v, { day: TODAY, holes: [...eight].map(Number) });
     await me.finish();
@@ -61,12 +59,7 @@ async function visitor(net, { eight = "21222122", size = "phone", query = "", mo
   };
   return v;
 }
-/** Each board sits in a fold under the line that says who leads. Opens them, as a player who wants the whole board does, until `css` shows. */
-const unfold = (page, css) => page.waitForFunction((s) => {
-  for (const d of document.querySelectorAll("#groups .group > details")) d.open = true;
-  return document.querySelector(s)?.checkVisibility();
-}, { timeout: 5000, polling: 50 }, css);
-const waitFor = (v, css, words) => v.page.waitForFunction((s, w) => [...document.querySelectorAll("#groups .group > details:not([open])")].map((d) => { d.open = true; }) && [...document.querySelectorAll(s)].some((e) => e.checkVisibility() && e.innerText.replace(/\s+/g, " ").includes(w)), { timeout: 5000, polling: 50 }, css, words).then(() => true, () => false);
+const waitFor = (v, css, words) => v.page.waitForFunction((s, w) => [...document.querySelectorAll(s)].some((e) => e.checkVisibility() && e.innerText.replace(/\s+/g, " ").includes(w)), { timeout: 5000, polling: 50 }, css, words).then(() => true, () => false);
 const again = (v) => v.page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
 async function name(v, text) {
   await v.page.$eval("#group-name", (el) => { el.value = ""; });
@@ -166,9 +159,6 @@ for (const [what, people] of [["five", CREW], ["thirteen", BIG]]) for (const siz
   await waitFor(v, "#status", "leads with");
   await shot(v, `before-${what}-${size}`);
   await v.finish();
-  await v.page.waitForSelector("#groups h3", { visible: true });
-  const first = await v.page.evaluate(() => ({ closed: !document.querySelector("#groups details").open, says: /lead|back/.test(document.querySelector("#groups h3").innerText), join: document.querySelector("#groups [data-join]").checkVisibility(), share: document.getElementById("share").getBoundingClientRect().top + scrollY < innerHeight }));
-  is(first.closed && first.says && first.join && (first.share || size === "landscape" || size[1] === 568), `the result opens with ${JSON.stringify(first)}`);
   is(await waitFor(v, "#groups h3", "lead"), `no board: "${await v.text("#groups")}"`);
   const wide = await v.page.evaluate(() => ({ page: document.documentElement.scrollWidth - innerWidth, cells: [...document.querySelectorAll("#groups :is(h3, p, th, td, button)")].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.innerText), small: [...document.querySelectorAll("#groups *")].filter((e) => e.children.length === 0 && e.innerText && parseFloat(getComputedStyle(e).fontSize) < 14).length }));
   is(wide.page <= 0 && !wide.cells.length && !wide.small, `it does not fit: ${JSON.stringify(wide)}`);
@@ -201,13 +191,13 @@ add("a service without groups: no offer, no word of it, no call, no error", asyn
   await v.finish();
   await sleep(500);
   is(!(await aboutGroups(v)).length, `after a round the page says: ${(await aboutGroups(v)).join(" | ")}`);
+  is(/Send it to a friend/.test(await v.text("#how")), "the last step lost its old sentence");
   const on = await visitor(service());
   await on.finish();
   await waitFor(on, "#friends", "Play your friends");
   const told = (await aboutGroups(on)).join(" | ");
-  is(/If you join a group/.test(told) && /out of every group/.test(told), `with groups the page says only: ${told}`);
-  const how = readFileSync(join(root, "site/nine-greens/how/index.html"), "utf8"); // the rules of a group are there. The game page keeps three steps and the word on privacy
-  is(/<b>A group<\/b> plays today's nine together/.test(how) && /<b>If you join a group\.<\/b>/.test(how), "How it works lost the rules of a group");
+  is(/Make a link for a friend or a group chat/.test(told) && /plays today's nine together/.test(told) && /If you join a group/.test(told) && /out of every group/.test(told), `with groups the page says only: ${told}`);
+  is(!/Send it to a friend/.test(await on.text("#how")), "the last step says both sentences");
   is(!(await v.text("#friends")) && !(await v.text("#groups")), "the page offers what the service cannot do");
   is(v.sent.every((s) => s.path === "/round"), `it sent ${v.sent.map((s) => s.path)}`);
   is.faults.push(...v.errors);
@@ -305,7 +295,7 @@ async function tab(v, query = "") {
   await page.evaluateOnNewDocument((off) => { const R = Date; window.Date = class extends R { constructor(...a) { super(...(a.length ? a : [R.now() + off])); } static now() { return R.now() + off; } }; }, noon(TODAY) + shift - Date.now());
   await page.goto(`${v.base}/nine-greens/${query}`, { waitUntil: "load" });
   await page.waitForSelector(".game.is-over");
-  return { page, press: async (css) => { await unfold(page, css); await (await page.waitForSelector(css, { visible: true, timeout: 5000 })).click(); } };
+  return { page, press: (css) => page.waitForSelector(css, { visible: true, timeout: 5000 }).then((el) => el.click()) };
 }
 
 add("Delete my scores takes the deleted round off the board and out of the message", async (is) => {
@@ -367,13 +357,15 @@ add("closing the box before the answer does not hide what came of it", async (is
   is.faults.push(...v.errors);
 });
 
-add("a guest: what a dead board says, and what a deletion leaves", async (is) => {
+add("a guest: what a dead board says, what Copy link gives away, and what a deletion leaves", async (is) => {
   const net = service();
   await fill(net, CREW);
   const v = await visitor(net, { query: `?g=${CODE}` });
   await v.finish();
   await waitFor(v, "#groups h3", "lead");
-  is(!(await v.page.$('[data-copy="link"]')), "Copy link is back on the game page, and it must not give the group away"); // it left with the sources on 2027-01-02
+  await v.page.evaluate(() => { navigator.clipboard ??= {}; Object.defineProperty(navigator, "clipboard", { value: { writeText: async (t) => { window.copied = t; } } }); document.querySelector('[data-copy="link"]').click(); });
+  await sleep(100);
+  is(/nine-greens\/$/.test(await v.page.evaluate(() => window.copied)), `Copy link gives ${await v.page.evaluate(() => window.copied)}`);
   await v.press("[data-join]");
   await name(v, "Lee");
   await waitFor(v, "#groups", "Lee (you)");
@@ -405,15 +397,15 @@ add("in two groups, the open one stays open when the time left changes", async (
   const net = service(), v = await visitor(net);
   await v.finish();
   for (const who of ["Sunny", "Sun"]) { await start(v, who); await v.press("#group-close"); await waitFor(v, "#groups", `${who} (you)`); }
-  const SECOND = "#groups .group:nth-child(2) > details", second = await v.page.$eval(SECOND, (el) => { el.open = true; el.querySelector("summary").focus(); el.dataset.old = "1"; return el.id.slice(6); });
+  const second = await v.page.$eval("#groups details", (el) => { el.open = true; el.querySelector("summary").focus(); el.dataset.old = "1"; return el.id.slice(6); });
   await net.answer({ day: TODAY, code: second, name: "Mike", player: "friend-number-two" }, "/join"); // now the board says how long the nine is open
   await again(v);
-  is(await waitFor(v, SECOND, "Mike"), "Mike is not on the second board");
-  await v.page.$eval(SECOND, (el) => { el.dataset.old = "1"; });
+  is(await waitFor(v, "#groups details", "Mike"), "Mike is not on the second board");
+  await v.page.$eval("#groups details", (el) => { el.dataset.old = "1"; });
   await v.setClock(noon(TODAY) + shift + 5 * 60_000);
   await again(v);
-  is(await waitFor(v, `${SECOND}:not([data-old])`, "11 h"), "the board was not drawn again");
-  is(await v.page.$eval(SECOND, (el) => el.open && document.activeElement === el.querySelector("summary")), "the open group fell shut, or the keyboard lost its place");
+  is(await waitFor(v, "#groups details:not([data-old])", "11 h"), "the board was not drawn again");
+  is(await v.page.$eval("#groups details", (el) => el.open && document.activeElement === el.querySelector("summary")), "the open group fell shut, or the keyboard lost its place");
   is.faults.push(...v.errors);
 });
 

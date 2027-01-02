@@ -66,7 +66,6 @@ const onPage = (canvas) => [canvas.clientWidth, canvas.clientHeight, Math.min(MO
 export function createFlat(canvas, tag, size = onPage) {
   const c = canvas.getContext("2d");
   let above = false, clean = false; // drawn over the 3D view, and nothing on the canvas
-  let lens = { a: 1, d: 1, e: 0, f: 0 }; // how the last picture was zoomed
   let W = 0, H = 0, dpr = 1, look = null, cam = null, still = null, net = null, frame = null;
   const aimed = steadyAim();
   let tagSpot = null; // where the dot's numbers sit: left, right, under or over it
@@ -76,8 +75,7 @@ export function createFlat(canvas, tag, size = onPage) {
   function rebuild() {
     const { hole, ball, cup, major, plain, toward } = look;
     cam = toward ? overCup(hole, cup, toward, W, H) : behindBall(hole, ball, cup, W, H);
-    // On the page the cut to the cup has to fit in a frame or two, and grass that near has nothing fine in it. A film waits for each frame.
-    const spare = toward ? (size === onPage ? 1 : dpr) : dpr > 1 ? 2.5 : 1.8; // more pixels for the view that zooms in
+    const spare = dpr > 1 ? (toward ? dpr : 2.5) : 1.8; // more pixels for the view that zooms in. The one of the cup never does, and at its own size each frame is a plain copy
     still = above ? null : paintGround(hole, cam, { scale: spare, plain: plain || major, bare: major });
     plan = null;
     net = toward || major ? null : layNet();
@@ -262,7 +260,7 @@ export function createFlat(canvas, tag, size = onPage) {
     if (look.major) return;
     tag.hidden = false;
     const ahead = Math.cos(a) * cam.ux + Math.sin(a) * cam.uy > 0.5; // past 60 degrees the inches run off
-    tagText(m / FT, aimed.words(ahead ? breakIn(ball, look.cup, [Math.cos(a), Math.sin(a)]) : null, look.unit)).forEach((text, k) => { tag.children[k].textContent = text; });
+    tagText(m / FT, (height(look.hole, ...end) - height(look.hole, ...ball)) / IN, aimed.words(ahead ? breakIn(ball, look.cup, [Math.cos(a), Math.sin(a)]) : null, look.unit)).forEach((text, k) => { tag.children[k].textContent = text; });
     placeTag(s, cupAt);
   }
 
@@ -461,7 +459,6 @@ export function createFlat(canvas, tag, size = onPage) {
       c.scale(zoom, zoom);
       c.translate(-to[0], -to[1]);
     }
-    lens = c.getTransform();
     if (above) c.clearRect(0, 0, W, H);
     else if (still) c.drawImage(still, 0, 0, W, H);
     else passing(c, cam);
@@ -489,11 +486,6 @@ export function createFlat(canvas, tag, size = onPage) {
     },
     get cam() { return cam; },
     get height() { return H; },
-    /** Where points of the ground are in the last picture, px from its top left corner. `through` is the camera of a 3D view. */
-    where(points, through = null) {
-      if (through) return points.map((p) => onGround({ ...through, ground: look.hole, W, H }, ...p, 0, 0.1).slice(0, 2));
-      return points.map((p) => { const [x, y] = onGround(cam, ...p, 0, 0.1); return [(x * lens.a + lens.e) / dpr, (y * lens.d + lens.f) / dpr]; });
-    },
     /** { hole, ball, cup, major, plain, tint, unit, night, rules, toward }. `unit` is "cups" or "inches", `rules` the row of greens.js for this hole, `night` the look of the 3D view on the famous 9th. `toward` cuts to the cup, looking that way. */
     show(next) {
       look = next;

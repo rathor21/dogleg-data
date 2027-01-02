@@ -11,7 +11,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Gothic&amp;family=Libre+Franklin:wght@400;600;800&amp;display=swap">
 <link rel="stylesheet" href="../../site/assets/css/dd.css">
-<link rel="stylesheet" href="../../site/assets/css/games.css">
 <style>
 /* Spacing between samples on this page only. Do not copy it. */
 .demo { margin-top: 24px; display: grid; gap: 24px; justify-items: start; }
@@ -124,30 +123,23 @@
   </div>
 </section>
 
-<!-- THE WAY INTO A GAME, from games.css: load it beside dd.css. .marquee opens the home page as one screen: the question, the green
-     with the big button over its edge, and today's tiles. is-short is the band on the tools page. today.js fills each data-today and
-     data-game, so write words that are true on any day. data-opening, with marquee.js, rolls the putt and turns the names once. The
-     picture is also a link: hide it from the keyboard and from screen readers, since the button goes to the same place. -->
-<section class="marquee is-short" id="p-game">
-  <h2><small>The daily putting game</small><span>Do you putt like</span> <span class="marquee-name"><b>Josh Allen?</b></span></h2>
-  <!-- today.js fills each data-today. The words here are true on any day. -->
-  <div class="stand" data-today="stand">Nine real greens a day. Free, no sign&#8209;up.</div>
-  <a class="scene" href="#p-game" tabindex="-1" aria-hidden="true"><div>
-    <img src="../../site/assets/img/games/green.webp" width="1440" height="1200" alt="" loading="lazy">
-    <svg viewBox="0 0 100 83.33"><path fill="none" stroke="#fff" stroke-width=".55" stroke-linecap="round" stroke-dasharray=".1 1.7" d="M50 49.9L48.79 42.71L48.20 37.88L47.96 34.44L47.93 31.87L48.02 29.89L48.19 28.32L48.41 27.07L48.65 26.05L48.90 25.21L49.14 24.5L49.38 23.92L49.59 23.44L49.79 23.05L50 22.69"/><ellipse cx="50" cy="22.8" rx="2.5" ry=".85" fill="#073a28"/><path fill="none" stroke="#fff" stroke-width=".3" d="M47.5 22.8a2.5.85 0 0 1 5 0"/><g class="flag"><path fill="#fbfbf6" d="M49.65 4.6h.7v18.2h-.7z"/><path class="cloth" fill="#f6b3c6" stroke="#073a28" stroke-width=".25" stroke-linejoin="round" d="M50.35 4.8q3.2 1.8 6.4.4t6.2.4l-2 3 2 3.4q-3-1.6-6.2-.2t-6.4-.3z"/></g></svg>
-    <i></i></div><span class="btn is-pink">Play</span></a>
-  <a class="go-big" href="#p-game" data-today="next">Play now</a>
-</section>
-
-<section class="band is-pink">
-  <div class="wrap">
-    <h2>Pick a game</h2>
-    <ul class="games">
-      <li data-game="regular"><a href="#p-game"><img src="../../site/assets/img/games/nine.svg" width="320" height="240" alt=""><h3>Today's nine</h3><p class="line">Find your handicap</p><span class="go">Play</span></a></li>
-      <li data-game="famous"><a href="#p-game"><img src="../../site/assets/img/games/famous.svg" width="320" height="240" alt=""><h3>Famous putt</h3><p class="line">One shot at golf history</p><span class="go">Play</span></a></li>
-      <li data-game="major"><a href="#p-game"><img src="../../site/assets/img/games/major.svg" width="320" height="240" alt=""><h3>The Major</h3><p class="line">Longer putts, faster greens</p><span class="go">Play</span></a></li>
-      <li data-game="sudden"><a href="#p-game"><img src="../../site/assets/img/games/sudden.svg" width="320" height="240" alt=""><h3>Sudden Death</h3><p class="line">Miss and you're out</p><span class="go">Play</span></a></li>
-    </ul>
+<section class="band is-hero" id="p-game">
+  <!-- THE GAME: the line about today, the sign and the big button on the left, a still from the game on the right. today.js fills
+       each data-today, so write words that are true on any day. .btn.is-big is for the one button a page is about. The still is
+       also a link: hide it from the keyboard and from screen readers, since the button goes to the same place. Put a .btn label on
+       the still where a reader may not know it is a game. The parts on the game's own page (the sign at the tee, the card, the
+       duel, the record) are in site/nine-greens/nine.css and record.css. -->
+  <div class="wrap duo is-beside is-game">
+    <div>
+      <h2>What handicap do you putt like?</h2>
+      <p class="lead" data-today="status">Putt nine real greens and find out.</p>
+      <dl class="sign">
+        <div><dt>Today's course</dt><dd><b data-today="course">Bethpage Black</b><span data-today="city">Farmingdale, New York</span></dd></div>
+        <div><dt>The 9th hole</dt><dd><b data-today="ninth">J.J. Spaun, 64 ft</b><span data-today="ninth-at">2025 U.S. Open, Oakmont</span></dd></div>
+      </dl>
+      <p><a class="btn is-green is-big" href="#p-game" data-today="play">Play today's nine</a></p>
+    </div>
+    <a class="shot" href="#p-game" tabindex="-1" aria-hidden="true"><img src="../../site/nine-greens/view.webp" width="1376" height="742" alt=""><span class="btn is-pink">Play the game</span></a>
   </div>
 </section>
 

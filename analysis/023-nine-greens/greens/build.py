@@ -330,7 +330,7 @@ def famous():
         h, survey = famous_hole(p)
         write("famous-" + p["id"], p["course"], [h], survey, ["regular"])
     rows = [dict({k: p[k] for k in ("id", "player", "event", "year", "course", "place")}, hole=p["hole_number"], ft=p["ft"], **{"for": p["stroke"]},
-                 why=p["why"], story=p["story"], placed=p["placed"], sources=[dict(title=t, url=u) for t, u in p["sources"]]) for p in FAMOUS]
+                 story=p["story"], placed=p["placed"], sources=[dict(title=t, url=u) for t, u in p["sources"]]) for p in FAMOUS]
     with open(os.path.join(DATA, "famous.json"), "w") as fh:
         json.dump({"putts": rows}, fh, separators=(",", ":"), ensure_ascii=False)
     calendar()

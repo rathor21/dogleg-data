@@ -21,8 +21,8 @@ const FAULTS = [
   ["the line turns more than the pull says", "round by touch on a tablet", "play.js", /function hit\(hand\) \{/, "function hit(hand) {\n  hand = { ...hand, a: hand.a + 0.02 };"],
   ["a gimme from 4 feet", "held sideways", "play.js", /left <= (GIMME_FT|gimmeFt) \* FT/, "left <= 4 * FT"],
   ["a gimme in The Major", "none in The Major", "play.js", /left <= gimmeFt \* FT \? gimmeFt : 0/, "left <= 2 * FT ? 2 : 0"],
-  ["the help names a side", "no words over a putt", "view.js", /return caddie\(ft, riseIn\);/, 'return "It breaks to the left.";'],
-  ["the putt reads its side", "no words over a putt", "view.js", /"Sidehill" : "Flat"/, '"Breaks right" : "Flat"'],
+  ["the help names a side", "no words over a putt", "view.js", /return READ;/, 'return "It breaks to the left.";'],
+  ["the putt reads its side", "no words over a putt", "view.js", /"Level with the cup"/, '"Level, breaks right"'],
   ["an old level is worked out again", "old rounds in the record", "memory.js", /\.\.\.kept, rounds, done,/, "before: kept.before, list: kept.list.map((e) => (e.h === null ? e : { ...e, h: rankOf(e.m, sum(e.s) + 1, null) })), rounds, done,"],
   ["a past day's round counts", "link to the day before", "play.js", /const live = \(\) => day === today && /, "const live = () => "],
   ["storage is trusted to work", "blocked storage", "memory.js", /try \{ text = localStorage\.getItem\(KEY\); \} catch \{ return undefined; \}/, "text = localStorage.getItem(KEY);"],
@@ -31,16 +31,8 @@ const FAULTS = [
   ["Practice is kept", "Practice counts", "play.js", /if \(mode === "practice"\) return memory\.set/, 'if (mode === "practice") memory.finish({ d: day, m: "regular", s: [2, 2, 2, 2, 2, 2, 2, 2, 2], h: 1 }, true);\n  if (mode === "practice") return memory.set'],
   ["the rank never comes back", "the day after shows it again, regular", "after.js", /const ENOUGH = 50;/, "const ENOUGH = 5000;"],
   ["the round goes out twice", "the day after shows it again, regular", "play.js", /asked\.add\(key\);/, "sendRound(mine, memory.player());\n  asked.add(key);"],
-  ["the fix points the wrong way", "after a miss the words fix", "view.js", /`to the \$\{aim\}`/, '`to the ${aim === "left" ? "right" : "left"}`'],
-  ["every miss is a near one", "the call over the green is true", "view.js", /off <= RH \+ NEAR_IN \* IN \|\|/, "off >= 0 ||"],
-  ["the sound is offered on each hole", "the sound is offered once", "play.js", /localStorage\.setItem\(ASKED, "1"\);/, ""],
-  ["a tap does not bring the next putt", "after a miss the next putt", "play.js", /if \(onward\) onward\(\);\n  else /, "if (!onward) "],
-  ["the row of games tells how the last putt ends", "gives no end of a putt away", "play.js", /if \(phase === "roll"\) return; \/\/ settle/, "// settle"],
-  ["the reveal plays on a reload", "the result arrives in beats", "play.js", /if \(!fresh\) return;/, ""],
-  ["a tap does not end the reveal", "the result arrives in beats", "reveal.js", /const SKIP = \[[^\]]*\];/, "const SKIP = [];"],
-  ["the result counts a putt too few", "held sideways", "after.js", /<b>\$\{putts\}<\/b><span>putts/, "<b>${putts - 1}</b><span>putts"],
-  ["the result shows another level", "held sideways", "after.js", /textContent = r\.tile;/, 'textContent = r.tile === "9" ? "8" : "9";'],
-  ["five more buttons", "12 controls", "index.html", /<button type="button" id="line"/, `${'<button type="button">More</button>'.repeat(5)}<button type="button" id="line"`],
+  ["a famous putt's feet can break off its button", "each game with no score yet", "after.js", /V\.keep\(V\.puttLine\(putt\)\)/, "V.puttLine(putt)"],
+  ["five more buttons", "12 controls", "index.html", /<button type="button" id="colors"/, `${'<button type="button">More</button>'.repeat(5)}<button type="button" id="colors"`],
   ["a hidden tab ends the putt", "hidden tab", "play.js", /if \(document\.hidden \|\| !calendar\) return;/, "if (document.hidden && calendar) { run++; return; }"],
   ["turning the phone starts the hole again", "turning the phone", "play.js", /if \(!scene\.resize\(\)\) return;/, "if (!scene.resize()) return;\n  if (phase === 'aim') { round.strokes = 0; round.ball = null; return tee(); }"],
 ];
@@ -51,13 +43,13 @@ const NEW = [
   ["a round takes the rules of the day it is on screen", "past midnight", "play.js", /rulesFor\(day, round\.rules\)/, "rulesFor(localDay())"],
   ["the ring keeps its old size", "ring stands 3 feet", "scene.js", /look\.rules\.gimmeFt \* FT, ring/, "2 * FT, ring"],
   ["the day of the change ranks players", "no rank, regular", "after.js", /RULES\.some\(\(r\) => r\.key > 1 && r\.key === r\.plays && r\.from === day\)/, "false"],
-  ["the words keep 2 feet", "gives today's gimme", "how/index.html", /A gimme is 3 feet/, "A gimme is 2 feet"],
+  ["the words keep 2 feet", "gimme is 3 feet under", "play.js", /textContent = row\(\)\.gimmeFt\.regular/, "textContent = 2"],
 ];
 
 // Faults for the finish. Run them with --finish.
 const FINISH = [
   // The page guards these two twice, so the fault takes both guards out.
-  ["fireworks for any one-putt", "no fireworks for a one-putt", "play.js", /matched = run \? hole\.famous : null;|const ninth = [^\n]*|if \(k === count\(\) - 1 && live\(\) && !round\.again\) /g, (m) => (/matched/.test(m) ? "matched = run ? { player: \"A B\" } : null;" : /ninth/.test(m) ? "const ninth = () => true;" : "")],
+  ["fireworks for any one-putt", "no fireworks for a one-putt", "play.js", /const matched = r\.holed && strokes === 1 && hole\.famous;|const ninth = [^\n]*|if \(k === count\(\) - 1 && live\(\) && !round\.again\) /g, (m) => (/matched/.test(m) ? "const matched = r.holed && strokes === 1 && { player: \"A B\" };" : /ninth/.test(m) ? "const ninth = () => true;" : "")],
   ["fireworks on another day's nine", "a one-putt on another day", "play.js", /const live = \(\) => day === today && /, "const live = () => "],
   ["a tie counts as a best", "a round that ties the best", "record.js", /every\(\(e\) => n < putts\(e\)\)/, "every((e) => n <= putts(e))"],
   ["fireworks with less motion asked for", "a one-putt with less motion", "finish.js", /still\.matches/g, "false"],

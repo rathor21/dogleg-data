@@ -75,7 +75,7 @@ test("the board says who is still to play and when the nine closes", () => {
 
 test("after midnight the nine is closed and the lead is a win", () => {
   const out = groupHtml(group([who("Sunny", C15, {}, true), who("Mike", C17), who("Jo")]), { today: TODAY, mine: null, now: new Date(2027, 0, 11, 0, 5) });
-  assert.match(out, /<h3>You won by 2 putts<\/h3><\/summary><p>This nine has closed\.<\/p>/);
+  assert.match(out, /<h3>You won by 2 putts<\/h3><p>This nine has closed\.<\/p>/);
 });
 
 test("a big group shows six rows and the player's own, and folds the rest", () => {

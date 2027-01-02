@@ -1,7 +1,7 @@
 // The 3D view: the green as a surface, one pass a frame, seen from where the player aims and then from behind the ball.
 // front.js loads it and decides when it shows. scene.js draws the arrows, the aim line and the numbers over it.
 import { DT, FT, RH, slope } from "../greens.js";
-import { STEEPER, behindBall, clamp, smooth } from "../camera.js";
+import { STEEPER, behindBall } from "../camera.js";
 import { aimAt, copyCam, follow, freshCam, glide, planGlide, planRoll, poleGap } from "./camera.js";
 import { createKit, openContext } from "./context.js";
 import { FLOATS, MASK, farMask, landMesh, levelsOf, nearMask, surfaceOf, surveyMesh } from "./ground.js";
@@ -16,6 +16,8 @@ const DEEP = 0.112, LANDS = 0.55; // meters to the bed of the cup, and when in t
 
 const rgb = (hex) => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2);
 const unit = (v) => v.map((x) => x / Math.hypot(...v));
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const smooth = (t) => t * t * (3 - 2 * t);
 
 // The two looks of one shader. Light and sky are squared colors. `haze` ends in how thick the air is.
 const SUN = unit([0.75, -0.66, 0.92]); // from the southeast, as in the 2D picture
@@ -23,7 +25,10 @@ const DAY = { night: 0, key: [0.80, 0.765, 0.655], amb: [0.235, 0.275, 0.30], ha
 const NIGHT = { night: 1, key: [0.98, 0.93, 0.76], amb: [0.035, 0.085, 0.075], haze: [0.012, 0.036, 0.034, 9e-5], zen: [0.002, 0.009, 0.014], edges: 0.45, slope: 0.6 };
 const WHITE = [1, 1, 1, 0.95], PINK = [...[0xf6, 0xb3, 0xc6].map((v) => v / 255), 0.95], RING = [1, 1, 1, 0.85];
 
-/** `canvas` has never been drawn on. `anyKind` takes a software renderer. Throws without 3D. `warm()` gives the work before the first picture in slices. */
+/**
+ * `canvas` has never been drawn on. `anyKind` takes a software renderer. Throws when there is no 3D to be had. `warm()` gives the work
+ * before the first picture in slices.
+ */
 export function createDeep({ canvas, anyKind, level: first }) {
   const gl = openContext(canvas, anyKind);
   if (!gl) throw new Error("no WebGL2");
@@ -184,7 +189,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
     dirty = true;
   }
 
-  /** The flag has the size on screen that the 2D view gives it from the aiming spot, and keeps it on the way. */
+  /** The flag has the height and the length on screen that it has in the 2D view, seen from where the player aims. It keeps that size on the way. */
   function sizeFlag() {
     const { eye, f, u, k } = home, foot = [look.cup[0] - eye[0], look.cup[1] - eye[1], surface(...look.cup) - eye[2]], along = (v) => v[0] * foot[0] + v[1] * foot[1] + v[2] * foot[2];
     const q = along(f), tall = Math.max(30, POLE_M * k / q) / k, wide = Math.max(16, CLOTH_M * k / q) / k; // of the picture, at one meter
@@ -297,7 +302,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
     [tint.ball, tint.flag] = [rgb(look.tint.ball), rgb(look.tint.flag)];
   }
 
-  /** Where the ball is and how big: its real size up close, twice that from the aiming view, as in 2D. */
+  /** Where the ball is and how big. Up close it has its real size. From the aiming view it is drawn twice that, as in the 2D view, so the eye finds it. */
   function placeBall(cz) {
     const { cup } = look, [x, y] = frame.at, z = surface(x, y), fall = frame.phase === "cup" ? frame.drop ?? 0 : 0;
     if (frame.holed) return false;
@@ -337,7 +342,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
     const { cup, major } = look, { blades, shadows } = LEVELS[level], q = depth(cup[0], cup[1], spot.z), hasBall = placeBall(spot.z), falls = frame.phase === "cup";
     if (!hasBall) four("ball", 0, 0, -99, 0.01);
     else rollBall();
-    const gap = poleGap(cam, cup), shown = smooth((gap - 0.65) / 0.7);
+    const gap = poleGap(cam, cup), shown = smooth(clamp((gap - 0.65) / 0.7));
     four("eye", cam.eye[0], cam.eye[1], cam.eye[2], cam.k);
     four("fwd", cam.f[0], cam.f[1], cam.f[2], W);
     four("rgt", cam.r[0], cam.r[1], cam.r[2], H);

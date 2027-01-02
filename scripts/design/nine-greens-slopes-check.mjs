@@ -37,7 +37,7 @@ await Promise.all([0, 1, 2].map(async (lane) => {
       const say = (what) => site.problems.push(`${width} x ${height}, hole ${n}: ${what}`);
       const seen = await page.evaluate(async () => {
         const el = (id) => document.getElementById(id), view = el("view").getBoundingClientRect(), { FT } = await import("./greens.js");
-        const shown = ["putt", "walk", "mini", "sound", "trophies"].filter((id) => el(id).checkVisibility({ visibilityProperty: true })).map((id) => ({ id, r: el(id).getBoundingClientRect() }));
+        const shown = ["putt", "speed", "walk", "mini", "sound", "trophies"].filter((id) => el(id).checkVisibility({ visibilityProperty: true })).map((id) => ({ id, r: el(id).getBoundingClientRect() }));
         const hits = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom, touch = [];
         shown.forEach((a, i) => { for (const b of shown.slice(i + 1)) if (hits(a.r, b.r)) touch.push(`${a.id} on ${b.id}`); });
         const walk = el("walk").getBoundingClientRect(), gauge = el("climb");
@@ -47,7 +47,7 @@ await Promise.all([0, 1, 2].map(async (lane) => {
       for (const id of seen.ball) say(`${id} lies over the ball`);
       for (const what of seen.touch) say(what);
       if (seen.pole > -2) say(`the tile ends ${Math.round(seen.pole)} px past the flagpole`);
-      if (/[▲▼]/.test(seen.rise) !== seen.gauge > 0 || (seen.gauge && (!seen.word || seen.wide < 40))) say(`"${seen.rise}" has a gauge of ${seen.gauge} arrows, "${seen.word}", ${seen.wide} px wide`);
+      if (/hill/.test(seen.rise) !== seen.gauge > 0 || (seen.gauge && (!seen.word || seen.wide < 40))) say(`"${seen.rise}" has a gauge of ${seen.gauge} arrows, "${seen.word}", ${seen.wide} px wide`);
       if ((seen.ft >= 10) !== Boolean(seen.walk)) say(`a putt of ${seen.ft} ft ${seen.walk ? "offers" : "lacks"} the walk`);
       if (seen.walk && Math.min(...seen.walk) < 44) say(`the button of the walk is ${seen.walk.join(" x ")} px`);
     }

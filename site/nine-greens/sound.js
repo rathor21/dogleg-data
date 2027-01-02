@@ -2,7 +2,7 @@
 // The recipes are cut down from launch/023-social/nye-story/soundkit.py.
 // Browsers keep a page silent until the reader touches it, so the first touch wakes a sound that was left on.
 
-const TAP = 0.45, CUP = 0.5, ONE = 0.24, POP = 0.16; // loudest sample of each, of 1
+const TAP = 0.45, CUP = 0.4, ONE = 0.22, POP = 0.16; // loudest sample of each, of 1
 const ROLL = 0.24; // how loud the grass is under a fast ball
 const FAST = 4.5; // m/s, a very long putt
 const WAKE = ["pointerdown", "pointerup", "touchend", "keydown", "click"]; // which of them counts as a touch differs by browser
@@ -52,7 +52,6 @@ function bakeTap(out, rate) {
 
 const BOUNCES = [[0, 1], [0.104, 0.86], [0.182, 0.7], [0.239, 0.54], [0.279, 0.38], [0.306, 0.24]]; // seconds, loudness
 function bakeCup(out, rate) {
-  strike(out, rate, 0, 1.1, [[172, 1, 0.07], [118, 0.6, 0.09], [344, 0.25, 0.03]]); // the thump of the cup itself
   BOUNCES.forEach(([at, level], i) => {
     const air = 698.5 * (1 + 0.022 * (i % 2)), off = 1 + 0.02 * Math.sin(i * 2.4); // the hollow of the cup, and a new spot on its wall each time
     strike(out, rate, at, level, [[air, 1, 0.034], [air / 2, 0.55, 0.03], [1175 * off, 0.5, 0.02], [1790 / off, 0.42, 0.014], [2640 * off, 0.3, 0.01], [3900 / off, 0.13, 0.007]]);
@@ -60,11 +59,10 @@ function bakeCup(out, rate) {
   });
 }
 
-const NOTES = [[0, 698.46, 0.14], [0.09, 880, 0.14], [0.18, 1046.5, 0.3]]; // F5, A5, C6, and the last one rings
+const NOTES = [[0, 698.46], [0.09, 880], [0.18, 1046.5]]; // F5, A5, C6
 function bakeOne(out, rate) {
-  for (const [at, hz, fade] of NOTES) strike(out, rate, at, 1, [[hz, 1, fade], [hz / 2, 0.3, fade], [2 * hz, 0.1, fade / 2], [3.98 * hz, 0.25, 0.035]]);
+  for (const [at, hz] of NOTES) strike(out, rate, at, 1, [[hz, 1, 0.14], [2 * hz, 0.1, 0.07], [3.98 * hz, 0.25, 0.035]]);
 }
-const STEPS = [0, 2, 4, 5, 7, 9, 11, 12]; // half tones: each one-putt of a run starts a note higher up the scale
 
 /** A firework a long way off: a low thump, then a crackle that thins out. */
 function bakePop(out, rate) {
@@ -117,7 +115,7 @@ export function createSound({ on = false, make = Context && (() => new Context()
       if (peak) finish(out, ctx.sampleRate, peak);
       return buffer;
     };
-    sounds = { tap: bake(0.2, bakeTap, TAP), cup: bake(0.6, bakeCup, CUP), one: bake(1, bakeOne, ONE), pop: bake(0.9, bakePop, POP), grass: bake(2, bakeGrass) };
+    sounds = { tap: bake(0.2, bakeTap, TAP), cup: bake(0.6, bakeCup, CUP), one: bake(0.7, bakeOne, ONE), pop: bake(0.9, bakePop, POP), grass: bake(2, bakeGrass) };
   }
 
   /** Runs inside a touch or a key press, the one place a browser lets sound start. */
@@ -132,14 +130,13 @@ export function createSound({ on = false, make = Context && (() => new Context()
   const ready = () => on && ctx !== null && !page?.hidden && (ctx.state === "running" || performance.now() - woke < WAIT_MS);
 
   /** A source that plays through `chain` into the bus, which stop() can fade as one. */
-  function start(buffer, chain, after = 0, rate = 1) {
+  function start(buffer, chain, after = 0) {
     if (!bus) {
       bus = ctx.createGain();
       bus.connect(ctx.destination);
     }
     const source = ctx.createBufferSource();
     source.buffer = buffer;
-    if (rate !== 1) source.playbackRate.value = rate;
     [...chain, bus].reduce((from, to) => { from.connect(to); return to; }, source);
     source.onended = () => { playing.delete(source); chain.at(-1)?.disconnect(); };
     playing.add(source);
@@ -208,8 +205,7 @@ export function createSound({ on = false, make = Context && (() => new Context()
     },
     /** The ball in the cup, `after` seconds from now. */
     drop(after = 0) { if (ready()) start(sounds.cup, [], after); },
-    /** The notes of a one-putt. `run` is how many in a row it makes, and lifts them. */
-    onePutt(after = 0, run = 1) { if (ready()) start(sounds.one, [], after, 2 ** (STEPS[Math.min(run, STEPS.length) - 1] / 12)); },
+    onePutt(after = 0) { if (ready()) start(sounds.one, [], after); },
     /** One shell of the fireworks, `after` seconds from now. */
     pop(after = 0) { if (ready()) start(sounds.pop, [], after); },
     stop,

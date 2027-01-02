@@ -1,6 +1,6 @@
 // Groups on the page: the boards on the result, the offer to start one, and the box that asks for a name. groups.js has the standings and the
 // words, service.js the calls. Without an answer from the service the game is what it was.
-import { MOST_GROUPS, MOST_MEMBERS, dare, goodName, groupHtml, groupLink, inviteText, newCode } from "./groups.js";
+import { MOST_GROUPS, MOST_MEMBERS, dare, goodName, groupHtml, groupLine, groupLink, inviteText, newCode } from "./groups.js";
 import { goodCode } from "./memory.js";
 import { askGroups } from "./service.js";
 import { openShare } from "./share.js";
@@ -60,9 +60,7 @@ export function createFriends({ memory, changed, joined }) {
   // ---------------------------------------------------------------- the result
 
   const button = (kind, of, label, main) => `<button class="btn ${main ? "is-green" : "is-plain"}" type="button" data-${kind}="${of}">${label}</button>`;
-  const inviteButton = (i) => `<button class="btn is-green" type="button" id="group-invite${i ? `-${i + 1}` : ""}" data-copy="">Invite friends</button>`;
-  /** What a guest or a player alone has to do next stands outside the fold. */
-  const buttons = (g, i) => (!g.joined ? { main: button("join", g.code, "Put my name on the board", true) } : g.members.length > 1 ? { buttons: inviteButton(i) + button("name", g.code, "Name or leave") } : { main: inviteButton(i), buttons: button("name", g.code, "Name or leave") });
+  const buttons = (g, i) => (g.joined ? `<button class="btn is-green" type="button" id="group-invite${i ? `-${i + 1}` : ""}" data-copy="">Invite friends</button>${button("name", g.code, "Name or leave")}` : button("join", g.code, "Put my name on the board", true));
 
   /** What stands where the boards go when there is none to show. */
   function instead() {
@@ -74,7 +72,10 @@ export function createFriends({ memory, changed, joined }) {
   function show(what) {
     on = what;
     const list = on ? known() : [], now = new Date();
-    const html = list.map((g, i) => groupHtml(g, { today: day, mine: on.mine, now, unseen: set.leaveOut && g.members.some((m) => m.you && !m.cards[day]), ...buttons(g, i) })).join("") || (on && instead() ? `<section class="group"><p>${instead()}</p></section>` : "");
+    const html = list.map((g, i) => {
+      const card = groupHtml(g, { today: day, mine: on.mine, now, unseen: set.leaveOut && g.members.some((m) => m.you && !m.cards[day]), buttons: buttons(g, i) });
+      return i ? `<details class="group" id="group-${g.code}"><summary>${groupLine(g, { today: day, mine: on.mine, now })}</summary>${card}</details>` : `<section class="group">${card}</section>`;
+    }).join("") || (on && instead() ? `<section class="group"><p>${instead()}</p></section>` : "");
     $("groups").hidden = !html;
     if (html !== drawn) draw(html);
     for (const [i, g] of list.entries()) if (g.joined) $("groups").children[i].querySelector("[data-copy]").dataset.copy = words(g.code);
@@ -177,7 +178,7 @@ export function createFriends({ memory, changed, joined }) {
   $("group-box").addEventListener("close", () => {
     box = null;
     changed();
-    if (!document.activeElement || document.activeElement === document.body) ($("groups").querySelector("summary") ?? $("start-group")).focus({ preventScroll: true }); // the button that opened the box may be gone
+    if (!document.activeElement || document.activeElement === document.body) ($("groups").querySelector("button") ?? $("start-group")).focus({ preventScroll: true }); // the button that opened the box may be gone
   });
 
   return {

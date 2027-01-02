@@ -2,7 +2,7 @@
 // play.js fills the fold under the game with it and today.js the games page, so both lists are one.
 import { dayEntry, dayName, dayNumber } from "./greens.js";
 
-const MIXED = "Saturday mix"; // a Saturday
+const MIXED = "Nine courses"; // a Saturday
 const MANY = 7; // nines. With more than a week of them the reader can pick a course
 const NAMES = { weekday: "long", month: "short", day: "numeric", timeZone: "UTC" };
 

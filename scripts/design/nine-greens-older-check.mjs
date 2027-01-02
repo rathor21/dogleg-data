@@ -21,7 +21,7 @@ const shot = async (v, css, name) => { if (out) await (await v.page.$(css)).scre
 
 function list(is, all, n, newest) {
   is("every nine is there", all.length === n && all[0]?.day === newest && all.at(-1)?.day === "20261230", [all.length, all[0]]);
-  is("each row has its course", all.every((r) => r.text.includes(m.G.dayEntry(m.calendar, r.day).course ?? "Saturday mix")));
+  is("each row has its course", all.every((r) => r.text.includes(m.G.dayEntry(m.calendar, r.day).course ?? "Nine courses")));
   is("it says what was played, where it knows", all.every((r) => (r.day === "20270101" ? / 16 putts$/ : / Play$/).test(r.text)), all.map((r) => r.text).slice(0, 8));
   is("each row fits a thumb and its box", all.every((r) => r.tall >= 44 && !r.cut && r.path === "/nine-greens/"), all[0]);
 }
@@ -31,7 +31,6 @@ async function fromResult(size, day, n, newest) {
   const name = `${Array.isArray(size) ? size.slice(0, 2).join("x") : size} ${day}`, v = await site.visitor({ size, day, kept: kept(day), still: true }), is = (what, ok, got) => check(`${name}, ${what}`, ok, got);
   await v.open();
   is("the list starts closed", !(await v.text("#older-list")));
-  await v.press("#more > summary");
   await v.press("#to-older");
   await v.page.waitForFunction(() => document.getElementById("older").open);
   list(is, await rows(v), n, newest);
@@ -62,7 +61,6 @@ async function playOne(day) {
   await me.finish(() => ({ again: counted })); // the browser keeps a replay in a place of its own
   const now = await v.kept();
   is("the record stands", JSON.stringify(now.list) === JSON.stringify(was.list), now.list);
-  await v.press("#more > summary");
   await v.press("#to-older");
   const row = (await rows(v)).find((r) => r.day === day);
   is("its row", row.text.endsWith(` ${counted ? 16 : me.total()} putts`), row.text);

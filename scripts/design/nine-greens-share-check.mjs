@@ -54,7 +54,7 @@ for (const query of only ? [only] : ROUNDS) {
   if (/copied/i.test(await page.$eval("#share", (b) => b.textContent))) say("dd.js copied the words too");
   const words = await page.evaluate(() => window.words), putts = [.../[?&]r=(\d+)/.exec(query)[1]].reduce((a, b) => a + Number(b), 0), all = words.map(([text]) => text);
   if (words.some(([, px]) => px < 56)) say(`small words: ${JSON.stringify(words.filter(([, px]) => px < 56))}`);
-  if (/undefined|null|NaN/.test(all.join()) || !all.some((t) => t.endsWith(page.day)) || !all.some((t) => t === String(putts) || t.startsWith(`${putts} putts`))) say(`the picture says ${all.join(" / ")}`);
+  if (/undefined|null|NaN/.test(all.join()) || !all.some((t) => t.endsWith(page.day)) || !all.some((t) => t === String(putts) || t === `${putts} putts`)) say(`the picture says ${all.join(" / ")}`);
   await page.click("#share-text");
   const text = await page.evaluate(() => navigator.clipboard.readText());
   if (!/doglegdata\.com\/nine-greens\/\?d=\d{8}.*c=\d+$/.test(text)) say(`the words are "${text}"`);

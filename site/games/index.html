@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Free golf games online, no sign-up · Dogleg Data</title>
 <!-- seo -->
-<meta name="description" content="Four free golf games in your browser, no sign-up. Putt nine real greens a day, take on a famous putt, or play Sudden Death.">
+<meta name="description" content="Free golf games in your browser, no sign-up. Putt nine real greens a day and get a handicap, or try a famous putt from golf history.">
 <link rel="canonical" href="https://doglegdata.com/games/">
 <meta name="theme-color" content="#0c5239">
 <link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Free golf games online, no sign-up · Dogleg Data">
-<meta property="og:description" content="Four free golf games in your browser, no sign-up. Putt nine real greens a day, take on a famous putt, or play Sudden Death.">
+<meta property="og:description" content="Free golf games in your browser, no sign-up. Putt nine real greens a day and get a handicap, or try a famous putt from golf history.">
 <meta property="og:url" content="https://doglegdata.com/games/">
 <meta property="og:site_name" content="Dogleg Data">
 <meta property="og:image" content="https://doglegdata.com/nine-greens/share.png">
@@ -21,7 +21,7 @@
 <meta property="og:image:alt" content="What handicap do you putt like? A putting green seen from behind the ball, colored by slope, with arrows running downhill to the flag.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Free golf games online, no sign-up · Dogleg Data">
-<meta name="twitter:description" content="Four free golf games in your browser, no sign-up. Putt nine real greens a day, take on a famous putt, or play Sudden Death.">
+<meta name="twitter:description" content="Free golf games in your browser, no sign-up. Putt nine real greens a day and get a handicap, or try a famous putt from golf history.">
 <meta name="twitter:image" content="https://doglegdata.com/nine-greens/share.png">
 <meta name="twitter:image:alt" content="What handicap do you putt like? A putting green seen from behind the ball, colored by slope, with arrows running downhill to the flag.">
 <script type="application/ld+json">
@@ -32,7 +32,7 @@
       "@type": "CollectionPage",
       "name": "Free golf games in your browser",
       "url": "https://doglegdata.com/games/",
-      "description": "Four free golf games in your browser, no sign-up. Putt nine real greens a day, take on a famous putt, or play Sudden Death.",
+      "description": "Free golf games in your browser, no sign-up. Putt nine real greens a day and get a handicap, or try a famous putt from golf history.",
       "isPartOf": {
         "@type": "WebSite",
         "name": "Dogleg Data",
@@ -57,7 +57,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Gothic&amp;family=Libre+Franklin:wght@400;600;800&amp;display=swap">
 <link rel="stylesheet" href="../assets/css/dd.css">
-<link rel="stylesheet" href="../assets/css/games.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
@@ -78,28 +77,106 @@
 
 <section class="band is-green is-top">
   <div class="wrap">
-    <div class="pick"><h1>Free golf games</h1><p class="tally" data-today="tally">New every day</p></div>
-    <ul class="games is-wide">
-      <li data-game="regular"><a href="../nine-greens/"><img src="../assets/img/games/nine.svg" width="320" height="240" alt=""><h2>Today's nine</h2><p class="line">Find your handicap</p><span class="go">Play</span></a></li>
-      <li data-game="famous"><a href="../nine-greens/?m=famous"><img src="../assets/img/games/famous.svg" width="320" height="240" alt=""><h2>Famous putt</h2><p class="line">One shot at golf history</p><span class="go">Play</span></a></li>
-      <li data-game="major"><a href="../nine-greens/?m=major"><img src="../assets/img/games/major.svg" width="320" height="240" alt=""><h2>The Major</h2><p class="line">Longer putts, faster greens</p><span class="go">Play</span></a></li>
-      <li data-game="sudden" id="sudden"><a href="../nine-greens/?m=sudden"><img src="../assets/img/games/sudden.svg" width="320" height="240" alt=""><h2>Sudden Death</h2><p class="line">Miss and you're out</p><span class="go">Play</span></a></li>
-    </ul>
+    <h1>Free golf games</h1>
+    <p class="lead">Four putting games on real greens, new each day. Play in your browser. No sign-up, and no luck: the same line and distance roll the same way for everyone.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap duo is-beside is-game">
+    <div>
+      <p><b>Nine Greens, today's nine</b></p>
+      <h2>What handicap do you putt like?</h2>
+      <p class="lead" data-today="status">Read the slope, pull back and let go. Nine holes give you a handicap. Your first round each day counts, so no mulligans.</p>
+      <dl class="sign">
+        <div><dt>Today's course</dt><dd><b data-today="course">New each day</b><span data-today="city">Nine courses on Saturday</span></dd></div>
+        <div><dt>The 9th hole</dt><dd><b data-today="ninth">A famous putt</b><span data-today="ninth-at">New each day</span></dd></div>
+      </dl>
+      <p><a class="btn is-green is-big" href="../nine-greens/" data-today="play">Play today's nine</a></p>
+    </div>
+    <a class="shot" href="../nine-greens/" tabindex="-1" aria-hidden="true"><img src="../nine-greens/view.webp" width="1376" height="742" alt="" fetchpriority="high"></a>
+  </div>
+</section>
+
+<section class="band is-pink">
+  <div class="wrap duo is-even">
+    <div>
+      <p><b>Famous putts, one a day</b></p>
+      <h2>Can you hole a putt from golf history?</h2>
+      <p class="lead" data-today="famous-story">Each day brings back one putt that people still talk about.</p>
+      <p class="after">We drew each green from survey heights. The ball and hole spots are ours, set from reports.</p>
+    </div>
+    <div class="is-game">
+      <dl class="sign">
+        <div><dt>Today's putt</dt><dd><b data-today="famous">One famous putt</b><span data-today="famous-at">New each day</span></dd></div>
+      </dl>
+      <p><a class="btn is-green is-big" href="../nine-greens/?m=famous">Play the famous putt</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="band is-rough is-tall">
+  <div class="wrap duo is-even">
+    <div>
+      <p><b>The Major</b></p>
+      <h2>Ready for faster greens?</h2>
+      <p class="lead">Nine more greens with longer putts and more speed. The Major opens when you finish today's nine, and it has a score of its own.</p>
+    </div>
+    <div class="is-game">
+      <ul class="facts">
+        <li><b>12 stimp</b>Today's nine is 9</li>
+        <li><b>40 ft</b>The longest putt</li>
+      </ul>
+      <p><a class="btn is-green is-big" href="../nine-greens/?m=major">Play The Major</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="band is-pink" id="sudden">
+  <div class="wrap duo is-even">
+    <div>
+      <p><b>Sudden Death</b></p>
+      <h2>How many putts can you hole in a row?</h2>
+      <p class="lead">Start at 3 feet. Each putt is a foot longer. Miss and you're out. Play it as often as you like, and dare a friend to beat you on the same putts.</p>
+      <p class="after">What real golfers would hole from the same lengths, on average. Estimates from PGA Tour and Arccos data. The game is easier than a real green.</p>
+    </div>
+    <div class="is-game">
+      <ul class="facts">
+        <li><b>3.3</b>in a row, a Tour pro</li>
+        <li><b>1.1</b>in a row, a 15 handicap</li>
+      </ul>
+      <p><a class="btn is-green is-big" href="../nine-greens/?m=sudden">Play Sudden Death</a></p>
+    </div>
   </div>
 </section>
 
 <section class="band" id="courses">
-  <div class="wrap">
-    <h2>This week</h2>
-    <ul class="week" data-today="week" tabindex="0" aria-label="The course of each day this week"><li class="is-on"><b>Today</b>A new course each day</li></ul>
+  <div class="wrap duo is-even is-start">
+    <div>
+      <h2>How the courses rotate</h2>
+      <div class="text">
+        <p>Everyone plays the same greens each day, and new ones open at midnight where you are.</p>
+        <ul>
+          <li><b>Sunday to Friday:</b> one course a day.</li>
+          <li><b>Saturday:</b> nine greens from nine courses.</li>
+          <li><b>The 9th hole:</b> always a famous putt, on the green where it happened.</li>
+        </ul>
+        <p>One round a day counts for today's nine, the famous putt and The Major. After that, replay them as often as you like. Sudden Death has no limit.</p>
+      </div>
+    </div>
+    <table class="data needs-js">
+      <caption>The next seven days</caption>
+      <thead><tr><th scope="col">Day</th><th scope="col" class="l">Course</th></tr></thead>
+      <tbody data-today="week"><tr><th scope="row">Today</th><td class="l">A new course each day</td></tr></tbody>
+    </table>
   </div>
 </section>
 
 <section class="band is-rough is-tall" id="older" hidden>
   <div class="wrap duo is-even is-start">
     <div>
-      <h2>Missed a day? Play it now</h2>
-      <p class="lead">Just for fun. Your streak stays put.</p>
+      <h2>Missed a day? Play its nine</h2>
+      <p class="lead">Every nine since the first day is here. They are for fun: none of them counts toward your streak or your record.</p>
     </div>
     <div class="older" data-older></div>
   </div>

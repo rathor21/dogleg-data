@@ -4,8 +4,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { collections, mergeHistory, monthPanel, nextTint, openTints, readList, recordPanel, stats } from "../record.js";
-import { collectionPanel } from "../shelf.js";
+import { badgePanel, badges, collectionPanel, collections, mergeHistory, monthPanel, newBadges, nextColorLine, readList, recordPanel, stats, streakLine } from "../record.js";
+import { ICONS } from "../trophies.js";
 import { comeBack, crowd, duel, duelIntro, nextIn, rarest, readCard } from "../versus.js";
 
 const TWOS = [2, 2, 2, 2, 2, 2, 2, 2, 2];
@@ -13,6 +13,7 @@ const nine = (d, s = TWOS, h = 25, m = "regular") => ({ d, m, s, h });
 const famousRound = (d, n) => ({ d, m: "famous", s: [n], h: null });
 const dayAfter = (d, n) => new Date(Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6) + n)).toISOString().slice(0, 10).replaceAll("-", "");
 const run = (from, n) => Array.from({ length: n }, (_, i) => nine(dayAfter(from, i)));
+const badge = (all, id) => all.find((b) => b.id === id);
 
 const NAMES = ["A", "B", "C", "D", "E", "F", "G", "H", "I"];
 const calendar = (extra = {}) => ({ days: [
@@ -60,9 +61,10 @@ test("a streak stands for as long as today can still save it", () => {
 
 test("after a break the rounds lead and the lost streak goes unsaid", () => {
   const list = run("20261201", 12);
-  assert.equal(stats(list, "20261212").streak, 12);
-  assert.deepEqual([stats(list, "20261220").streak, stats(list, "20261220").rounds], [0, 12]);
-  assert.deepEqual([stats([...list, nine("20261220")], "20261220").streak, stats([...list, nine("20261220")], "20261220").rounds], [1, 13]);
+  assert.equal(streakLine(list, "20261212"), "Your streak: 12 days.");
+  assert.equal(streakLine(list, "20261220"), "12 rounds played.");
+  assert.equal(streakLine([...list, nine("20261220")], "20261220"), "13 rounds played.");
+  assert.equal(streakLine([], "20261220"), "");
   assert.doesNotMatch(recordPanel(list, "20261220"), /day streak/);
   assert.match(recordPanel(list, "20261212"), /day streak/);
 });
@@ -85,9 +87,10 @@ test("the numbers come from the regular nine, and the best level from either", (
 test("an empty list gives a plain sentence and no made-up numbers", () => {
   const s = stats([], "20261230");
   assert.deepEqual([s.rounds, s.average, s.best, s.onePutts, s.streak, s.longest, s.threePutts], [0, null, null, null, 0, 0, 0]);
-  const html = recordPanel([], "20261230");
+  const html = recordPanel([], "20261230") + collectionPanel([], calendar(), famous) + badgePanel(badges([], { calendar: calendar() }));
   assert.match(html, /to start your record/);
   assert.doesNotMatch(html, /NaN|Infinity|undefined|null/);
+  assert.ok(badges([], { calendar: calendar() }).every((b) => !b.earned && b.have === 0));
 });
 
 test("a full year holds up, and the chart shows its last 30 rounds", () => {
@@ -129,7 +132,10 @@ test("damaged input is dropped and never throws", () => {
   }
   assert.deepEqual(mergeHistory([], [null, [], ["20261201"], ["20261201", "regular", "22222222"], ["20261201", "regular", "2222x2222"], [5, 5, 5], ["20261201", "regular", 222222222]]), []);
   assert.equal(readList([nine("20261201", TWOS, 99)])[0].h, null);
-  for (const [cal, fam] of [[null, null], [{}, {}], [{ days: [] }, { putts: [] }]]) assert.equal(collections([nine("20261230")], cal, fam).courses.of, 0);
+  for (const [cal, fam] of [[null, null], [{}, {}], [{ days: [] }, { putts: [] }]]) {
+    assert.deepEqual(collections([nine("20261230")], cal, fam).courses.of, 0);
+    assert.ok(badges([nine("20261230")], { calendar: cal }).length);
+  }
 });
 
 test("a round before the calendar begins counts toward no course", () => {
@@ -156,6 +162,23 @@ test("a famous putt counts from its own mode and from the 9th hole, holed in one
   const tried = collections([ninth(2)], calendar(), famous).famous;
   assert.deepEqual([tried.have, tried.list[0].tried, tried.list[0].holed], [0, true, false]);
   assert.equal(collections([ninth(1), famousRound("20261230", 1), famousRound("20261231", 1)], calendar(), famous).famous.have, 2);
+});
+
+test("a round earns its badges once", () => {
+  const extra = { calendar: calendar() }, first = [nine("20261230", [1, 1, 1, 2, 2, 2, 2, 3, 2])];
+  const before = badges([], extra), after = badges(first, extra);
+  assert.deepEqual(newBadges(before, after).map((b) => b.id), ["first-tee"]);
+  assert.deepEqual(newBadges(after, after), []);
+  const next = badges([...first, nine("20261231", [2, 2, 2, 2, 2, 2, 2, 1, 2])], extra);
+  assert.deepEqual(newBadges(after, next).map((b) => b.id), ["snake-charmer", "clean-card"]);
+});
+
+test("badges count rounds and courses, so gaps between the days cost nothing", () => {
+  const extra = { calendar: calendar() }, daily = badges(run("20270101", 8), extra), gaps = badges(NAMES.slice(1).map((_, i) => nine(dayAfter("20270101", i + 10 * 3 * i))), extra);
+  assert.deepEqual([badge(daily, "regular").have, badge(daily, "regular").need], [8, 10]);
+  assert.equal(badge(gaps, "regular").have, 8);
+  assert.ok(badge(daily, "road-trip").earned);
+  assert.deepEqual([badge(daily, "well-traveled").have, badge(daily, "well-traveled").need], [8, 9]);
 });
 
 test("the month shows a missed day as a plain date", () => {
@@ -264,53 +287,92 @@ test("the next nine opens at local midnight, on days the clocks change too", () 
   }
 });
 
-test("the row for tomorrow reads as a plan, and says so when it has come", () => {
-  const now = new Date(2026, 11, 30, 18, 48), left = "5 h 12 min", putt = { player: "Lilia Vu" };
-  assert.deepEqual(comeBack({ entry: { course: "Torrey Pines South" }, now }), { head: "See you at Torrey Pines South", left });
-  assert.deepEqual(comeBack({ entry: { course: null }, now }), { head: "See you at the Saturday mix", left });
-  assert.deepEqual(comeBack({ entry: null, now }), { head: "See you tomorrow", left });
-  assert.deepEqual(comeBack({ entry: { course: null }, putt, now }), { head: "Next up: Lilia Vu", left });
-  assert.deepEqual(comeBack({ entry: { course: null }, now, open: true }), { head: "A new nine is open" });
-  assert.deepEqual(comeBack({ putt, now, open: true }), { head: "A new famous putt is open" });
+test("the card after a round promises a new course, names tomorrow's and counts down", () => {
+  const now = new Date(2026, 11, 30, 18, 48), left = "5 h 12 min", head = "A new course every day", place = { city: "San Diego, California" };
+  assert.deepEqual(comeBack({ entry: { course: "Torrey Pines South" }, place, now }), { head, what: "Tomorrow: Torrey Pines South", where: "San Diego, California", left });
+  assert.deepEqual(comeBack({ entry: { course: "Torrey Pines South" }, now }), { head, what: "Tomorrow: Torrey Pines South", where: "", left });
+  assert.deepEqual(comeBack({ entry: { course: null }, now }), { head, what: "Tomorrow: nine greens from nine courses", where: "", left });
+  assert.deepEqual(comeBack({ entry: null, now }), { head, what: "", where: "", left });
+  const putt = { player: "Lilia Vu", year: 2023, event: "Chevron Championship" };
+  assert.deepEqual(comeBack({ entry: { course: "Torrey Pines South" }, place, putt, now }), { head: "A new putt every day", what: "Tomorrow: Lilia Vu, 2023 Chevron Championship", where: "And a new nine at Torrey Pines South.", left });
+  assert.equal(comeBack({ entry: { course: null }, putt, now }).where, "And a new nine from nine courses.");
+  assert.deepEqual(comeBack({ entry: { course: "Torrey Pines South" }, place, now, open: true }), { head: "The new course is open" });
+  assert.deepEqual(comeBack({ putt, now, open: true }), { head: "The new putt is open" });
 });
 
-test("rounds open the colors, so a missed week costs none", () => {
-  const keys = (list) => openTints(stats(list, "20270301")).map((t) => t.key);
-  const apart = Array.from({ length: 7 }, (_, i) => nine(dayAfter("20270101", 6 * i))), next = nextTint(stats(apart, "20270301"));
-  assert.deepEqual(keys(apart), ["white", "yellow", "blue"]);
-  assert.deepEqual(keys(apart.slice(0, 2)), ["white"]);
-  assert.deepEqual([next.key, next.have, next.need], ["purple", 7, 14]);
-  assert.equal(nextTint(stats(run("20270101", 30), "20270301")), null);
+test("the next color is a goal a player can count", () => {
+  const today = "20270110", line = (days) => nextColorLine(Array.from({ length: days }, (_, i) => nine(dayAfter(today, i - days + 1))), today);
+  assert.equal(line(0), "");
+  assert.equal(line(1), "Play 2 more days in a row to open the yellow ball and flag.");
+  assert.equal(line(2), "Play tomorrow to open the yellow ball and flag.");
+  assert.equal(line(3), "Play 4 more days in a row to open the blue ball and flag.");
+  assert.equal(line(30), "");
+  assert.equal(nextColorLine([nine("20270108"), nine("20270109"), { d: today, m: "famous", s: [2], h: null }], today), "", "today's nine is still to play");
 });
 
-test("a color a streak once opened stays open", () => {
-  const s = stats([], "20270301", { regular: null, major: null, streak: { last: "20270110", days: 3, best: 14 } });
-  assert.deepEqual(openTints(s).map((t) => t.key), ["white", "yellow", "blue", "purple"]);
+test("the hat trick takes all three games on one day", () => {
+  const of = (...rounds) => badge(badges(rounds, { calendar: calendar() }), "hat-trick"), major = (d) => ({ ...nine(d), m: "major" }), one = (d) => ({ d, m: "famous", s: [2], h: null });
+  assert.equal(of(nine("20270110"), major("20270110"), one("20270111")).have, 2);
+  assert.ok(of(nine("20270110"), major("20270110"), one("20270110")).earned);
 });
 
-test("a streak that outlived a missed day says so for a week, once a round has closed the gap", () => {
-  const saved = (today, ...days) => stats(on(...days), `202612${today}`).saved;
-  assert.equal(saved("05", 1, 2, 3, 5), true); // missed the 4th
-  assert.equal(saved("05", 1, 2, 3), false); // today is still to play
-  assert.equal(saved("04", 1, 2, 3, 4), false);
-  assert.equal(saved("10", 1, 2, 3, 5, 6, 7, 8, 9, 10), true);
-  assert.equal(saved("11", 1, 2, 3, 5, 6, 7, 8, 9, 10, 11), false);
-  assert.equal(saved("20", 1, 2, 3, 5), false);
-});
-
+// A hundred days with every badge in them: the 35-footer in one and no three-putts each day, and all three games on the first.
+const ACE = [2, 2, 2, 2, 2, 2, 2, 1, 2], DAY_ONE = "20261230", last = dayAfter(DAY_ONE, 99);
+const champion = [...Array.from({ length: 100 }, (_, i) => nine(dayAfter(DAY_ONE, i), ACE)), nine(DAY_ONE, TWOS, 20, "major"), famousRound(DAY_ONE, 1)];
 const words = (html) => html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
+
+test("the jacket counts the other badges and comes last", () => {
+  const none = badges([], { calendar: calendar() }), some = badges([nine("20261230", ACE)], { calendar: calendar() });
+  assert.deepEqual([none.at(-1).id, none.at(-1).have, none.at(-1).need, none.at(-1).earned], ["green-jacket", 0, 9, false]);
+  assert.deepEqual([some.at(-1).have, some.at(-1).need, some.at(-1).earned], [3, 9, false]); // the first round, the 35-footer and the clean card
+  const all = badges(champion, { calendar: calendar() });
+  assert.deepEqual(all.filter((b) => !b.earned), []);
+  assert.deepEqual([all.at(-1).id, all.at(-1).have, all.at(-1).need], ["green-jacket", 9, 9]);
+});
+
+test("the round that lands the last badge brings the jacket with it", () => {
+  const extra = { calendar: calendar() }, before = badges(champion.filter((e) => e.d !== last), extra), after = badges(champion, extra);
+  assert.deepEqual([badge(before, "green-jacket").have, badge(before, "green-jacket").earned], [8, false]);
+  assert.deepEqual(newBadges(before, after).map((b) => b.id), ["fixture", "green-jacket"]);
+});
+
+test("a calendar with fewer badges on offer asks for no more than it has", () => {
+  const all = badges(champion, { calendar: null });
+  assert.equal(badge(all, "well-traveled"), undefined);
+  assert.deepEqual([badge(all, "green-jacket").have, badge(all, "green-jacket").need, badge(all, "green-jacket").earned], [7, 7, true]);
+  assert.equal(badge(badges([], { calendar: null }), "green-jacket").earned, false);
+});
+
+test("every badge has a picture of its own, and the panel shows it", () => {
+  const all = badges([], { calendar: calendar() }), html = badgePanel(all);
+  for (const { id, name, how } of all) {
+    assert.match(ICONS[id] ?? "", /^<svg /, `no picture for ${id}`);
+    for (const part of [ICONS[id], name, how]) assert.ok(html.includes(part), `${id} is not all there`);
+  }
+  assert.equal(new Set(all.map((b) => ICONS[b.id])).size, 10);
+});
+
+test("the badge panel says in words how far along each badge is", () => {
+  const now = words(badgePanel(badges(run("20270101", 8), { calendar: calendar() })));
+  assert.match(now, /Badges 3 of 9 earned Green Jacket .*? 6 badges to go First Tee Jitters/);
+  assert.match(now, /The Regular .*? 8 of 10 Season Ticket/);
+  assert.match(now, /Road Trip .*? Earned Well Traveled .*? 8 of 9 Snake Charmer .*? Not yet Clean Card/);
+  const won = words(badgePanel(badges(champion, { calendar: calendar() })));
+  assert.match(won, /9 of 9 earned Green Jacket .*? Earned First Tee/);
+  assert.doesNotMatch(won, /Not yet|to go/);
+});
 
 test("a famous putt has no name until the player has met it", () => {
   const html = (list) => words(collectionPanel(list, calendar(), famous));
   assert.doesNotMatch(html([]), /Spaun|Woods|Oakmont|U\.S\. Open/);
-  assert.match(html([]), /Famous putts 0 of 2 2 to come/);
+  assert.match(html([]), /holed in one 0 of 2 2 to come/);
   const one = html([famousRound("20261230", 2)]); // that day's putt is the 2008 one
   assert.match(one, /0 of 2 .*Tiger Woods, 2008 .* Tried 1 more to come/);
   assert.doesNotMatch(one, /Spaun|Oakmont/);
   const both = html([famousRound("20261230", 2), famousRound("20261231", 1)]);
   assert.match(both, /1 of 2 .*Spaun, 2025 .* Holed/);
   assert.doesNotMatch(both, /to come/);
-  assert.match(html([]), /Courses 0 of 9 .* I Not yet/); // the courses stay listed
+  assert.match(html([]), /Courses played 0 of 9 .* I Not yet/); // the courses stay listed
 });
 
 test("the best Sudden Death run has a tile, before the first nine too", () => {

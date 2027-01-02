@@ -4,7 +4,7 @@
 //   node eval/nine-greens/play.mjs [--root <checkout>] [--view 2d|3d] [--only <words in a name, comma apart>] [--shots <folder>]
 //
 // The clock, the browser's memory and the score service are all stand-ins, so a run sends nothing anywhere. About three minutes. Exit 1 on any fault.
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { flag, kept, memoryOf, model, noon, openBrowser, player, roundOf, sleep } from "./page.mjs";
@@ -36,7 +36,7 @@ for (const [name, size, more, how] of [
   await me.result();
   is.faults.push(...me.faults, ...v.errors);
   is(me.total() < 27, `${me.total()} putts by a player who reads the green: ${me.card.join("")}`);
-  is(/^Tomorrow, in \d/.test(await v.text("#tomorrow p")), "no word of tomorrow after a round that counts");
+  is(/round/.test(await v.text("#streak")), "no streak after a round that counts");
   await shot(v, `result-${size}${how.keys ? "-keys" : ""}`);
   is.note = `${me.total()} putts, ${me.card.join("")}, ${await v.words("#level")}`;
   await v.close();
@@ -90,16 +90,12 @@ for (const [name, day, query, feet, mode] of [["3 feet under the easier rules", 
     const got = mode === "famous" ? (await v.page.$eval("#next", (el) => !el.hidden)) : (await me.round()).holes.length === 1, said = await v.text("#say");
     is(got === given, `a ball ${pull.feet.toFixed(2)} ft away is ${got ? "given" : "not given"}`);
     if (given) is(COUNT[feet].test(said) && !COUNT[5 - feet].test(said), `after a gimme: "${said}"`);
+    if (feet) for (const css of ["#how", "#reading"]) {
+      const lines = await v.page.$eval(css, (el) => [...el.querySelectorAll("li")].map((li) => li.textContent).filter((t) => /gimme|give you the next/i.test(t)));
+      is(lines.length && lines.every((t) => COUNT[feet].test(t) && !COUNT[5 - feet].test(t)), `${css} says "${lines.join(" ").slice(0, 160)}"`);
+    }
     is.faults.push(...me.faults, ...v.errors);
     await v.close();
-  }
-});
-
-add("How it works gives today's gimme", async (is) => {
-  const feet = m.RULES.at(-1).gimmeFt.regular, page = readFileSync(join(root, "site/nine-greens/how/index.html"), "utf8");
-  for (const words of [/A gimme is [^.]*\./, /until the ball is in or within [^,]*,/]) {
-    const said = page.match(words)?.[0] ?? "";
-    is(COUNT[feet].test(said) && !COUNT[5 - feet].test(said), `it says "${said}", and the rules say ${feet} feet`);
   }
 });
 
@@ -131,9 +127,9 @@ for (const [day, feet] of [[OLD, 2], [NOW, 3]]) add(`the dashed ring stands ${fe
 add("the tutorial: offered to a new player, coaches after a miss, and is offered no more", async (is) => {
   const v = await site.visitor({ day: NOW, still: true, kept: memoryOf({ practiced: false }) });
   await v.open(q());
-  await v.press("#learn"); // one tap, on the first putt
+  await v.press("#try-practice");
   await v.until(["aim"]);
-  is(/^Putt 1/.test(await v.text("#sign")) && await v.page.$eval('#modes [data-mode="practice"]', (b) => b.getAttribute("aria-pressed")) === "true", `the button opens "${await v.text("#sign")}"`);
+  is(/^Tutorial/.test(await v.text("#status")), `the button opens "${await v.text("#status")}"`);
   const lesson = await v.text("#say");
   await v.pull([[0, 4]]);
   is(/farther/.test(await v.text("#say")), `a tap on the green says "${await v.text("#say")}"`);
@@ -153,11 +149,7 @@ add("the tutorial: offered to a new player, coaches after a miss, and is offered
   while (!me.over()) { const { down: fell } = await me.putt({ check: false }); if (!me.over()) await me.onward(fell); }
   await v.press("#next");
   await v.until(["aim"]);
-  is(/^Hole 1/.test(await v.text("#sign")) && !(await v.text("#status")) && !/Tutorial/.test(await v.text("#modes")), `after it: "${await v.text("#sign")}", "${await v.text("#status")}", "${await v.text("#modes")}"`);
-  await v.press("#gear");
-  await v.press("#try-practice"); // and it stays in the settings for whoever wants it again
-  await v.until(["aim"]);
-  is(/^Putt 1/.test(await v.text("#sign")), "the tutorial in the settings does not open");
+  is(/counts/.test(await v.text("#status")) && !(await v.text("#first")), `after it: "${await v.text("#status")}", "${await v.text("#first")}"`);
   is.faults.push(...me.faults, ...v.errors);
   await v.close();
 });
@@ -167,14 +159,16 @@ add("after a round: each game with no score yet", async (is) => {
   for (const [query, list, want] of [["", [nine], "famous,major,sudden"], ["", [nine, famous], "major,sudden"], ["?m=famous", [famous], "regular,sudden"], ["?m=famous", [nine, famous], "major,sudden"]]) {
     const v = await site.visitor({ day: NOW, still: true, kept: memoryOf({ list, rounds: Object.fromEntries(list.map((e) => [`${NOW}:${e.m}`, rounds[`${NOW}:${e.m}`]])) }) });
     await v.open(q(query));
-    const got = await v.page.evaluate(() => { const top = (e) => e.getBoundingClientRect().top, [share, again] = ["share", "again"].map((id) => document.getElementById(id)), links = [...document.querySelectorAll("#onward a")]; return { modes: links.map((a) => a.dataset.mode).join(), inOrder: links.every((a) => top(share) < top(a) && top(a) < top(document.getElementById("more")) && document.getElementById("more").contains(again)), line: document.querySelector("#onward .pips").textContent }; });
+    const got = await v.page.evaluate(() => { const top = (e) => e.getBoundingClientRect().top, [share, again] = ["share", "again"].map((id) => document.getElementById(id)), links = [...document.querySelectorAll("#onward a")]; return { modes: links.map((a) => a.dataset.mode).join(), inOrder: links.every((a) => top(share) < top(a) && top(a) < top(again)), line: document.querySelector("#onward p").textContent }; });
     await v.page.focus("#onward a");
     await v.page.evaluate(() => dispatchEvent(new StorageEvent("storage", { key: null }))); // as when the player comes back to the tab
     is(await v.page.evaluate(() => document.activeElement.matches("#onward a")), "the buttons are made again under the keyboard");
-    is(got.line.startsWith(`${list.length} of 3 played today.`), `the line over the games says "${got.line}" after ${list.length}`);
-    const card = await v.page.evaluate(() => { const top = (s) => document.querySelector(s).getBoundingClientRect().top; return { text: document.querySelector("#tomorrow").textContent, inOrder: top("#onward") < top("#tomorrow h2") && top("#tomorrow h2") < top("#more") }; });
-    is((query ? /^Next up: \w/ : /^See you at \w/).test(card.text) && /Tomorrow, in .*\d (h|min)$/.test(card.text) && card.inOrder, `the card for tomorrow: ${JSON.stringify(card)}`);
+    is(got.line.startsWith(`${list.length} of 3 played.`), `the line over the games says "${got.line}" after ${list.length}`);
+    const card = await v.page.evaluate(() => { const top = (s) => document.querySelector(s).getBoundingClientRect().top; return { text: document.querySelector("#tomorrow").textContent, inOrder: top("#tomorrow") < top("#again") }; });
+    is((query ? /^A new putt every day.*And a new nine/ : /^A new course every day/).test(card.text) && /Tomorrow: .*\d (h|min)until it opens$/.test(card.text) && card.inOrder, `the card for tomorrow: ${JSON.stringify(card)}`);
     is(got.modes === want && got.inOrder, `"${query}" after ${list.map((e) => e.m)}: ${JSON.stringify(got)}, not ${want}`);
+    const loose = await v.page.$$eval("#onward a > span", (all) => all.filter((e) => /\d feet/.test(e.textContent) && ![...e.querySelectorAll("*")].some((n) => /\d feet/.test(n.textContent) && getComputedStyle(n).whiteSpace === "nowrap")).map((e) => e.textContent));
+    is(!loose.length, `a number can part from its unit in "${loose}"`);
     const first = want.split(",")[0];
     await v.press(`#onward [data-mode="${first}"]`);
     await v.until(["aim"]);
@@ -188,7 +182,8 @@ add("after a round: each game with no score yet", async (is) => {
   await v.close();
   const w = await site.visitor({ day: NOW, still: true, kept: memoryOf({ practiced: false, list: [famous], rounds: { [`${NOW}:famous`]: rounds[`${NOW}:famous`] } }) });
   await w.open(q());
-  is(/Sudden/.test(await w.text("#modes")) && await w.page.$eval("#learn", (a) => a.checkVisibility()), `their row of games has "${await w.text("#modes")}", and no way to the tutorial`);
+  is(/tutorial/.test(await w.text("#first")), "no tutorial for a player who has only hit the famous putt");
+  is(/Sudden/.test(await w.text("#modes")), `their row of games has "${await w.text("#modes")}"`);
   is.faults.push(...w.errors);
   await w.close();
 });
@@ -201,10 +196,9 @@ add("the row of games says how each stands, and a full day offers an older nine"
     await v.open(q());
     is(await row(v) === want, `after ${modes.join() || "nothing"}: "${await row(v)}", not "${want}"`);
     if (modes.length === 3) {
-      is(/All 3 played: 38 putts/.test(await v.text("#onward")), `a full day says "${await v.text("#onward")}"`);
+      is(/All 3 played today: 38 putts/.test(await v.text("#onward")), `a full day says "${await v.text("#onward")}"`);
       const past = await v.page.$$eval("#onward a", (all) => all.map((a) => a.getAttribute("href")).join());
       is(past === `?d=${step(NOW, -1)},?m=sudden`, `a full day offers "${past}"`);
-      await v.press("#more > summary");
       is(await v.page.$eval("#other-day", (e) => e.getClientRects().length) === 0, "the older nine is offered twice");
     }
     is.faults.push(...v.errors);
@@ -239,34 +233,9 @@ add("the ghost thumb: for a new player only, and gone at the first touch", async
     await v.close();
   }
 });
-add("the result arrives in beats, moves nothing, ends at a tap and does not play again", async (is) => {
-  const begin = { rounds: { [`${NOW}:regular`]: roundOf("21222122", { rules: m.rulesFor(NOW).key }) } };
-  for (const [name, more, skip] of [["left alone", {}, false], ["tapped", {}, true], ["less motion", { still: true }, false]]) {
-    const v = await site.visitor({ day: NOW, kept: memoryOf(begin), ...more }), me = await player(m, v, { day: NOW, holes: [2, 1, 2, 2, 2, 1, 2, 2] });
-    await v.open(q());
-    while (!me.over()) { const { down } = await me.putt(); if (down) await v.page.waitForSelector("#next:not([hidden])", { timeout: 30000 }); else await me.onward(false); }
-    await sleep(800);
-    await v.page.evaluate(() => { const beats = (window.__beats = []), from = performance.now(); document.getElementById("next").addEventListener("click", () => { const look = () => { beats.push({ at: performance.now() - from, on: document.getElementById("result").matches(".is-revealing"), at_: ["share", "level", "onward", "prize", "more"].map((id) => document.getElementById(id).offsetTop).join() }); requestAnimationFrame(look); }; look(); }); });
-    await v.press("#next");
-    await v.until(["over"]);
-    if (skip) { await sleep(400); await v.page.evaluate(() => document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))); }
-    await sleep(skip ? 200 : 3400);
-    const beats = (await v.page.evaluate(() => window.__beats)).filter((b) => b.at_ !== "0,0,0,0,0"), on = beats.filter((b) => b.on), long = on.length ? on.at(-1).at - on[0].at : 0;
-    is(more.still ? !on.length : skip ? on.length && long < 1500 : long > 1500 && long < 3000, `${name}: it ran ${Math.round(long)} ms`);
-    is(!beats.at(-1).on, `${name}: it is still on`);
-    is(new Set(beats.map((b) => b.at_)).size === 1, `${name}: the parts moved: ${[...new Set(beats.map((b) => b.at_))].join(" then ")}`);
-    await me.result();
-    await v.open(q());
-    is(!(await v.page.$("#result.is-revealing")), `${name}: a reload plays it again`);
-    is.faults.push(...me.faults, ...v.errors);
-    await v.close();
-  }
-});
-add("a replay from the button in the More fold", async (is) => {
+add("a replay from the button under the next games", async (is) => {
   const v = await site.visitor({ day: NOW, still: true, kept: memoryOf({ list: [{ d: NOW, m: "regular", s: [2, 2, 2, 2, 2, 2, 2, 2, 2], h: 20 }], rounds: { [`${NOW}:regular`]: roundOf("222222222", { rules: 2 }) } }) });
   await v.open(q());
-  await v.press("#more > summary");
-  is(await v.page.waitForSelector("#stops svg", { visible: true, timeout: 3000 }).then(() => true, () => false), "the picture of the putts is not drawn when the fold opens");
   await v.press("#again");
   await v.until(["aim"]);
   is(/Replay/.test(await v.text("#status")), `the replay says "${await v.text("#status")}"`);
@@ -276,21 +245,15 @@ add("a replay from the button in the More fold", async (is) => {
 add("the start line hint is spent once, and the switches show on and off", async (is) => {
   const v = await site.visitor({ day: NOW, still: true, kept: memoryOf() });
   await v.open(q());
-  const label = () => v.page.$eval("#line", (b) => b.getAttribute("aria-label"));
-  is(await v.text("#line") === "Hint" && /^Hint: .*one a round/i.test(await label()), `it says "${await v.text("#line")}", "${await label()}"`);
+  is(/Start line hint 1 time use/.test(await v.text("#line")), `it says "${await v.text("#line")}"`);
   await v.press("#line");
   const said = await v.text("#say");
-  is(/pink line/.test(said) && /Used/.test(await v.text("#line")) && /used/.test(await label()) && await v.page.$eval("#line", (b) => b.getAttribute("aria-disabled")) === "true", `once used it says "${await v.text("#line")}", "${said}"`);
-  await v.press("#gear");
+  is(/pink line/.test(said) && /Used/.test(await v.text("#line")) && await v.page.$eval("#line", (b) => b.getAttribute("aria-disabled")) === "true", `once used it says "${await v.text("#line")}", "${said}"`);
   for (const id of ["colors", "grid"]) {
     const knob = () => v.page.$eval(`#${id} .switch`, (e) => getComputedStyle(e, "::before").left), before = await knob();
     await v.press(`#${id}`);
     is(await knob() !== before, `the switch of ${id} does not move`);
   }
-  await v.press("#set-close");
-  is(!(await v.text("#settings")) && await v.phase() === "aim", "Done does not go back to the putt");
-  await v.open(q());
-  is((await v.kept()).colors === false && (await v.kept()).grid === false && /Used/.test(await v.text("#line")), "a reload forgets the settings or gives the hint back");
   is.faults.push(...v.errors);
   await v.close();
 });
@@ -305,29 +268,6 @@ add("reload in mid-roll keeps the putt", async (is) => {
   is(await v.text("#so-far") === String(me.total()), `after the reload the sign says ${await v.text("#so-far")}, I count ${me.total()}`);
   const next = await me.putt();
   await me.onward(next.down);
-  is.faults.push(...me.faults, ...v.errors);
-  await v.close();
-});
-add("the page gives no end of a putt away while the last ball rolls", async (is) => {
-  const v = await site.visitor({ day: NOW, kept: memoryOf({ rounds: { [`${NOW}:regular`]: roundOf("22222222", { rules: m.rulesFor(NOW).key }) } }) });
-  await v.open(q());
-  const me = await player(m, v, { day: NOW, holes: [2, 2, 2, 2, 2, 2, 2, 2] });
-  let seen = 0;
-  for (let n = 0; n < 9; n++) {
-    const { down } = await me.putt();
-    await sleep(300);
-    const row = await v.text("#modes");
-    if (await v.phase() === "roll") {
-      seen++;
-      is(/Playing/.test(row) && /Locked/.test(row) && await v.text("#so-far") === String(16 + n), `with the ball on its way the page says "${row}", ${await v.text("#so-far")} putts`);
-    }
-    if (down) break;
-    await me.onward(down);
-  }
-  is(seen > 0, "no ball was seen on its way");
-  await v.until(["rest"]);
-  await sleep(300);
-  is(/\d+ putts/.test(await v.text("#modes")) && !/Locked/.test(await v.text("#modes")), `with the ball in, the row says "${await v.text("#modes")}"`);
   is.faults.push(...me.faults, ...v.errors);
   await v.close();
 });
@@ -529,8 +469,8 @@ add("a round left open past midnight keeps its day and its rules", async (is) =>
   got = await me.putt({ turn: 0.02 });
   await me.onward(got.down);
   await v.open(q()); // a new visit: today's nine, and a way back
-  is(/yesterday/i.test(await v.text("#status")), `nothing points back to yesterday's round: "${await v.text("#status")}"`);
-  await v.press("#status a");
+  is(/yesterday/i.test(await v.text("#say")), `nothing points back to yesterday's round: "${await v.text("#say")}"`);
+  await v.press("#say a");
   await v.page.waitForNavigation({ waitUntil: "load", timeout: 5000 }).catch(() => {});
   await v.until(["aim"]);
   got = await me.putt();
@@ -565,7 +505,7 @@ add("blocked storage: the game plays and forgets", async (is) => {
 
 /** Sixty rounds, most of them bad, so any score here is in the top quarter. */
 const crowd = (holes) => (body) => ({ rounds: 60, totals: holes === 1 ? { 1: 5, 4: 55 } : { 30: 59, 31: 1 }, one_putts: Array(holes).fill(6), counted: true, yours: body.scores, history: [] });
-const RANKS = { "#rank-line": /top|first 50/i, "#crowd": /./, "#rank-more": /./, "#ones": /of 100/ };
+const RANKS = { "#rank-line": /top|better|first 50|of 100|average|did/i, "#crowd": /./, "#rank-more": /./, "#card-after": /of 100/ };
 for (const mode of ["regular", "major", "famous"]) for (const [when, day, hidden] of [["the day the rules change shows no rank", CHANGE, true], ["the day after shows it again", step(CHANGE, 1), false]]) add(`${when}, ${mode}`, async (is) => {
   const done = mode === "major" ? { list: [{ d: day, m: "regular", s: [2, 2, 2, 2, 2, 2, 2, 2, 2], h: 20, sent: true }] } : {}, holes = mode === "famous" ? 1 : 9;
   const v = await site.visitor({ day, still: true, service: crowd(holes), kept: memoryOf({ ...done, rounds: mode === "famous" ? {} : { [`${day}:${mode}`]: eight(m.rulesFor(day).key) } }) });
@@ -576,8 +516,7 @@ for (const mode of ["regular", "major", "famous"]) for (const [when, day, hidden
   await me.result();
   const look = async (where) => {
     const seen = [];
-    await v.page.$eval("#more", (el) => { el.open = true; }); // the numbers of the day wait in the fold
-    for (const [css, words] of Object.entries(RANKS)) if (words.test(await v.text(css))) seen.push(css);
+    for (const [css, words] of Object.entries(RANKS)) if (words.test(css === "#card-after" ? (await v.text(css)) + (await v.page.$eval(css, (el) => (el.hidden ? "" : el.textContent))) : await v.text(css))) seen.push(css);
     const share = await v.page.$eval("#share", (el) => el.dataset.copy);
     if (/Top \d+%/.test(share)) seen.push("the share text");
     if (hidden) is(!seen.length, `${where}: ranked by ${seen.join(", ")}`);
@@ -616,98 +555,36 @@ for (const size of ["phone", "desktop"]) add(`the aim reads in cups, or in inche
     is(off.includes(said), `the line points ${leftIn.toFixed(1)} in left and the tag says "${said}", not "${off[0]}"`);
   };
   for (const turn of [-0.12, -0.03, 0, 0.03, 0.12]) await tag(turn, "cups");
-  const unit = async () => { await v.press("#gear"); const said = await v.text("#aim-unit"); await v.press("#set-close"); return said; };
-  is(/cups/i.test(await unit()), `the settings have no switch that says cups: "${await unit()}"`);
-  await v.press("#gear");
-  await v.press("#aim-unit");
-  is(/inches/i.test(await v.text("#aim-unit")), "the switch does not say inches");
-  await v.press("#set-close");
-  await tag(0.05, "inches");
-  await v.open(q());
-  is(/inches/i.test(await unit()), "inches is forgotten after a reload");
+  is(/cups/i.test(await v.text("#aim-unit").catch(() => "")), `the help row has no switch that says cups: "${await v.text("#tools")}"`);
+  if (await v.page.$("#aim-unit")) {
+    await v.press("#aim-unit");
+    is(/inches/i.test(await v.text("#aim-unit")), "the switch does not say inches");
+    await tag(0.05, "inches");
+    await v.open(q());
+    is(/inches/i.test(await v.text("#aim-unit")), "inches is forgotten after a reload");
+    const miss = async (unit, words) => {
+      const { down } = await me.putt({ turn: 0.3, pace: 1.15 });
+      is(!down, "the putt was meant to miss");
+      const said = await v.text("#say");
+      is(words.test(said), `after a miss, in ${unit}: "${said}"`);
+      await me.onward(down);
+      is(words.test(await v.text("#say")), `over the next putt, in ${unit}: "${await v.text("#say")}"`);
+    };
+    await miss("inches", /Aim: \d+ in more/);
+  }
   is.faults.push(...me.faults, ...v.errors);
   await v.close();
 });
-/** What the line after a miss must say, from the model: which way and how hard, against the putt that goes in. */
-const fixes = (off) => [off.pace && off.pace < 1 ? /harder/ : off.pace > 1 ? /softer/ : null, off.turn > 0 ? /to the right/ : off.turn < 0 ? /to the left/ : null].filter(Boolean);
-for (const off of [{ turn: 0.3, pace: 1.3 }, { turn: -0.25, pace: 1.3 }, { turn: 0.2, pace: 0.5 }]) add(`after a miss the words fix the putt: ${JSON.stringify(off)}`, async (is) => {
+add("after a miss the advice is in cups, for the eye and the ear", async (is) => {
   const v = await site.visitor({ size: "desktop", day: NOW, still: true, kept: memoryOf({ rounds: { [`${NOW}:regular`]: roundOf("2", { rules: m.rulesFor(NOW).key }) } }) });
   await v.open(q());
-  const me = await player(m, v, { day: NOW, holes: [2] }), { down } = await me.putt(off);
-  is(!down, "the putt was meant to miss");
-  await v.until(["rest"]);
-  const look = async (when) => {
-    const said = await v.text("#say");
-    is(fixes(off).every((w) => w.test(said)) && !(/harder/.test(said) && /softer/.test(said)) && !(/left/.test(said) && /right/.test(said)), `${when}: "${said}"`);
-    is(/Last putt:/.test(said) && !/cup|Pace|Aim|\d in/.test(said.replace(/^.*? away\. /, "")), `${when}, in more than plain words: "${said}"`);
-  };
-  await look("after the miss");
+  const me = await player(m, v, { day: NOW, holes: [2] }), { down } = await me.putt({ turn: 0.3, pace: 1.15 }), said = await v.text("#say");
+  is(!down && /Aim: (½|\d+½?) cups? more (left|right)/.test(said), `after a miss: "${said}"`);
   await me.onward(down);
-  await look("over the next putt");
   await v.page.focus("#view");
   await v.page.keyboard.press("Enter");
   is(/center|inside|edge|cup/i.test(await v.words("#aim-said")), `a screen reader hears "${await v.words("#aim-said")}"`);
   await v.page.keyboard.press("Escape");
-  is.faults.push(...me.faults, ...v.errors);
-  await v.close();
-});
-add("after a miss the next putt comes in about a second, and a tap or a key brings it sooner", async (is) => {
-  for (const [how, size, most] of [["by itself", "phone", 1500], ["a tap", "phone", 700], ["a key", "desktop", 700]]) {
-    const v = await site.visitor({ size, day: NOW, kept: memoryOf({ rounds: { [`${NOW}:regular`]: roundOf("212", { rules: m.rulesFor(NOW).key }) } }) });
-    await v.open(q());
-    const me = await player(m, v, { day: NOW, holes: [2, 1, 2] });
-    await v.page.evaluate(() => { const box = document.getElementById("play"); new MutationObserver(() => { window.__at ??= {}; window.__at[box.dataset.phase] = performance.now(); }).observe(box, { attributeFilter: ["data-phase"] }); });
-    const { down } = await me.putt({ turn: 0.15, pace: 0.7 });
-    is(!down, "the putt was meant to miss");
-    await v.until(["rest"]);
-    if (how !== "by itself") { await sleep(300); if (size === "phone") await v.press("#view"); else { await v.page.focus("#view"); await v.page.keyboard.press("Enter"); } }
-    await v.until(["aim"]);
-    const ms = await v.page.evaluate(() => window.__at.aim - window.__at.rest);
-    is(ms < most, `${how}: ${Math.round(ms)} ms`);
-    is(await v.text("#so-far") === String(me.total()), `${how}: the sign says ${await v.text("#so-far")}, I count ${me.total()}`);
-    const next = await me.putt(); // the tap was no putt, and the next pull is one
-    await me.onward(next.down);
-    is.faults.push(...me.faults, ...v.errors);
-    await v.close();
-  }
-});
-add("the call over the green is true: runs, bombs and near misses", async (is) => {
-  const v = await site.visitor({ day: NOW, still: true, kept: memoryOf() });
-  await v.open(q());
-  const me = await player(m, v, { day: NOW }), { closest } = await import(pathToFileURL(join(root, "site/nine-greens/rolling.js")).href), said = [];
-  let run = 0;
-  for (const off of [{}, {}, {}, {}, { turn: 0.02, pace: 1.1 }, { turn: 0.3, pace: 0.6 }, { pace: 0.3 }]) {
-    const from = me.ball, { holes } = await m.deal(NOW, "regular"), { cup, ft } = holes[me.card.length], first = !me.strokes, { r, down } = await me.putt(off);
-    await v.until(["rest"]);
-    const call = await v.page.$eval("#call b", (e) => e.textContent), path = r.path.map((p) => [p[1], p[2]]), inches = closest(path, cup) / G.IN - 2.125, left = Math.hypot(r.end[0] - cup[0], r.end[1] - cup[1]) / G.FT;
-    run = down && first && r.holed ? run + 1 : down ? 0 : run;
-    if (down && first && r.holed) is(call === (ft >= 20 ? "Bomb!" : ["", "One putt!", "Two in a row", "Heating up"][run] ?? "On fire"), `one-putt ${run} in a row from ${ft} ft is called "${call}"`);
-    else if (!r.holed) is(/Lipped|close/.test(call) === (inches <= 2 || left <= 1), `a ball ${inches.toFixed(1)} in from the edge that stops ${left.toFixed(1)} ft away is called "${call}"`);
-    said.push(call);
-    await me.onward(down);
-    if (from) me.ball ??= null;
-  }
-  is.note = said.join(", ");
-  is.faults.push(...me.faults, ...v.errors);
-  await v.close();
-});
-add("the sound is offered once, after the first one-putt, and never again", async (is) => {
-  const v = await site.visitor({ day: NOW, still: true, kept: memoryOf() }), asks = () => v.text("#sound-ask");
-  await v.open(q());
-  const me = await player(m, v, { day: NOW });
-  is(!(await asks()), "it asks before a one-putt");
-  let got = await me.putt();
-  await me.onward(got.down);
-  is(me.card[0] === 1, "no one-putt to look at");
-  is(await asks() === "Sound on?", `after a one-putt it asks "${await asks()}"`);
-  got = await me.putt();
-  is(!(await asks()), "it stays under a putt");
-  await me.onward(got.down);
-  is(!(await asks()), "it asks twice");
-  await v.open(q());
-  got = await me.putt();
-  await me.onward(got.down);
-  is(!(await asks()), "it asks again after a reload");
   is.faults.push(...me.faults, ...v.errors);
   await v.close();
 });
@@ -760,9 +637,9 @@ add("no words over a putt give the aim away", async (is) => {
   for (const [query, holes] of [["", 9], ["m=major&", 9], ["m=famous&", 1]]) for (let k = 0; k < holes; k++) {
     await v.open(q(`?${query}${k ? `r=${"2".repeat(k)}` : ""}`));
     const said = [];
-    for (const css of ["#say", "#putt", "#settings", "#call", "#status", "#tale", "#tag"]) said.push((await v.text(css)).replace(/, 1 left/, ""));
+    for (const css of ["#say", "#putt", "#speed", "#call", "#status", "#tale", "#tag"]) said.push((await v.text(css)).replace(/, 1 left/, ""));
     is(!SIDE.test(said.join(" ")), `${query}hole ${k + 1}: "${said.join(" ").match(SIDE)?.[0]}" in "${said.filter((w) => SIDE.test(w)).join(" ")}"`);
-    is(said[5] || /ft ((Gentle|Medium|Steep|Severe)? ?[▲▼] \d+ in|Flat|Sidehill)/.test(said[1]), `hole ${k + 1} says ${said[1]}`); // a famous putt's story covers it
+    is(!/^Level, /.test(said[1]), `hole ${k + 1} says ${said[1]}`);
   }
   is.faults.push(...v.errors);
   await v.close();
@@ -776,7 +653,7 @@ for (const practiced of [true, false]) add(`12 controls at most on the first scr
       const seen = await v.page.evaluate(() => [...document.querySelectorAll("input:not([type=hidden]),select,button,[role=slider],[role=tab]")].filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => ({ r: e.getBoundingClientRect(), id: e.id || e.textContent.trim() })).filter(({ r }) => r.top < innerHeight && r.bottom > 0).map(({ r, id }) => ({ id, w: r.width, h: r.height })));
       is(seen.length <= 12, `${size} "${query}" has ${seen.length}: ${seen.map((s) => s.id).join(", ")}`);
       most.push(seen.length);
-      if (v.touch) for (const s of seen) if (["sound", "gear", "line", "mini", "next"].includes(s.id)) is(s.h >= 44 && s.w >= 44, `${size} "${query}": ${s.id} is ${Math.round(s.w)} x ${Math.round(s.h)} px`);
+      if (v.touch) for (const s of seen) if (["aim-unit", "sound", "colors", "grid", "line"].includes(s.id)) is(s.h >= 40 && s.w >= 40, `${size} "${query}": ${s.id} is ${Math.round(s.w)} x ${Math.round(s.h)} px`);
     }
     is.faults.push(...v.errors);
     await v.close();

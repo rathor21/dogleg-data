@@ -3,22 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>A free daily putting game, plus golf stats by handicap · Dogleg Data</title>
+<title>Golf stats by handicap, free tools and a daily game · Dogleg Data</title>
 <!-- seo -->
-<meta name="description" content="Putt nine real greens a day and find out which famous golfer you putt like. Free, no sign-up. Plus golf calculators for handicaps 0 to 30.">
+<meta name="description" content="Putt nine real greens a day and find out what handicap you putt like. Plus free golf calculators and sourced research for handicaps 0 to 30.">
 <link rel="canonical" href="https://doglegdata.com/">
 <meta name="theme-color" content="#0c5239">
 <link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
 <meta property="og:type" content="website">
-<meta property="og:title" content="A free daily putting game, plus golf stats by handicap · Dogleg Data">
-<meta property="og:description" content="Putt nine real greens a day and find out which famous golfer you putt like. Free, no sign-up. Plus golf calculators for handicaps 0 to 30.">
+<meta property="og:title" content="Golf stats by handicap, free tools and a daily game · Dogleg Data">
+<meta property="og:description" content="Putt nine real greens a day and find out what handicap you putt like. Plus free golf calculators and sourced research for handicaps 0 to 30.">
 <meta property="og:url" content="https://doglegdata.com/">
 <meta property="og:site_name" content="Dogleg Data">
-<meta property="og:image" content="https://doglegdata.com/assets/brand/og-home.png">
+<meta property="og:image" content="https://doglegdata.com/nine-greens/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Do you putt like Josh Allen? A putting green seen from behind the ball, with a dotted line to the hole and a button that says Play now.">
+<meta property="og:image:alt" content="What handicap do you putt like? A putting green seen from behind the ball, colored by slope, with arrows running downhill to the flag.">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
 {
@@ -61,7 +61,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Gothic&amp;family=Libre+Franklin:wght@400;600;800&amp;display=swap">
 <link rel="stylesheet" href="assets/css/dd.css">
-<link rel="stylesheet" href="assets/css/games.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
@@ -80,31 +79,97 @@
 
 <main id="main">
 
-<section class="marquee" data-opening data-card>
-  <h1><small>Nine Greens, the daily putting game</small><span>Do you putt like</span> <span class="marquee-name"><b>Josh Allen?</b></span></h1>
-  <!-- today.js fills each data-today. The words here are true on any day. -->
-  <div class="stand" data-today="stand">Nine real greens a day. Free, no sign&#8209;up.</div>
-  <a class="scene" href="nine-greens/" tabindex="-1" aria-hidden="true"><div>
-    <img src="assets/img/games/green.webp" width="1440" height="1200" alt="" fetchpriority="high">
-    <svg viewBox="0 0 100 83.33"><path fill="none" stroke="#fff" stroke-width=".55" stroke-linecap="round" stroke-dasharray=".1 1.7" d="M50 49.9L48.79 42.71L48.20 37.88L47.96 34.44L47.93 31.87L48.02 29.89L48.19 28.32L48.41 27.07L48.65 26.05L48.90 25.21L49.14 24.5L49.38 23.92L49.59 23.44L49.79 23.05L50 22.69"/><ellipse cx="50" cy="22.8" rx="2.5" ry=".85" fill="#073a28"/><path fill="none" stroke="#fff" stroke-width=".3" d="M47.5 22.8a2.5.85 0 0 1 5 0"/><g class="flag"><path fill="#fbfbf6" d="M49.65 4.6h.7v18.2h-.7z"/><path class="cloth" fill="#f6b3c6" stroke="#073a28" stroke-width=".25" stroke-linejoin="round" d="M50.35 4.8q3.2 1.8 6.4.4t6.2.4l-2 3 2 3.4q-3-1.6-6.2-.2t-6.4-.3z"/></g></svg>
-    <b style="--x:-70px;--y:-52px;background:#fff"></b><b style="--x:-42px;--y:-84px;background:#f6b3c6"></b><b style="--x:-8px;--y:-98px;background:#fff"></b><b style="--x:30px;--y:-90px;background:#f3e7cd"></b><b style="--x:62px;--y:-62px;background:#f6b3c6"></b><b style="--x:84px;--y:-22px;background:#fff"></b><b style="--x:-88px;--y:-14px;background:#f3e7cd"></b><b style="--x:-54px;--y:18px;background:#f6b3c6"></b><b style="--x:56px;--y:22px;background:#fff"></b><i></i></div><span class="btn is-pink">Play</span></a>
-  <a class="go-big" href="nine-greens/" data-today="next">Play now</a>
-  <dl class="today">
-    <div><dt>Today's course</dt><dd data-today="course">New each day</dd></div>
-    <div><dt>Famous putt</dt><dd data-today="famous">New each day</dd></div>
-  </dl>
+<section class="band is-green is-hero" data-card>
+  <div class="wrap">
+    <h1 class="home-h1">A daily putting game on real greens</h1>
+    <div class="duo is-beside is-game">
+      <div>
+        <p class="lead" data-today="status">Pull back and let go to putt nine greens. Find out what handicap you putt like, then blame the putter.</p>
+        <dl class="sign">
+          <div><dt>Today's course</dt><dd><b data-today="course">New each day</b><span data-today="city">Nine courses on Saturday</span></dd></div>
+          <div><dt>The 9th hole</dt><dd><b data-today="ninth">A famous putt</b><span data-today="ninth-at">New each day</span></dd></div>
+        </dl>
+        <p><a class="btn is-pink is-big" href="nine-greens/" data-today="next">Play the putting game</a></p>
+        <p class="note">Nine Greens is free. No sign-up. Your first round each day counts.</p>
+      </div>
+      <!-- today.js fills each data-today. The words here are true on any day. -->
+      <a class="shot" href="nine-greens/" tabindex="-1" aria-hidden="true"><img src="nine-greens/view.webp" width="1376" height="742" alt="" fetchpriority="high"><span class="btn is-pink">Play the game</span></a>
+    </div>
+  </div>
 </section>
 
-<section class="band is-pink" id="games">
+<section class="band is-rough is-tall" id="games">
   <div class="wrap">
-    <div class="pick"><h2>Pick a game</h2><p class="tally" data-today="tally">New every day</p></div>
-    <ul class="games">
-      <li data-game="regular"><a href="nine-greens/"><img src="assets/img/games/nine.svg" width="320" height="240" alt=""><h3>Today's nine</h3><p class="line">Find your handicap</p><span class="go">Play</span></a></li>
-      <li data-game="famous"><a href="nine-greens/?m=famous"><img src="assets/img/games/famous.svg" width="320" height="240" alt=""><h3>Famous putt</h3><p class="line">One shot at golf history</p><span class="go">Play</span></a></li>
-      <li data-game="major"><a href="nine-greens/?m=major"><img src="assets/img/games/major.svg" width="320" height="240" alt=""><h3>The Major</h3><p class="line">Longer putts, faster greens</p><span class="go">Play</span></a></li>
-      <li data-game="sudden"><a href="nine-greens/?m=sudden"><img src="assets/img/games/sudden.svg" width="320" height="240" alt=""><h3>Sudden Death</h3><p class="line">Miss and you're out</p><span class="go">Play</span></a></li>
+    <h2>Four ways to play</h2>
+    <ul class="rows is-games">
+      <li><h3><a href="nine-greens/">Today's nine</a></h3><p>One course a day from Sunday to Friday, and nine courses on Saturday. The 9th hole is always a famous putt.</p><span class="btn is-green" aria-hidden="true">Play</span></li>
+      <li><h3><a href="nine-greens/?m=famous">Famous putts</a></h3><p>One putt from golf history each day. Stand over it and see if you can hole it.</p><span class="btn is-green" aria-hidden="true">Play</span></li>
+      <li><h3><a href="nine-greens/?m=major">The Major</a></h3><p>Nine longer putts on faster greens. It opens when you finish today's nine.</p><span class="btn is-green" aria-hidden="true">Play</span></li>
+      <li><h3><a href="nine-greens/?m=sudden">Sudden Death</a></h3><p>Start at 3 feet. Each putt you hole makes the next one a foot longer. Miss and you're out. Play it as often as you like.</p><span class="btn is-green" aria-hidden="true">Play</span></li>
     </ul>
-    <p class="small">Not connected with any player named here.</p>
+    <p class="after"><a class="see" href="games/#courses">See this week's courses</a></p>
+  </div>
+</section>
+
+<section class="band is-green" id="numbers">
+  <div class="wrap duo">
+    <div>
+      <h2>Golf numbers for your handicap</h2>
+      <p class="lead">Set your handicap to see where you lose strokes.</p>
+      <div class="controls needs-js">
+        <div class="control">My handicap
+          <div class="step" id="hcp">
+            <button type="button" data-step="-1" aria-label="Lower handicap">&minus;</button>
+            <input class="tile" type="text" inputmode="numeric" autocomplete="off" value="15" aria-label="Handicap">
+            <button type="button" data-step="1" aria-label="Raise handicap">+</button>
+          </div>
+        </div>
+      </div>
+      <p class="sr-only" role="status" id="spoken"></p>
+    </div>
+    <div>
+      <div class="board">
+        <!-- The content between the default marks is for handicap 15, written by scripts/design/home-defaults.mjs. -->
+        <table id="board"><!-- default:board --><caption class="sr-only">Average stats a round, and the strokes between you and your goal</caption>
+          <thead><tr><th scope="col">Per round</th><th scope="col">You, 15</th><th scope="col">Goal, 10</th><th scope="col">Strokes</th></tr></thead>
+          <tbody>
+            <tr class="is-on"><th scope="row">Approach<small>greens hit</small></th><td>21%</td><td>32%</td><td class="is-key">2.0</td></tr>
+            <tr><th scope="row">Off the tee<small>average drive<span class="unit-label">, yd</span></small></th><td>236<span class="unit"> yd</span></td><td>259<span class="unit"> yd</span></td><td class="is-key">1.4</td></tr>
+            <tr><th scope="row">Putting<small>putts a round</small></th><td>32.1</td><td>31.2</td><td class="is-key">0.9</td></tr>
+            <tr><th scope="row">Around the green<small>up and down</small></th><td>34%</td><td>39%</td><td class="is-key">0.8</td></tr>
+          </tbody><!-- /default:board --></table>
+      </div>
+      <div class="board-foot">
+        <p class="note" id="board-note"><!-- default:note -->Averages from Shot Scope. The strokes are an estimate.<!-- /default:note --></p>
+        <p><a class="see" id="hole-link" href="strokes-benchmark/?h=15&amp;t=10">See it on the hole</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band is-pink">
+  <div class="wrap">
+    <h2>The average <span id="avg-h">15</span> handicap</h2>
+    <ul class="stats" id="averages">
+        <!-- default:averages --><li><div class="tile">154</div><p>yards with a 7-iron</p></li>
+        <li><div class="tile">3.8</div><p>greens hit in 18 holes</p></li>
+        <li><div class="tile">23%</div><p>of 8-foot putts made, an estimate. Tour pros make 50%.</p></li>
+        <li><div class="tile">236</div><p>yards off the tee</p></li><!-- /default:averages -->
+    </ul>
+    <p class="note">These are averages for men from Shot Scope. The putts are worked out from Arccos and Shot Scope data. Between two published handicaps we draw a straight line.</p>
+  </div>
+</section>
+
+<section class="band is-rough is-tall" aria-labelledby="featured-h">
+  <div class="wrap duo is-beside">
+    <div>
+      <p><b>Featured tool: Ball flight lab</b></p>
+      <h2 id="featured-h">Why does your ball curve?</h2>
+      <p class="lead">Set the path, face, attack angle and club speed, and watch the shot fly. Compare two shots, or see nine shot shapes at once.</p>
+      <p class="after"><a class="btn is-green" href="ball-flight/tool.html">Open the ball flight lab</a></p>
+      <p class="note after needs-js" id="featured-note">The picture shows an average amateur's driver with the path 4 degrees left and the face square. The numbers are estimates from our model, fitted to TrackMan averages.</p>
+    </div>
+    <div class="picture is-featured" id="featured-shot"></div>
   </div>
 </section>
 
@@ -160,68 +225,6 @@
         </ul>
       </section>
     </div>
-  </div>
-</section>
-
-<section class="band is-rough is-tall" aria-labelledby="featured-h">
-  <div class="wrap duo is-beside">
-    <div>
-      <p><b>Featured tool: Ball flight lab</b></p>
-      <h2 id="featured-h">Why does your ball curve?</h2>
-      <p class="lead">Set the path, face, attack angle and club speed, and watch the shot fly. Compare two shots, or see nine shot shapes at once.</p>
-      <p class="after"><a class="btn is-green" href="ball-flight/tool.html">Open the ball flight lab</a></p>
-      <p class="note after needs-js" id="featured-note">The picture shows an average amateur's driver with the path 4 degrees left and the face square. The numbers are estimates from our model, fitted to TrackMan averages.</p>
-    </div>
-    <div class="picture is-featured" id="featured-shot"></div>
-  </div>
-</section>
-
-<section class="band is-green" id="numbers">
-  <div class="wrap duo">
-    <div>
-      <h2>Golf numbers for your handicap</h2>
-      <p class="lead">Set your handicap to see where you lose strokes.</p>
-      <div class="controls needs-js">
-        <div class="control">My handicap
-          <div class="step" id="hcp">
-            <button type="button" data-step="-1" aria-label="Lower handicap">&minus;</button>
-            <input class="tile" type="text" inputmode="numeric" autocomplete="off" value="15" aria-label="Handicap">
-            <button type="button" data-step="1" aria-label="Raise handicap">+</button>
-          </div>
-        </div>
-      </div>
-      <p class="sr-only" role="status" id="spoken"></p>
-    </div>
-    <div>
-      <div class="board">
-        <!-- The content between the default marks is for handicap 15, written by scripts/design/home-defaults.mjs. -->
-        <table id="board"><!-- default:board --><caption class="sr-only">Average stats a round, and the strokes between you and your goal</caption>
-          <thead><tr><th scope="col">Per round</th><th scope="col">You, 15</th><th scope="col">Goal, 10</th><th scope="col">Strokes</th></tr></thead>
-          <tbody>
-            <tr class="is-on"><th scope="row">Approach<small>greens hit</small></th><td>21%</td><td>32%</td><td class="is-key">2.0</td></tr>
-            <tr><th scope="row">Off the tee<small>average drive<span class="unit-label">, yd</span></small></th><td>236<span class="unit"> yd</span></td><td>259<span class="unit"> yd</span></td><td class="is-key">1.4</td></tr>
-            <tr><th scope="row">Putting<small>putts a round</small></th><td>32.1</td><td>31.2</td><td class="is-key">0.9</td></tr>
-            <tr><th scope="row">Around the green<small>up and down</small></th><td>34%</td><td>39%</td><td class="is-key">0.8</td></tr>
-          </tbody><!-- /default:board --></table>
-      </div>
-      <div class="board-foot">
-        <p class="note" id="board-note"><!-- default:note -->Averages from Shot Scope. The strokes are an estimate.<!-- /default:note --></p>
-        <p><a class="see" id="hole-link" href="strokes-benchmark/?h=15&amp;t=10">See it on the hole</a></p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="band is-pink">
-  <div class="wrap">
-    <h2>The average <span id="avg-h">15</span> handicap</h2>
-    <ul class="stats" id="averages">
-        <!-- default:averages --><li><div class="tile">154</div><p>yards with a 7-iron</p></li>
-        <li><div class="tile">3.8</div><p>greens hit in 18 holes</p></li>
-        <li><div class="tile">23%</div><p>of 8-foot putts made, an estimate. Tour pros make 50%.</p></li>
-        <li><div class="tile">236</div><p>yards off the tee</p></li><!-- /default:averages -->
-    </ul>
-    <p class="note">These are averages for men from Shot Scope. The putts are worked out from Arccos and Shot Scope data. Between two published handicaps we draw a straight line.</p>
   </div>
 </section>
 
@@ -292,7 +295,6 @@ import { handicap, flip } from "./assets/js/dd.js";
 import { start } from "./assets/js/home.js";
 import "./assets/js/featured.js";
 import "./assets/js/today.js";
-import "./assets/js/marquee.js";
 start({ handicap, flip }).catch(() => {
   document.getElementById("board-note").textContent = "The numbers for other handicaps did not load. These are for a 15. Reload the page to try again.";
 });

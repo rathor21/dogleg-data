@@ -27,7 +27,7 @@ Cut to the lessons. The full text is in this file's history, at `cfe79d3`.
 
 - A new player most often lands past 30. The result there says "Closest on our list" and names one of a few people.
 - `greens/build.py calendar` trades a day's 9th when the Saturday mix would hold two greens from one course.
-- `PEOPLE.md` names nobody who is off the list. Its "Weak rows" says which numbers are thin. It does not say what a search found about anyone on it.
+- `PEOPLE.md` names nobody who is off the list, and does not say what a search found about anyone on it.
 - **Heights.** The view gives up room for the rows around it, by the tallest version of the page: a first putt has two more links, and a narrow phone has a two-row line over a famous putt. On the 9th a phone names the golfer alone.
 - **Left as it is.** The source line sits below the first screen on a phone under 706 px tall and at 1024 x 768.
 - **Not verified.** A real phone, Safari (the 400-day cookie, the share sheet, the back button), a real thumb behind the scale, and the rank on a real day with 50 rounds or more.

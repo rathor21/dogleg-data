@@ -15,7 +15,7 @@
    "mobile": true
   },
   "url": "",
-  "focus": "The green fills most of the screen, seen from behind the ball, with the hole, the flag and the arrows on the ground. '8 ft' with its rise, fall or 'Flat' on a tile; one board with hole 1, the course and the putts; the four games above, with a lock on The Major and the tutorial one tap away. Under the green four words: 'Pull back. Let go.' No more than 30 words in the game."
+  "focus": "The first putt, 8 ft, with its rise or fall; the green seen from behind the ball with the hole and flag in view and the arrows on the ground; the sign with hole 1, the course and its city and state; 'This one counts'; one line on how to putt and what the arrows mean, and under it a button for a first visit, to the tutorial. The four games above the view, with a lock on The Major. Both full maps one tap away. The help buttons and the green speed come from the second hole on."
  },
  {
   "id": "phone-mid-round",
@@ -32,7 +32,7 @@
    "mobile": true
   },
   "url": "r=212",
-  "focus": "Hole 4, 25 ft, with an arrow and inches for its rise or fall; the board with the course and 5 putts so far; the first three holes read 2, 1, 2 and the one-putt is round and red; a label says this is an example round. A small map in the corner opens both full maps. Under the green one short line, a hint button and a settings button, each a thumb's size. The sound button reads as off and sits clear of the ball, the hole and the flag."
+  "focus": "Hole 4, 25 ft, with its rise or fall and the green speed; the sign with the course, its city and state, and 5 putts so far; the first three holes on the card read 2, 1, 2 with the one-putt in red; a label says this is an example round. Both full maps one tap away. The help row has colors, grid, the aim in cups and the line, each a thumb's size; a sound button that reads as off sits on the green clear of the ball, the hole and the flag."
  },
  {
   "id": "phone-result-plus",
@@ -118,7 +118,7 @@
    "mobile": true
   },
   "url": "r=2",
-  "focus": "Hole 2, 14 ft, with its rise or fall; the green takes most of the screen, with the ball and the hole in view; the games, the board, one line of words, the hint and the settings in a column beside it. Both full maps one tap away."
+  "focus": "Hole 2, 14 ft, with its rise or fall and the green speed; the sign with the course and its city and state; the green, the ball and the hole all on the first screen. Both full maps one tap away."
  },
  {
   "id": "phone-practice",
@@ -135,11 +135,11 @@
    "mobile": true
   },
   "url": "m=practice",
-  "focus": "The 8 ft putt with its rise; one line that says uphill takes more and how far to pull; Tutorial marked as the chosen game above the view, with a way back to today's nine."
+  "focus": "The 8 ft putt marked uphill with its rise; the coaching line that says where to pull the dot and why; a line that nothing counts; Tutorial marked as the chosen game above the view, with a way back to today's nine."
  },
  {
   "id": "phone-by-handicap",
-  "page": "nine-greens/how/",
+  "page": "nine-greens/",
   "tags": [
    "phone",
    "table"
@@ -152,9 +152,9 @@
    "mobile": true
   },
   "url": "",
-  "focus": "The scale of levels with the score for each, putts plus the average miss in feet with 15 as scratch, beside the putts real golfers take, marked estimate: 1 to 5 is a score of 15.2 to 16.8, 6 to 10 is 16.9 to 18.4, 11 to 15 is The Weekend Warrior at 18.5 to 20.1, and real golfers there take 16.5 to 16.7 putts. That a plus handicap is better than 0, then the table for every handicap from 0 to 30, a scroll further down.",
+  "focus": "What a plus handicap is; how a level adds up, putts plus the average miss in feet with 15 as scratch; the scale of levels with the score for each, beside the putts real golfers take, marked estimate: 1 to 5 is a score of 15.2 to 16.8, 6 to 10 is 16.9 to 18.4, 11 to 15 is The Weekend Warrior at 18.5 to 20.1, and real golfers there take 16.5 to 16.7 putts. That the scale is ours and why, then the table for every handicap from 0 to 30, a scroll further down.",
   "actions": [
-   "scrollTo:#answers"
+   "scrollTo:#by-handicap"
   ]
  },
  {
@@ -172,7 +172,7 @@
    "mobile": true
   },
   "url": "r=2221",
-  "focus": "Hole 5, 10 ft, with its rise or fall; the board with the course and four holes; the green from behind the ball, with the slope colors and the grid; the maps under it."
+  "focus": "Hole 5, 10 ft, with its rise or fall and the green speed; the sign with the course and its city and state; the green from behind the ball; the slope colors and the grid. The maps on screen or one tap away."
  },
  {
   "id": "tablet-result",
@@ -193,7 +193,7 @@
  },
  {
   "id": "tablet-greens",
-  "page": "nine-greens/how/",
+  "page": "nine-greens/",
   "tags": [
    "tablet",
    "sources"
@@ -227,7 +227,7 @@
    "mobile": false
   },
   "url": "",
-  "focus": "The first putt, 8 ft, with its rise or fall; the board with hole 1 and the course; both maps beside the view; one line on how to putt with a mouse or keys. The arrows are on the ground from this first putt."
+  "focus": "The first putt, 8 ft, with its rise or fall; the sign with hole 1, the course and its city and state; 'This one counts'; both maps beside the view; one line on how to putt with a mouse or keys and what the arrows mean. The arrows are on the ground from this first putt."
  },
  {
   "id": "laptop-major",
@@ -245,7 +245,7 @@
    "mobile": false
   },
   "url": "m=major&r=2",
-  "focus": "20 ft with its rise or fall; 'Fast greens' in the line under it; The Major marked as the chosen game; no colors, grid or contour lines on the green; the green map with its slope colors beside the view."
+  "focus": "20 ft with its rise or fall and Stimp 12; The Major marked as the chosen game; no colors, grid or contour lines on the green; the green map with its slope colors beside the view. The note on normal green speed one tap away."
  },
  {
   "id": "laptop-result",
@@ -266,7 +266,7 @@
  },
  {
   "id": "laptop-sources",
-  "page": "nine-greens/how/",
+  "page": "nine-greens/",
   "tags": [
    "laptop",
    "sources"
@@ -299,7 +299,7 @@
    "mobile": true
   },
   "url": "m=famous&d=20261230",
-  "focus": "Whose putt it was, the year and the event, the length, what it was for and where; one line on why it mattered; one button to take the putt. Nothing else to read."
+  "focus": "Whose putt it was, the year and the event, the length, what it was for and on which hole of which course; the story in one or two sentences; one button to take the putt; the sign with the course and its city and state."
  },
  {
   "id": "phone-famous-result",
@@ -338,7 +338,7 @@
  },
  {
   "id": "laptop-rotation",
-  "page": "nine-greens/how/",
+  "page": "nine-greens/",
   "tags": [
    "laptop",
    "text"
@@ -372,11 +372,11 @@
    "mobile": true
   },
   "url": "m=major&r=2",
-  "focus": "20 ft with its rise or fall; 'Fast greens' in the line under it; no colors, grid, contours or hint; the sound and the settings buttons; the small map with its slope colors. No words give a side or an aim."
+  "focus": "20 ft with its rise or fall and Stimp 12; no colors, grid, contours or help row; the sound button; the small map with its slope colors. The line of help gives no side and no aim."
  },
  {
   "id": "phone-cups",
-  "page": "nine-greens/how/",
+  "page": "nine-greens/",
   "tags": [
    "phone",
    "text"
@@ -389,9 +389,9 @@
    "mobile": true
   },
   "url": "",
-  "focus": "One plain line that says cups count from the edge of the hole and gives an example; how to pull for distance and slide for aim, how to call a pull off, and the distance of a gimme, 3 feet.",
+  "focus": "One plain line in How to play that says cups count from the edge of the hole and gives an example; pull back and let go, how to call a pull off, and the distance of a gimme, which matches the round on screen.",
   "actions": [
-   "scrollTo:#reading"
+   "scrollTo:#how"
   ]
  },
  {
@@ -409,6 +409,6 @@
    "mobile": false
   },
   "url": "r=212",
-  "focus": "25 ft with its rise or fall; one line of words, the hint and the settings under the green; the sound button; both maps beside the view."
+  "focus": "25 ft with its rise or fall and the green speed; the help row with colors, grid, the aim in cups and the line, on one row; the sound button; both maps beside the view."
  }
 ]
