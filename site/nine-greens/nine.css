@@ -125,6 +125,8 @@ html:has(.map-box[open]) { overflow: hidden; }
 @media (min-width: 861px) and (max-width: 1140px) and (min-height: 481px) {
   .games button { min-height: 51px; padding-inline: 9px; }
 }
+/* With the tutorial there are six games, and their whole names reach the question. */
+@media (min-width: 861px) and (min-height: 481px) { .games:has([data-mode="practice"]:not([hidden])) b i { display: none; } }
 
 /* A tablet: the maps side by side under the view. */
 @media (min-width: 621px) and (max-width: 860px) and (min-height: 481px) {
