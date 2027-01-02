@@ -23,7 +23,7 @@
 #tagline, #run-how { margin-top: calc(.1 * var(--name)); font-size: 18px; line-height: 1.3; text-wrap: pretty; }
 #nickname[hidden] + #tagline { margin-top: 16px; font: 400 calc(.68 * var(--name))/1.05 var(--display); color: var(--pink); }
 /* News sits on the edge of the board, so a late answer moves nothing. */
-.chips { position: absolute; right: 14px; top: 0; display: flex; gap: 6px; translate: 0 -40%; }
+.chips { position: absolute; z-index: 1; right: 14px; top: 0; display: flex; gap: 6px; translate: 0 -40%; } /* two of them reach over the corner of the red tile on a phone */
 .chips b { padding: 5px 11px 6px; border-radius: 20px; background: var(--pink); color: var(--gd); font-size: 15px; font-weight: 800; line-height: 1.1; white-space: nowrap; }
 #won { min-height: 30px; margin-block: -2px; padding: 5px 12px 6px; border: 0; border-radius: 20px; background: var(--gold, #f2c14e); color: var(--gd); font: 800 15px/1.1 var(--text); white-space: nowrap; cursor: pointer; }
 #won[hidden] { display: none; }

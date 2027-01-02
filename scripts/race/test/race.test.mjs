@@ -9,7 +9,7 @@ import { clock, cutOff, flagOf, FPS, length, order, plan, show, valueAt, year } 
 const ROOT = new URL("../../../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, ROOT), "utf8");
 const races = Object.fromEntries(readdirSync(new URL("launch/races/data/", ROOT)).map((f) => JSON.parse(read(`launch/races/data/${f}`))).map((r) => [r.id, r]));
-const posts = read("docs/agents/post-queue.jsonl").split("\n").filter(Boolean).map((l) => JSON.parse(l)).filter((e) => e.video);
+const posts = read("docs/agents/post-queue.jsonl").split("\n").filter(Boolean).map((l) => JSON.parse(l)).filter((e) => e.id.startsWith("900-"));
 const steps = (id, name) => races[id].bars.find((b) => b.name === name).steps;
 const total = (id, name) => steps(id, name).at(-1)[1];
 /** Everyone who ever led alone, with the time they took the lead. */
