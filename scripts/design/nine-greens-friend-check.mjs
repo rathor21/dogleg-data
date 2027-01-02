@@ -28,7 +28,7 @@ async function send(mode) {
   const me = await player(m, v, { day: DAY, mode });
   let n = 0;
   await me.finish(() => (me.strokes ? {} : hands[n++ % 4]));
-  const { holes } = await me.round(), search = await linkOf(v, "#share-text");
+  const { holes } = await me.round(), search = await linkOf(v, "#share");
   check(`${mode}, the link`, new RegExp(`&c=${me.card.join("")}&p=[0-9A-Za-z]{${6 * me.card.length}}$`).test(search), search);
   check(`${mode}, the sender`, !me.faults.length && !v.errors.length, [...me.faults, ...v.errors]);
   await v.close();
