@@ -141,7 +141,7 @@ test("the winner's moment and the tiles", () => {
   assert.equal(holeCall(hole(HOLED, HOLED, near(4))).text, "Red and Blue win");
   assert.equal(holeCall(hole(near(14), near(9)), 1).text, "Your hole!");
   assert.equal(holeCall(hole(near(14), near(9)), 0).tier, 0, "no party for the other player's hole");
-  assert.deepEqual([near(7), near(30), HOLED, null].map(closeness), ["7″", "3′", "In", "–"]);
+  assert.deepEqual([near(7), near(30), HOLED, null].map(closeness), ['7"', "3'", "In", "–"]);
 });
 
 test("a player has a color, a name and a letter of their own", () => {
