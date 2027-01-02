@@ -67,6 +67,8 @@ The script asks the X relay, and the relay asks this Worker's `reader`, a second
 
 Do nothing but name it. `tally.js` counts the first press of every button, fold and link with an id in a page load, by its `data-feature` or its id, and the Worker takes any such name without a deploy. In a game, `scripts/org/test/features.test.mjs` fails on a button or a fold with no name. On every page it fails on a name that a script fills in, since an id can hold a group's code. Give those a fixed `data-feature`.
 
+A player who ticked "Leave my score out" in the game is not counted here, on the game or its other pages.
+
 A feature without a button, such as a drag, calls `tally("feature", "its-name")`.
 
 The report shows each feature of the game as a share of the page loads since its first use, and names the ones nobody used.

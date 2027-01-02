@@ -102,6 +102,8 @@ async function reader(t, { device = LAPTOP, driven = false, script = "" } = {}) 
       for (let left = ms; left > 0 && JSON.stringify(read(columns, events)) !== JSON.stringify(expected); left -= 100) await pause(100);
       assert.deepEqual(read(columns, events), expected);
     },
+    /** The features counted so far, as [page, name]. */
+    features: () => read(["page", "detail"], ["feature"]).map(([, page, detail]) => [page, detail]),
     async nothing() {
       await pause(400);
       assert.deepEqual(read(["page", "detail"]), []);
@@ -349,6 +351,26 @@ test("each feature of the game counts once a page load, by its name alone", asyn
   await press(again, "#mini");
   await leave(again);
   await r.counts(["feature"], ["detail"], [["feature", "back", 1], ["feature", "map", 2], ["feature", "walk", 1]]);
+});
+
+test("a player who leaves the score out has no button counted from then on, on any page of the game", async (t) => {
+  const r = await reader(t, { device: PHONE });
+  const page = await game(r, "/nine-greens/?r=2");
+  await press(page, "#mini");
+  await press(page, "#back");
+  await page.evaluate(() => { const box = document.querySelector("[data-leave-out]"); if (!box.checked) box.click(); });
+  await press(page, "#walk");
+  await leave(page);
+  const how = await r.open("/nine-greens/how/");
+  await press(how, "#by-handicap > summary");
+  await leave(how);
+  const tool = await r.open("/tee-height/"); // the box is the game's
+  await press(tool, "main details[id] > summary");
+  await leave(tool);
+  await pause(400);
+  const got = r.features();
+  assert.deepEqual(got.filter(([page]) => page !== "/tee-height/"), [["/nine-greens/", "back"], ["/nine-greens/", "map"]]);
+  assert.equal(got.length, 3);
 });
 
 test("a fold counts when it opens, and a copy button stays a share", async (t) => {

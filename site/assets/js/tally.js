@@ -87,6 +87,13 @@ function view() {
 
 // ---------------------------------------------------------------- what the reader does
 
+/** A player who ticked "Leave my score out" in the game: no button counts there. The box is the word on the game's page, and the browser's memory on its others. */
+function leftOut() {
+  if (!page.startsWith("/nine-greens/")) return false;
+  if (document.querySelector("[data-leave-out]:checked")) return true;
+  try { return JSON.parse(browser.get("dd-nine-greens"))?.leaveOut === true; } catch { return false; }
+}
+
 const pressed = new Set(); // the features used since this page was opened
 
 /** The name a press counts under, or "". It is one we wrote: an id that a script fills in may hold a group's code, so such a button needs a data-feature (features.test.mjs). A copy button is a share. */
@@ -109,7 +116,7 @@ function listen() {
     const copy = e.target.closest?.("[data-copy]"), link = e.target.closest?.("a[href]");
     if (e.target.closest?.("main button:not([data-copy])")) use(e); // a copy is a share, not a use
     const feature = e.isTrusted ? featureAt(e.target) : "";
-    if (feature && !pressed.has(feature)) {
+    if (feature && !pressed.has(feature) && !leftOut()) {
       pressed.add(feature);
       tally("feature", feature);
     }
