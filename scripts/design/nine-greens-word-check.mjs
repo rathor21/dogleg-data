@@ -4,6 +4,8 @@
 //
 //   node scripts/design/nine-greens-word-check.mjs [--root <checkout>] [--out <folder for pictures>]
 //
+// It needs the site's fonts: set FONTS_FROM as eval/nine-greens/page.mjs says, or it exits 2. In a wider stand-in the course's name takes two rows and
+// pushes the word down, so a pass or a fail would say nothing about the real page.
 // About a minute. Exit 1 when the word covers one of them, leaves the screen or meets the button, or when the help, the green or the button moves
 // as the word comes or goes. Nothing goes out: the clock, the browser's memory and the score service are stand-ins.
 import { mkdirSync } from "node:fs";
@@ -11,6 +13,10 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { flag, memoryOf, model, openBrowser, player, sleep } from "../../eval/nine-greens/page.mjs";
 
+if (!process.env.FONTS_FROM) {
+  console.log("The word was not checked: set FONTS_FROM to a folder with the Google stylesheet as f.css and its font files.");
+  process.exit(2);
+}
 const root = resolve(flag("root", new URL("../..", import.meta.url).pathname)), out = flag("out"), DAY = "20270106", FOOT = 0.3048, AT_ONCE = 10;
 if (out) mkdirSync(out, { recursive: true });
 const load = (file) => import(pathToFileURL(resolve(root, "site/nine-greens", file)).href), SEED = 4217;
