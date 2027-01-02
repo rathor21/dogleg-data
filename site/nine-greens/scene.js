@@ -3,9 +3,11 @@
 // This file is the 2D view. gl/front.js puts the 3D green behind it where the device can keep up, and then only the lines, the arrows
 // and the numbers are drawn here. They stay as sharp as they were, whatever the 3D view leaves out to stay quick.
 import { FT, IN, RH, SQUARE, arrows, breakIn, height, squareSlope } from "./greens.js";
-import { STEEPER, behindBall, canSee, onGround, overCup, project } from "./camera.js";
+import { STEEPER, behindBall, canSee, onGround, onTheWay, overCup, project } from "./camera.js";
 import { inside } from "./course.js";
 import { withDepth } from "./gl/front.js";
+import { passingGround } from "./passing.js";
+import { ARROW, ARROW_EDGE } from "./slopes.js";
 import { paintGround } from "./terrain.js";
 import { steadyAim } from "./cups.js";
 import { tagText } from "./view.js";
@@ -15,7 +17,7 @@ const FLAG_M = 2.1; // 7 feet
 const RED = "#c8141e", PINK = "#f6b3c6", DARK = "#073a28", TILE = "#fbfbf6";
 const MOST_DPR = 2; // more pixels than this cost frames on a phone and show no more
 const SIDE = 3; // columns of the net on each side of the line
-const FADE = [1, 0.5, 0.28, 0.18]; // the column between ball and cup is the one to count, so it is the brightest
+const FADE = [1, 0.62, 0.38, 0.24]; // the column between ball and cup is the one to count, so it is the brightest
 
 const GAP = 0.17, SIZE = 0.115, SLIDE = 0.14; // meters: from one arrow to the next, half an arrow's length, and how far it slides
 const CLEAR = 0.34; // from the middle of the cup to the row of arrows beside it
@@ -52,31 +54,60 @@ export const arrowShapes = ({ mid, down: [dx, dy], n }, p) => Array.from({ lengt
 });
 
 /** The view play.js draws with, in 2D or in 3D. It never needs to ask which. */
-export const createScene = (canvas, tag) => withDepth(canvas, createFlat(canvas, tag));
+export function createScene(canvas, tag) {
+  const flat = createFlat(canvas, tag);
+  return Object.assign(withDepth(canvas, flat), { stand: flat.stand });
+}
 
-function createFlat(canvas, tag) {
+/** What a canvas on the page measures, in CSS pixels, and how many of its own it gets for each. */
+const onPage = (canvas) => [canvas.clientWidth, canvas.clientHeight, Math.min(MOST_DPR, devicePixelRatio || 1)];
+
+/** The 2D view alone. film.js draws on a canvas that is not on the page, so it gives the `size` itself, and how `tall` the whole canvas is: its words go under the view. */
+export function createFlat(canvas, tag, size = onPage) {
   const c = canvas.getContext("2d");
   let above = false, clean = false; // drawn over the 3D view, and nothing on the canvas
   let W = 0, H = 0, dpr = 1, look = null, cam = null, still = null, net = null, frame = null;
   const aimed = steadyAim();
   let tagSpot = null; // where the dot's numbers sit: left, right, under or over it
+  let stood = 0, passing = null, plan = null; // how far along the line the eye is, 0 at the ball, the ground it moves over, and the net on it
   let flat = new WeakMap(); // a path on the ground to its points on screen, for this camera
 
   function rebuild() {
     const { hole, ball, cup, major, plain, toward } = look;
     cam = toward ? overCup(hole, cup, toward, W, H) : behindBall(hole, ball, cup, W, H);
-    still = above ? null : paintGround(hole, cam, { scale: dpr > 1 ? 2.5 : 1.8, plain: plain || major, bare: major });
+    const spare = dpr > 1 ? (toward ? dpr : 2.5) : 1.8; // more pixels for the view that zooms in. The one of the cup never does, and at its own size each frame is a plain copy
+    still = above ? null : paintGround(hole, cam, { scale: spare, plain: plain || major, bare: major });
+    plan = null;
     net = toward || major ? null : layNet();
     flat = new WeakMap();
+    stood = 0;
+    passing = null;
+  }
+
+  /** Moves the eye along the line to the cup, `s` from 0 to 1, and gives the camera there for the 3D view. `quick` is for a frame on the way: a still picture takes too long. */
+  function stand(s, quick) {
+    if (s === stood && (quick || above || still)) return cam;
+    if (!s) {
+      rebuild();
+      return cam;
+    }
+    const { hole, ball, cup, major, plain } = look;
+    if (!above && quick) passing ??= passingGround(hole, cam, { plain: plain || major, bare: major });
+    cam = onTheWay(hole, ball, cup, s, W, H);
+    stood = s;
+    still = above || quick ? null : paintGround(hole, cam, { scale: dpr > 1 ? 2.5 : 1.8, plain: plain || major, bare: major });
+    net = major ? null : layNet();
+    flat = new WeakMap();
+    return cam;
   }
 
   /** Reads the size of the canvas on the page. True when it changed. */
   function measure() {
-    const w = canvas.clientWidth, h = canvas.clientHeight, r = Math.min(MOST_DPR, devicePixelRatio || 1);
+    const [w, h, r, tall = h * r] = size(canvas);
     if (!w || !h || (w === W && h === H && r === dpr)) return false;
     [W, H, dpr] = [w, h, r];
     canvas.width = Math.round(w * r);
-    canvas.height = Math.round(h * r);
+    canvas.height = Math.round(tall);
     return true;
   }
 
@@ -84,15 +115,18 @@ function createFlat(canvas, tag) {
 
   const at = (along, right) => onLine(look.ball, cam, along, right);
 
-  /** 3-foot squares with the cup in the middle of one, and an arrow for every 1% of slope in each. */
-  function layNet() {
-    const { hole, ball } = look, half = SQUARE / 2, lines = [], home = [], marks = [], rows = netRows(cam.L);
+  /** 3-foot squares with the cup in the middle of one, and an arrow for every 1% of slope in each. All of it lies still on the ground, so a walk plans it once. */
+  function planNet() {
+    const { hole, ball } = look, half = SQUARE / 2, lines = [], home = [], marks = [], rows = netRows(cam.L), spots = new Map();
+    const spot = (x, y) => { // two sides meet in one spot
+      const key = `${Math.round(x * 1000)},${Math.round(y * 1000)}`;
+      if (!spots.has(key)) spots.set(key, inside(hole.outline, x, y) ? { at: [x, y], on: null } : null);
+      return spots.get(key);
+    };
     const side = (p, q, to) => {
       for (let k = 0; k < 3; k++) {
-        const [u, v] = [k / 3, (k + 1) / 3].map((t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
-        if (![u, v].every((s) => inside(hole.outline, ...s) && canSee(cam, ...s))) continue;
-        const x = onGround(cam, ...u), y = onGround(cam, ...v);
-        if (x && y) to.push(x, y);
+        const [u, v] = [k / 3, (k + 1) / 3].map((t) => spot(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t));
+        if (u && v) to.push(u, v);
       }
     };
     for (const a of rows) for (let b = -SIDE; b <= SIDE; b++) {
@@ -103,12 +137,23 @@ function createFlat(canvas, tag) {
       if (a === rows[rows.length - 1]) side(nl, nr, lines);
       if (a === cam.L && !b) [[nl, nr], [nr, fr], [fr, fl], [fl, nl]].forEach((s) => side(...s, home));
       const mid = at(a, r);
-      if (!inside(hole.outline, ...mid) || !canSee(cam, ...mid)) continue;
+      if (!inside(hole.outline, ...mid)) continue;
       if (a > cam.L && !b) continue; // behind the flagpole, and past the last square to count
       const mark = squareArrows(hole, ball, cam, a, r);
-      if (mark) marks.push({ ...mark, strong: FADE[Math.abs(b)] });
+      if (mark) marks.push({ ...mark, strong: FADE[Math.abs(b)], center: mid });
     }
-    return { lines, home, marks };
+    return { lines, home, marks, spots: [...spots.values()].filter(Boolean) };
+  }
+
+  /** What of the net the eye sees from here. */
+  function layNet() {
+    plan ??= planNet();
+    for (const s of plan.spots) {
+      s.on = onGround(cam, ...s.at);
+      if (s.on && (s.on[1] > H + 40 || !canSee(cam, ...s.at))) s.on = null;
+    }
+    const seen = (spots) => { const out = []; for (let k = 0; k < spots.length; k += 2) if (spots[k].on && spots[k + 1].on) out.push(spots[k].on, spots[k + 1].on); return out; };
+    return { lines: seen(plan.lines), home: seen(plan.home), marks: plan.marks.filter((m) => canSee(cam, ...m.center)) };
   }
 
   const segments = (pairs) => {
@@ -129,20 +174,25 @@ function createFlat(canvas, tag) {
     c.lineWidth = 2;
     segments(net.home);
     const moving = beat !== null, p = moving ? beat : 0.5, glow = moving ? 0.35 + 0.65 * Math.sin(p * Math.PI) : 1;
-    c.strokeStyle = "#fff";
     c.lineCap = c.lineJoin = "round";
     for (const mark of net.marks) {
-      c.globalAlpha = glow * mark.strong;
+      const shows = glow * mark.strong;
+      let wide = 0;
       c.beginPath();
       for (const shape of arrowShapes(mark, p)) {
         const [l, tip, r] = shape.map((q) => onGround(cam, ...q));
         if (!l || !tip || !r) continue;
-        c.lineWidth = Math.max(1.3, Math.min(3, cam.k / tip[2] * 0.03));
+        wide = Math.max(1.6, Math.min(4.5, cam.k / tip[2] * 0.045));
         c.moveTo(l[0], l[1]);
         c.lineTo(tip[0], tip[1]);
         c.lineTo(r[0], r[1]);
       }
-      c.stroke();
+      for (const [color, more, alpha] of [[ARROW_EDGE, Math.min(2.4, wide * 0.8), shows * shows * shows], [ARROW[mark.n], 0, shows]]) { // the edge fades first, or it shows through and turns the color to mud
+        c.globalAlpha = alpha;
+        c.strokeStyle = color;
+        c.lineWidth = wide + more;
+        c.stroke();
+      }
     }
     c.globalAlpha = 1;
   }
@@ -264,12 +314,13 @@ function createFlat(canvas, tag) {
 
   /** Lets the ball and the flag of the 3D view show through the lines. */
   function cutOut([x, y], cup) {
-    const s = onGround(cam, x, y);
-    if (!s) return;
-    const size = Math.max(4, BALL * cam.k / s[2] * 2), [bx, by] = onGround(cam, x, y, size * s[2] / cam.k), scale = cam.k / cup[2];
+    const s = onGround(cam, x, y), scale = cam.k / cup[2];
     const top = cup[1] - flagHeight(scale), wide = flagWide(scale), pole = Math.max(2, 0.019 * scale);
     c.globalCompositeOperation = "destination-out";
-    disc(bx, by, size + 1.5, "#000"); // and a hair more, so a white line does not run into a white ball
+    if (s) { // on the walk to the hole the ball is behind the player
+      const size = Math.max(4, BALL * cam.k / s[2] * 2), [bx, by] = onGround(cam, x, y, size * s[2] / cam.k);
+      disc(bx, by, size + 1.5, "#000"); // and a hair more, so a white line does not run into a white ball
+    }
     c.fillRect(cup[0] - pole / 2, top, pole, cup[1] - top);
     c.beginPath();
     c.moveTo(cup[0], top);
@@ -388,8 +439,8 @@ function createFlat(canvas, tag) {
   // ---------------------------------------------------------------- one frame
 
   /**
-   * f: { phase: "aim" | "roll" | "rest" | "cup", at, holed, aim, peek, lesson, grid, beat, trail, upTo, right, zoom, focus, drop, theirs }
-   * Points are meters on the ground. The camera zooms by `zoom` toward `focus` and never moves its eye.
+   * f: { phase: "aim" | "roll" | "rest" | "cup", at, holed, aim, peek, lesson, grid, beat, walk, trail, upTo, right, zoom, focus, drop, theirs }
+   * `walk` is the camera stand() gave, while the player walks to the hole. Points are meters on the ground. The camera zooms by `zoom` toward `focus` and never moves its eye.
    */
   function draw(f = frame) {
     if (!cam || !f) return;
@@ -409,7 +460,8 @@ function createFlat(canvas, tag) {
       c.translate(-to[0], -to[1]);
     }
     if (above) c.clearRect(0, 0, W, H);
-    else c.drawImage(still, 0, 0, W, H);
+    else if (still) c.drawImage(still, 0, 0, W, H);
+    else passing(c, cam);
     if (f.phase === "cup") return drawCup(f.at, f.drop);
     if (above && f.theirs) return drawTheirs(f.theirs, f.at); // the rest is in the 3D view
     if (!look.major && f.phase !== "rest") gimmeRing(zoom);
@@ -446,6 +498,7 @@ function createFlat(canvas, tag) {
       rebuild();
       return true;
     },
+    stand,
     draw,
   };
 }
