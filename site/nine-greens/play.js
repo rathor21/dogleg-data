@@ -4,6 +4,7 @@
 import { tally } from "../assets/js/dd.js";
 import { FT, breakIn, countRead, dayEntry, dayNumber, dotSpeed, gameRules, grade, roll, rulesFor, solve, stateFromUrl } from "./greens.js";
 import { drawStops, showField, showNext, showResult, tick } from "./after.js";
+import { golferFor } from "./album.js";
 import { burst, showCard, showGames, showSign, showTale } from "./board.js";
 import { loadGame, loadJson, loadRun } from "./course.js";
 import { START, demoAt } from "./demo.js";
@@ -439,6 +440,7 @@ function complete() {
   if (!round.again) {
     const s = scoresOf(round), h = mode === "famous" ? null : rankOf(mode, s.reduce((a, b) => a + b, 0), missFeet(round.holes, row()), nine.shift, row());
     counted = memory.finish({ d: day, m: mode, s, h }, live());
+    if (counted && h !== null) memory.meet({ id: golferFor(h > 30 ? null : h, day, mode, s).id, d: day });
     best = counted && newBest(memory.list, { d: day, m: mode, s }, row().plays, (e) => rulesFor(e.d, memory.round(e.d, e.m)?.rules).plays, memory.before);
     round.again = live() && !counted; // another tab finished first
   }

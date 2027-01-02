@@ -232,8 +232,8 @@ export function missLine(stops) {
 }
 
 export const BEST = "Your fewest putts yet."; // in this game, under these rules
-export const unlockLine = (tint) => `You opened the ${tint.name.toLowerCase()} ball and flag. <a href="#tint-fold">Pick your color</a>`;
-export const badgeLine = (badges) => `New ${badges.length > 1 ? "badges" : "badge"}: ${badges.map((b) => b.name).join(", ")}. <a href="#badge-panel">See your badges</a>`;
+export const unlockLine = (tint) => `You opened the ${tint.name.toLowerCase()} ball and flag. <a href="#tints">Pick your color</a>`;
+export const badgeLine = (badges) => `New ${badges.length > 1 ? "medals" : "medal"}: ${badges.map((b) => b.name).join(", ")}. <a href="#medal-panel">See your medals</a>`;
 
 /** Why a finished round does not count, beside the result. `standing` is the putts of the one that does, `kept` when this browser can show it. */
 export function notCounted({ mode, day, today, standing, kept }) {
