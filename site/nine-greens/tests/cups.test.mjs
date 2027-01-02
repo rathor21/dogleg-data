@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 
-import { aimWords, moveWords } from "../cups.js";
+import { aimWords } from "../cups.js";
 import { LENGTHS, decodeNine, grade } from "../greens.js";
 import * as V from "../view.js";
 
@@ -54,22 +54,48 @@ test("a line that points away from the hole says so", () => {
   }
 });
 
-test("how far to move the aim counts from where it was", () => {
-  for (const [inches, words] of [[0, "good"], [CUP, "1 cup more left"], [-CUP, "1 cup more right"], [CUP / 2, "½ cup more left"], [-2 * CUP, "2 cups more right"], [1.5 * CUP, "1½ cups more left"]]) assert.equal(moveWords(inches, "cups"), words);
-  for (const [inches, words] of [[0, "good"], [3.35, "3 in more left"], [-8.2, "8 in more right"]]) assert.equal(moveWords(inches, "inches"), words);
-  for (const unit of ["cups", "inches"]) assert.doesNotMatch(String(moveWords(null, unit)), /good|NaN|null/); // far off, side unknown
+test("any miss says how to fix it, the right way round and with no number", () => {
+  for (let pulled = -180; pulled <= 180; pulled += 7.3) for (const ft of [4, 14, 35]) for (const times of [0.5, 0.95, 1, 1.05, 1.3, 2]) {
+    const g = grade(ft, ft * times, pulled, ft, 2, times >= 1), words = V.fix(g, times);
+    assert.doesNotMatch(words, /\d|NaN|undefined|null|cup|pace|aim/i, words);
+    assert.equal(/to the left\.$/.test(words), g.aim === "left", `${pulled} degrees: ${words}`);
+    assert.equal(/to the right\.$/.test(words), g.aim === "right", `${pulled} degrees: ${words}`);
+    assert.equal(/harder/.test(words), g.pace === "short", words);
+    assert.equal(/softer/.test(words), g.pace === "long", words);
+    assert.ok(words.split(" ").length <= 12 && V.lastPutt(words).split(/(?<=\.) /).every((s) => s.split(" ").length <= 12), words);
+  }
 });
 
-test("any miss reads in both units with no broken number", () => {
-  for (let pulled = -180; pulled <= 180; pulled += 7.3) for (const ft of [4, 14, 35]) {
-    const g = grade(ft, ft, pulled, ft, 2, true);
-    for (const unit of ["cups", "inches"]) {
-      const words = V.gradeWords ? V.gradeWords(g, unit) : g.text;
-      assert.match(words, /^Pace: .+\. Aim: (good|.+ more (left|right))\.$/);
-      assert.equal(/more left/.test(words), g.aim === "left", `${pulled} degrees: ${words}`);
-      assert.equal(/Aim: good/.test(words), g.aim === "good");
-      if (unit === "cups") assert.doesNotMatch(words, /\d in more/);
-    }
+test("a fix is sized: a touch, plain, a lot", () => {
+  const short = { pace: "short", aim: "good", offIn: 0 }, left = (offIn) => ({ pace: "good", aim: "left", offIn });
+  for (const [g, times, words] of [[short, 0.93, "Hit it a touch harder."], [short, 0.75, "Hit it harder."], [short, 0.5, "Hit it a lot harder."], [{ ...short, pace: "long" }, 1.6, "Hit it a lot softer."],
+    [left(4), 1, "A touch more to the left."], [left(10), 1, "More to the left."], [left(30), 1, "A lot more to the left."], [left(null), 1, "A lot more to the left."], [{ pace: "good", aim: "good", offIn: 0 }, 1, "Good putt. It just slid by."]]) assert.equal(V.fix(g, times), words);
+  assert.match(V.fix(left(10), 1, true), /^The slope took it\. The arrows point downhill\.$/);
+  assert.match(V.lastPutt("Hit it a touch harder. More to the left."), /^Last putt: a touch harder\. More to the left\.$/);
+});
+
+test("the call grows with the putt", () => {
+  const made = (more) => V.call({ holed: true, down: true, putts: 1, ft: 8, run: 1, left: 0, close: null, ...more });
+  assert.deepEqual([made({}).text, made({}).tier], ["One putt!", 1]);
+  assert.deepEqual([made({ ft: 14 }).tier, made({ ft: 25 }).text, made({ ft: 25 }).tier], [2, "Bomb!", 4]);
+  assert.deepEqual([2, 3, 4, 7].map((run) => made({ run }).text), ["Two in a row", "Heating up", "On fire", "On fire"]);
+  assert.deepEqual([1, 2, 3, 4].map((run) => made({ run }).tier), [1, 2, 3, 4]);
+  assert.match(made({ ft: 25, run: 3 }).sub, /25 feet.*Heating up/);
+  for (const more of [{ putts: 2, holed: true, left: 0.5 }, { putts: 2, holed: false, gimme: 3, left: 0.5 }, { putts: 3 }, { down: false, holed: false, short: true }]) assert.equal(made(more).tier, 0, "only a one-putt gets a show");
+});
+
+test("a miss gets three words at most, and a near one is never made up", () => {
+  for (const short of [true, false]) for (const left of [0.2, 1, 3]) for (const close of [null, "near", "lip"]) assert.ok(V.call({ holed: false, down: false, putts: 1, ft: 20, short, left, close }).text.split(" ").length <= 3);
+  const IN = 0.0254, EDGE = 2.125 * IN;
+  for (const [off, left, want] of [[EDGE + 0.5 * IN, 0.5, "lip"], [EDGE + 1.8 * IN, 2, "near"], [EDGE + 2.2 * IN, 2, null], [0.5, 0.29, "near"], [0.5, 0.32, null], [0.01, 3, "near"]]) assert.equal(V.closeCall(off, left), want, `${off} and ${left} m`);
+});
+
+test("no joke comes twice in a round, each is short, and none is about the player", () => {
+  for (let day = 20270104; day < 20270120; day++) {
+    const all = Array.from({ length: 9 }, (_, k) => V.joke(String(day), k));
+    assert.equal(new Set(all).size, 9);
+    assert.equal(V.joke(String(day), 3), all[3], "the same putt tells another joke");
+    for (const text of all) { assert.ok(text.split(" ").length <= 8, text); assert.doesNotMatch(text, /\byou('re| are| suck| can't)\b/i); }
   }
 });
 
@@ -81,8 +107,8 @@ test("no help over a putt says which way it breaks or where to aim", async () =>
   const said = [];
   for (const mode of ["regular", "major", "famous"]) for (const k of [0, 1, 8]) for (const keys of [true, false]) for (const fresh of [true, false]) for (const famous of [null, ...putts]) said.push(V.tip({ mode, k, keys, fresh, famous }).replace(/left and right arrow keys?/gi, ""));
   for (const file of readdirSync(dir).filter((f) => /-(front|back)\.json$|^famous-/.test(f))) for (const [k, hole] of (await decodeNine(JSON.parse(readFileSync(new URL(file, dir), "utf8")))).holes.entries()) for (const [mode, { ball, hole: cup }] of Object.entries(hole.putts)) {
-    const w = V.puttWords({ mode, ground: hole, ball, cup, ft: LENGTHS[mode]?.[k] ?? null });
-    said.push(w.rise.replace("Level with the cup", ""), w.length, w.speed);
+    const w = V.puttWords({ ground: hole, ball, cup, ft: LENGTHS[mode]?.[k] ?? null });
+    said.push(w.rise, w.said, w.length, V.tip({ mode, k, ft: parseFloat(w.length), riseIn: (/▼/.test(w.rise) ? -1 : 1) * (Number(w.rise.match(/\d+/)?.[0]) || 0) }));
   }
   assert.ok(said.length > 1000);
   for (const words of said) assert.doesNotMatch(words, SIDE);

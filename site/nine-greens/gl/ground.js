@@ -2,10 +2,10 @@
 // Plain arrays in, plain arrays out. No GPU and no canvas in here.
 //
 // The survey is a grid with half a meter to a step. Between its points the game reads heights in straight lines, so each square is a
-// slightly twisted sheet. On the green each square is cut into four triangles that meet in its middle, which follow the sheet to a
-// few millimeters. Other squares are two. The sides of a square are the same line in both cuts, so no gap can open between them.
+// slightly twisted sheet. On the green each square is four triangles that meet in its middle and follow it to
+// millimeters. Other squares are two. Both share the sides, so no gap opens.
 import { height } from "../greens.js";
-import { STEEPER } from "../camera.js";
+import { STEEPER, mix, smooth } from "../camera.js";
 
 export const FLOATS = 4; // of a point: x, y, height as drawn, and the slope both ways in two halves
 const CLOSE = [2, 5, 10], FAR = [18, 34, 60, 120, 280, 900]; // meters past the edge of the survey: rings with a point for each on the edge, and with one for six
@@ -14,8 +14,6 @@ const REACH = { near: 0.625, far: 2.5 }; // meters: how far from an edge the mas
 export const MASK = 512; // points to a side
 const FAR_BOX = 170; // meters from the middle of the green to the side of the far mask
 
-const mix = (a, b, t) => a + (b - a) * t;
-const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
 /** Lowest and highest point of the green, meters. */
 export function levelsOf(hole) {
@@ -91,7 +89,7 @@ function levelAround({ z_mm: mm, nx, ny }) {
   return levels.get(mm);
 }
 
-/** The height of the drawn ground at any spot, in the survey and past it: (x, y) => z. The ball, the lines, the trees and the camera all stand on it. */
+/** The height of the drawn ground at any spot, in the survey and past it: (x, y) => z. All that is drawn stands on it. */
 export function surfaceOf(hole) {
   const { x0, y0 } = hole, x1 = x0 + (hole.nx - 1) * hole.step, y1 = y0 + (hole.ny - 1) * hole.step, level = levelAround(hole);
   return (x, y) => {

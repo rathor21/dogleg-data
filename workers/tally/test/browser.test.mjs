@@ -353,7 +353,7 @@ test("each feature of the game counts once a page load, by its name alone", asyn
 
 test("a fold counts when it opens, and a copy button stays a share", async (t) => {
   const r = await reader(t);
-  const page = await r.open("/nine-greens/");
+  const page = await r.open("/nine-greens/how/");
   await press(page, "#by-handicap > summary");
   await press(page, '[data-copy="cite"]');
   await leave(page);
@@ -369,6 +369,7 @@ test("practice on any day, another day and a replay each count as their own kind
     await playHole(page);
     await press(page, "#next");
   }
+  await press(page, "#more > summary"); // the replay stands in the fold
   await press(page, "#again");
   await page.waitForFunction(() => document.getElementById("play").dataset.phase === "aim");
   await playHole(page);

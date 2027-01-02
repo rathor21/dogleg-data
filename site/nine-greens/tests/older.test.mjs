@@ -26,7 +26,7 @@ test("each address opens the nine that its row names", () => {
   const today = "20280101"; // past the end of the calendar, which starts over
   for (const { day, course } of olderNines(calendar, today)) {
     assert.equal(stateFromUrl(`?d=${day}`, launch, today).d, day);
-    assert.equal(course, dayEntry(calendar, day).course ?? "Nine courses");
+    assert.equal(course, dayEntry(calendar, day).course ?? "Saturday mix");
   }
 });
 
@@ -39,5 +39,5 @@ test("a day has its weekday and its date, and its year when that is another one"
 test("the courses by name, each once", () => {
   const names = coursesOf(olderNines(calendar, "20270301"));
   assert.deepEqual(names, [...new Set(names)].sort((a, b) => a.localeCompare(b)));
-  assert.ok(names.includes("Nine courses") && names.includes("Bethpage Black"));
+  assert.ok(names.includes("Saturday mix") && names.includes("Bethpage Black"));
 });

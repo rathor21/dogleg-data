@@ -39,7 +39,7 @@ function featuresPart({ features, viewDays }, range, known) {
   const cells = (f) => [rate(f.used, Math.max(f.used, views(f.page, later(f.since, start), end))), f.since > before.end ? "" : rate(f.used_before, Math.max(f.used_before, views(f.page, later(f.since, before.start), before.end))), f.since];
   const heads = ["Used in, of page loads", "The days before", "First used"];
   const game = features.filter((f) => f.page === GAME), rest = features.filter((f) => f.page !== GAME && f.used).slice(0, MOST_ELSEWHERE);
-  const unused = known.filter((name) => !game.some((f) => f.name === name && f.used));
+  const used = new Set(features.filter((f) => f.used && /^\/(nine-greens|games)\//.test(f.page)).map((f) => f.name)), unused = known.filter((name) => !used.has(name)); // on any page of the games
   return `The game, by feature. A page load counts a feature once, however often it is used.
 
 ${table(["Feature", ...heads], game.map((f) => [f.name, ...cells(f)]))}

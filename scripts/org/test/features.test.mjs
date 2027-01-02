@@ -45,6 +45,7 @@ describe("every feature of a game is counted", () => {
     assert.deepEqual(of('`<button ${a > b ? "x" : "y"} data-feature="tint">`'), ["tint"]);
     assert.deepEqual(of('<button id="share" data-copy="">'), ["share"]);
     assert.deepEqual(of('<details class="fold" id="older"><summary>'), ["older"]);
+    assert.deepEqual(of('<a href="../">Home</a><a id="clip-save"><a data-copy="" id="x"><article id="y">'), ["clip-save", "share"]);
     assert.deepEqual(of('const b = document.createElement("button");'), [null]);
   });
 });

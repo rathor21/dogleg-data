@@ -15,7 +15,7 @@ One table, `counts`: day, event, page, detail, source, device, country and how m
 | `view` | A page load | The page before it on our site, or nothing |
 | `use` | First input or button press on a page. A copy button counts as a share and not a use, and a putt counts under `game` | |
 | `game` | A round started, or a hole finished | `regular start`, `regular 1` to `regular 9`, and the same for `major`, `famous`, `practice`, `past` and `again` |
-| `feature` | A button or a fold, on its first use in a page load | Its `data-feature` or its id, such as `walk`, `map` or `trophies` |
+| `feature` | A button, a fold or a link with an id, on its first use in a page load | Its `data-feature` or its id, such as `walk`, `map` or `trophies` |
 | `share` | A press on a copy or share button | `link`, `cite` or the button's id |
 | `out` | A click to another site | Its host name |
 
@@ -65,7 +65,7 @@ The script asks the X relay, and the relay asks this Worker's `reader`, a second
 
 ## Add a feature
 
-Do nothing but name it. `tally.js` counts the first press of every button and fold in a page load, by its `data-feature` or its id, and the Worker takes any such name without a deploy. In a game, `scripts/org/test/features.test.mjs` fails on a button or a fold with no name. On every page it fails on a name that a script fills in, since an id can hold a group's code. Give those a fixed `data-feature`.
+Do nothing but name it. `tally.js` counts the first press of every button, fold and link with an id in a page load, by its `data-feature` or its id, and the Worker takes any such name without a deploy. In a game, `scripts/org/test/features.test.mjs` fails on a button or a fold with no name. On every page it fails on a name that a script fills in, since an id can hold a group's code. Give those a fixed `data-feature`.
 
 A feature without a button, such as a drag, calls `tally("feature", "its-name")`.
 

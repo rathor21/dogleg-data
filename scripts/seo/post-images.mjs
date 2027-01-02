@@ -110,6 +110,12 @@ async function photograph(page, picture) {
   return { data: await host.screenshot({ encoding: "base64" }), about: await host.evaluate((n) => n.dataset.photo) };
 }
 
+/** The numbers of a page with its folds open. */
+const numbersOn = async (page) => numbers(await page.evaluate(() => {
+  document.querySelectorAll("details").forEach((d) => { d.open = true; });
+  return `${document.body.innerText} ${[...document.querySelectorAll("svg[aria-label]")].map((s) => s.getAttribute("aria-label")).join(" ")}`;
+}));
+
 const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: true, args: process.getuid?.() === 0 ? ["--no-sandbox"] : [] });
 let failed = 0;
 const todo = [...ids];
@@ -128,7 +134,13 @@ await Promise.all([1, 2, 3].map(async () => {
     await page.goto(`http://127.0.0.1:${server.address().port}/${path}`, { waitUntil: "networkidle0" });
     await page.evaluate(() => { document.querySelectorAll("details").forEach((d) => { d.open = true; }); return document.fonts.ready; });
     await new Promise((done) => setTimeout(done, 250));
-    const inPage = numbers(await page.evaluate(() => `${document.body.innerText} ${[...document.querySelectorAll("svg[aria-label]")].map((s) => s.getAttribute("aria-label")).join(" ")}`));
+    const inPage = await numbersOn(page);
+    if (path.startsWith("nine-greens/")) { // the game shows no method. Its numbers are on How it works
+      const how = await page.browserContext().newPage();
+      await how.goto(`http://127.0.0.1:${server.address().port}/nine-greens/how/`);
+      for (const n of await numbersOn(how)) inPage.add(n);
+      await how.close();
+    }
     const inPost = numbers(entry.e.text);
     for (const n of numbers(big ?? "")) if (!inPost.has(n)) say(`the main number ${n} is not in the post`);
     for (const n of numbers([big ?? "", line, ...facts.map((f) => f[0])].join(" "))) if (!inPage.has(n)) say(`${n} is not on ${path}${inPost.has(n) ? ", only in the post" : ""}`);

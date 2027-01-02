@@ -6,7 +6,7 @@
  *   import { tally } from "../assets/js/dd.js";
  *   tally("game", "regular start")       counts something only the page knows about
  *
- *   Every button and fold counts by itself, once a page load, as "feature" with its data-feature or its id. A new one needs
+ *   Every button, fold and link with an id counts by itself, once a page load, as "feature" with its data-feature or its id. A new one needs
  *   a name and nothing else. A feature without a button, such as a drag, calls tally("feature", "its-name").
  *
  *   ?tally=off in any address            stops counting this browser, ?tally=on starts again
@@ -91,7 +91,7 @@ const pressed = new Set(); // the features used since this page was opened
 
 /** The name a press counts under, or "". It is one we wrote: an id that a script fills in may hold a group's code, so such a button needs a data-feature (features.test.mjs). A copy button is a share. */
 function featureAt(target) {
-  const el = target.closest?.("main button, main summary, main [data-feature]"), own = el?.localName === "summary" ? el.parentElement : el;
+  const el = target.closest?.("main button, main summary, main a[id], main [data-feature]"), own = el?.localName === "summary" ? el.parentElement : el;
   if (!own || own.matches("[data-copy], [data-tally-off]")) return "";
   return own.dataset.feature || own.id;
 }

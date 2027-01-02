@@ -1,6 +1,6 @@
 // Sudden Death: hole a putt and the next one is a foot longer, miss and the run is over. Which putts a run has, what real golfers would hole
 // from the same lengths, the link that dares a friend, and the words. No page access. play.js runs it and run.js shows how it ended.
-import { FT, dayName, dayNumber, oneDecimal, onePuttPct } from "./greens.js";
+import { FT, dayName, dayNumber, onePuttPct } from "./greens.js";
 import { readPulls } from "./theirs.js";
 
 export const FIRST_FT = 3, LAST_FT = 30;
@@ -64,7 +64,7 @@ export const dareLink = ({ d, seed, made, pull = "" }) => `${LINK}?m=sudden${mad
 /** What the button shares. A run of none dares nobody, so its link only opens the game. */
 export function dareText(run) {
   const { made } = run, pro = inARow("tour");
-  const line = made > pro ? `A Tour pro averages ${oneDecimal(pro)} from these lengths.` : "Each putt is a foot longer. Miss and you're out.";
+  const line = made > pro ? PRO : "Each putt is a foot longer. Miss and you're out.";
   return `Sudden Death on Nine Greens: ${made ? `I holed ${made} in a row` : "I missed the first one, from 3 feet"}.\n${line}\n${made ? "Same putts, your turn:" : "Your turn:"}\n${dareLink(run)}`;
 }
 
@@ -76,9 +76,11 @@ export function versus(made, theirs) {
 
 // ---------------------------------------------------------------- the words
 
-export const status = (dare) => (dare ? `<b>A friend holed ${dare.made} in a row.</b> Beat that.` : "<b>Miss and you're out.</b> Each putt gets longer."); // one row on a phone
+export const status = (dare) => (dare ? `<b>A friend holed ${dare.made} in a row.</b> Beat that.` : "");
 export const inRow = (n) => `${n} in a row`;
-export const outFrom = ({ hole }, k) => `Out from ${LADDER[k]} feet, on hole ${hole.number} at ${hole.course}.`;
+export const outFrom = (k) => `Out from ${LADDER[k]} feet.`;
+/** How far a Tour pro gets, in whole putts either side of inARow(). */
+export const PRO = `A Tour pro makes ${Math.floor(inARow("tour"))} or ${Math.ceil(inARow("tour"))}.`;
 export const PERFECT = `Every putt from ${FIRST_FT} to ${LAST_FT} feet. There are no more.`;
 
 /** The line for a run: the last row the run has reached. */

@@ -12,7 +12,7 @@ import { format } from "../report.mjs";
 const END = new Date("2027-01-29T09:00:00Z"); // reports on 2027-01-01 to 2027-01-28
 
 /** Prints the report for these counts, each [day, event, { page, detail, source, device, country }, n], and these [player, day] rounds. */
-async function report(counts, { rounds = [], end = END, days, known = ["map", "walk", "sound"], older = false } = {}) {
+async function report(counts, { rounds = [], end = END, days, known = ["greens", "map", "sound", "walk"], older = false } = {}) {
   const tally = d1().db, scores = new DatabaseSync(":memory:");
   const add = tally.prepare("INSERT INTO counts (day, event, page, detail, source, device, country, n) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
   for (const [day, event, { page = "/", detail = "", source = "direct", device = "phone", country = "US" }, n] of counts) add.run(day, event, page, detail, source, device, country, n);
@@ -75,7 +75,7 @@ test("each feature of the game stands against the page loads since its first use
     ["2026-12-20", "feature", { page: game, detail: "map" }, 10], ["2027-01-01", "feature", { page: game, detail: "map" }, 20], ["2027-01-10", "feature", { page: game, detail: "map", country: "CA" }, 30],
     ["2027-01-10", "feature", { page: game, detail: "walk" }, 70],
     ["2027-01-29", "feature", { page: game, detail: "sound" }, 9], // the day of the report is not over
-    ["2027-01-10", "view", { page: "/tee-height/" }, 12], ["2027-01-10", "feature", { page: "/tee-height/", detail: "sources" }, 3],
+    ["2027-01-10", "view", { page: "/tee-height/" }, 12], ["2027-01-10", "feature", { page: "/tee-height/", detail: "sources" }, 3], ["2027-01-10", "feature", { page: "/nine-greens/how/", detail: "greens" }, 1],
   ]);
   assert.deepEqual(row(text, "What readers use", "map"), ["25% (50 of 200)", "25% (10 of 40)", "2026-12-20"]); // the 50 views of December 10 came before it
   assert.deepEqual(row(text, "What readers use", "walk"), ["50% (70 of 140)", "", "2027-01-10"]);

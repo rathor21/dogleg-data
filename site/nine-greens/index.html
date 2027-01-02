@@ -2,7 +2,7 @@
 <!--
 Game 023, Nine Greens. Contract: analysis/023-nine-greens/CONTRACT.md. Look: .impeccable.md, "The page of a game".
 play.js runs the round, view.js writes the words, scene.js, terrain.js and camera.js draw the view, maps.js the maps,
-greens.js is the model. The parts between "slot" comments come from scripts/seo/prerender.mjs.
+greens.js is the model. The hashes in the "files" slot come from scripts/seo/game-files.mjs. The method, the tables and the sources are on how/index.html.
 -->
 <html lang="en">
 <head>
@@ -58,7 +58,6 @@ greens.js is the model. The parts between "slot" comments come from scripts/seo/
       "url": "https://doglegdata.com/nine-greens/",
       "name": "Nine Greens: a free daily golf putting game \u00b7 Dogleg Data",
       "description": "Putt nine real greens a day in Nine Greens, a free golf game. End on a famous putt, get a handicap for your round, and see which golfer you putted like.",
-      "abstract": "Putt nine real greens in Nine Greens, a free daily game, and your round gets a handicap. Add your putts to your average miss in feet: 15 is a scratch golfer, 20 is a 15 handicap and 25 is a 30 handicap. From eight of those distances and a 6-footer, a real 15 handicap takes about 16.7 putts, a scratch golfer 15.7, a 30 handicap 17.2 and a Tour pro 14.3, estimates from Arccos averages and PGA Tour shot data.",
       "primaryImageOfPage": "https://doglegdata.com/nine-greens/share.png",
       "mainEntity": {
         "@id": "https://doglegdata.com/nine-greens/#game"
@@ -86,66 +85,76 @@ greens.js is the model. The parts between "slot" comments come from scripts/seo/
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Gothic&amp;family=Libre+Franklin:wght@400;600;800&amp;display=swap">
 <link rel="stylesheet" href="../assets/css/dd.css">
 <link rel="stylesheet" href="nine.css">
+<link rel="stylesheet" href="play.css">
+<link rel="stylesheet" href="result.css">
 <link rel="stylesheet" href="record.css">
+<link rel="stylesheet" href="trophy.css">
 <!-- The hash of each script, from scripts/seo/game-files.mjs. Run it after an edit to one of them. -->
 <!-- slot:files --><script type="application/json" id="game-files">
 {
  "integrity": {
   "../assets/js/dd.js": "sha256-ZNSqEdPAZuV2OM+99KvgzDAeNsUn9lmfu6dOWDKl7kc=",
   "../make-putt/makeputt.js": "sha256-dY6F24YoowqeLgj0/aQUz9DFoUYAqKz6/ofp7o8Z1u8=",
-  "./after.js": "sha256-no5NPDRRmPGdLxAf1982UcAQxrU8H882pGGAamJNdrI=",
-  "./board.js": "sha256-wfRyvSZ/8Vydfmu281s0m56zL1aA7nSExTV4X+J5L6o=",
-  "./camera.js": "sha256-py6P9nRbuyFTLlFSxlg8qGMS7qFneSsA9ZAODGHEQhI=",
-  "./card.js": "sha256-P0XZeGxBHI2Dj6+mBNc4YPIb3IUqoNFYgPDO72WUPKE=",
+  "./after.js": "sha256-R3ekJYiurRodi0HsnNquPbu2zaVTZITbzXpV3m4rirI=",
+  "./album.js": "sha256-a+limTlkEAEjgySvClK263YIUGhUSPh8+pJ5+LfEHBA=",
+  "./board.js": "sha256-8SONCVGJPSDTRmwe7rpqM3LAnNjBK/QggyhMhaqiwQg=",
+  "./burst.js": "sha256-SZUXIg5QlzWnSv+BSgH2x+UNhaKBHTEVJjp+OVqjMxc=",
+  "./camera.js": "sha256-HtatvZhsdXAfp9McM1dBU43k48dSxboErBQ1YAPrty0=",
+  "./card.js": "sha256-f9lZ/Kj4PiQ1SidxqJQ6ILft4bke1rJho6GqUu5WzTY=",
   "./clip.js": "sha256-OFJ9aCW+50S5V9C8HwD938XEfyauuPMStjlGOrNMKzM=",
   "./course.js": "sha256-uSLSl6Qnkg9Xc/mRxuXwfZSRz5K0EuBv5DupUn85iZs=",
-  "./cups.js": "sha256-4oJQl95812gbgk8MjtJhov601FQfnVk2QLebYpFxdF8=",
+  "./cups.js": "sha256-JjpxgwVeLs4sCnxGlQFEmGNwyHdpI+XPW/BpAKn3QpI=",
   "./demo.js": "sha256-GJPEr+YJABxKWrLbWrOIfXA03/DNSB/T3E5fFlqFVk8=",
-  "./film.js": "sha256-TL2twLdbwDBaTq6ITTCUzg/6WwOO7V9isZsDbCbv3YE=",
+  "./emblems.js": "sha256-Y2EQxVIsgYWI3u1Lk7whCd7Q1c49phuccEiiCnHNiJo=",
+  "./film.js": "sha256-M48U01c8QywgxtkpoJZVbm9t0O4zcPuAAMd0zgMXU3c=",
   "./finish.js": "sha256-6ZBt7Jf9Lu5rsezot9MrywEDya5HmfJbblfpG+HF354=",
   "./finish/opening.js": "sha256-16iYgr3j7bbeywm8B4x+eoMOOuSHM2BSHY0S3jOLO0s=",
   "./finish/sky.js": "sha256-onNkpZZtkQQqlgSiF4u7E2Ccx5TUwzUEAMN72OEgyek=",
   "./finish/sparks.js": "sha256-cN11laoD/bZogW5YCGxR0RXtlXui3LOysGkComLiSPQ=",
-  "./folds.js": "sha256-HnFH/+IohZzCyRSxBGJeqO/Xa7sDo/dqo5RydTdIrjU=",
-  "./friends.js": "sha256-dG7fmPiZp6TdWJ5j28Vkdg2sc4FkUrAIOww191LcVGE=",
+  "./folds.js": "sha256-SCqVnKOmAzEoXnaiz/YUFiR+CrJZ5lqwYnmzZcOdUNI=",
+  "./friends.js": "sha256-I2lq8rYKCF5q31Jqd1Gm/1r+yKr4fc7cG0FVYDM7pMM=",
   "./gl/budget.js": "sha256-F8DswFfbkjDZiGkDJirDOeUzsQB8sBQmhY6pWGXO4R4=",
-  "./gl/camera.js": "sha256-ARgi+cMZYMMogX2RhJIqzzzDRa8yvro27HHCYUEwQwE=",
+  "./gl/camera.js": "sha256-G5SGgUjv1Kd7DDBwUFJvqXP0sdK33Hk0fRtT7g7zf9w=",
   "./gl/context.js": "sha256-SotzuJyeuS0jJ4cR26v25FKGPlVAFPtPQoISYMQvzww=",
-  "./gl/front.js": "sha256-8mKFUNO48JRjaERY6Kkz6eNBM9PfOtFJIestNlQxCwc=",
-  "./gl/ground.js": "sha256-Z8j0tLqSEnOnV7HanabAHymdp083qFyYvpqq9NGI/Eg=",
+  "./gl/front.js": "sha256-f0WNzKtY9fVPfAegGYlraA7fDQIj9EuFCbAEdoZjdNk=",
+  "./gl/ground.js": "sha256-pEsSuiV0TXSo00Uyh42MOGSJ+mRuYgAXNUqs6mROyAA=",
   "./gl/lines.js": "sha256-nskTHkmnwzohSJO0TNYVyQOWSY/XjCqWV5VdIeew17M=",
   "./gl/on.js": "sha256-tWEg4Kdji/U+yldoPQbZAGqzY6BR+oRtrzmOdKjH95A=",
   "./gl/quality.js": "sha256-45nr31TlYsm4LMNSqi0jUDY2X2zf4Ti8RqQI7pmCEbs=",
   "./gl/shaders.js": "sha256-vkuMY7bp9sh2BbwvYQ4fLoE+6GhHmydcZHb2j1N3L40=",
-  "./gl/view3d.js": "sha256-undYejaIsI9h2rRAERD7P52Q4nx9GU8soKSFIkCJ0Wc=",
+  "./gl/view3d.js": "sha256-fB6fkOirvQbmHrv9gZ1GAV5Oe42K39zvPUUlDBYqFIc=",
   "./greens.js": "sha256-XLr9AlpNseyX8J5bR2nPViv254XVAolz8DgDcct+bDE=",
-  "./groups.js": "sha256-5j1vcRo+fEREwlUSuk9X11HUYcM3G6t6BoNokfbA1Kg=",
+  "./groups.js": "sha256-o8W8svocryva+2jNE5a3+VDlfdevNYHUahBt4TPdq+E=",
   "./highlight.js": "sha256-2cZf+KXYXaBnOch6IvN/mXZXXZ2kXxLfbl7HPtL9a+s=",
   "./maps.js": "sha256-pQm6b5Fa8n7EjfLzCwvV9iI0OnfuE6iScltybxQzHhg=",
-  "./memory.js": "sha256-OYXpHT3f6dRPUhsST0zyW3YUM6zbe0rumUDcCbDWOsc=",
+  "./medals.js": "sha256-81NL/utld06qhl6qxn7JT083/CG+MdMjI0pLuqATho0=",
+  "./memory.js": "sha256-sOpxwbba+1GBbOH5VZ08pkl+Asr6Fkfl+89wvv2imTQ=",
   "./mp4.js": "sha256-7uFIXiEinb1HEA1Q6zOh1zol7IwrCjdyKr3bUqsiuAU=",
-  "./older.js": "sha256-R6ufsOC7V2cD1FkbptzKQkVskxJPQOBsj1jM6NG8/yY=",
+  "./older.js": "sha256-EV9M9npX3ZSOxndMgNXCZjlcv27UexjlRTM6YI/rJTg=",
   "./passing.js": "sha256-s4y5MeKwsbGYLq9InB+jDAZWRNYLqrS6PsMvoaMaHCI=",
-  "./people.js": "sha256-xW22com7nouwcFmSWpsOJwjXMPB5RhdYDvERJFtkRwY=",
+  "./people.js": "sha256-h9/QmxLBvEAiC5JfJ+lLJ6kqhTqp8ye/u7r5hKd96Vc=",
   "./places.js": "sha256-kGoo253nHxiBOm1GRrwk+Js72+giRyZDedsOBaPKeK0=",
-  "./play.js": "sha256-LGDjtXKjXlNYKAp8ub3QJQr/ocEiVWJ5Cl1fpLI2918=",
+  "./play.js": "sha256-ljiY+Ef0t7KfJLQGaq1oRLgkStEfwpcTpsGMhnLD6ZU=",
+  "./prize.js": "sha256-RHrwMG1FIIm0rjBYBG7TgXpkmo3mnSzf+jWBTCm0N+A=",
   "./pull.js": "sha256-+9bxqvGLvvnu/1G3KM+bLSJyZW1LMi/2zVJka2gf5VI=",
-  "./record.js": "sha256-CGt+w5ZNd+EEX3Jy/g1NoYTc35i4TIpk9cbQyd+IYNo=",
-  "./rolling.js": "sha256-IwTeEh3Hl83Z6SEQmMb91KILark0muIYXuvMgkxDh4Y=",
-  "./run.js": "sha256-L1ylhMFzJvRWKY3vIJyOtMujlAJDagSRSyMrOF7saxU=",
-  "./scene.js": "sha256-+K+CG7Fd9moXj1o7uK+sPVr/SUpJpXlnBYqsxS7wXWo=",
+  "./record.js": "sha256-gOARXrjSfyAYm/Jhrs3KKk1QaS3hM3Sbxr8/OW6Mvis=",
+  "./reveal.js": "sha256-i4C5WagY03X9vaESjiwz3UZ2sQStzfBDbBvyMPQYRao=",
+  "./rolling.js": "sha256-DjSeE5NSpXBcKqhtAhhXbiw4/gl/5Uu6jlW/uxS7SLE=",
+  "./room-for.js": "sha256-7k/68cpzCioWGursZofzanrXlGWVkWHz0MBtSeVm8QY=",
+  "./run.js": "sha256-PCiAQfGz1asmqldmQd5cLhmy3SvWf6c2rDqoOV3vu3k=",
+  "./scene.js": "sha256-OwreMhsgmCel+VCYLHiLRArQBp2iFOo8qdiW33OmjYs=",
   "./service.js": "sha256-h3xVcuWhgTRxzcgsLTlh/64EOfsvmp815s2nSATYB/Y=",
   "./share.js": "sha256-BQqIiBZqftJH0L4p8kPB/i93kbn7oOsBCKBPB4ufzV4=",
+  "./shelf.js": "sha256-Gp8xsP0KgliS6FA8p4US4ManV0SA7SHIQ+U+VAUs46k=",
   "./slopes.js": "sha256-iyEuSBd/1QiXUwxdhjyvjYI1anryw02kp3Cl1ZKigOs=",
-  "./sound.js": "sha256-iNcOPMNBqQlsUQoFT0ESVjzEmLDUXyJMVSCXOjRXdf0=",
-  "./sudden.js": "sha256-3kGil20tiX5V7/3zbkKFkpYy8E2qf+9tVSc6CIDn3ws=",
+  "./sound.js": "sha256-wbPzmwHno05H0igtxZk39lB2YuWj9Tbdwgw1AiKOfbs=",
+  "./sudden.js": "sha256-MBRwgvSdmSnE1uMhdUgi6oB1LxYWPuqxYILmWaypB5Y=",
   "./terrain.js": "sha256-T6Og+nBrq4G/0yEyu163fdTNRHQG2JJYvzeQlSktaTo=",
   "./theirs.js": "sha256-sdhLgqXHMwqilQZaj38scrlBtDZo99QNU0jvK2NUNqQ=",
-  "./trophies.js": "sha256-weZP6sELZIyh8eN0gf9aMcnNKK0AnfErszu8w+YHHko=",
-  "./versus.js": "sha256-GoGB3r4L88TBb7/KWQ9HAmzZYbNwC3B1dlMYRpCP0bU=",
-  "./view.js": "sha256-1nq+FfPynRczCzWNMfSuHAOkhi9LVu0w71yg7ejN4TY=",
-  "./walk.js": "sha256-YnFzhMGBM9PKwkEBaif3NS0jD+aNhW+Lr2BpMscnQWM=",
-  "./yours.js": "sha256-Qg2vtRY/fygWirEbxPsTRHEn5JXYlphTaDARioud9FE=",
+  "./versus.js": "sha256-aV96tLWGehL+wxa47hqHDKci9ZUfSqvk6uLefshJiWQ=",
+  "./view.js": "sha256-Tf+ujj/xy0f9RczO5N2ntI8b0iZthcuqZpHQmc1YZvQ=",
+  "./walk.js": "sha256-lSBgtumoOO9Lm1RH7J45EMzZb8iqT3iI3G9Ippap8Fs=",
+  "./yours.js": "sha256-iDRrDL+ybdrCH58PQKpSUbNy9Cleni3SYdFsjtn/JO8=",
   "../putting-speed/putt.js": "sha256-JyaHJjmeB3u1ECtrWc/puGw1SOmQxXTcW/6e/5oBLp0="
  }
 }
@@ -203,7 +212,7 @@ greens.js is the model. The parts between "slot" comments come from scripts/seo/
 <section class="band is-green is-top game" id="game" data-card>
   <div class="wrap">
     <h1 id="question">What handicap do you putt like?</h1>
-    <p id="status">Putt nine real greens. The same nine for everyone, and a new nine each day.</p>
+    <p id="status" hidden></p>
     <div class="games needs-js" id="modes" role="group" aria-label="Pick a game">
       <button type="button" data-feature="mode-regular" data-mode="regular" data-state="play" aria-pressed="true"><b>Today's nine</b><span>Play</span></button>
       <button type="button" data-feature="mode-famous" data-mode="famous" data-state="play" aria-pressed="false"><b>Famous<i> putt</i></b><span>Play</span></button>
@@ -212,132 +221,142 @@ greens.js is the model. The parts between "slot" comments come from scripts/seo/
       <button type="button" data-feature="mode-sudden" data-mode="sudden" data-state="play" aria-pressed="false"><b>Sudden<i> Death</i></b><span>Play</span></button>
     </div>
     <div class="tee needs-js" id="sign" role="group" aria-label="Where you are putting">
-      <p><span id="sign-word">Hole</span><b id="sign-hole">1</b></p>
-      <p><b id="sign-course"></b><span id="sign-place"></span></p>
-      <p><b id="so-far">0</b><span><span id="so-far-word">putts</span><span class="sr-only"> so far</span><span class="roomy" aria-hidden="true"> so far</span></span></p>
+      <p><span id="sign-word">Hole</span> <b id="sign-hole">1</b></p>
+      <p><b id="sign-course"></b></p>
+      <p><b id="so-far">0</b> <span><span id="so-far-word">putts</span><span class="sr-only"> so far</span></span></p>
     </div>
     <ol class="card needs-js" id="card" aria-label="Your putts on each hole"></ol>
 
     <div class="stage needs-js" id="play" data-photo="The view from behind the ball, with the flag on a sloping green.">
       <canvas id="view" tabindex="0" role="application" aria-label="The green from behind the ball. Left and right arrows aim, up and down set the distance, Enter putts." aria-describedby="say"></canvas>
       <div id="app-loading"><div class="run"><span><img src="../assets/brand/mascot-run.png" width="344" height="175" alt=""></span></div><p class="chip">Loading today's greens.</p></div>
-      <p class="chip" id="speed"></p>
       <span id="thumb" aria-hidden="true" hidden></span>
       <p class="chip" id="tag" aria-hidden="true" hidden><b></b><span></span></p>
-      <button type="button" id="sound" aria-label="Sound" aria-pressed="false" title="Turn the sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.6 5.6a9 9 0 0 1 0 12.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="off" d="M16.5 9l5 6M21.5 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Sound</span></button>
-      <button type="button" id="trophies" data-room aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6.5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H3.5v1.5A4 4 0 0 0 7.4 10.5M17 5h3.5v1.5A4 4 0 0 1 16.6 10.5M12 14v4.5M7.5 20.5h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Trophy room</span></button>
-      <button type="button" id="walk" hidden><svg viewBox="0 0 14 18" aria-hidden="true"><path d="M7 16V3M2 8l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="long">Walk to the hole</span><span class="short">To&nbsp;the hole</span></button>
-      <button type="button" id="mini" data-feature="map"><canvas id="mini-map"></canvas><span><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M8.5 1.5h4v4M12.5 1.5L8 6M5.5 12.5h-4v-4M1.5 12.5L6 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Open<i> map</i></b></span></button>
+      <p id="call" aria-hidden="true" hidden><b></b><small></small></p>
+      <button type="button" id="sound" aria-label="Sound" aria-pressed="false" title="Turn the sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.6 5.6a9 9 0 0 1 0 12.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="off" d="M16.5 9l5 6M21.5 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <button type="button" id="trophies" data-room aria-haspopup="dialog" aria-label="Trophy room"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6.5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H3.5v1.5A4 4 0 0 0 7.4 10.5M17 5h3.5v1.5A4 4 0 0 1 16.6 10.5M12 14v4.5M7.5 20.5h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Trophy room</span></button>
+      <button type="button" id="sound-ask" hidden>Sound on?</button>
+      <button type="button" id="walk" hidden><svg viewBox="0 0 14 18" aria-hidden="true"><path d="M7 16V3M2 8l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>To the hole</span></button>
+      <button type="button" id="mini" data-feature="map" aria-label="Open the map"><canvas id="mini-map"></canvas><span><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M8.5 1.5h4v4M12.5 1.5L8 6M5.5 12.5h-4v-4M1.5 12.5L6 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Open map</b></span></button>
       <button class="btn is-pink" type="button" id="next" hidden>Next hole</button>
     </div>
     <div class="tale" id="tale" hidden>
       <p id="tale-when"></p>
       <h2><span id="tale-who"></span> <small id="tale-event"></small></h2>
       <p id="tale-what"></p>
-      <p id="tale-story"></p>
+      <p id="tale-why"></p>
       <button class="btn is-pink" type="button" id="tale-go">Take the putt</button>
     </div>
 
     <div class="needs-js" id="answer" tabindex="-1">
-      <p class="chip" id="putt"><span class="sr-only" id="hole-said"></span><b id="length"></b><span id="climb" hidden></span><span id="rise"></span></p>
+      <p class="chip" id="putt"><span class="sr-only" id="hole-said"></span><b id="length"></b><span id="climb" hidden></span><span id="rise" aria-hidden="true"></span><span class="sr-only" id="rise-said"></span></p>
       <div class="result" id="run" hidden>
         <div class="score">
-          <h2 id="run-duel" hidden></h2>
+          <p id="run-note" role="status" hidden></p>
+          <h2 class="strip" id="run-duel" hidden></h2>
           <div class="verdict">
+            <p class="chips"><b id="run-best"></b></p>
             <div class="big"><div class="tile is-red" id="run-made"></div><p class="unit" id="run-unit"></p></div>
             <h2 id="run-said"></h2>
             <p id="run-how"></p>
+            <ol class="nine" id="run-ladder" aria-hidden="true"></ol>
           </div>
           <div class="lead-row">
             <button class="btn is-pink" type="button" id="run-again">Go again</button>
-            <button class="btn is-plain" type="button" data-feature="trophies-after-run" data-room aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6.5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H3.5v1.5A4 4 0 0 0 7.4 10.5M17 5h3.5v1.5A4 4 0 0 1 16.6 10.5M12 14v4.5M7.5 20.5h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Trophy room</span></button>
+            <button class="btn is-plain" type="button" data-feature="trophies-after-run" data-room aria-haspopup="dialog" aria-label="Trophy room"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6.5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H3.5v1.5A4 4 0 0 0 7.4 10.5M17 5h3.5v1.5A4 4 0 0 1 16.6 10.5M12 14v4.5M7.5 20.5h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Trophy room</span></button>
           </div>
         </div>
         <div class="seen">
-          <ul class="facts is-three" id="run-facts"></ul>
-          <p id="run-real">How many in a row real golfers would hole from these lengths, on average. Estimates from PGA Tour and Arccos data. This game is easier than a real green.</p>
-          <button class="btn is-plain" type="button" id="run-dare" data-copy="">Dare a friend to beat it</button>
-          <button class="btn is-plain" type="button" id="run-new" hidden>Play new putts</button>
-          <a class="see" id="run-today" href="./" hidden>Play today's nine</a>
+          <button class="btn is-plain" type="button" id="run-dare" data-copy="">Dare a friend</button>
+          <div class="prize" id="run-prize" hidden></div>
+          <p class="old"><button class="see" type="button" id="run-new" hidden>Play new putts</button> <a class="see" id="run-today" href="./" hidden>Play today's nine</a></p>
         </div>
       </div>
       <div class="result" id="result" hidden>
         <div class="score">
-          <h2 id="duel-line" hidden></h2>
+          <p id="counted" hidden></p>
           <div id="groups" hidden></div>
-          <div class="verdict" data-photo="The score board at the end of a round, with the level, its name and its tagline.">
-            <div class="big"><div class="tile is-red" id="level"></div><p class="unit" id="unit"></p></div>
+          <h2 class="strip" id="duel-line" hidden></h2>
+          <div class="verdict" data-photo="The score board at the end of a round, with the handicap, its name, its joke and the putts.">
+            <p class="chips"><button type="button" id="won" data-room="medal-panel" hidden></button><b id="best" hidden>New best!</b><b id="rank-line" hidden></b></p>
+            <div class="big"><div class="tile is-red" id="level"></div><p class="unit" id="unit"></p><p id="streak" hidden></p></div>
             <h2 id="nickname"></h2>
             <p id="tagline"></p>
+            <div class="holes" id="holes"><ol class="nine" id="card-after" aria-label="Your putts on each hole"></ol><p id="total"></p></div>
           </div>
           <div class="like">
             <h2 id="like-name"></h2>
             <p id="like-how"></p>
           </div>
-          <ul class="facts is-three" id="facts"></ul>
-          <p id="adds-up"></p>
-          <p id="rank-line" hidden></p>
           <div class="lead-row">
             <button class="btn is-pink" type="button" id="share" data-copy="">Share my score</button>
-            <button class="btn is-plain" type="button" data-feature="trophies-after" data-room aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6.5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H3.5v1.5A4 4 0 0 0 7.4 10.5M17 5h3.5v1.5A4 4 0 0 1 16.6 10.5M12 14v4.5M7.5 20.5h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Trophy room</span></button>
+            <button class="btn is-plain" type="button" data-feature="trophies-after" data-room aria-haspopup="dialog" aria-label="Trophy room"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6.5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H3.5v1.5A4 4 0 0 0 7.4 10.5M17 5h3.5v1.5A4 4 0 0 1 16.6 10.5M12 14v4.5M7.5 20.5h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Trophy room</span></button>
           </div>
           <button class="btn is-plain" type="button" id="clip" aria-haspopup="dialog" hidden>Share my best putt</button>
-          <div class="onward" id="onward" role="group" aria-label="Play another game" hidden></div>
-          <p id="counted"></p>
         </div>
         <div class="seen">
-          <div class="come-back">
+          <div class="onward" id="onward" role="group" aria-label="Play next" hidden></div>
+          <div class="prize" id="prize" hidden></div>
+          <div class="slim" id="come-back" hidden>
             <div id="tomorrow"></div>
-            <p id="streak"></p>
-            <p id="next-color"></p>
           </div>
-          <p id="opened" hidden></p>
-          <div id="friends" hidden>
+          <div class="slim" id="friends" hidden>
             <h2>Play your friends</h2>
-            <p>Send one link to a friend or a group chat. Everyone plays the same nine, and the fewest putts wins.</p>
-            <button class="btn is-pink" type="button" id="start-group">Make a link</button>
-          </div>
-          <div id="duel"></div>
-          <div id="crowd"></div>
-          <ol class="card" id="card-after" aria-label="Your putts on each hole"></ol>
-          <p id="rank-more"></p>
-          <div id="stops-box">
-            <div class="picture" id="stops"></div>
-            <p id="misses"></p>
-          </div>
-          <div id="sent" hidden>
-            <p><span id="stored"></span> <a href="#privacy">What we keep, and how to delete it</a></p>
-            <label class="check"><input type="checkbox" data-leave-out> Leave my score out</label>
-          </div>
-          <div class="old">
-            <button class="see" type="button" id="again">Replay these, for fun</button>
-            <a class="see" id="other-day" href="./">Play yesterday's nine</a>
-            <a class="see" id="to-older" href="#older" hidden>Pick an older nine</a>
+            <button class="btn is-plain" type="button" id="start-group">Invite</button>
           </div>
         </div>
+        <details class="more" id="more">
+          <summary>More</summary>
+          <div class="more-in">
+            <p id="story" hidden></p>
+            <div id="duel"></div>
+            <div id="stops-box">
+              <div class="picture" id="stops"></div>
+              <p id="misses"></p>
+            </div>
+            <div id="crowd"></div>
+            <div id="ones" hidden></div>
+            <p id="rank-more"></p>
+            <div class="old">
+              <button class="see" type="button" id="again">Replay these, for fun</button>
+              <a class="see" id="other-day" href="./">Play yesterday's nine</a>
+              <a class="see" id="to-older" href="#older" hidden>Pick an older nine</a>
+            </div>
+            <div id="sent" hidden>
+              <p><span id="stored"></span> <a href="#privacy">What we keep, and how to delete it</a></p>
+              <label class="check"><input type="checkbox" data-leave-out> Leave my score out</label>
+            </div>
+          </div>
+        </details>
       </div>
     </div>
 
     <p class="needs-js" id="say" role="status"></p>
-    <p class="needs-js" id="first" hidden><a class="btn is-plain" id="try-practice" href="?m=practice">New here? Take the tutorial</a> <a href="#how">How to play</a></p>
-    <p id="call" aria-hidden="true" hidden></p>
     <div class="act needs-js" id="act">
+      <a id="learn" href="?m=practice" data-learn>Tutorial</a>
       <div id="tools" role="group" aria-label="Help on the green">
-        <div class="seg">
-          <button type="button" id="colors" aria-pressed="true"><i class="switch" aria-hidden="true"></i><span>Colors</span></button>
-          <button type="button" id="grid" aria-pressed="true"><i class="switch" aria-hidden="true"></i><span>Grid</span></button>
-          <button type="button" id="aim-unit" title="Show the aim in cups or in inches"><svg viewBox="0 0 24 18" aria-hidden="true"><path d="M3 5.5h17M16 1.5l4 4-4 4M21 12.5H4M8 8.5l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Aim: <b>cups</b></span></button>
-        </div>
-        <button type="button" id="line"><svg viewBox="0 0 20 26" aria-hidden="true"><path d="M10 1.5a7.5 7.5 0 0 0-4.4 13.6c.9.7 1.4 1.5 1.4 2.9h6c0-1.4.5-2.2 1.4-2.9A7.5 7.5 0 0 0 10 1.5z" fill="currentColor"/><path d="M7.5 21h5M8.5 24h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><b>Start line hint</b><span id="line-left">1 time use</span></span></button>
+        <button type="button" id="line" aria-label="Hint: show where a good putt starts. One a round."><svg viewBox="0 0 20 26" aria-hidden="true"><path d="M10 1.5a7.5 7.5 0 0 0-4.4 13.6c.9.7 1.4 1.5 1.4 2.9h6c0-1.4.5-2.2 1.4-2.9A7.5 7.5 0 0 0 10 1.5z" fill="currentColor"/><path d="M7.5 21h5M8.5 24h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="line-left">Hint</span></button>
+        <button type="button" id="gear" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="7" r="2.7" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="8" cy="17" r="2.7" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button>
       </div>
     </div>
 
     <div class="maps needs-js" id="maps">
       <figure><canvas id="green-map" role="img" aria-label="Your putt from above, the ball at the foot and the hole at the top, colored by slope, with arrows running downhill. The whole green is small in the corner."></canvas><figcaption>Arrows run downhill. <span class="key">Flat <i></i><i></i><i></i><i></i><i></i> steep</span></figcaption></figure>
-      <figure><canvas id="side-map" role="img" aria-label="Your putt from the side, the ball on the left and the hole on the right, with a level line from the ball."></canvas><figcaption><b id="side-words"></b> <span id="hole-cap"></span> <span id="fact"></span></figcaption></figure>
+      <figure><canvas id="side-map" role="img" aria-label="Your putt from the side, the ball on the left and the hole on the right, with a level line from the ball."></canvas><figcaption><span id="side-words"></span></figcaption></figure>
     </div>
     <dialog class="map-box" id="map-box" aria-label="Maps of this hole">
       <button class="btn is-pink is-big" type="button" id="back">Back to the putt</button>
+    </dialog>
+
+    <dialog class="map-box set-box" id="settings" aria-labelledby="set-title">
+      <h2 id="set-title">Settings</h2>
+      <button type="button" data-feature="sound" data-sound aria-pressed="false"><span>Sound</span><i class="switch" aria-hidden="true"></i></button>
+      <button type="button" id="colors" class="in-play" aria-pressed="true"><span>Slope colors</span><i class="switch" aria-hidden="true"></i></button>
+      <button type="button" id="grid" class="in-play" aria-pressed="true"><span>Arrows and grid</span><i class="switch" aria-hidden="true"></i></button>
+      <button type="button" id="aim-unit" class="in-play"><span>Show my aim in</span><b>cups</b></button>
+      <a id="try-practice" href="?m=practice" data-learn>Tutorial</a>
+      <a id="to-how" href="#how">How to play</a>
+      <button class="btn is-pink" type="button" id="set-close">Done</button>
     </dialog>
 
     <dialog class="map-box share-box" id="clip-box" aria-labelledby="clip-said">
@@ -394,8 +413,8 @@ greens.js is the model. The parts between "slot" comments come from scripts/seo/
 
     <p class="sr-only" id="aim-said" aria-live="polite"></p>
     <p class="msg is-error needs-js" id="app-error" role="alert" hidden>The greens did not load. Reload the page, or try a newer browser.</p>
-    <noscript><p class="msg">The game needs JavaScript. Turn it on to putt. The levels and the table of putts by handicap below work without it.</p></noscript>
-    <p class="credit">Slopes: U.S. Geological Survey. Course shapes: <a href="https://www.openstreetmap.org/copyright">©&nbsp;OpenStreetMap contributors</a>. <span>Not connected with any golf course or player.</span></p>
+    <noscript><p class="msg">The game needs JavaScript. Turn it on to putt. <a href="how/">How it works</a> reads without it.</p></noscript>
+    <p class="credit">Greens: USGS, <a href="https://www.openstreetmap.org/copyright">©&nbsp;OpenStreetMap</a>. <span>Not connected with any golf course or player.</span></p>
   </div>
 </section>
 
@@ -406,114 +425,65 @@ greens.js is the model. The parts between "slot" comments come from scripts/seo/
     <button class="btn is-pink" type="button" id="room-close">Close</button>
   </div>
   <div class="room" tabindex="0" role="region" aria-labelledby="yours-title">
-    <div id="badge-panel"></div>
-    <div id="record-panel"></div>
-    <div id="collection-panel"></div>
-    <p class="note"><a href="#privacy">What we keep, and how to delete it</a></p>
+    <div class="front">
+      <div id="streak-panel"></div>
+      <div class="balls"><h3>Ball color</h3><div class="tints" id="tints" role="group" aria-label="Ball and flag color"></div><p id="tints-more" class="sr-only">More rounds open more colors.</p></div>
+    </div>
+    <div id="medal-panel"></div>
+    <div class="finds-duo">
+      <div id="album-panel"></div>
+      <div id="collection-panel"></div>
+    </div>
+    <details class="fold" id="stats-fold"><summary>Your stats</summary><div id="record-panel"></div></details>
   </div>
+  <dialog class="medal-box" id="medal-box" aria-labelledby="medal-name"><div id="medal-card"></div><button class="btn is-pink" type="button" data-feature="medal-close">Close</button></dialog>
 </dialog>
 
 <section class="band" id="how">
   <div class="wrap">
     <h2>How to play</h2>
-    <ol class="parts steps">
-      <li><h3>1. Pull back and let go</h3><p>Press anywhere on the green and pull. The red dot shows how far the putt rolls. Let go to hit it, or slide back to where you started to cancel. <a href="?m=practice">Take the tutorial</a></p></li>
-      <li><h3>2. Aim to the high side</h3><p>The arrows point downhill, and the ball turns that way. More arrows, more turn: white is gentle, yellow is steeper and orange is steep. Slide left as you pull to aim right, and right to aim left. The red tag counts in cups from the edge of the hole: "1 cup left" is one hole's width outside the left edge.</p></li>
-      <li><h3>3. Take the fewest putts</h3><p>Stop within <span data-gimme>3</span> feet and we give you the next one: it adds one putt. <b>No putt has luck in it.</b> The same line and distance roll the same way every time, for everyone. Every miss is yours.</p></li>
-      <li><h3>4. See who you putted like</h3><p>Your first round each day counts. <span data-groups="off">Send it to a friend, and come back for new greens tomorrow.</span><span data-groups="on" hidden>Make a link for a friend or a group chat, and see who takes the fewest. New greens come tomorrow.</span> The link in Share my score also shows a friend where your ball ended, once they have putted from the same spot.</p></li>
+    <ol class="steps">
+      <li>
+        <svg viewBox="0 0 240 150" aria-hidden="true"><path fill="#3f9c66" d="M0 0h240v150H0z"/><path fill="#86c589" d="M0 0h240v22Q120 46 0 26z"/><path d="M157 37V7l24 8-24 8" fill="#c8141e"/><path d="M157 38V6" stroke="#fbfbf6" stroke-width="3" stroke-linecap="round"/><ellipse cx="157" cy="39" rx="10" ry="4" fill="#073a28"/><path d="M128 79l24-34" stroke="#fbfbf6" stroke-width="3" stroke-dasharray="7 6"/><path d="M128 79l-27 39" stroke="#f6b3c6" stroke-width="6" stroke-linecap="round"/><circle cx="128" cy="79" r="9" fill="#fff" stroke="#073a28" stroke-width="2"/><circle cx="98" cy="122" r="19" fill="#f6b3c6" stroke="#073a28" stroke-width="3"/><path d="M103 110l-10 15m0-11v12l11-4" fill="none" stroke="#073a28" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div><h3>1. Pull back and let go</h3><p>Press the green and pull. Let go to putt.</p></div>
+      </li>
+      <li>
+        <svg viewBox="0 0 240 150" aria-hidden="true"><path fill="#3f9c66" d="M0 0h240v150H0z"/><path fill="#86c589" d="M0 0h92Q58 76 84 150H0z"/><path fill="#bfe0b4" d="M0 0h44Q20 76 36 150H0z"/><path d="M16 38h28m-9-8 9 8-9 8M16 104h28m-9-8 9 8-9 8M190 74h28m-9-8 9 8-9 8M190 122h28m-9-8 9 8-9 8" fill="none" stroke="#073a28" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M164 42V9l24 9-24 9" fill="#c8141e"/><path d="M164 43V8" stroke="#fbfbf6" stroke-width="3" stroke-linecap="round"/><ellipse cx="164" cy="44" rx="10" ry="4" fill="#073a28"/><path d="M124 122 106 30" stroke="#f6b3c6" stroke-width="4" stroke-dasharray="8 7" stroke-linecap="round"/><path d="M124 122Q106 52 153 44" fill="none" stroke="#fbfbf6" stroke-width="4" stroke-linecap="round"/><circle cx="124" cy="122" r="9" fill="#fff" stroke="#073a28" stroke-width="2"/></svg>
+        <div><h3>2. Aim uphill of the hole</h3><p>Arrows point downhill. The ball turns that way.</p></div>
+      </li>
+      <li>
+        <svg viewBox="0 0 240 150" aria-hidden="true"><path fill="#3f9c66" d="M0 0h240v150H0z"/><path fill="#86c589" d="M0 0h240v40Q120 66 0 44z"/><path d="M62 62 44 48M52 92H28M178 62l18-14M188 92h24M92 46l-7-20M148 46l7-20" stroke="#f6b3c6" stroke-width="5" stroke-linecap="round"/><ellipse cx="120" cy="103" rx="52" ry="21" fill="#fbfbf6"/><ellipse cx="120" cy="104" rx="46" ry="17" fill="#073a28"/><circle cx="120" cy="84" r="23" fill="#fff" stroke="#073a28" stroke-width="2"/><path d="M110 76h.1m9-5h.1m9 5h.1m-14 8h.1m9 0h.1" stroke="#b9cfc4" stroke-width="4" stroke-linecap="round"/><path d="M68 103a52 21 0 0 0 104 0l-6 1a46 17 0 0 1-92 0z" fill="#fbfbf6"/><path d="M74 104a46 17 0 0 0 92 0q-23 7-46 7t-46-7z" fill="#073a28"/></svg>
+        <div><h3>3. Drop it in few putts</h3><p>Fewest putts wins. Your first round each day counts.</p></div>
+      </li>
     </ol>
-  </div>
-</section>
-
-<section class="band is-rough is-tall" id="courses">
-  <div class="wrap duo is-even is-start">
-    <div>
-      <h2>How the courses rotate</h2>
-      <div class="text">
-        <p>Everyone gets the same greens on the same day. New ones open at midnight where you are.</p>
-        <ul>
-          <li><b>Sunday to Friday:</b> one course a day, and one of its nines.</li>
-          <li><b>Saturday:</b> nine greens from nine courses.</li>
-          <li><b>The 9th hole:</b> always a famous putt, on the green where it happened.</li>
-        </ul>
-        <p>One round a day counts for each game: today's nine, the famous putt and The Major. After that, replay them as often as you like. A replay does not count.</p>
-      </div>
-    </div>
-    <table class="data needs-js">
-      <caption>The next seven days</caption>
-      <thead><tr><th scope="col">Day</th><th scope="col" class="l">Course</th></tr></thead>
-      <tbody data-today="week"><tr><th scope="row">Today</th><td class="l">A new course each day</td></tr></tbody>
-    </table>
-  </div>
-</section>
-
-<section class="band">
-  <div class="wrap duo is-side">
     <div class="folds">
 
-      <details class="fold" id="reading"><summary>Read a green: the count, the pace and the help</summary>
-        <h3>The putt</h3>
-        <ul>
-          <li><b>Pace.</b> On level ground the ball reaches the dot with a foot to spare. Uphill, pull farther: about a foot for each inch of rise. Downhill, pull that much less. The dot shows its distance and its rise or fall from the ball, and where your line points.</li>
-          <li><b>Aim.</b> Pull back for distance, and slide to the side to turn the line. The line goes the other way from your thumb: slide left to aim right.</li>
-          <li><b>Cups or inches.</b> The tag and the words after a miss read in cups. The button beside the grid turns them to inches. A cup is 4¼ inches. "Center" and "Inside left" are inside the hole, and "Left edge" is on its rim. After that, count cups from the edge of the hole, as most of the caddies and teachers GOLF.com asked do (<a href="#s44">S44</a>). Inches count from the middle of the hole.</li>
-          <li><b>Changed your mind?</b> Slide back to where you started and let go, or press Escape. Nothing counts.</li>
-          <li><b>With a keyboard.</b> Left and right arrows aim, up and down set the distance, Shift takes bigger steps, Enter putts and Escape cancels.</li>
-          <li><b>A gimme is <span data-gimme>3</span> feet.</b> Stop inside the dashed ring and one putt is added. From farther away you putt again. Nine putts is the most for one hole.</li>
-          <li><b>Easier than a real green, on purpose.</b> A thumb is not a putter. On putts up to 8 feet the hole takes a ball from 1.3 times as far out as a real hole does, so one that catches the edge can drop. That help fades on longer putts. The Major has a real hole.</li>
-          <li><b>How steep is it?</b> The gauge beside the length goes by the whole climb or fall from ball to hole: one arrow is about 1 inch in 8 feet, and each arrow after it adds as much. It is blank on a level putt. Six inches downhill is steep over 18 feet and gentle over 35.</li>
-          <li><b>To the hole</b> walks you along a putt of 10 feet or more, to see the last arrows from close by. Drag up or down to look along the line. No putt can be hit until you are back at the ball.</li>
-          <li><b>The map</b> shows your putt from above, and under it from the side. The corner shows where on the green you are. On a phone, tap the small map to open it.</li>
-          <li><b>Colors and Grid</b> switch the colors of the ground and the arrows on and off.</li>
-          <li><b>Start line hint</b> draws the first half of a putt that goes in. You get one a round.</li>
-          <li><b>After a miss</b> the pink dots show a putt that goes in. The words say how far off your pace and aim were, in feet and in cups or inches at the hole. Missed low means it broke away below the hole, so play more break. Missed high means the reverse.</li>
-        </ul>
-        <h3>The count</h3>
-        <p>Each square of the grid is 3 feet wide and holds one arrow for every 1% of slope, up to four. Count the squares from ball to cup. A sideways arrow counts one and a diagonal one counts half. An arrow along your line counts nothing. Then aim to the high side of the cup for each arrow: an inch inside 8 feet, an inch and a half from 8 to 14, and two inches past that. In cups, that is about one cup from the middle of the hole for every four arrows inside 8 feet, every three from 8 to 14, and every two past that. The tag counts from the edge, so it reads half a cup less. A longer putt breaks more for the same slope.</p>
-        <div class="table-wrap" tabindex="0" role="region" aria-label="Putts that go in, by the count and without it">
-          <table class="data"><caption>Putts that go in, of 100, at the right pace. An estimate from <!-- slot:count-n -->2,400<!-- /slot:count-n --> random putts in this game.</caption><!-- slot:count --><thead><tr><th scope="col">Putt</th><th scope="col">Aimed by the count</th><th scope="col">Aimed at the cup</th></tr></thead>
-<tbody><tr><th scope="row">4 to 8 ft</th><td>92</td><td>41</td></tr>
-<tr><th scope="row">8 to 14 ft</th><td>64</td><td>17</td></tr>
-<tr><th scope="row">14 to 22 ft</th><td>42</td><td>8</td></tr>
-<tr><th scope="row">22 to 35 ft</th><td>29</td><td>5</td></tr></tbody><!-- /slot:count --></table>
-        </div>
-        <p>Of the <!-- slot:daily-n -->184<!-- /slot:daily-n --> first putts on holes 1 to 8 of our nines, the count holes <!-- slot:daily-count -->100<!-- /slot:daily-count --> at the right pace. Aimed at the cup, <!-- slot:daily-straight -->19<!-- /slot:daily-straight --> go in.</p>
-        <h3>The Major</h3>
-        <p>It opens when you finish today's nine: nine more greens, faster at Stimp 12, with longer putts. No colors, no grid, no numbers on the dot and no gimmes. The green map stays.</p>
-        <h3>Sudden Death</h3>
-        <p>The first putt is 3 feet, and each one you hole makes the next a foot longer. There are no gimmes and no hint, and one miss ends the run. Play it as often as you like. It deals today's greens in a new order each time, and a friend's link deals the same putts you had. It gives no handicap and does not touch your streak. Your best run stays in this browser. On real greens, a Tour pro would average 3.3 in a row from these lengths, a scratch golfer 2.0 and a 15 handicap 1.1. Those are estimates from PGA Tour and Arccos data.</p>
-        <h3>Famous putts</h3>
-        <p>One putt from golf history each day, from the length and the green it was on. Your first try counts, and you may try it again as often as you like. It is played until the ball is in or within <span data-gimme>3</span> feet, and it gives no handicap.</p>
-      </details>
-
-      <details class="fold" id="scoring"><summary>What counts, the streak and the rank</summary>
-        <ul>
-          <li><b>What counts.</b> Your first round of today's nine joins your record. The tutorial, a replay and another day's nine do not. A putt counts when you let go, so closing the page does not take it back.</li>
-          <li><b>The level</b> is for this one round. Add your putts and your average miss in feet. 15 is scratch, and each point over it adds 3. Take complaints to the putter.</li>
-          <li><b>The golfer</b> plays off a handicap near your level. The same level names another golfer on another day.</li>
-          <li><b>The streak</b> counts the days you play today's nine. One missed day in any seven does not end it. A longer streak opens new colors for your ball and flag.</li>
-          <li><b>The rank</b> compares today's rounds of this game. It starts at 50 rounds a day, and we show it to the better half of the field. Rounds with the same putts share a rank. Everyone else gets their rarest one-putt, or the day's average.</li>
-          <li><b>A friend's link</b> holds the day, the game, the putts on each hole, and the line and distance of each first putt, nothing else. This page rolls those putts again to show you their ball, after you have putted. A Sudden Death link holds the day, a number that deals the putts, how many went in and the putt that missed.</li>
-          <li data-groups="on" hidden><b>A group</b> plays today's nine together, and your first round is the one on its board. The fewest putts wins the day, and level totals share it. A day counts once two of you have played. A group holds 100 players, and you can be in 10.</li>
-        </ul>
+      <details class="fold needs-js" id="older" hidden><summary>Play an older nine</summary>
+        <p>Every nine since the first day is here. They are for fun: none of them counts toward your streak or your record.</p>
+        <div class="older" id="older-list"></div>
       </details>
 
       <details class="fold" id="privacy"><summary>What we keep, and how to delete it</summary>
         <ul>
-          <li><b>What we send.</b> After a round that counts, the page sends the day, the game, your putts on each hole and a random id. It also sends your level, which rules the round had, how long it took, and how far away your missed first putts stopped on average. For each hole it sends the length of your first putt, where the ball stopped, and how far off your pace and aim were. The id joins your days, so we can keep your record. It sends the same round again each time you open today's card, to bring your rank up to date. A round that found no signal goes out the next time you are here, until the day after. We ask for no name<span data-groups="on" hidden> unless you join a group</span>, and for no email. Our database holds no internet address.</li>
-          <li data-groups="on" hidden><b>If you join a group.</b> We also keep the name you type, next to your id and the group's code. Anyone with the group's link sees that name and your putts on today's nine for the last 8 days, from the day you joined. Nobody sees your id. Leaving the group deletes the name there.</li>
-          <li><b>Why we keep it.</b> To see how people putt here, so we can fix the scoring, improve the game and write about what we find. The averages we publish hold no id, and each one covers at least 20 rounds by 10 players.</li>
-          <li><b>What our host logs.</b> Cloudflare runs the score service. It logs each call with its internet address and browser, for 7 days at most. Those logs hold no scores, no name and no id.</li>
-          <li><b>What we count.</b> The site adds up how many people start a game, finish each hole and use each button. Those are daily totals, with no score and no id. <a href="../about/#privacy">What this site counts</a> has the rest.</li>
-          <li><b>Where the id lives.</b> In this browser, and in a cookie from scores.doglegdata.com that lasts 400 days after your last round. Safari can clear the browser's copy after 7 days without a visit. We use the id for this game only.</li>
-          <li><b>Leave my score out</b> keeps new rounds in this browser and stops that count of holes. Rounds we already have stay until you delete them. Untick it, and your rounds from today and yesterday go out.</li>
-          <li><b>Delete my scores</b> takes your rounds out of this browser and out of our database<span data-groups="on" hidden>, and your name out of every group</span>. The day's totals keep the count, with nothing that points to you. The averages drop your rounds the next time we work them out. The logs and the database's backup copies are not deleted by it. They run out within 7 days. Deleting sends us your id, and our host logs that call.</li>
+          <li><b>What we get</b> after a round that counts: the day, game, rules, putts, level and time. For each hole: the first putt's length, pace, aim and stop. A random id joins your days.</li>
+          <li><b>When.</b> Opening today's card sends it again, for your rank. With no signal it waits for your next visit, until the day after.</li>
+          <li><b>What we never ask.</b> No email, and no name<span data-groups="on" hidden> unless you join a group</span>. We keep no internet address with your scores.</li>
+          <li data-groups="on" hidden><b>If you join a group,</b> we keep the name you type. Its link shows that name and your last 8 days, never your id. Leaving deletes the name.</li>
+          <li><b>A friend's link</b> holds your putts on each hole and where each first putt went. The page shows your ball once they have putted.</li>
+          <li><b>What stays here.</b> Your medals, golfers and best run of Sudden Death never leave this browser.</li>
+          <li><b>Why.</b> To fix the scoring, improve the game and write about it. What we publish covers at least 20 rounds by 10 players, with no id.</li>
+          <li><b>Logs.</b> Cloudflare runs our server. It logs your internet address and browser for up to 7 days, without your scores.</li>
+          <li><b>Counts.</b> We add up games started and holes finished, with no id. <a href="../about/#privacy">What this site counts</a></li>
+          <li><b>Your id</b> lives in this browser and a cookie, for this game only. The cookie ends 400 days after your last round.</li>
+          <li><b>Leave my score out</b> keeps new rounds here and stops the hole count. Old ones stay until you delete them. Untick it to send today's and yesterday's.</li>
+          <li><b>Delete my scores</b> clears this browser and our server. <span data-groups="on" hidden>It takes your name out of every group. </span>Day totals stay, with nothing that points to you. Logs and backups end within 7 days. Deleting sends us your id.</li>
         </ul>
+        <p><a href="how/#privacy">Every detail of what we keep</a></p>
         <div class="needs-js keep-out">
           <p><label class="check"><input type="checkbox" data-leave-out> Leave my score out</label></p>
           <button class="btn is-plain" type="button" id="forget">Delete my scores</button>
           <div id="forget-ask" role="group" aria-label="Delete my scores" hidden>
-            <p><b>Delete every round, here and on our server?</b> Your streak, badges and colors go with them. You cannot get them back.</p>
+            <p><b>Delete every round, here and on our server?</b> Your streak, medals, golfers and colors go with them. You cannot get them back.</p>
             <div class="btns">
               <button class="btn" type="button" id="forget-yes">Delete them</button>
               <button class="btn is-plain" type="button" id="forget-no">Keep them</button>
@@ -523,177 +493,8 @@ greens.js is the model. The parts between "slot" comments come from scripts/seo/
         </div>
       </details>
 
-      <details class="fold" id="by-handicap"><summary>The levels, and what real golfers take</summary>
-        <p><b>Add your putts and your average miss in feet.</b> A score of 15 is scratch. Each point over it adds 3 to the handicap, and each point under it takes off 3. So 17 putts and a 2-foot average miss make 19, which is a 12 handicap.</p>
-        <div class="table-wrap" tabindex="0" role="region" aria-label="The levels and the putts for each">
-          <table class="data is-long is-levels"><!-- slot:levels --><thead><tr><th scope="col">Level</th><th scope="col">Your score</th><th scope="col">Real putts, estimate</th></tr></thead>
-<tbody><tr><th scope="row">+10 to +8<small>The Cheat Code</small></th><td>12.4 or less</td><td>No data</td></tr>
-<tr><th scope="row">+7 to +4<small>Tour Pro</small></th><td>12.5 to 13.8</td><td>14.3</td></tr>
-<tr><th scope="row">+3 to +1<small>The Ringer</small></th><td>13.9 to 14.8</td><td>No data</td></tr>
-<tr><th scope="row">Scratch</th><td>14.9 to 15.1</td><td>15.7</td></tr>
-<tr><th scope="row">1 to 5<small>The Stick</small></th><td>15.2 to 16.8</td><td>15.7 to 16.0</td></tr>
-<tr><th scope="row">6 to 10<small>The Sandbagger</small></th><td>16.9 to 18.4</td><td>16.1 to 16.4</td></tr>
-<tr><th scope="row">11 to 15<small>The Weekend Warrior</small></th><td>18.5 to 20.1</td><td>16.5 to 16.7</td></tr>
-<tr><th scope="row">16 to 20<small>The Bogey Machine</small></th><td>20.2 to 21.8</td><td>16.7 to 16.9</td></tr>
-<tr><th scope="row">21 to 25<small>The Hack</small></th><td>21.9 to 23.4</td><td>16.9 to 17.1</td></tr>
-<tr><th scope="row">26 to 30<small>The Certified Hack</small></th><td>23.5 to 25.1</td><td>17.1 to 17.2</td></tr>
-<tr><th scope="row">30+<small>The Lawn Mower</small></th><td>25.2 or more</td><td>No data</td></tr></tbody><!-- /slot:levels --></table>
-        </div>
-        <p>The average miss is how far from the hole your first putts stopped, over the ones that missed. No miss counts as more than 6 feet, so one bad putt does not sink a round. In The Major scratch is 17.</p>
-        <p>The number is a handicap. Lower is better, and a golfer better than 0 has a plus handicap, written with a plus sign: +3 is three strokes better than scratch.</p>
-        <p><b>The scale is ours.</b> This game is easier than a real green, so the putts real golfers take do not set it.</p>
-        <p><b>How we set it.</b> With simulated players, not real ones. One who sees half the break takes about 17 putts and most often lands from 11 to 15. One who reads nearly all of it takes about 12, and most often lands on Tour Pro.</p>
-        <p><b>Older rounds keep the level they got.</b> Before January 1, 2027 the putts set the level and the misses moved it by less than one putt. Before December 31, 2026 the greens were also faster and the gimme shorter.</p>
-        <h3>What real golfers take</h3>
-        <p><b>Every number here is an estimate,</b> from Arccos averages and PGA Tour shot data. Today's nine counts our first eight distances and a 6-footer. No source prints three-putts from 20 feet and out past a 15 handicap, so the figures from 16 to 30 are likely low. By these figures a 30 handicap takes only <!-- slot:gap -->0.5<!-- /slot:gap --> putts more than a 15. The Major's figures come from greens of normal speed.</p>
-        <div class="table-wrap" tabindex="0" role="region" aria-label="Putts for nine holes by handicap, an estimate">
-          <table class="data is-long is-tight-rows"><!-- slot:by-handicap --><thead><tr><th scope="col">Handicap</th><th scope="col">Today's nine</th><th scope="col">The Major</th></tr></thead>
-<tbody><tr><th scope="row">Tour pros</th><td>14.3</td><td>15.8</td></tr>
-<tr><th scope="row">0</th><td>15.7</td><td>17.0</td></tr>
-<tr><th scope="row">1</th><td>15.7</td><td>17.1</td></tr>
-<tr><th scope="row">2</th><td>15.8</td><td>17.1</td></tr>
-<tr><th scope="row">3</th><td>15.9</td><td>17.1</td></tr>
-<tr><th scope="row">4</th><td>15.9</td><td>17.2</td></tr>
-<tr><th scope="row">5</th><td>16.0</td><td>17.3</td></tr>
-<tr><th scope="row">6</th><td>16.1</td><td>17.4</td></tr>
-<tr><th scope="row">7</th><td>16.2</td><td>17.4</td></tr>
-<tr><th scope="row">8</th><td>16.3</td><td>17.5</td></tr>
-<tr><th scope="row">9</th><td>16.3</td><td>17.6</td></tr>
-<tr><th scope="row">10</th><td>16.4</td><td>17.6</td></tr>
-<tr><th scope="row">11</th><td>16.5</td><td>17.7</td></tr>
-<tr><th scope="row">12</th><td>16.5</td><td>17.7</td></tr>
-<tr><th scope="row">13</th><td>16.6</td><td>17.7</td></tr>
-<tr><th scope="row">14</th><td>16.7</td><td>17.8</td></tr>
-<tr><th scope="row">15</th><td>16.7</td><td>17.8</td></tr>
-<tr><th scope="row">16</th><td>16.7</td><td>17.8</td></tr>
-<tr><th scope="row">17</th><td>16.8</td><td>17.9</td></tr>
-<tr><th scope="row">18</th><td>16.8</td><td>17.9</td></tr>
-<tr><th scope="row">19</th><td>16.8</td><td>17.9</td></tr>
-<tr><th scope="row">20</th><td>16.9</td><td>17.9</td></tr>
-<tr><th scope="row">21</th><td>16.9</td><td>18.0</td></tr>
-<tr><th scope="row">22</th><td>17.0</td><td>18.0</td></tr>
-<tr><th scope="row">23</th><td>17.0</td><td>18.0</td></tr>
-<tr><th scope="row">24</th><td>17.1</td><td>18.0</td></tr>
-<tr><th scope="row">25</th><td>17.1</td><td>18.1</td></tr>
-<tr><th scope="row">26</th><td>17.1</td><td>18.1</td></tr>
-<tr><th scope="row">27</th><td>17.1</td><td>18.1</td></tr>
-<tr><th scope="row">28</th><td>17.2</td><td>18.1</td></tr>
-<tr><th scope="row">29</th><td>17.2</td><td>18.1</td></tr>
-<tr><th scope="row">30</th><td>17.2</td><td>18.1</td></tr></tbody><!-- /slot:by-handicap --></table>
-        </div>
-        <h3>From each distance, by handicap</h3>
-        <div class="table-wrap" tabindex="0" role="region" aria-label="Putts from each distance for a Tour pro and a 0, 15 and 30 handicap, an estimate">
-          <table class="data is-long is-compact"><!-- slot:by-length --><thead><tr><th scope="col">First putt</th><th scope="col">Tour</th><th scope="col">0</th><th scope="col">15</th><th scope="col">30</th></tr></thead>
-<tbody><tr><th scope="row">4 ft</th><td>1.13</td><td>1.32</td><td>1.53</td><td>1.64</td></tr>
-<tr><th scope="row">5 ft</th><td>1.24</td><td>1.45</td><td>1.63</td><td>1.73</td></tr>
-<tr><th scope="row">6 ft</th><td>1.34</td><td>1.54</td><td>1.70</td><td>1.78</td></tr>
-<tr><th scope="row">8 ft</th><td>1.50</td><td>1.67</td><td>1.79</td><td>1.85</td></tr>
-<tr><th scope="row">10 ft</th><td>1.61</td><td>1.75</td><td>1.85</td><td>1.89</td></tr>
-<tr><th scope="row">12 ft</th><td>1.69</td><td>1.81</td><td>1.89</td><td>1.92</td></tr>
-<tr><th scope="row">14 ft</th><td>1.75</td><td>1.85</td><td>1.91</td><td>1.94</td></tr>
-<tr><th scope="row">25 ft</th><td>1.98</td><td>2.14</td><td>2.21</td><td>2.21</td></tr>
-<tr><th scope="row">35 ft</th><td>2.03</td><td>2.14</td><td>2.21</td><td>2.21</td></tr></tbody><!-- /slot:by-length --></table>
-        </div>
-        <p class="source">Estimates. From 25 feet every handicap up to 30 gets the same one-putt rate, because our source has one.</p>
-      </details>
-
-      <details class="fold" id="greens"><summary>Where the greens come from</summary>
-        <p><a href="../real-greens/">See a real green get into the game</a>, from survey heights to the putt.</p>
-        <ul>
-          <li><b>The slopes are an estimate.</b> They come from the U.S. Geological Survey's 3D Elevation Program, a survey with a height for every meter, and we smooth them. A small ridge can go missing.</li>
-          <li><b>The ground is drawn 2.5 times steeper</b> than it is, so a slope shows on a phone. The ball rolls on the real slope.</li>
-          <li><b>We chose the hole locations.</b> The course did not. Each sits 3.5 m or more from the edge, on a slope of about 3% or less.</li>
-          <li><b>A famous putt is on the green where it happened,</b> drawn from survey heights like the rest. The ball and hole spots are ours, set from reports. Our <a href="https://github.com/rathor21/dogleg-data/blob/main/analysis/023-nine-greens/SOURCES.md#k-reports-of-the-famous-putts-added-2027-01-02">source log</a> links to them.</li>
-          <li><b>A green may have changed</b> since its survey was flown, or since a famous putt. The survey dates are below.</li>
-          <li><b>Course shapes</b> are © OpenStreetMap contributors, under the <a href="https://www.openstreetmap.org/copyright">Open Database License</a>. We offer <a href="https://github.com/rathor21/dogleg-data/tree/main/site/nine-greens/data">our course files</a> under the same license.</li>
-          <li><b>Not connected with any golf course.</b> We name each course so you know where you are putting.</li>
-        </ul>
-        <h3>The surveys</h3>
-        <table class="data is-stack"><!-- slot:surveys --><thead><tr><th scope="col">Course</th><th scope="col" class="l">Survey</th><th scope="col">Flown</th></tr></thead>
-<tbody><tr><th scope="row">Augusta National</th><td data-label="Survey" class="l">GA Statewide 2018 B18 DRRA</td><td data-label="Flown">April 24, 2019</td></tr>
-<tr><th scope="row">Bethpage Black</th><td data-label="Survey" class="l">NY LongIsland A24</td><td data-label="Flown">April 16, 2024</td></tr>
-<tr><th scope="row">Blackwolf Run</th><td data-label="Survey" class="l">WI Oshkosh 3Rivers 2018 D19</td><td data-label="Flown">May 21, 2019</td></tr>
-<tr><th scope="row">Carlton Woods</th><td data-label="Survey" class="l">TX Houston B24</td><td data-label="Flown">January 31, 2025</td></tr>
-<tr><th scope="row">Cog Hill No. 4</th><td data-label="Survey" class="l">IL 4 County QL1 LiDAR 2016 B16</td><td data-label="Flown">July 5, 2017</td></tr>
-<tr><th scope="row">Hazeltine National</th><td data-label="Survey" class="l">MN CentralMissRiver B22</td><td data-label="Flown">May 17, 2023</td></tr>
-<tr><th scope="row">Medinah No. 3</th><td data-label="Survey" class="l">IL 4 County QL1 LiDAR 2016 B16</td><td data-label="Flown">July 5, 2017</td></tr>
-<tr><th scope="row">Memorial Park</th><td data-label="Survey" class="l">TX Houston B24</td><td data-label="Flown">January 31, 2025</td></tr>
-<tr><th scope="row">Oakmont</th><td data-label="Survey" class="l">PA 17County D24</td><td data-label="Flown">February 4, 2025</td></tr>
-<tr><th scope="row">The Country Club</th><td data-label="Survey" class="l">MA NE CMGP Sandy Z19 2013</td><td data-label="Flown">December 31, 2014</td></tr>
-<tr><th scope="row">The Quarry</th><td data-label="Survey" class="l">TX Central B2 2017</td><td data-label="Flown">March 14, 2017</td></tr>
-<tr><th scope="row">Torrey Pines North</th><td data-label="Survey" class="l">CA SanDiegoCo D24</td><td data-label="Flown">January 12, 2024</td></tr>
-<tr><th scope="row">Torrey Pines South</th><td data-label="Survey" class="l">CA SanDiegoCo D24</td><td data-label="Flown">January 12, 2024</td></tr>
-<tr><th scope="row">TPC Harding Park</th><td data-label="Survey" class="l">CA SanFrancisco B23</td><td data-label="Flown">April 20, 2023</td></tr>
-<tr><th scope="row">TPC Scottsdale Stadium</th><td data-label="Survey" class="l">AZ MaricopaPinal 2020 B20</td><td data-label="Flown">December 18, 2021</td></tr>
-<tr><th scope="row">Valhalla</th><td data-label="Survey" class="l">KY CentralEast A23</td><td data-label="Flown">February 22, 2024</td></tr>
-<tr><th scope="row">Whistling Straits</th><td data-label="Survey" class="l">WI Oshkosh 3Rivers 2018 D19</td><td data-label="Flown">May 21, 2019</td></tr></tbody><!-- /slot:surveys --></table>
-      </details>
-
-      <details class="fold needs-js" id="older" hidden><summary>Play an older nine</summary>
-        <p>Every nine since the first day is here. They are for fun: none of them counts toward your streak or your record.</p>
-        <div class="older" id="older-list"></div>
-      </details>
-
-      <details class="fold needs-js" id="tint-fold"><summary>Ball and flag colors</summary>
-        <p>A streak on today's nine opens a color. It stays yours after the streak ends, and it never changes the putt.</p>
-        <div class="tints" id="tints" role="group" aria-label="Ball and flag colors"></div>
-      </details>
-
-      <details class="fold" id="sources"><summary>Where the numbers come from</summary>
-        <h3>What a real handicap takes</h3>
-        <ul>
-          <li><b>The sum.</b> For each of our first eight distances and a 6-footer: 2 putts, less the one-putt rate, plus the three-putt rate. No source prints a full table for amateurs, so the total is modeled.</li>
-          <li><b>One-putts to 14 feet</b> come from our <a href="../make-putt/">make-putt odds</a>, a model fitted to Arccos averages (<a href="#s6">S6</a>).</li>
-          <li><b>One-putts from 15 feet.</b> 12 of 100 up to 24 feet, and 6 of 100 from 25 for every handicap up to 30, from one chart we read by eye (<a href="#s7">S7</a>). Shot Scope averages 11.8 and 7.5 there (<a href="#s8">S8</a>). No golfer gets a better rate from 15 to 24 feet than from 14, so the higher handicaps stay under 12.</li>
-          <li><b>Three-putts from 20 feet</b> come from Arccos for handicaps 1 to 5, 6 to 10 and 11 to 15 (<a href="#s11">S11</a>), with straight lines between them. It gives none past 15.</li>
-          <li><b>Three-putts from 14 feet in: 2 of 100,</b> an assumption. At 0 or 5 of 100 a 15 handicap's figure moves by a tenth or two.</li>
-          <li><b>Tour pros.</b> Mark Broadie's model of one-putts (<a href="#s1">S1</a>) and the PGA Tour's three-putts by distance (<a href="#s3">S3</a>).</li>
-        </ul>
-        <h3>The level</h3>
-        <ul>
-          <li><b>The scale is ours.</b> This game is easier than a real green, so no study sets it. The Major allows two putts more, since real golfers take about one more from its distances and it has no grid to count.</li>
-        </ul>
-        <h3>The golfer you putted like</h3>
-        <ul>
-          <li><b>The match is on handicap alone.</b> We match your level to a golfer with a handicap near it. It says nothing about how that golfer putts.</li>
-          <li><b>Tour pros carry no official handicap,</b> so theirs is an estimate. It comes from Golf Monthly or Handicap Tracker where one printed it. Otherwise it is ours: +5.4 for the average PGA Tour pro (<a href="#s43">S43</a>), plus the strokes DataGolf has the player better than that.</li>
-          <li><b>Handicaps change,</b> so a golfer may play off another number by now.</li>
-          <li><b>Not connected with any player</b> or event.</li>
-        </ul>
-        <h3>How the ball rolls</h3>
-        <ul>
-          <li><b>Friction and slope</b> follow our <a href="../putting-speed/">putting speed lab</a> and the physics in <a href="#s35">S35</a>. Green speed is Stimp 9, or 12 in The Major. Off the green, friction is three times as strong, our own choice.</li>
-          <li><b>In or out.</b> The ball drops when it crosses the hole slower than the hole can catch it: 1.63 m/s in the middle, less toward the edge (<a href="#s012">012 S7</a>). In today's nine and Famous putts the hole counts as 1.3 times as wide on putts up to 8 feet, and less so on longer ones. That is our own choice.</li>
-          <li><b>Hole locations</b> stay near the USGA's limit of 3% at Stimp 10 (<a href="#s33">S33</a>).</li>
-        </ul>
-        <h3>What it leaves out</h3>
-        <ul><li>Grain, wind, and how fast the green was on any day.</li></ul>
-        <h3>Sources</h3>
-        <p>S1 to S11 keep their numbers from make-putt odds, and 012 S7 from the putting speed lab.</p>
-        <ul>
-          <li id="s1"><b>S1.</b> M. Broadie, Assessing Golfer Performance on the PGA TOUR, Interfaces 42(2), 2012. <a href="https://business.columbia.edu/sites/default/files-efs/pubfiles/4996/assessing_golfer_performance.full.pdf">columbia.edu</a></li>
-          <li id="s3"><b>S3.</b> PGA Tour stats, three-putt avoidance by first-putt band, 2026 season. <a href="https://www.pgatour.com/stats/detail/069">pgatour.com</a></li>
-          <li id="s6"><b>S6.</b> Arccos, Get Your Putter Rolling This Season, 2024-02-15. <a href="https://eu.arccosgolf.com/blogs/community/get-your-putter-rolling-this-season">arccosgolf.com</a></li>
-          <li id="s7"><b>S7.</b> Golf Monthly, Arccos data on amateur putting, 2024-10-12. Chart read by us. <a href="https://www.golfmonthly.com/features/amateur-golfers-make-less-than-40-percent-of-putts-from-this-crucial-length-arccos-data-reveals-stark-putting-truths">golfmonthly.com</a></li>
-          <li id="s8"><b>S8.</b> Shot Scope, putting make percentages by handicap, updated 2025-03-17. <a href="https://shotscope.com/blog/practice-green/stats-and-data/putting-make-percentages-by-handicap-how-do-you-compare/">shotscope.com</a></li>
-          <li id="s11"><b>S11.</b> Arccos, Pros vs. Joes: Analyzing 3-Putts, 2017-11-09. <a href="https://ca.arccosgolf.com/blogs/community/pros-vs-joes-analyzing-3-putts">arccosgolf.com</a></li>
-          <li id="s33"><b>S33.</b> USGA Green Section Record, green speeds, slopes and hole locations, July-August 2008. <a href="https://gsr.lib.msu.edu/2000s/2008/080721.pdf">msu.edu</a></li>
-          <li id="s35"><b>S35.</b> R. D. Grober, The Geometry of Putting on a Planar Surface, arXiv:1106.1698. <a href="https://arxiv.org/pdf/1106.1698">arxiv.org</a></li>
-          <li id="s37"><b>S37.</b> U.S. Geological Survey, 3D Elevation Program, 1 m bare-earth heights, read 2026-12-29. <a href="https://www.usgs.gov/3d-elevation-program">usgs.gov</a></li>
-          <li id="s38"><b>S38.</b> OpenStreetMap, course shapes, par and hole lines, read 2026-12-29. <a href="https://www.openstreetmap.org/copyright">openstreetmap.org</a></li>
-          <li id="s43"><b>S43.</b> Lou Stagner's estimate of the average PGA Tour pro's handicap, +5.4, for 2016 to 2020, June 2020. <a href="https://thegolfnewsnet.com/ryan_ballengee/2020/06/11/do-pro-golfers-pga-tour-players-enter-scores-and-carry-a-handicap-what-is-it-119430/">thegolfnewsnet.com</a>, and <a href="https://golf.com/instruction/pro-golfer-handicap-index-score/">golf.com</a></li>
-          <li id="s44"><b>S44.</b> GOLF.com, what "one cup left" means, 2024-09-11. Two caddies and one teacher count from the edge of the hole, one teacher from the middle. <a href="https://golf.com/instruction/putting/one-cup-left-confusing-green-reading-guidance/">golf.com</a></li>
-          <li><b>Handicaps.</b> <a href="https://handicap-tracker.com/">Handicap Tracker</a>, Golf Monthly, GOLF.com, GolfMagic, National Club Golfer, Glenmuir, the USGA and the golfers themselves. Your result says which one. Tour ratings: <a href="https://datagolf.com/datagolf-rankings">DataGolf</a>.</li>
-          <li id="s012"><b>012 S7.</b> Hogan and Antali, Mechanics of the golf lip out, R. Soc. Open Sci. 12:250907, 2025. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12585879/">pmc.ncbi.nlm.nih.gov</a></li>
-        </ul>
-        <p><a href="https://github.com/rathor21/dogleg-data/tree/main/analysis/023-nine-greens">Source log, model and tests</a></p>
-      </details>
-
     </div>
-    <div class="share needs-js">
-      <button class="btn is-green" type="button" data-copy="link" data-secret="g">Copy link</button>
-      <button class="btn is-green" type="button" data-copy="cite">Copy citation</button>
-    </div>
+    <p class="after"><a class="see" href="how/">How it works</a></p>
   </div>
 </section>
 
@@ -719,7 +520,6 @@ greens.js is the model. The parts between "slot" comments come from scripts/seo/
   </div>
 </footer>
 
-<script type="module" src="../assets/js/today.js"></script>
 <script type="module" src="play.js" id="game-script"></script>
 </body>
 </html>
