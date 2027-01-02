@@ -163,7 +163,7 @@ add("after a round: each game with no score yet", async (is) => {
     await v.page.focus("#onward a");
     await v.page.evaluate(() => dispatchEvent(new StorageEvent("storage", { key: null }))); // as when the player comes back to the tab
     is(await v.page.evaluate(() => document.activeElement.matches("#onward a")), "the buttons are made again under the keyboard");
-    is(got.line.startsWith(`${list.length} of 3 played.`), `the line over the games says "${got.line}" after ${list.length}`);
+    is(got.line.startsWith(`${list.length} of 3 played today.`), `the line over the games says "${got.line}" after ${list.length}`);
     const card = await v.page.evaluate(() => { const top = (s) => document.querySelector(s).getBoundingClientRect().top; return { text: document.querySelector("#tomorrow").textContent, inOrder: top("#onward") < top("#tomorrow h2") && top("#tomorrow h2") < top("#more") }; });
     is((query ? /^Next up: \w/ : /^See you at \w/).test(card.text) && /Tomorrow, in .*\d (h|min)$/.test(card.text) && card.inOrder, `the card for tomorrow: ${JSON.stringify(card)}`);
     is(got.modes === want && got.inOrder, `"${query}" after ${list.map((e) => e.m)}: ${JSON.stringify(got)}, not ${want}`);
@@ -229,6 +229,29 @@ add("the ghost thumb: for a new player only, and gone at the first touch", async
       is(held === true, `it stays under a real thumb: ${held}`);
     }
     is.faults.push(...v.errors.filter((e) => !/setPointerCapture/.test(e))); // a made-up pointer cannot be captured
+    await v.close();
+  }
+});
+add("the result arrives in beats, moves nothing, ends at a tap and does not play again", async (is) => {
+  const begin = { rounds: { [`${NOW}:regular`]: roundOf("21222122", { rules: m.rulesFor(NOW).key }) } };
+  for (const [name, more, skip] of [["left alone", {}, false], ["tapped", {}, true], ["less motion", { still: true }, false]]) {
+    const v = await site.visitor({ day: NOW, kept: memoryOf(begin), ...more }), me = await player(m, v, { day: NOW, holes: [2, 1, 2, 2, 2, 1, 2, 2] });
+    await v.open(q());
+    while (!me.over()) { const { down } = await me.putt(); if (down) await v.page.waitForSelector("#next:not([hidden])", { timeout: 30000 }); else await me.onward(false); }
+    await sleep(800);
+    await v.page.evaluate(() => { const beats = (window.__beats = []), from = performance.now(); document.getElementById("next").addEventListener("click", () => { const look = () => { beats.push({ at: performance.now() - from, on: document.getElementById("result").matches(".is-revealing"), at_: ["share", "level", "onward", "prize", "more"].map((id) => document.getElementById(id).offsetTop).join() }); requestAnimationFrame(look); }; look(); }); });
+    await v.press("#next");
+    await v.until(["over"]);
+    if (skip) { await sleep(400); await v.page.evaluate(() => document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))); }
+    await sleep(skip ? 200 : 3400);
+    const beats = (await v.page.evaluate(() => window.__beats)).filter((b) => b.at_ !== "0,0,0,0,0"), on = beats.filter((b) => b.on), long = on.length ? on.at(-1).at - on[0].at : 0;
+    is(more.still ? !on.length : skip ? on.length && long < 1500 : long > 1500 && long < 3000, `${name}: it ran ${Math.round(long)} ms`);
+    is(!beats.at(-1).on, `${name}: it is still on`);
+    is(new Set(beats.map((b) => b.at_)).size === 1, `${name}: the parts moved: ${[...new Set(beats.map((b) => b.at_))].join(" then ")}`);
+    await me.result();
+    await v.open(q());
+    is(!(await v.page.$("#result.is-revealing")), `${name}: a reload plays it again`);
+    is.faults.push(...me.faults, ...v.errors);
     await v.close();
   }
 });
