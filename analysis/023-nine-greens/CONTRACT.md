@@ -491,6 +491,16 @@ The spec's "Page outline", "How a round goes" and "The result" stand. The gate a
 
 What the page must say: the slopes are an estimate from a survey with 1 m steps; the hole locations are ours; the ground is drawn 2.5 times steeper; what is sent, beside the rank, with the switch; the credits and the license link; "Not connected with any golf course." What it must never say: which golfers a level can match, how a famous putt breaks before the player hits it, that the game measures real putting, what the reader's handicap is ("your handicap is 12", "you are a 12"), that the scale comes from data on golfers, that a rank is data on real golf, or what a putt plays like. In play the rise reads "Uphill 3 in", "Downhill 4 in", or "Level with the cup". Practice may say where to pull the dot and why.
 
+## Proposed amendment: the moment at the hole (2027-01-02, #300)
+
+Proposed by the conductor with the change. It holds once the evaluator accepts it.
+
+- A path is close when the ball passes within one cup, 0.108 m, of the edge of the hole. `nearing()` in `rolling.js` decides it from the path alone.
+- Up to the rim, a close path marked as in and the same path marked as out give the same frames at the same speed, in both views, and the same 3D camera.
+- A miss wider than that plays in real time with no cut, as before.
+- A close miss takes at most 0.7 seconds longer than its real time.
+- The word for a close miss is "So close" in every game, with reduced motion too. The line of help, the putts and the saved card do not change.
+
 ## Hard checks at the gate
 
 Every check in the evaluator charter, plus the list above, the judge bar of 0.70 on `eval/nine-greens/cases.json`, `node eval/nine-greens/players.mjs` against the targets above, `node eval/nine-greens/play.mjs`, and no change to a file of a shipped tool beyond the one link each from 012, 015 and 017. The gate may use more than one run.

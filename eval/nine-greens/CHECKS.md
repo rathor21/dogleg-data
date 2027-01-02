@@ -54,6 +54,8 @@ At phone size with the processor slowed 4 times, five rolls ran at a median of 6
 | pull.test: room at 14 and 25 ft, called off, Escape, reach of every putt | the target, a pull with no way out, a putt no thumb can reach | old page: no `pullAim`, no `onCancel` |
 | cups.test: each word at each edge, both sides, away | a wrong word, a flipped side, "good" for a far miss | old page: no `cups.js`. A draft of `moveWords(null)` said "good" and was caught |
 | cups.test: no help gives the aim away | the hint Sunny took out | the older page's own words, inside the test |
+| rolling.test: in and out look the same up to the rim, both views and the 3D camera | a picture that gives the end away | `nearing()` made to answer for holed putts alone, which is what main did |
+| rolling.test: a wide miss in real time, a close one 0.7 s longer at most, one cut and one way back in 2D | slow motion on every putt, a view left at the cup | old page: no `nearing` |
 | sound.test: silent until a tap, no node on each frame | audio set up on load, a leak in the roll | old page: no `sound.js` |
 | memory.test: settings, the rules a round keeps | a forgotten switch, a half-played round that changes its rules | old page: undefined |
 | test_contract_parity: rolls and levels under each row | Python and JavaScript apart on the new rules | old page: no `RULES` |

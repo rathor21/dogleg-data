@@ -9,16 +9,17 @@ import { test } from "node:test";
 import { behindBall, project } from "../camera.js";
 import { surfaceOf } from "../gl/ground.js";
 import { follow, freshCam, glide, planGlide, planRoll, poleGap } from "../gl/camera.js";
+import { nearing, watch } from "../rolling.js";
 import { DT, FT, STIMP, decodeNine, roll, solve } from "../greens.js";
 
-const DATA = new URL("../data/", import.meta.url), EVERY = 4, FRAME = 1 / 60 / DT; // one putt in four, sixty frames a second
+const DATA = new URL("../data/", import.meta.url), EVERY = 4; // one putt in four, sixty frames a second
 const files = readdirSync(DATA).filter((f) => !["days.json", "famous.json"].includes(f));
 const nines = await Promise.all(files.map((f) => decodeNine(JSON.parse(readFileSync(new URL(f, DATA), "utf8")))));
 const every = nines.flatMap(({ holes }, n) => holes.flatMap((hole) => Object.entries(hole.putts).map(([mode, { ball, hole: cup }]) => (
   { name: `${files[n]} ${hole.number} ${mode}`, hole, ball, cup, stimp: STIMP[mode] ?? 10, ft: Math.hypot(cup[0] - ball[0], cup[1] - ball[1]) / FT }))));
 const putts = every.filter((p, k) => k % EVERY === 0 || p.ft < 4.3 || p.ft > 44);
 // How hard and how far off, beside the putt that goes in.
-const KINDS = { holed: [1, 0], short: [0.72, 0], long: [1.35, 0], wide: [1.05, 5], tapped: [0.3, 2], "too hard": [1.68, 6], wild: [1.4, 40] };
+const KINDS = { holed: [1, 0], short: [0.72, 0], long: [1.35, 0], wide: [1.05, 5], "by the edge": [1.06, 1.1], tapped: [0.3, 2], "too hard": [1.68, 6], wild: [1.4, 40] };
 const [W, H] = [358, 398];
 
 const rolls = Object.fromEntries(Object.entries(KINDS).map(([kind, [pace, deg]]) => [kind, putts.flatMap((p) => {
@@ -27,11 +28,22 @@ const rolls = Object.fromEntries(Object.entries(KINDS).map(([kind, [pace, deg]])
   const a = Math.atan2(v[1], v[0]) + deg * Math.PI / 180, s = Math.hypot(...v) * pace, r = roll(p.hole, p.ball, [s * Math.cos(a), s * Math.sin(a)], p.cup, p.stimp);
   const path = r.path.map((q) => [q[1], q[2]]), from = behindBall(p.hole, p.ball, p.cup, W, H);
   const ground = surfaceOf(p.hole);
-  return [{ ...p, r, path, from, ground, plan: planRoll({ ground, cup: p.cup, path, holed: r.holed, from }) }];
+  return [{ ...p, r, path, from, ground, plan: planRoll({ ground, cup: p.cup, path, holed: r.holed, lip: nearing(path, p.cup)?.lip, from }) }];
 })]));
-function* frames({ plan, path }) {
-  const cam = freshCam(), n = path.length - 1;
-  for (let q = 0; q <= n; q += FRAME) yield [follow(plan, q, 0, cam), path[Math.floor(q)], q];
+/** The step of the path in each frame, at the speed the page shows it: a close putt plays its last stretch slower. */
+function stepsOf({ path, r, cup }) {
+  const steps = [];
+  let now = 0, next = null, over = false;
+  watch({
+    scene: { glides: true, draw: (f) => { if (f.phase === "roll") steps.push(f.step); } }, path, holed: r.holed, cup, look() {}, alive: () => true, next: (fn) => { next = fn; },
+    over: () => { over = true; }, clock: { now: () => now, wait: (fn) => fn(), buzz() {} },
+  });
+  for (; !over; now += 1000 / 60) next(now);
+  return steps;
+}
+function* frames(p) {
+  const cam = freshCam();
+  for (const q of (p.steps ??= stepsOf(p))) yield [follow(p.plan, q, 0, cam), p.path[Math.floor(q)], q];
 }
 const angle = (a, b) => Math.acos(Math.min(1, a.reduce((s, v, i) => s + v * b[i], 0))) * 180 / Math.PI;
 
@@ -79,10 +91,10 @@ for (const [kind, all] of Object.entries(rolls)) {
 
 test("the end of a miss shows the ball and the cup", () => {
   let some = 0;
-  for (const kind of ["short", "long", "wide", "tapped"]) for (const { name, r, plan, cup, ground } of rolls[kind]) {
-    if (r.holed || Math.hypot(r.end[0] - cup[0], r.end[1] - cup[1]) > 3.5 || plan.n * DT < 1.5) continue;
+  for (const kind of ["short", "long", "wide", "by the edge", "tapped"]) for (const { name, r, path, plan, cup, ground } of rolls[kind]) {
+    if (r.holed || Math.hypot(r.end[0] - cup[0], r.end[1] - cup[1]) > 3.5 || path.length * DT < 1.5) continue;
     some++;
-    const cam = { ...follow(plan, plan.n, 0, freshCam()), W, H };
+    const cam = { ...follow(plan, path.length - 1, 0, freshCam()), W, H };
     for (const spot of [r.end, cup]) {
       const [x, y] = project(cam, ...spot, ground(...spot), 0.05);
       assert.ok(x > 0 && x < W && y > 0 && y < H, `${name}, ${kind}: at ${x.toFixed(0)}, ${y.toFixed(0)}`);
@@ -99,9 +111,9 @@ test("the ball is never giant", () => {
 });
 
 test("after a miss it turns back to the aiming view, over the ground, and ends on it to the last digit", () => {
-  for (const all of Object.values(rolls)) for (const { name, r, plan, hole, cup, ground } of all) {
+  for (const all of Object.values(rolls)) for (const { name, r, path, plan, hole, cup, ground } of all) {
     if (r.holed || Math.hypot(r.lie[0] - cup[0], r.lie[1] - cup[1]) < 0.3) continue;
-    const from = follow(plan, plan.n, 0, freshCam()), to = behindBall(hole, r.lie, cup, W, H), way = planGlide({ ground, ball: r.lie, from, to }), first = glide(way, 0, freshCam());
+    const from = follow(plan, path.length - 1, 0, freshCam()), to = behindBall(hole, r.lie, cup, W, H), way = planGlide({ ground, ball: r.lie, from, to }), first = glide(way, 0, freshCam());
     assert.ok(way.ms < 1200);
     assert.ok(Math.hypot(...first.eye.map((v, i) => v - from.eye[i])) < 0.35, `${name}: jumps at the start`);
     for (let t = 0; t < 1; t += 0.05) {

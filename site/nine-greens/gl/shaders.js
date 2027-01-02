@@ -37,7 +37,7 @@ vec3 finish(vec3 c, float dist) {
 }
 `;
 
-// ---------------------------------------------------------------- the ground
+// ------------------------ the ground
 
 export const GROUND_V = `${HEAD}${PLACE}
 layout(location = 0) in vec3 aP; layout(location = 1) in vec2 aG;
@@ -129,7 +129,7 @@ void main() {
   o = vec4(finish(c, dist), 1.);
 }`;
 
-// ---------------------------------------------------------------- the sky, with a line of far trees
+// ------------------------ the sky, with a line of far trees
 
 export const SKY_V = `${HEAD}
 out vec2 vN;
@@ -154,7 +154,7 @@ void main() {
   o = vec4(finish(c, 0.), 1.);
 }`;
 
-// ---------------------------------------------------------------- trees: pictures that turn to the eye
+// ------------------------ trees: pictures that turn to the eye
 
 export const TREE_V = `${HEAD}${PLACE}
 layout(location = 0) in vec4 aT; layout(location = 1) in float aS; // place, height, and which picture
@@ -172,7 +172,7 @@ void main() {
   o = vec4(finish(c * (amb.rgb + key.rgb * mix(.8, .10, sun.w)), vD) * t.a, t.a);
 }`;
 
-// ---------------------------------------------------------------- the cup: a flat patch on the ground, with the hole worked out behind it
+// ------------------------ the cup: a flat patch on the ground, with the hole worked out behind it
 
 export const CUP_V = `${HEAD}${PLACE}
 out vec3 vP; uniform vec2 uTilt;
@@ -199,7 +199,7 @@ void main() {
   o = vec4(finish(c, dist), 1. - ss(R + rim - aw, R + rim + aw, r));
 }`;
 
-// ---------------------------------------------------------------- the ball: a ray against a sphere
+// ------------------------ the ball: a ray against a sphere
 
 export const BALL_V = `${HEAD}${PLACE}
 out vec3 vP;
@@ -230,7 +230,7 @@ void main() {
   o = vec4(finish(c, far), a);
 }`;
 
-// ---------------------------------------------------------------- the pole and the flag
+// ------------------------ the pole and the flag
 
 export const FLAG_V = `${HEAD}${PLACE}
 layout(location = 0) in vec3 aU; // across, up, and 1 for the cloth
@@ -262,7 +262,7 @@ void main() {
   o = vec4(finish(c, dist), a * wind.w); if (o.a < .01) discard;
 }`;
 
-// ---------------------------------------------------------------- lines that lie on the ground
+// ------------------------ lines that lie on the ground
 
 export const LINE_V = `${HEAD}${PLACE}
 layout(location = 0) in vec4 aP; layout(location = 1) in vec3 aN; // a spot, meters along the line, the way across, and which side
@@ -281,7 +281,7 @@ void main() {
   o = vec4(uInk.rgb, uInk.a * a);
 }`;
 
-// ---------------------------------------------------------------- textures, each drawn once
+// ------------------------ textures, each drawn once
 
 const FILL_V = `#version 300 es
 precision highp float; out vec2 v;

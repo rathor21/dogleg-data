@@ -235,3 +235,13 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 - A story of an invitation carries the player's own round. A group's link shows names and lets anyone in, as with Copy link at the foot of the page.
 - `copy()` in `dd.js` put its old-browser field behind an open dialog, where it cannot be selected, so a copy inside another app's browser would fail. The field goes in the dialog now.
 - Checked by the share, group and Sudden Death scripts in `scripts/design/`. Not verified: a real phone. Whether each app opens, and what Instagram and Facebook offer for the picture, needs a hand on an iPhone and an Android.
+
+## The moment at the hole, 2027-01-02
+
+- Conductor, #300. `rolling.js` asked `if (holed)` before it closed in, so the picture told the end 0.8 seconds early. Now `nearing()` asks how close the path comes, and no frame before the rim depends on whether the ball drops.
+- **Slow balls.** Half speed for all would add over a second to a ball that dies at the hole. So the slow part adds 0.36 seconds at most on the way to the rim. A dying ball that drops is slowed less than it was.
+- **The 3D camera** has a second leg for a close miss: over the rim, then back to a picture of ball and cup. Both are planned at release. A first version chased the ball past the flagpole, and jerked. A ball too quick to drop starts its slide over the rim sooner, or the view turned 206 degrees a second.
+- **Room in `gl/`.** The camera needed about 500 bytes and there were 2. Helpers that stood in two or three files are shared now, a cache of the ground level is gone (the ground is worked out once and handed on), and some comments are shorter. 111 bytes are left.
+- `gl-camera.test.mjs` now measures at the speed the page shows. Its limits stand, and it has a new kind of putt, by the edge.
+- To see it: `bench.strip(file, index, { slides: true, pace: 1.1 })` films the first line that stays out.
+- Not verified: a real phone, and whether players like it. Watch for "every putt seems to lip out".

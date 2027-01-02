@@ -253,13 +253,15 @@ async function flat(file, index) {
 }
 
 /** Rolls a putt as the player pulled it: `turn` radians off the line that goes in, `pace` times as far. Stops the clock at each share in `at` and gives the whole picture. */
-async function strip(file, index, { edge = false, turn = 0, pace = 1, at = [0, 0.1, 0.25, 0.4, 0.6, 0.8, 0.92, 1, 1.1] } = {}) {
+async function strip(file, index, { edge = false, slides = false, turn = 0, pace = 1, at = [0, 0.1, 0.25, 0.4, 0.6, 0.8, 0.92, 1, 1.1] } = {}) {
   const p = (await holesOf(file))[index], { stimp, cup: wide } = rulesOf(p), tint = (await import("./record.js")).TINTS[0];
+  if (T === null) { scene.resize(); takeClock(); }
   show(p, { tint });
   for (let n = 0; n < 4; n++) tick();
   const both = Object.assign(document.createElement("canvas"), { width: W, height: H }), c = both.getContext("2d"), shot = () => { if (deep()) c.drawImage(deep(), 0, 0, W, H); c.drawImage(view, 0, 0, W, H); return both.toDataURL("image/jpeg", 0.9); };
   const v = G.solve(p.hole, p.ball, p.cup, stimp, wide), k = Math.sqrt(pace), hit = (t) => { const a = Math.cos(t), b = Math.sin(t); return G.roll(p.hole, p.ball, [(v[0] * a - v[1] * b) * k, (v[0] * b + v[1] * a) * k], p.cup, stimp, wide); };
   if (edge) while (hit(turn + 0.0005).holed) turn += 0.0005; // the widest line that still drops
+  if (slides) while (hit(turn).holed) turn += 0.0005; // and the first one that does not
   const r = hit(turn), path = r.path.map((q) => [q[1], q[2]]), out = [], began = T, ms = path.length * G.DT * 1000;
   let done = false;
   watch({ scene, path, holed: r.holed, cup: p.cup, look: (way) => scene.show({ ...p, major: p.mode === "major", plain: false, tint, unit: "cups", rules: rulesOf(p), toward: way }), alive: () => !done, next: (fn) => requestAnimationFrame(fn), over: () => { done = true; } });

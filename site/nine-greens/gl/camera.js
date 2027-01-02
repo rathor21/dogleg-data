@@ -1,25 +1,28 @@
-// Where the 3D view stands while a putt rolls. A plan is worked out once, at release, from the path of the ball. After that the
-// camera is a function of the step along that path. No clock, no DOM and no GPU in here, so every kind of putt can be tested in node.
+// Where the 3D view stands while a putt rolls. A plan is worked out once, at release, from the path of the ball. Then the camera is
+// a function of the step along it. No clock, DOM or GPU in here, so node can test every kind of putt.
 //
 // Four spots, blended by how far the putt has come:
-//   aim    the view the player aimed from, to the last digit
+//   aim    where the player aimed from, to the last digit
 //   chase  low behind the ball, off to one side of the bend and over to the other
-//   drop   over the lip, looking into the cup (a putt that goes in)
+//   lip    over the cup, looking in (a putt that comes close)
 //   stop   the ball and the cup in one picture (a putt that stays out)
+// A close putt that stays out goes on from the lip to the stop.
 import { DT } from "../greens.js";
 
-const KEYS = 121; // spots worked out along the path
+const MOST_IN = 1.6; // m/s: about the quickest a ball can drop
+const KEYS = 121, SPAN = 13; // spots worked out along the path, and steps between them on the way from the lip
 const UP = 0.46, AHEAD = 1.05, AWAY = 2.15, SWING = 0.16; // the chase: meters over the ball, from the ball to the spot it looks at, from there to the eye. And radians to the side
 const SHORT = 1.4, LONG = 4; // meters: a putt this short has no chase, one this long has all of it
 const LIP_FROM = 1.7, STOP_FROM = 2.4; // meters left to roll when the slide over the lip begins, and the move to the picture of a miss
 const LIP = { up: 0.6, down: 1.05, zoom: 1.2 }; // meters over the cup, radians down, and how much closer the lens is
 const NEAR_CUP = 4, FAR_OUT = 5.5, STOP_DOWN = 0.5; // meters: up to the first the cup is in the picture of a miss, past the second the ball is alone. And radians down
+const OUT_S = 0.9; // from the lip to the picture of a miss
 const CLEAR = 0.3; // the eye stays this far over the ground
 const TURN = 2 * Math.PI, MOST_TURN = 1.3; // radians. The view never turns farther from where the player aimed
 const POLE = 0.4; // and this far from the flagpole
 const GLIDE_MS = 520, TURN_MS = 600; // back to the aiming view, and more for a half turn
 
-const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const ease = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 const seg = (v, a, b) => ease(clamp((v - a) / (b - a)));
 const mix = (a, b, t) => a + (b - a) * t;
@@ -81,7 +84,7 @@ function smooth(v, reach) {
   });
 }
 
-/** The way a view faces as its angle, how far it looks down, the spot it turns around and how far that is. Blending these never flips the view. */
+/** The way a view faces as its angle, how far it looks down, the spot it turns around and how far that is. A blend of two never flips the view. */
 function poseOf(cam, spot) {
   const away = Math.max(0.6, spot.reduce((s, v, i) => s + (v - cam.eye[i]) * cam.f[i], 0)); // how deep the spot is in the picture
   return [...cam.eye.map((v, i) => v + cam.f[i] * away), Math.atan2(cam.f[1], cam.f[0]), Math.asin(cam.f[2]), away, cam.k];
@@ -99,9 +102,9 @@ function stopPose(ground, [x, y], cup, yaw, both, { k, W, H }) {
 }
 
 /** Over the lip, `left` meters before the ball gets there: the eye closes in on the ball and the look down steepens. */
-function lipPose(ground, cup, yaw, left, k) {
-  const near = clamp(left * left / (left + 0.25) / LIP_FROM), down = mix(LIP.down, 0.3, near * (2 - near)), up = mix(LIP.up, UP, near);
-  const eye = left * left / (left + 0.06) + mix(LIP.up / Math.tan(LIP.down), AWAY - AHEAD, near), at = eye - up / Math.tan(down); // meters before the cup.
+function lipPose(ground, cup, yaw, left, k, fast) {
+  const near = clamp(left * left / (left + 0.25) / LIP_FROM / fast), down = mix(LIP.down, 0.3, near * (2 - near)), up = mix(LIP.up, UP, near);
+  const eye = left * left / (left + 0.06 * fast * fast) + mix(LIP.up / Math.tan(LIP.down), AWAY - AHEAD, near), at = eye - up / Math.tan(down); // meters before the cup.
   const x = cup[0] - Math.cos(yaw) * at, y = cup[1] - Math.sin(yaw) * at;
   return [x, y, ground(...cup), yaw, -down, up / Math.sin(down), k * mix(LIP.zoom, 1, near)];
 }
@@ -112,7 +115,7 @@ function spotOn(path, q) {
   return [mix(path[i][0], path[i + 1][0], t), mix(path[i][1], path[i + 1][1], t)];
 }
 
-/** The way the ball heads at each step, as an angle, over a second or so. A ball that rolls back down a slope does not turn the view around. */
+/** The way the ball heads at each step, as an angle, over a second or so. A ball that rolls back does not turn the view around. */
 function headings(path, steps, start) {
   let turn = 0;
   const turns = steps.map((q) => {
@@ -124,42 +127,47 @@ function headings(path, steps, start) {
 }
 
 /**
- * The camera for one putt. `ground` gives the height of a spot as drawn, `path` is the ball's spots, one each DT, and `from` the camera the
- * player aimed with.
- * Returns { n, keys } for `follow()`.
+ * The camera for one putt, for `follow()`. `ground` gives the height of a spot as drawn, `path` the ball's spots, one each DT, `from` the camera
+ * the player aimed with. `lip` is the step at which a close putt is at the rim: up to it a putt that drops gets the same plan.
  */
-export function planRoll({ ground, cup, path, holed, from }) {
-  const n = path.length - 1, seconds = n * DT, spot = (q) => spotOn(path, q);
+export function planRoll({ lip, holed, ...o }) {
+  if (!lip) return leg(o);
+  const first = leg({ ...o, path: o.path.slice(0, lip + 1), close: true }), { n } = first;
+  if (!holed && o.path[n + 1]) first.then = leg({ ...o, path: o.path.slice(n), from: follow(first, n, 0, freshCam()), aimed: o.from });
+  return first;
+}
+function leg({ ground, cup, path, close, from, aimed }) {
+  const n = path.length - 1, seconds = n * DT, lens = aimed ?? from, many = aimed ? Math.ceil(n / SPAN) + 1 : KEYS, spot = (q) => spotOn(path, q);
   const far = new Float64Array(n + 1); // meters rolled
   for (let j = 1; j <= n; j++) far[j] = far[j - 1] + Math.hypot(path[j][0] - path[j - 1][0], path[j][1] - path[j - 1][1]);
-  if (holed) far[n] = far[n - 1]; // the last step is the ball let into the cup
-  const total = far[n], chase = clamp((total - SHORT) / (LONG - SHORT)), steps = Array.from({ length: KEYS }, (_, i) => i / (KEYS - 1) * n);
+  const total = far[n] || 1e-9, chase = clamp((total - SHORT) / (LONG - SHORT)), steps = Array.from({ length: many }, (_, i) => i / (many - 1) * n);
 
-  const aim = poseOf(from, [...path[0], ground(...path[0])]), yaws = headings(path, steps, aim[3]), last = yaws[KEYS - 1];
+  const aim = poseOf(from, [...path[0], ground(...path[0])]), yaws = headings(path, steps, aim[3]), last = yaws[many - 1];
   const swing = SWING * Math.tanh(round(last - yaws[0]) * 4), into = [Math.cos(last), Math.sin(last)];
   const both = 0.5 * seg(Math.hypot(path[n][0] - cup[0], path[n][1] - cup[1]), FAR_OUT, NEAR_CUP);
   const goes = Math.min(1.5, Math.max(0.55, seconds * 0.36)); // seconds from the aiming view to the chase
-  const moved = holed ? 1 : seg(seconds, 0.2, 1.5); // a ball that is tapped a foot leaves the view about where it was
+  const fast = Math.max(1, (total - far[n - 1]) / DT / MOST_IN); // a ball too quick to drop gets a longer slide
+  const moved = close ? 1 : seg(seconds, 0.2, 1.5); // a ball that is tapped a foot leaves the view about where it was
 
-  const cols = Array.from({ length: 7 }, () => new Array(KEYS)); // the eye, the spot it looks at, the lens
+  const cols = Array.from({ length: 7 }, () => new Array(many)); // the eye, the spot it looks at, the lens
   steps.forEach((q, i) => {
     const [bx, by] = spot(q), bz = ground(bx, by), yaw = yaws[i], left = total - mix(far[Math.floor(q)], far[Math.ceil(q)], q % 1);
     const tx = bx + Math.cos(yaw) * AHEAD, ty = by + Math.sin(yaw) * AHEAD, tz = mix(bz, ground(tx, ty), 0.6);
-    const chased = [tx, ty, tz, yaw + swing * mix(1, -1, ease(q / n)), -Math.asin(clamp((bz + UP - tz) / AWAY, -0.1, 0.5)), AWAY, from.k];
-    const go = seg(q * DT, 0, goes) * chase, done = seg(1 - left / Math.min(holed ? LIP_FROM : STOP_FROM, total * 0.92), 0, 1) * moved, goal = holed ? lipPose(ground, cup, last, left, from.k) : stopPose(ground, spot(q), cup, last, both, from);
+    const chased = [tx, ty, tz, yaw + swing * mix(1, -1, ease(q / n)), -Math.asin(clamp((bz + UP - tz) / AWAY, -0.1, 0.5)), AWAY, lens.k];
+    const go = aimed ? 0 : seg(q * DT, 0, goes) * chase, done = (aimed ? seg(q * DT, 0, OUT_S) : seg(1 - left / Math.min(close ? LIP_FROM * fast : STOP_FROM, total * 0.92), 0, 1)) * moved, goal = close ? lipPose(ground, cup, last, left, lens.k, fast) : stopPose(ground, spot(q), cup, last, both, lens);
     const pose = aim.map((v, j) => mix(mix(v, chased[j], go), goal[j], done));
     [...eyeOf(pose), pose[0], pose[1], pose[2], pose[6]].forEach((v, j) => { cols[j][i] = v; });
   });
 
-  if (!holed) passPole(cols, cup, into);
-  // Over every hump, and never lower than a hand over the grass. The first moments stay as they are: the aiming view is clear.
+  if (!close) passPole(cols, cup, into, aimed && ease);
+  // Over every hump, and never lower than a hand over the grass. The aiming view is clear as it is.
   const lift = smoothOver(steps.map((q, i) => rise(ground, cols[0][i], cols[1][i], cols[2][i], ...spot(q), ground(...spot(q)) + 0.03)), 6);
   lift.forEach((v, i) => { cols[2][i] += v * seg(steps[i] * DT, 0, 0.25); });
   return { n, keys: cols.map((c) => Float64Array.from(c)) };
 }
 
 /** Moves the eye aside where its way would run into the flagpole. */
-function passPole(cols, cup, way) {
+function passPole(cols, cup, way, soft = (t) => t) {
   const away = cols[0].map((x, i) => [x - cup[0], cols[1][i] - cup[1]]), across = away.map(([x, y]) => x * way[1] - y * way[0]);
   const nearest = away.reduce((best, p, i) => (Math.hypot(...p) < Math.hypot(...away[best]) ? i : best), 0), side = across[nearest] < 0 ? -1 : 1;
   const push = smoothOver(away.map(([x, y], i) => {
@@ -167,7 +175,7 @@ function passPole(cols, cup, way) {
     return room > 0 ? Math.max(0, Math.sqrt(room) - across[i] * side) : 0;
   }), 9);
   push.forEach((v, i) => {
-    const w = v * side * Math.min(1, i / 9);
+    const w = v * side * soft(Math.min(1, i / 9));
     cols[0][i] += way[1] * w;
     cols[1][i] -= way[0] * w;
   });
@@ -180,8 +188,9 @@ function curve(c, x) {
 }
 
 /** The camera at step `q` of the path. `fall` is 0 to 1 while the ball drops, and leans in a little. */
-export function follow({ n, keys }, q, fall, cam) {
-  const x = clamp(q / n) * (KEYS - 1), lean = 0.06 * ease(clamp(fall)), tx = curve(keys[3], x), ty = curve(keys[4], x), tz = curve(keys[5], x);
+export function follow({ n, keys, then }, q, fall, cam) {
+  if (then && q > n) return follow(then, q - n, fall, cam);
+  const x = clamp(q / n) * (keys[0].length - 1), lean = 0.06 * ease(clamp(fall)), tx = curve(keys[3], x), ty = curve(keys[4], x), tz = curve(keys[5], x);
   return aimAt(cam, mix(curve(keys[0], x), tx, lean), mix(curve(keys[1], x), ty, lean), mix(curve(keys[2], x), tz, lean), tx, ty, tz, curve(keys[6], x));
 }
 

@@ -15,7 +15,7 @@ import { KEY, MOST, freshRound, openMemory, rankOf } from "./memory.js";
 import { showOlder } from "./older.js";
 import { listen } from "./pull.js";
 import { HOLES, missFeet, newBest } from "./record.js";
-import { PACE_ZOOM, watch } from "./rolling.js";
+import { PACE_ZOOM, nearing, watch } from "./rolling.js";
 import { showRun, wireRun } from "./run.js";
 import { createScene } from "./scene.js";
 import { extraOf, sendRound } from "./service.js";
@@ -362,7 +362,7 @@ function settle({ r, path, strokes, lie, left, gimme, picked, stop, side, marks,
   const rest = { phase, at: r.end, trail: path, right: helped ? best.path : null, holed: r.holed };
   if (r.holed && strokes === 1) sound.onePutt(still.matches ? 0.8 : 0);
   const matched = r.holed && strokes === 1 && hole.famous;
-  call(matched ? V.beside(matched, 1).replace(". ", ".\n") : V.call({ holed: r.holed, gimme, first: strokes === 1, short: stop.y < 0, left, ft, side: helped && side }));
+  call(matched ? V.beside(matched, 1).replace(". ", ".\n") : V.call({ holed: r.holed, close: nearing(path, cup), gimme, first: strokes === 1, short: stop.y < 0, left, ft, side: helped && side }));
   scene.draw(r.holed && !still.matches ? undefined : { ...rest, zoom: still.matches ? 1 : 1 + PACE_ZOOM, focus: r.end });
   const ends = matched && ninth(), more = strokes === 1 ? showTheirs(rest, matched ? 3000 : THEIRS_MS, !ends) : 0; // the fireworks keep the view
   if (ends) finale.fireworks({ box: $("play"), flag: memory.tint().flag, hole });
@@ -436,7 +436,7 @@ function settleRun({ r, path, left, ft, stop, side, last, said, best }) {
     if (big) sound.onePutt(still.matches ? 0.8 : 0);
     if (big && !still.matches) burst(memory.tint().flag);
   } else {
-    call(V.call({ holed: false, gimme: 0, first: true, short: stop.y < 0, left, ft, side }));
+    call(V.call({ holed: false, close: nearing(path, cup), gimme: 0, first: true, short: stop.y < 0, left, ft, side }));
     lastMiss = said;
     say(`${V.away(left)} away. ${said}`);
   }

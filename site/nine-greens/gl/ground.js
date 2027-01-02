@@ -1,7 +1,7 @@
 // The shape of a green as numbers for the GPU: the survey as triangles, the land past its edge, and what lies where.
 // Plain arrays in, plain arrays out. No GPU and no canvas in here.
 //
-// The survey is a grid with half a meter to a step. Between its points the game reads heights in straight lines, so each square is a
+// The survey is a grid of half a meter. Between its points the game reads heights in straight lines, so each square is a
 // slightly twisted sheet. On the green each square is cut into four triangles that meet in its middle, which follow the sheet to a
 // few millimeters. Other squares are two. The sides of a square are the same line in both cuts, so no gap can open between them.
 import { height } from "../greens.js";
@@ -15,7 +15,11 @@ export const MASK = 512; // points to a side
 const FAR_BOX = 170; // meters from the middle of the green to the side of the far mask
 
 const mix = (a, b, t) => a + (b - a) * t;
-const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+export const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+
+/** The survey on the ground: [x0, y0, x1, y1], meters. */
+const boxOf = ({ x0, y0, nx, ny, step }) => [x0, y0, x0 + (nx - 1) * step, y0 + (ny - 1) * step];
+const middleOf = ([x0, y0, x1, y1]) => [(x0 + x1) / 2, (y0 + y1) / 2];
 
 /** Lowest and highest point of the green, meters. */
 export function levelsOf(hole) {
@@ -52,7 +56,7 @@ export function surveyMesh(hole) {
   const isGreen = (cell) => Boolean(on[cell]?.some(([id]) => id === green));
   let fans = 0;
   for (let c = 0; c < cells; c++) if (isGreen(c)) fans++;
-  const list = pointList(nx * ny + fans), index = new Uint16Array(((cells - fans) * 2 + fans * 4) * 3), slopes = new Float32Array(nx * ny * 2);
+  const list = pointList(nx * ny + fans), index = new Uint16Array((cells + fans) * 6), slopes = new Float32Array(nx * ny * 2);
   const at = (i, j) => mm[Math.max(0, Math.min(ny - 1, j)) * nx + Math.max(0, Math.min(nx - 1, i))] / 1000;
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
     const k = j * nx + i, gx = at(i + 1, j) - at(i - 1, j), gy = at(i, j + 1) - at(i, j - 1); // across one meter, as the game reads a slope
@@ -79,35 +83,31 @@ export function surveyMesh(hole) {
   return { points: list.data, index };
 }
 
-const levels = new WeakMap();
 /** The mean height of the edge of the survey, as drawn. The land runs out to it. */
 function levelAround({ z_mm: mm, nx, ny }) {
-  if (!levels.has(mm)) {
-    let sum = 0;
-    for (let i = 0; i < nx; i++) sum += mm[i] + mm[(ny - 1) * nx + i];
-    for (let j = 0; j < ny; j++) sum += mm[j * nx] + mm[j * nx + nx - 1];
-    levels.set(mm, sum / (2 * (nx + ny)) / 1000 * STEEPER);
-  }
-  return levels.get(mm);
+  let sum = 0;
+  for (let i = 0; i < nx; i++) sum += mm[i] + mm[(ny - 1) * nx + i];
+  for (let j = 0; j < ny; j++) sum += mm[j * nx] + mm[j * nx + nx - 1];
+  return sum / (2 * (nx + ny)) / 1000 * STEEPER;
 }
 
-/** The height of the drawn ground at any spot, in the survey and past it: (x, y) => z. The ball, the lines, the trees and the camera all stand on it. */
+/** The height of the drawn ground at any spot, in the survey and past it: (x, y) => z. All that stands on it asks here. */
 export function surfaceOf(hole) {
-  const { x0, y0 } = hole, x1 = x0 + (hole.nx - 1) * hole.step, y1 = y0 + (hole.ny - 1) * hole.step, level = levelAround(hole);
+  const [x0, y0, x1, y1] = boxOf(hole), level = levelAround(hole);
   return (x, y) => {
     const z = height(hole, x, y) * STEEPER, dx = x < x0 ? x0 - x : x > x1 ? x - x1 : 0, dy = y < y0 ? y0 - y : y > y1 ? y - y1 : 0;
     return dx || dy ? mix(z, level, smooth((Math.hypot(dx, dy) - KEEPS) / LEVEL_BY)) : z;
   };
 }
 
-/** The land past the survey: rings that start on its edge, point for point, and run out to the horizon. */
-export function landMesh(hole) {
-  const { x0, y0, step, nx, ny, z_mm: mm } = hole, rim = [], surface = surfaceOf(hole);
+/** The land past the survey: rings from its edge, point for point, out to the horizon. */
+export function landMesh(hole, surface = surfaceOf(hole)) {
+  const { x0, y0, step, nx, ny, z_mm: mm } = hole, rim = [];
   for (let i = 0; i < nx - 1; i++) rim.push([i, 0]);
   for (let j = 0; j < ny - 1; j++) rim.push([nx - 1, j]);
   for (let i = nx - 1; i > 0; i--) rim.push([i, ny - 1]);
   for (let j = ny - 1; j > 0; j--) rim.push([0, j]);
-  const mx = x0 + (nx - 1) * step / 2, my = y0 + (ny - 1) * step / 2, some = rim.filter((_, k) => k % 6 === 0), N = rim.length, M = some.length, C = CLOSE.length, F = FAR.length;
+  const [mx, my] = middleOf(boxOf(hole)), some = rim.filter((_, k) => k % 6 === 0), N = rim.length, M = some.length, C = CLOSE.length, F = FAR.length;
   const list = pointList(N * (C + 1) + M * F), index = new Uint16Array((N * C * 2 + N + M + (F - 1) * M * 2) * 3);
   const put = ([i, j], away) => {
     const px = x0 + i * step, py = y0 + j * step;
@@ -127,7 +127,7 @@ export function landMesh(hole) {
     }
   };
   for (let r = 0; r < C; r++) band(r * N, N);
-  // From every point of the last close ring to the first far one, which has one point for six of them.
+  // From the last close ring to the first far one, which has one point for six.
   const near = C * N, far = near + N;
   let at = 0;
   for (let k = 0; k < N; k++) {
@@ -139,7 +139,7 @@ export function landMesh(hole) {
   return { points: list.data, index };
 }
 
-// ---------------------------------------------------------------- what lies where
+// ------------------------ what lies where
 
 const LAYER = { putting: 0, bunker: 1, fairway: 2, tee: 2, green: 2, water: 3 }; // the four colors of a mask. Tees and other greens are mown like a fairway
 
@@ -156,8 +156,7 @@ function crossings(outline, y) {
 }
 
 /**
- * A picture that holds, for each point, how far it is inside or outside each kind of ground: 0 far outside, 255 far inside, 127.5 on the
- * edge. Read between its points it gives an edge that is sharp at any distance, from a small picture.
+ * A picture that holds how far each point is inside or outside each kind of ground: 0 far outside, 255 far inside, 127.5 on the edge. Read between its points it gives an edge that is sharp at any distance, from a small picture.
  */
 export function maskOf(shapes, [x0, y0, x1, y1], size, reach) {
   const out = new Uint8Array(size * size * 4), sx = (x1 - x0) / size, sy = (y1 - y0) / size, near = new Float32Array(size * size), touched = [];
@@ -210,13 +209,13 @@ export function maskOf(shapes, [x0, y0, x1, y1], size, reach) {
   return out;
 }
 
-/** The two masks of a hole: the survey, and the land around it. `box` is [x0, y0, x1, y1] in meters. */
+/** The two masks of a hole: the survey, and the land around it. */
 export function nearMask(hole) {
-  const box = [hole.x0, hole.y0, hole.x0 + (hole.nx - 1) * hole.step, hole.y0 + (hole.ny - 1) * hole.step];
+  const box = boxOf(hole);
   return { box, reach: REACH.near, data: maskOf(hole.cover.layers, box, MASK, REACH.near) };
 }
 export function farMask(hole) {
-  const mx = hole.x0 + (hole.nx - 1) * hole.step / 2, my = hole.y0 + (hole.ny - 1) * hole.step / 2, box = [mx - FAR_BOX, my - FAR_BOX, mx + FAR_BOX, my + FAR_BOX];
-  // The green itself is in the survey. Its twin on the map of the course is not drawn a second time.
+  const [mx, my] = middleOf(boxOf(hole)), box = [mx - FAR_BOX, my - FAR_BOX, mx + FAR_BOX, my + FAR_BOX];
+  // The green is in the survey. Its twin on the course map is not drawn again.
   return { box, reach: REACH.far, data: maskOf(hole.shapes.filter((s) => s.kind !== "wood"), box, MASK, REACH.far) };
 }

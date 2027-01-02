@@ -2,9 +2,9 @@
 // front.js loads it, warms it and decides when it is on screen. scene.js draws the arrows, the aim line and the numbers over it.
 import { DT, FT, RH, slope } from "../greens.js";
 import { STEEPER, behindBall } from "../camera.js";
-import { aimAt, copyCam, follow, freshCam, glide, planGlide, planRoll, poleGap } from "./camera.js";
+import { aimAt, clamp, copyCam, follow, freshCam, glide, planGlide, planRoll, poleGap } from "./camera.js";
 import { createKit, openContext } from "./context.js";
-import { FLOATS, MASK, farMask, landMesh, levelsOf, nearMask, surfaceOf, surveyMesh } from "./ground.js";
+import { FLOATS, MASK, farMask, landMesh, levelsOf, nearMask, smooth, surfaceOf, surveyMesh } from "./ground.js";
 import { FLOATS as LINE_FLOATS, circle, createRibbon } from "./lines.js";
 import { LEVELS } from "./quality.js";
 import * as S from "./shaders.js";
@@ -16,8 +16,6 @@ const DEEP = 0.112, LANDS = 0.55; // meters to the bed of the cup, and when in t
 
 const rgb = (hex) => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2);
 const unit = (v) => v.map((x) => x / Math.hypot(...v));
-const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-const smooth = (t) => t * t * (3 - 2 * t);
 
 // The two looks of one shader. Light and sky are squared colors. `haze` ends in how thick the air is.
 const SUN = unit([0.75, -0.66, 0.92]); // from the southeast, as the 2D picture is shaded
@@ -45,7 +43,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
 
   const flag = { tall: POLE_M, wide: CLOTH_M }, spot = { z: 0, gx: 0, gy: 0, slope: 0 }, tint = { ball: null, flag: null };
 
-  // ---------------------------------------------------------------- the work before the first picture
+  // ------------------------ the work before the first picture
 
   /** Each step is short enough to fit between two frames. */
   function* warm() {
@@ -126,7 +124,8 @@ export function createDeep({ canvas, anyKind, level: first }) {
   /** The ground of a hole, on the GPU. The same buffers and pictures serve every hole, so a round adds nothing to the memory. */
   function* survey(hole) {
     if (ground.hole === hole.z_mm) return;
-    const near = surveyMesh(hole), land = landMesh(hole);
+    surface = surfaceOf(hole);
+    const near = surveyMesh(hole), land = landMesh(hole, surface);
     for (const [name, mesh] of [["survey", near], ["land", land]]) {
       gl.bindVertexArray(null);
       buffers[name].fill(mesh.points);
@@ -142,7 +141,6 @@ export function createDeep({ canvas, anyKind, level: first }) {
       yield;
     }
     Object.assign(ground, levelsOf(hole), { hole: hole.z_mm, line: null });
-    surface = surfaceOf(hole);
   }
 
   /** Far to near, so each tree is laid over the ones behind it. */
@@ -155,7 +153,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
     buffers.trees.patch(data, all.length * 5);
   }
 
-  // ---------------------------------------------------------------- what is on screen
+  // ------------------------ what is on screen
 
   /** The size on the page, in CSS pixels. True when it changed. */
   function size(w, h) {
@@ -202,10 +200,9 @@ export function createDeep({ canvas, anyKind, level: first }) {
     if (!home) return;
     home = behindBall(look.hole, look.ball, look.cup, W, H);
     sizeFlag();
-    const path = plan && planned;
-    if (path && frame) {
-      startRoll(path, frame.falls);
-      follow(plan, frame.step ?? path.length - 1, frame.drop ?? 0, cam);
+    if (plan && frame) {
+      startRoll(planned);
+      follow(plan, frame.step ?? planned.trail.length - 1, frame.drop ?? 0, cam);
     } else snapHome();
     dirty = true;
   }
@@ -215,9 +212,9 @@ export function createDeep({ canvas, anyKind, level: first }) {
     dirty = true;
     copyCam(cam, home);
   }
-  function startRoll(path, falls) {
-    plan = planRoll({ ground: surface, cup: look.cup, path, holed: falls, from: home });
-    planned = path;
+  function startRoll(f) {
+    const { trail: path, falls: holed, lip } = planned = f;
+    plan = planRoll({ ground: surface, cup: look.cup, path, holed, lip, from: home });
     back = null;
     lay("trail", path);
   }
@@ -250,7 +247,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
   /** Takes what is happening and moves the camera to it. Draws when the picture has changed. `now` is the time of the frame, ms. */
   function draw(f, now) {
     const rolls = f.phase === "roll" || f.phase === "cup";
-    if (rolls && planned !== f.trail) startRoll(f.trail, f.falls);
+    if (rolls && planned?.trail !== f.trail) startRoll(f);
     if (f.phase !== frame?.phase || rolls || f.at !== frame.at) dirty = true;
     frame = f;
     if (rolls && plan) {
@@ -273,7 +270,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
     if (dirty || act) render();
   }
 
-  // ---------------------------------------------------------------- one frame
+  // ------------------------ one frame
 
   const depth = (x, y, z) => Math.max(0.05, (x - cam.eye[0]) * cam.f[0] + (y - cam.eye[1]) * cam.f[1] + (z - cam.eye[2]) * cam.f[2]);
   const four = (name, a, b, c, d) => {
@@ -303,7 +300,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
     const { cup } = look, [x, y] = frame.at, z = surface(x, y), fall = frame.phase === "cup" ? frame.drop ?? 0 : 0;
     if (frame.holed) return false;
     if (frame.phase === "cup") {
-      const from = planned[planned.length - 2], wx = cup[0] - from[0], wy = cup[1] - from[1];
+      const from = planned.trail.at(-2), wx = cup[0] - from[0], wy = cup[1] - from[1];
       const on = clamp(fall / 0.4), off = clamp((fall - 0.4) / 0.6), m = Math.hypot(wx, wy) || 1, over = (RH - BALL) * 0.8;
       const s = (m + over) * on - over * 0.7 * smooth(off), t = fall / LANDS, b = clamp((fall - LANDS) / (1 - LANDS)); // to the far wall, and back
       const down = t < 1 ? DEEP * t * t : DEEP - 0.016 * 4 * b * (1 - b);

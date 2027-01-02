@@ -1,6 +1,6 @@
 // The one view play.js talks to. The 2D view is the truth: it takes the pointer, sets the aiming camera and draws the arrows, the aim
-// line and the numbers, over the 3D green where that runs. The first green is covered until 3D is warm, has failed or is late. Late 3D
-// comes in with the next hole, so no hole changes its look. It leaves at the first sign of trouble.
+// line and the numbers over the 3D green. The first green is covered until 3D is warm, has failed or is late. Late 3D comes in with
+// the next hole, so no hole changes its look. It leaves at the first sign of trouble.
 //
 // In the address: ?view=2d or ?view=3d, ?q=0 to 4 for one level that holds, ?fps=1 for the counts. ?view=3d takes a software renderer
 // and still steps down. ?q holds even when frames are slow. Both fall back when 3D cannot run at all.
@@ -36,7 +36,7 @@ export function withDepth(canvas, flat) {
   const seen = { view: "2d", why: "", level: 0, frames: [], worst: 0, pace: 0, loadMs: 0, sliceMs: 0, trials: {}, counts: null, cam: null };
   const meter = wish.fps ? createMeter(canvas, seen, BUDGET) : null;
 
-  // ---------------------------------------------------------------- in and out
+  // ------------------------ in and out
 
   const quiet = () => frame?.phase === "aim" && !frame.aim && !document.hidden;
 
@@ -174,7 +174,7 @@ export function withDepth(canvas, flat) {
     if (wish.pinned === null) remember(level);
   }
 
-  // ---------------------------------------------------------------- frames
+  // ------------------------ frames
 
   /** Frames of our own: while the camera is on its way back, and for a picture that a timer asked for. */
   function loop() {

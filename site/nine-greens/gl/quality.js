@@ -85,7 +85,7 @@ export function createQuality({ start = null, pinned = null, pace = 1000 / 60, a
   };
 }
 
-// ---------------------------------------------------------------- what the browser remembers
+// ------------------------ what the browser remembers
 
 export const KEY = "dd-nine-greens-view";
 const FORGET_DAYS = 7; // then a device that fell back to 2D gets another try

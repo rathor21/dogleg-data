@@ -316,6 +316,17 @@ export async function shareBox(v, button) {
   await v.press("#share-instagram");
   await v.page.waitForFunction(() => document.getElementById("share-picture").naturalHeight === 1920, { timeout: 5000 });
   const story = await v.page.evaluate(() => ({ link: document.getElementById("share-link").dataset.copy, note: document.getElementById("share-note").checkVisibility() }));
+  await v.page.evaluate(() => new Promise((done) => { // the box grows when its picture has drawn: a tap before that lands where "Back" was
+    const back = document.getElementById("share-back");
+    let was = null, held = 0;
+    requestAnimationFrame(function look() {
+      const { x, y } = back.getBoundingClientRect(), at = `${x},${y}`;
+      held = at === was ? held + 1 : 0;
+      was = at;
+      if (held >= 2) done();
+      else requestAnimationFrame(look);
+    });
+  }));
   await v.press("#share-back");
   await v.press("#share-close");
   return { ...first, story };
