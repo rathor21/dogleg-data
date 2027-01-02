@@ -213,10 +213,10 @@ SPAUN = {"player": "J.J. Spaun", "event": "U.S. Open", "year": 2025, "ft": 64}
 def test_share_text():
     assert g.share_text("regular", CARD, "20261230", 1.2, "Bethpage Black", 0, "Justin Rose", 20) == (
         "Nine Greens at Bethpage Black: 17 putts\nI putted like a 15 handicap. Like Justin Rose.\n⛳🟢⛳🟢🟢⛳🟢⚪🟢\n"
-        "Top 20% today. Beat that:\nhttps://doglegdata.com/nine-greens/?d=20261230&c=121221242")
+        "Top 20% today. Beat that:\nhttps://doglegdata.com/nine-greens/beat/17/?d=20261230&c=121221242")
     assert g.share_text("major", [2] * 9, "20261230", None, "Bethpage Black") == (
         "Nine Greens, The Major at Bethpage Black: 18 putts\nI putted like a 5 handicap. The Stick.\n" + "🟢" * 9 +
-        "\nBeat that:\nhttps://doglegdata.com/nine-greens/?d=20261230&m=major&c=222222222")
+        "\nBeat that:\nhttps://doglegdata.com/nine-greens/beat/18/?d=20261230&m=major&c=222222222")
 
 
 @pytest.mark.parametrize("mode,first", [
@@ -228,7 +228,7 @@ def test_share_text_on_a_mix(mode, first):
 @pytest.mark.parametrize("n,said,square,dare", [(1, "I holed it in 1.", "⛳", "Match that:"), (3, "I took 3.", "⚪", "Beat that:")])
 def test_share_text_in_famous_putts(n, said, square, dare):
     assert g.share_text("famous", [n], "20261230", famous=SPAUN).split("\n") == [
-        "J.J. Spaun's 64-footer, 2025 U.S. Open", said, square, dare, f"https://doglegdata.com/nine-greens/?d=20261230&m=famous&c={n}"]
+        "J.J. Spaun's 64-footer, 2025 U.S. Open", said, square, dare, f"https://doglegdata.com/nine-greens/beat/famous-{n}/?d=20261230&m=famous&c={n}"]
 
 
 @pytest.mark.parametrize("scores,miss_ft,line", [
@@ -259,6 +259,11 @@ def test_share_text_past_30_names_no_golfer():
     (1, "Top 1% today. Beat that:"), (25, "Top 25% today. Beat that:"), (26, "Beat that:"), (100, "Beat that:"), (None, "Beat that:")])
 def test_share_text_brags_only_from_the_top_quarter(top, line):
     assert g.share_text("regular", CARD, "20261230", top=top).split("\n")[3] == line
+
+
+@pytest.mark.parametrize("scores,page", [([1] * 9, "beat/9/"), ([4] * 3 + [3] * 6, "beat/30/"), ([4] * 4 + [3] * 5, ""), ([9] * 9, "")])
+def test_a_score_past_30_putts_links_to_the_game_itself(scores, page):
+    assert g.share_link("regular", "20270101", scores).split("?")[0] == f"https://doglegdata.com/nine-greens/{page}"
 
 
 @pytest.mark.parametrize("mode,scores", [("regular", CARD), ("major", [2] * 9), ("famous", [1])])
