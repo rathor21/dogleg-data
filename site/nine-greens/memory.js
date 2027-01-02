@@ -27,6 +27,9 @@ export const rankOf = (mode, putts, missFt, shift = 0, rules = RULES[0]) => leve
 
 // ---------------------------------------------------------------- reading what is stored
 
+/** The code of a group, as its link has it. */
+export const goodCode = (code) => typeof code === "string" && /^[a-z0-9]{12}$/.test(code);
+
 /** The day's totals from the score service, or null when they make no sense. */
 export function goodTotals(d, holes) {
   const n = (v) => Number.isInteger(v) && v >= 0;
@@ -110,6 +113,7 @@ export function readMemory(raw) {
     colors: m.colors !== false, grid: m.grid !== false, practiced: m.practiced === true, leaveOut: m.leaveOut === true,
     aimIn: m.aimIn === "inches" ? "inches" : "cups", sound: m.sound === true, // the first release stored `unit`. It is left unread, so a player it had in inches starts in cups again
     tint: TINTS.some((t) => t.key === m.tint) ? m.tint : "white",
+    groups: Array.isArray(m.groups) ? m.groups.filter(goodCode) : null, // the codes of the player's groups. Null until the service says that it keeps groups
   });
 }
 
@@ -192,7 +196,7 @@ export function openMemory() {
     /** The random id that joins this player's days. Made with the first round that goes out. */
     player: () => m.player ?? change(() => (m.player ??= newId())),
     /** Drops every score from this browser. The settings stay, and so does the id until the server has deleted its rounds too. */
-    clear: () => change(() => { Object.assign(m, { list: [], before: null, rounds: {}, done: {}, forget: true }); }),
+    clear: () => change(() => { Object.assign(m, { list: [], before: null, rounds: {}, done: {}, groups: m.groups && [], forget: true }); }),
     forgotten: () => change(() => { Object.assign(m, { player: null, forget: false }); }),
     opened: () => TINTS.filter((t) => t.days <= longest()),
     tint: () => TINTS.find((t) => t.key === m.tint && t.days <= longest()) ?? TINTS[0],

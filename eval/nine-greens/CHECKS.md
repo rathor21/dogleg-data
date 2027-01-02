@@ -10,6 +10,7 @@ Written by the evaluator of the build session, 2026-12-31. Each check runs on an
 | `node eval/nine-greens/speed.mjs --gate` | frame times at 4x slowdown, page weight, heap over four rounds | 1 min |
 | `node eval/nine-greens/green3d.mjs` | all 526 putts drawn and rolled on in 3D, slope colors, the hole's size, 26 cases, budget and parity | 20 min |
 | `node eval/nine-greens/play.mjs --view 3d` | the same rounds with the 3D view on screen. It counts the putts and fails under 90% in 3D | 3 min |
+| `node scripts/design/nine-greens-group-check.mjs` | friends in one group: several browsers and the real score service on SQLite (the build session's, 2027-01-01) | 90 s |
 | `node eval/nine-greens/look.mjs --out <folder>` | the pictures to judge by eye | 40 s |
 | `WEBKIT_FROM=<folder> node eval/nine-greens/webkit.mjs` | three holes in WebKit | 40 s |
 | `node --test site/nine-greens/tests/*.test.mjs`, `pytest analysis/023-nine-greens/tests` | the contract | 15 s |
@@ -83,6 +84,7 @@ This machine draws WebGL in software. None of this says how fast a real phone is
 | green3d, the first hole comes up in 3D | a 2D picture that turns into 3D | 009abd9: "1 2d, then 1 3d". `faults.mjs --deep` |
 | green3d, the 3D view comes late | a hole that changes its look while it is played | `faults.mjs --deep` |
 | nine-greens-check, "Next hole" | a button under the browser bar | the button in its old row under the words |
+| nine-greens-check, a Saturday and every course | words that grow on one day of the week and push the help below the screen | 97fd5dd, six lines, on any day it runs |
 
 Not covered: the slope colors of the night look on the famous 9th are judged by eye alone.
 

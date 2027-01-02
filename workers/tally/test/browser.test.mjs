@@ -159,6 +159,7 @@ test("a visit names its source in the Worker's letters", async (t) => {
     ["/?utm_source=", "https://www.bing.com/search", "bing.com"],
     [`/?utm_source=${"a".repeat(90)}`, undefined, "a".repeat(60)],
     ["/nine-greens/?d=20261230", "https://www.reddit.com/", "shared-game"],
+    ["/nine-greens/?g=abcdefghij12", "https://www.reddit.com/", "group-link"],
     ["/nine-greens/", "https://www.reddit.com/", "reddit.com"],
     ["/nine-greens/?d=20261230&utm_source=x", undefined, "x"],
     ["/games/?d=20261230", undefined, "direct"], // d= means a day in the game only
@@ -166,7 +167,7 @@ test("a visit names its source in the Worker's letters", async (t) => {
   ];
   for (const [url, referer] of from) await leave(await r.open(url, { referer }));
   await r.counts(["visit"], ["source"], [
-    ["visit", "a".repeat(60), 1], ["visit", "bing.com", 1], ["visit", "direct", 3], ["visit", "golf-digest---co", 1], ["visit", "reddit.com", 1],
+    ["visit", "a".repeat(60), 1], ["visit", "bing.com", 1], ["visit", "direct", 3], ["visit", "golf-digest---co", 1], ["visit", "group-link", 1], ["visit", "reddit.com", 1],
     ["visit", "shared-game", 1], ["visit", "x", 1],
   ]);
 });

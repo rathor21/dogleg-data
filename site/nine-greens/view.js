@@ -31,7 +31,7 @@ export function status({ mode, course, day, today, standing = null, friend = "",
     return `${dare}This ${famous ? "putt" : "nine"} is from ${when}, so it does not count. <a href="./${mode === "regular" ? "" : `?m=${mode}`}">Play today's</a>`;
   }
   if (standing !== null) return `${dare}<b>Replay.</b> Today's score is in: ${famous ? count(standing, "putt") : standing}.`;
-  const what = famous ? "One famous putt, one try a day." : mode === "major" ? "The Major: fast greens, no gimmes." : course ? "The same nine for everyone." : "The Saturday mix: nine courses.";
+  const what = famous ? "One famous putt, one try a day." : mode === "major" ? "The Major: fast greens, no gimmes." : course ? "The same nine for everyone." : "Saturday mix: nine courses.";
   return `${dare}<b>This one counts.</b>${friend ? "" : ` ${what}`}`;
 }
 

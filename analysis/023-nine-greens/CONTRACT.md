@@ -19,6 +19,13 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - A miss that went by the hole says "Missed low" or "Missed high", and the line under the result counts them.
 - `results/daily.csv` is new: the count on every regular first putt.
 
+**Amended 2027-01-01, play your friends, proposed by the build session for the evaluator to accept or change**, for a change Sunny asked for that day ([SPEC_3.md](SPEC_3.md), [ADR 0006](../../docs/adr/0006-group-names.md)).
+
+- `/round` answers one more key, `groups`. `/groups`, `/join` and `/leave` are new, and `/forget` deletes a player's names too. `workers/scores/test/groups.test.mjs` covers them.
+- Item 5 of "The page": a group adds calls of its own. `/groups` goes out when the page opens, after a round counts and when the page shows again, for a player in a group or with a group's link. It holds the day, the code and, for a player who has one, the id. `/join` and `/leave` go out on a press. A player with neither a group nor a link sends nothing new. Joining turns "Leave my score out" off, and the box says so first.
+- The promise "No name." holds for a player in no group. In one, the page says "Your group sees the name you gave it."
+- A name from the service is text and never HTML. `node scripts/design/nine-greens-group-check.mjs` plays all of this with several browsers and the real Worker.
+
 **Amended 2026-12-30, a second time, accepted by the evaluator**, for the model half of [SPEC_2.md](SPEC_2.md).
 
 - `level`: a round can read better than a 0 handicap, down to -10, printed `+10`. Putts and misses make one number on a curve, and the number picks the name. Before, the putts alone picked the name.

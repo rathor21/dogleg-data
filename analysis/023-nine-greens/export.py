@@ -341,7 +341,7 @@ def status(mode, course, day, today, friend, example):
     if friend:
         return f"{dare}<b>This one counts.</b>"
     what = {"famous": "One famous putt, one try a day.", "major": "The Major: fast greens, no gimmes."}.get(mode) or (
-        "The same nine for everyone." if course else "The Saturday mix: nine courses.")
+        "The same nine for everyone." if course else "Saturday mix: nine courses.")
     return f"<b>This one counts.</b> {what}"
 
 

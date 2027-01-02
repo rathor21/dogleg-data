@@ -26,9 +26,11 @@
       "database_id": "acfe9fa1-b7ab-4480-9baf-ff6cc27bf613"
     }
   ],
-  // Ten calls a minute from one address, counted in each Cloudflare location.
-  // The Worker still runs if you delete this block.
+  // Calls a minute from one address, counted in each Cloudflare location: ten to
+  // /round and /forget together, and 60 to /groups, /join and /leave together, since
+  // friends at one table share an address. The Worker still runs if you delete this block.
   "ratelimits": [
-    { "name": "LIMITER", "namespace_id": "2301", "simple": { "limit": 10, "period": 60 } }
+    { "name": "LIMITER", "namespace_id": "2301", "simple": { "limit": 10, "period": 60 } },
+    { "name": "GROUP_LIMITER", "namespace_id": "2302", "simple": { "limit": 60, "period": 60 } }
   ]
 }

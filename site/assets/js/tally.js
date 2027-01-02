@@ -59,6 +59,7 @@ function send() {
 function findSource() {
   const q = opened.searchParams, campaign = q.get("utm_campaign");
   const name = q.get("utm_source") ? q.get("utm_source") + (campaign ? `/${campaign}` : "")
+    : q.has("g") && page === "/nine-greens/" ? "group-link" // the link of a group of friends. Its code stays here
     : q.has("d") && page === "/nine-greens/" ? "shared-game" // the game's "Challenge a friend" link
       : from && !HOSTS.includes(from.hostname) ? bare(from.hostname) : "";
   return name.toLowerCase().replace(/[^a-z0-9._/-]/g, "-").slice(0, 60) || "direct";
