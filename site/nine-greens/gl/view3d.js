@@ -383,7 +383,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
     if (frame.trail) {
       const heat = look.heat ?? 0, end = frame.phase === "rest" ? 1e6 : trailed(), tail = Math.min(end, flameOf(heat, frame));
       for (const t of TRAILS[heat]) ink("trail", t.rgba, t.half, t.least, 0, end);
-      if (tail > 0.05) ink("trail", FLAME.rgba, slot.ball[3] * 1.7, 6, -tail, end + slot.ball[3]); // from under the ball
+      if (tail > 0.05) ink("trail", FLAME.rgba, slot.ball[3] * 2.4, 8, -tail, end + slot.ball[3]); // from under the ball
     }
     const at = use("cup");
     gl.uniform2f(at.uTilt, spot.gx, spot.gy);

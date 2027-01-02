@@ -22,7 +22,7 @@ const BALLS = [null, "#ffcb3d", "#dc1c26", "#ff3a12"];
 /** The colors of the ball and the flag, with a hot ball in place of the player's own. */
 export const hotTint = (tint, heat) => (heat ? { ...tint, ball: BALLS[heat] } : tint);
 
-const LONGEST_M = 0.5, SECONDS = 0.3; // the flame is as long as the way the ball rolls in this time
+const LONGEST_M = 0.6, SECONDS = 0.35; // the flame is as long as the way the ball rolls in this time
 /** How long the flame behind the ball is, in meters. It shrinks as the ball slows, and goes out as it drops. `f` is a frame as rolling.js draws it. */
 export function flameOf(heat, { phase, trail, step, drop }) {
   if (heat < FIRE || (phase !== "roll" && phase !== "cup")) return 0;
