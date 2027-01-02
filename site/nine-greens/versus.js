@@ -85,9 +85,11 @@ export function nextIn(now) {
   return [h ? `${h} h` : "", min ? `${min} min` : ""].filter(Boolean).join(" ");
 }
 
-/** The line after a round. `entry` is tomorrow's from the calendar, `place` its city or its row in places.js. */
-export function tomorrowLine(entry, place, now) {
-  if (!entry) return `Next nine in ${nextIn(now)}.`;
-  const city = typeof place === "string" ? place : place?.city;
-  return `Tomorrow: ${entry.course ? `${entry.course}${city ? `, ${city}` : ""}` : "nine greens from nine courses"}. Opens in ${nextIn(now)}.`;
+/** The words of the card that brings a player back: a promise, what is on tomorrow and the time left. `entry` is tomorrow's from the calendar, `place` its row in places.js.
+ *  `putt` is tomorrow's famous putt, after a famous putt. `open` is true once midnight has passed. */
+export function comeBack({ entry, place, putt = null, now, open = false }) {
+  if (open) return { head: putt ? "The new putt is open" : "The new course is open" };
+  const course = entry?.course, left = nextIn(now);
+  if (putt) return { head: "A new putt every day", what: `Tomorrow: ${putt.player}, ${putt.year} ${putt.event}`, where: `And a new nine ${course ? `at ${course}` : "from nine courses"}.`, left };
+  return { head: "A new course every day", what: entry ? `Tomorrow: ${course ?? "nine greens from nine courses"}` : "", where: (course && place?.city) || "", left };
 }
