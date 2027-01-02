@@ -101,7 +101,7 @@ if (last === "See my score") {
   const level = LEVELS.find(([, , , name]) => shown.toLowerCase().includes(name.toLowerCase())), band = level && bandPutts(mode, RULES.at(-1)).find((b) => b.key === level[2]);
   if (total !== `${sum} putts`) faults.push(`I counted ${sum}, the result says ${total}`);
   if (!band || sum < band.fewest || sum > band.most) faults.push(`${sum} putts cannot be ${shown}`);
-  if (!/^You putted like \S/.test(look("#like-name") ?? "")) faults.push(`no golfer is named: ${look("#like-name")}`);
+  if (!/^You putted like\s+\S/.test(look("#like-name") ?? "")) faults.push(`no golfer is named: ${look("#like-name")}`);
   console.log(`${mode === "major" ? "The Major" : "Today's nine"}: ${total}. ${shown}. ${look("#like-name")}`);
 }
 console.log(faults.length ? `FAIL\n${faults.join("\n")}` : "PASS the page counted what I counted");
