@@ -4,6 +4,7 @@ import { DT, FT, RH, slope } from "../greens.js";
 import { STEEPER, behindBall, clamp, smooth } from "../camera.js";
 import { aimAt, copyCam, follow, freshCam, glide, planGlide, planRoll, poleGap } from "./camera.js";
 import { createKit, openContext } from "./context.js";
+import { FLAME, TRAILS, flameOf } from "../heat.js";
 import { FLOATS, MASK, farMask, landMesh, levelsOf, nearMask, surfaceOf, surveyMesh } from "./ground.js";
 import { FLOATS as LINE_FLOATS, circle, createRibbon } from "./lines.js";
 import { LEVELS } from "./quality.js";
@@ -21,7 +22,7 @@ const unit = (v) => v.map((x) => x / Math.hypot(...v));
 const SUN = unit([0.75, -0.66, 0.92]); // from the southeast, as in the 2D picture
 const DAY = { night: 0, key: [0.80, 0.765, 0.655], amb: [0.235, 0.275, 0.30], haze: [0.62, 0.80, 0.90, 5e-6], zen: [0.10, 0.36, 0.70], edges: 0.14, slope: 0.66 };
 const NIGHT = { night: 1, key: [0.98, 0.93, 0.76], amb: [0.035, 0.085, 0.075], haze: [0.012, 0.036, 0.034, 9e-5], zen: [0.002, 0.009, 0.014], edges: 0.45, slope: 0.6 };
-const WHITE = [1, 1, 1, 0.95], PINK = [...[0xf6, 0xb3, 0xc6].map((v) => v / 255), 0.95], RING = [1, 1, 1, 0.85];
+const PINK = [...[0xf6, 0xb3, 0xc6].map((v) => v / 255), 0.95], RING = [1, 1, 1, 0.85];
 
 /** `canvas` has never been drawn on. `anyKind` takes a software renderer. Throws without 3D. `warm()` gives the work before the first picture in slices. */
 export function createDeep({ canvas, anyKind, level: first }) {
@@ -35,18 +36,19 @@ export function createDeep({ canvas, anyKind, level: first }) {
   const cam = freshCam(), was = new Float64Array(3), rot = new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]);
   let frame = null, stood = null, wave = 0, spin = 0, act = null; // act: a finish/ show
   const numbers = new Float32Array(S.FRAME.length * 4), slot = Object.fromEntries(S.FRAME.map((name, i) => [name, numbers.subarray(i * 4, i * 4 + 4)]));
-  const programs = {}, shapes = {}, buffers = {}, textures = {}, ribbons = { trail: createRibbon(), right: createRibbon(), ring: createRibbon() }, laid = { trail: null, right: null, ring: null };
+  const programs = {}, shapes = {}, buffers = {}, textures = {}, ribbons = { trail: createRibbon(), right: createRibbon(), ring: createRibbon() };
+  let tint, laid = {}; // what each ribbon holds
   const ground = { hole: null, box: { near: null, far: null }, reach: {}, counts: { survey: 0, land: 0 }, trees: 0, planted: false, low: 0, rise: 1, line: null };
 
-  const flag = { tall: POLE_M, wide: CLOTH_M }, spot = { z: 0, gx: 0, gy: 0, slope: 0 }, tint = { ball: null, flag: null };
+  const flag = { tall: POLE_M, wide: CLOTH_M }, spot = { z: 0, gx: 0, gy: 0, slope: 0 };
 
   // ---------------------------------------------------------------- the work before the first picture
 
   /** Each step fits between two frames. */
   function* warm() {
-    const list = { ground: [S.GROUND_V, S.GROUND_F], sky: [S.SKY_V, S.SKY_F], tree: [S.TREE_V, S.TREE_F], cup: [S.CUP_V, S.CUP_F], ball: [S.BALL_V, S.BALL_F], flag: [S.FLAG_V, S.FLAG_F], line: [S.LINE_V, S.LINE_F], patch: S.PATCH, blade: S.BLADE, skin: S.SKIN, trees: S.TREES };
-    for (const [name, text] of Object.entries(list)) {
-      programs[name] = kit.program(text);
+    for (const name of ["ground", "sky", "tree", "cup", "ball", "flag", "line", "patch", "blade", "skin", "trees"]) {
+      const key = name.toUpperCase();
+      programs[name] = kit.program(S[key] ?? [S[`${key}_V`], S[`${key}_F`]]);
       yield;
     }
     for (const p of Object.values(programs)) {
@@ -173,7 +175,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
     sizeFlag();
     ground.line ??= [...next.ball, home.ux, home.uy]; // the mowing keeps its lines for the whole hole
     if (!same || !ground.planted) plantTrees(next, home.eye);
-    if (!same) laid.trail = laid.right = laid.ring = null;
+    if (!same) laid = {};
     layRing();
     plan = null;
     back = rolled ? planGlide({ ground: surface, ball: next.ball, from: cam, to: home }) : null;
@@ -279,6 +281,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
     const s = slot[name];
     s[0] = a; s[1] = b; s[2] = c; s[3] = d;
   };
+  const put = (name, v, d) => four(name, v[0], v[1], v[2], d);
   /** What holds for the whole putt. */
   function setMood() {
     const { cup, ball, major, plain, night } = look, mood = night ? NIGHT : DAY, [gx, gy] = slope(look.hole, ...cup);
@@ -294,7 +297,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
     four("haze", ...mood.haze);
     four("zen", ...mood.zen, ratio);
     four("pool", (ball[0] + cup[0]) / 2, (ball[1] + cup[1]) / 2, 9 + home.L * 0.5, 0);
-    [tint.ball, tint.flag] = [rgb(look.tint.ball), rgb(look.tint.flag)];
+    tint = { ball: rgb(look.tint.ball).map((v) => v * 0.96), flag: rgb(look.tint.flag) };
   }
 
   /** Where the ball is and how big: its real size up close, twice that from the aiming view, as in 2D. */
@@ -338,10 +341,10 @@ export function createDeep({ canvas, anyKind, level: first }) {
     if (!hasBall) four("ball", 0, 0, -99, 0.01);
     else rollBall();
     const gap = poleGap(cam, cup), shown = smooth((gap - 0.65) / 0.7);
-    four("eye", cam.eye[0], cam.eye[1], cam.eye[2], cam.k);
-    four("fwd", cam.f[0], cam.f[1], cam.f[2], W);
-    four("rgt", cam.r[0], cam.r[1], cam.r[2], H);
-    four("upw", cam.u[0], cam.u[1], cam.u[2], 0);
+    put("eye", cam.eye, cam.k);
+    put("fwd", cam.f, W);
+    put("rgt", cam.r, H);
+    put("upw", cam.u, 0);
     four("cup", cup[0], cup[1], spot.z, Math.max(RH, LEAST_CUP * q / cam.k));
     four("opt", blades, shadows, spot.slope, major ? 0 : 1);
     four("wind", home.r[0], home.r[1], 0, shown);
@@ -377,7 +380,11 @@ export function createDeep({ canvas, anyKind, level: first }) {
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     if (frame.phase !== "aim" && frame.phase !== "rest" && !major && ribbons.ring.count) ink("ring", RING, 0.006, 0.8, 0.17);
     if (frame.right) ink("right", PINK, 0.008, 2, 0.12);
-    if (frame.trail) ink("trail", WHITE, 0.009, 2, 0, frame.phase === "rest" ? Infinity : trailed());
+    if (frame.trail) {
+      const heat = look.heat ?? 0, end = frame.phase === "rest" ? 1e6 : trailed(), tail = Math.min(end, flameOf(heat, frame));
+      for (const t of TRAILS[heat]) ink("trail", t.rgba, t.half, t.least, 0, end);
+      if (tail > 0.05) ink("trail", FLAME.rgba, slot.ball[3] * 1.7, 6, -tail, end + slot.ball[3]); // from under the ball
+    }
     const at = use("cup");
     gl.uniform2f(at.uTilt, spot.gx, spot.gy);
     gl.uniform1f(at.uIn, falls ? 1 : 0);
@@ -401,16 +408,16 @@ export function createDeep({ canvas, anyKind, level: first }) {
   }
 
   function drawFlag(q) {
-    const at = use("flag"), c = tint.flag;
+    const at = use("flag");
     gl.uniform3f(at.uSize, flag.tall, flag.wide, Math.max(0.0095, q / cam.k));
-    gl.uniform3f(at.uTint, c[0], c[1], c[2]);
+    gl.uniform3fv(at.uTint, tint.flag);
     paint(shapes.flag, gl.TRIANGLES, shapes.flagCount);
   }
   function drawBall(inside) {
-    const at = use("ball"), c = tint.ball, deep = inside ? clamp((spot.z - slot.ball[2]) / 0.1) : 0;
+    const at = use("ball"), deep = inside ? clamp((spot.z - slot.ball[2]) / 0.1) : 0;
     bind(0, textures.skin);
     gl.uniformMatrix3fv(at.uRot, false, rot);
-    gl.uniform3f(at.uTint, c[0] * 0.96, c[1] * 0.96, c[2] * 0.95);
+    gl.uniform3fv(at.uTint, tint.ball);
     gl.uniform3f(at.uIn, clamp((BLUR - spin) / 0.75), inside, 1 - deep * 0.3);
     paint(shapes.none, gl.TRIANGLE_STRIP, 4);
   }
@@ -426,11 +433,11 @@ export function createDeep({ canvas, anyKind, level: first }) {
     gl.bindTexture(gl.TEXTURE_2D, t);
   }
   function piece(name, mask, far) {
-    const { at } = on, box = ground.box[mask];
+    const { at } = on;
     bind(0, textures[mask]);
     gl.uniform1i(at.uMask, 0);
     gl.uniform1i(at.uGrass, 1);
-    gl.uniform4f(at.uBox, box[0], box[1], box[2], box[3]);
+    gl.uniform4fv(at.uBox, ground.box[mask]);
     gl.uniform2f(at.uReach, ground.reach[mask], far);
     gl.bindVertexArray(shapes[name]);
     gl.drawElements(gl.TRIANGLES, ground.counts[name], gl.UNSIGNED_SHORT, 0);
@@ -444,10 +451,10 @@ export function createDeep({ canvas, anyKind, level: first }) {
     spent.draws++;
     spent.triangles += (kind === gl.TRIANGLES ? count / 3 : count - 2) * times;
   }
-  function ink(name, color, half, least, dash, end = Infinity) {
+  function ink(name, color, half, least, dash, end = 1e6) {
     const at = use("line");
-    gl.uniform4f(at.uInk, color[0], color[1], color[2], color[3]);
-    gl.uniform4f(at.uWide, half, least, dash, Math.min(end, 1e6));
+    gl.uniform4fv(at.uInk, color);
+    gl.uniform4f(at.uWide, half, least, dash, end);
     paint(shapes[name], gl.TRIANGLE_STRIP, ribbons[name].count);
   }
 

@@ -4,13 +4,16 @@ import { RH } from "../greens.js";
 import { STEEPER } from "../camera.js";
 
 const f = (x, n = 4) => Number(x).toFixed(n);
+const SS = `
+float ss(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0., 1.); return t * t * (3. - 2. * t); } // smoothstep that may also run downhill
+`, HASH = `
+float hash(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
+`;
 
 /** The numbers every shader shares, sent once a frame. view3d.js fills them in this order. */
 export const FRAME = ["eye", "fwd", "rgt", "upw", "sun", "cup", "ball", "line", "opt", "rel", "key", "amb", "haze", "zen", "wind", "pool"];
 export const HEAD = `#version 300 es
-precision highp float; precision highp int; precision mediump sampler2D;
-float ss(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0., 1.); return t * t * (3. - 2. * t); } // smoothstep that may also run downhill
-layout(std140) uniform Frame { vec4 ${FRAME.join(", ")}; };
+precision highp float; precision highp int; precision mediump sampler2D;${SS}layout(std140) uniform Frame { vec4 ${FRAME.join(", ")}; };
 `;
 // The fourth number of each: eye, pixels to a meter at one meter. fwd, rgt: width and height. sun: 1 at night. cup, ball: radius.
 // line: a spot on the line of the first putt, and its way. opt: blades 0 to 2, shadows, share of slope color, contours.
@@ -22,7 +25,7 @@ vec4 place(vec3 p) {
   return vec4(2. * eye.w * dot(d, rgt.xyz) / fwd.w, 2. * eye.w * dot(d, upw.xyz) / rgt.w - .04 * q, q * 1.000133 - .16001, q);
 }
 `; // the same picture as project() in camera.js, from 8 cm to 1200 m
-const LIGHT = `
+const LIGHT = `out vec4 o;
 vec3 sq(vec3 c) { return c * c; }
 vec3 lit(vec3 p, float d, float shade) {
   float far = length((p.xy - pool.xy) / pool.z), pooled = mix(1., 1. / (1. + far * far * far), sun.w);
@@ -45,7 +48,7 @@ out vec3 vP; out vec2 vG;
 void main() { vP = aP; vG = aG * 2.; gl_Position = place(aP); }`;
 
 export const GROUND_F = `${HEAD}${LIGHT}
-in vec3 vP; in vec2 vG; out vec4 o;
+in vec3 vP; in vec2 vG;
 uniform sampler2D uMask, uGrass; uniform vec4 uBox; uniform vec2 uReach; // meters the mask reaches, and 1 for the land past the survey
 vec3 ramp(float p) {
   vec3 c = mix(vec3(.66, .90, .60), vec3(.50, .82, .42), ss(0., 1.5, p));
@@ -135,9 +138,7 @@ export const SKY_V = `${HEAD}
 out vec2 vN;
 void main() { vN = vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.); gl_Position = vec4(vN, 1., 1.); }`;
 export const SKY_F = `${HEAD}${LIGHT}
-in vec2 vN; out vec4 o; uniform sampler2D uGrass;
-float hash(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
-void main() {
+in vec2 vN; uniform sampler2D uGrass;${HASH}void main() {
   vec3 rd = normalize(fwd.xyz * eye.w + rgt.xyz * vN.x * fwd.w * .5 + upw.xyz * (vN.y + .04) * rgt.w * .5);
   float el = rd.z, az = atan(rd.y, rd.x) / 6.2832;
   vec3 c = mix(haze.rgb, zen.rgb, ss(0., mix(.30, .42, sun.w), el));
@@ -165,7 +166,7 @@ void main() {
   vU = vec2((c.x + floor(aS)) / 3., c.y); vD = length(p - eye.xyz); gl_Position = place(p);
 }`;
 export const TREE_F = `${HEAD}${LIGHT}
-in vec2 vU; in float vD; flat in float vS; out vec4 o; uniform sampler2D uTree;
+in vec2 vU; in float vD; flat in float vS; uniform sampler2D uTree;
 void main() {
   vec4 t = texture(uTree, vU); if (t.a < .03) discard;
   vec3 c = sq(mix(vec3(.13, .27, .14), vec3(.50, .66, .30), t.r / max(t.a, .01)) * (.86 + .28 * fract(vS)));
@@ -181,7 +182,7 @@ void main() {
   vP = cup.xyz + vec3(c, dot(c, uTilt)); gl_Position = place(vP + vec3(0., 0., .004)); gl_Position.z -= .02;
 }`;
 export const CUP_F = `${HEAD}${LIGHT}
-in vec3 vP; out vec4 o; uniform float uIn; // 1 when the ball is in it
+in vec3 vP; uniform float uIn; // 1 when the ball is in it
 const float DEEP = ${f(0.112)};
 void main() {
   vec3 d = vP - eye.xyz; float dist = length(d), R = cup.w, px = dist / eye.w; vec3 rd = d / dist; vec2 p = vP.xy - cup.xy; float r = length(p), aw = fwidth(r);
@@ -208,7 +209,7 @@ void main() {
   vP = ball.xyz + rgt.xyz * c.x + upw.xyz * c.y - fwd.xyz * ball.w; gl_Position = place(vP); gl_Position.z -= .08; // the rough land past the survey must not hide it
 }`;
 export const BALL_F = `${HEAD}${LIGHT}
-in vec3 vP; out vec4 o; uniform mat3 uRot; uniform sampler2D uSkin; uniform vec3 uTint; uniform vec3 uIn; // how much of the skin shows, 1 in the cup, light down there
+in vec3 vP; uniform mat3 uRot; uniform sampler2D uSkin; uniform vec3 uTint; uniform vec3 uIn; // how much of the skin shows, 1 in the cup, light down there
 vec2 fold(vec3 p) { p /= abs(p.x) + abs(p.y) + abs(p.z); vec2 q = p.z >= 0. ? p.xy : (1. - abs(p.yx)) * vec2(p.x >= 0. ? 1. : -1., p.y >= 0. ? 1. : -1.); return q * .5 + .5; }
 void main() {
   vec3 rd = vP - eye.xyz; float far = length(rd); rd /= far;
@@ -248,7 +249,7 @@ void main() {
   vP = p; gl_Position = place(p);
 }`;
 export const FLAG_F = `${HEAD}${LIGHT}
-in vec3 vU; in vec3 vN; in vec3 vP; out vec4 o; uniform vec3 uTint;
+in vec3 vU; in vec3 vN; in vec3 vP; uniform vec3 uTint;
 void main() {
   vec3 rd = normalize(vP - eye.xyz); float dist = distance(vP, eye.xyz), a; vec3 c;
   if (vU.z < .5) {
@@ -266,7 +267,7 @@ void main() {
 
 export const LINE_V = `${HEAD}${PLACE}
 layout(location = 0) in vec4 aP; layout(location = 1) in vec3 aN; // a spot, meters along the line, the way across, and which side
-uniform vec4 uInk, uWide; // color. Half the width in meters, the least of it in pixels, the length of a dash, and how many meters of it show
+uniform vec4 uInk, uWide; // color. Half the width in meters, the least of it in pixels, the length of a dash or, below 0, of a flame, and how many meters of it show
 out float vS; out float vL;
 void main() {
   float q = max(.05, dot(aP.xyz - eye.xyz, fwd.xyz)), w = max(uWide.x, uWide.y * q / eye.w), pad = 1. + 1.2 * q / eye.w / w;
@@ -278,7 +279,12 @@ void main() {
   if (vL > uWide.w) discard;
   float aw = fwidth(vS), a = ss(1. + aw * .5, 1. - aw * .5, abs(vS));
   if (uWide.z > 0.) { float t = vL / uWide.z, tw = fwidth(t); a *= ss(.27 + tw, .27 - tw, abs(fract(t) - .5)); }
-  o = vec4(uInk.rgb, uInk.a * a);
+  vec3 c = uInk.rgb;
+  if (uWide.z < 0.) { // hot at the ball, with tongues at its sides
+    float b = (vL - uWide.w) / uWide.z, h = (1. - b) * min(1., .5 + b * 5.) * (.75 + .25 * sin(vL * 45. + vS * 3.)) - abs(vS + sin(vL * 13.) * b * .3);
+    c = mix(vec3(.78, .08, .12), c, ss(.05, .5, h)); a = ss(0., .08, h);
+  }
+  o = vec4(c, uInk.a * a);
 }`;
 
 // ---------------------------------------------------------------- textures, each drawn once
@@ -287,10 +293,7 @@ const FILL_V = `#version 300 es
 precision highp float; out vec2 v;
 void main() { v = vec2(gl_VertexID == 1 ? 2. : 0., gl_VertexID == 2 ? 2. : 0.); gl_Position = vec4(v * 2. - 1., 0., 1.); }`;
 const NOISE = `#version 300 es
-precision highp float; precision highp int; in vec2 v; out vec4 o;
-float ss(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0., 1.); return t * t * (3. - 2. * t); }
-float hash(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
-float soft(vec2 p, float n) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); vec4 k = mod(vec4(i, i + 1.), n); return mix(mix(hash(k.xy), hash(k.zy), f.x), mix(hash(k.xw), hash(k.zw), f.x), f.y); }
+precision highp float; precision highp int; in vec2 v; out vec4 o;${SS}${HASH}float soft(vec2 p, float n) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); vec4 k = mod(vec4(i, i + 1.), n); return mix(mix(hash(k.xy), hash(k.zy), f.x), mix(hash(k.xw), hash(k.zw), f.x), f.y); }
 `;
 /** Soft patches in the last color of the grass texture. They meet at the sides. */
 export const PATCH = [FILL_V, `${NOISE}

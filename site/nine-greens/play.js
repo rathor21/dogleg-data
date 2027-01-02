@@ -17,6 +17,7 @@ import { createMatchPage } from "./match-page.js";
 import { KEY, MOST, freshRound, openMemory, rankOf } from "./memory.js";
 import { showOlder } from "./older.js";
 import { listen } from "./pull.js";
+import { heatOf, hotTint } from "./heat.js";
 import { roomFor } from "./room-for.js";
 import { endReveal } from "./reveal.js";
 import { HOLES, missFeet, newBest } from "./record.js";
@@ -75,6 +76,7 @@ let hooked = false; // the player has holed a one-putt since the page opened, th
 let sloped = false, ruled = false; // a new player has been told what the arrows mean, and what a gimme is
 let run = 0; // goes up when a roll or a pause must not go on
 let frame = 0;
+let heat = 0; // how hot the ball is from a run of one-putts. Set at the aim, so it never tells how the putt ends
 let demoFrom = Infinity; // when the ghost thumb starts, in ms of performance.now()
 const DEMO_WAIT_MS = 1600, DEMO_AGAIN_MS = 2600; // after the putt is up, and after a thumb that made no putt
 let best = false; // the round on the result screen has fewer putts than any before it
@@ -282,6 +284,7 @@ const coach = () => V.coach({ k, ground: hole, ball, cup, rules: row() });
 
 function address() {
   aim = peek = lesson = answer = null;
+  heat = round.strokes || mode === "practice" || mode === "famous" || mode === "match" ? 0 : heatOf(streak(), mode);
   $("next").hidden = true;
   if (mode === "practice") {
     const read = countRead(hole, ball, cup, row());
@@ -304,7 +307,7 @@ function address() {
   redraw();
 }
 
-const maps = (now) => drawMaps({ hole, ball, cup, tint: tint(), bare: mode === "major" }, now); // The Major has no arrows on its first screen
+const maps = (now) => drawMaps({ hole, ball, cup, tint: hotTint(tint(), heat), bare: mode === "major" }, now); // The Major has no arrows on its first screen
 
 /** A player who has never putted sees the pull done once before they try it. */
 const teaches = () => newcomer() && mode !== "major" && !round.strokes && !round.holes.length && !(mode === "match" && duel.begun) && !shown("tale") && !scene.waits;
@@ -325,7 +328,7 @@ function demo(now) {
 }
 
 function look(toward = null) {
-  scene.show({ hole, ball, cup, major: mode === "major", plain: !set.colors, tint: tint(), unit: set.aimIn, rules: rules(), night: mode === "regular" && Boolean(hole.famous), toward });
+  scene.show({ hole, ball, cup, major: mode === "major", plain: !set.colors, tint: hotTint(tint(), heat), heat, unit: set.aimIn, rules: rules(), night: mode === "regular" && Boolean(hole.famous), toward });
 }
 
 /** In play the arrows keep moving, and so does a player on a walk, so frames keep coming. Otherwise one frame for each change. */
