@@ -28,7 +28,8 @@
 #match .verdict h2 { margin-top: 0; }
 #match-but { margin-top: 6px; font-size: 18px; line-height: 1.3; }
 #match-holes { width: 100%; margin-top: 14px; border-collapse: separate; border-spacing: 3px; table-layout: fixed; }
-#match-holes th[scope="row"] { width: 96px; padding: 0; text-align: left; white-space: nowrap; }
+#match-holes col { width: 96px; }
+#match-holes th[scope="row"] { padding: 0; text-align: left; white-space: nowrap; }
 #match-holes th[scope="row"] > * { display: inline-grid; vertical-align: middle; }
 #match-holes th span { margin-left: 7px; font: 400 26px/1 var(--display); color: #fff; }
 #match-holes td { height: 46px; padding: 0; border-radius: 4px; background: #11573f; color: #fff; text-align: center; }
@@ -38,5 +39,5 @@
 #match-holes .sum b { font-size: 32px; }
 #match-again { flex: 1; min-height: 64px; font: 400 32px/1 var(--display); }
 #match-share { min-height: 56px; font-size: 19px; }
-@media (max-width: 400px) { #match-holes th[scope="row"] { width: 84px; } #match-holes th span { margin-left: 5px; font-size: 23px; } }
+@media (max-width: 400px) { #match-holes col { width: 84px; } #match-holes th span { margin-left: 5px; font-size: 23px; } }
 @media (max-height: 480px) { #match-holes td { height: 36px; } #match-again { min-height: 46px; font-size: 26px; } }
