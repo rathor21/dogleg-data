@@ -1,0 +1,258 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import http from "node:http";
+import { afterEach, beforeEach, describe, it } from "node:test";
+
+import worker from "../../../relay/x-post/src/worker.mjs";
+import { CHANNELS, STATES, log, mail, mailProblems, nextTargets, postMail, readLog, summary } from "../outreach.mjs";
+
+const file = readFileSync(new URL("../../../docs/agents/outreach-targets.json", import.meta.url), "utf8");
+
+describe("the committed targets", () => {
+  const targets = JSON.parse(file);
+  const filled = (value) => typeof value === "string" && value.trim() !== "";
+  const ENUMS = {
+    channel: CHANNELS,
+    by: ["agent", "sunny"],
+    route: ["form", "email", "pull request", "post", "dm", "voicemail", "account"],
+    checked: ["opened", "search result only"],
+  };
+  const KEYS = ["id", "name", "channel", "url", "by", "route", "rule", "fit", "angle", "recent", "checked"];
+  const OPTIONAL = ["angle", "recent"];
+
+  it("have every field, known values and an https address", () => {
+    for (const target of targets) {
+      for (const key of KEYS) if (!OPTIONAL.includes(key) || key in target) assert.ok(filled(target[key]), `${target.id}: ${key}`);
+      for (const key of Object.keys(target)) assert.ok(KEYS.includes(key), `${target.id}: unknown field ${key}`);
+      for (const [key, values] of Object.entries(ENUMS)) assert.ok(values.includes(target[key]), `${target.id}: ${key} is ${target[key]}`);
+      assert.equal(new URL(target.url).protocol, "https:", target.id);
+    }
+  });
+
+  it("have one id each, in the form the relay and the visit counter take", () => {
+    const ids = targets.map((t) => t.id);
+    assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), []);
+    for (const id of ids) {
+      assert.match(id, /^[a-z0-9]+(-[a-z0-9]+)*$/);
+      assert.ok(`email/${id}`.length <= 60, `${id}: site/assets/js/tally.js cuts a source at 60 characters`);
+    }
+  });
+
+  it("hold no email address: the repo is public", () => {
+    assert.deepEqual(file.match(/[^\s"<>()]+@[^\s"<>()]+\.[a-z]{2,}/gi) ?? [], []);
+  });
+});
+
+const blog = { id: "golf-blog", name: "Golf Blog", channel: "person", url: "https://blog.example/contact", by: "agent", route: "email", rule: "r", fit: "f", checked: "opened" };
+const LINK = "https://doglegdata.com/nine-greens/?utm_source=email&utm_campaign=golf-blog";
+const draft = (over = {}) => {
+  const { subject, greeting, body, sign } = { subject: "A daily putting game", greeting: "Hi Ann,", body: `I made a free putting game. ${LINK}`, sign: "Sunny Rathor, Dogleg Data", ...over };
+  return `Subject: ${subject}\n\n${greeting}\n\n${body}\n\n${sign}\n`;
+};
+
+describe("mailProblems", () => {
+  const problems = (over, target = blog) => mailProblems(target, draft(over));
+
+  it("passes a plain letter, by any name and with any line ending", () => {
+    assert.deepEqual(problems(), []);
+    assert.deepEqual(problems({ greeting: "Hi Kelly,", body: `I found tips@golf.example on your page. Write to sunny@doglegdata.com, or play: ${LINK}.` }), []);
+    assert.deepEqual(mailProblems(blog, draft().replaceAll("\n", "\r\n")), []);
+  });
+
+  it("refuses a target that is not an agent's to email", () => {
+    assert.equal(problems({}, { ...blog, by: "sunny" }).length, 1);
+    assert.equal(problems({}, { ...blog, route: "form" }).length, 1);
+  });
+
+  it("refuses a file that does not open with its subject", () => {
+    for (const raw of ["", "Hi Ann,\n\nText", "Subject: \n\nText", "Subject: One\nText", "Subject: One\n\n  \n"]) {
+      assert.match(mailProblems(blog, raw)[0], /Subject:/, JSON.stringify(raw));
+    }
+  });
+
+  it("refuses what is unfilled, unsigned, untraced or off our site", () => {
+    assert.deepEqual(problems({ greeting: "Hi [name]," }), ["unfilled: [name]"]);
+    assert.deepEqual(problems({ subject: "For [outlet]" }), ["unfilled: [outlet]"]);
+    assert.match(problems({ sign: "Best, S" })[0], /Sunny Rathor/);
+    assert.match(problems({ body: `See https://golf.example/x and ${LINK}` })[0], /golf\.example/);
+    for (const body of ["I made a game.", "https://doglegdata.com/nine-greens/", LINK.replace("golf-blog", "other"), LINK.replace("email", "x")]) {
+      assert.deepEqual(problems({ body }), ["no https://doglegdata.com link with utm_source=email and utm_campaign=golf-blog"], body);
+    }
+  });
+
+  it("holds the subject and the text to the prose rules", () => {
+    assert.match(problems({ body: `It is really good. ${LINK}` })[0], /adverb/);
+    assert.match(problems({ subject: "A game \u2014 for putting" })[0], /em dash/);
+  });
+});
+
+describe("the log", () => {
+  const at = "2027-01-04 15:00 UTC";
+  const targets = [blog, { ...blog, id: "dles", channel: "listing" }, { ...blog, id: "forum", channel: "community" }, { ...blog, id: "pod" }];
+  const lines = readLog([`golf-blog · sent · ${at}`, `dles · submitted · by the form · ${at}\n\n---\n_Generated by Claude Code_`, `dles · live · ${at}`, "forum · praised · x", "We sent forum · sent · a note", `left-the-file · sent · ${at}`]);
+
+  it("reads its own lines and nothing else", () => {
+    assert.deepEqual(lines, [{ id: "golf-blog", state: "sent" }, { id: "dles", state: "submitted" }, { id: "dles", state: "live" }, { id: "left-the-file", state: "sent" }]);
+  });
+
+  it("offers what nobody has done, in the order of the file", () => {
+    assert.deepEqual(nextTargets(targets, lines).map((t) => t.id), ["forum", "pod"]);
+    assert.deepEqual(nextTargets(targets, lines, "person").map((t) => t.id), ["pod"]);
+    assert.deepEqual(nextTargets(targets, lines, "listing"), []);
+  });
+
+  it("counts each target once, under its last state, and names one the file lost", () => {
+    assert.deepEqual(summary(targets, lines), { listing: { live: 1 }, community: { waiting: 1 }, person: { sent: 1, waiting: 1 }, not_in_file: ["left-the-file"] });
+    assert.deepEqual(summary([blog], []), { listing: {}, community: {}, person: { waiting: 1 } });
+  });
+});
+
+// ---------- the commands, against the real Worker with a fake store, a fake Brevo and a fake issue ----------
+
+describe("the commands that write", () => {
+  const real = { fetch: globalThis.fetch, log: console.log, error: console.error };
+  let comments, sent, brevo, env, io, out;
+
+  beforeEach(() => {
+    comments = []; sent = []; out = "";
+    brevo = () => [201, { messageId: "<1@smtp.example>" }];
+    const store = new Map();
+    env = {
+      RELAY_TOKEN: "t", BREVO_API_KEY: "k", MAIL_ADDRESS: "1 Main St, Town", MAIL_FROM: "sunny@doglegdata.com", LINK_HOSTS: "doglegdata.com", DRY_RUN: "false",
+      STATE: {
+        get: async (key, type) => (type === "json" ? JSON.parse(store.get(key) ?? "null") : store.get(key) ?? null),
+        put: async (key, value) => void store.set(key, value),
+        delete: async (key) => void store.delete(key),
+      },
+    };
+    globalThis.fetch = async (url, { body }) => {
+      sent.push(JSON.parse(body));
+      const [status, answer] = brevo();
+      return Response.json(answer, { status });
+    };
+    for (const name of ["log", "error"]) console[name] = (...args) => void (out += `${args.join(" ")}\n`);
+    io = {
+      comments: () => comments,
+      add: (line) => void comments.push(line),
+      send: async (letter) => {
+        const response = await worker.fetch(new Request("https://relay.example/mail", { method: "POST", headers: { authorization: "Bearer t" }, body: JSON.stringify(letter) }), env);
+        return { status: response.status, body: await response.json() };
+      },
+    };
+  });
+  afterEach(() => {
+    globalThis.fetch = real.fetch;
+    Object.assign(console, { log: real.log, error: real.error });
+  });
+
+  const ADDRESS = "ann@blog.example";
+  const run = (target = blog, address = ADDRESS) => mail(target, address, draft().replaceAll("golf-blog", target.id), io);
+  const logged = () => readLog(comments);
+  const ONE_SENT = [{ id: "golf-blog", state: "sent" }];
+
+  it("sends a checked letter once, logs it, and keeps the address to itself", async () => {
+    assert.equal(await run(), 0);
+    assert.deepEqual(sent.map((s) => [s.to[0].email, s.subject]), [[ADDRESS, "A daily putting game"]]);
+    assert.match(sent[0].textContent, /^Hi Ann,\n\nI made/);
+    assert.deepEqual(logged(), ONE_SENT);
+    assert.equal(await run(), 1, "the log says it went out");
+    assert.equal(sent.length, 1);
+    assert.doesNotMatch(out + comments.join(), /ann@|Main St/);
+  });
+
+  it("sends nothing for a draft with a problem", async () => {
+    assert.equal(await mail(blog, ADDRESS, draft({ sign: "S" }), io), 1);
+    assert.equal(await run({ ...blog, by: "sunny" }), 1);
+    assert.equal(await run(blog, "ann at blog"), 1);
+    assert.deepEqual([sent, comments], [[], []]);
+  });
+
+  it("finishes the log of a run that died after the mail went out", async () => {
+    const add = io.add;
+    io.add = () => { throw new Error("GitHub: 502"); };
+    await assert.rejects(run(), /run the same command again/);
+    assert.deepEqual(logged(), []);
+    io.add = add;
+    assert.equal(await run(), 0);
+    assert.deepEqual(logged(), ONE_SENT);
+    assert.equal(sent.length, 1);
+  });
+
+  it("finishes a run whose answer from the relay got lost", async () => {
+    const send = io.send;
+    io.send = async (letter) => { await send(letter); throw new Error("could not reach the relay"); };
+    await assert.rejects(run(), /could not reach/);
+    io.send = send;
+    assert.equal(await run(), 0);
+    assert.deepEqual(logged(), ONE_SENT);
+    assert.equal(sent.length, 1);
+  });
+
+  it("says in the log when nobody knows whether the mail went out", async () => {
+    brevo = () => { throw new TypeError("connection lost"); };
+    await assert.rejects(run(), /may have gone out/);
+    assert.deepEqual(comments, []);
+    assert.equal(await run(), 0);
+    assert.match(comments[0], /^golf-blog · sent · Brevo did not confirm it · /);
+    assert.equal(sent.length, 1);
+  });
+
+  it("may send again after Brevo refused", async () => {
+    brevo = () => [400, { code: "invalid_parameter", message: `${ADDRESS} is bad` }];
+    await assert.rejects(run(), (error) => /refused/.test(error.message) && !error.message.includes("ann@"));
+    brevo = () => [201, { messageId: "<1@smtp.example>" }];
+    assert.equal(await run(), 0);
+    assert.deepEqual(logged(), ONE_SENT);
+  });
+
+  it("stops when the address was mailed for another target", async () => {
+    await run();
+    assert.equal(await run({ ...blog, id: "other-blog" }), 1);
+    assert.match(out, /mailed for golf-blog/);
+    assert.deepEqual([sent.length, logged()], [1, ONE_SENT]);
+  });
+
+  it("logs nothing in dry run or before mail is set up", async () => {
+    env.DRY_RUN = "true";
+    await assert.rejects(run(), /dry run/);
+    env.BREVO_API_KEY = undefined;
+    await assert.rejects(run(), /mail is not set up/);
+    assert.deepEqual([sent, comments], [[], []]);
+  });
+
+  it("logs a state once, and refuses a state, a target or a note that does not belong", () => {
+    const targets = [blog];
+    assert.equal(log(targets, "golf-blog", "submitted", "the form\n took it", io), 0);
+    assert.equal(log(targets, "golf-blog", "submitted", "again", io), 0);
+    assert.equal(log(targets, "golf-blog", "live", "", io), 0);
+    assert.match(comments[0], /^golf-blog · submitted · the form took it · \d{4}-\d\d-\d\d \d\d:\d\d UTC$/);
+    assert.equal(comments.length, 2);
+    assert.equal(log(targets, "golf-blog", "praised", "", io), 1);
+    assert.equal(log(targets, "nobody", "sent", "", io), 1);
+    assert.equal(log(targets, "golf-blog", "declined", `wrote ${ADDRESS}`, io), 1);
+    assert.equal(comments.length, 2);
+    assert.doesNotMatch(out, /ann@/);
+    assert.ok(STATES.includes("declined"));
+  });
+});
+
+it("curl carries the letter whole, with the token and out of the list of processes", async (t) => {
+  const seen = [];
+  const server = http.createServer(async (request, response) => {
+    let body = "";
+    for await (const chunk of request) body += chunk;
+    seen.push({ path: `${request.method} ${request.url}`, token: request.headers.authorization, type: request.headers["content-type"], body: JSON.parse(body) });
+    response.writeHead(409, { "content-type": "application/json" }).end('{"target":"golf-blog","id":null}');
+  });
+  await new Promise((done) => server.listen(0, "127.0.0.1", done));
+  const was = { ...process.env };
+  t.after(() => { server.close(); process.env = was; });
+  Object.assign(process.env, { MAIL_TOKEN: "mail-token", RELAY_TOKEN: "relay-token", NO_PROXY: "127.0.0.1", no_proxy: "127.0.0.1" });
+  const letter = { to: "ann@blog.example", subject: 'Say "hi" \\ bye', text: 'Line one\n\tTab, "quotes", back\\slash, 50% ⛳ é\n@file', target: "golf-blog" };
+  const relay = `http://127.0.0.1:${server.address().port}`;
+  assert.deepEqual(await postMail(letter, relay), { status: 409, body: { target: "golf-blog", id: null } });
+  assert.deepEqual(seen, [{ path: "POST /mail", token: "Bearer mail-token", type: "application/json", body: letter }]);
+  delete process.env.MAIL_TOKEN;
+  await postMail(letter, relay);
+  assert.equal(seen[1].token, "Bearer relay-token");
+});

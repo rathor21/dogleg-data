@@ -34,7 +34,7 @@ import { lintProse } from "./prose.mjs";
 export const BENCHMARKS = ["engineeringolf"];
 const QUEUE = new URL("../../docs/agents/post-queue.jsonl", import.meta.url);
 
-const OWN_HOSTS = ["doglegdata.com", "www.doglegdata.com"];
+export const OWN_HOSTS = ["doglegdata.com", "www.doglegdata.com"];
 
 const NUMBER = /\d{1,3}(?:,\d{3})+(?:\.\d+)?(?!\d)|\d*\.\d+|\d+/g;
 export const GOLF_TERM = /(?<![\d.,])\d{1,2}[- ](?:irons?|woods?|putt(?:s|ed)?|holes?|handicap(?:s|pers?)?)\b|\bpar[- ]\d{1,2}s?\b(?!%|[.,]\d)/gi;

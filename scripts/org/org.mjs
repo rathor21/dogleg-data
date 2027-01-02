@@ -90,10 +90,18 @@ function readAll(route, jq) {
   }
 }
 
-function readComments(issue, since) {
+export function readComments(issue, since) {
   const route = `issues/${issue}/comments${since ? `?since=${since}` : ""}`;
   return fromOwner(readAll(route, "{id, body, created_at, html_url, login: .user.login}"));
 }
+
+// Adds one line to a log issue. Throws unless GitHub's own copy starts with it.
+export function addComment(issue, line) {
+  const post = run("gh", ["api", "-X", "POST", `repos/${REPO}/issues/${issue}/comments`, "-f", `body=${line}`, "--jq", ".body"]);
+  if (post.code !== 0 || !post.out.startsWith(line)) throw new Error(`could not write to issue ${issue}: ${post.err || post.out}`);
+}
+
+export const stamp = () => `${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC`;
 
 function readOpenPrs() {
   return readAll("pulls?state=open&base=main&sort=created&direction=asc", "{number, title, headRef: .head.ref, sha: .head.sha, login: .user.login, headRepo: .head.repo.full_name}");
@@ -313,12 +321,11 @@ function queue() {
 }
 
 function postlog(entry, xId, reason) {
-  const line = postLogLine(entry, xId, reason, `${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC`);
+  const line = postLogLine(entry, xId, reason, stamp());
   if (!line) {
     console.error('usage: postlog <NNN-NN | reply | riff | game | comment | quote | repost> <X post id>, or postlog <NNN-NN> skipped "<reason>"');
     return 2;
   }
-  const route = `repos/${REPO}/issues/${POST_LOG_ISSUE}/comments`;
   const log = readPostLog();
   if (log.error) {
     console.error(`could not read Post log: ${log.error}`);
@@ -328,9 +335,10 @@ function postlog(entry, xId, reason) {
     console.log("already on Post log");
     return 0;
   }
-  const post = run("gh", ["api", "-X", "POST", route, "-f", `body=${line}`, "--jq", ".body"]);
-  if (post.code !== 0 || !post.out.startsWith(line)) {
-    console.error(`Post log write failed: ${post.err || post.out}`);
+  try {
+    addComment(POST_LOG_ISSUE, line);
+  } catch (error) {
+    console.error(`Post log write failed: ${error.message}`);
     return 2;
   }
   console.log(line);

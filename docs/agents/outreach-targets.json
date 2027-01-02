@@ -1,0 +1,35 @@
+[
+  {
+    "id": "dles-gg",
+    "name": "dles.gg",
+    "channel": "listing",
+    "url": "https://dles.gg/submit-game",
+    "by": "agent",
+    "route": "form",
+    "rule": "Takes games that are free, daily, in the browser and need no account. Say you are the maker.",
+    "fit": "People who play one daily game look here for the next one.",
+    "checked": "search result only"
+  },
+  {
+    "id": "dles-io",
+    "name": "DLEs.io",
+    "channel": "listing",
+    "url": "https://dles.io/submit-game",
+    "by": "agent",
+    "route": "form",
+    "rule": "Not read yet. Read the page before you submit.",
+    "fit": "A directory of daily games.",
+    "checked": "search result only"
+  },
+  {
+    "id": "sportsdle",
+    "name": "SportsDle",
+    "channel": "listing",
+    "url": "https://www.sportsdle.com/dle-games/submit",
+    "by": "agent",
+    "route": "form",
+    "rule": "Not read yet. Read the page before you submit.",
+    "fit": "A directory of daily sports games, so its readers want sport already.",
+    "checked": "search result only"
+  }
+]
