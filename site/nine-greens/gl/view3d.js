@@ -37,10 +37,10 @@ export function createDeep({ canvas, anyKind, level: first }) {
   let frame = null, stood = null, wave = 0, spin = 0, act = null; // act: a finish/ show
   const numbers = new Float32Array(S.FRAME.length * 4), slot = Object.fromEntries(S.FRAME.map((name, i) => [name, numbers.subarray(i * 4, i * 4 + 4)]));
   const programs = {}, shapes = {}, buffers = {}, textures = {}, ribbons = { trail: createRibbon(), right: createRibbon(), ring: createRibbon() };
-  let laid = {}; // what each ribbon holds
+  let tint, laid = {}; // what each ribbon holds
   const ground = { hole: null, box: { near: null, far: null }, reach: {}, counts: { survey: 0, land: 0 }, trees: 0, planted: false, low: 0, rise: 1, line: null };
 
-  const flag = { tall: POLE_M, wide: CLOTH_M }, spot = { z: 0, gx: 0, gy: 0, slope: 0 }, tint = { ball: null, flag: null };
+  const flag = { tall: POLE_M, wide: CLOTH_M }, spot = { z: 0, gx: 0, gy: 0, slope: 0 };
 
   // ---------------------------------------------------------------- the work before the first picture
 
@@ -297,7 +297,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
     four("haze", ...mood.haze);
     four("zen", ...mood.zen, ratio);
     four("pool", (ball[0] + cup[0]) / 2, (ball[1] + cup[1]) / 2, 9 + home.L * 0.5, 0);
-    [tint.ball, tint.flag] = [rgb(look.tint.ball).map((v) => v * 0.96), rgb(look.tint.flag)];
+    tint = { ball: rgb(look.tint.ball).map((v) => v * 0.96), flag: rgb(look.tint.flag) };
   }
 
   /** Where the ball is and how big: its real size up close, twice that from the aiming view, as in 2D. */
@@ -381,9 +381,9 @@ export function createDeep({ canvas, anyKind, level: first }) {
     if (frame.phase !== "aim" && frame.phase !== "rest" && !major && ribbons.ring.count) ink("ring", RING, 0.006, 0.8, 0.17);
     if (frame.right) ink("right", PINK, 0.008, 2, 0.12);
     if (frame.trail) {
-      const heat = look.heat ?? 0, end = frame.phase === "rest" ? Infinity : trailed(), tail = Math.min(end, flameOf(heat, frame));
+      const heat = look.heat ?? 0, end = frame.phase === "rest" ? 1e6 : trailed(), tail = Math.min(end, flameOf(heat, frame));
       for (const t of TRAILS[heat]) ink("trail", t.rgba, t.half, t.least, 0, end);
-      if (tail > 0.05) ink("trail", FLAME.rgba, slot.ball[3] * 2, 7, -tail, end);
+      if (tail > 0.05) ink("trail", FLAME.rgba, slot.ball[3] * 1.7, 6, -tail, end + slot.ball[3]); // from under the ball
     }
     const at = use("cup");
     gl.uniform2f(at.uTilt, spot.gx, spot.gy);
@@ -451,10 +451,10 @@ export function createDeep({ canvas, anyKind, level: first }) {
     spent.draws++;
     spent.triangles += (kind === gl.TRIANGLES ? count / 3 : count - 2) * times;
   }
-  function ink(name, color, half, least, dash, end = Infinity) {
+  function ink(name, color, half, least, dash, end = 1e6) {
     const at = use("line");
     gl.uniform4fv(at.uInk, color);
-    gl.uniform4f(at.uWide, half, least, dash, Math.min(end, 1e6));
+    gl.uniform4f(at.uWide, half, least, dash, end);
     paint(shapes[name], gl.TRIANGLE_STRIP, ribbons[name].count);
   }
 

@@ -280,9 +280,9 @@ void main() {
   float aw = fwidth(vS), a = ss(1. + aw * .5, 1. - aw * .5, abs(vS));
   if (uWide.z > 0.) { float t = vL / uWide.z, tw = fwidth(t); a *= ss(.27 + tw, .27 - tw, abs(fract(t) - .5)); }
   vec3 c = uInk.rgb;
-  if (uWide.z < 0.) { // hot at the ball, and it sways over the ground
-    float b = (vL - uWide.w) / uWide.z, h = min(1. - b, .5 + b * 4.) - abs(vS + sin(vL * 17.) * b * .4);
-    c = mix(vec3(.78, .08, .12), c, ss(.1, .6, h)); a = ss(0., .12, h);
+  if (uWide.z < 0.) { // hot at the ball, with tongues at its sides
+    float b = (vL - uWide.w) / uWide.z, h = (1. - b) * min(1., .5 + b * 5.) * (.75 + .25 * sin(vL * 45. + vS * 3.)) - abs(vS + sin(vL * 13.) * b * .3);
+    c = mix(vec3(.78, .08, .12), c, ss(.05, .5, h)); a = ss(0., .08, h);
   }
   o = vec4(c, uInk.a * a);
 }`;

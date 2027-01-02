@@ -14,15 +14,15 @@ const ink = (css, alpha, half, least) => ({ css, half, least, rgba: [...[1, 3, 5
 export const TRAILS = [
   [ink("#ffffff", 0.95, 0.009, 2)],
   [ink(DARK, 0.9, 0.019, 4), ink(GOLD, 1, 0.011, 2.4)],
-  [ink(RED, 1, 0.032, 6), ink(GOLD, 1, 0.013, 2.4)],
-  [ink(RED, 1, 0.032, 6), ink(GOLD, 1, 0.013, 2.4)],
+  [ink(RED, 1, 0.023, 5.5), ink(GOLD, 1, 0.01, 2.4)],
+  [ink(DARK, 0.9, 0.023, 5.5), ink("#ff8a14", 1, 0.011, 2.6)], // burnt grass, so the flame stands out from it
 ];
 export const FLAME = ink("#ffe27a", 1); // next to the ball. It is red at its edge and its end
-const BALLS = [null, "#ffcb3d", "#ff7a1f", "#ff4a1c"];
+const BALLS = [null, "#ffcb3d", "#dc1c26", "#ff3a12"];
 /** The colors of the ball and the flag, with a hot ball in place of the player's own. */
 export const hotTint = (tint, heat) => (heat ? { ...tint, ball: BALLS[heat] } : tint);
 
-const LONGEST_M = 0.8, SECONDS = 0.4; // the flame is as long as the way the ball rolls in this time
+const LONGEST_M = 0.5, SECONDS = 0.3; // the flame is as long as the way the ball rolls in this time
 /** How long the flame behind the ball is, in meters. It shrinks as the ball slows, and goes out as it drops. `f` is a frame as rolling.js draws it. */
 export function flameOf(heat, { phase, trail, step, drop }) {
   if (heat < FIRE || (phase !== "roll" && phase !== "cup")) return 0;
