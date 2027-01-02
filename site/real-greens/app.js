@@ -36,7 +36,7 @@ async function open(row) {
   green = row;
   $("heights").textContent = row.heights;
   $("unit").textContent = V.unit(row);
-  $("facts").innerHTML = V.facts(row);
+  V.figures(row).forEach((text, i) => { $("facts").children[i].firstChild.textContent = text; });
   $("source").textContent = V.source(row);
   picture.show(holes[row.index]);
   said = -1;

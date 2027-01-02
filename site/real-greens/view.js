@@ -7,7 +7,9 @@ const feet = (inches) => (inches / 12).toFixed(1);
 
 export const title = ({ course, hole }) => `${course}, hole ${hole}`;
 export const unit = (g) => `survey heights on this green: hole ${g.hole} at ${g.course}`;
-export const facts = ({ rise, flown }) => `<li><b>${feet(rise)} ft</b>from its lowest spot to its highest</li><li><b>${flown.slice(0, 4)}</b>the year of the survey</li>`;
+/** The two figures under the heights, in the order facts() prints them. */
+export const figures = ({ rise, flown }) => [`${feet(rise)} ft`, flown.slice(0, 4)];
+export const facts = (g) => { const [high, year] = figures(g); return `<li><b>${high}</b>from its lowest spot to its highest</li><li><b>${year}</b>the year of the survey</li>`; };
 export const source = ({ flown }) => `Heights: U.S. Geological Survey, ${MONTHS[+flown.slice(5, 7) - 1]} ${+flown.slice(8)}, ${flown.slice(0, 4)}.`;
 export const options = (greens, on) => greens.map((g) => `<option value="${g.slug}"${g.slug === on ? " selected" : ""}>${title(g)}</option>`).join("");
 
