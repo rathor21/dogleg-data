@@ -434,6 +434,40 @@ test("an example round and a player who leaves the score out are not counted", a
   await r.counts(["view", "game"], ["page"], [["view", "/nine-greens/", 3]]);
 });
 
+const WIDE = Array(9).fill("Shift+ArrowLeft");
+/** One putt of Sudden Death and its roll. The keys aim it: Enter alone is straight at the cup. */
+async function putt(page, ...keys) {
+  const at = (...phases) => page.waitForFunction((phases) => phases.includes(document.getElementById("play").dataset.phase), phases);
+  await at("aim");
+  for (const key of [...keys, "Enter"]) await page.press("#view", key);
+  await at("aim", "over");
+}
+
+test("today's run of Sudden Death counts once, at its first putt, and the run after it does not", async (t) => {
+  const r = await reader(t);
+  const page = await game(r, "/nine-greens/?m=sudden");
+  await putt(page, "Enter");
+  await putt(page, "Shift+ArrowRight", "Shift+ArrowRight", "ArrowUp"); // these two go in on TODAY's run
+  await page.reload({ waitUntil: "networkidle" }); // and it goes on at the third
+  await putt(page, ...WIDE);
+  await press(page, "#run-again");
+  await putt(page, ...WIDE);
+  await leave(page);
+  await r.counts(["feature", "game"], ["page", "detail"], [
+    ["feature", "/nine-greens/", "run-again", 1], ["feature", "/nine-greens/", "todays-run", 1],
+    ["game", "/nine-greens/", "sudden 1", 1], ["game", "/nine-greens/", "sudden 2", 1], ["game", "/nine-greens/", "sudden start", 2],
+  ]);
+});
+
+test("today's run is not counted for a player who leaves the score out", async (t) => {
+  const r = await reader(t);
+  const page = await game(r, "/nine-greens/?m=sudden");
+  await page.evaluate(() => document.querySelector("[data-leave-out]").click());
+  await putt(page, ...WIDE);
+  await leave(page);
+  await r.counts(["view", "feature", "game"], ["page"], [["view", "/nine-greens/", 1]]);
+});
+
 test("a share from the game on a phone counts, though the game keeps that click to itself", async (t) => {
   const r = await reader(t, { device: PHONE });
   await r.context.addInitScript(() => { navigator.share = async () => {}; });
