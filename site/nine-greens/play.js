@@ -57,12 +57,15 @@ const walk = createWalk({ button: $("walk"), view: $("view"), still, length: () 
 const duel = createMatchPage({ play: () => open("match", { focus: true }), arrived: () => arrived(), moved: () => keepAddress(), ended: () => playToday("regular") });
 const dayOf = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
 const localDay = () => dayOf(new Date());
+/** The day whose run Sudden Death deals, by the clock of now. `day` may be an older nine's, and `today` is the day the page was opened. */
+const runDay = () => (localDay() < launch ? launch : localDay());
 const later = (day, n) => new Date(+day.slice(0, 4), day.slice(4, 6) - 1, +day.slice(6) + n);
 
 let calendar, famous, rows, launch, today, start; // the calendar, the famous putts (as the file and by id), the first day, the reader's day, and what the address asked for
 let day, entry, friend = null; // friend: the card in a friend's link and their first putts, { mode, card, pulls }
 let foe = null; // who the round on screen is a match against, { card, name }: the friend in the link, or the leader of a group
 let dare = null, seed = 0, longest = 0; // Sudden Death: the run in a friend's link, what dealt the run on screen, and the best before it
+let dealt = "", daily = false; // the day whose greens that run is on, and whether it is the first one of that day, which everybody gets
 let wish = null; // the game on screen while the friend's own is not open yet. The address keeps asking for theirs
 let mode = "regular", nine = null, round = null, k = 0; // nine is what loadGame gave, k the hole on screen
 const UNITS = ["cups", "inches"]; // of the aim. Each has its own button, so a tap picks what it says
@@ -161,6 +164,15 @@ function roundFor(next) {
   return memory.round(day, next) ?? memory.round(day, next, true) ?? freshRound(played);
 }
 
+/** Picks the run to play. One left in the middle goes on at the putt it was at: its holes say what the page needs of putts that went in. */
+function takeRun(opening) {
+  const now = runDay(), run = Sudden.nextRun({ dare, kept: set.daily, today: now });
+  ({ d: dealt, seed, daily } = run);
+  opening.rules = rulesFor(now).key;
+  opening.holes = Array.from({ length: run.made }, () => ({ holed: true, n: 1 }));
+  longest = run.made ? set.daily.before : set.sudden;
+}
+
 async function open(next, { notice = "", focus = false } = {}) {
   const turn = ++run;
   if (next !== "match") duel.leave();
@@ -176,10 +188,10 @@ async function open(next, { notice = "", focus = false } = {}) {
   mode = next;
   keepAddress();
   const slow = setTimeout(() => turn === run && say(V.LOADING), 200), opening = roundFor(mode);
-  if (mode === "sudden") [seed, longest] = [dare?.seed ?? Sudden.newSeed(), set.sudden];
+  if (mode === "sudden") takeRun(opening);
   let got;
   try {
-    got = mode === "match" ? await loadMatch(dayEntry(calendar, duel.day), duel.deal) : mode === "sudden" ? await loadRun(dayEntry(calendar, dare?.d ?? day), seed) : await loadGame(mode, entry, rows, opening.shot, finished(opening));
+    got = mode === "match" ? await loadMatch(dayEntry(calendar, duel.day), duel.deal) : mode === "sudden" ? await loadRun(dayEntry(calendar, dealt), seed) : await loadGame(mode, entry, rows, opening.shot, finished(opening));
   } catch {
     if (turn === run) failed();
     return;
@@ -237,7 +249,7 @@ const majorOpen = () => Boolean(examples.major) || memory.done(day, "regular") !
 function games() {
   const state = (m) => {
     const under = free(m) || examples[m] ? null : memory.round(day, m);
-    return V.gameState({ mode: m, on: m === mode, over: phase === "over", best: m === "sudden" ? set.sudden : 0, putts: free(m) || examples[m] ? null : memory.done(day, m), holes: under?.holes.length, strokes: under?.strokes, locked: m === "major" && !majorOpen(), example: Boolean(examples[m]) });
+    return V.gameState({ mode: m, on: m === mode, over: phase === "over", best: m === "sudden" ? set.sudden : 0, daily: m === "sudden" && set.daily?.d === runDay() ? set.daily : null, putts: free(m) || examples[m] ? null : memory.done(day, m), holes: under?.holes.length, strokes: under?.strokes, locked: m === "major" && !majorOpen(), example: Boolean(examples[m]) });
   };
   // The tutorial leaves the row once it has done its work, and a phone never has room for it: it stands under the green there. One famous putt teaches too little, as in newcomer().
   const taught = set.practiced || Boolean(memory.before) || memory.list.some((e) => e.m !== "famous");
@@ -276,7 +288,7 @@ function tee(notice = "") {
   showSign({ mode, k, hole });
   address();
   const first = newcomer() && !round.strokes && (mode === "famous" || k === 0), of = { ft: lineTo().L / FT, riseIn: (height(hole, ...cup) - height(hole, ...ball)) / IN };
-  help = mode === "practice" ? coach : mode === "match" ? () => (newcomer() && !duel.begun ? "Pull back. Let go. Closest wins." : duel.help(k)) : () => V.tip({ mode, k, ...of, keys: mouse.matches, fresh: first, famous: hole.famous, forBest: mode === "sudden" && longest > 0 && k === longest });
+  help = mode === "practice" ? coach : mode === "match" ? () => (newcomer() && !duel.begun ? "Pull back. Let go. Closest wins." : duel.help(k)) : () => V.tip({ mode, k, ...of, keys: mouse.matches, fresh: first, famous: hole.famous, daily, forBest: mode === "sudden" && longest > 0 && k === longest });
   say(help());
   showTale(hole.famous && !round.strokes && !round.again ? V.tale(hole.famous, { mode, now: day === today }) : null);
   if (mode === "match" && duel.me !== null && !duel.mine(k)) sitOut();
@@ -386,6 +398,7 @@ function book(r, path, { a, m }, p) {
   }
   const stop = { holed: r.holed, x: (r.end[0] - cup[0]) * uy - (r.end[1] - cup[1]) * ux, y, side, low: lowSide(ball, cup, best?.v), ft: nine.lengths[k], pace: best ? m / FT - best.ft : null, aim: marks?.offIn ?? null, p };
   const first = round.first ?? stop;
+  if (mode === "sudden" && daily) daily = memory.puttDaily(dealt, round.holes.length, r.holed); // refused, it goes on as a run like any other
   const out = mode === "sudden" && !r.holed, down = r.holed || gimme || picked || out;
   if (hole.famous || (mode === "regular" && k === 8)) round.shot = { id: hole.famous?.id ?? null, ft: nine.lengths[k] };
   // tally() counts how far a round got, never the score.
@@ -529,7 +542,7 @@ const made = () => round.holes.filter((h) => h.holed).length;
 function settleRun(putt, fixed) {
   const { r, left, stop, close, last } = putt, n = made(), pro = Math.ceil(Sudden.inARow("tour")), best = longest > 0 && n === longest + 1, big = r.holed && (n === pro || n % 5 === 0 || best);
   const rest = showEnd(putt, r.holed ? null : right()?.path ?? null);
-  if (n > set.sudden) { // at once, so closing the page does not lose it
+  if (r.holed && n >= set.sudden) { // at once, so closing the page does not lose it. Level counts too: a setting changed in mid-roll has read today's putt already
     memory.set({ sudden: n });
     yours();
   }
@@ -718,7 +731,7 @@ function settleHole() {
 /** The board of the run that has ended. */
 function board() {
   const n = made(), { list, before, met } = memory, best = Math.max(n, set.sudden);
-  showRun({ made: n, best, isBest: n > longest, dare, seed, day: dare?.d ?? day, open: memory.done(today, "regular") === null,
+  showRun({ made: n, best, isBest: n > longest, dare, daily, waits: Sudden.waits(set.daily, runDay()), seed, day: dealt, open: memory.done(today, "regular") === null,
     pull: round.holes[n]?.p ?? "", green: nine.spots[Math.min(n, count() - 1)].hole,
     before: longest, state: { list, before, calendar, famous, met, sudden: best, today } });
 }
@@ -781,6 +794,7 @@ function catchUp() {
   for (const m of Object.keys(replaying)) if (memory.done(day, m) === null) delete replaying[m];
   for (const box of switches) box.checked = set.leaveOut;
   yours();
+  if (mode === "sudden" && daily && phase === "aim" && !memory.atDaily(dealt, round.holes.length)) return void open(mode); // a second tab has putted in today's run, or it was deleted
   if (phase === "load" || !round || free() || examples[mode]) return;
   const now = roundFor(mode), same = sameRound(now, round);
   if (same) round = now;

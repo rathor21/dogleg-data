@@ -26,16 +26,18 @@ export const showRunNote = (html) => fill("run-note", html);
 
 /**
  * made: putts holed in a row. best: the most so far, this run included. isBest: this run set it. dare: the friend's run or null. open: today's nine has no score yet.
+ * daily: this is today's run, the one everybody gets. waits: today's run has still to be played.
  * pull: the putt that missed, as theirs.js packs it, or "". green: the one the run ended on, for the picture.
  * state: what medals() takes, this run included. before: the best before the run.
  */
-export function showRun({ made, best, isBest, dare, seed, day, open, pull, green, state, before }) {
+export function showRun({ made, best, isBest, dare, daily, waits, seed, day, open, pull, green, state, before }) {
   showRunNote("");
   $("run-made").textContent = String(made);
   $("run-unit").textContent = "in a row";
   const news = isBest && (before > 0 || made > 2); // a first run of one is no news
   $("run-best").textContent = news ? "New best!" : `Best: ${best}`;
   $("run-best").classList.toggle("is-quiet", !news);
+  $("run-day").hidden = !daily;
   $("run-said").textContent = said(made);
   $("run-said").style.setProperty("--letters", said(made).length);
   $("run-how").textContent = made === LADDER.length ? PERFECT : `${outFrom(made)} ${PRO}`;
@@ -43,10 +45,11 @@ export function showRun({ made, best, isBest, dare, seed, day, open, pull, green
   fill("run-duel", dare ? versus(made, dare.made) : "");
   $("run-duel").classList.toggle("is-won", Boolean(dare) && made > dare.made);
   fill("run-prize", prizeOf({ state, was: { ...state, sudden: before }, next: false }).html);
-  const run = { d: day, seed, made, pull };
+  const run = { d: day, seed, made, pull, daily };
   offer = { text: dareText(run), link: dareLink(run), card: { mode: "sudden", made, day: dayWords(day), course: null, greens: [green] } };
   $("run-dare").dataset.copy = offer.text;
   $("run-dare").textContent = made ? "Dare a friend" : "Send it to a friend";
+  $("run-new").textContent = waits ? "Play today's run" : "Play new putts";
   $("run-new").hidden = !dare;
   $("run-today").hidden = !open;
 }
@@ -56,7 +59,7 @@ export function revealRun(made, landed) {
   reveal($("run"), { counter: $("run-made"), sums: Array.from({ length: made }, (_, i) => i + 1), landed });
 }
 
-/** `again(fresh)` starts a run, on new putts when `fresh`. `today()` opens today's nine. */
+/** `again(fresh)` starts a run, and without the friend's putts when `fresh`. `today()` opens today's nine. */
 export function wireRun({ again, today }) {
   $("run-again").addEventListener("click", () => again(false));
   $("run-new").addEventListener("click", () => again(true));
