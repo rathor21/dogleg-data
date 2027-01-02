@@ -6,7 +6,6 @@ import { FT, decodeNine, dotSpeed, gameRules, roll, rulesFor, solve, stateFromUr
 import { extraOf } from "../service.js";
 import { dareLink, readDare } from "../sudden.js";
 import { pack, pullAt, pullsOf, readPulls, theirLine, theirPutt, unpack } from "../theirs.js";
-import { duelIntro } from "../versus.js";
 
 const json = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), "utf8"));
 const DAY = "20270106", entry = json("days").days.find((d) => d.date === DAY);
@@ -71,8 +70,8 @@ test("the score service never gets the putts", () => {
   assert.ok(!JSON.stringify(extraOf({ d: DAY, s: holes.map((h) => h.n), h: 15 }, { rules: 3, secs: 90, holes })).includes("Qabc12"));
 });
 
-test("the line is never longer than the one it replaces", () => {
-  const most = Math.min(...["222222222", "2"].map((c) => duelIntro(c).length));
+test("the line fits one row of a phone, so the green stays put", () => {
+  const most = 38; // letters, at the size play.css gives a narrow phone
   for (const left of [0.02, 0.6, 3.9, 12]) assert.ok(theirLine({ holed: false, left }).length <= most, theirLine({ holed: false, left }));
   assert.ok(theirLine({ holed: true }).length <= most);
 });

@@ -1,6 +1,6 @@
 // Groups on the page: the boards on the result, the offer to start one, and the box that asks for a name. groups.js has the standings and the
 // words, service.js the calls. Without an answer from the service the game is what it was.
-import { MOST_GROUPS, MOST_MEMBERS, dare, goodName, groupHtml, groupLink, inviteText, newCode } from "./groups.js";
+import { MOST_GROUPS, MOST_MEMBERS, awaited, goodName, groupHtml, groupLink, inviteText, newCode, rival } from "./groups.js";
 import { goodCode } from "./memory.js";
 import { askGroups } from "./service.js";
 import { openShare } from "./share.js";
@@ -201,6 +201,7 @@ export function createFriends({ memory, changed, joined }) {
       tell();
       if (boards.filter((g) => g.joined).map((g) => g.code).join() !== mine().join()) refresh();
     },
-    dare: () => dare(known(), day, code),
+    rival: () => rival(known(), day, code),
+    awaited: () => awaited(known(), day, code),
   };
 }

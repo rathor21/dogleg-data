@@ -19,8 +19,8 @@ export const keep = (html) => html.replace(/(\d|½) (ft|in|inches|feet|cups?|put
 
 // ---------------------------------------------------------------- in play
 
-/** News about the round, over the sign: a friend's dare, a replay, another day, an example. "" for the day's own round, which needs no words.
- *  `standing` is the putts of the round that already counts, `friend` the line from a friend's link. */
+/** News about the round, over the sign: a friend who waits, a replay, another day, an example. "" for the day's own round, which needs no words.
+ *  `standing` is the putts of the round that already counts, `friend` the line about friends. */
 export function status({ mode, day, today, standing = null, friend = "", example = false }) {
   if (example) return EXAMPLE;
   if (mode === "practice") return "";
@@ -207,11 +207,11 @@ export const forEars = (text) => `<span class="sr-only">${text}</span> `;
 /** The line under a miss. The ear gets what the eye sees on the green. */
 export const afterMiss = ({ called, left, offGreen, fixed }) => `${forEars(`${called.text}${/!$/.test(called.text) ? "" : "."} ${away(left)} away.`)}${offGreen ? "Off the green. You putt from the edge." : fixed ? lastPutt(fixed) : ""}`;
 
-/** The line after a hole. `gimme` is how near one is given in feet, or 0 for a putt that was not. `explain` shows a new player why a putt was added. */
-export function afterHole({ mode, called, putts, gimme, fixed, last, explain = false }) {
+/** The line after a hole. `gimme` is how near one is given in feet, or 0 for a putt that was not. `explain` shows a new player why a putt was added. `theirs` is where a friend's ball ended. */
+export function afterHole({ mode, called, putts, gimme, fixed, last, explain = false, theirs = "" }) {
   const rule = gimme ? `Gimme: inside ${gimme} feet, so we add one putt.` : "", words = [called.text, called.sub, count(putts, "putt")].map((s) => s && (/[.!]$/.test(s) ? s : `${s}.`)).filter(Boolean).join(" ");
   if (mode === "practice" && last) return `${forEars(`${words} ${rule}`)}Pull for distance, aim to the high side. That is the game.`;
-  return explain && rule && !fixed.startsWith("The slope") ? `${forEars(words)}${rule}` : `${forEars(`${words} ${rule}`)}${fixed ? lastPutt(fixed) : ""}`;
+  return explain && rule && !fixed.startsWith("The slope") ? `${forEars(words)}${rule}` : `${forEars(`${words} ${rule}`)}${theirs || (fixed ? lastPutt(fixed) : "")}`;
 }
 
 export const soFar = (scores) => ({ putts: String(sum(scores)), word: sum(scores) === 1 ? "putt" : "putts" });

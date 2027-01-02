@@ -48,5 +48,5 @@ export function theirPutt(six, { hole, ball, cup, rules, holed }) {
   return r.holed === holed ? { at: r.end, holed, left: Math.hypot(r.end[0] - cup[0], r.end[1] - cup[1]) } : null;
 }
 
-/** The line that takes the place of "A friend took 16 putts here" until the next putt. Never longer than that one, so nothing moves. */
+/** Where the friend's ball ended, for the row that says who is up. It fits one line there on any phone, so nothing moves. */
 export const theirLine = ({ holed, left }) => (holed ? "Your friend holed this one." : `Your friend left it ${away(left)} away.`);

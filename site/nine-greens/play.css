@@ -9,6 +9,15 @@
 #status b { font-weight: 800; color: var(--pink); }
 #status a { font-weight: 600; white-space: nowrap; }
 #status[hidden] { display: none; }
+/* A match. Its row keeps one height from the first putt to the last, so the green never moves. */
+.is-match:not(.is-over) #status { display: block; align-content: center; min-height: 30px; }
+#status .flag { display: inline-block; vertical-align: top; padding: 3px 12px 4px; border-radius: 3px; background: var(--gd); color: #fff; font: 400 24px/23px var(--display); white-space: nowrap; }
+#status .flag.is-up { background: var(--red); }
+#status .flag.is-to-win { background: var(--pink); color: var(--gd); }
+#status .flag.is-new { animation: call-pop .34s cubic-bezier(.3, 1.6, .5, 1); }
+.is-major #status .flag:not(.is-up, .is-to-win) { background: #04251a; }
+#question { overflow-wrap: anywhere; } /* a name of sixteen wide letters */
+@media (max-width: 374px) { .is-match #status { font-size: 14px; } }
 
 /* One board: the hole, the course and the putts so far in a row, and under it a slot for each hole. */
 .tee { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 3px; padding: 4px; background: var(--gd); border-radius: 6px; }
@@ -196,14 +205,16 @@
 @media (max-width: 620px) {
   .game { --head: 66px; --least: 230px; --gap: 7px; }
   .game:not(.is-over) .wrap { grid-template: "modes modes" auto "ask ask" auto "status status" auto "sign sign" auto "card card" auto "view view" minmax(var(--least), 1fr) "say act" minmax(calc(48px + var(--gap)), auto) "credit credit" auto / minmax(0, 1fr) auto; }
-  .game:not(.is-fresh) #question { position: absolute; inset-inline: 0; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+  .game:not(.is-fresh, .is-dared) #question { position: absolute; inset-inline: 0; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
   .game:not(.is-over) .wrap > #modes { margin-top: 0; }
   #question { font-size: clamp(30px, 10.2vw, 46px); }
   .tee { padding-bottom: 3px; }
   .tee:has(+ #card:not([hidden])) { border-radius: 6px 6px 0 0; }
   .game:not(.is-over) #card { margin-top: 0; padding-top: 0; border-radius: 0 0 6px 6px; }
-  .is-fresh #card { display: none; }
-  .is-fresh .tee { border-radius: 6px; }
+  :is(.is-fresh, .is-dared) #card { display: none; }
+  :is(.is-fresh, .is-dared) .tee { border-radius: 6px; }
+  .is-dared #status.is-over-ask { grid-area: ask; }
+  .is-dared:has(#status.is-over-ask:not(:empty)) #question { visibility: hidden; }
   .tee p:not(:nth-child(2)) { padding-inline: 9px; }
   .tee .is-long { font-size: 23px; }
   #mini { display: block; }
@@ -262,14 +273,16 @@
   .game:not(.is-over) .games { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
   .games button { min-height: 44px; }
   .game:not(.is-over) .games b { font-size: 21px; line-height: 1; }
-  .game:not(.is-fresh) #question { position: absolute; inset-inline: 0; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+  .game:not(.is-fresh, .is-dared) #question { position: absolute; inset-inline: 0; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
   .game #question { font-size: 27px; }
   #status { font-size: 15px; }
   .tee { padding-bottom: 3px; }
   .tee:has(+ #card:not([hidden])) { border-radius: 6px 6px 0 0; }
   .game:not(.is-over) #card { gap: 2px; margin-top: 0; padding-top: 0; border-radius: 0 0 6px 6px; }
-  .is-fresh #card { display: none; }
-  .is-fresh .tee { border-radius: 6px; }
+  :is(.is-fresh, .is-dared) #card { display: none; }
+  :is(.is-fresh, .is-dared) .tee { border-radius: 6px; }
+  .is-dared #status.is-over-ask { grid-area: ask; }
+  .is-dared:has(#status.is-over-ask:not(:empty)) #question { visibility: hidden; }
   .tee p { min-height: 32px; padding-inline: 7px; }
   .tee b { font-size: 24px; }
   .tee .is-long { font-size: 20px; }
@@ -304,7 +317,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #call, #call:not([data-tier="0"]), #card .is-new b, #sound-ask, .set-box { animation: none !important; }
+  #call, #call:not([data-tier="0"]), #status .flag, #card .is-new b, #sound-ask, .set-box { animation: none !important; }
 }
 
 /* The share image: the question, the view and the putt. */
