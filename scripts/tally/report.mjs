@@ -16,7 +16,7 @@ import { shift } from "../../workers/tally/src/questions.mjs";
 import { traffic } from "../org/traffic.mjs";
 
 const FEW = 30;
-const LAST_HOLE = { regular: 9, major: 9, famous: 1, practice: 3, past: 9, again: 9, sudden: 9 };
+const LAST_HOLE = { regular: 9, major: 9, famous: 1, practice: 3, past: 9, again: 9, sudden: 9, match: 5 };
 const HOLES = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 // ---------------------------------------------------------------- the page

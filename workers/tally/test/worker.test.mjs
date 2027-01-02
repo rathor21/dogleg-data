@@ -58,7 +58,7 @@ const GOOD = {
   month: [""],
   view: ["", "/", "/ball-flight/tool", "/nine-greens/"],
   use: [""],
-  game: ["regular start", "regular 1", "regular 9", "major start", "famous 1", "practice 3", "past 9", "again start", "sudden start", "sudden 9"],
+  game: ["regular start", "regular 1", "regular 9", "major start", "famous 1", "practice 3", "past 9", "again start", "sudden start", "sudden 9", "match start", "match 5"],
   share: ["link", "cite", "text", "share", "challenge"],
   out: ["x.com", "pubs.usgs.gov", "xn--golf-5qa.example"],
 };

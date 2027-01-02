@@ -1,5 +1,6 @@
 // Course files: loads what is played on a day and prepares its holes for drawing.
 import { LENGTHS, decodeNine, famousShift } from "./greens.js";
+import { LENGTHS as MATCH_LENGTHS } from "./match.js";
 import { LADDER, deal, ninesOf } from "./sudden.js";
 
 const loaded = new Map();
@@ -48,6 +49,12 @@ export async function loadGame(mode, entry, rows, shot, over = false) {
     holes: last ? [...nine.holes.slice(0, 8), { ...last, card: nine.holes[8].number }] : nine.holes, lengths: ft === null ? LENGTHS.regular : [...LENGTHS.regular.slice(0, 8), ft],
     shift: ft === null ? 0 : famousShift(ft), famous: last ? row : null,
   };
+}
+
+/** A match, as loadRun gives a run. `deal` is what deals its putts from the greens of the day. */
+export async function loadMatch(entry, deal) {
+  const nines = await Promise.all(ninesOf(entry).map(loadNine)), spots = deal(nines.flatMap((n) => n.holes));
+  return { holes: spots.map((s) => s.hole), spots, lengths: MATCH_LENGTHS, shift: 0, famous: null };
 }
 
 /** A run of Sudden Death, as loadGame gives a game. `spots` has the ball and the cup of each putt, since they are not the greens' own. */

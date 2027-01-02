@@ -26,17 +26,17 @@ export const newSeed = (random = Math.random) => 1 + Math.floor(random() * MOST_
 export const ninesOf = (entry) => [...new Set([entry.regular, entry.major])];
 
 /**
- * The putts of a run: [{ hole, ball, cup }], one for each length of LADDER. Every green has two putts of its own, the regular one and The Major's.
+ * The putts of a run: [{ hole, ball, cup }], one for each of `lengths` in feet. Every green has two putts of its own, the regular one and The Major's.
  * A run takes one that is long enough and moves the ball up along its line, so the ball is on the green and a putt goes in.
  * No green comes twice in a row.
  */
-export function deal(holes, seed) {
+export function deal(holes, seed, lengths = LADDER) {
   const random = dice(seed), lines = holes.flatMap((hole) => ["regular", "major"].map((mode) => {
     const { ball, hole: cup } = hole.putts[mode];
     return { hole, ball, cup, m: Math.hypot(ball[0] - cup[0], ball[1] - cup[1]) };
   }));
   let last = null;
-  return LADDER.map((ft) => {
+  return lengths.map((ft) => {
     const long = lines.filter((l) => l.m >= (ft - 0.1) * FT && l.hole !== last), { hole, ball, cup, m } = long[Math.floor(random() * long.length)], part = ft * FT / m;
     last = hole;
     return { hole, cup, ball: [cup[0] + (ball[0] - cup[0]) * part, cup[1] + (ball[1] - cup[1]) * part] };

@@ -14,7 +14,7 @@ One table, `counts`: day, event, page, detail, source, device, country and how m
 | `month` | This browser's first visit in a calendar month. Add them up for monthly unique browsers | |
 | `view` | A page load | The page before it on our site, or nothing |
 | `use` | First input or button press on a page. A copy button counts as a share and not a use, and a putt counts under `game` | |
-| `game` | A round started, or a hole finished | `regular start`, `regular 1` to `regular 9`, and the same for `major`, `famous`, `practice`, `past` and `again` |
+| `game` | A round started, or a hole finished | `regular start`, `regular 1` to `regular 9`, and the same for `major`, `famous`, `practice`, `past`, `again`, `sudden` and `match` |
 | `share` | A press on a copy or share button | `link`, `cite` or the button's id |
 | `out` | A click to another site | Its host name |
 

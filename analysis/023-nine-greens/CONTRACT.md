@@ -152,6 +152,16 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - `/tally` takes `sudden start` and `sudden 1` to `sudden 9`. Until the counter's Worker is deployed again, it drops those and keeps the rest.
 - The checks: `site/nine-greens/tests/sudden.test.mjs` and `scripts/design/nine-greens-sudden-check.mjs`.
 
+**Proposed 2027-01-02, for the evaluator to accept or change**: a match with one phone, [SPEC_6.md](SPEC_6.md), under Sunny's order that the game comes first.
+
+- The row of games has a fifth button, "Match". It opens a box that asks how many play, 2 to 4, and a tap starts the match. `?m=match` opens the same box over today's nine. This replaces the row of four in the amendment on Sudden Death.
+- A match is five holes of 6, 10, 15, 20 and 30 feet, one putt each from the same spot. Holed beats not holed, then the nearest ball in whole inches wins. Level players each win the hole. Level after five, the players in front putt one more 20-footer at a time until somebody wins, 30 holes at most.
+- No gimmes and no hint. A new seed deals each match from the day's greens, and the same seed deals the same putts in every browser.
+- Who putts first moves on by one each hole and each rematch. Until the last player has struck, no ball, line or side of an earlier putt shows, only how close the best one is.
+- It sends nothing to the score service and changes neither the list, the rounds, the streak, the medals nor the best run. The tab keeps the match so that a reload comes back to the same putt.
+- `/tally` takes `match start` and `match 1` to `match 9`. Until the counter's Worker is deployed again, it drops those and keeps the rest.
+- The checks: `site/nine-greens/tests/match.test.mjs` and `scripts/design/nine-greens-pass-check.mjs`.
+
 **Proposed 2027-01-02, for the evaluator to accept or change**: no luck in a putt ([#283](https://github.com/rathor21/dogleg-data/issues/283)).
 
 - On one putt under one row of rules, the same line and distance give the same roll, in every browser and both views, to the millimeter. No random call enters the pull, the roll, the playback or what they load.

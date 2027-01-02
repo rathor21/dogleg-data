@@ -196,7 +196,7 @@ add("the row of games says how each stands, and a full day offers an older nine"
   const entry = { regular: { d: NOW, m: "regular", s: [2, 2, 2, 2, 2, 2, 2, 2, 2], h: 20 }, famous: { d: NOW, m: "famous", s: [1], h: null }, major: { d: NOW, m: "major", s: [3, 2, 2, 2, 2, 2, 2, 2, 2], h: 20 } };
   const kept = (...modes) => memoryOf({ list: modes.map((mode) => entry[mode]), rounds: Object.fromEntries(modes.map((mode) => [`${NOW}:${mode}`, roundOf(entry[mode].s.join(""), { rules: 2 })])) });
   const row = (v) => v.page.$$eval("#modes button:not([hidden])", (all) => all.map((b) => `${b.dataset.state} ${b.querySelector("span").textContent}`).join(", "));
-  for (const [modes, want] of [[[], "on Playing, play Play, locked Locked, play Play"], [["regular"], "done 18 putts, play Play, play Play, play Play"], [["regular", "famous", "major"], "done 18 putts, done 1 putt, done 19 putts, play Play"]]) {
+  for (const [modes, want] of [[[], "on Playing, play Play, locked Locked, play Play, play Play"], [["regular"], "done 18 putts, play Play, play Play, play Play, play Play"], [["regular", "famous", "major"], "done 18 putts, done 1 putt, done 19 putts, play Play, play Play"]]) {
     const v = await site.visitor({ day: NOW, still: true, kept: kept(...modes) });
     await v.open(q());
     is(await row(v) === want, `after ${modes.join() || "nothing"}: "${await row(v)}", not "${want}"`);

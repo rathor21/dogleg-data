@@ -44,7 +44,7 @@ async function run(size, makes, { keep = played, service = null } = {}) {
   is("no hint on offer", !(await v.text("#line")));
   is("no page wider than the screen", await wide(v) <= 0, await wide(v));
   const row = await v.page.evaluate(() => { const r = [...document.querySelectorAll("#modes button:not([hidden])")].map((b) => b.getBoundingClientRect()); return { n: r.length, right: Math.max(...r.map((b) => b.right)), cut: [...document.querySelectorAll("#modes button:not([hidden]) b")].filter((b) => b.scrollWidth > b.parentElement.clientWidth).map((b) => b.textContent) }; });
-  is("four games on the row, all on the screen", row.n === 4 && row.right <= v.width && !row.cut.length, row);
+  is("five games on the row, all on the screen", row.n === 5 && row.right <= v.width && !row.cut.length, row);
   await shot(v, `${name}-first`);
   const me = await player(mine, v, { day: DAY, mode: "sudden", rules: m.rulesFor(DAY) });
   for (let n = 0; n < makes; n++) {
@@ -100,8 +100,8 @@ async function run(size, makes, { keep = played, service = null } = {}) {
 /** Who sees which button, and a run nobody dared. */
 async function doors() {
   const names = (v) => v.page.$$eval("#modes button", (all) => all.filter((b) => b.getClientRects().length).map((b) => b.dataset.mode).join());
-  await Promise.all([["phone", false, "", "regular,famous,major,sudden"], ["phone", false, "?m=practice", "regular,famous,major,sudden"], ["phone", true, "", "regular,famous,major,sudden"],
-    ["landscape", false, "", "regular,famous,major,sudden"], ["tablet", false, "", "regular,famous,major,practice,sudden"], ["desktop", false, "", "regular,famous,major,practice,sudden"], ["desktop", true, "", "regular,famous,major,sudden"], ["desktop", true, "?m=practice", "regular,famous,major,practice,sudden"]].map(async ([size, practiced, query, want]) => {
+  await Promise.all([["phone", false, "", "regular,famous,major,sudden,match"], ["phone", false, "?m=practice", "regular,famous,major,sudden,match"], ["phone", true, "", "regular,famous,major,sudden,match"],
+    ["landscape", false, "", "regular,famous,major,sudden,match"], ["tablet", false, "", "regular,famous,major,practice,sudden,match"], ["desktop", false, "", "regular,famous,major,practice,sudden,match"], ["desktop", true, "", "regular,famous,major,sudden,match"], ["desktop", true, "?m=practice", "regular,famous,major,practice,sudden,match"]].map(async ([size, practiced, query, want]) => {
     const v = await site.visitor({ size, day: DAY, kept: memoryOf({ practiced }) });
     await v.open(query);
     check(`${size}, ${practiced ? "taught" : "new"}, "${query}": the row of games`, await names(v) === want, await names(v));
