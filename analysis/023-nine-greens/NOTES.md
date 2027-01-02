@@ -205,6 +205,15 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 - The courses repeat after 63 days and the list goes on by date. The check runs on March 5, past that point, with 65 nines.
 - Not verified: a real phone, a screen reader.
 
+## A friend's ball, 2027-01-02
+
+- Conductor, #285. The link holds each first putt as line and distance, 54 signs for a nine. The friend's page rolls them by the same rules, so nothing is stored.
+- **Rounding.** A ball near the lip can drop or stay out on a tenth of a millimeter. So the page rolls the rounded putt itself, and the two pages cannot differ.
+- Letters and digits alone: a chat app may drop a mark from the end of a link.
+- The friend's ball is drawn over the 3D view by `scene.js`. The camera only had to come back first, since `gl/` has about 10 bytes left of its 90 KB. The next change there has to take something out.
+- A Sudden Death link needs one putt, since a friend holed all the others.
+- Not verified: a real phone, Safari, a link sent through a message app. A round begun before this release has gaps in its link.
+
 ## Share to stories and chats, 2027-01-02
 
 - Sunny: every share button should post to an Instagram story, a Facebook story, Messenger or iMessage, with a link people can tap to play.
@@ -224,6 +233,6 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 - **Inches need the length.** The gauge is the rise over the length, on the scale of the arrows. Of the 526 putts in the files, 130 are level on it, 175 have one arrow, 99 two, 114 three and 8 four.
 - The old map drew the whole green, so an 8-foot putt was a few pixels. The map of the whole hole told a player nothing about the putt. The course fact that stood under it is still there.
 - The colored arrows were muddy beside the line at first: a dark edge shows through a faded arrow. The edge now fades faster than its color.
-- `gl/` is 7 bytes under its 90 KB. The walk lives in `walk.js`, `camera.js` and `scene.js`, and `view3d.js` only takes the camera it is given.
+- `gl/` is a few bytes under its 90 KB. The walk lives in `walk.js`, `camera.js` and `scene.js`, and `view3d.js` only takes the camera it is given.
 - **The walk in 2D** took 200 ms a frame at phone size with the processor slowed 4 times. First wrong step: each frame painted the still picture again, and worked out the color, the slope, the light and the order of 13,700 squares that do not change on the way. `passing.js` works them out once, and a frame projects the corners and fills the 91,000 pixels itself. `scene.js` plans the net once, and `canSee()` stops where the line of sight is over the highest ground. A frame takes 50 ms now, 16 of them ours. One blank `fillRect` a frame takes 33 ms on this machine, so that is its floor. The 3D walk went from 67 to 50 ms, 4 of them ours and the rest WebGL drawn in software. No real phone was measured.
 - `share.png` and `view.webp` are the same putt as before, drawn again.

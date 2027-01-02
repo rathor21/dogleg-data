@@ -18,8 +18,8 @@ const ready = (kept, motion = "reduce") => async (page) => {
   await page.evaluateOnNewDocument((k) => localStorage.setItem("dd-nine-greens", JSON.stringify(k)), kept);
 };
 /** Opens hole `n` of a nine, with the story of a famous putt out of the way. */
-async function hole(n, { kept = KEPT, motion, mode = "", day = days[0].date, width = 390 } = {}) {
-  const page = await site.open(`nine-greens/?view=2d&d=${day}${mode}${n > 1 ? `&r=${"2".repeat(n - 1)}` : ""}`, width, ready(kept, motion));
+async function hole(n, { kept = KEPT, motion, mode = "", day = days[0].date, width = 390, view = "2d" } = {}) {
+  const page = await site.open(`nine-greens/?view=${view}${view === "2d" ? "" : "&fps=1"}&d=${day}${mode}${n > 1 ? `&r=${"2".repeat(n - 1)}` : ""}`, width, ready(kept, motion));
   await page.waitForSelector('#play[data-phase="aim"]');
   await page.evaluate(() => { if (!document.getElementById("tale").hidden) document.getElementById("tale-go").click(); });
   return page;
@@ -97,6 +97,36 @@ await Promise.all(["reduce", "no-preference"].flatMap((motion) => [2, 8].map(asy
   if ((await at()).phase === "aim") say("no putt could be hit after it");
   await page.browserContext().close();
 })));
+
+// In 3D a walk may start while the view still glides back after a miss. It ends at the same picture as a walk from rest, and comes home to the same one.
+{
+  states++;
+  const page = await hole(8, { view: "3d&q=1", motion: "no-preference", kept: { ...KEPT, grid: false } });
+  await page.setViewport({ width: 390, height: 844 });
+  await page.waitForSelector("#land", { timeout: 20000 });
+  await pause(500);
+  const box = await (await page.$("#view")).boundingBox(), x = box.x + box.width / 2, eye = () => page.evaluate(() => window.nineView.cam.eye.map((v) => Math.round(v * 100)).join());
+  await page.mouse.move(x, box.y + 90);
+  await page.mouse.down();
+  await page.mouse.move(x + 20, box.y + 90 + box.height * 0.2, { steps: 4 });
+  await page.mouse.up();
+  await page.waitForSelector('#play[data-phase="rest"]', { timeout: 15000 });
+  await page.waitForSelector('#play[data-phase="aim"]', { timeout: 15000 });
+  if (await page.$eval("#walk", (el) => el.hidden)) site.problems.push("the 3D walk: the miss ended too near to walk, so nothing was checked");
+  else {
+    await page.click("#walk"); // at once, in the middle of the glide
+    await pause(4500);
+    const first = await eye();
+    await page.click("#walk");
+    await pause(4500);
+    const home = await eye();
+    await page.click("#walk");
+    await pause(4500);
+    if (await eye() !== first) site.problems.push(`the 3D walk ends at ${first} after a miss, and at ${await eye()} from rest`);
+    if (first === home) site.problems.push("the 3D walk did not move");
+  }
+  await page.browserContext().close();
+}
 
 // The arrows carry their colors, in 2D, on ground without slope colors.
 {

@@ -16,9 +16,9 @@ const fill = (id, html) => {
 
 /**
  * made: putts holed in a row. best: the most so far, this run included. isBest: this run set it. dare: the friend's run or null.
- * spot: the last putt of the run. how: what went wrong with it. open: today's nine has no score yet.
+ * pull: the putt that missed, as theirs.js packs it, or "". spot: the last putt of the run. how: what went wrong with it. open: today's nine has no score yet.
  */
-export function showRun({ made, best, isBest, dare, seed, day, spot, how, open }) {
+export function showRun({ made, best, isBest, dare, seed, day, spot, how, open, pull }) {
   const hcp = getHcp();
   $("run-made").textContent = String(made);
   $("run-unit").textContent = `${made === 1 ? "putt" : "putts"} in a row${isBest ? ". Your best yet" : ""}.`;
@@ -26,7 +26,7 @@ export function showRun({ made, best, isBest, dare, seed, day, spot, how, open }
   fill("run-how", V.keep(made === LADDER.length ? PERFECT : `${outFrom(spot, made)} ${how}`));
   fill("run-duel", dare ? versus(made, dare.made) : "");
   $("run-facts").innerHTML = `<li><b>${best}</b>your best</li><li><b>${oneDecimal(inARow("tour"))}</b>Tour pro</li><li><b>${oneDecimal(inARow(hcp))}</b>${hcp ? `${tile(hcp)} handicap` : "scratch golfer"}</li>`;
-  const run = { d: day, seed, made };
+  const run = { d: day, seed, made, pull };
   offer = { text: dareText(run), link: dareLink(run), card: { mode: "sudden", made, day: V.dayWords(day), course: null, greens: [spot.hole] } };
   $("run-dare").dataset.copy = offer.text;
   $("run-dare").textContent = made ? "Dare a friend to beat it" : "Send the game to a friend";

@@ -346,6 +346,37 @@ function createFlat(canvas, tag) {
     c.stroke();
   }
 
+  /** The friend's ball with its name beside it, on the side away from the player's own. One that went in is a ring around the hole. */
+  function drawTheirs({ at, holed }, mine) {
+    const s = onGround(cam, ...(holed ? look.cup : at)), own = onGround(cam, ...mine);
+    if (!s) return;
+    const r = Math.max(5, BALL * cam.k / s[2] * 2), y = s[1] - (holed ? 0 : r * 0.7), words = holed ? "Friend: in" : "Friend", high = 24;
+    if (holed) {
+      for (const [color, width] of [[DARK, 6], [PINK, 3]]) {
+        c.strokeStyle = color;
+        c.lineWidth = width;
+        c.beginPath();
+        c.arc(s[0], y, 11, 0, 7);
+        c.stroke();
+      }
+    } else {
+      disc(s[0], y, r + 1.5, DARK);
+      disc(s[0], y, r, PINK);
+    }
+    c.font = '600 15px "Libre Franklin", sans-serif';
+    const wide = c.measureText(words).width + 16, gap = holed ? 18 : r + 7;
+    let x = own && own[0] > s[0] ? s[0] - gap - wide : s[0] + gap;
+    if (x < 4) x = s[0] + gap;
+    if (x + wide > W - 4) x = s[0] - gap - wide;
+    x = Math.max(4, Math.min(W - wide - 4, x));
+    const top = Math.max(4, Math.min(H - high - 4, y - high / 2));
+    c.fillStyle = DARK;
+    c.fillRect(x, top, wide, high);
+    c.fillStyle = PINK;
+    c.textBaseline = "middle";
+    c.fillText(words, x + 8, top + high / 2 + 1);
+  }
+
   // ---------------------------------------------------------------- the cup, close up
 
   function shadedBall(x, y, r) {
@@ -403,7 +434,7 @@ function createFlat(canvas, tag) {
   // ---------------------------------------------------------------- one frame
 
   /**
-   * f: { phase: "aim" | "roll" | "rest" | "cup", at, holed, aim, peek, lesson, grid, beat, walk, trail, upTo, right, zoom, focus, drop }
+   * f: { phase: "aim" | "roll" | "rest" | "cup", at, holed, aim, peek, lesson, grid, beat, walk, trail, upTo, right, zoom, focus, drop, theirs }
    * `walk` is the camera stand() gave, while the player walks to the hole. Points are meters on the ground. The camera zooms by `zoom` toward `focus` and never moves its eye.
    */
   function draw(f = frame) {
@@ -427,6 +458,7 @@ function createFlat(canvas, tag) {
     else if (still) c.drawImage(still, 0, 0, W, H);
     else passing(c, cam);
     if (f.phase === "cup") return drawCup(f.at, f.drop);
+    if (above && f.theirs) return drawTheirs(f.theirs, f.at); // the rest is in the 3D view
     if (!look.major && f.phase !== "rest") gimmeRing(zoom);
     if (f.phase === "aim" && f.grid && net) drawNet(f.beat);
     if (f.phase === "aim" && f.lesson) drawLesson(f.lesson);
@@ -437,6 +469,7 @@ function createFlat(canvas, tag) {
     if (above) return cutOut(f.at, cup);
     drawFlag(cup[0], cup[1], cam.k / cup[2], zoom > 1.25);
     if (!f.holed) drawBall(f.at, zoom);
+    if (f.theirs) drawTheirs(f.theirs, f.at);
   }
 
   return {

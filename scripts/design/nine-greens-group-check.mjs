@@ -86,7 +86,7 @@ add("two friends, one link, and both see who won", async (is) => {
   is(code && text.includes(`I took ${putts(sunny.total)}`) && !/Sunny/.test(text), `the message reads: ${text}`);
   await shot(sunny, "link");
   /** Friends get the group's link. A story is public, so it gets the round's own link and the group's code stays out. */
-  const invites = (box) => box.messages.endsWith(text) && box.messenger.endsWith(`?g=${code}`) && !box.picture && box.story.note && /\?d=\d{8}&c=\d{9}$/.test(box.story.link);
+  const invites = (box) => box.messages.endsWith(text) && box.messenger.endsWith(`?g=${code}`) && !box.picture && box.story.note && /\?d=\d{8}&c=\d{9}&p=[0-9A-Za-z]{54}$/.test(box.story.link);
   const made = await shareBox(sunny, "#group-share");
   is(invites(made), `the box of a new group shares ${JSON.stringify(made)}`);
   await sunny.press("#group-close");
