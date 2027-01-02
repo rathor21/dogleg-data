@@ -257,6 +257,7 @@ export async function player(m, v, { day, mode = "regular", rules = m.rulesFor(d
     let presses = 0;
     for (; presses < 400 && Math.abs(await side() - goal) > (Math.abs(goal) > 23 ? 6.5 : 0.8); presses++) { const way = await side() < goal; await press(way ? "ArrowLeft" : "ArrowRight"); if ((await side() < goal) !== way) break; }
     const dot = await feet(), off = await side();
+    me.said = await said(); // the aim the page read out, before the strike puts other words there
     await press("Enter");
     // The model with the aim the page said. On a close call the page's own card stands, since its words are rounded.
     const r = rolled(s, to + Math.atan(off * G.IN / L), dot * G.FT), got = await me.round();
