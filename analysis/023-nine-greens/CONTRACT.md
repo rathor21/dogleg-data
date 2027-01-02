@@ -149,6 +149,8 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - A run is kept nowhere but as the longest one, `sudden` in the browser's memory. It sends nothing to the score service, and leaves the list, the rounds, the streak and today's nine as they were.
 - The average runs of real golfers are in `results/sudden.csv`, and the board calls them estimates and says that the game is easier than a real green.
 - The row of games has today's nine, the famous putt, The Major and Sudden Death for everyone. On a tablet or a laptop (wider than 620 px and taller than 480 px) it also has the tutorial, for a player with no finished round and no tutorial.
+- Proposed 2027-01-02 (conductor): on a phone the tutorial takes the place of The Major in that row while it is on, so the game in play is always the one marked.
+- Proposed 2027-01-02 (conductor): the sign shows every course name whole, at 14 px or more. In Sudden Death it has the course and the putts in a row, and the ladder under it shows which putt is up. A screen reader still hears "Putt 4".
 - `/tally` takes `sudden start` and `sudden 1` to `sudden 9`. Until the counter's Worker is deployed again, it drops those and keeps the rest.
 - The checks: `site/nine-greens/tests/sudden.test.mjs` and `scripts/design/nine-greens-sudden-check.mjs`.
 

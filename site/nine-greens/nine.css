@@ -35,7 +35,7 @@
 .games [aria-pressed="true"] { border-color: var(--tile); background: var(--tile); box-shadow: 0 3px 0 #b9b9ae; color: var(--ink); }
 .games [aria-pressed="true"] span::before { background: var(--g); }
 .games [data-state="on"] span::before { width: 9px; height: 9px; border-radius: 50%; clip-path: none; }
-@media (max-width: 620px), (max-height: 480px) { .games [data-mode="practice"] { display: none; } } /* four fit. Settings has the tutorial */
+@media (max-width: 620px), (max-height: 480px) { .games:has([data-mode="practice"][aria-pressed="true"]) [data-mode="major"], .games [data-mode="practice"]:not([aria-pressed="true"]) { display: none; } } /* four fit. Settings has the tutorial, and it takes the place of The Major while it is on */
 .games button:active { translate: 0 2px; box-shadow: 0 1px 0 #04251a; }
 @media (hover: hover) { .games button:not([aria-pressed="true"]):hover { background: #000; } }
 

@@ -11,7 +11,8 @@ export function showSign({ mode, k, hole }) {
   $("sign-word").textContent = s.word;
   $("sign-hole").textContent = s.number;
   $("sign-course").textContent = s.course;
-  $("sign-course").classList.toggle("is-long", s.course.length > 18);
+  $("sign-course").style.setProperty("--len", s.course.length);
+  $("sign-hole").parentElement.hidden = mode === "sudden";
   $("hole-said").textContent = `${s.word} ${s.number}, ${s.course}. `;
   if (was && was !== s.course) flip($("sign-course").parentElement);
 }
