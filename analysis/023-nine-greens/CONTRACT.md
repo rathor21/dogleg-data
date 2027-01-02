@@ -98,6 +98,15 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - "Show the line" is the **Start line hint**. It says "1 time use", then "Used this round", and stands apart from the switches. Colors and Grid carry a switch that shows on or off.
 - The result has "Replay these, for fun" as a button under the share button, then a button for each of today's other games that is open and has no score yet. The result of another day offers today's games the same way.
 
+**Proposed 2027-01-02, for the evaluator to accept or change**: slopes a player can see, asked for by Sunny.
+
+- The tile keeps its words, "Downhill 6 in", and gains a gauge: 1 to 4 arrows by the steps of `arrows`, from the rise over the length, with Gentle, Medium, Steep or Severe. A putt that names any inches has one arrow at least, and a level one has no gauge. It stands in every mode, as the rise does.
+- The arrows on the green have a color for each step. Their number, their place and the count in "Read a green" stay as they were.
+- On a putt of 2.9 m or more, `walk` takes the view to 1.3 m before the hole and back. A pull on the way is no putt. A player's first putt does not offer it, and The Major does.
+- `green-map` shows the putt and not the whole green, which is small in its corner. `side-map`, the putt from the side, takes the place of `hole-map`. The small map has arrows, except in The Major.
+- Unchanged: no word on the page says what a putt plays like, which way it breaks or where to aim. The first screen has 12 controls at most, with the trophy room.
+- The checks: `site/nine-greens/tests/slopes.test.mjs` and `scripts/design/nine-greens-slopes-check.mjs`.
+
 **Proposed 2027-01-02, for the evaluator to accept or change**: a clip of the best putt ([#286](https://github.com/rathor21/dogleg-data/issues/286)).
 
 - A finished nine, Major or famous putt has "Share my best putt" under the share button. It is the longest first putt that went in, or the one that stopped nearest the hole when none did. A replay never takes the place of the round that counts.
