@@ -2,10 +2,11 @@
 // view.js writes the words, scene.js draws the view, rolling.js a putt on its way, maps.js the maps, board.js the sign and the card,
 // after.js the result, friends.js the groups, yours.js the record. pull.js reads the player, memory.js remembers and service.js talks to the score service.
 import { tally } from "../assets/js/dd.js";
-import { FT, breakIn, countRead, dayEntry, dayNumber, dotSpeed, gameRules, grade, roll, rulesFor, solve, stateFromUrl } from "./greens.js";
+import { FT, IN, breakIn, countRead, dayEntry, dayNumber, dotSpeed, gameRules, grade, height, roll, rulesFor, solve, stateFromUrl } from "./greens.js";
 import { drawStops, revealResult, showField, showNext, showNote, showResult, tick } from "./after.js";
 import { golferFor } from "./album.js";
-import { burst, showCard, showGames, showSign, showTale } from "./board.js";
+import { showCard, showGames, showSign, showTale } from "./board.js";
+import { burst } from "./burst.js";
 import { loadGame, loadJson, loadRun } from "./course.js";
 import { START, demoAt } from "./demo.js";
 import { createFinish } from "./finish.js";
@@ -17,7 +18,7 @@ import { showOlder } from "./older.js";
 import { listen } from "./pull.js";
 import { endReveal } from "./reveal.js";
 import { HOLES, missFeet, newBest } from "./record.js";
-import { PACE_ZOOM, watch } from "./rolling.js";
+import { PACE_ZOOM, closest, watch } from "./rolling.js";
 import { revealRun, showRun, wireRun } from "./run.js";
 import { createScene } from "./scene.js";
 import { extraOf, sendRound } from "./service.js";
@@ -34,7 +35,7 @@ const memory = openMemory(), set = memory.settings;
 const scene = createScene($("view"), $("tag")), sound = createSound({ on: set.sound });
 const friends = createFriends({
   memory,
-  changed() { // a longer status line moves the green, so it waits for the next hole once a putt is under way
+  changed() { // a status line moves the green, so it waits for the next hole once a putt is under way
     if (phase === "over") score();
     else if (phase === "aim" && !aim && opens()) showStatus();
   },
@@ -56,8 +57,13 @@ let mode = "regular", nine = null, round = null, k = 0; // nine is what loadGame
 let hole = null, ball = null, cup = null, aim = null, peek = null, lesson = null, answer = null;
 let phase = "load"; // load, aim, roll, rest, over
 let covered = ""; // the words that a pull back at its start covers up
+let news = ""; // what a player who has just opened this game must hear first. It goes with the first hole
 let help = () => ""; // the line of help over the putt on screen, in the unit of the moment
 let calm = 0; // a tap on the green before this time is one too many
+let onward = null; // while a ball lies still and the next putt is about to come by itself: brings it now
+let paper = null; // takes the burst over the green away
+let hooked = false; // the player has holed a one-putt since the page opened, the moment to offer the sound
+let sloped = false; // a new player has been told what the arrows mean
 let run = 0; // goes up when a roll or a pause must not go on
 let frame = 0;
 let demoFrom = Infinity; // when the ghost thumb starts, in ms of performance.now()
@@ -82,7 +88,7 @@ const keyOf = (d, m) => `${d}:${m}`;
 const standing = () => (round.again ? memory.done(day, mode) : null);
 /** Nobody has taught this player yet. One famous putt teaches too little to count, so today's nine still offers the tutorial after it. */
 const newcomer = () => !set.practiced && !examples[mode] && !memory.before && !memory.list.some((e) => mode === "famous" || e.m !== "famous");
-/** The first putt of a player's first round: the arrows and one line of help, without the help buttons and the green speed. */
+/** The first putt of a player's first round: one line of help and no buttons under it. */
 const fresh = () => mode === "regular" && k === 0 && !round.strokes && !round.holes.length && newcomer();
 /** The first putt of the day's nine, and the famous putt that ends it, in a round that can count. */
 const scoring = () => mode === "regular" && live() && !round.again && !round.strokes;
@@ -105,7 +111,29 @@ function enter(next) {
   phase = next;
   $("play").dataset.phase = next;
   if (next !== "aim") $("thumb").hidden = true;
+  if (next !== "rest") quit();
+  if (next !== "aim") $("sound-ask").hidden = true;
 }
+/** The ball lies still: `fn` runs in `ms`, or sooner at a tap. */
+function soon(ms, fn) {
+  const turn = run, go = () => {
+    clearTimeout(timer);
+    if (turn !== run || onward !== go) return;
+    onward = null;
+    fn();
+  }, timer = setTimeout(go, ms);
+  onward = go;
+  calm = performance.now() + 250;
+}
+/** What lay over the green goes: the call, the burst and the wait for the next putt. */
+function quit() {
+  onward = null;
+  paper?.();
+  paper = null;
+  $("call").hidden = true;
+}
+/** A short knock where the phone has one. It goes with the sound. iPhones have none, so nothing depends on it. */
+const buzz = (ms) => { if (set.sound && !still.matches) navigator.vibrate?.(ms); };
 
 // ---------------------------------------------------------------- opening a game
 
@@ -196,8 +224,9 @@ function games() {
 }
 
 function showStatus() {
-  if (mode === "sudden") return void ($("status").innerHTML = V.keep(Sudden.status(dare)));
-  $("status").innerHTML = V.keep(V.status({ mode, course: entry.course, day, today, standing: standing(), friend: friend?.mode === mode ? duelIntro(friend.card) : scoring() ? friends.dare() : "", example: Boolean(examples[mode]) }));
+  const text = mode === "sudden" ? Sudden.status(dare) : V.status({ mode, day, today, standing: standing(), friend: friend?.mode === mode ? duelIntro(friend.card) : scoring() ? friends.dare() : "", example: Boolean(examples[mode]) });
+  $("status").innerHTML = V.keep([news, text].filter(Boolean).join(" "));
+  $("status").hidden = !news && !text;
 }
 
 // ---------------------------------------------------------------- one putt
@@ -208,35 +237,34 @@ function tee(notice = "") {
   hole = nine.holes[k];
   cup = spot ? spot.cup : putt.hole;
   ball = round.ball ?? putt.ball;
+  news = notice;
   layout(false);
   showStatus();
-  for (const el of document.querySelectorAll("[data-gimme]")) el.textContent = row().gimmeFt.regular; // the folds say what this round's rules say
   showSign({ mode, k, hole });
   address();
-  const first = newcomer() && !round.strokes && (mode === "famous" || k === 0), famed = hole.famous;
-  const words = () => (mode === "practice" ? coach() : V.tip({ mode, k, keys: mouse.matches, fresh: first, famous: famed, forBest: mode === "sudden" && longest > 0 && k === longest }));
-  help = () => (notice ? `${notice} ${words()}` : words());
+  const first = newcomer() && !round.strokes && (mode === "famous" || k === 0), of = { ft: lineTo().L / FT, riseIn: (height(hole, ...cup) - height(hole, ...ball)) / IN };
+  help = mode === "practice" ? coach : () => V.tip({ mode, k, ...of, keys: mouse.matches, fresh: first, famous: hole.famous, forBest: mode === "sudden" && longest > 0 && k === longest });
   say(help());
   showTale(hole.famous && !round.strokes && !round.again ? V.tale(hole.famous, { mode, now: day === today }) : null);
+  offerSound();
   finale.tee();
   if (k === count() - 1 && live() && !round.again) finale.near(() => phase === "aim" && ninth());
 }
 
-const coach = () => V.coach({ k, ground: hole, ball, cup, keys: mouse.matches, rules: row() });
+const coach = () => V.coach({ k, ground: hole, ball, cup, rules: row() });
 
 function address() {
   aim = peek = lesson = answer = null;
-  $("call").hidden = $("next").hidden = true;
+  $("next").hidden = true;
   if (mode === "practice") {
     const read = countRead(hole, ball, cup, row());
     if (read.count) lesson = read;
   }
-  const w = V.puttWords({ mode, ground: hole, ball, cup, ft: round.strokes ? null : nine.lengths[k], rules: row() });
+  const w = V.puttWords({ ground: hole, ball, cup, ft: round.strokes ? null : nine.lengths[k] });
   $("length").textContent = w.length;
   $("rise").textContent = w.rise;
-  $("speed").innerHTML = w.speed.replace(/^.*: /, "<span>$&</span>"); // a small view has room for the number alone
+  $("rise-said").textContent = w.said;
   $("game").classList.toggle("is-fresh", fresh());
-  $("first").hidden = !fresh();
   enter("aim");
   look();
   drawMaps({ hole, ball, cup, tint: memory.tint() });
@@ -305,6 +333,7 @@ function book(r, path, { a, m }) {
   if (strokes === 1 && !round.holes.length) round.began = Date.now();
   const lie = r.holed ? cup : r.lie, left = Math.hypot(lie[0] - cup[0], lie[1] - cup[1]);
   const { gimmeFt } = rules(), gimme = !r.holed && left <= gimmeFt * FT ? gimmeFt : 0, picked = !r.holed && !gimme && strokes >= MOST;
+  const close = r.holed ? null : V.closeCall(closest(path, cup), left);
   const past = (p) => (p[0] - ball[0]) * ux + (p[1] - ball[1]) * uy - L, y = r.holed ? 0 : past(r.end);
   const best = r.holed ? null : right(), side = best && V.missSide(path, ball, cup, breakIn(ball, cup, best.v));
   let marks = null;
@@ -328,7 +357,7 @@ function book(r, path, { a, m }) {
   if (last && round.began !== null) round.secs = Math.round((Date.now() - round.began) / 1000);
   if (last) complete();
   else keep();
-  return { strokes, lie, left, gimme, picked, stop, side, marks, down, last };
+  return { strokes, lie, left, gimme, picked, stop, close, side, marks, times: best && m / FT / best.ft, down, last };
 }
 
 function hit({ a, m }) {
@@ -338,72 +367,91 @@ function hit({ a, m }) {
   cancelAnimationFrame(frame);
   enter("roll");
   aim = null;
-  $("game").classList.remove("is-fresh"); // the headline goes, and the view takes its room
-  $("first").hidden = true;
+  $("game").classList.remove("is-fresh"); // the headline goes
   tools();
   say("");
   sound.tap(v);
+  buzz(10);
   if (still.matches) {
     if (r.holed) sound.drop(0.3);
     return settle(putt);
   }
-  watch({ scene, path, holed: r.holed, cup, look, heard: sound, alive: () => turn === run, next: (fn) => { frame = requestAnimationFrame(fn); }, over: () => settle(putt) });
+  watch({ scene, path, holed: r.holed, cup, look, heard: { roll: sound.roll, drop() { sound.drop(); buzz(25); } }, alive: () => turn === run, next: (fn) => { frame = requestAnimationFrame(fn); }, over: () => settle(putt) });
+}
+
+const MISS_MS = 1000, TAP_MS = 500; // from a miss to the next putt, and from a putt that is in to the first tap on the green that goes on
+/** One-putts in a row up to the hole just played. */
+const streak = () => round.holes.length - 1 - round.holes.findLastIndex((h) => h.n !== 1);
+
+/** How to fix the putt just hit, or "" for one that went in, in The Major, and where nothing goes in. A new player's first ball down the slope gets what the arrows mean. */
+function fixOf({ marks, times, side }) {
+  if (!marks || mode === "major") return "";
+  const slope = side === "low" && !sloped && mode === "regular" && newcomer();
+  sloped ||= slope;
+  return V.fix(marks, times, slope);
 }
 
 /** The ball has stopped: show what book() wrote down. */
-function settle({ r, path, strokes, lie, left, gimme, picked, stop, side, marks, down, last }) {
-  const turn = run, ft = lineTo().L / FT, best = r.holed ? null : right(), helped = best && mode !== "major";
-  const said = () => (helped ? V.gradeWords(marks, set.aimIn) : "");
+function settle(putt) {
+  const { r, path, strokes, lie, left, gimme, picked, stop, close, down, last } = putt, best = r.holed ? null : right(), fixed = fixOf(putt);
   enter("rest");
-  if (mode === "sudden") return settleRun({ r, path, left, ft, stop, side, last, said: said(), best });
-  if (r.holed && strokes === 1) sound.onePutt(still.matches ? 0.8 : 0);
-  const matched = r.holed && strokes === 1 && hole.famous;
-  call(matched ? V.beside(matched, 1).replace(". ", ".\n") : V.call({ holed: r.holed, gimme, first: strokes === 1, short: stop.y < 0, left, ft, side: helped && side }));
-  scene.draw(r.holed && !still.matches ? undefined : { phase, at: r.end, trail: path, right: helped ? best.path : null, holed: r.holed, zoom: still.matches ? 1 : 1 + PACE_ZOOM, focus: r.end });
+  if (mode === "sudden") return settleRun(putt, fixed);
+  const putts = down ? round.holes[k].n : strokes, run = down && putts === 1 ? streak() : 0, matched = run ? hole.famous : null;
+  const called = V.call({ holed: r.holed, down, putts, ft: nine.lengths[k], run, short: stop.y < 0, left: r.holed ? Math.hypot(ball[0] - cup[0], ball[1] - cup[1]) : left, close, gimme, picked, famous: matched, day, k });
+  call(called);
+  showEnd(putt, best && mode !== "major" ? best.path : null);
+  if (run) sound.onePutt(still.matches ? 0.8 : 0, run);
+  hooked ||= run > 0;
   if (matched && ninth()) finale.fireworks({ box: $("play"), flag: memory.tint().flag, hole });
-  else if (matched && !still.matches) burst(memory.tint().flag);
+  else celebrate(called.tier);
   card();
   if (down) {
-    say(V.afterHole({ mode, putts: round.holes[k].n, gimme, picked, grade: said(), last, famous: hole.famous }));
+    say(V.afterHole({ mode, called, putts, gimme, fixed, last, explain: newcomer() }));
     $("next").textContent = !last ? (mode === "practice" ? "Next lesson" : "Next hole") : mode === "practice" ? "Play today's nine" : mode === "famous" ? "See how you did" : "See my score";
-    calm = performance.now() + 700;
+    calm = performance.now() + TAP_MS;
     $("next").hidden = false;
     $("next").focus({ preventScroll: true });
     $("next").scrollIntoView({ block: "nearest" });
-    setTimeout(() => { if (turn === run) $("call").hidden = true; }, matched ? 3000 : 1600);
     return;
   }
-  say(V.afterMiss({ left, offGreen: r.off_green, grade: said(), side: helped && side }));
-  setTimeout(() => {
-    if (turn !== run) return;
+  say(V.afterMiss({ called, left, offGreen: r.off_green, fixed }));
+  soon(MISS_MS, () => {
     ball = lie;
     address();
-    if (mode === "major") return;
-    help = mode === "practice" ? coach : () => V.fromHere(said());
+    if (mode === "major") return say(help());
+    help = mode === "practice" ? coach : () => V.lastPutt(fixed);
     say(help());
-  }, still.matches ? 1200 : 2100);
+  });
+}
+
+/** The picture of a putt that is over. One that dropped keeps the view into the cup. */
+function showEnd({ r, path }, good) {
+  scene.draw(r.holed && !still.matches ? undefined : { phase, at: r.end, trail: path, right: good, holed: r.holed, zoom: still.matches ? 1 : 1 + PACE_ZOOM, focus: r.end });
+}
+function celebrate(tier) {
+  if (tier && !still.matches) paper = burst($("play"), memory.tint().flag, Math.min(4, tier));
 }
 
 const made = () => round.holes.filter((h) => h.holed).length;
 
 /** The ball of a run has stopped. A holed one brings up the next putt by itself, a miss shows the line that goes in and then the board. */
-function settleRun({ r, path, left, ft, stop, side, last, said, best }) {
-  const turn = run, n = made(), pro = Math.ceil(Sudden.inARow("tour")), big = r.holed && (n === pro || n % 5 === 0 || (longest > 0 && n === longest + 1));
-  scene.draw(r.holed && !still.matches ? undefined : { phase, at: r.end, trail: path, right: best?.path ?? null, holed: r.holed, zoom: still.matches ? 1 : 1 + PACE_ZOOM, focus: r.end });
+function settleRun(putt, fixed) {
+  const { r, left, stop, close, last } = putt, n = made(), pro = Math.ceil(Sudden.inARow("tour")), best = longest > 0 && n === longest + 1, big = r.holed && (n === pro || n % 5 === 0 || best);
+  showEnd(putt, r.holed ? null : right()?.path ?? null);
   if (n > set.sudden) memory.set({ sudden: n }); // at once, so closing the page does not lose it
   card();
   if (r.holed) {
-    const extra = longest > 0 && n === longest + 1 ? "Your best yet" : n === pro ? "Past a Tour pro" : "";
-    call(`${Sudden.inRow(n)}${extra ? `.\n${extra}` : ""}`);
+    call({ text: Sudden.inRow(n), sub: best ? "Your best yet." : n === pro ? "Past a Tour pro." : "", tier: big ? 4 : Math.min(3, n) });
     say("");
-    if (big) sound.onePutt(still.matches ? 0.8 : 0);
-    if (big && !still.matches) burst(memory.tint().flag);
+    sound.onePutt(still.matches ? 0.8 : 0, n);
+    hooked = true;
+    celebrate(big ? 4 : 1);
   } else {
-    call(V.call({ holed: false, gimme: 0, first: true, short: stop.y < 0, left, ft, side }));
-    say(`${V.away(left)} away. ${said}`);
+    const called = V.call({ holed: false, down: false, short: stop.y < 0, left, close });
+    call(called);
+    say(V.afterMiss({ called, left, offGreen: r.off_green, fixed }));
   }
-  setTimeout(() => {
-    if (turn !== run) return;
+  soon(last ? 1700 : big ? 1500 : 900, () => {
     if (last) {
       finish({ fresh: true });
       $("answer").focus({ preventScroll: true });
@@ -411,7 +459,7 @@ function settleRun({ r, path, left, ft, stop, side, last, said, best }) {
       k = round.holes.length;
       tee();
     }
-  }, last ? 2300 : big ? 1900 : 1100);
+  });
 }
 
 /** The board of the run that has ended. */
@@ -446,7 +494,7 @@ function complete() {
     round.again = live() && !counted; // another tab finished first
   }
   keep();
-  yours();
+  setTimeout(yours); // in a frame of its own: the ball has just left
   if (counted) send(day, mode);
 }
 
@@ -544,27 +592,29 @@ function layout(over) {
   $("run").hidden = !over || mode !== "sudden";
   for (const id of ["play", "putt", "maps", "say", "act", "status", "sign", "card"]) $(id).hidden = over;
   if (!over) return;
-  $("map-box").close(); // another tab may finish the round
+  for (const id of ["map-box", "settings"]) $(id).close(); // another tab may finish the round
   showTale(null);
-  $("first").hidden = true;
 }
 
 const card = () => showCard({ mode, nine, round, k });
 
-function call(text) {
-  $("call").textContent = text;
-  $("call").classList.toggle("is-long", text.length > 16);
+function call({ text, sub, tier }) {
+  const [big, small] = $("call").children;
+  [big.textContent, small.textContent] = [text, sub];
+  $("call").dataset.tier = tier;
   $("call").hidden = false;
 }
 
 function tools() {
-  $("tools").hidden = mode === "major" || phase !== "aim" || fresh();
+  $("tools").hidden = fresh();
   $("colors").setAttribute("aria-pressed", String(set.colors));
   $("grid").setAttribute("aria-pressed", String(set.grid));
   $("aim-unit").querySelector("b").textContent = set.aimIn;
-  $("line").hidden = free();
+  for (const b of document.querySelectorAll(".in-play")) b.hidden = mode === "major"; // it gives no such help
+  $("line").hidden = free() || mode === "major";
   $("line").setAttribute("aria-disabled", String(round.lineUsed));
-  $("line-left").textContent = round.lineUsed ? "Used this round" : "1 time use";
+  $("line").setAttribute("aria-label", round.lineUsed ? "Hint used this round" : "Hint: show where a good putt starts. One a round.");
+  $("line-left").textContent = round.lineUsed ? "Used" : "Hint";
 }
 
 // ---------------------------------------------------------------- the controls
@@ -598,11 +648,19 @@ $("modes").addEventListener("click", (e) => {
  *  ends the round: a second tap would land on the result. */
 let tapped = false;
 for (const type of ["pointerdown", "pointerup", "pointercancel", "keydown"]) $("view").addEventListener(type, () => { demoFrom = type === "pointerdown" ? Infinity : performance.now() + DEMO_AGAIN_MS; });
-$("view").addEventListener("pointerdown", () => { tapped = shown("next") && performance.now() > calm && round.holes.length < count(); });
+$("view").addEventListener("pointerdown", () => { tapped = performance.now() > calm && (Boolean(onward) || (shown("next") && round.holes.length < count())); });
 $("view").addEventListener("click", () => {
-  if (!tapped || !shown("next")) return;
+  if (!tapped) return;
+  tapped = false;
+  if (onward) return onward();
+  if (!shown("next")) return;
   calm = performance.now() + 400;
   $("next").click();
+});
+$("view").addEventListener("keydown", (e) => {
+  if (!onward || !["Enter", " "].includes(e.key) || performance.now() < calm) return;
+  e.preventDefault();
+  onward();
 });
 $("next").addEventListener("click", () => {
   if (phase !== "rest") return;
@@ -622,33 +680,46 @@ $("tale-go").addEventListener("click", () => {
   demoFrom = performance.now() + DEMO_WAIT_MS / 2;
   $("view").focus({ preventScroll: true });
 });
+/** The settings lie in a sheet over the game. What they change shows at once behind it. */
+const sheet = $("settings"), shows = () => { tools(); if (phase === "aim") { look(); redraw(); } };
+$("gear").addEventListener("click", () => sheet.showModal());
+$("set-close").addEventListener("click", () => sheet.close());
+$("to-how").addEventListener("click", () => sheet.close());
+sheet.addEventListener("click", (e) => { if (e.target === sheet) sheet.close(); });
+sheet.addEventListener("close", () => { if (phase !== "over") $("gear").focus({ preventScroll: true }); });
 for (const key of ["colors", "grid"]) $(key).addEventListener("click", () => {
-  if (phase !== "aim") return;
   memory.set({ [key]: !set[key] });
-  tools();
-  if (key === "colors") look();
-  redraw();
+  shows();
 });
 $("aim-unit").addEventListener("click", () => {
-  if (phase !== "aim") return;
-  const before = help();
   memory.set({ aimIn: set.aimIn === "cups" ? "inches" : "cups" });
-  if (help() !== before) say(help());
-  tools();
-  look();
-  redraw();
+  shows();
 });
+/** The button on the green and the one in the settings are one switch. */
+const ears = [$("sound"), document.querySelector("[data-sound]")];
 function showSound() {
-  $("sound").setAttribute("aria-pressed", String(set.sound));
+  for (const b of ears) b.setAttribute("aria-pressed", String(set.sound));
   $("sound").title = `Turn the sound ${set.sound ? "off" : "on"}`;
 }
-$("sound").hidden = !sound.able;
-$("sound").addEventListener("click", () => {
+function flipSound() {
   memory.set({ sound: !set.sound });
   sound.set(set.sound);
   showSound();
+  $("sound-ask").hidden = true;
   sound.tap(2); // so the player hears that it is on
-});
+}
+for (const b of ears) b.hidden = !sound.able;
+for (const b of [...ears, $("sound-ask")]) b.addEventListener("click", flipSound);
+const ASKED = "dd-nine-greens-sound"; // kept once the offer has been made
+/** Offers the sound once, on the hole after a player's first one-putt. It goes with the next putt, or by itself, and never comes back. */
+function offerSound() {
+  try {
+    if (!hooked || set.sound || !sound.able || localStorage.getItem(ASKED)) return;
+    localStorage.setItem(ASKED, "1");
+  } catch { return; } // a browser that cannot remember would ask each time
+  $("sound-ask").hidden = false;
+  setTimeout(() => { $("sound-ask").hidden = true; }, 7000);
+}
 showSound();
 $("line").addEventListener("click", () => {
   if (round.lineUsed || phase !== "aim") return;
@@ -657,7 +728,7 @@ $("line").addEventListener("click", () => {
   round.lineUsed = true;
   keep();
   peek = best.path.slice(0, Math.ceil(best.path.length / 2));
-  say("The pink line starts a putt that goes in. That was your one hint this round.");
+  say("Start it on the pink line. That was your one hint.");
   tools();
   redraw();
 });
@@ -682,6 +753,7 @@ wireRun({
 $("try-practice").addEventListener("click", (e) => {
   if (e.metaKey || e.ctrlKey || e.shiftKey) return;
   e.preventDefault();
+  sheet.close();
   open("practice", { focus: true });
 });
 /** A replay left halfway goes on. A finished one starts over. */

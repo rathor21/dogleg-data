@@ -322,8 +322,11 @@ add("the same pulls give the same putts in 2D and 3D", async (faults) => {
 for (const q of [1, 2, 3, 4]) add(`the budget at level ${q}`, async (faults) => {
   const { v, me } = await table({ query: `?view=3d&fps=1&q=${q}`, digits: "2" });
   await live(v);
+  // The page allots about as much in a second whatever it draws. The limit for a frame was set on a green this tall, and a software renderer gives a taller one fewer frames.
+  await v.page.addStyleTag({ content: "#play { height: 398px; align-self: start; }" });
+  await sleep(300);
   const start = await seen(v);
-  await v.page.evaluate(() => { let last = null; window.__mem = { grown: 0, frames: 0 }; const look = () => { const now = performance.memory.usedJSHeapSize; if (last !== null && window.__gl.rolling) { window.__mem.grown += Math.max(0, now - last); window.__mem.frames++; } last = now; requestAnimationFrame(look); }; look(); });
+  await v.page.evaluate(() => { let last = null; window.__mem = { grown: 0, frames: 0 }; const look = () => { const now = performance.memory.usedJSHeapSize; if (last !== null && window.__gl.rolling && document.getElementById("play").dataset.phase === "roll") { window.__mem.grown += Math.max(0, now - last); window.__mem.frames++; } last = now; requestAnimationFrame(look); }; look(); });
   for (let n = 0; n < 3; n++) {
     const { down } = await me.putt(n ? {} : { turn: 0.04 });
     await sleep(300);
@@ -359,7 +362,7 @@ add("it draws only when something changes, and not in a hidden tab", async (faul
   const count = () => v.page.evaluate(() => window.__gl.frames), grid = await count();
   await sleep(1500);
   if (await count() - grid > 1) faults.push(`${await count() - grid} pictures of the green were drawn in 1.5 s while only the arrows moved`);
-  await v.press("#grid");
+  await v.page.evaluate(() => document.getElementById("grid").click()); // in the settings, which would cover the green
   await sleep(700);
   const before = await count();
   await sleep(1500);

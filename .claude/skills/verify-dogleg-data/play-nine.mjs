@@ -68,7 +68,7 @@ function hear() {
 
 hear();
 if (!puttUp()) { console.error("FAIL no putt is up. Open /nine-greens/ or press Next hole first"); process.exit(1); }
-let strokes = (look("#card")?.match(/·/g) ?? []).length, sum = onCard(), last = "";
+let strokes = (look("#card")?.match(/[·•]/g) ?? []).length, sum = onCard(), last = "";
 // The view is a canvas with no text, so a hit reads as "" and a miss as null.
 const onView = () => look("#view:focus") !== null;
 if (hands === "keys") {

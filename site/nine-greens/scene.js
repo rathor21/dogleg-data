@@ -65,7 +65,8 @@ function createFlat(canvas, tag) {
   function rebuild() {
     const { hole, ball, cup, major, plain, toward } = look;
     cam = toward ? overCup(hole, cup, toward, W, H) : behindBall(hole, ball, cup, W, H);
-    still = above ? null : paintGround(hole, cam, { scale: dpr > 1 ? 2.5 : 1.8, plain: plain || major, bare: major });
+    // The cut to the cup has to fit in a frame or two, and grass that near has nothing fine in it.
+    still = above ? null : paintGround(hole, cam, { scale: toward ? 1 : dpr > 1 ? 2.5 : 1.8, plain: plain || major, bare: major });
     net = toward || major ? null : layNet();
     flat = new WeakMap();
   }
@@ -210,7 +211,7 @@ function createFlat(canvas, tag) {
     if (look.major) return;
     tag.hidden = false;
     const ahead = Math.cos(a) * cam.ux + Math.sin(a) * cam.uy > 0.5; // past 60 degrees the inches run off
-    tagText(m / FT, (height(look.hole, ...end) - height(look.hole, ...ball)) / IN, aimed.words(ahead ? breakIn(ball, look.cup, [Math.cos(a), Math.sin(a)]) : null, look.unit)).forEach((text, k) => { tag.children[k].textContent = text; });
+    tagText(m / FT, aimed.words(ahead ? breakIn(ball, look.cup, [Math.cos(a), Math.sin(a)]) : null, look.unit)).forEach((text, k) => { tag.children[k].textContent = text; });
     placeTag(s, cupAt);
   }
 
