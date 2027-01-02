@@ -21,7 +21,7 @@ export const pictures = (g) => [
   "The same green with a line for every 4 inches of height.",
   "The same green colored by slope: pale where it is close to flat, orange where it is steep.",
   "The same green with the ball and the hole where we put them.",
-  "The same green seen from behind the ball, as in the game, with arrows that point downhill.",
+  "The same green seen from behind the ball, as in the game, with arrows that point downhill, white where the slope is gentle and orange where it is steep.",
 ];
 
 /** The green to open on: the one in the address, or the first. */

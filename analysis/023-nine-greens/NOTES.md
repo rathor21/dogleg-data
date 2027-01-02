@@ -260,6 +260,7 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 
 - Conductor, #287. `site/real-greens/` draws the course files with the game's own camera and painter, so the last picture is the green of the game.
 - It opens on the green with the most rise on each course's front nine. After a putt in today's nine it opens on that course, but not on the hole just putted: the words come from `results/real_greens.csv`, which has one green a course.
+- The arrows take their colors from `slopes.js`, as the game does since #297.
 - The count of heights is the whole-meter points on the green. Our files hold four times as many, since the service fills in between.
 - USGS pages refuse our reader. The fact sheet (S45) says lidar and nothing of planes, so neither does the page.
 - Not verified: a real phone, Safari, a screen reader.

@@ -4,6 +4,7 @@ import { height, onGreen } from "../nine-greens/greens.js";
 import { STEEPER, behindBall, onGround } from "../nine-greens/camera.js";
 import { paintGround } from "../nine-greens/terrain.js";
 import { arrowShapes, netRows, squareArrows } from "../nine-greens/scene.js";
+import { ARROW, ARROW_EDGE } from "../nine-greens/slopes.js";
 
 const DARK = "#073a28", TILE = "#fbfbf6", RED = "#c8141e", PINK = "#f6b3c6";
 const LINE_M = 0.1; // a contour for each 10 cm, 4 inches, as in the game
@@ -176,22 +177,27 @@ export function createPicture(canvas) {
   }
 
   function arrows(cam) {
-    c.strokeStyle = "#fff";
     c.lineCap = c.lineJoin = "round";
     for (const a of netRows(cam.L)) for (let b = -2; b <= 2; b++) {
       if (a > cam.L && !b) continue; // behind the flagpole
       const r = b * 0.9144, mid = [now.ball[0] + cam.ux * a + cam.uy * r, now.ball[1] + cam.uy * a - cam.ux * r];
       const mark = onGreen(now.hole, ...mid) && squareArrows(now.hole, now.ball, cam, a, r);
       if (!mark) continue;
-      c.globalAlpha = FADE[Math.abs(b)] * now.show;
+      const shows = FADE[Math.abs(b)] * now.show;
+      let wide = 0;
       c.beginPath();
       for (const shape of arrowShapes(mark, 0.5)) {
         const q = shape.map((s) => onGround(cam, ...s));
         if (q.some((s) => !s)) continue;
-        c.lineWidth = Math.max(1.3, Math.min(3, cam.k / q[1][2] * 0.03));
+        wide = Math.max(1.6, Math.min(4.5, cam.k / q[1][2] * 0.045));
         q.forEach((s, k) => (k ? c.lineTo(s[0], s[1]) : c.moveTo(s[0], s[1])));
       }
-      c.stroke();
+      for (const [color, more, alpha] of [[ARROW_EDGE, Math.min(2.4, wide * 0.8), shows ** 3], [ARROW[mark.n], 0, shows]]) { // as scene.js draws them
+        c.globalAlpha = alpha;
+        c.strokeStyle = color;
+        c.lineWidth = wide + more;
+        c.stroke();
+      }
     }
     c.globalAlpha = 1;
   }
