@@ -131,7 +131,7 @@ export async function openBrowser(root = HERE, { args = [], extra = {} } = {}) {
         const el = await page.waitForSelector(css, { visible: true, timeout: 8000 });
         await (touch ? el.tap() : el.click());
       };
-      v.where = () => page.evaluate(() => { const r = document.getElementById("view").getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, tall: innerHeight, wide: innerWidth }; });
+      v.where = () => page.evaluate(() => { const view = document.getElementById("view"), r = view.getBoundingClientRect(); return { x: r.x, y: r.y, w: view.clientWidth, h: view.clientHeight, /* whole pixels, as the page works with */ tall: innerHeight, wide: innerWidth }; });
       /**
        * A thumb or a mouse goes down on the green, travels through `points` (whole px from the start) and lets go. `held` runs before that,
        * and `there` at each point on the way. It rests a moment at each one, as a person does.
