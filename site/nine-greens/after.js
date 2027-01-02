@@ -136,6 +136,7 @@ export function tick({ calendar, rows, today, mode }) {
 // In the order they are offered. Each picture is drawn in the color of its button.
 const draw = (path) => `<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
 const CLOCK = draw('<circle cx="24" cy="24" r="18"/><path d="M24 13v11l8 5"/>');
+const MEDAL = draw('<path d="M16 4l8 14 8-14"/><circle cx="24" cy="31" r="12"/>');
 const FLAG = draw('<path d="M19 38V7l17 8-17 8" fill="currentColor"/><ellipse cx="21" cy="40" rx="14" ry="4"/>');
 /** The streak on the board, as in the trophy room and on the home page. */
 const FLAME = '<svg viewBox="0 0 100 120" aria-hidden="true"><path d="M54 3C58 26 92 38 92 76A42 42 0 0 1 8 76C8 56 20 48 24 28C35 33 40 42 40 51C50 41 57 24 54 3Z" fill="#f6b3c6"/><path d="M52 36C55 51 79 58 79 82A29 29 0 0 1 21 82C21 69 29 63 32 51C38 55 41 60 42 66C49 59 53 48 52 36Z" fill="#fff"/></svg>';
@@ -167,9 +168,9 @@ export function showNext({ memory, calendar, famous, rows, mode, day, today, exa
 
   const state = { list, before, calendar, famous, met: memory.met, sudden: memory.settings.sudden, today };
   const was = news && !round.again ? stateBefore(state, { d: day, m: mode }) : null;
-  const { html, news: won } = now ? prizeOf({ state, was }) : { html: "", news: "" };
+  const { html, news: won, count } = now ? prizeOf({ state, was }) : { html: "", news: "" };
   fill("prize", html);
-  fill("won", won);
+  fill("won", won && !$("duel-line").hidden ? `${MEDAL}<span aria-hidden="true">+${count}</span><span class="sr-only">${won}</span>` : won); // the line over the board has the words there
   const miss = now && mode === "regular" && !round.again ? newMissLine(list, today) : ""; // what the trophy room says of the last rounds, on the day it changes
   fill("new-miss", miss && `These days: <b>${miss}</b>`);
 

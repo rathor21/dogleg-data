@@ -27,6 +27,9 @@
 .chips b { padding: 5px 11px 6px; border-radius: 20px; background: var(--pink); color: var(--gd); font-size: 15px; font-weight: 800; line-height: 1.1; white-space: nowrap; }
 #won { min-height: 30px; margin-block: -2px; padding: 5px 12px 6px; border: 0; border-radius: 20px; background: var(--gold, #f2c14e); color: var(--gd); font: 800 15px/1.1 var(--text); white-space: nowrap; cursor: pointer; }
 #won[hidden] { display: none; }
+#won:has(svg) { display: flex; align-items: center; gap: 3px; }
+#won svg { width: 18px; height: 18px; }
+.chips:has(#won svg) { translate: 0 -20%; } /* clear of the line that says who won */
 #won::before { content: ""; position: absolute; inset: -8px; } /* room for a thumb */
 .is-revealing #won { animation: pop .4s ease-out 1.65s both; }
 .chips .is-quiet { background: var(--tile); color: var(--ink); }

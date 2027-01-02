@@ -216,9 +216,9 @@ test("fewer than 50 rounds, or a damaged answer, says nothing about the field", 
 test("a duel goes to fewer putts, hole by hole", () => {
   const d = duel([1, 2, 1, 2, 2, 1, 2, 4, 1], "222222221");
   assert.deepEqual([d.winner, d.by, d.you, d.friend, d.won, d.lost, d.even], ["you", 1, 16, 17, 3, 1, 5]);
-  assert.equal(d.line, "You won by 1 putt");
+  assert.equal(d.line, "You won by 1");
   assert.equal(d.html.match(/class="is-won"/g).length, 4);
-  assert.equal(duel(TWOS, "111111111").line, "Your friend won by 9 putts");
+  assert.equal(duel(TWOS, "111111111").line, "You lost by 9");
 });
 
 test("level totals are a tie, even when one card won more holes", () => {
@@ -229,7 +229,7 @@ test("level totals are a tie, even when one card won more holes", () => {
 });
 
 test("a famous putt can be a duel, and cards that do not match cannot", () => {
-  assert.equal(duel([1], "3").line, "You won by 2 putts");
+  assert.equal(duel([1], "3").line, "You won by 2");
   assert.equal(duel([1], "1").line, "All square at 1 putt");
   for (const bad of ["", "12", "022222222", "2222222222", "<b>", null, undefined, 7]) {
     assert.equal(duel(TWOS, bad), null);
