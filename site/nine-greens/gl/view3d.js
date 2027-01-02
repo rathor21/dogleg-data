@@ -298,19 +298,20 @@ export function createDeep({ canvas, anyKind, level: first }) {
   }
 
   /** Where the ball is and how big: its real size up close, twice that from the aiming view, as in 2D. */
+  function lie(x, y) {
+    const z = surface(x, y), q = depth(x, y, z), r = Math.max(BALL * clamp(1 + (q - 1.3) / 2.4, 1, 2), LEAST_BALL * q / cam.k);
+    four("ball", x, y, z + r, r);
+  }
   function placeBall(cz) {
-    const { cup } = look, [x, y] = frame.at, z = surface(x, y), fall = frame.phase === "cup" ? frame.drop ?? 0 : 0;
-    if (frame.holed) return false;
+    const { cup } = look, fall = frame.drop ?? 0;
+    if (frame.holed) return;
     if (frame.phase === "cup") {
       const from = planned[planned.length - 2], wx = cup[0] - from[0], wy = cup[1] - from[1];
       const on = clamp(fall / 0.4), off = clamp((fall - 0.4) / 0.6), m = Math.hypot(wx, wy) || 1, over = (RH - BALL) * 0.8;
       const s = (m + over) * on - over * 0.7 * smooth(off), t = fall / LANDS, b = clamp((fall - LANDS) / (1 - LANDS)); // to the far wall, and back
       const down = t < 1 ? DEEP * t * t : DEEP - 0.016 * 4 * b * (1 - b);
       four("ball", from[0] + wx / m * s, from[1] + wy / m * s, cz + BALL - down, BALL);
-    } else {
-      const q = depth(x, y, z), r = Math.max(BALL * clamp(1 + (q - 1.3) / 2.4, 1, 2), LEAST_BALL * q / cam.k);
-      four("ball", x, y, z + r, r);
-    }
+    } else lie(...frame.at);
     return true;
   }
 
@@ -338,10 +339,10 @@ export function createDeep({ canvas, anyKind, level: first }) {
     if (!hasBall) four("ball", 0, 0, -99, 0.01);
     else rollBall();
     const gap = poleGap(cam, cup), shown = smooth((gap - 0.65) / 0.7);
-    four("eye", cam.eye[0], cam.eye[1], cam.eye[2], cam.k);
-    four("fwd", cam.f[0], cam.f[1], cam.f[2], W);
-    four("rgt", cam.r[0], cam.r[1], cam.r[2], H);
-    four("upw", cam.u[0], cam.u[1], cam.u[2], 0);
+    four("eye", ...cam.eye, cam.k);
+    four("fwd", ...cam.f, W);
+    four("rgt", ...cam.r, H);
+    four("upw", ...cam.u, 0);
     four("cup", cup[0], cup[1], spot.z, Math.max(RH, LEAST_CUP * q / cam.k));
     four("opt", blades, shadows, spot.slope, major ? 0 : 1);
     four("wind", home.r[0], home.r[1], 0, shown);
@@ -386,8 +387,12 @@ export function createDeep({ canvas, anyKind, level: first }) {
     const { ball } = slot, behind = hasBall && !falls && depth(ball[0], ball[1], ball[2]) > q;
     if (behind) drawBall(0);
     if (shown > 0.01) drawFlag(q);
-    if (hasBall && !behind) drawBall(falls ? 1 : 0);
-    if (frame.others?.length) drawOthers();
+    if (hasBall && !behind) drawBall(+falls);
+    for (const o of frame.others ?? []) {
+      lie(...o.at);
+      gl.bufferSubData(gl.UNIFORM_BUFFER, 0, numbers);
+      drawBall(0, rgb(o.ball));
+    }
     act?.paint?.(paint, shapes.none);
     gl.bindVertexArray(null);
   }
@@ -402,20 +407,10 @@ export function createDeep({ canvas, anyKind, level: first }) {
   }
 
   function drawFlag(q) {
-    const at = use("flag"), c = tint.flag;
+    const at = use("flag");
     gl.uniform3f(at.uSize, flag.tall, flag.wide, Math.max(0.0095, q / cam.k));
-    gl.uniform3f(at.uTint, c[0], c[1], c[2]);
+    gl.uniform3f(at.uTint, ...tint.flag);
     paint(shapes.flag, gl.TRIANGLES, shapes.flagCount);
-  }
-  /** The other balls of a match: the one shape again, with its place in the block of numbers written over. None throws a shadow. */
-  function drawOthers() {
-    gl.enable(gl.DEPTH_TEST);
-    for (const { at: [x, y], ball } of frame.others) {
-      const z = surface(x, y), away = depth(x, y, z), r = Math.max(BALL * clamp(1 + (away - 1.3) / 2.4, 1, 2), LEAST_BALL * away / cam.k);
-      four("ball", x, y, z + r, r);
-      gl.bufferSubData(gl.UNIFORM_BUFFER, 0, numbers);
-      drawBall(0, rgb(ball));
-    }
   }
   function drawBall(inside, c = tint.ball) {
     const at = use("ball"), deep = inside ? clamp((spot.z - slot.ball[2]) / 0.1) : 0;
