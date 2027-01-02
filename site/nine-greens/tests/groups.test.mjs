@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { dare, goodName, groupHtml, inviteText, lastWeek, newCode, readGroups, standings } from "../groups.js";
+import { awaited, goodName, groupHtml, inviteText, lastWeek, newCode, readGroups, rival, standings } from "../groups.js";
 import { goodCode, readMemory } from "../memory.js";
 
 const TODAY = "20270110", NOW = new Date(2027, 0, 10, 16, 30), CODE = "abcdefghij12";
@@ -187,24 +187,32 @@ test("a big group shows six rows and the player's own, and folds the rest", () =
   assert.equal(fold.match(/<tr class/g).length, 5);
 });
 
-test("before the first putt the line names the score to beat", () => {
-  assert.equal(dare([group([who("Sunny", null, {}, true), who("Mike", C15)])], TODAY), "Mike leads with 15 putts. Beat that.");
-  assert.equal(dare([group([who("Mike", C15), who("Jo", C15)])], TODAY), "2 friends lead with 15 putts. Beat that.");
-  assert.equal(dare([group([who("Mike", "111111111")])], TODAY), "Mike leads with 9 putts. Match that.");
-  assert.equal(dare([group([who("Mike")], false)], TODAY, CODE), "Mike is waiting for your score.");
-  assert.equal(dare([group([who("Sunny", null, {}, true), who("Mike")])], TODAY, CODE), "");
-  assert.equal(dare([], TODAY), "");
+test("the one to beat is the friend who leads today", () => {
+  const mike = { name: "Mike", card: C15 };
+  assert.deepEqual(rival([group([who("Sunny", null, {}, true), who("Mike", C15)])], TODAY), mike);
+  assert.deepEqual(rival([group([who("Jo", C16), who("Mike", C15), who("Sunny", "111111111", {}, true)])], TODAY), mike); // never the player
+  assert.deepEqual(rival([group([who("Mike", C15), who("Jo", C15)])], TODAY), mike); // level at the top: the first to join
+  assert.equal(rival([group([who("Mike", null, { 20270109: C15 })])], TODAY), null); // yesterday's score is no lead
+  assert.equal(rival([], TODAY), null);
+});
+
+test("a guest whose friends have yet to play reads who waits", () => {
+  assert.equal(awaited([group([who("Mike")], false)], TODAY, CODE), "Mike is waiting for your score.");
+  assert.equal(awaited([group([who("Mike", C15), who("Jo")], false)], TODAY, CODE), "");
+  assert.equal(awaited([group([who("Sunny", null, {}, true), who("Mike")])], TODAY, CODE), "");
+  assert.equal(awaited([], TODAY), "");
 });
 
 test("the group whose link was opened speaks first, and another group never speaks for it", () => {
   const other = { ...group([who("Sunny", null, {}, true), who("Ana", C15)]), code: "zzzzzzzzzz99" }, asked = group([who("Mike", C17)], false);
-  assert.equal(dare([other, asked], TODAY, CODE), "Mike leads with 17 putts. Beat that.");
-  assert.equal(dare([other, group([who("Sunny", null, {}, true)])], TODAY, CODE), "");
+  assert.deepEqual(rival([other, asked], TODAY, CODE), { name: "Mike", card: C17 });
+  assert.equal(rival([other, group([who("Sunny", null, {}, true)])], TODAY, CODE), null);
+  assert.deepEqual(rival([other], TODAY), { name: "Ana", card: C15 });
 });
 
 test("a name is text wherever it lands", () => {
   const bad = `<img src=x onerror='a("b")'>&`, g = group([who(bad, C15, { 20270109: C15 }), who(`${bad}2`, C15, { 20270109: C15 }), who(`${bad}3`), who(bad, C15)], false);
-  for (const out of [html(g), html(g, card(C17)), dare([group([who(bad, C15)])], TODAY), dare([group([who(bad)], false)], TODAY, CODE)]) {
+  for (const out of [html(g), html(g, card(C17)), awaited([group([who(bad)], false)], TODAY, CODE)]) {
     assert.doesNotMatch(out, /<img|onerror='|&(?!#\d+;|nbsp;)/);
     assert.match(out, /&#60;img/);
   }

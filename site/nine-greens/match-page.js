@@ -1,6 +1,7 @@
 // A match on the page: the box that asks how many, the row with the score, the turns with one phone, and the board at the end.
 // match.js has the rules and the words, play.js rolls the putts. Nothing here touches the day's card, and nothing is sent.
 import { MOST_HERE, MOST_HOLES, PLAYERS, closeness, consolation, createMatch, dealMatch, endLine, holeCall, puttCall, rolled, shareText, toBeat, turnOf } from "./match.js";
+import { TINTS } from "./record.js";
 import { newSeed } from "./sudden.js";
 
 const $ = (id) => document.getElementById(id);
@@ -87,13 +88,14 @@ export function createMatchPage({ play }) {
     puttCall,
     holeCall: (h) => holeCall(row(h)),
     /** The balls of a hole that is over, for scene.js. */
-    balls: (h) => [...row(h).putts].filter(([, putt]) => putt).map(([seat, { at, holed }]) => ({ at, holed, ...PLAYERS[seat] })),
+    balls: (h) => [...row(h).putts].filter(([, putt]) => putt).map(([seat, { at, holed }]) => ({ at, holed, won: row(h).won.includes(seat), ...PLAYERS[seat] })),
     settle(h) {
       settled = h + 1;
       lit = row(h)?.won ?? [];
     },
-    /** The color of whoever won the hole, for the burst. */
-    cheer: (h) => PLAYERS[row(h).won[0] ?? up].ball,
+    /** The color of whoever won the hole, for the flag and the burst. When nobody won it alone, `plain`. */
+    cheer: (h) => (row(h).won.length === 1 ? PLAYERS[row(h).won[0]].ball : TINTS[0].flag),
+    plain: TINTS[0].flag, // the game's own flag, and no player's with one phone
     get over() { return match.state().over; },
     /** The slim row over the green, in place of the card: each player, their holes won, and whose turn it is. */
     row() {

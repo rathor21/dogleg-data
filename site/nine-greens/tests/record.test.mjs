@@ -6,7 +6,7 @@ import { test } from "node:test";
 
 import { collections, mergeHistory, monthPanel, nextTint, openTints, readList, recordPanel, stats } from "../record.js";
 import { collectionPanel } from "../shelf.js";
-import { comeBack, crowd, duel, duelIntro, nextIn, rarest, readCard } from "../versus.js";
+import { comeBack, crowd, dareHead, duel, nextIn, rarest, readCard, standingAfter, standingWords } from "../versus.js";
 
 const TWOS = [2, 2, 2, 2, 2, 2, 2, 2, 2];
 const nine = (d, s = TWOS, h = 25, m = "regular") => ({ d, m, s, h });
@@ -234,16 +234,51 @@ test("a famous putt can be a duel, and cards that do not match cannot", () => {
   for (const bad of ["", "12", "022222222", "2222222222", "<b>", null, undefined, 7]) {
     assert.equal(duel(TWOS, bad), null);
     assert.equal(readCard(bad), null);
-    assert.equal(duelIntro(bad), "");
+    assert.equal(dareHead({ card: bad }), "");
+    assert.equal(standingAfter([2], bad), null);
   }
   assert.equal(duel(TWOS, "2"), null);
 });
 
-test("the line before play never asks for the impossible", () => {
-  assert.equal(duelIntro("121221241"), "A friend took 16 putts here. Beat that.");
-  assert.match(duelIntro("111111111"), /Match that\.$/);
-  assert.match(duelIntro("1"), /Match that\.$/);
-  assert.equal(duelIntro("2"), "A friend took 2 putts here. Beat that.");
+test("the heading of a match never asks for the impossible", () => {
+  assert.equal(dareHead({ card: "212122212" }), "Beat 15 putts");
+  assert.equal(dareHead({ card: "212122212", name: "Mike" }), "Beat Mike's 15");
+  assert.equal(dareHead({ card: "111111111" }), "Match 9 putts");
+  assert.equal(dareHead({ card: "111111111", name: "Mike" }), "Match Mike's 9");
+  assert.equal(dareHead({ card: "1" }), "Match 1 putt");
+  assert.equal(dareHead({ card: "2" }), "Beat 2 putts");
+});
+
+test("after each hole the match says who is up, and when the lead changes hands", () => {
+  const theirs = "212122212", mine = [1, 2, 3, 1, 1, 2, 2, 1, 3];
+  const want = [["1 up on Mike", true], ["All square", false], ["1 down", true], ["1 down", false], ["All square", false], ["All square", false], ["All square", false], ["All square", false], ["1 down", false]];
+  for (const [i, [words, taken]] of want.entries()) {
+    const at = standingAfter(mine.slice(0, i + 1), theirs);
+    assert.deepEqual([standingWords({ ...at, toWin: false }, "Mike"), at.taken], [words, taken], `hole ${i + 1}`);
+  }
+  assert.equal(standingWords(standingAfter([1, 1, 1], "333222222")), "6 up");
+  const swings = ["1 up", "1 down", "1 up"].map((words, i) => [standingAfter([1, 4, 1].slice(0, i + 1), "223222222"), words]);
+  for (const [at, words] of swings) assert.deepEqual([standingWords(at), at.taken], [words, true]);
+});
+
+test("the match has nothing to say before a hole is done, and no words for a card that does not fit", () => {
+  assert.equal(standingWords(standingAfter([], "212122212")), "");
+  assert.equal(standingWords(standingAfter([], "212122212", 2)), "");
+  assert.equal(standingWords(standingAfter([], "2")), "", "the heading has said it");
+  assert.equal(standingAfter([2, 2], "2"), null);
+});
+
+test("Hole this to win: when the putt wins if it drops, and only then", () => {
+  const eight = (total) => [...Array(7).fill(1), total - 7], theirs = "212122212"; // 13 through eight, 15 in all
+  const says = (total, strokes) => standingWords(standingAfter(eight(total), theirs, strokes));
+  assert.equal(says(13, 0), "Hole this to win"); // 14 beats 15, and two putts only tie
+  assert.equal(says(14, 0), "1 down"); // a one-putt ties
+  assert.equal(says(12, 0), "1 up"); // two putts win as well
+  assert.equal(says(12, 1), "Hole this to win");
+  assert.equal(says(13, 1), "All square"); // the chance has gone
+  assert.equal(standingWords(standingAfter([2, 1, 2, 1, 2, 2, 2], theirs)), "All square", "not before the last hole");
+  assert.equal(standingWords(standingAfter([], "3", 1)), "Hole this to win"); // a famous putt is a last hole too
+  assert.equal(standingWords(standingAfter([...eight(13), 1], theirs)), "1 up");
 });
 
 test("the next nine opens at local midnight, on days the clocks change too", () => {

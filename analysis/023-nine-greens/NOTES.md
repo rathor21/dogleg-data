@@ -280,3 +280,14 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 
 - **The sign cut off names.** `.is-long` guessed a size from the count of letters and not from the width of the tile. 14 sizes cut at least one course name, and 740 x 360 in Sudden Death showed "TPC Scottsdale Stadiu". The tile is a container now, and the name takes the size that fits. Sudden Death drops the tile "Putt 4", since the ladder shows it.
 - **#300 against #310.** On 547 simulated putts that drop, the slow stretch starts at the same step as for the same ball with no cup there. Left: a slow miss can take up to 1.4 s longer, and some misses 1 to 3 cups wide get the slow look. Both follow from a choice in #310: what happens by the cup is settled by where the ball heads.
+
+## The crowd, 2027-01-02
+
+Issue #315 asked for applause, an "ohhh" and a murmur, and for the applause alone if the rest is not plainly a crowd. The applause ships. Nobody has heard it.
+
+- **How it was judged.** Two classifiers trained on AudioSet, YAMNet and the Audio Spectrogram Transformer, scored WAV files of each sound. As controls, they gave recordings of real clapping from ESC-50 mostly applause or clapping, and real rain mostly rain.
+- **What set the knobs.** A search of 220 settings with YAMNet. One ring between 800 and 2400 Hz per clap beat two, and no echo beat an echo. The second classifier was not used in the search, and it agrees on the sizes that ship.
+- **Applause scores**, YAMNet over eight bakes, then the other over four: size 1 0.31 and 0.46, size 2 0.32 and 0.59, size 3 0.58 and 0.69, size 4 0.72 and 0.69. It is the top class for each. Rain and static stay at 0.01 or less with YAMNet.
+- **Loudness is set, not the peak.** Scaled by its loudest sample, one stray clap made size 2 quieter than size 1 in one test run. Each visit still bakes its own, and size 1 ran from 0.11 to 0.50 with YAMNet.
+- **What did not pass.** YAMNet called the murmur speech (0.61) and the "ohhh" a groan (0.29). The other called the murmur music (0.28) and the "ohhh" a sound effect (0.35), with groan at 0.02. Shouts mixed into the roar never raised cheering. The code for the murmur, the hush by the cup and the "ohhh" is at `4a5282d`, for someone who can listen.
+- `crowd-wav.mjs` writes each size to a WAV and prints its length, loudness and bands.

@@ -20,12 +20,31 @@ const shot = (v, name) => (out ? v.page.screenshot({ path: join(out, `${name}.pn
 const wide = (v) => v.page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 const score = (v) => v.page.$$eval("#card li", (all) => all.map((li) => ({ name: li.querySelector("span").textContent, won: Number(li.querySelector("b").textContent), now: li.classList.contains("is-now") })));
 const until = async (what, fn, ms = 20000) => { for (const end = Date.now() + ms; Date.now() < end; await sleep(40)) { const got = await fn(); if (got) return got; } throw new Error(`${what} never came`); };
+/** Runs in the page: notes what the last picture of the green holds, { names, balls, flag }, in px of the view. The flag is the one shape of a move, two lines and a close. */
+const DRAWN = `{
+  const P = CanvasRenderingContext2D.prototype, drawn = (window.__drawn = { names: [], balls: [], flag: null });
+  let path = "", arc = null;
+  const on = (name, before) => { const was = P[name]; P[name] = function (...a) { if (this.canvas.id === "view") before.call(this, a); return was.apply(this, a); }; };
+  const fresh = () => { Object.assign(drawn, { names: [], balls: [], flag: null }); };
+  on("clearRect", fresh);
+  on("drawImage", fresh);
+  on("beginPath", () => { path = ""; arc = null; });
+  for (const [name, sign] of [["moveTo", "M"], ["lineTo", "L"], ["closePath", "Z"]]) on(name, () => { path += sign; });
+  on("arc", ([x, y, r]) => { arc = [x - r, y - r, x + r, y + r]; });
+  on("fill", function () { if (path === "MLLZ") drawn.flag = this.fillStyle; else if (arc) drawn.balls.push({ color: this.fillStyle, at: arc }); });
+  on("stroke", function () { if (arc) drawn.balls.push({ color: this.strokeStyle, at: arc }); });
+  on("fillText", function ([text, x, y]) { const name = /^(Red|Blue|Yellow|White)(: in)?$/.exec(text)?.[1]; if (name) drawn.names.push({ name, at: [x - 8, y - 13, x + 8 + this.measureText(text).width, y + 11] }); });
+}`;
 /** Runs in the page: writes down every call over the green with the score beside it, since a slow machine may look too late to see one. */
-const WATCH = `addEventListener("DOMContentLoaded", () => {
+const WATCH = `${DRAWN}
+addEventListener("DOMContentLoaded", () => {
   window.__calls = [];
   const call = document.getElementById("call"), note = () => {
     const text = call.hidden ? "" : [...call.children].map((e) => e.textContent).filter(Boolean).join(" "), won = [...document.querySelectorAll("#card li b")].map((b) => Number(b.textContent));
-    if (text && text !== window.__calls.at(-1)?.text) window.__calls.push({ text, won, phase: document.getElementById("play").dataset.phase });
+    if (text && text !== window.__calls.at(-1)?.text) {
+      const { names, balls, flag } = window.__drawn;
+      window.__calls.push({ text, won, phase: document.getElementById("play").dataset.phase, flag, names, balls, at: [call.offsetLeft, call.offsetTop, call.offsetLeft + call.offsetWidth, call.offsetTop + call.offsetHeight] });
+    }
     else if (text) window.__calls.at(-1).won = won;
     else if (window.__calls.length && window.__calls.at(-1).text) window.__calls.push({ text: "", won });
   };
@@ -78,6 +97,11 @@ async function match(size, n, plan, { still = false, keys = false, most = M.MOST
     const want = M.holeCall(now.rows[h]), won = await until(`who wins hole ${h + 1}`, async () => { const all = await calls(v), i = all.lastIndexOf(all.findLast((c) => c.text === `${who}'s turn`)); return all[i + 2]; });
     is(`hole ${h + 1}, who wins it`, won.text === `${want.text} ${want.sub}`, [won, want]);
     await shot(v, `${tag}-${h + 1}-won`);
+    const winners = now.rows[h].won.map((s) => M.PLAYERS[s]), named = (p) => winners.some((w) => w.name === p.name), covered = (list) => list.filter(({ at: [l, t, r, b] }) => l < won.at[2] && won.at[0] < r && t < won.at[3] && won.at[1] < b);
+    is(`hole ${h + 1}, every ball has its name`, won.names.length === n, won.names);
+    is(`hole ${h + 1}, the call leaves the winner's name and ball in sight`, !covered(won.names.filter(named)).length && !covered(won.balls.filter((b) => winners.some((w) => w.ball === b.color))).length, won);
+    is(`hole ${h + 1}, the call leaves the other names in sight`, !covered(won.names.filter((p) => !named(p))).length, { at: won.at, names: won.names });
+    if (!/3d/.test(view)) is(`hole ${h + 1}, the flag has the color of the winner, or the game's own after a tie`, won.flag === (winners.length === 1 ? winners[0].ball : "#f6b3c6"), won.flag);
     is(`hole ${h + 1}, the score`, JSON.stringify((await until("the score", async () => (await calls(v)).find((c) => c.text === won.text && JSON.stringify(c.won) === JSON.stringify([...now.points.values()])), 3000).catch(() => won)).won) === JSON.stringify([...now.points.values()]), won);
   }
   const end = mine.state();
@@ -90,6 +114,7 @@ async function match(size, n, plan, { still = false, keys = false, most = M.MOST
     is("the board", await v.text("#match-line") === M.endLine(end, seats), await v.text("#match-line"));
     is("what the loser did better", await v.text("#match-but") === M.consolation(end, seats), await v.text("#match-but"));
     is("the tiles", (await v.page.$$eval("#match-holes .is-won", (all) => all.length)) === end.rows.slice(-7).reduce((a, x) => a + x.won.length, 0));
+    is("each name has room beside the tiles", await v.page.$$eval("#match-holes tbody tr", (all) => all.every((tr) => tr.querySelector("th span").getBoundingClientRect().right <= tr.querySelector("td").getBoundingClientRect().left)));
     is("rematch on the first screen", await v.page.$eval("#match-again", (b) => b.getBoundingClientRect().bottom <= innerHeight));
     is("the words to send", await v.page.$eval("#match-share", (b) => b.dataset.copy) === M.shareText(end, seats));
     is("no page wider than the screen, after", await wide(v) <= 0, await wide(v));

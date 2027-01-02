@@ -130,14 +130,18 @@ function weekLine({ friends, settled }, today) {
   return `Last day. ${who} ${top[0].you ? "lead" : "leads"} the week by ${lead ? COUNT[lead] : "a hair"}`;
 }
 
-/** The line over the first putt of the day, from the group whose link was opened, else from the first one with a score to beat. "" when there is none. */
-export function dare(groups, today, code = "") {
-  const asked = groups.find((g) => g.code === code), lines = (asked ? [asked] : groups).map((g) => {
-    const { played } = standings(g, today), others = played.filter((r) => !r.you), top = others.filter((r) => r.putts === others[0].putts);
-    if (!top.length) return g === asked && !g.joined && g.members.length ? `${names(g.members)} ${g.members.length === 1 ? "is" : "are"} waiting for your score.` : "";
-    return `${top.length === 1 ? `${safe(top[0].name)} leads` : `${top.length} friends lead`} with ${putts(top[0].putts)}. ${top[0].putts === 9 ? "Match" : "Beat"} that.`;
-  });
-  return lines.find(Boolean) ?? "";
+/** Who to beat today, { name, card }: the leader of the group whose link was opened, else of the first group with a score in. Null with none.
+ *  The name is as its owner typed it, so it goes on the page as text and never as HTML. */
+export function rival(groups, today, code = "") {
+  const asked = groups.find((g) => g.code === code);
+  const first = (asked ? [asked] : groups).map((g) => standings(g, today).played.find((r) => !r.you)).find(Boolean);
+  return first ? { name: first.name, card: first.card } : null;
+}
+
+/** The line over the first putt for a guest whose friends have yet to play. "" when there is none. */
+export function awaited(groups, today, code = "") {
+  const g = groups.find((one) => one.code === code);
+  return g && !g.joined && g.members.length && !rival(groups, today, code) ? `${names(g.members)} ${g.members.length === 1 ? "is" : "are"} waiting for your score.` : "";
 }
 
 // ---------------------------------------------------------------- what goes out
