@@ -25,10 +25,11 @@
     // The score service's database. The reader asks it one question: which players came back.
     { "binding": "SCORES", "database_name": "dogleg-scores", "database_id": "acfe9fa1-b7ab-4480-9baf-ff6cc27bf613" }
   ],
-  // Sixty calls a minute from one address, counted in each Cloudflare location.
+  // Sixty calls a minute from one address, counted in each Cloudflare location. The id is
+  // this counter's alone: Workers of one account that share an id share its count.
   // The Worker still runs if you delete this block.
   "ratelimits": [
-    { "name": "LIMITER", "namespace_id": "2302", "simple": { "limit": 60, "period": 60 } }
+    { "name": "LIMITER", "namespace_id": "2304", "simple": { "limit": 60, "period": 60 } }
   ]
   // Secret, set with `npx wrangler secret put ANALYTICS_TOKEN` and never committed: a
   // Cloudflare API token with Account Analytics Read and nothing else.

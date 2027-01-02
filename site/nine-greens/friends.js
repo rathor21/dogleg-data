@@ -59,7 +59,7 @@ export function createFriends({ memory, changed, joined }) {
 
   // ---------------------------------------------------------------- the result
 
-  const button = (kind, of, label, main) => `<button class="btn ${main ? "is-green" : "is-plain"}" type="button" data-${kind}="${of}">${label}</button>`;
+  const button = (kind, of, label, main) => `<button class="btn ${main ? "is-green" : "is-plain"}" type="button" data-feature="group-edit" data-${kind}="${of}">${label}</button>`;
   const inviteButton = (i) => `<button class="btn is-green" type="button" id="group-invite${i ? `-${i + 1}` : ""}" data-copy="">Invite friends</button>`;
   /** What a guest or a player alone has to do next stands outside the fold. */
   const buttons = (g, i) => (!g.joined ? { main: button("join", g.code, "Put my name on the board", true) } : g.members.length > 1 ? { buttons: inviteButton(i) + button("name", g.code, "Name or leave") } : { main: inviteButton(i), buttons: button("name", g.code, "Name or leave") });

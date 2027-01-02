@@ -35,7 +35,7 @@ const stands = (m) => (m.earned ? "Won" : m.have && m.need > 1 ? `${m.have} of $
 
 /** The cabinet. Each medal is a button, and the page opens medalCard() for it. */
 export function medalPanel(all, prize) {
-  const medal = (m) => `<li><button type="button" data-medal="${m.id}" aria-label="${esc(m.name)}. ${stands(m)}." title="${esc(m.name)}">${medalArt(m.id, m)}</button>` +
+  const medal = (m) => `<li><button type="button" data-feature="medal" data-medal="${m.id}" aria-label="${esc(m.name)}. ${stands(m)}." title="${esc(m.name)}">${medalArt(m.id, m)}</button>` +
     `<p aria-hidden="true"><b>${esc(m.name)}</b>${!m.earned && m.have && m.need > 1 ? `<span>${m.have}/${m.need}</span>` : ""}</p></li>`;
   return `<div class="cabinet"><div class="cabinet-top"><h3>Medals</h3><p><b>${all.filter((m) => m.earned).length}</b> of ${all.length}</p></div>${nextUp(prize)}<ul class="shelf">${all.map(medal).join("")}</ul></div>`;
 }
@@ -57,7 +57,7 @@ function nameTile({ person, first }, today) {
 /** The golfers met, the newest first, and a few blank tiles for the ones still out there. `met` is what album() gave. */
 export function albumPanel(met, today) {
   const left = Math.max(0, PEOPLE.length - met.length), tiles = met.length < FEW ? FEW : TILES, shown = met.slice(0, left ? tiles - 1 : tiles), blanks = Math.min(left, tiles - shown.length);
-  const all = met.length > shown.length ? `<details class="fold"><summary>See all ${met.length}</summary><ul class="met">${met.map(({ person, first }) => `<li><b>${esc(person.name)}</b>${person.known_for ? `<span>${esc(person.known_for)}</span>` : ""}<time>${dayWords(first)}</time></li>`).join("")}</ul></details>` : "";
+  const all = met.length > shown.length ? `<details class="fold" data-feature="golfers-all"><summary>See all ${met.length}</summary><ul class="met">${met.map(({ person, first }) => `<li><b>${esc(person.name)}</b>${person.known_for ? `<span>${esc(person.known_for)}</span>` : ""}<time>${dayWords(first)}</time></li>`).join("")}</ul></details>` : "";
   return `<div class="album"><h3>Golfers you putted like</h3><p class="found"><b>${met.length}</b> found, ${left} still out there</p><ul class="names">${shown.map((g) => nameTile(g, today)).join("")}${'<li class="is-blank" aria-hidden="true">?</li>'.repeat(blanks)}</ul>${all}</div>`;
 }
 
@@ -68,7 +68,7 @@ const cup = (on) => `<svg viewBox="0 0 20 20">${on ? '<circle cx="10" cy="10" r=
  *  A famous putt is a surprise until its day, so the list holds only the ones met. */
 export function collectionPanel(list, calendar, famous) {
   const got = collections(list, calendar, famous);
-  const half = ({ have, of }, title, kind, marks, rows, left = 0) => (of ? `<details class="fold find"><summary><span class="find-name">${title}</span> <span class="find-count"><b>${have}</b> of ${of}</span><span class="marks is-${kind}" aria-hidden="true">${marks.join("")}</span></summary>` +
+  const half = ({ have, of }, title, kind, marks, rows, left = 0) => (of ? `<details class="fold find" data-feature="collection"><summary><span class="find-name">${title}</span> <span class="find-count"><b>${have}</b> of ${of}</span><span class="marks is-${kind}" aria-hidden="true">${marks.join("")}</span></summary>` +
     `<ul class="met">${rows.map(({ name, line = "", state }) => `<li><b>${esc(name)}</b>${line && `<span>${esc(line)}</span>`}<em>${state}</em></li>`).join("")}</ul>${left ? `<p class="to-come">${left}${rows.length ? " more" : ""} to come. We're not saying who.</p>` : ""}</details>` : "");
   const { courses, famous: shots } = got, first = (xs, key) => [...xs].sort((a, b) => b[key] - a[key]);
   return `<div class="finds">${half(courses, "Courses", "pins", first(courses.list, "played").map((c) => pin(c.played)), courses.list.map((c) => ({ name: c.name, state: c.played ? "Played" : "Not yet" })))}` +
