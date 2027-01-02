@@ -6,6 +6,7 @@
  *   status, play      a line and a button label for a reader who has played before. A streak in the line links to the record
  *   next              a link to the game: once today's nine is done it names and opens the next of today's games with no score
  *   week              a tbody, one row for each of the next seven days
+ * A box marked data-older gets the list of older nines, and its section shows once there is one.
  * The HTML holds words that are true on any day. They stay when a file is missing, storage is blocked or JavaScript is off.
  */
 
@@ -73,9 +74,10 @@ function lineWith(status, record) {
 
 async function start() {
   const json = (p) => fetch(new URL(p, GAME)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  const [calendar, famous, greens, places, game, record] = await Promise.all([
+  const box = document.querySelector("[data-older]");
+  const [calendar, famous, greens, places, game, record, older] = await Promise.all([
     json("data/days.json"), json("data/famous.json"),
-    import(new URL("greens.js", GAME)), import(new URL("places.js", GAME)).catch(() => null), import(new URL("memory.js", GAME)).catch(() => null), import(new URL("record.js", GAME)).catch(() => null),
+    import(new URL("greens.js", GAME)), import(new URL("places.js", GAME)).catch(() => null), import(new URL("memory.js", GAME)).catch(() => null), import(new URL("record.js", GAME)).catch(() => null), box && import(new URL("older.js", GAME)).catch(() => null),
   ]);
   const entryOn = (day) => greens.dayEntry(calendar, day) ?? calendar.days[0];
   const marks = [...document.querySelectorAll("[data-today]")].map((el) => ({ el, name: el.dataset.today, own: el.textContent }));
@@ -86,11 +88,13 @@ async function start() {
     try { raw = localStorage.getItem(game.KEY); } catch { /* blocked, or no game file: a new reader */ }
     if (day + raw === shown) return;
     shown = day + raw;
-    let mine = {};
+    let mine = {}, puttsOn = () => null;
     try {
       const { list, before, done } = game.readMemory(JSON.parse(raw)), { streak, rounds } = record.stats(list, day, before);
-      mine = { putts: list.find((e) => e.d === day && e.m === "regular")?.s.reduce((a, b) => a + b, 0) ?? done[`${day}:regular`] ?? null, streak, rounds, ...Object.fromEntries(["famous", "major"].map((m) => [m, list.some((e) => e.d === day && e.m === m)])) };
+      puttsOn = (d) => list.find((e) => e.d === d && e.m === "regular")?.s.reduce((a, b) => a + b, 0) ?? done[`${d}:regular`] ?? null;
+      mine = { putts: puttsOn(day), streak, rounds, ...Object.fromEntries(["famous", "major"].map((m) => [m, list.some((e) => e.d === day && e.m === m)])) };
     } catch { /* damaged */ }
+    if (older && calendar) box.closest("section").hidden = !older.showOlder(box, { calendar, today: day, puttsOn, base: GAME.pathname });
     const words = wordsFor({ day, entryOn, places: places?.PLACES, famous, mine });
     for (const { el, name, own } of marks) {
       if (name === "week") el.replaceChildren(...words.week.map(weekRow));
