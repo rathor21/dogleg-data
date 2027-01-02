@@ -131,16 +131,16 @@ Past a limit, connections fail until 00:00 UTC. The page then offers no live pla
 
 ## How fast it is
 
-From a strike leaving one page to the last friend having it, on the local runtime on 2027-01-02, on a machine with 4 cores that was busy with other work (load 17). A ping takes the same road and is answered without our code.
+From a strike leaving one page to the last friend having it, on the local runtime on 2027-01-02. The machine has 4 cores and was busy with other work. A ping takes the same road and is answered without our code.
 
-| | Strikes | Median | 95 of 100 within | Worst |
+| | Count, each run | Median, two runs | 95 of 100 within | Worst |
 |---|---|---|---|---|
-| Two players | 496 | 2.7 ms | 9.1 ms | 18.3 ms |
-| a ping | 496 | 1.6 ms | 13.5 ms | 52.0 ms |
-| Eight players | 744 | 4.0 ms | 12.2 ms | 25.6 ms |
-| a ping | 744 | 0.7 ms | 9.2 ms | 17.9 ms |
+| Two players, a strike | 496 | 2.7 and 2.6 ms | 9.1 and 7.5 ms | 18 and 19 ms |
+| a ping | 496 | 1.6 and 0.8 ms | 13.5 and 6.5 ms | 52 and 52 ms |
+| Eight players, a strike | 744 | 4.0 and 3.1 ms | 12.2 and 7.7 ms | 26 and 17 ms |
+| a ping | 744 | 0.7 and 0.8 ms | 9.2 and 4.6 ms | 18 and 11 ms |
 
-So the room and the sockets add about 1 ms for one friend and 3 ms for seven. Our own part, from reading the frame to writing the eight copies, takes 0.03 ms in Node on hole 5 and 0.05 ms on hole 31. Between two homes the road takes longer than either, and nobody has measured it yet. To measure again:
+So the room and the sockets add 1 to 2 ms for one friend and 2 to 3 ms for seven. Our own part, from reading the frame to writing the eight copies, takes 0.03 ms in Node on hole 5 and 0.05 ms on hole 31. Between two homes the road takes longer than either, and nobody has measured it yet. To measure again:
 
 ```bash
 node workers/live/test/latency.mjs
