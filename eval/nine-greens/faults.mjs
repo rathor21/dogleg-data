@@ -34,7 +34,7 @@ const FAULTS = [
   ["a famous putt's feet can break off its button", "each game with no score yet", "after.js", /V\.keep\(V\.puttLine\(putt\)\)/, "V.puttLine(putt)"],
   ["five more buttons", "12 controls", "index.html", /<button type="button" id="colors"/, `${'<button type="button">More</button>'.repeat(5)}<button type="button" id="colors"`],
   ["a hidden tab ends the putt", "hidden tab", "play.js", /if \(document\.hidden \|\| !calendar\) return;/, "if (document.hidden && calendar) { run++; return; }"],
-  ["turning the phone starts the hole again", "turning the phone", "play.js", /if \(scene\.resize\(\)\) /, "if (scene.resize() && phase === 'aim') { round.strokes = 0; round.ball = null; tee(); } else "],
+  ["turning the phone starts the hole again", "turning the phone", "play.js", /if \(!scene\.resize\(\)\) return;/, "if (!scene.resize()) return;\n  if (phase === 'aim') { round.strokes = 0; round.ball = null; return tee(); }"],
 ];
 // Faults for code that came with the easier rules.
 const NEW = [
