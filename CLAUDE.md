@@ -28,7 +28,7 @@ Never carry the tool rules into a game. What keeps a game fair (the physics, the
 - **Handicaps**: every tool gives handicaps 0 to 30 a number or a plain sentence saying we have no data. The default is 15.
 - **Gemini is for making images only** (Sunny, 2026-12-29). Use Claude for everything else: tests, experiments, research, writing, reading video. The Gemini key runs on prepaid credit, and one text test emptied it.
 - **Every feature is counted** (Sunny, 2027-01-02). A new feature ships with its data point, in the same PR. A button or a fold needs only a name: a fixed id, or `data-feature`. Anything else calls `tally("feature", "its-name")`. Say in the PR what number would show that it works, and read it in "What readers use" in `node scripts/tally/report.mjs`. `npm run test:org` fails on a game button without a name. What we store about a reader does not grow: names of features only, never a value. See [workers/tally/README.md](workers/tally/README.md#add-a-feature).
-- **Brand spec**: `Dogleg_Data_Brand_Spec.md` for the logo, voice, social images and sponsor rules. `Gemini_Image_Prompts.md` for generated art.
+- **Brand spec**: `Dogleg_Data_Brand_Spec.md`, before any post, ad, film or merch. The crowd is guys in their 30s; talk trash, bring receipts (Sunny, 2027-01-02). It also has the logo, social image and sponsor rules. `Gemini_Image_Prompts.md` for generated art.
 - **Launch strategy**: `Dogleg_Data_Launch_Strategy.md`, `launch/Launch_Day_Kit.md`, `launch/Launch_Plan_Monday_Jul6.md`.
 - **Per-analysis plans and peer review**: `docs/plans/`, `docs/sources/`.
 

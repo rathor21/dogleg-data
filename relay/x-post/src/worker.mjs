@@ -306,6 +306,7 @@ async function health(env) {
     today: await readCounts(env, today()),
     caps: { posts: settings.postCap, replies: settings.replyCap, links: settings.linkCap, mentions: settings.maxMentions },
     link_hosts: settings.linkHosts,
+    own_replies: true, // one reply under each of the account's own posts
     video: true, // a relay deployed before 2027-01-02 takes images only and leaves this out
   });
 }
@@ -456,7 +457,8 @@ async function post(request, env) {
 }
 
 // One reply per target post and per person per UTC day. Replies have their own
-// daily cap and share the link cap with posts.
+// daily cap and share the link cap with posts. A reply under the account's own
+// post leaves the link cap alone: the post cap already limits how many there are.
 async function replyTo(request, env) {
   const settings = config(env);
   const input = await readJson(request);
@@ -474,7 +476,7 @@ async function replyTo(request, env) {
 
   const day = today();
   const counts = await readCounts(env, day);
-  const caps = checkCaps(counts, "replies", text.hasLink, settings);
+  const caps = checkCaps(counts, "replies", false, settings);
   if (!caps.ok) return json(429, { error: caps.error });
 
   if (settings.dryRun) {
@@ -504,15 +506,19 @@ async function replyTo(request, env) {
     return json(status, { error: engagement.error });
   }
 
-  const personKey = `replied-user:${day}:${engagement.authorId}`;
-  if (await env.STATE.get(personKey)) {
+  const spendsLink = text.hasLink && !engagement.own;
+  const linkCap = checkCaps(counts, "replies", spendsLink, settings);
+  if (!linkCap.ok) return json(429, { error: linkCap.error });
+
+  const personKey = engagement.own ? null : `replied-user:${day}:${engagement.authorId}`;
+  if (personKey && (await env.STATE.get(personKey))) {
     return json(429, { error: "already replied to this person today" });
   }
 
   const reserved = {
     ...counts,
     replies: counts.replies + 1,
-    links: counts.links + (text.hasLink ? 1 : 0),
+    links: counts.links + (spendsLink ? 1 : 0),
   };
   await writeCounts(env, day, reserved);
   try {
@@ -523,7 +529,7 @@ async function replyTo(request, env) {
     const id = created.data?.id;
     if (!id) throw new RelayError(502, "X returned no post id");
     await env.STATE.put(targetKey, id, { expirationTtl: DEDUPE_TTL_SECONDS });
-    await env.STATE.put(personKey, id, { expirationTtl: COUNT_TTL_SECONDS });
+    if (personKey) await env.STATE.put(personKey, id, { expirationTtl: COUNT_TTL_SECONDS });
     console.log("replied", id, "to", target, "link", text.hasLink);
     return json(201, {
       id,
