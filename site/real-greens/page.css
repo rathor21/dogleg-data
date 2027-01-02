@@ -11,19 +11,26 @@
 @media (max-width: 860px) {
   .story { display: block; }
   .pinned { position: sticky; top: 0; z-index: 1; margin-inline: calc(-1 * var(--pad)); padding: 10px var(--pad); background: var(--rough); }
-  .pinned canvas { position: static; height: 38svh; }
+  .pinned canvas { position: static; height: min(38svh, 100svh - 436px); } /* 436px is all else down to the red number, so the number stays on the first screen */
   #story { padding-top: 0; }
-  .is-top { padding-block: 14px 16px; }
+  .band.is-top { padding-block: 14px 16px; }
   .is-top h1 { font-size: clamp(36px, 10vw, 64px); }
   .is-top .btns { margin-top: 8px; }
   .is-top .field { display: flex; align-items: center; gap: 10px; }
   .stop { min-height: 62svh; padding-top: 12px; }
+  .stop h2 { font-size: clamp(32px, 10vw, 40px); }
+}
+@media (max-width: 620px) and (max-height: 600px) { /* a short phone: a smaller number leaves room for the picture */
+  .pinned canvas { height: calc(100svh - 406px); }
+  .answer.is-tight .tile { --size: 72px; }
 }
 @media (max-height: 480px) and (max-width: 940px) { /* a phone held sideways keeps the two side by side */
   .story { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
   .pinned { position: static; margin: 0; padding: 0; }
   .pinned canvas { position: sticky; top: 8px; height: calc(100svh - 16px); }
   .stop { min-height: 110svh; }
+  .stop h2 { font-size: 32px; }
+  .band.is-top { padding-block: 4px 14px; }
 }
 .is-card .pinned.needs-js { display: block !important; }
 .is-card .pinned canvas { position: static; width: auto; max-width: 100%; height: auto; max-height: 560px; }
