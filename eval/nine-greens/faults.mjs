@@ -34,14 +34,15 @@ const FAULTS = [
   ["the fix points the wrong way", "after a miss the words fix", "view.js", /`to the \$\{aim\}`/, '`to the ${aim === "left" ? "right" : "left"}`'],
   ["every miss is a near one", "the call over the green is true", "view.js", /off <= RH \+ NEAR_IN \* IN \|\|/, "off >= 0 ||"],
   ["the sound is offered on each hole", "the sound is offered once", "play.js", /localStorage\.setItem\(ASKED, "1"\);/, ""],
-  ["a tap does not bring the next putt", "after a miss the next putt", "play.js", /if \(onward\) return onward\(\);/, ""],
+  ["a tap does not bring the next putt", "after a miss the next putt", "play.js", /if \(onward\) onward\(\);\n  else /, "if (!onward) "],
+  ["the row of games tells how the last putt ends", "gives no end of a putt away", "play.js", /if \(phase === "roll"\) return; \/\/ settle/, "// settle"],
   ["the reveal plays on a reload", "the result arrives in beats", "play.js", /if \(!fresh\) return;/, ""],
   ["a tap does not end the reveal", "the result arrives in beats", "reveal.js", /const SKIP = \[[^\]]*\];/, "const SKIP = [];"],
   ["the result counts a putt too few", "held sideways", "after.js", /<b>\$\{putts\}<\/b><span>putts/, "<b>${putts - 1}</b><span>putts"],
   ["the result shows another level", "held sideways", "after.js", /textContent = r\.tile;/, 'textContent = r.tile === "9" ? "8" : "9";'],
   ["five more buttons", "12 controls", "index.html", /<button type="button" id="line"/, `${'<button type="button">More</button>'.repeat(5)}<button type="button" id="line"`],
   ["a hidden tab ends the putt", "hidden tab", "play.js", /if \(document\.hidden \|\| !calendar\) return;/, "if (document.hidden && calendar) { run++; return; }"],
-  ["turning the phone starts the hole again", "turning the phone", "play.js", /if \(scene\.resize\(\)\) /, "if (scene.resize() && phase === 'aim') { round.strokes = 0; round.ball = null; tee(); } else "],
+  ["turning the phone starts the hole again", "turning the phone", "play.js", /if \(!scene\.resize\(\)\) return;/, "if (!scene.resize()) return;\n  if (phase === 'aim') { round.strokes = 0; round.ball = null; return tee(); }"],
 ];
 // Faults for code that came with the easier rules.
 const NEW = [

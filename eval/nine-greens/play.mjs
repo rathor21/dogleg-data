@@ -308,6 +308,29 @@ add("reload in mid-roll keeps the putt", async (is) => {
   is.faults.push(...me.faults, ...v.errors);
   await v.close();
 });
+add("the page gives no end of a putt away while the last ball rolls", async (is) => {
+  const v = await site.visitor({ day: NOW, kept: memoryOf({ rounds: { [`${NOW}:regular`]: roundOf("22222222", { rules: m.rulesFor(NOW).key }) } }) });
+  await v.open(q());
+  const me = await player(m, v, { day: NOW, holes: [2, 2, 2, 2, 2, 2, 2, 2] });
+  let seen = 0;
+  for (let n = 0; n < 9; n++) {
+    const { down } = await me.putt();
+    await sleep(300);
+    const row = await v.text("#modes");
+    if (await v.phase() === "roll") {
+      seen++;
+      is(/Playing/.test(row) && /Locked/.test(row) && await v.text("#so-far") === String(16 + n), `with the ball on its way the page says "${row}", ${await v.text("#so-far")} putts`);
+    }
+    if (down) break;
+    await me.onward(down);
+  }
+  is(seen > 0, "no ball was seen on its way");
+  await v.until(["rest"]);
+  await sleep(300);
+  is(/\d+ putts/.test(await v.text("#modes")) && !/Locked/.test(await v.text("#modes")), `with the ball in, the row says "${await v.text("#modes")}"`);
+  is.faults.push(...me.faults, ...v.errors);
+  await v.close();
+});
 add("reload on the last putt still ends the round, once", async (is) => {
   const v = await site.visitor({ day: NOW, kept: memoryOf({ rounds: { [`${NOW}:regular`]: roundOf("22222222", { rules: m.rulesFor(NOW).key }) } }) });
   await v.open(q());
