@@ -52,6 +52,8 @@ export function createLive({ begin, put, changed, moved, isOver, ended }) {
     $("live-send").className = `btn ${ready ? "is-plain" : "is-pink"}`;
     $("live-send").dataset.copy = `Putt against me, live. One putt each, closest wins.\n${LINK}${code}`;
     if (!box.open) box.showModal();
+    const way = [$("live-go"), $("live-send")].find((b) => !b.hidden);
+    if (way && document.activeElement === $("live-close")) way.focus(); // the keyboard starts on what to do next
   }
 
   function heard(frame) {
