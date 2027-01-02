@@ -23,7 +23,7 @@ const EVENTS = new Map([
   ["month", /^$/], // this browser's first visit of a calendar month
   ["view", /^(\/[a-z0-9/-]{0,79})?$/], // the page before it on our site, "" from outside
   ["use", /^$/],
-  ["game", /^(regular|major|famous|practice|past|again) (start|[1-9])$/], // a round started, or this hole finished
+  ["game", /^(regular|major|famous|practice|past|again|sudden) (start|[1-9])$/], // a round started, or this hole finished
   ["share", /^[a-z][a-z0-9-]{0,39}$/], // link, cite, text or the button's id
   ["out", /^(?=.{4,80}$)[a-z0-9-]+(\.[a-z0-9-]+)+$/], // the other site's hostname
 ]);

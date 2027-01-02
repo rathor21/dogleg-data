@@ -1,0 +1,88 @@
+// Sudden Death: hole a putt and the next one is a foot longer, miss and the run is over. Which putts a run has, what real golfers would hole
+// from the same lengths, the link that dares a friend, and the words. No page access. play.js runs it and run.js shows how it ended.
+import { FT, dayName, dayNumber, oneDecimal, onePuttPct } from "./greens.js";
+
+export const FIRST_FT = 3, LAST_FT = 30;
+/** Feet of each putt. Holing the last one ends the run, and nobody is expected to. */
+export const LADDER = Object.freeze(Array.from({ length: LAST_FT - FIRST_FT + 1 }, (_, k) => FIRST_FT + k));
+export const MOST_SEED = 999999;
+const LINK = "https://doglegdata.com/nine-greens/";
+
+/** mulberry32: the same seed deals the same run in every browser. */
+function dice(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s + 0x6D2B79F5) >>> 0;
+    let t = Math.imul(s ^ (s >>> 15), s | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export const newSeed = (random = Math.random) => 1 + Math.floor(random() * MOST_SEED);
+
+/** The course files a run is dealt from: both nines of the day. */
+export const ninesOf = (entry) => [...new Set([entry.regular, entry.major])];
+
+/**
+ * The putts of a run: [{ hole, ball, cup }], one for each length of LADDER. Every green has two putts of its own, the regular one and The Major's.
+ * A run takes one that is long enough and moves the ball up along its line, so the ball is on the green and a putt goes in.
+ * No green comes twice in a row.
+ */
+export function deal(holes, seed) {
+  const random = dice(seed), lines = holes.flatMap((hole) => ["regular", "major"].map((mode) => {
+    const { ball, hole: cup } = hole.putts[mode];
+    return { hole, ball, cup, m: Math.hypot(ball[0] - cup[0], ball[1] - cup[1]) };
+  }));
+  let last = null;
+  return LADDER.map((ft) => {
+    const long = lines.filter((l) => l.m >= (ft - 0.1) * FT && l.hole !== last), { hole, ball, cup, m } = long[Math.floor(random() * long.length)], part = ft * FT / m;
+    last = hole;
+    return { hole, cup, ball: [cup[0] + (ball[0] - cup[0]) * part, cup[1] + (ball[1] - cup[1]) * part] };
+  });
+}
+
+/** How many of these putts in a row a real golfer holes on average: the chance to reach each one, added up. `who` is "tour" or a handicap. An estimate. */
+export function inARow(who) {
+  let reach = 1, total = 0;
+  for (const ft of LADDER) total += reach *= onePuttPct(ft, who) / 100;
+  return total;
+}
+
+// ---------------------------------------------------------------- a dare
+
+/** The run in a friend's link, { d, seed, made }, or null. A friend to the east may be a day ahead. Nothing typed into the address leaves here: each value is a number in range or a day of ours. */
+export function readDare(search, launch, today) {
+  const q = new URLSearchParams(search), number = (k, most) => (/^\d{1,6}$/.test(q.get(k) ?? "") && +q.get(k) >= 1 && +q.get(k) <= most ? +q.get(k) : null);
+  const n = dayNumber(q.get("d") ?? ""), d = n === null ? "" : dayName(n), seed = number("s", MOST_SEED), made = number("b", LADDER.length);
+  return q.get("m") === "sudden" && d >= launch && n <= dayNumber(today) + 1 && seed && made ? { d, seed, made } : null;
+}
+
+export const dareLink = ({ d, seed, made }) => `${LINK}?m=sudden${made ? `&d=${d}&s=${seed}&b=${made}` : ""}`;
+
+/** What the button shares. A run of none dares nobody, so its link only opens the game. */
+export function dareText(run) {
+  const { made } = run, pro = inARow("tour");
+  const line = made > pro ? `A Tour pro averages ${oneDecimal(pro)} from these lengths.` : "Each putt is a foot longer. Miss and you're out.";
+  return `Sudden Death on Nine Greens: ${made ? `I holed ${made} in a row` : "I missed the first one, from 3 feet"}.\n${line}\n${made ? "Same putts, your turn:" : "Your turn:"}\n${dareLink(run)}`;
+}
+
+/** A friend's run against the player's own. */
+export function versus(made, theirs) {
+  const by = Math.abs(made - theirs);
+  return by === 0 ? `Level with your friend at ${made}. Somebody has to miss first.` : made > theirs ? `You beat your friend by ${by}.` : `Your friend holed ${theirs}. You were ${by} short.`;
+}
+
+// ---------------------------------------------------------------- the words
+
+export const status = (dare) => (dare ? `<b>A friend holed ${dare.made} in a row.</b> Beat that.` : "<b>Miss and you're out.</b> Each putt gets longer."); // one row on a phone
+export const inRow = (n) => `${n} in a row`;
+export const outFrom = ({ hole }, k) => `Out from ${LADDER[k]} feet, on hole ${hole.number} at ${hole.course}.`;
+export const PERFECT = `Every putt from ${FIRST_FT} to ${LAST_FT} feet. There are no more.`;
+
+/** The line for a run: the last row the run has reached. */
+const SAID = [
+  [0, "Three feet. Three."], [1, "One and done."], [2, "You outlasted a 15 handicap."], [3, "One more beats a Tour pro."], [4, "You outlasted a Tour pro."],
+  [7, "The hole looks like a bucket."], [10, "Nobody is giving you strokes."], [15, "We counted twice."], [LADDER.length, "We are out of putts."],
+];
+export const said = (made) => SAID.findLast(([from]) => made >= from)[1];

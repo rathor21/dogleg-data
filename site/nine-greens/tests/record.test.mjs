@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { badgePanel, badges, collectionPanel, collections, mergeHistory, monthPanel, newBadges, nextColorLine, readList, recordPanel, stats, streakLine } from "../record.js";
-import { crowd, duel, duelIntro, nextIn, rarest, readCard, tomorrowLine } from "../versus.js";
+import { comeBack, crowd, duel, duelIntro, nextIn, rarest, readCard } from "../versus.js";
 
 const TWOS = [2, 2, 2, 2, 2, 2, 2, 2, 2];
 const nine = (d, s = TWOS, h = 25, m = "regular") => ({ d, m, s, h });
@@ -286,13 +286,17 @@ test("the next nine opens at local midnight, on days the clocks change too", () 
   }
 });
 
-test("tomorrow's line names the course, the city and the time left", () => {
-  const now = new Date(2026, 11, 30, 18, 48);
-  assert.equal(tomorrowLine({ course: "Torrey Pines South" }, "San Diego", now), "Tomorrow: Torrey Pines South, San Diego. Opens in 5 h 12 min.");
-  assert.equal(tomorrowLine({ course: "Torrey Pines South" }, { city: "San Diego" }, now), "Tomorrow: Torrey Pines South, San Diego. Opens in 5 h 12 min.");
-  assert.equal(tomorrowLine({ course: "Torrey Pines South" }, null, now), "Tomorrow: Torrey Pines South. Opens in 5 h 12 min.");
-  assert.equal(tomorrowLine({ course: null }, null, now), "Tomorrow: nine greens from nine courses. Opens in 5 h 12 min.");
-  assert.equal(tomorrowLine(null, null, now), "Next nine in 5 h 12 min.");
+test("the card after a round promises a new course, names tomorrow's and counts down", () => {
+  const now = new Date(2026, 11, 30, 18, 48), left = "5 h 12 min", head = "A new course every day", place = { city: "San Diego, California" };
+  assert.deepEqual(comeBack({ entry: { course: "Torrey Pines South" }, place, now }), { head, what: "Tomorrow: Torrey Pines South", where: "San Diego, California", left });
+  assert.deepEqual(comeBack({ entry: { course: "Torrey Pines South" }, now }), { head, what: "Tomorrow: Torrey Pines South", where: "", left });
+  assert.deepEqual(comeBack({ entry: { course: null }, now }), { head, what: "Tomorrow: nine greens from nine courses", where: "", left });
+  assert.deepEqual(comeBack({ entry: null, now }), { head, what: "", where: "", left });
+  const putt = { player: "Lilia Vu", year: 2023, event: "Chevron Championship" };
+  assert.deepEqual(comeBack({ entry: { course: "Torrey Pines South" }, place, putt, now }), { head: "A new putt every day", what: "Tomorrow: Lilia Vu, 2023 Chevron Championship", where: "And a new nine at Torrey Pines South.", left });
+  assert.equal(comeBack({ entry: { course: null }, putt, now }).where, "And a new nine from nine courses.");
+  assert.deepEqual(comeBack({ entry: { course: "Torrey Pines South" }, place, now, open: true }), { head: "The new course is open" });
+  assert.deepEqual(comeBack({ putt, now, open: true }), { head: "The new putt is open" });
 });
 
 test("the next color is a goal a player can count", () => {

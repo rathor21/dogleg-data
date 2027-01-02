@@ -148,6 +148,14 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 - The levels fold: the sum, then the table, then the two other paragraphs, so the 11 to 15 row shows at 390 x 844. The columns stand at least 11 px apart from 320 px up, and no phone scrolls the table.
 - The share box held sideways: the picture on the left, the buttons on the right.
 
+## Sudden Death, 2027-01-02
+
+- Sunny put the game first. After a nine, a famous putt and The Major a player had nothing to do until midnight, and players of other daily golf games ask for more play in their reviews.
+- **Moving the ball up a putt's own line** gave fair putts at every length with no new data. Random spots would have needed a check for each one.
+- Under simulated thumbs, putts from 3 to 12 feet fall from 99 to 43 of 100 for a regular player, so a foot at a time needed no tuning.
+- `free()` in `play.js` names the two games that leave nothing behind. A new one of that kind goes there.
+- Not verified: a real phone, and how often anybody comes back for it.
+
 ## Play your friends, 2027-01-01
 
 - Sunny: friends should be able to play each other, one to one and in a group chat. A stranger online waits until more people play.
@@ -161,3 +169,13 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 - Names are escaped on the page and limited by the service. The check has a service that sends HTML as a name.
 - Not built: playing a stranger, removing a member, a board that refreshes while it is on screen, messages when somebody plays. The chat does the last one.
 - Not verified: the share sheet on an iPhone, and a link opened inside the browsers of iMessage, WhatsApp or Instagram. Those keep a memory of their own, so a player may be a stranger there until they join again.
+
+## Come back tomorrow, 2027-01-02
+
+- Sunny: after a round, make it clear that there is a new course every day, and get players to the other games.
+- **Where it stood.** Both were on the result already, and quiet. "Tomorrow: Torrey Pines North" was a line of text under the replay. The replay was a solid white button, the brightest thing under "Share my score", and the games above it were dark with an outline.
+- **Now:** a heading over the games, "2 more games today". Under them a card, "A new course every day", with tomorrow's course, its city and the time left in a tile. The streak and the next color sit in the card, since they are reasons to come back too. After a famous putt the card names tomorrow's putt and the new nine.
+- After midnight the card says "The new course is open" with a button. It was a link in a line of text.
+- The replay is a link at the end, beside "Play yesterday's nine". "Play your friends" comes after the card.
+- On a 390 px phone the card starts at about 800 px, one short scroll down. The share button and the games' heading keep the first screen.
+- **What we expect to move:** famous and Major starts for each finished nine, and players with a second day. Replays should fall. Read them on the Monday scoreboard, as in "Getting people to the other games".

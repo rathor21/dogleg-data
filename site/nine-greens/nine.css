@@ -205,10 +205,10 @@ html:has(.map-box[open]) { overflow: hidden; }
 #answer .big .tile { --size: 150px; flex: none; height: auto; min-width: 1.1em; margin: 0; padding: .02em .14em .05em; }
 #answer .big .tile.is-long { --size: 104px; padding-block: .06em .14em; }
 #answer .unit { font-size: 22px; font-weight: 800; line-height: 1.25; text-wrap: balance; }
-#nickname { margin-top: 14px; font-size: 56px; line-height: .95; color: var(--pink); }
-#answer .result #tagline { margin-top: 4px; font-size: 19px; line-height: 1.3; }
+:is(#nickname, #run-said) { margin-top: 14px; font-size: 56px; line-height: .95; color: var(--pink); }
+#answer .result :is(#tagline, #run-how) { margin-top: 4px; font-size: 19px; line-height: 1.3; }
 #answer .result #nickname[hidden] + #tagline { margin-top: 14px; font: 400 44px/1 var(--display); color: var(--pink); }
-#duel-line { font-size: 48px; }
+:is(#duel-line, #run-duel) { font-size: 48px; }
 #like-name { font-size: 44px; }
 #answer .result #like-how { margin-top: 10px; font-size: 16px; line-height: 1.35; }
 #like-name[hidden] + #like-how { font-weight: 600; }
@@ -218,12 +218,26 @@ html:has(.map-box[open]) { overflow: hidden; }
 #answer .result p:not(.unit) { font-size: 17px; line-height: 1.4; }
 #answer .result #rank-line { font-size: 22px; font-weight: 800; line-height: 1.25; }
 #rank-line.is-waiting { min-height: 1.25em; }
-#share { width: 100%; min-height: 60px; font-size: 20px; }
-.ahead p + p { margin-top: 4px; }
-.ahead:not(:has(> :not([hidden]))) { display: none; }
+:is(#share, #run-again) { width: 100%; min-height: 60px; font-size: 20px; }
+/* Why to come back: a new course every day, what is on tomorrow, and the time until it opens in a tile. */
+.come-back { display: grid; gap: 6px; padding: 14px 16px 16px; border-radius: 8px; background: var(--gd); }
+.come-back:not(:has(> :not([hidden]))) { display: none; }
+.is-major .come-back { background: #04251a; }
+#tomorrow:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; }
+#tomorrow h2 { grid-column: 1 / -1; font-size: 40px; line-height: 1; color: var(--pink); }
+#tomorrow :is(b, span) { display: block; text-wrap: balance; }
+#tomorrow .opens { text-align: center; }
+#tomorrow .opens .tile { --size: 32px; display: grid; margin-bottom: 5px; }
+#answer .result #tomorrow .opens span { font-size: 14px; line-height: 1.2; }
+#tomorrow .btn { grid-column: 1 / -1; }
+/* The replay and the older nine stay quiet and last, so the games not yet played are what a player sees. */
+.old { display: flex; flex-wrap: wrap; gap: 0 28px; }
+#again { min-height: 44px; border: 0; background: none; color: inherit; font: 800 17px/1.3 var(--text); text-decoration: underline 3px; text-underline-offset: 6px; cursor: pointer; }
+#again[hidden] { display: none; }
 /* Today's other games, side by side right under the share button, and how many are played. */
 .onward { display: flex; flex-wrap: wrap; gap: 8px; }
 .onward[hidden] { display: none; }
+.onward h2 { flex: 1 0 100%; margin-top: 4px; font-size: 40px; line-height: 1; }
 .onward p { flex: 1 0 100%; display: flex; align-items: center; gap: 10px; }
 .onward a b { font: 400 30px/1 var(--display); color: var(--pink); }
 .onward p b { color: var(--pink); }
@@ -235,13 +249,13 @@ html:has(.map-box[open]) { overflow: hidden; }
 .onward a::after { content: ""; position: absolute; right: 19px; top: 50%; width: 13px; height: 16px; background: var(--gd); clip-path: polygon(0 0, 100% 50%, 0 100%); translate: 0 -50%; }
 .onward a:active { translate: 0 2px; box-shadow: 0 1px 0 #04251a; }
 #other-day.is-spare { display: none; }
+.onward [data-mode="sudden"] { flex-basis: 100%; } /* three do not fit side by side on a phone */
 .onward a span { font-size: 15px; font-weight: 600; line-height: 1.25; }
 @media (hover: hover) { .onward a:hover { background: #000; } }
 .is-major .onward a { background: #04251a; }
 #friends { display: grid; gap: 8px; padding: 14px 16px 16px; border-radius: 8px; background: var(--gd); }
 #friends[hidden] { display: none; }
 #friends h2 { font-size: 36px; line-height: 1; }
-#tomorrow { font-weight: 800; }
 #opened { padding: 10px 14px; border-radius: 4px; background: var(--gd); font-weight: 600; }
 #opened span { display: block; }
 #sent { display: grid; gap: 4px; }
@@ -369,8 +383,8 @@ html:has(.map-box[open]) { overflow: hidden; }
   #answer .big .tile { --size: 100px; }
   #answer .big .tile.is-long { --size: 70px; }
   #answer .unit { font-size: 19px; }
-  #nickname { margin-top: 10px; font-size: 40px; }
-  #answer .result #tagline { margin-top: 2px; font-size: 16px; }
+  :is(#nickname, #run-said) { margin-top: 10px; font-size: 40px; }
+  #answer .result :is(#tagline, #run-how) { margin-top: 2px; font-size: 16px; }
   #answer .result #nickname[hidden] + #tagline { margin-top: 10px; font-size: 32px; }
   #duel-line { font-size: 38px; }
   #like-name { font-size: 34px; }
@@ -379,15 +393,18 @@ html:has(.map-box[open]) { overflow: hidden; }
   #answer .facts b { font-size: 36px; }
   #answer .result p:not(.unit) { font-size: 16px; line-height: 1.35; }
   #answer .result #rank-line { font-size: 19px; }
-  #share { min-height: 52px; }
-  #again { min-height: 46px; padding-block: 8px; }
+  :is(#share, #run-again) { min-height: 52px; }
   .onward a { min-height: 60px; padding-block: 5px 7px; }
   #stops { height: 230px; }
   #yours[hidden] + #how { padding-top: 44px; }
   #yours .wrap { gap: 44px; }
 }
 /* A narrow phone: the line over a famous putt takes two rows, so the view gives up one. The four games sit closer. */
+@media (max-width: 419px) { .games [data-mode="sudden"] b { font-size: 21px; line-height: 24px; } }
 @media (max-width: 389px) {
+  .games [data-mode="sudden"] i { display: none; }
+  .games [data-mode="sudden"] b { font-size: 24px; }
+  .games [data-mode="sudden"][data-state="play"] span::before { display: none; } /* "Best: 28" needs the room */
   .game.is-famous .wrap { --view: clamp(260px, 100svh - 414px, 540px); }
   .games { gap: 4px; }
   .games button { padding-inline: 1px; }
@@ -398,6 +415,9 @@ html:has(.map-box[open]) { overflow: hidden; }
 }
 /* A short phone: the row of help stays on the first screen. */
 @media (max-width: 620px) and (max-height: 640px) {
+  #run-duel { font-size: 28px; }
+  #answer #run .big .tile { --size: 96px; }
+  #run .score { gap: 8px; }
   .game .wrap { --view: clamp(180px, 100svh - 370px, 260px); }
   .game.is-fresh .wrap { --view: clamp(180px, 100svh - 390px, 260px); }
   .game.is-fresh #card { display: none; } /* nothing is on it yet, and the tutorial's button needs the room */
@@ -411,7 +431,7 @@ html:has(.map-box[open]) { overflow: hidden; }
   .tale .btn { min-height: 46px; margin-top: 2px; padding-block: 6px; }
   .verdict { padding-block: 8px 10px; }
   #answer .big .tile { --size: 76px; }
-  #nickname { margin-top: 6px; }
+  :is(#nickname, #run-said) { margin-top: 6px; }
   .tee p { min-height: 46px; }
   .tee b, .tee .is-long { font-size: 26px; }
   .card { min-height: 46px; }
@@ -502,9 +522,9 @@ html:has(.map-box[open]) { overflow: hidden; }
   #answer .big .tile { --size: 84px; grid-row: 1 / 4; }
   #answer .big .tile.is-long { --size: 56px; }
   #answer .unit { font-size: 16px; }
-  #nickname { margin-top: 2px; font-size: 28px; }
+  :is(#nickname, #run-said) { margin-top: 2px; font-size: 28px; }
   #answer .result #nickname[hidden] + #tagline { margin-top: 4px; font-size: 24px; }
-  #answer .result #tagline { margin-top: 0; font-size: 15px; }
+  #answer .result :is(#tagline, #run-how) { margin-top: 0; font-size: 15px; }
   #duel-line { font-size: 30px; }
   #like-name { font-size: 30px; }
   #answer .result #like-how { margin-top: 2px; font-size: 14px; line-height: 1.3; }

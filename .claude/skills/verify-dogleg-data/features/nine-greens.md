@@ -41,6 +41,7 @@ How a pull works: `$C drag --css '#view' --by X,Y%`. Straight down 22% puts the 
 - **The famous putt.** `$C open '/nine-greens/?m=famous'`, then `play-nine.mjs`. The button says `See how you did`, and the result has no level.
 - **The Major.** After today's nine, `$C open '/nine-greens/?m=major'`, then `play-nine.mjs --shots major`. Its scale allows two putts more. No hole ends in a gimme.
 - **The next game.** After today's nine, `$C expect --css '#onward' --contains '1 of 3 played'` passes, and `$C click --css '#onward [data-mode="famous"]'` opens the famous putt. `$C expect --css '#modes [data-mode="regular"]' --contains putts` passes there.
+- **Come back tomorrow.** After today's nine, `$C expect --css '#tomorrow' --contains 'A new course every day'` passes, and the card names tomorrow's course and the time left.
 - **The ghost thumb.** In a fresh browser with motion on, `$C shot --name thumb --now` a few seconds after the first green shows it pulling. It goes at the first touch.
 - **Replay.** `$C click --css '#again'`, play it with `play-nine.mjs`. `$C expect --css '#status' --contains 'Replay.'` passes in play, and `$C expect --css '#streak' --contains '1 round played'` after it.
 - **Example rounds.** `$C open '/nine-greens/?r=111111111'`. `$C expect --css '#level' --contains '+10'` and `$C expect --css '#status' --contains 'It does not count'` pass. `$C open '/nine-greens/?r=333333333'`, `$C expect --css '#nickname' --contains 'The Lawn Mower'`.

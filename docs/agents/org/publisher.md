@@ -186,6 +186,8 @@ The first scoreboard also proposes the LinkedIn milestone ladder. Fixed mileston
 
 ### The Monday loop
 
+While the `THE GAME COMES FIRST` line in Org control says ON, [game.md](game.md) decides who files changes and how many are open. Then run step 1 for each open `Game change:` whose PR has merged, and skip steps 2 and 3. Two changes live in the same days make the verdict "no clear effect".
+
 One change to the game at a time, chosen from what players did and judged by what they do next. The number to move is **finished rounds a week**: how many of today's nines got finished, the `regular` row of "Where rounds stop" in `node scripts/tally/report.mjs --days 7`. Print it each Monday beside the week before. It follows traffic, so never judge a change by it. Judge a change by a rate.
 
 **1. Judge the open change.** Find the open `Game change:` issue.
