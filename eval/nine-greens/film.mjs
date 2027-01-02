@@ -19,7 +19,7 @@ const m = await model(root), site = await openBrowser(root), digits = "2".repeat
 const v = await site.visitor({ size: [width, height, true], day, kept: memoryOf({ rounds: digits ? { [`${day}:regular`]: roundOf(digits, { rules: m.rulesFor(day).key }) } : {} }) });
 await v.open(`?view=${view}${view === "3d" ? "&fps=1&q=1" : ""}`);
 if (view === "3d") await v.page.waitForFunction(() => window.nineView?.view === "3d", { timeout: 20000, polling: 100 });
-await v.page.addStyleTag({ content: "#fps { display: none }" });
+await v.page.addStyleTag({ content: "#fps { display: none !important }" });
 await sleep(800);
 const me = await player(m, v, { day, holes: [...digits].map(Number) });
 
