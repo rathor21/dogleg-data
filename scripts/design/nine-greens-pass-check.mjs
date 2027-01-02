@@ -12,7 +12,7 @@ import { flag, memoryOf, model, openBrowser, player, sleep } from "../../eval/ni
 const root = resolve(flag("root", new URL("../..", import.meta.url).pathname)), out = flag("out"), view = flag("view") ? `&view=${flag("view")}` : "";
 if (out) mkdirSync(out, { recursive: true });
 const DAY = "20270106", KEPT = "dd-nine-greens-match", load = (name) => import(pathToFileURL(resolve(root, "site/nine-greens", name)).href);
-const m = await model(root), M = await load("match.js"), S = await load("sudden.js"), site = await openBrowser(root), faults = [];
+const m = await model(root), M = await load("match.js"), S = await load("sudden.js"), T = await load("theirs.js"), V = await load("view.js"), site = await openBrowser(root), faults = [];
 const entry = m.G.dayEntry(m.calendar, DAY), holes = (await Promise.all(S.ninesOf(entry).map(m.nine))).flatMap((n) => n.holes), rules = m.rulesFor(DAY);
 const played = memoryOf({ list: [{ d: "20270105", m: "regular", s: [2, 2, 2, 2, 2, 2, 2, 2, 2], h: 15 }] });
 const check = (name, ok, got = "") => { if (!ok) faults.push(`${name}${got === "" ? "" : `: ${JSON.stringify(got)}`}`); };
@@ -54,6 +54,13 @@ addEventListener("DOMContentLoaded", () => {
 const calls = (v) => v.page.evaluate(() => window.__calls.filter((c) => c.text));
 const has = (v) => v.page.evaluate((key) => JSON.parse(sessionStorage.getItem(key)), KEPT);
 
+const HALF = { a: Math.PI / 62 ** 3, m: 0.0005 }; // half a step of the grid pack() rounds an aim to, in radians and meters
+/** What the page may have read out for a strike it kept, in the unit it shows: the words at each corner of the half step around it. */
+const wordsFor = async (v, six, { ball, cup }) => {
+  const { a, m: far } = T.unpack(six, ball, cup), unit = await v.page.$eval('[id^="aim-"][aria-pressed="true"]', (b) => b.id.slice(4));
+  return [[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([x, y]) => V.aimSaid({ a: a + x * HALF.a, m: far + y * HALF.m }, ball, cup, unit));
+};
+
 const seen = [];
 /** One visitor and a match of `n`, where `plan(h, seat)` says how a putt is hit: {} goes in. */
 async function match(size, n, plan, { still = false, keys = false, most = M.MOST_HOLES, reload = false, keep = played } = {}) {
@@ -85,7 +92,7 @@ async function match(size, n, plan, { still = false, keys = false, most = M.MOST
     Object.assign(me, { card: Array(h).fill(1), ball: null, strokes: 0 });
     const { r } = await me.putt({ check: false, keys, ...plan(h, seat) });
     const kept = (await has(v)).strikes.at(-1), putt = M.rolled(kept[2], spots[h], { ...m.G.gameRules(rules, "regular") });
-    is(`hole ${h + 1}, the strike of ${who} is kept`, kept[0] === seat && kept[1] === h && putt.holed === r.holed && (keys || Math.hypot(putt.at[0] - r.end[0], putt.at[1] - r.end[1]) < 0.05), kept);
+    is(`hole ${h + 1}, the strike of ${who} is kept`, kept[0] === seat && kept[1] === h && (keys ? (await wordsFor(v, kept[2], spots[h])).includes(me.said) : putt.holed === r.holed && Math.hypot(putt.at[0] - r.end[0], putt.at[1] - r.end[1]) < 0.05), keys ? [...kept, me.said] : kept);
     mine.take(seat, h, putt);
     const now = mine.state(), last = now.rows.length > h, stops = M.puttCall(putt, null).text;
     const called = await until(`the call for ${who} on hole ${h + 1}`, async () => { const all = await calls(v), i = all.findLastIndex((c) => c.text === `${who}'s turn`); return all[i + 1]; });
