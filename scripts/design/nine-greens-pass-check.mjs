@@ -84,6 +84,8 @@ async function match(size, n, plan, { still = false, keys = false, most = M.MOST
     await v.until(["over"]);
     await sleep(400);
     await shot(v, `${tag}-board`);
+    const under = await v.page.$$eval("#match-holes tbody tr", (all) => all.map((tr) => tr.querySelector("th span")).filter((name) => name.getBoundingClientRect().right > name.closest("tr").querySelector("td").getBoundingClientRect().left).map((name) => name.textContent));
+    is("no name on the board runs under a tile", !under.length, under);
     is("the board", await v.text("#match-line") === M.endLine(end, seats), await v.text("#match-line"));
     is("what the loser did better", await v.text("#match-but") === M.consolation(end, seats), await v.text("#match-but"));
     is("the tiles", (await v.page.$$eval("#match-holes .is-won", (all) => all.length)) === end.rows.slice(-7).reduce((a, x) => a + x.won.length, 0));
@@ -138,6 +140,7 @@ const jobs = [
   () => match([320, 568, true], 4, (h, seat) => loses(0.6 + seat * 0.1, 0.1), { most: 2 }),
   () => match("landscape", 2, (h, seat) => (seat ? {} : loses(0.7)), { still: true }),
   () => match("desktop", 2, (h, seat) => (seat ? {} : loses(0.7)), { keys: true, most: 1, still: true }),
+  () => match([320, 568, true], 4, (h, seat) => (seat ? loses(0.6 + seat * 0.1, 0.1) : {}), { still: true }), // to the board: four names on the narrowest phone
   doors,
 ].filter((_, i) => only === undefined || only.split(",").includes(String(i)));
 await Promise.all([0, 1].map(async () => { while (jobs.length) { const job = jobs.shift(); await job().catch((e) => faults.push(`stopped: ${e.stack.split("\n").slice(0, 3).join(" ")}`)); } }));

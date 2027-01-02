@@ -31,7 +31,7 @@ for (const [name, [link, folder, says, kept]] of Object.entries(LINKS)) {
   check(`${name}, the link`, link.startsWith(SITE + GAME + folder) && (folder || !link.includes("beat")), link);
   for (const [how, url] of Object.entries({ new: link, old: old(link) })) {
     const v = await site.visitor({ day: DAY, kept, still: true }), is = (what, ok, got) => check(`${name}, ${how} link, ${what}`, ok, got), asked = [];
-    await v.page.goto(`${v.base}/robots.txt`); // where the friend was: a page that asks for no file of its own
+    await v.page.goto(`${v.base}/nine-greens/data/days.json`); // where the friend was: a page that asks for no file of its own
     v.page.on("request", (r) => asked.push(new URL(r.url()).pathname));
     await v.page.goto(url.replace(SITE, v.base), { waitUntil: "load" });
     await v.until(["aim"]);
@@ -43,7 +43,7 @@ for (const [name, [link, folder, says, kept]] of Object.entries(LINKS)) {
     }
     if (out) await v.page.screenshot({ path: join(out, `${name.replaceAll(" ", "-")}-${how}.png`) });
     await v.page.goBack({ waitUntil: "load" });
-    is("Back leaves", new URL(v.page.url()).pathname === "/robots.txt", v.page.url());
+    is("Back leaves", new URL(v.page.url()).pathname === "/nine-greens/data/days.json", v.page.url());
     is("no errors", !v.errors.length, v.errors);
     await v.close();
   }
