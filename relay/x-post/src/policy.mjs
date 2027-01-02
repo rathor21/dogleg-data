@@ -1,4 +1,4 @@
-// Posting rules the relay enforces before a request reaches X.
+// Rules the relay enforces before a request reaches X or Brevo.
 // Pure functions, no I/O, so node --test covers them without a Worker runtime.
 // Source of the rules: issue 46 (X account identity and posting rules). Sunny
 // took its daily caps off on 2027-01-02.
@@ -32,9 +32,32 @@ export function parseCap(value, fallback) {
 export function findLinks(text) {
   const links = [];
   for (const match of text.matchAll(LINK_PATTERN)) {
-    links.push({ raw: match[0], host: match[1].replace(/[。．｡]/g, ".").toLowerCase() });
+    links.push({ raw: match[0], index: match.index, host: match[1].replace(/[。．｡]/g, ".").toLowerCase() });
   }
   return links;
+}
+
+// A link at the end of a sentence or in quotes takes the next mark with it.
+export function trimLink(raw) {
+  return raw.replace(/[.,;:!?)"'”’]+$/, "");
+}
+
+// Says what is wrong with the links in a text, or null.
+export function linkProblem(text, linkHosts) {
+  const links = findLinks(text);
+  const foreign = links.find((link) => !linkHosts.includes(link.host));
+  if (foreign) return `link host "${foreign.host}" is not on the allowlist`;
+  // An IP address, "localhost" or a user name before the host leaves a scheme behind.
+  const unread = links.reduce((rest, link) => rest.replace(link.raw, " "), text);
+  return /https?:\/\//i.test(unread) ? "the text holds a URL whose host the relay cannot read" : null;
+}
+
+// "a@b.com/x" is left alone: that opens b.com.
+const ADDRESS_PATTERN = /[\w.%+-]+@[\w-]+(?:\.[\w-]+)+(?![\w/-])/g;
+
+// An email address is no link. Spaces keep the place of everything around it.
+export function withoutAddresses(text) {
+  return text.replace(ADDRESS_PATTERN, (address) => " ".repeat(address.length));
 }
 
 export function findMentions(text) {
@@ -65,21 +88,13 @@ export function checkText(text, { linkHosts, maxMentions }) {
   if (length > MAX_WEIGHTED_LENGTH) {
     return { ok: false, error: `text weighs ${length}, the limit is ${MAX_WEIGHTED_LENGTH}` };
   }
-  const links = findLinks(text);
-  const foreign = links.find((link) => !linkHosts.includes(link.host));
-  if (foreign) {
-    return { ok: false, error: `link host "${foreign.host}" is not on the allowlist` };
-  }
-  // An IP address, "localhost" or a user name before the host leaves a scheme behind.
-  const unread = links.reduce((rest, link) => rest.replace(link.raw, " "), text);
-  if (/https?:\/\//i.test(unread)) {
-    return { ok: false, error: "the text holds a URL whose host the relay cannot read" };
-  }
+  const problem = linkProblem(text, linkHosts);
+  if (problem) return { ok: false, error: problem };
   const mentions = findMentions(text);
   if (mentions.length > maxMentions) {
     return { ok: false, error: `${mentions.length} mentions, the limit is ${maxMentions}` };
   }
-  return { ok: true, hasLink: links.length > 0 };
+  return { ok: true, hasLink: findLinks(text).length > 0 };
 }
 
 const SIGNATURES = [
@@ -145,4 +160,56 @@ export function checkEngagement(tweet, includes, me) {
     return { ok: false, error: `the target did not reply to, quote or mention @${me.username} first` };
   }
   return { ok: true };
+}
+
+// ---------- mail ----------
+
+const MAIL_NAME = "Sunny Rathor, Dogleg Data";
+const WAY_OUT = "If you would rather not hear from me, reply and say so.";
+
+// One letter to one person. Returns { ok: true } or { ok: false, error }.
+export function checkMail(input, { linkHosts }) {
+  const { to, subject, text, target } = input ?? {};
+  const refuse = (error) => ({ ok: false, error });
+  const filled = (value) => typeof value === "string" && value.trim() !== "";
+  if (typeof to !== "string" || to.length > 254 || !/^[\w.%+'-]+@(?:[a-z0-9-]+\.)+[a-z]{2,}$/i.test(to)) {
+    return refuse("to must be one plain email address");
+  }
+  if (!filled(subject) || /[\p{Cc}\u2028\u2029]/u.test(subject)) return refuse("subject must be one line of text");
+  if (!filled(text)) return refuse("text must be a non-empty string");
+  if (typeof target !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(target)) return refuse("target must be an id such as golf-blog");
+  const problem = linkProblem(withoutAddresses(`${subject}\n${text}`), linkHosts);
+  return problem ? refuse(problem) : { ok: true };
+}
+
+const ENTITY = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+const escapeHtml = (text) => text.replace(/[&<>"']/g, (char) => ENTITY[char]);
+
+function toHtml(text, linkHosts) {
+  let html = "";
+  let end = 0;
+  for (const { raw, index } of findLinks(withoutAddresses(text)).filter((link) => linkHosts.includes(link.host))) {
+    const url = trimLink(raw);
+    const href = /^https?:/i.test(url) ? url : `https://${url}`;
+    html += `${escapeHtml(text.slice(end, index))}<a href="${escapeHtml(href)}">${escapeHtml(url)}</a>`;
+    end = index + url.length;
+  }
+  html += escapeHtml(text.slice(end));
+  return `<html><body><p>${html.replaceAll("\n", "<br>\n")}</p></body></html>`;
+}
+
+// The body of Brevo's POST /v3/smtp/email, for a letter checkMail passed. The
+// postal address and the way out are what US law (CAN-SPAM) wants in the mail.
+export function buildMail({ to, subject, text }, { from, address, linkHosts }) {
+  const sender = { name: MAIL_NAME, email: from };
+  const whole = `${text.replace(/\r\n?/g, "\n").trim()}\n\n${address}\n${WAY_OUT}`;
+  return {
+    sender,
+    replyTo: sender,
+    // Asks Brevo for no open pixel. Only an Enterprise account gets that; see "Setup of the mail" in README.md.
+    to: [{ email: to, contactPixelTrackingConsent: false, removeTrackingPixel: true }],
+    subject: subject.trim(),
+    textContent: whole,
+    htmlContent: toHtml(whole, linkHosts),
+  };
 }

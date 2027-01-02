@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
 import {
+  buildMail,
   checkEngagement,
   checkImage,
+  checkMail,
   checkText,
   checkVideo,
   findLinks,
@@ -110,6 +112,63 @@ describe("policy", () => {
   });
 });
 
+describe("mail policy", () => {
+  const letter = (over = {}) => ({ to: "editor@example.com", subject: "A putting game", text: "Play it: https://doglegdata.com/nine-greens/", target: "golf-blog", ...over });
+  const error = (over) => checkMail(letter(over), RULES).error;
+
+  it("takes one plain letter to one plain address", () => {
+    assert.deepEqual(checkMail(letter(), RULES), { ok: true });
+    assert.equal(checkMail(letter({ to: "First.Last+tips@mail.example.co.uk" }), RULES).ok, true);
+  });
+
+  it("refuses more than one recipient, a display name and anything that is not an address", () => {
+    for (const to of ["a@example.com,b@example.com", "a@example.com b@example.com", "Ann <a@example.com>", ["a@example.com"], "example.com", "a@localhost", "", undefined]) {
+      assert.match(error({ to }), /^to must be one/, String(to));
+    }
+  });
+
+  it("refuses a line break that could add a header", () => {
+    for (const end of ["\r\nBcc: b@example.com", "\n", "\r", "\u2028"]) {
+      assert.match(error({ to: `a@example.com${end}` }), /^to must/);
+      assert.match(error({ subject: `Hello${end}` }), /^subject must/);
+    }
+  });
+
+  it("needs a subject, a text and a target id", () => {
+    for (const subject of ["", "  ", undefined, 7]) assert.match(error({ subject }), /^subject must/);
+    for (const text of ["", " \n", undefined]) assert.match(error({ text }), /^text must/);
+    for (const target of ["", "Golf Blog", "golf_blog", "-golf", undefined]) assert.match(error({ target }), /^target must/);
+    assert.equal(checkMail(null, RULES).ok, false);
+  });
+
+  it("links to our site alone, and reads an email address as no link", () => {
+    assert.equal(checkMail(letter({ text: "Write to sunny@doglegdata.com. Or tips@example.com, if you like." }), RULES).ok, true);
+    assert.match(error({ text: "See bit.ly/abc" }), /bit\.ly/);
+    assert.match(error({ subject: "About golf.example.com" }), /golf\.example\.com/);
+    assert.match(error({ text: "See sunny@evil.example/login" }), /evil\.example/);
+    for (const text of ["https://sunny@evil.example/x", "https://doglegdata.com@evil.example/", "http://1.2.3.4/"]) {
+      assert.match(error({ text }), /cannot read|allowlist/, text);
+    }
+  });
+
+  it("writes the same letter as text and as HTML, with the address and the way out under it", () => {
+    const text = "Hi <b>Ann</b> & co,\r\n\r\nPlay: https://doglegdata.com/nine-greens/?utm_source=email&utm_campaign=golf-blog.\nReply to sunny@doglegdata.com";
+    const mail = buildMail(letter({ text }), { from: "sunny@doglegdata.com", address: "1 Main St, Town", linkHosts: RULES.linkHosts });
+    assert.deepEqual(mail.sender, { name: "Sunny Rathor, Dogleg Data", email: "sunny@doglegdata.com" });
+    assert.deepEqual(mail.replyTo, mail.sender);
+    assert.deepEqual(mail.to.map((t) => t.email), ["editor@example.com"]);
+    assert.equal(mail.textContent, `${text.replaceAll("\r", "")}\n\n1 Main St, Town\nIf you would rather not hear from me, reply and say so.`);
+    const link = "https://doglegdata.com/nine-greens/?utm_source=email&amp;utm_campaign=golf-blog";
+    assert.equal(mail.htmlContent, `<html><body><p>Hi &lt;b&gt;Ann&lt;/b&gt; &amp; co,<br>\n<br>\nPlay: <a href="${link}">${link}</a>.<br>\nReply to sunny@doglegdata.com<br>\n<br>\n1 Main St, Town<br>\nIf you would rather not hear from me, reply and say so.</p></body></html>`);
+  });
+
+  it("gives a bare link of ours its https, and never links the postal address", () => {
+    const { htmlContent } = buildMail(letter({ text: 'Go to "doglegdata.com/nine-greens/"' }), { from: "sunny@doglegdata.com", address: "1 Main St.Louis", linkHosts: RULES.linkHosts });
+    assert.ok(htmlContent.includes('&quot;<a href="https://doglegdata.com/nine-greens/">doglegdata.com/nine-greens/</a>&quot;'), htmlContent);
+    assert.equal(htmlContent.split("<a ").length - 1, 1);
+  });
+});
+
 // ---------- Worker against a fake X API ----------
 
 function fakeKv() {
@@ -139,6 +198,10 @@ function makeEnv(overrides = {}) {
     ALLOWED_USERNAME: "doglegdata",
     MAX_MENTIONS: "1",
     LINK_HOSTS: "doglegdata.com,www.doglegdata.com",
+    MAIL_FROM: "sunny@doglegdata.com",
+    MAIL_TOKEN: "mail-token",
+    MAIL_ADDRESS: "1 Main St, Town",
+    BREVO_API_KEY: "brevo-key",
     DRY_RUN: "false",
     ...overrides,
   };
@@ -221,6 +284,8 @@ describe("worker", () => {
         method: init.method ?? "GET",
         query: url.searchParams,
         auth: headers.get("authorization"),
+        host: url.hostname,
+        apiKey: headers.get("api-key"),
         body: String(init.body ?? ""),
         form: init.body instanceof FormData ? init.body : null,
       });
@@ -398,7 +463,7 @@ describe("worker", () => {
     assert.equal(response.status, 502);
     assert.match((await response.json()).error, /403: restricted/);
     const health = await (await send(env, "/health")).json();
-    assert.deepEqual(health.today, { posts: 0, replies: 0, links: 0 });
+    assert.deepEqual(health.today, { posts: 0, replies: 0, links: 0, mails: 0 });
   });
 
   it("refreshes an expired access token and stores the new pair", async () => {
@@ -535,9 +600,16 @@ describe("worker", () => {
     assert.equal((await reply(env, { in_reply_to: "902", text: "no link" })).status, 201);
     assert.equal((await send(env, "/post", { method: "POST", body: { text: "doglegdata.com/b" } })).status, 201);
     const health = await (await send(env, "/health")).json();
-    assert.deepEqual(health.today, { posts: 1, replies: 3, links: 3 });
+    assert.deepEqual(health.today, { posts: 1, replies: 3, links: 3, mails: 0 });
     assert.deepEqual(health.caps, { mentions: 1 });
     assert.equal(health.own_replies, true);
+  });
+
+  it("reads a day's count that began before mail was counted", async () => {
+    const env = makeEnv();
+    env.STATE.store.set(`count:${new Date().toISOString().slice(0, 10)}`, JSON.stringify({ posts: 3, replies: 0, links: 0 }));
+    assert.equal((await reply(env, { in_reply_to: "900", text: "one" })).status, 201);
+    assert.deepEqual((await (await send(env, "/health")).json()).today, { posts: 3, replies: 1, links: 0, mails: 0 });
   });
 
   it("frees the post when X refuses the reply", async () => {
@@ -568,6 +640,163 @@ describe("worker", () => {
     const state = new URL(start.headers.get("location")).searchParams.get("state");
     await send(env, `/oauth/callback?state=${state}&code=c`, { token: "" });
     assert.equal(env.STATE.store.get("x:user_id"), "42");
+  });
+
+  // ---------- POST /mail ----------
+
+  describe("mail", () => {
+    const realTimeout = globalThis.setTimeout;
+    const letter = { to: "editor@example.com", subject: "A putting game", text: "Play it: https://doglegdata.com/nine-greens/\n\nSunny Rathor", target: "golf-blog" };
+    const mail = (env, over = {}, token) => send(env, "/mail", { method: "POST", token, body: { ...letter, ...over } });
+    const sends = () => calls.filter((c) => c.host === "api.brevo.com");
+    const mailed = (env) => [...env.STATE.store].filter(([key]) => key.startsWith("mailed:"));
+    let brevo;
+    let logged;
+    const real = { log: console.log, error: console.error };
+
+    beforeEach(() => {
+      const others = respond;
+      brevo = () => [201, { messageId: "<1@smtp-relay.example>" }];
+      respond = (path) => (path === "/v3/smtp/email" ? brevo() : others(path));
+      globalThis.setTimeout = (run) => realTimeout(run, 0);
+      logged = "";
+      for (const name of ["log", "error"]) console[name] = (...args) => void (logged += `${args.join(" ")}\n`);
+    });
+    afterEach(() => {
+      globalThis.setTimeout = realTimeout;
+      Object.assign(console, real);
+    });
+
+    it("sends one email through Brevo and counts it", async () => {
+      const env = makeEnv();
+      const response = await mail(env);
+      assert.equal(response.status, 201);
+      assert.deepEqual(await response.json(), { id: "<1@smtp-relay.example>", target: "golf-blog" });
+      const [call, ...more] = sends();
+      assert.equal(more.length, 0);
+      assert.equal(`${call.method} ${call.path}`, "POST /v3/smtp/email");
+      assert.equal(call.apiKey, "brevo-key");
+      const sent = JSON.parse(call.body);
+      assert.deepEqual(sent.to.map((t) => t.email), ["editor@example.com"]);
+      assert.equal(sent.subject, "A putting game");
+      assert.match(sent.textContent, /Sunny Rathor\n\n1 Main St, Town\nIf you would rather not/);
+      assert.match(sent.htmlContent, /<a href="https:\/\/doglegdata\.com\/nine-greens\/">/);
+      assert.equal((await (await send(env, "/health")).json()).today.mails, 1);
+    });
+
+    it("mails one address once, whatever the case or the target", async () => {
+      const env = makeEnv();
+      await mail(env);
+      const again = await mail(env, { to: "Editor@Example.com", target: "other-blog" });
+      assert.equal(again.status, 409);
+      const body = await again.json();
+      assert.equal(body.target, "golf-blog");
+      assert.equal(body.id, "<1@smtp-relay.example>");
+      assert.ok(Date.parse(body.at));
+      assert.equal((await mail(env, { to: "someone@example.com" })).status, 201);
+      assert.equal(sends().length, 2);
+    });
+
+    it("keeps both addresses out of the store, the log and every answer", async () => {
+      const env = makeEnv();
+      brevo = () => [400, { code: "invalid_parameter", message: "editor@example.com at 1 Main St, Town is not valid" }];
+      const refused = await (await mail(env)).text();
+      assert.match(refused, /invalid_parameter/);
+      brevo = () => [201, { messageId: "<1@smtp-relay.example>" }];
+      const answers = [refused];
+      for (let i = 0; i < 2; i++) answers.push(await (await mail(env)).text());
+      answers.push(await (await send(env, "/health")).text());
+      assert.match(logged, /mailed golf-blog/);
+      for (const text of [...answers, logged, JSON.stringify([...env.STATE.store])]) {
+        assert.doesNotMatch(text, /editor@example|Main St/i);
+      }
+      assert.match(mailed(env)[0][0], /^mailed:[0-9a-f]{64}$/);
+    });
+
+    it("frees the address when Brevo refuses the mail", async () => {
+      const env = makeEnv();
+      for (const answer of [[400, { code: "invalid_parameter", message: "bad" }], [500, { code: "internal_error", message: "bad" }], [429, {}]]) {
+        brevo = () => answer;
+        const response = await mail(env);
+        assert.equal(response.status, 502);
+        assert.match((await response.json()).error, new RegExp(`Brevo refused the mail \\(${answer[0]}`));
+        assert.equal(mailed(env).length, 0);
+      }
+      assert.equal((await (await send(env, "/health")).json()).today.mails, 0);
+      brevo = () => [201, { messageId: "<2@smtp-relay.example>" }];
+      assert.equal((await mail(env)).status, 201);
+    });
+
+    it("keeps the address closed when nobody can say whether the mail went out", async () => {
+      const lost = () => { throw new TypeError("network connection lost"); };
+      for (const answer of [lost, () => [504, "gateway timeout"]]) {
+        const env = makeEnv();
+        brevo = answer;
+        const response = await mail(env);
+        assert.equal(response.status, 502);
+        assert.match((await response.json()).error, /may have gone out/);
+        const again = await mail(env);
+        assert.equal(again.status, 409);
+        const body = await again.json();
+        assert.deepEqual([body.target, body.id], ["golf-blog", null]);
+      }
+      assert.equal(sends().length, 2);
+    });
+
+    it("outlasts KV's refusal of two writes to one key in a second", async () => {
+      const strict = (env) => {
+        const { put, delete: remove } = env.STATE;
+        const touched = new Map();
+        const guard = (write) => async (key, ...rest) => {
+          const seen = touched.get(key) ?? 0;
+          touched.set(key, seen + 1);
+          if (key.startsWith("mailed:") && seen === 1) throw new Error("KV PUT failed: 429 Too Many Requests");
+          return write(key, ...rest);
+        };
+        Object.assign(env.STATE, { put: guard(put), delete: guard(remove) });
+        return env;
+      };
+      const env = strict(makeEnv());
+      assert.equal((await mail(env)).status, 201);
+      assert.equal((await (await mail(env)).json()).id, "<1@smtp-relay.example>");
+      brevo = () => [400, { code: "invalid_parameter", message: "bad" }];
+      const refusing = strict(makeEnv());
+      assert.equal((await mail(refusing)).status, 502);
+      assert.equal(mailed(refusing).length, 0);
+    });
+
+    it("opens to the mail token or the relay token, and the mail token opens nothing else", async () => {
+      const env = makeEnv();
+      assert.equal((await mail(env, {}, "wrong")).status, 401);
+      assert.equal((await mail(env, {}, "")).status, 401);
+      assert.equal((await mail(env, {}, "mail-token")).status, 201);
+      for (const [path, options] of [["/health"], ["/metrics?ids=700"], ["/traffic/visits"], ["/post", { method: "POST", body: { text: "hi" } }], ["/reply", { method: "POST", body: { in_reply_to: "900", text: "hi" } }]]) {
+        assert.equal((await send(env, path, { ...options, token: "mail-token" })).status, 401, path);
+      }
+      assert.equal((await mail(makeEnv({ MAIL_TOKEN: undefined }), {}, "undefined")).status, 401);
+    });
+
+    it("says so when mail is not set up, here and in /health", async () => {
+      assert.equal((await (await send(makeEnv(), "/health")).json()).mail, true);
+      for (const name of ["BREVO_API_KEY", "MAIL_ADDRESS", "MAIL_FROM"]) {
+        const env = makeEnv({ [name]: undefined });
+        const response = await mail(env);
+        assert.equal(response.status, 503);
+        assert.match((await response.json()).error, new RegExp(`mail is not set up.*${name}`));
+        assert.equal((await (await send(env, "/health")).json()).mail, false);
+      }
+      assert.equal(sends().length, 0);
+    });
+
+    it("sends nothing for a bad letter or in dry run", async () => {
+      const env = makeEnv();
+      assert.equal((await mail(env, { text: "See evil.example" })).status, 422);
+      const dry = makeEnv({ DRY_RUN: "true" });
+      assert.equal((await mail(dry, { text: "See evil.example" })).status, 422);
+      assert.deepEqual(await (await mail(dry)).json(), { dry_run: true, would_mail: true });
+      assert.equal(sends().length, 0);
+      assert.equal(mailed(env).length + mailed(dry).length, 0);
+    });
   });
 
   // ---------- GET /metrics ----------
@@ -614,6 +843,6 @@ describe("worker", () => {
     const env = makeEnv();
     await metrics(env, "700");
     const health = await (await send(env, "/health")).json();
-    assert.deepEqual(health.today, { posts: 0, replies: 0, links: 0 });
+    assert.deepEqual(health.today, { posts: 0, replies: 0, links: 0, mails: 0 });
   });
 });

@@ -1,8 +1,8 @@
-# X posting relay
+# X posting and mail relay
 
-Live since 2026-12-20. A Cloudflare Worker that posts to @doglegdata for the publisher task.
+Live since 2026-12-20. A Cloudflare Worker that posts to @doglegdata and sends outreach mail from sunny@doglegdata.com for the publisher task.
 
-The publisher cannot hold an X posting credential as a network secret. OAuth 2.0 hands out a refresh token that X replaces on each use, and OAuth 1.0a makes the client sign each request with the keys. Both put a key where the agent can read it. This Worker keeps the X client and the refresh token on Cloudflare. The publisher holds one fixed bearer token for the Worker, saved as a network secret, and no X key.
+The publisher cannot hold an X posting credential as a network secret. OAuth 2.0 hands out a refresh token that X replaces on each use, and OAuth 1.0a makes the client sign each request with the keys. Both put a key where the agent can read it. This Worker keeps the X client and the refresh token on Cloudflare. The publisher holds one fixed bearer token for the Worker, saved as a network secret, and no X key. The Brevo key and Sunny's postal address sit on Cloudflare for the same reason.
 
 ## Rules the Worker enforces
 
@@ -13,10 +13,14 @@ From [X account identity and posting rules](https://github.com/rathor21/dogleg-d
 | How many posts, replies and links | none | no cap |
 | Who a reply may answer | none | someone who replied to, quoted or mentioned the account first, or the account itself |
 | Replies to one post | none | 1 |
-| Hosts a post may link to | `LINK_HOSTS` | doglegdata.com, www.doglegdata.com |
+| Hosts a post or an email may link to | `LINK_HOSTS` | doglegdata.com, www.doglegdata.com |
 | Mentions per post | `MAX_MENTIONS` | 1 |
 | Account the Worker posts from | `ALLOWED_USERNAME` | doglegdata |
-| Posting switch | `DRY_RUN` | `true` (validates, posts nothing) |
+| How many emails | none | no cap |
+| Emails to one address | none | 1, ever |
+| People in one email | none | 1 |
+| Address the mail comes from | `MAIL_FROM` | sunny@doglegdata.com |
+| Switch for posts and mail | `DRY_RUN` | `true` (validates, sends nothing) |
 
 The Worker also refuses text it posted in the last 7 days, text over 280 weighted characters, images that are not PNG, JPEG, GIF or WEBP under 5 MB, and videos that are not MP4 under 16 MB.
 
@@ -37,9 +41,9 @@ Scripts stay off the custom domain. The doglegdata.com zone runs on Cloudflare's
 
 ## API
 
-Every route below needs `Authorization: Bearer <RELAY_TOKEN>`.
+Every route below needs `Authorization: Bearer <RELAY_TOKEN>`. `/mail` also takes `MAIL_TOKEN`, which opens nothing else.
 
-`GET /health` returns the authorization state and how many posts, replies and links went out today. A count holds nothing back. `caps` lists only `mentions`: a relay deployed before 2027-01-02 lists `posts`, `replies` and `links` there too, and still refuses past them.
+`GET /health` returns the authorization state and, under `today`, how many `posts`, `replies`, `links` and `mails` went out this UTC day. A count holds nothing back. `"mail": true` says `/mail` is set up. `caps` lists only `mentions`. An older relay lists `posts`, `replies` and `links` there too, and refuses past them.
 
 `POST /post` takes JSON:
 
@@ -81,6 +85,23 @@ The Worker reads the target post from X and replies when another account wrote i
 | 422 | Bad `in_reply_to`, a text rule broken, or X found no such post |
 
 Each reply reads one post from X before it posts, so it costs a read plus a post.
+
+`POST /mail` takes JSON and sends one plain, personal email:
+
+```json
+{ "to": "editor@example.com", "subject": "A daily putting game", "text": "Hi Ann,\n\n...\n\nSunny Rathor, Dogleg Data", "target": "golf-blog" }
+```
+
+`target` is the id of the entry in `docs/agents/outreach-targets.json`. `scripts/org/outreach.mjs` checks the draft, calls this route and keeps the log, so call that and not the route. The Worker adds the postal address and "If you would rather not hear from me, reply and say so." under the text. An email address in the text is no link. A 201 returns Brevo's message `id` and the `target`.
+
+One address is mailed once, ever. The Worker keeps `{ target, at, id }` under a hash of the address, never the address. It writes that before it calls Brevo and takes it back only when Brevo refuses. If the answer is lost on the way, the address stays closed, because nobody can say whether the mail went out. `id` is null for such a mail.
+
+| Status | Meaning |
+|---|---|
+| 409 | This address was mailed already; `target`, `at` and `id` say for what |
+| 422 | The address, subject, text, a link or the target id breaks a rule; `error` names it |
+| 502 | Brevo refused the mail, and it may go again; or Brevo gave no clear answer, and the address stays closed. `error` says which |
+| 503 | Mail is not set up; `error` names what is missing |
 
 `GET /metrics?ids=<id>,<id>` returns metrics for up to 100 @doglegdata posts: `public_metrics`, plus `non_public_metrics` and `organic_metrics` (link clicks, profile clicks) for posts under 30 days old. The answer lists the posts, the ids X did not find under `missing`, and other X errors under `x_errors`. A post by another account gets a 403 that names it under `foreign`. The route only reads.
 
@@ -128,13 +149,43 @@ Run these from `relay/x-post/`. Type each secret at the prompt, so it stays out 
 
 7. Send a dry-run post from a publisher session and read the reply. Then set `DRY_RUN` to `"false"` in `wrangler.jsonc` and deploy again.
 
+## Setup of the mail (Sunny, once)
+
+Run the commands from `relay/x-post/` and type each secret at the prompt.
+
+1. In [Brevo](https://app.brevo.com), verify the domain doglegdata.com and the sender sunny@doglegdata.com, then create an API key.
+
+2. Set the secrets. `MAIL_ADDRESS` is the postal address that US law wants in the mail, on one line. `MAIL_TOKEN` is optional: a long random string for an agent that may mail and do nothing else.
+
+   ```bash
+   npx wrangler secret put BREVO_API_KEY
+   ```
+
+   ```bash
+   npx wrangler secret put MAIL_ADDRESS
+   ```
+
+   ```bash
+   npx wrangler secret put MAIL_TOKEN
+   ```
+
+3. Deploy. `/health` then says `"mail": true`.
+
+   ```bash
+   npx wrangler deploy
+   ```
+
+4. In Brevo, open Settings, Security, Authorized IPs. See that unknown addresses are not blocked for API keys. A Worker calls from many addresses, and Brevo [turns the block on by itself](https://help.brevo.com/hc/en-us/articles/5740111683858) after 30 days without a new one. A 502 that says "unrecognised IP address" is this.
+
+5. In Brevo, open Settings, Automations, Transactional emails, Tracking, and choose anonymous tracking. Brevo puts an open pixel in each mail and sends clicks through its own address. The Worker asks for no pixel, and [Brevo's reference](https://developers.brevo.com/reference/send-transac-email) says it grants that to Enterprise accounts alone. The setting keeps the person's name off both.
+
 ## Tests
 
 ```bash
 npm run test:relay
 ```
 
-The tests run the Worker against a fake X API. No test calls X.
+The tests run the Worker against a fake X API and a fake Brevo. No test calls either.
 
 ## Not verified
 
@@ -142,9 +193,12 @@ The tests run the Worker against a fake X API. No test calls X.
 - No video has gone through the relay to X yet. The calls follow [X's chunked upload guide](https://docs.x.com/x-api/media/quickstart/media-upload-chunked), read on 2027-01-02, and the tests run against a fake of it. The relay's `media` scope covers video by X's scope table.
 - X limits API replies to conversations where the account was mentioned or engaged. The engagement check mirrors that rule, but X's exact test has not been seen.
 - X's prices for an API post, $0.015 and $0.20 with a link, come from search results for [its pricing page](https://docs.x.com/x-api/getting-started/pricing), read on 2027-01-02. We have not checked them against a bill.
+- Nothing has been sent through Brevo by this route. The call follows [Brevo's reference](https://developers.brevo.com/reference/send-transac-email), read on 2027-01-02. The steps in Brevo's settings come from search results for its help pages.
+- KV can take a minute to show a write everywhere. Two mails to one address sent in the same minute from two places could both go out. `outreach.mjs` reads its log first, and one publisher run at a time keeps the rest away.
 - KV has no atomic add, so two sends in the same second can count as one in `/health`. Post log is the full record.
 - X's weighted length has rules this Worker skips, such as CJK characters weighing 2. X rejects what the Worker misjudges, and the Worker returns X's error.
 
 ## Out of scope
 
+- Newsletters, attachments, and a second email to anyone. A follow-up is Sunny's, by hand.
 - Multi-image posts, and captions or alt text on a video.
