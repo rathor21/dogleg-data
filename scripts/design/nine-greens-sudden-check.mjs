@@ -75,7 +75,7 @@ async function run(size, makes, { keep = played, service = null } = {}) {
   const kept = await v.kept(), copy = await v.page.$eval("#run-dare", (b) => b.dataset.copy);
   is("the best is kept", kept.sudden === makes, kept.sudden);
   is("the record and the rounds are left alone", kept.list.length === keep.list.length && !Object.keys(kept.rounds).length, kept.rounds);
-  is("the dare holds the same putts", copy.endsWith(makes ? `?m=sudden&d=${DAY}&s=${SEED}&b=${makes}` : "?m=sudden"), copy); // a run of none dares nobody
+  is("the dare holds the same putts", (makes ? new RegExp(`\\?m=sudden&d=${DAY}&s=${SEED}&b=${makes}&p=[0-9A-Za-z]{6}$`) : /\?m=sudden$/).test(copy), copy); // a run of none dares nobody
   if (service) is("nothing goes to the score service", !v.sent.some((s) => s.path === "/round" && s.body.day === DAY), v.sent);
   await v.press("#run-again");
   await v.until(["aim"]);

@@ -14,6 +14,7 @@ Written by the evaluator of the build session, 2026-12-31. Each check runs on an
 | `node scripts/design/nine-greens-group-check.mjs` | friends in one group: several browsers and the real score service on SQLite (the build session's, 2027-01-01) | 90 s |
 | `node scripts/design/nine-greens-sudden-check.mjs` | Sudden Death by touch and by mouse on four screens, each putt against the model (the build session's, 2027-01-02). `--view 3d` for the 3D view | 40 s |
 | `node scripts/design/nine-greens-luck-check.mjs` | the same putts in two browsers stop within 1 mm of each other: two phones, 2D against 3D, and a phone against a laptop (the conductor's, 2027-01-02) | 40 s |
+| `node scripts/design/nine-greens-friend-check.mjs` | a round sent from one browser and played in another: the friend's ball on each hole, in 2D and in 3D, The Major, a famous putt, Sudden Death and links that somebody typed (the conductor's, 2027-01-02) | 50 s |
 | `node eval/nine-greens/look.mjs --out <folder>` | the pictures to judge by eye | 40 s |
 | `WEBKIT_FROM=<folder> node eval/nine-greens/webkit.mjs` | three holes in WebKit | 40 s |
 | `node --test site/nine-greens/tests/*.test.mjs`, `pytest analysis/023-nine-greens/tests` | the contract | 15 s |
