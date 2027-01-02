@@ -64,12 +64,20 @@ export function createScene(canvas, tag) {
 /** What a canvas on the page measures, in CSS pixels, and how many of its own it gets for each. */
 const onPage = (canvas) => [canvas.clientWidth, canvas.clientHeight, Math.min(MOST_DPR, devicePixelRatio || 1)];
 
+/** A picture in another size. */
+function scaled(picture, width, height) {
+  const canvas = Object.assign(document.createElement("canvas"), { width: Math.round(width), height: Math.round(height) });
+  canvas.getContext("2d").drawImage(picture, 0, 0, width, height);
+  return canvas;
+}
+
 /** The 2D view alone. film.js draws on a canvas that is not on the page, so it gives the `size` itself, and how `tall` the whole canvas is: its words go under the view. */
 export function createFlat(canvas, tag, size = onPage) {
-  const c = canvas.getContext("2d");
+  let c = canvas.getContext("2d");
   let above = false, clean = false; // drawn over the 3D view, and nothing on the canvas
   let lens = { a: 1, d: 1, e: 0, f: 0 }; // how the last picture was zoomed
   let W = 0, H = 0, dpr = 1, look = null, cam = null, still = null, net = null, frame = null;
+  let held = null, zoomed = 1; // for a film: `still` at the zoom that no longer changes, { zoom, ground }, and the zoom of the last picture
   let names = []; // the boxes of the names beside the balls of a match, in the last picture
   const aimed = steadyAim();
   let tagSpot = null; // where the dot's numbers sit: left, right, under or over it
@@ -82,6 +90,7 @@ export function createFlat(canvas, tag, size = onPage) {
     // On the page the cut to the cup has to fit in a frame or two, and grass that near has nothing fine in it. A film waits for each frame.
     const spare = toward ? (size === onPage ? 1 : dpr) : dpr > 1 ? 2.5 : 1.8; // more pixels for the view that zooms in
     still = above ? null : paintGround(hole, cam, { scale: spare, plain: plain || major, bare: major });
+    held = null;
     plan = null;
     net = toward || major ? null : layNet();
     flat = new WeakMap();
@@ -487,9 +496,20 @@ export function createFlat(canvas, tag, size = onPage) {
       c.scale(zoom, zoom);
       c.translate(-to[0], -to[1]);
     }
+    const steady = size !== onPage && still && zoom > 1 && zoom === zoomed;
+    zoomed = zoom;
+    if (steady) {
+      if (held?.zoom !== zoom) held = { zoom, ground: scaled(still, W * dpr * zoom, H * dpr * zoom) };
+      const { a, d, e, f: down } = c.getTransform();
+      c.setTransform(a, 0, 0, d, Math.round(e), Math.round(down)); // a whole pixel, so that nothing has to be smoothed
+    }
     lens = c.getTransform();
     if (above) c.clearRect(0, 0, W, H);
-    else if (still) c.drawImage(still, 0, 0, W, H);
+    else if (steady) {
+      c.setTransform(1, 0, 0, 1, lens.e, lens.f);
+      c.drawImage(held.ground, 0, 0);
+      c.setTransform(lens);
+    } else if (still) c.drawImage(still, 0, 0, W, H);
     else passing(c, cam);
     if (f.phase === "cup") return drawCup(f);
     if (above && f.theirs) return drawOthers(f); // the rest is in the 3D view
@@ -508,6 +528,8 @@ export function createFlat(canvas, tag, size = onPage) {
 
   return {
     wipe,
+    /** Draws on another canvas of the same size from now on. For a film, which has one for each picture that waits. */
+    onto(other) { c = other.getContext("2d"); },
     /** On: the 3D view is behind this one from now. Off: this is the whole picture again. */
     over(on) {
       above = on;

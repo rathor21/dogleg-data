@@ -338,3 +338,14 @@ Issue #315 asked for applause, an "ohhh" and a murmur, and for the applause alon
 - `book()` sends `todays-run` at the first putt of today's run, after `puttDaily()` has taken it. Two browser cases in `workers/tally/test/browser.test.mjs`. Without the line, the first case fails.
 - One builder, 17 minutes, nothing done again. `check.mjs nine-greens --queue`, `game-rules-check.mjs` and `measure.mjs --gate` exit 0.
 - Not covered by a browser case: a second tab that putted first.
+
+## A quicker clip (#365, 2027-01-02)
+
+- Conductor. From the tap to the video, a famous putt with the processor slowed 4 times, `nine-greens-clip-time.mjs`. Main took 4.5 s in the median, 5.7 at worst, 8 runs. At the end, ten runs each: 3,163 ms here (worst 3,722) and 4,328 on main (worst 4,441).
+- **The cause.** Two thirds of the time sat in `new VideoFrame(canvas)`, where the browser draws what was asked for. A frame that waits for the encoder keeps its picture, so the browser copied the whole canvas, 5.8 MB, before it drew on it again. In a test of that alone, a drawing took 2 ms with no frame held and 12 to 16 with nine. Ten canvases that take turns need no copy: 4 ms. Median 3.3 s.
+- **The second gain.** Once the zoom stops growing, the green is scaled once and then only moved, by whole pixels. Two pairs of 8 runs, in turns: 3,326 to 3,040 ms, and 3,555 to 3,030.
+- **Tried and taken out:** the wall of the cup painted once into the still picture. The frames over the cup took 13 ms before and after.
+- **Same clip.** Three clips, frame by frame against main's: as many frames, and a likeness (SSIM) of 0.998 or more on average, 0.990 at the lowest.
+- What is left is the smoothing while the view zooms, 62 frames.
+- Principles: fix-root-causes and explain-the-number. The earlier note blamed the smoothing alone.
+- Not verified: a real phone. One that draws with a graphics chip spends its time elsewhere.
