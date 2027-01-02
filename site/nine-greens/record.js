@@ -151,7 +151,7 @@ export function badges(list, { calendar = null, before = null } = {}) {
   const n = regular.length + (before?.regular?.rounds ?? 0), { have, of } = collections(rounds, calendar, null).courses;
   const offered = [
     ["first-tee", "First Tee Jitters", "Finish today's nine for a score that counts.", n, 1],
-    ["hat-trick", "Hat Trick", "Play all three games in one day. Cancel your meetings.", Math.max(0, ...[...new Set(rounds.map((e) => e.d))].map((d) => rounds.filter((e) => e.d === d).length)), 3],
+    ["hat-trick", "Hat Trick", "Play today's nine, the famous putt and The Major in one day. Cancel your meetings.", Math.max(0, ...[...new Set(rounds.map((e) => e.d))].map((d) => rounds.filter((e) => e.d === d).length)), 3],
     ["regular", "The Regular", "Play today's nine on 10 days. The starter knows your name.", n, 10],
     ["season-ticket", "Season Ticket", "Play today's nine on 50 days. They gave you a locker.", n, 50],
     ["fixture", "Part of the Furniture", "Play today's nine on 100 days. The crew mows around you.", n, 100],

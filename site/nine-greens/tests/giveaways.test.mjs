@@ -1,7 +1,7 @@
 // node --test site/nine-greens/tests/giveaways.test.mjs
 // Which golfer you putt like and how a famous putt breaks are for the player to find out. The page gives neither away.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 import { PEOPLE } from "../people.js";
 
@@ -20,6 +20,12 @@ test("the page holds no sentence of what we know about where a famous putt was a
   const notes = [...new Set(famous.flatMap((p) => p.placed.split(/(?<=\.) /)))];
   assert.ok(notes.length > 20);
   assert.deepEqual(notes.filter((s) => words.includes(s)), []);
+});
+
+test("no script of the game touches those notes, so no screen can print them", () => {
+  const scripts = readdirSync(new URL("..", import.meta.url), { recursive: true }).filter((f) => f.endsWith(".js"));
+  assert.ok(scripts.length > 30);
+  assert.deepEqual(scripts.filter((f) => /\.placed\b|\bplaced\s*[,}"']/.test(read(`../${f}`))), []);
 });
 
 test("the page prints the levels and the putts by handicap once", () => {
