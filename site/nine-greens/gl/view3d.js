@@ -337,8 +337,8 @@ export function createDeep({ canvas, anyKind, level: first }) {
     if (!ready || gl.isContextLost()) return;
     dirty = false;
     const { cup, major } = look, { blades, shadows } = LEVELS[level], q = depth(...cup, spot.z), hasBall = placeBall(), falls = frame.phase === "cup";
-    if (!hasBall) four("ball", 0, 0, -99, 0.01);
-    else rollBall();
+    if (hasBall) rollBall();
+    else four("ball", 0, 0, -99, 0.01);
     const shown = smooth((poleGap(cam, cup) - 0.65) / 0.7);
     put("eye", cam.eye, cam.k);
     put("fwd", cam.f, W);
@@ -386,7 +386,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
     }
     const at = use("cup");
     gl.uniform2f(at.uTilt, spot.gx, spot.gy);
-    gl.uniform1f(at.uIn, falls ? 1 : 0);
+    gl.uniform1f(at.uIn, +falls);
     paint(shapes.none, gl.TRIANGLE_STRIP, 4);
     if (falls) gl.disable(gl.DEPTH_TEST); // the ground has no hole in it: the patch only looks like one
     const behind = hasBall && !falls && depth(...slot.ball) > q;
@@ -418,7 +418,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
     paint(shapes.flag, gl.TRIANGLES, shapes.flagCount);
   }
   function drawBall(inside, c = tint.ball) {
-    const at = use("ball"), deep = inside ? clamp((spot.z - slot.ball[2]) / 0.1) : 0;
+    const at = use("ball"), deep = inside * clamp((spot.z - slot.ball[2]) / 0.1);
     bind(0, textures.skin);
     gl.uniformMatrix3fv(at.uRot, false, rot);
     gl.uniform3fv(at.uTint, c);
