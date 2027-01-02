@@ -172,9 +172,11 @@ Read `image` from the repo and send it as `image_base64`. `link` is true when th
 
 **The game.** Put this section after that one. Paste the report, unchanged, inside a `<details>` block, and above it say what it calls for:
 
-- **Too little data:** give the rounds so far against the 100 rounds and 30 players it takes, and stop there. Draw no conclusion of your own.
-- **"The scale is off":** open one issue with the report's figures, labeled `game` and `ready-for-agent`, that asks for a new row of `RULES` fitted to real rounds. While one is open, add the new figures to it instead.
+- **Too little data:** give the rounds so far against the 100 rounds and 30 players it takes, and stop there. Draw no conclusion of your own from this report. The loop below reads the counter and has its own floor.
+- **"The scale is off":** open one `Game fault:` issue ([Game issues](README.md#game-issues)) with the report's figures that asks for a new row of `RULES` fitted to real rounds. While one is open, add the new figures to it instead.
 - **"Worth a post or a page":** name the one fact a golfer would repeat, with its sample size, and say "in our game", never "on real greens". Propose it by PR as a post queue entry. Its numbers go in a committed results file with a source log entry, as for any published number. When the facts could carry a page, open a `tool-idea` issue for it, and it takes its place in the [backlog order](#backlog-order).
+
+Then run [the Monday loop](#the-monday-loop) and put its one paragraph on top of this section.
 
 **X benchmark.** Save the relay's `/metrics` answer for the last 7 days of posts to a file and run `node scripts/org/post.mjs rate <file>`. Report our median engagement rate beside the benchmark account's from that morning's `trends` run. Compare rates, never raw likes: the account had 71.1K followers on 2026-12-22 and we had 1. A median from fewer than 10 posts, or from posts with under 100 impressions each, says nothing yet: print the count and write "too few views to read". Name our best and worst post of the week and the shape each one used. While the [shape test](#shape-test) runs, give its count and median beside the rest. Once four weeks of figures exist, propose changes to [voice.md](voice.md) by PR with those figures as evidence.
 
@@ -185,6 +187,37 @@ Hot topics count as demand evidence for the backlog order once they show up in t
 Rules ([Scoreboard figure and targets](https://github.com/rathor21/dogleg-data/issues/58)): visits, never page loads. Counts arrive in steps of 10. "Flat" means within 20 of the reading four weeks earlier; "moves" means a change of 30 or more. First target: 250, due 8 weeks after the first tool lists. A tool's own 28-day visits count as demand evidence for similar ideas once they clear 30. Four flat readings in a row send the next slot to distribution work on shipped tools, and no new tool starts until the figure moves; write that into the backlog order.
 
 The first scoreboard also proposes the LinkedIn milestone ladder. Fixed milestones: 10,000 and 100,000.
+
+### The Monday loop
+
+While the `THE GAME COMES FIRST` line in Org control says ON, [game.md](game.md) decides who files changes and how many are open. Then run step 1 for each open `Game change:` whose PR has merged, and skip steps 2 and 3. Two changes live in the same days make the verdict "no clear effect".
+
+One change to the game at a time, chosen from what players did and judged by what they do next. The number to move is **finished rounds a week**: how many of today's nines got finished, the `regular` row of "Where rounds stop" in `node scripts/tally/report.mjs --days 7`. Print it each Monday beside the week before. It follows traffic, so never judge a change by it. Judge a change by a rate.
+
+**1. Judge the open change.** Find the open `Game change:` issue.
+
+- Its PR has not merged, or has fewer than 7 full UTC days live: say so, and file no new one. The verdict falls on the second Monday after the merge.
+- It has 7 full days: read its rate in the 7 days before the merge day and in the 7 days after it (`--days 7 --end <the merge day>`, then `--end <the merge day plus 8>`). "Players who come back" covers every round up to `--end`, so for next-day return take the first report's two counts as the before, and the second's minus the first's as the after. Let `n` be the smaller of the two counts of cases.
+  - `n` under 30: too few to judge. Keep it, close the issue with both counts, and claim no gain.
+  - The rate fell by more than `140 / sqrt(n)` points (26 points at 30 cases, 14 at 100, 7 at 400): undo it. Comment "Undo" with the figures and add `ready-for-agent` again. File no new change until the undo has merged, then close the issue.
+  - It rose by more than that: keep it, close the issue with the figures, and propose a playbook line by PR.
+  - Anything between: keep it and close the issue with "no clear effect" and the figures.
+- If another change to the same part of the game went live in those days, or one post or mention brought most of a week's visits, say so and call it no clear effect. Never undo a change Sunny asked for: give Sunny the figures and ask.
+
+**2. Choose the next one.** Only with no change open. Take the first row that fits.
+
+| What the counter says | What to do |
+|---|---|
+| Fewer than 30 of today's nines finished in the last 7 days | Too few for rates to lead. Choose from what somebody saw: a note from a person who watched golfers play, or the same complaint from two players. With neither, file nothing, and ask Sunny on the scoreboard to watch five golfers who have never played, each on their own phone |
+| 30 or more, and fewer than 80 of 100 that start get finished | The hole that loses the most players. The 80 is our own pick: QB Dimes reports about 92 of 100 ([QB_DIMES.md](../../../analysis/023-nine-greens/QB_DIMES.md)) |
+| 30 or more, and 30 or more players old enough to have come back the next day | Next-day return, from "Players who come back" |
+| Otherwise | Shares for each finished round |
+
+With more than 1,000 players a week, propose split tests by PR. Seeing next-day return go from 20% to 25% takes about 1,100 players on each side.
+
+**3. File it** as `Game change: <what we try>`, labeled `game` and `ready-for-agent`: what players did, with counts; the one thing to change; the rate it should move and its counts today; what done looks like. One change that a player would notice, small enough for one PR.
+
+"No change this week" is a good answer. Work nobody can judge is what this loop is here to stop.
 
 ### What should we stop?
 

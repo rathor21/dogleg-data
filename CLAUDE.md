@@ -48,4 +48,6 @@ Single-context layout — one `CONTEXT.md` (the binding glossary) + `docs/adr/` 
 
 ### Engineering skills
 
-Eleven pstack skills live in `docs/agents/pstack/`. `docs/agents/engineering-skills.md` says which one to read and when. Before any PR that touches `site/`, `analysis/` or the post queue, run `node scripts/org/check.mjs` (usage at the top of the file). For a game, also run `node scripts/design/game-rules-check.mjs` and play a round. For a page, also run `node scripts/design/measure.mjs site /tmp/measure.json <page> --gate`.
+**Always code in poteto mode** (Sunny, 2027-01-02): before the first edit to code, tests, scripts or a page, read "Coding in poteto mode" in `docs/agents/engineering-skills.md`. Agents may run a swarm inside the limits on that page.
+
+38 pstack skills live in `docs/agents/pstack/`. `docs/agents/engineering-skills.md` says which one to read and when. Before any PR that touches `site/`, `analysis/` or the post queue, run `node scripts/org/check.mjs` (usage at the top of the file). For a game, also run `node scripts/design/game-rules-check.mjs` and play a round. For a page, also run `node scripts/design/measure.mjs site /tmp/measure.json <page> --gate`.
