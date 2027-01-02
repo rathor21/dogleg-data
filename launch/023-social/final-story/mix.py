@@ -59,7 +59,8 @@ def knock(f, d, seed):
 slap = lambda seed: sk.reverb(sk._modes(.3, [(96, 1, .05), (190, .5, .03)], attack=.001) + .6 * sk._burst(.3, .02, 200, 1800, 52, seed), .2)  # a box goes dark
 pans = [-.5, .5, -.5, -.5, .5, 0, 0, .5]
 ev = [(m, slap(i), -9, pans[i]) for i, m in enumerate(M[:7])]
-ev += [(M[2] + .02, knock(640, 1, 1), -8, -.5), (M[6], knock(700, 1, 4), -8, -.1), (M[7] + .17, knock(560, 1, 5), -8, .5), (M[6] + .36, knock(800, .6, 6), -10, 0)]
+A, B, C = T["lips"]
+ev += [(A, knock(640, 1, 1), -8, -.5), (B + .03, knock(700, 1, 4), -8, 0), (C, knock(560, 1, 5), -8, .5), (B + .45, knock(800, .6, 6), -10, 0)]
 # the last putt
 ROLL, ARC = T["lip"] - T["hit"], 3.75 * 3.62 / 16
 roll = sk.eq(sk.ball_roll(ROLL + .1)[:, 0], ("lp", 1700)); roll *= np.linspace(.3, 1, len(roll)) ** 1.4

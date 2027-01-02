@@ -12,19 +12,19 @@ const size = SIZES[new URLSearchParams(location.search).get("size") ?? "story"],
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k, mixAll = (a, b, k) => a.map((v, i) => mix(v, b[i], k));
 const ease = (k) => k * k * (3 - 2 * k), seg = (t, a, b) => clamp((t - a) / (b - a));
 
-// ---- nine greens, in reading order. dead: when its box goes dark ----
+// ---- nine greens, in reading order. dead: when its box goes dark. A lip-out is out of the hole by then, or it reads as a make ----
 const M = T.miss, LAST = 4;
 const WARM = [1, 1, 1], DUSK = [.62, .55, 1.05], GOLD = [1.1, 1.25, .8], PLAIN = [.9, 1.12, .8], LUSH = [.66, 1.16, .72], DRY = [1.15, 1.18, .8];
 const PUTTS = [
   { path: miss({ from: [-9, 96], to: [-1.5, 9], stop: M[0] }), dead: M[0], eye: [-9, -48, 24], look: [1, 14, 0], light: [-.86, .34, .4], air: WARM, turf: PLAIN, site: [0, 0], pin: 1, zoom: 1 }, // short
-  { path: lipOut({ at: M[6], v0: 20, v1: 10, side: -1, angle: .3, arc: 2.9, out: .7, rim: 14 }), dead: M[6], eye: [14, -46, 21], look: [-2, 16, 0], light: [.8, .42, .36], air: GOLD, turf: LUSH, site: [140, 60], pin: 0, zoom: 1 },
+  { path: lipOut({ at: T.lips[1], v0: 20, v1: 10, side: -1, angle: .3, arc: 2.9, out: .7, rim: 14 }), dead: M[6], eye: [14, -46, 21], look: [-2, 16, 0], light: [.8, .42, .36], air: GOLD, turf: LUSH, site: [140, 60], pin: 0, zoom: 1 },
   { path: miss({ from: [-24, 92], to: [10, -3], bow: 15, stop: M[1] + .3 }), dead: M[1], eye: [-16, -46, 27], look: [2, 15, 0], light: [-.7, -.5, .42], air: DUSK, turf: DRY, site: [260, -90], pin: 1, zoom: 1 }, // low side
   { path: miss({ from: [3, 105], to: [14, -75], bow: 2, start: -.3, stop: 11.5 }), dead: M[3], eye: [-7, -62, 24], look: [3, 10, 0], light: [-.9, .1, .38], air: GOLD, turf: LUSH, site: [-180, 210], pin: 0, zoom: 1.25 }, // too hard
   { path: lipOut({ start: T.hit, at: T.lip, v0: 58, v1: 21 }), dead: Infinity, eye: [-3, -50, 19], look: [.5, 9, 2.6], light: [-.86, .34, .4], air: WARM, turf: WARM, site: [0, 0], pin: 0, zoom: 1 },
   { path: miss({ from: [6, 96], to: [-10.5, -1], bow: 5, stop: M[4] }), dead: M[4], eye: [14, -50, 25], look: [-2, 14, 0], light: [.75, -.45, .4], air: WARM, turf: PLAIN, site: [90, 300], pin: 1, zoom: 1.1 }, // high side
-  { path: lipOut({ at: M[2], v0: 20, v1: 12, angle: -.15, arc: 1.9, rim: 18, out: .6, leave: 20 }), dead: M[2], eye: [-13, -50, 21], look: [1, 15, 0], light: [-.8, .5, .4], air: DUSK, turf: LUSH, site: [330, 120], pin: 0, zoom: 1.1 },
+  { path: lipOut({ at: T.lips[0], v0: 21, v1: 12, angle: -.15, arc: 1.9, rim: 18, out: .6, leave: 20 }), dead: M[2], eye: [-13, -50, 21], look: [1, 15, 0], light: [-.8, .5, .4], air: DUSK, turf: LUSH, site: [330, 120], pin: 0, zoom: 1.1 },
   { path: miss({ from: [-4, 72], to: [-3, 8.3], bow: -4, stop: M[5] }), dead: M[5], eye: [12, -46, 26], look: [-1, 15, 0], light: [-.75, .3, .4], air: GOLD, turf: DRY, site: [-260, 40], pin: 0, zoom: 1.1 }, // short again
-  { path: lipOut({ at: M[7], v0: 15, v1: 8, side: -1, angle: -.08, arc: 4.3, out: .7, rim: 14 }), dead: M[7], eye: [7, -48, 20], look: [0, 15, 0], light: [.86, .3, .38], air: WARM, turf: PLAIN, site: [60, -240], pin: 0, zoom: 1.1 },
+  { path: lipOut({ at: T.lips[2], v0: 17, v1: 8, side: -1, angle: -.08, arc: 3.3, out: .7, rim: 14 }), dead: M[7], eye: [7, -48, 20], look: [0, 15, 0], light: [.86, .3, .38], air: WARM, turf: PLAIN, site: [60, -240], pin: 0, zoom: 1.1 },
 ].map((p, i) => ({ ...p, spin: spinOf(p.path, T.cut), box: [(i % 3) * (COL + GAP), size.rows[Math.floor(i / 3)][0], COL, size.rows[Math.floor(i / 3)][1]], mid: [(i % 3) * (COL + GAP) + COL / 2, size.mid[Math.floor(i / 3)]] }));
 const DRAIN = .5, GROWN = .9; // seconds: from a miss to a dark box, and for the last box to fill the frame
 
