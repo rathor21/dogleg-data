@@ -101,6 +101,10 @@ describe("post queue", () => {
     assert.match(problems(entry, entry).join(), /id used twice/);
     assert.match(problems({ ...entry, source: "b.md" })[0], /no source file/);
     assert.match(problems({ ...entry, image: "x.png", alt_text: "x" })[0], /no file at x.png/);
+    assert.match(problems({ ...entry, video: "x.mp4" })[0], /no file at x.mp4/);
+    assert.match(problems({ ...entry, video: "a.md", alt_text: "x" })[0], /goes out alone/);
+    assert.match(problems({ ...entry, until: "January" })[0], /not a date/);
+    assert.deepEqual(problems({ ...entry, video: "a.md", until: "2027-01-16" }), []);
     assert.match(problems({ ...entry, text: "See golf.com", link: true })[0], /links to golf.com/);
   });
 });

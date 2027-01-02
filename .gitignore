@@ -25,3 +25,6 @@ docs/design/redesign-2026-12/today-*.jpg
 
 # Nine Greens: raw USGS and OpenStreetMap answers
 analysis/023-nine-greens/greens/cache/
+
+# Ranking races: Wikipedia page text, refetched from launch/races/revisions.json
+launch/races/cache/

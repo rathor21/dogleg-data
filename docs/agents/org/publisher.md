@@ -33,6 +33,7 @@ curl -s -X POST https://dogleg-x-relay.sunnyrathor3921.workers.dev/post -H "Auth
 |---|---|---|
 | `GET /health` | | Today's counts and the caps |
 | `POST /post` | `{ "text", "image_base64"?, "alt_text"? }` | A post |
+| `POST /post` | a form: `-F "text=<post.txt" -F "video=@<file>;type=video/mp4"` | A post with a video |
 | `POST /reply` | `{ "in_reply_to", "text" }` | A reply to someone who engaged first |
 | `GET /metrics?ids=` | up to 100 post ids | Link clicks, profile clicks, impressions for @doglegdata posts |
 
@@ -64,6 +65,8 @@ The post queue is a bank of checked facts with images. The `text` of an entry is
 5. **Pick the best draft that meets the bar** in `eval/posts/rubric.md`. On a tie, take the one with the better p4 answer (who would a golfer send this to?), then the shorter one. You may combine two drafts once: check and judge the result again. If none meets the bar, try one more entry. If that fails too, send nothing this run and say so in your ledger line. The entries stay in the queue.
 6. **Look at the image** before you send. Send it only when its largest number is the number in the post and a reader on a phone can see it. Otherwise send the text alone, with no `image_base64` and no `alt_text`. A post that says 43% over a picture that says 45% is worse than no picture.
 
+**Ranking races.** Entries with a `video` follow [their own section](#ranking-races) and wait for it.
+
 **Riffs.** A riff is a joke or an opinion about golf with no number behind it and no image. It takes one of the run's two slots in place of a fact. Send one when a hot topic has no entry that fits, when it is the better second post, or in the [shape test](#shape-test), up to one a day, counted from the `Riff` lines on Post log. Check it with `node scripts/org/post.mjs check riff <file>`, judge it the same way, and log it as `riff`.
 
 ### Shape test
@@ -79,6 +82,18 @@ The test ends with the Monday scoreboard on 2027-01-25. Compare the median impre
 At most 12 posts carry the test, so it can compare the group with the rest. It cannot rank one shape against another.
 
 Where we started, read on 2026-12-24: 11 posts with a median of 4 impressions, and 2 comments with 71 and 4.
+
+### Ranking races
+
+Sunny asked for these on 2027-01-02, from [a post](https://x.com/lucakraz/status/2138687696721650138) by an account that says ranking race videos took it from 500 to 9,000 followers in four days. [The plan](../../plans/2027-01-02-ranking-races.md) says what we checked. Entries 900-01 to 900-10 each hold a `video`.
+
+1. **When.** Only while `/health` says `"video": true`. The first post of the 09:00 run and of the 18:00 run is a race, until all ten are out. They go ahead of games and hot topics. The 13:00 run sends none, so the shape test stays clean.
+2. **Which.** The first unsent one in the queue. Skip an entry past its `until` date: `post.mjs check` stops it. Before the first race of the day, search X once for `from:doglegdata has:videos`. Sunny may have sent one by hand: log it with `postlog` and take the next.
+3. **How.** Draft, check and judge as for any post, with [the voice page's section](voice.md#ranking-races). Keep the entry's own `text` when it beats the drafts. Send the file at `video` as a form. Do not add a link. A 502 about processing means nothing was posted: try once more, then send a normal post.
+4. **Answer people.** A race exists to start an argument, so replies under one come first in step 1 of each run. `launch/races/SOURCES.md` has the answers to "what about". If someone finds a wrong number, say so, thank them, and open an issue.
+5. **Judge it.** Two days after the tenth, compare the median impressions of the races with the median of the other posts sent on the same days, and give the followers before and after. Leave the races out of the shape test's figures. Put both in the next scoreboard.
+   - **Races at 5 times the other median or more, or one race over 1,000:** open one issue, `ready-for-agent`, for ten more on the subjects that did best. Same look, new subject.
+   - **Anything else:** stop, and say so in the scoreboard.
 
 ### Second tries
 
@@ -131,6 +146,8 @@ One JSON object per line in `docs/agents/post-queue.jsonl`. The writer appends t
 ```json
 {"id": "005-01", "text": "...", "image": "launch/005-social/01.png", "alt_text": "...", "facts": "...", "source": "analysis/005-slug/SOURCES.md", "link": false, "after": "stage:live"}
 ```
+
+`video` replaces `image` and `alt_text` in a [ranking race](#ranking-races). `until` is the last day an entry's numbers hold.
 
 `alt_text` describes the image and goes out with it. `facts` holds more checked numbers from the same page. A draft may use them, and `post.mjs check` accepts them. Never send `facts` to X.
 

@@ -27,6 +27,8 @@ jobs:
       - run: pip install numpy==2.6.0 pytest==9.2.0
       - name: Org scripts
         run: npm run test:org
+      - name: Ranking races
+        run: npm run test:race
       - name: X relay
         run: npm run test:relay
       # workers/tally/test/browser.test.mjs is left out: it needs Playwright, which package.json does not have.

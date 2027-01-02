@@ -6,6 +6,7 @@ import {
   checkEngagement,
   checkImage,
   checkText,
+  checkVideo,
   findLinks,
   findMentions,
   weightedLength,
@@ -14,6 +15,7 @@ import worker from "../src/worker.mjs";
 
 const RULES = { linkHosts: ["doglegdata.com", "www.doglegdata.com"], maxMentions: 1 };
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4]);
+const MP4 = Buffer.concat([Buffer.from([0, 0, 0, 0x20]), Buffer.from("ftypisom"), Buffer.alloc(9 * 1024 * 1024, 7)]);
 
 describe("policy", () => {
   it("finds explicit and bare links", () => {
@@ -78,6 +80,13 @@ describe("policy", () => {
     assert.equal(checkImage(Buffer.from("RIFF0000WEBPVP8 ")).type, "image/webp");
     assert.equal(checkImage(Buffer.from("<svg></svg>")).ok, false);
     assert.equal(checkImage(new Uint8Array(5 * 1024 * 1024 + 1)).ok, false);
+  });
+
+  it("takes an MP4 up to the size limit and nothing else", () => {
+    assert.deepEqual(checkVideo(MP4.subarray(0, 12), MP4.length), { ok: true, type: "video/mp4", category: "tweet_video" });
+    assert.match(checkVideo(PNG, PNG.length).error, /MP4/);
+    assert.match(checkVideo(MP4, 16 * 1024 * 1024 + 1).error, /limit/);
+    assert.match(checkVideo(new Uint8Array(0), 0).error, /empty/);
   });
 
   it("applies the post, reply and link caps", () => {
@@ -228,6 +237,7 @@ describe("worker", () => {
         query: url.searchParams,
         auth: headers.get("authorization"),
         body: String(init.body ?? ""),
+        form: init.body instanceof FormData ? init.body : null,
       });
       const [status, body] = respond(url.pathname);
       return new Response(JSON.stringify(body), { status });
@@ -272,6 +282,87 @@ describe("worker", () => {
     assert.ok(calls.every((c) => c.auth === "Bearer at-1"));
     assert.deepEqual(JSON.parse(calls[2].body), { text: "Draws go farther.", media: { media_ids: ["555"] } });
     assert.equal(JSON.parse(calls[0].body).media_category, "tweet_image");
+  });
+
+  describe("with a video", () => {
+    const realTimeout = globalThis.setTimeout;
+    let states;
+    beforeEach(() => {
+      states = [{ state: "pending", check_after_secs: 1 }, { state: "in_progress", check_after_secs: 1 }, { state: "succeeded" }];
+      const others = respond;
+      respond = (path) => {
+        if (path === "/2/media/upload/initialize") return [200, { data: { id: "777" } }];
+        if (path === "/2/media/upload/777/append") return [200, {}];
+        if (path === "/2/media/upload/777/finalize" || path === "/2/media/upload") return [200, { data: { id: "777", processing_info: states.length > 1 ? states.shift() : states[0] } }];
+        return others(path);
+      };
+      globalThis.setTimeout = (run) => realTimeout(run, 0);
+    });
+    afterEach(() => {
+      globalThis.setTimeout = realTimeout;
+    });
+    const form = (parts) => {
+      const body = new FormData();
+      for (const [key, value] of Object.entries(parts)) body.set(key, value);
+      return new Request("https://relay.doglegdata.com/post", { method: "POST", headers: { authorization: "Bearer relay-token" }, body });
+    };
+    const video = new File([MP4], "race.mp4", { type: "video/mp4" });
+
+    it("uploads it in chunks, waits for X and posts it", async () => {
+      const env = makeEnv();
+      const response = await worker.fetch(form({ text: "Tiger has 36.", video }), env);
+      assert.equal(response.status, 201);
+      assert.deepEqual(calls.map((c) => c.path.replace("/2/media/upload", "")), ["/initialize", "/777/append", "/777/append", "/777/append", "/777/finalize", "", "", "/2/tweets"]);
+      assert.deepEqual(JSON.parse(calls[0].body), { media_type: "video/mp4", media_category: "tweet_video", total_bytes: MP4.length });
+      const sent = calls.slice(1, 4).map((c) => c.form);
+      assert.deepEqual(sent.map((f) => f.get("segment_index")), ["0", "1", "2"]);
+      const bytes = Buffer.concat(await Promise.all(sent.map(async (f) => Buffer.from(await f.get("media").arrayBuffer()))));
+      assert.ok(bytes.equals(MP4), "the chunks put together are the file");
+      assert.deepEqual(JSON.parse(calls.at(-1).body), { text: "Tiger has 36.", media: { media_ids: ["777"] } });
+      assert.equal(calls[5].query.get("media_id"), "777");
+    });
+
+    it("gives the slot back when X cannot process it", async () => {
+      const env = makeEnv();
+      states = [{ state: "failed", error: { message: "InvalidMedia" } }];
+      const response = await worker.fetch(form({ text: "Tiger has 36.", video }), env);
+      assert.equal(response.status, 502);
+      assert.match((await response.json()).error, /InvalidMedia/);
+      assert.equal(calls.some((c) => c.path === "/2/tweets"), false);
+      assert.equal((await (await send(env, "/health")).json()).today.posts, 0);
+    });
+
+    it("stops waiting when X never finishes", async () => {
+      states = [{ state: "in_progress", check_after_secs: 60 }];
+      const response = await worker.fetch(form({ text: "Tiger has 36.", video }), makeEnv());
+      assert.equal(response.status, 502);
+      assert.match((await response.json()).error, /still processing/);
+    });
+
+    it("holds a video post to every rule of a text post", async () => {
+      const env = makeEnv();
+      const status = async (parts) => (await worker.fetch(form(parts), env)).status;
+      assert.equal(await status({ text: "go to evil.example/x", video }), 422);
+      assert.equal(await status({ text: "no file" }), 422);
+      assert.equal(await status({ video }), 422);
+      assert.equal(await status({ text: "a picture", video: new File([PNG], "a.mp4") }), 422);
+      assert.equal(await status({ text: "both", video, alt_text: "x" }), 422);
+      assert.equal(await status({ text: "too big", video: new File([new Uint8Array(17 * 1024 * 1024)], "a.mp4") }), 422);
+      assert.equal(calls.length, 0);
+      const noToken = new Request("https://relay.doglegdata.com/post", { method: "POST", body: new FormData() });
+      assert.equal((await worker.fetch(noToken, env)).status, 401);
+      for (const text of ["one", "two", "three"]) assert.equal(await status({ text, video }), 201);
+      assert.equal(await status({ text: "one", video }), 409);
+      assert.equal(await status({ text: "four", video }), 429);
+    });
+
+    it("uploads nothing in dry run, and says it takes video", async () => {
+      const env = makeEnv({ DRY_RUN: "true" });
+      const response = await worker.fetch(form({ text: "Tiger has 36.", video }), env);
+      assert.deepEqual(await response.json(), { dry_run: true, would_post: true, has_link: false, has_video: true });
+      assert.equal(calls.length, 0);
+      assert.equal((await (await send(env, "/health")).json()).video, true);
+    });
   });
 
   it("stops at the daily post cap", async () => {

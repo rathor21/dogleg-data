@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import { draftProblems, rankPosts, riffProblems } from "../post.mjs";
+import { draftProblems, isStale, rankPosts, riffProblems } from "../post.mjs";
 
 const queue = readFileSync(new URL("../../../docs/agents/post-queue.jsonl", import.meta.url), "utf8")
   .split("\n").filter(Boolean).map((line) => JSON.parse(line));
@@ -45,6 +45,15 @@ describe("draftProblems", () => {
     assert.deepEqual(draftProblems("a".repeat(280), { text: "a" }), []);
     assert.equal(draftProblems("a".repeat(281), { text: "a" }).length, 1);
     assert.equal(draftProblems("You really missed that.", { text: "a" }).length, 1);
+  });
+});
+
+describe("an entry with a last day", () => {
+  it("is good through that day and stale the day after", () => {
+    const entry = { until: "2027-01-16" };
+    assert.equal(isStale(entry, Date.parse("2027-01-16T23:59:00Z")), false);
+    assert.equal(isStale(entry, Date.parse("2027-01-17T00:00:00Z")), true);
+    assert.equal(isStale({}, Date.parse("2030-01-01")), false);
   });
 });
 

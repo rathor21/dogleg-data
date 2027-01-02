@@ -6,6 +6,7 @@ export const MAX_WEIGHTED_LENGTH = 280;
 export const URL_WEIGHT = 23; // X counts every link as 23 characters.
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // X's limit for tweet_image.
 export const MAX_ALT_TEXT = 1000;
+export const MAX_VIDEO_BYTES = 16 * 1024 * 1024; // Ours. X takes 512 MB; a 35 second race is under 4 MB.
 
 // A link is an explicit http(s) URL or a bare domain. X auto-links bare
 // domains, so "doglegdata.com" in plain text counts as a link here too. Hosts
@@ -101,6 +102,16 @@ export function checkImage(bytes) {
   const hit = SIGNATURES.find((sig) => sig.bytes.every((byte, i) => bytes[i] === byte));
   if (!hit) return { ok: false, error: "image must be PNG, JPEG, GIF or WEBP" };
   return { ok: true, type: hit.type, category: hit.category };
+}
+
+// Takes the first bytes of a video and its size. An MP4 opens with a box named "ftyp".
+export function checkVideo(head, size) {
+  if (size === 0) return { ok: false, error: "video is empty" };
+  if (size > MAX_VIDEO_BYTES) {
+    return { ok: false, error: `video is ${size} bytes, the limit is ${MAX_VIDEO_BYTES}` };
+  }
+  if (String.fromCharCode(...head.slice(4, 8)) !== "ftyp") return { ok: false, error: "video must be MP4" };
+  return { ok: true, type: "video/mp4", category: "tweet_video" };
 }
 
 export function checkAltText(altText) {

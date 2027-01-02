@@ -6,7 +6,7 @@
 //
 // Routes
 //   GET  /health          relay token   state, counts, caps
-//   POST /post            relay token   { text, image_base64?, alt_text? }
+//   POST /post            relay token   { text, image_base64?, alt_text? }, or a form with text and video
 //   POST /reply           relay token   { in_reply_to, text }
 //   GET  /metrics?ids=    relay token   owner metrics for the account's posts
 //   GET  /traffic/visits  relay token   the site's visits, read by workers/tally/
@@ -20,6 +20,8 @@ import {
   checkEngagement,
   checkImage,
   checkText,
+  checkVideo,
+  MAX_VIDEO_BYTES,
   parseCap,
   parseList,
 } from "./policy.mjs";
@@ -33,6 +35,8 @@ const STATE_TTL_SECONDS = 600;
 const DEDUPE_TTL_SECONDS = 7 * 24 * 60 * 60;
 const COUNT_TTL_SECONDS = 3 * 24 * 60 * 60;
 const MAX_BODY_BYTES = 8 * 1024 * 1024;
+const VIDEO_CHUNK_BYTES = 4 * 1024 * 1024; // X takes up to 8 MB a chunk
+const VIDEO_WAIT_SECONDS = 120; // how long X gets to process a video
 
 export default {
   async fetch(request, env) {
@@ -235,11 +239,14 @@ async function accessToken(env) {
   return (await saveTokens(env, refreshed.body)).access_token;
 }
 
-async function xJson(token, path, body) {
+const xJson = (token, path, body) => xSend(token, path, JSON.stringify(body), { "content-type": "application/json" });
+
+// A form sets its own content type, with the boundary between its parts.
+async function xSend(token, path, body, headers = {}) {
   const response = await fetch(`${X_API}${path}`, {
     method: "POST",
-    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-    body: JSON.stringify(body),
+    headers: { authorization: `Bearer ${token}`, ...headers },
+    body,
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
@@ -299,6 +306,7 @@ async function health(env) {
     today: await readCounts(env, today()),
     caps: { posts: settings.postCap, replies: settings.replyCap, links: settings.linkCap, mentions: settings.maxMentions },
     link_hosts: settings.linkHosts,
+    video: true, // a relay deployed before 2027-01-02 takes images only and leaves this out
   });
 }
 
@@ -320,9 +328,52 @@ async function readJson(request) {
   }
 }
 
+// A video comes as a form, so its bytes never pass through base64 or JSON.parse in the Worker.
+async function readVideoForm(request) {
+  if (Number(request.headers.get("content-length") ?? 0) > MAX_VIDEO_BYTES + 64 * 1024) {
+    throw new RelayError(413, "request body too large");
+  }
+  const form = await request.formData().catch(() => null);
+  if (!form) throw new RelayError(400, "the form could not be read");
+  const video = form.get("video");
+  if (!video || typeof video === "string") throw new RelayError(422, "a form needs a video file");
+  const extra = [...form.keys()].filter((key) => key !== "text" && key !== "video");
+  if (extra.length) throw new RelayError(422, `a video post takes text and video, not ${extra.join(", ")}`);
+  return { text: form.get("text"), video };
+}
+
+// X's chunked upload: initialize, append, finalize, then ask until the video is ready.
+// docs.x.com/x-api/media/quickstart/media-upload-chunked
+async function uploadVideo(token, video, { type, category }) {
+  const started = await xJson(token, "/2/media/upload/initialize", {
+    media_type: type,
+    media_category: category,
+    total_bytes: video.size,
+  });
+  const id = started.data?.id;
+  if (!id) throw new RelayError(502, "X returned no media id");
+  for (let index = 0; index * VIDEO_CHUNK_BYTES < video.size; index++) {
+    const chunk = new FormData();
+    chunk.set("segment_index", String(index));
+    chunk.set("media", video.slice(index * VIDEO_CHUNK_BYTES, (index + 1) * VIDEO_CHUNK_BYTES), "chunk");
+    await xSend(token, `/2/media/upload/${id}/append`, chunk);
+  }
+  let state = (await xSend(token, `/2/media/upload/${id}/finalize`)).data?.processing_info;
+  for (let waited = 0; state && state.state !== "succeeded"; ) {
+    if (state.state === "failed") throw new RelayError(502, `X could not process the video: ${state.error?.message ?? "no reason given"}`);
+    if (waited >= VIDEO_WAIT_SECONDS) throw new RelayError(502, `X was still processing the video after ${waited} seconds`);
+    const wait = Math.min(Math.max(state.check_after_secs ?? 5, 3), 15);
+    await new Promise((done) => setTimeout(done, wait * 1000));
+    waited += wait;
+    state = (await xGet(token, `/2/media/upload?command=STATUS&media_id=${id}`)).data?.processing_info;
+  }
+  return id;
+}
+
 async function post(request, env) {
   const settings = config(env);
-  const input = await readJson(request);
+  const isForm = (request.headers.get("content-type") ?? "").startsWith("multipart/form-data");
+  const input = isForm ? await readVideoForm(request) : await readJson(request);
 
   const text = checkText(input?.text, settings);
   if (!text.ok) return json(422, { error: text.error });
@@ -340,6 +391,13 @@ async function post(request, env) {
     if (!image.ok) return json(422, { error: image.error });
   }
 
+  let video = null;
+  if (isForm) {
+    const head = new Uint8Array(await input.video.slice(0, 12).arrayBuffer());
+    video = checkVideo(head, input.video.size);
+    if (!video.ok) return json(422, { error: video.error });
+  }
+
   const dedupeKey = `posted:${toHex(await sha256(input.text.trim()))}`;
   const earlier = await env.STATE.get(dedupeKey);
   if (earlier) return json(409, { error: "this text was posted already", id: earlier });
@@ -350,7 +408,7 @@ async function post(request, env) {
   if (!caps.ok) return json(429, { error: caps.error });
 
   if (settings.dryRun) {
-    return json(200, { dry_run: true, would_post: true, has_link: text.hasLink });
+    return json(200, { dry_run: true, would_post: true, has_link: text.hasLink, ...(video ? { has_video: true } : {}) });
   }
 
   const token = await accessToken(env);
@@ -379,11 +437,12 @@ async function post(request, env) {
       }
       body.media = { media_ids: [mediaId] };
     }
+    if (video) body.media = { media_ids: [await uploadVideo(token, input.video, video)] };
     const created = await xJson(token, "/2/tweets", body);
     const id = created.data?.id;
     if (!id) throw new RelayError(502, "X returned no post id");
     await env.STATE.put(dedupeKey, id, { expirationTtl: DEDUPE_TTL_SECONDS });
-    console.log("posted", id, "link", text.hasLink, "image", Boolean(image));
+    console.log("posted", id, "link", text.hasLink, "image", Boolean(image), "video", Boolean(video));
     return json(201, {
       id,
       url: `https://x.com/${settings.username}/status/${id}`,

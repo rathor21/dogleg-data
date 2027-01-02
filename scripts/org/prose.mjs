@@ -4,7 +4,7 @@
 // Words ending in -ly that are not adverbs of manner, or that carry a fact.
 const LY_OK = new Set(
   ("only early daily weekly monthly yearly hourly apply supply reply rely imply comply multiply fly family likely unlikely " +
-    "italy july assembly anomaly ally belly bully jelly rally tally ugly silly hilly friendly butterfly mcnally").split(" "),
+    "italy july assembly anomaly ally belly bully jelly rally tally ugly silly hilly friendly butterfly mcnally nelly").split(" "),
 );
 
 const DETERMINERS = "the|a|an|your|my|our|their|his|her|its|this|that|these|those";
