@@ -2,6 +2,16 @@
 
 Golf numbers for handicaps 0 to 30 (github.com/rathor21/dogleg-data): numbered data-driven analyses (`analysis/<NNN>-<topic>/`) turned into a static site (`site/`), plus brand and launch material (`brand/`, `launch/`).
 
+## How we work (Sunny, 2027-01-02)
+
+This binds you and every agent you dispatch. Paste the two paragraphs below into each agent's brief, because some agent types do not load this file.
+
+> Do the hard, right thing. Reject workarounds, embrace the pain, and fix root causes. Caching, timeouts, limits, caps are a crutch until the code is fast.
+>
+> Push to the limits of physics. On hot paths and scale, never accept the first working result. Compute hardware limits in bandwidth, cycles, cores, or frame time, iterate hard until near them, and keep only measured gains. Leave cold bugfixes simple.
+
+"Limits, caps" means limits in code. The crew's usage budget, the gate and the charters in `docs/agents/org/` still stand.
+
 ## Existing reference docs
 
 - **Design rules**: `.impeccable.md` is the source of truth for color, type, page parts and limits. Read it before any change to `site/`. The approved mockup is `docs/design/redesign-2026-12/combo.html`, and [ADR 0005](docs/adr/0005-scoreboard-design.md) says why the look changed.

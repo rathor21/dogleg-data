@@ -1,7 +1,7 @@
 """The famous putts, best known first: what happened, where the green comes from, and where we put the ball and the hole.
 
 `hole` is in meters east and north of the green's center, as survey.py places it. `at` is the direction from the hole
-to the ball, in degrees counted up from east. No report gives exact spots. The page prints `placed` with each putt.
+to the ball, in degrees counted up from east. No report gives exact spots. `placed` says what we know and what we chose. The page does not print it, since it gives the putt away.
 `line` is the hole's way on OpenStreetMap and `survey` the USGS data set. `nine` takes the ground from a course file
 the game has, so both show one green. FAMOUS.md has the research, and the putts we left out.
 """
