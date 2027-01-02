@@ -105,7 +105,7 @@ async function doors() {
     const v = await site.visitor({ size, day: DAY, kept: memoryOf({ practiced }) });
     await v.open(query);
     check(`${size}, ${practiced ? "taught" : "new"}, "${query}": the row of games`, await names(v) === want, await names(v));
-    if (!practiced && !query) check(`${size}, a new player is offered the tutorial under the green`, /Take the tutorial/.test(await v.text("#first")), await v.text("#first"));
+    if (!practiced && !query) check(`${size}, a new player is offered the tutorial, on the row or under the green`, await v.page.evaluate(() => ["#learn", "#modes [data-mode=practice]"].some((s) => document.querySelector(s).checkVisibility())), await v.text("#modes"));
     await v.close();
   }));
   const fresh = await site.visitor({ day: DAY, kept: memoryOf({ practiced: false }) });
