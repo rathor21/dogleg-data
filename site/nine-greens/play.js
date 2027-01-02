@@ -285,6 +285,7 @@ const coach = () => V.coach({ k, ground: hole, ball, cup, rules: row() });
 function address() {
   aim = peek = lesson = answer = null;
   heat = round.strokes || mode === "practice" || mode === "famous" || mode === "match" ? 0 : heatOf(streak(), mode);
+  sound.hush();
   $("next").hidden = true;
   if (mode === "practice") {
     const read = countRead(hole, ball, cup, row());
@@ -440,6 +441,7 @@ function settle(putt) {
   const called = V.call({ holed: r.holed, down, putts, ft: nine.lengths[k], run, short: stop.y < 0, left: r.holed ? Math.hypot(ball[0] - cup[0], ball[1] - cup[1]) : left, close, gimme, picked, famous: matched, day, k });
   const rest = showEnd(putt, best && mode !== "major" ? best.path : null);
   if (run) sound.onePutt(still.matches ? 0.8 : 0, run);
+  sound.clap(called.tier, still.matches ? 0.5 : 0);
   $("next").hidden = !down; // the call makes room for it
   call(called);
   hooked ||= run > 0;
@@ -528,6 +530,7 @@ function settleRun(putt, fixed) {
     call(called);
     say(V.forEars(`${called.text}. ${called.sub}`));
     sound.onePutt(still.matches ? 0.8 : 0, n);
+    sound.clap(called.tier, still.matches ? 0.5 : 0);
     hooked = true;
     celebrate(big ? 4 : 1);
   } else {
