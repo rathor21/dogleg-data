@@ -61,6 +61,7 @@ const onPage = (canvas) => [canvas.clientWidth, canvas.clientHeight, Math.min(MO
 export function createFlat(canvas, tag, size = onPage) {
   const c = canvas.getContext("2d");
   let above = false, clean = false; // drawn over the 3D view, and nothing on the canvas
+  let lens = { a: 1, d: 1, e: 0, f: 0 }; // how the last picture was zoomed
   let W = 0, H = 0, dpr = 1, look = null, cam = null, still = null, net = null, frame = null;
   const aimed = steadyAim();
   let tagSpot = null; // where the dot's numbers sit: left, right, under or over it
@@ -414,6 +415,7 @@ export function createFlat(canvas, tag, size = onPage) {
       c.scale(zoom, zoom);
       c.translate(-to[0], -to[1]);
     }
+    lens = c.getTransform();
     if (above) c.clearRect(0, 0, W, H);
     else c.drawImage(still, 0, 0, W, H);
     if (f.phase === "cup") return drawCup(f.at, f.drop);
@@ -440,6 +442,11 @@ export function createFlat(canvas, tag, size = onPage) {
     },
     get cam() { return cam; },
     get height() { return H; },
+    /** Where points of the ground are in the last picture, px from its top left corner. `through` is the camera of a 3D view. */
+    where(points, through = null) {
+      if (through) return points.map((p) => onGround({ ...through, ground: look.hole, W, H }, ...p, 0, 0.1).slice(0, 2));
+      return points.map((p) => { const [x, y] = onGround(cam, ...p, 0, 0.1); return [(x * lens.a + lens.e) / dpr, (y * lens.d + lens.f) / dpr]; });
+    },
     /** { hole, ball, cup, major, plain, tint, unit, night, rules, toward }. `unit` is "cups" or "inches", `rules` the row of greens.js for this hole, `night` the look of the 3D view on the famous 9th. `toward` cuts to the cup, looking that way. */
     show(next) {
       look = next;

@@ -21,12 +21,16 @@ function ladder(made) {
   return LADDER.slice(from, end + 1).map((ft, i) => `<li style="--i:${i}" class="${from + i < made ? "is-one" : "is-out"}"><b>${from + i < made ? "1" : "✕"}</b><span>${ft}′</span></li>`).join("");
 }
 
+/** A word over the board, such as why The Major is locked. */
+export const showRunNote = (html) => fill("run-note", html);
+
 /**
  * made: putts holed in a row. best: the most so far, this run included. isBest: this run set it. dare: the friend's run or null. open: today's nine has no score yet.
  * pull: the putt that missed, as theirs.js packs it, or "". green: the one the run ended on, for the picture.
  * state: what medals() takes, this run included. before: the best before the run.
  */
 export function showRun({ made, best, isBest, dare, seed, day, open, pull, green, state, before }) {
+  showRunNote("");
   $("run-made").textContent = String(made);
   $("run-unit").textContent = "in a row";
   $("run-best").textContent = isBest ? "New best!" : `Best: ${best}`;

@@ -101,7 +101,7 @@ async function run(size, makes, { keep = played, service = null } = {}) {
 async function doors() {
   const fresh = await site.visitor({ day: DAY, kept: memoryOf({ practiced: false }) });
   await fresh.open();
-  check("a new player has the tutorial", /Tutorial/.test(await fresh.text("#modes")) && !/Sudden/.test(await fresh.text("#modes")), await fresh.text("#modes"));
+  check("a new player has Sudden Death and the tutorial", /Sudden/.test(await fresh.text("#modes")) && await fresh.page.$eval("#learn", (a) => a.checkVisibility()), await fresh.text("#modes"));
   await fresh.open("?m=sudden&s=9999999&b=<b>&d=x");
   check("a bad link opens a plain run", /Miss and you're out\./.test(await fresh.text("#say")) && !(await fresh.text("#status")), [await fresh.text("#say"), await fresh.text("#status")]);
   check("a bad link, no errors", !fresh.errors.length, fresh.errors);

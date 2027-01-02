@@ -40,15 +40,16 @@
 .like small { display: block; font: 800 18px/1.3 var(--text); color: var(--pink); }
 .like h2 { font-size: min(var(--golfer), 250cqi / var(--letters)); line-height: .95; text-wrap: balance; }
 #like-how { margin-top: 6px; font-size: 17px; line-height: 1.3; }
-:is(#share, #run-again) { width: 100%; min-height: 64px; font: 400 32px/1 var(--display); }
-/* Two quiet buttons under the big one: the clip and the trophy room. */
+:is(#share, #run-again) { flex: 1; min-height: 64px; font: 400 32px/1 var(--display); }
+/* The trophy room stands beside the big button, so nobody scrolls for it. */
 .lead-row { display: flex; gap: 8px; }
-.lead-row > * { flex: 1 1 0; min-width: 0; min-height: 52px; padding-inline: 8px; font-size: 16px; }
+#clip { min-height: 52px; font-size: 18px; }
+@media (max-width: 620px), (max-height: 480px) { .lead-row [data-room] { width: 64px; padding-inline: 0; } .lead-row [data-room] span { display: none; } .lead-row [data-room] svg { width: 30px; height: 30px; } }
 
 /* Over the board: who won, and why a round does not count. */
 .strip { padding: 9px 16px 11px; border-radius: 8px; background: #fff; color: var(--ink); font-size: 32px; line-height: 1; }
 .strip.is-won { background: var(--pink); }
-#counted { font-size: 16px; line-height: 1.3; }
+:is(#counted, #run-note) { font-size: 16px; line-height: 1.3; }
 #groups { display: grid; gap: 8px; min-width: 0; }
 #groups .group { padding: 0; }
 .group > details { margin: 0; }
@@ -141,7 +142,7 @@
 #run-ladder { margin-top: 14px; }
 #run-ladder li { padding-block: 5px; }
 #run-ladder .is-out { background: #2a5a46; color: #fff; }
-#run-dare { min-height: 56px; font-size: 19px; }
+#run-dare { width: 100%; min-height: 56px; font-size: 19px; }
 
 /* ---------------------------------------------------------------- the reveal. reveal.js has the beats */
 

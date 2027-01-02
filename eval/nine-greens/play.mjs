@@ -131,7 +131,7 @@ for (const [day, feet] of [[OLD, 2], [NOW, 3]]) add(`the dashed ring stands ${fe
 add("the tutorial: offered to a new player, coaches after a miss, and is offered no more", async (is) => {
   const v = await site.visitor({ day: NOW, still: true, kept: memoryOf({ practiced: false }) });
   await v.open(q());
-  await v.press('#modes [data-mode="practice"]'); // one tap, on the first putt
+  await v.press("#learn"); // one tap, on the first putt
   await v.until(["aim"]);
   is(/^Putt 1/.test(await v.text("#sign")) && await v.page.$eval('#modes [data-mode="practice"]', (b) => b.getAttribute("aria-pressed")) === "true", `the button opens "${await v.text("#sign")}"`);
   const lesson = await v.text("#say");
@@ -188,7 +188,7 @@ add("after a round: each game with no score yet", async (is) => {
   await v.close();
   const w = await site.visitor({ day: NOW, still: true, kept: memoryOf({ practiced: false, list: [famous], rounds: { [`${NOW}:famous`]: rounds[`${NOW}:famous`] } }) });
   await w.open(q());
-  is(/Tutorial/.test(await w.text("#modes")) && !/Sudden/.test(await w.text("#modes")), `their row of games has "${await w.text("#modes")}"`);
+  is(/Sudden/.test(await w.text("#modes")) && await w.page.$eval("#learn", (a) => a.checkVisibility()), `their row of games has "${await w.text("#modes")}", and no way to the tutorial`);
   is.faults.push(...w.errors);
   await w.close();
 });

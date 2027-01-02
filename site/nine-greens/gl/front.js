@@ -214,6 +214,7 @@ export function withDepth(canvas, flat) {
   const view = {
     get cam() { return flat.cam; },
     get height() { return flat.height; },
+    where: (points) => flat.where(points, live ? deep.cam : null),
     /** True while the 3D view runs: the ball rolls on into the cup and nothing cuts. */
     get glides() { return live; },
     /** The 3D view while it runs. */

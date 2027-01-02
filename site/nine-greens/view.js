@@ -116,9 +116,6 @@ const surname = (name) => {
   const last = name.replace(/,? (Jr\.?|Sr\.?|I{2,3}|IV)$/, "").split(" ").pop();
   return UNCLEAR.includes(last) ? name : last;
 };
-/** What the golfer did beside what the player did. Every putt in famous.json went in. */
-export const beside = (row, putts) => `${surname(row.player)} holed it. ${putts === 1 ? "So did you" : `You took ${putts}`}.`;
-
 /** The tutorial: one thing to learn on each of its three putts. The first two run straight. The third, and any putt after a miss, aims at the ring that scene.js draws. */
 export function coach({ k, ground, ball, cup, rules = RULES[0] }) {
   const ft = Math.hypot(cup[0] - ball[0], cup[1] - ball[1]) / FT, rise = (height(ground, ...cup) - height(ground, ...ball)) / IN;
@@ -186,15 +183,15 @@ export function fix({ pace, aim, offIn }, times, slope = false) {
 /** The same over the next putt and after the hole. It says which putt it means, so it is no help with the one to come. */
 export const lastPutt = (fixed) => (fixed.startsWith("The slope") ? fixed : `Last putt: ${lower(fixed.replace("Hit it a ", "A "))}`);
 
-const heard = (text) => `<span class="sr-only">${text}</span> `;
+export const forEars = (text) => `<span class="sr-only">${text}</span> `;
 /** The line under a miss. The ear gets what the eye sees on the green. */
-export const afterMiss = ({ called, left, offGreen, fixed }) => `${heard(`${called.text}${/!$/.test(called.text) ? "" : "."} ${away(left)} away.`)}${offGreen ? "Off the green. You putt from the edge." : fixed ? lastPutt(fixed) : ""}`;
+export const afterMiss = ({ called, left, offGreen, fixed }) => `${forEars(`${called.text}${/!$/.test(called.text) ? "" : "."} ${away(left)} away.`)}${offGreen ? "Off the green. You putt from the edge." : fixed ? lastPutt(fixed) : ""}`;
 
 /** The line after a hole. `gimme` is how near one is given in feet, or 0 for a putt that was not. `explain` shows a new player why a putt was added. */
 export function afterHole({ mode, called, putts, gimme, fixed, last, explain = false }) {
   const rule = gimme ? `Gimme: inside ${gimme} feet, so we add one putt.` : "", words = [called.text, called.sub, count(putts, "putt")].map((s) => s && (/[.!]$/.test(s) ? s : `${s}.`)).filter(Boolean).join(" ");
-  if (mode === "practice" && last) return `${heard(`${words} ${rule}`)}Pull for distance, aim to the high side. That is the game.`;
-  return explain && rule ? `${heard(words)}${rule}` : `${heard(`${words} ${rule}`)}${fixed ? lastPutt(fixed) : ""}`;
+  if (mode === "practice" && last) return `${forEars(`${words} ${rule}`)}Pull for distance, aim to the high side. That is the game.`;
+  return explain && rule ? `${forEars(words)}${rule}` : `${forEars(`${words} ${rule}`)}${fixed ? lastPutt(fixed) : ""}`;
 }
 
 export const soFar = (scores) => ({ putts: String(sum(scores)), word: sum(scores) === 1 ? "putt" : "putts" });

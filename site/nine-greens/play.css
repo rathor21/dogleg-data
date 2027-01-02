@@ -30,7 +30,7 @@
 #card .joins-left { border-top-left-radius: 0; border-bottom-left-radius: 0; }
 #card .joins-right { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 #card .joins-right::after { content: ""; position: absolute; left: 100%; top: 0; bottom: 0; width: 4px; background: var(--red); }
-#card .is-new b { animation: pop .35s .1s backwards; }
+#card .is-new b { animation: call-pop .35s .1s backwards; }
 
 .stage { position: relative; align-self: stretch; min-height: var(--least); border-radius: 8px; overflow: hidden; background: #9fd4ea; }
 #land { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } /* the 3D green, behind the view that takes the pointer */
@@ -50,27 +50,28 @@
 
 /* The call when a ball stops. A miss is a small white tile. A good putt is red, and grows with data-tier. */
 .burst { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-#call { position: absolute; z-index: 1; left: 50%; top: 74%; translate: -50% -50%; display: grid; justify-items: center; gap: 5px; width: max-content; max-width: 94%; padding: 7px 20px 10px; border-radius: 6px; background: var(--tile); color: var(--ink); text-align: center; pointer-events: none; animation: pop .22s ease-out; }
+#call { position: absolute; z-index: 1; display: grid; justify-items: center; gap: 5px; width: max-content; max-width: 94%; padding: 7px 20px 10px; border-radius: 6px; background: var(--tile); color: var(--ink); text-align: center; pointer-events: none; animation: call-pop .22s ease-out; }
 #call[hidden] { display: none; }
+.makes-room:has(#call:not([hidden])) :is(#putt, #mini, #sound, #trophies) { visibility: hidden; } /* room-for.js found no other place for the call */
 #call b { font: 400 44px/1 var(--display); text-wrap: balance; }
 #call small { font-size: 17px; font-weight: 600; line-height: 1.2; }
 #call small:empty { display: none; }
-#call:not([data-tier="0"]) { background: var(--red); color: #fff; animation: pop .34s cubic-bezier(.3, 1.6, .5, 1); }
+#call:not([data-tier="0"]) { background: var(--red); color: #fff; animation: call-pop .34s cubic-bezier(.3, 1.6, .5, 1); }
 #call[data-tier="1"] b { font-size: 56px; }
 #call[data-tier="2"] b { font-size: 64px; }
 #call[data-tier="3"] b { font-size: 76px; }
 #call:is([data-tier="4"], [data-tier="5"]) b { font-size: 84px; }
-#call:is([data-tier="3"], [data-tier="4"], [data-tier="5"]) { box-shadow: 0 0 0 4px var(--tile), 0 0 0 9px var(--pink); animation: slam .55s cubic-bezier(.2, 1.4, .4, 1); }
-@keyframes pop { from { scale: .6; opacity: 0; } 60% { scale: 1.06; opacity: 1; } }
-@keyframes slam { from { scale: 2.1; opacity: 0; rotate: -7deg; } 45% { scale: .94; opacity: 1; rotate: 2deg; } 70% { scale: 1.05; rotate: -1deg; } }
+#call:is([data-tier="3"], [data-tier="4"], [data-tier="5"]) { box-shadow: 0 0 0 4px var(--tile), 0 0 0 9px var(--pink); animation: call-slam .55s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes call-pop { from { scale: .6; opacity: 0; } 60% { scale: 1.06; opacity: 1; } }
+@keyframes call-slam { from { scale: 2.1; opacity: 0; rotate: -7deg; } 45% { scale: .94; opacity: 1; rotate: 2deg; } 70% { scale: 1.05; rotate: -1deg; } }
 /* The way on sits on the green, where the thumb is, so no browser bar covers it and nobody scrolls to it. */
 #next { position: absolute; z-index: 1; left: 8px; right: 64px; bottom: 8px; min-height: 56px; max-width: 440px; margin-inline: auto; scroll-margin: 12px; }
-.stage:has(#next:not([hidden])) #call { top: min(74%, 100% - 132px); }
 @media (hover: none) and (pointer: coarse) { #next:focus-visible { outline: none; box-shadow: none; } } /* as on the view: the page moved the focus here, not the player */
 
 #mini { display: none; position: absolute; right: 8px; top: 8px; padding: 0; border: 3px solid var(--tile); border-radius: 6px; background: var(--tile); overflow: hidden; cursor: pointer; }
 #mini canvas { display: block; width: 78px; height: 74px; }
 #sound { position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 6px; background: var(--tile); color: var(--ink); cursor: pointer; }
+.game:has(.stage:is(:not([data-phase]), [data-phase="load"])) .act { visibility: hidden; } /* no putt yet to get a hint on or to set up */
 /* The trophy room is one tap away, across from the sound. It steps aside for the button to the next hole. */
 #trophies { position: absolute; left: 8px; bottom: 8px; display: flex; align-items: center; gap: 7px; min-height: 48px; padding: 0 12px 0 10px; border: 0; border-radius: 6px; background: var(--tile); color: var(--ink); font: 600 15px/1 var(--text); cursor: pointer; }
 #trophies svg { width: 24px; height: 24px; color: var(--g); }
@@ -80,12 +81,15 @@
 #sound[hidden], #sound-ask[hidden] { display: none; }
 #sound svg { width: 24px; height: 24px; }
 #sound[aria-pressed="true"] .off, #sound:not([aria-pressed="true"]) .on { display: none; }
-#sound-ask { position: absolute; z-index: 2; right: 8px; bottom: 68px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 6px; background: var(--pink); color: var(--gd); font: 800 16px/1 var(--text); cursor: pointer; animation: pop .25s .5s backwards; }
+#sound-ask { position: absolute; z-index: 2; right: 8px; bottom: 68px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 6px; background: var(--pink); color: var(--gd); font: 800 16px/1 var(--text); cursor: pointer; animation: call-pop .25s .5s backwards; }
 #sound-ask::after { content: ""; position: absolute; right: 16px; top: 100%; border: 8px solid transparent; border-top-color: var(--pink); border-bottom: 0; }
 
 /* Under the green: one line of words, the hint and the settings. */
 #say { align-self: center; font-size: 18px; font-weight: 600; line-height: 1.25; text-wrap: balance; }
-.is-fresh #say { grid-column: say-start / act-end; font: 400 34px/1 var(--display); }
+.is-fresh #say { font: 400 34px/1 var(--display); }
+/* A first visit has no hint and no settings yet, and on a phone no tutorial on the row of games. It stands here then. */
+#learn { display: none; place-items: center; min-height: 48px; padding: 0 14px; border: 2px solid #6f978a; border-radius: 6px; color: #fff; font-weight: 600; text-decoration: none; }
+@media (max-width: 620px), (max-height: 480px) { .is-fresh #learn { display: grid; } }
 .act { align-self: center; min-height: 48px; }
 #tools { display: flex; gap: 8px; }
 #tools[hidden] { display: none; }
@@ -101,7 +105,7 @@
 .credit a { color: inherit; }
 
 /* The settings, a sheet from the foot of the screen. */
-.set-box { width: min(100%, 460px); height: fit-content; max-height: 100dvh; margin: auto auto 0; padding: 18px 20px max(20px, env(safe-area-inset-bottom)); border-radius: 14px 14px 0 0; color: #fff; overflow: auto; animation: rise .2s ease-out; }
+.set-box { width: min(100%, 460px); height: fit-content; max-height: 100dvh; margin: auto auto 0; padding: 18px 20px max(20px, env(safe-area-inset-bottom)); border-radius: 14px 14px 0 0; color: #fff; overflow: auto; animation: sheet-up .2s ease-out; }
 .set-box[open] { grid-template-rows: none; gap: 0; }
 .set-box h2 { margin-bottom: 6px; font-size: 40px; color: #fff; }
 .set-box > :is(button, a):not(.btn) { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0; border: 0; border-bottom: 1px solid #2f6f57; background: none; color: #fff; font: 600 18px/1.2 var(--text); text-align: left; text-decoration: none; cursor: pointer; }
@@ -113,7 +117,7 @@
 .switch::before { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #b9cfc4; }
 [aria-pressed="true"] > .switch { border-color: var(--pink); background: var(--pink); }
 [aria-pressed="true"] > .switch::before { left: 23px; background: var(--gd); }
-@keyframes rise { from { translate: 0 40px; opacity: 0; } }
+@keyframes sheet-up { from { translate: 0 40px; opacity: 0; } }
 
 /* In play the answer is the putt to be hit, on a tile over the corner of the view. */
 .game:not(.is-over) #answer { position: relative; align-self: start; justify-self: start; pointer-events: none; }
@@ -195,6 +199,7 @@
   #trophies { gap: 5px; padding: 0 7px 0 6px; font-size: 14px; }
   #trophies svg { width: 20px; height: 20px; }
 }
+@media (max-width: 340px) { #trophies { gap: 3px; padding: 0 5px 0 4px; } }
 @media (max-width: 359px) {
   .tee b { font-size: 24px; }
   .tee .is-long { font-size: 20px; }
@@ -211,8 +216,6 @@
   #card b { font-size: 21px; }
   #putt b { font-size: 42px; }
   #mini canvas { width: 66px; height: 62px; }
-  .stage #call, .stage:has(#next:not([hidden])) #call { top: 24%; } /* over the cup, which a call under it would cover. The numbers of the putt make room */
-  .game:has(#call:not([hidden])) :is(#putt, #mini) { visibility: hidden; }
   #call { padding: 5px 16px 8px; }
   #call b { font-size: 38px; }
   #call[data-tier="1"] b { font-size: 46px; }
@@ -260,8 +263,6 @@
   #call[data-tier="3"] b { font-size: 54px; }
   #call:is([data-tier="4"], [data-tier="5"]) b { font-size: 60px; }
   #call small { font-size: 15px; }
-  .stage #call, .stage:has(#next:not([hidden])) #call { top: 24%; }
-  .game:has(#call:not([hidden])) :is(#putt, #mini) { visibility: hidden; }
   #next { min-height: 50px; }
   .tale { grid-area: view; padding: 8px 16px; gap: 5px; }
   .tale h2 { font-size: 44px; }

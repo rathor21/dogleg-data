@@ -3,7 +3,7 @@
 // An entry is { d: "20261230", m: "regular" | "major" | "famous", s: [1, 2, ...], h: 12 }. h is -10 to 30, 31 past that, null when unknown.
 // `sent: true` marks one the score service has.
 // `before` holds what the first release kept as totals only: { regular: { rounds, putts, best }, major, streak: { last, days, best } }.
-import { FT, LENGTHS, RULES, averageMiss, dayEntry, dayNumber, level, oneDecimal, tile as levelName } from "./greens.js";
+import { FT, RULES, averageMiss, dayEntry, dayNumber, level, oneDecimal, tile as levelName } from "./greens.js";
 
 export const HOLES = { regular: 9, major: 9, famous: 1 };
 const GAMES = { regular: "Today's nine", major: "The Major", famous: "Famous putt" };

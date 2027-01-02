@@ -119,8 +119,6 @@ html:has(.map-box[open]) { overflow: hidden; }
   .games button { min-height: 51px; padding-inline: 9px; }
 }
 
-@media (min-width: 621px) and (min-height: 481px) { #call { justify-self: start; } } /* nearer the middle of the green than of its row */
-
 /* A tablet: the maps side by side under the view. */
 @media (min-width: 621px) and (max-width: 860px) and (min-height: 481px) {
   .game.is-over .wrap { grid-template: "ask ask" "modes modes" "view view" "credit credit" / minmax(0, 1fr) minmax(0, 1fr); }

@@ -70,7 +70,7 @@ export function collectionPanel(list, calendar, famous) {
   const got = collections(list, calendar, famous);
   const half = ({ have, of }, title, kind, marks, rows, left = 0) => (of ? `<details class="fold find"><summary><span class="find-name">${title}</span> <span class="find-count"><b>${have}</b> of ${of}</span><span class="marks is-${kind}" aria-hidden="true">${marks.join("")}</span></summary>` +
     `<ul class="met">${rows.map(({ name, line = "", state }) => `<li><b>${esc(name)}</b>${line && `<span>${esc(line)}</span>`}<em>${state}</em></li>`).join("")}</ul>${left ? `<p class="to-come">${left}${rows.length ? " more" : ""} to come. We're not saying who.</p>` : ""}</details>` : "");
-  const { courses, famous: shots } = got, first = (xs, key) => xs.toSorted((a, b) => b[key] - a[key]);
+  const { courses, famous: shots } = got, first = (xs, key) => [...xs].sort((a, b) => b[key] - a[key]);
   return `<div class="finds">${half(courses, "Courses", "pins", first(courses.list, "played").map((c) => pin(c.played)), courses.list.map((c) => ({ name: c.name, state: c.played ? "Played" : "Not yet" })))}` +
     `${half(shots, "Famous putts", "cups", first(shots.list, "holed").map((p) => cup(p.holed)), shots.list.filter((p) => p.tried).map((p) => ({ name: `${p.player}, ${p.year}`, line: `${p.ft} ft at ${p.course}`, state: p.holed ? "Holed" : "Tried" })), shots.list.filter((p) => !p.tried).length)}</div>`;
 }

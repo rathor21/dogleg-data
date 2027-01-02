@@ -2,7 +2,7 @@
 // view.js writes the words, scene.js draws the view, rolling.js a putt on its way, maps.js the maps, board.js the sign and the card,
 // after.js the result, theirs.js a friend's putts, friends.js the groups, yours.js the trophy room. pull.js reads the player, memory.js remembers and service.js talks to the score service.
 import { tally } from "../assets/js/dd.js";
-import { FT, IN, breakIn, countRead, dayEntry, dayNumber, dotSpeed, gameRules, grade, height, roll, rulesFor, solve, stateFromUrl } from "./greens.js";
+import { FT, IN, RH, breakIn, countRead, dayEntry, dayNumber, dotSpeed, gameRules, grade, height, roll, rulesFor, solve, stateFromUrl } from "./greens.js";
 import { drawStops, revealResult, showField, showNext, showNote, showResult, tick } from "./after.js";
 import { golferFor } from "./album.js";
 import { showCard, showGames, showSign, showTale } from "./board.js";
@@ -16,6 +16,7 @@ import { drawMaps } from "./maps.js";
 import { KEY, MOST, freshRound, openMemory, rankOf } from "./memory.js";
 import { showOlder } from "./older.js";
 import { listen } from "./pull.js";
+import { roomFor } from "./room-for.js";
 import { endReveal } from "./reveal.js";
 import { HOLES, missFeet, newBest } from "./record.js";
 import { PACE_ZOOM, closest, watch } from "./rolling.js";
@@ -116,14 +117,14 @@ function enter(next) {
   if (next !== "aim") $("sound-ask").hidden = true;
 }
 /** The ball lies still: `fn` runs in `ms`, or sooner at a tap. */
-function soon(ms, fn) {
+function soon(ms, fn, { skips = true } = {}) {
   const turn = run, go = () => {
     clearTimeout(timer);
-    if (turn !== run || onward !== go) return;
+    if (turn !== run || (skips && onward !== go)) return;
     onward = null;
     fn();
   }, timer = setTimeout(go, ms);
-  onward = go;
+  onward = skips ? go : null;
   calm = performance.now() + 250;
 }
 /** What lay over the green goes: the call, the burst and the wait for the next putt. */
@@ -403,9 +404,10 @@ function settle(putt) {
   if (mode === "sudden") return settleRun(putt, fixed);
   const putts = down ? round.holes[k].n : strokes, run = down && putts === 1 ? streak() : 0, matched = run ? hole.famous : null, ends = matched && ninth();
   const called = V.call({ holed: r.holed, down, putts, ft: nine.lengths[k], run, short: stop.y < 0, left: r.holed ? Math.hypot(ball[0] - cup[0], ball[1] - cup[1]) : left, close, gimme, picked, famous: matched, day, k });
-  call(called);
   const rest = showEnd(putt, best && mode !== "major" ? best.path : null);
   if (run) sound.onePutt(still.matches ? 0.8 : 0, run);
+  $("next").hidden = !down; // the call makes room for it
+  call(called);
   hooked ||= run > 0;
   if (ends) finale.fireworks({ box: $("play"), flag: memory.tint().flag, hole });
   else celebrate(called.tier);
@@ -415,7 +417,6 @@ function settle(putt) {
     say(V.afterHole({ mode, called, putts, gimme, fixed, last, explain: newcomer() }));
     $("next").textContent = !last ? (mode === "practice" ? "Next lesson" : "Next hole") : mode === "practice" ? "Play today's nine" : mode === "famous" ? "See how you did" : "See my score";
     calm = performance.now() + TAP_MS;
-    $("next").hidden = false;
     $("next").focus({ preventScroll: true });
     $("next").scrollIntoView({ block: "nearest" });
     return;
@@ -425,7 +426,7 @@ function settle(putt) {
     ball = lie;
     address();
     if (mode === "major") return say(help());
-    help = mode === "practice" ? coach : () => V.lastPutt(fixed);
+    help = mode === "practice" ? coach : () => (fixed ? V.lastPutt(fixed) : "");
     say(help());
   });
 }
@@ -433,6 +434,7 @@ function settle(putt) {
 /** The picture of a putt that is over, and what it shows. One that dropped keeps the view into the cup. */
 function showEnd({ r, path }, good) {
   const rest = { phase, at: r.end, trail: path, right: good, holed: r.holed };
+  sight = inSight({ r, path });
   scene.draw(r.holed && !still.matches ? undefined : { ...rest, zoom: still.matches ? 1 : 1 + PACE_ZOOM, focus: r.end });
   return rest;
 }
@@ -481,8 +483,9 @@ function settleRun(putt, fixed) {
   card();
   const more = showTheirs(rest);
   if (r.holed) {
-    call({ text: Sudden.inRow(n), sub: best ? "Your best yet." : n === pro ? "Past a Tour pro." : "", tier: big ? 4 : Math.min(3, n) });
-    say("");
+    const called = { text: Sudden.inRow(n), sub: best ? "Your best yet." : n === pro ? "Past a Tour pro." : "", tier: big ? 4 : Math.min(3, n) };
+    call(called);
+    say(V.forEars(`${called.text}. ${called.sub}`));
     sound.onePutt(still.matches ? 0.8 : 0, n);
     hooked = true;
     celebrate(big ? 4 : 1);
@@ -499,7 +502,7 @@ function settleRun(putt, fixed) {
       k = round.holes.length;
       tee();
     }
-  });
+  }, { skips: !last }); // a tap never ends a run, since the second one would land on the board
 }
 
 /** The board of the run that has ended. */
@@ -574,7 +577,7 @@ function catchUp() {
   if (same) round = now;
   if (phase === "over") return score();
   if (!same) return void open(mode);
-  showStatus();
+  if (!round.strokes) showStatus(); // in the middle of a hole the row stays as it is, so the green does too
   tools();
 }
 
@@ -645,6 +648,23 @@ function call({ text, sub, tier }) {
   [big.textContent, small.textContent] = [text, sub];
   $("call").dataset.tier = tier;
   $("call").hidden = false;
+  placeCall();
+}
+let sight = []; // points of the ground that the call must leave in sight
+/** Puts the call where it hides neither the ball, the hole nor the end of the putt. Run it once the picture of the putt is drawn. */
+function placeCall() {
+  const word = $("call"), stage = $("play").getBoundingClientRect();
+  if (word.hidden || !stage.width) return;
+  const there = (ids) => ids.map($).filter((el) => el.checkVisibility()).map((el) => { const b = el.getBoundingClientRect(); return [b.left - stage.left, b.top - stage.top, b.right - stage.left, b.bottom - stage.top]; });
+  const { x, y, gives } = roomFor({ W: stage.width, H: stage.height, w: word.offsetWidth, h: word.offsetHeight, points: scene.where(sight), walls: there(["next"]), tiles: there(["putt", "mini", "sound", "trophies"]) });
+  word.style.left = `${x}px`;
+  word.style.top = `${y}px`;
+  $("game").classList.toggle("makes-room", gives);
+}
+/** What just happened, on the ground: the rim of the hole, the end of the putt and its last foot. */
+function inSight({ r, path }) {
+  const rim = Array.from({ length: 8 }, (_, i) => [cup[0] + RH * Math.cos(i * Math.PI / 4), cup[1] + RH * Math.sin(i * Math.PI / 4)]), [x, y] = r.end;
+  return [...rim, r.end, ...path.filter((p) => Math.hypot(p[0] - x, p[1] - y) < FT)];
 }
 
 function tools() {
@@ -682,7 +702,7 @@ $("modes").addEventListener("click", (e) => {
   if (!next || !calendar || (next === mode && phase !== "load")) return;
   if (next === "major" && !majorOpen()) {
     if (phase !== "over") return say(V.majorWhy(day === today));
-    return showNote(V.majorWhy(day === today));
+    return mode === "sudden" ? showRunNote(V.majorWhy(day === today)) : showNote(V.majorWhy(day === today));
   }
   open(next);
 });
@@ -694,14 +714,15 @@ $("view").addEventListener("pointerdown", () => { tapped = performance.now() > c
 $("view").addEventListener("click", () => {
   if (!tapped) return;
   tapped = false;
-  if (onward) return onward();
-  if (!shown("next")) return;
-  calm = performance.now() + 400;
-  $("next").click();
+  if (!onward && !shown("next")) return;
+  calm = performance.now() + 400; // the second tap of a pair does nothing
+  if (onward) onward();
+  else $("next").click();
 });
 $("view").addEventListener("keydown", (e) => {
   if (!onward || !["Enter", " "].includes(e.key) || performance.now() < calm) return;
   e.preventDefault();
+  calm = performance.now() + 400;
   onward();
 });
 $("next").addEventListener("click", () => {
@@ -792,7 +813,7 @@ wireRun({
   },
   today: () => playToday("regular"),
 });
-$("try-practice").addEventListener("click", (e) => {
+for (const a of document.querySelectorAll("[data-learn]")) a.addEventListener("click", (e) => {
   if (e.metaKey || e.ctrlKey || e.shiftKey) return;
   e.preventDefault();
   sheet.close();
@@ -850,7 +871,10 @@ wireForget(memory, () => {
 function resized() {
   if (phase === "load" || !round) return;
   if (phase === "over") return drawStops(round, memory.tint());
-  if (scene.resize()) drawMaps({ hole, ball, cup, tint: memory.tint() });
+  if (scene.resize()) {
+    drawMaps({ hole, ball, cup, tint: memory.tint() });
+    placeCall();
+  }
 }
 setInterval(() => { if (phase === "over" && shown("come-back")) tick({ calendar, rows, today, mode }); }, 20000);
 new ResizeObserver(resized).observe($("play"));

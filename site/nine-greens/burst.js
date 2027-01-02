@@ -1,5 +1,5 @@
 // The burst over the green when a putt drops: squares of paper on one canvas, bigger for a better putt. It plays over the words and takes no taps.
-export const BURST_MS = [0, 800, 1200, 1500, 1800]; // by tier, 1 for a short one-putt to 4 for a bomb
+const BURST_MS = [0, 800, 1200, 1500, 1800]; // by tier, 1 for a short one-putt to 4 for a bomb
 const MANY = [0, 22, 44, 70, 110], FAST = [0, 0.75, 0.95, 1.1, 1.25]; // pieces, and how hard they fly
 const CUP = [0.5, 0.57], FALL = 1.5; // where the cup is on the view as a ball drops, and the pull down, in views a second a second
 const PAPER = ["#fbfbf6", "#f6b3c6", "#c8141e", "#f3e7cd"]; // tile, azalea, red and sand, after the player's own flag
