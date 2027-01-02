@@ -1,6 +1,8 @@
 // The trophy room: the streak, the medals, the golfers, the collections and the stats, in a box over the game. And the way to delete it all.
+import { tally } from "../assets/js/dd.js";
 import { album, metIn } from "./album.js";
 import { medals, nextPrize } from "./medals.js";
+import { missLineOf, missPanel } from "./miss.js";
 import { monthPanel, nextTint, recordPanel, stats } from "./record.js";
 import { forgetScores, reachable } from "./service.js";
 import { albumPanel, collectionPanel, medalCard, medalPanel, streakPanel } from "./shelf.js";
@@ -21,13 +23,23 @@ export function openRoom(at = "") {
   if (!now || $("yours").open) return;
   draw();
   $("yours").showModal();
+  countMiss();
   $("yours").querySelector(".room").scrollTop = 0;
   if (at) $(at).scrollIntoView({ block: "center" });
+}
+
+let counted = false;
+/** A player who sees the line on their miss counts once a page load. Which line it is goes nowhere. */
+function countMiss() {
+  if (counted || !now || !$("yours").open || !$("stats-fold").open || now.memory.settings.leaveOut || !missLineOf(now.memory.list)) return;
+  counted = true;
+  tally("feature", "your-miss");
 }
 
 /** Each button for the room, the links to #yours, and the ways out. */
 export function wireRoom() {
   const room = $("yours");
+  $("stats-fold").addEventListener("toggle", countMiss);
   document.addEventListener("click", (e) => {
     const way = e.target.closest?.('[data-room], a[href="#yours"]');
     if (!way) return;
@@ -60,6 +72,7 @@ function draw() {
   fill("medal-panel", medalPanel(all, nextPrize({ medals: all, streak: s.streak, tint: nextTint(s) })));
   fill("album-panel", albumPanel(album(list, met), today));
   fill("collection-panel", collectionPanel(list, calendar, famous));
+  fill("miss-panel", missPanel(list, today));
   fill("record-panel", recordPanel(list, today, undefined, before, { sudden }));
   $("medal-panel").onclick = (e) => {
     const id = e.target.closest("[data-medal]")?.dataset.medal;

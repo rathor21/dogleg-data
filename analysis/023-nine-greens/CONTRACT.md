@@ -155,11 +155,15 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 **Proposed 2027-01-02, for the evaluator to accept or change**: Sudden Death, [SPEC_4.md](SPEC_4.md), under Sunny's order that the game comes first.
 
 - `?m=sudden` opens a run: putts of 3, 4, 5 feet and on to 30, no gimmes, no hint, and one miss ends it. `&d=`, `&s=` (1 to 999999) and `&b=` (1 to 28) together name a friend's run, and the same three deal the same putts in every browser. Any of them missing, out of range or from a day later than tomorrow gives a plain run.
-- A run is kept nowhere but as the longest one, `sudden` in the browser's memory. It sends nothing to the score service, and leaves the list, the rounds, the streak and today's nine as they were.
+- A run is kept nowhere but as the longest one, `sudden` in the browser's memory, and as today's run, `daily` (below). It sends nothing to the score service, and leaves the list, the rounds, the streak and today's nine as they were.
 - The average runs of real golfers are in `results/sudden.csv`, and the board calls them estimates and says that the game is easier than a real green.
 - The row of games has today's nine, the famous putt, The Major and Sudden Death for everyone. On a tablet or a laptop (wider than 620 px and taller than 480 px) it also has the tutorial, for a player with no finished round and no tutorial.
 - Proposed 2027-01-02 (conductor): on a phone the tutorial takes the place of The Major in that row while it is on, so the game in play is always the one marked.
 - Proposed 2027-01-02 (conductor): the sign shows every course name whole, at 14 px or more. In Sudden Death it has the course and the putts in a row, and the ladder under it shows which putt is up. A screen reader still hears "Putt 4".
+- Proposed 2027-01-02 (conductor, #319): **today's run**. The first run of Sudden Death on a day is the same in every browser: the day's greens, rules and seed, also from the page of an older nine. Each run after it is random. Before the first day it is the first day's.
+- Proposed 2027-01-02 (conductor, #319): the first try stands. Each putt counts at release, in `daily`: `d` the day the run began, `made` the putts holed, `out` whether it is over, `before` the longest run ahead of it. A reload or a change of game comes back to the same putt, and after a miss to another run. A second tab that is behind changes nothing. Past midnight a run goes on and stays under its day. "Delete my scores" takes it.
+- Proposed 2027-01-02 (conductor, #319): a friend's link opens first and leaves today's run waiting. A link to today's run is the exception: it plays today's run while that waits, and is a dare like any other after that.
+- Proposed 2027-01-02 (conductor, #319): the help line of the first putt says "Today's run." and nothing else in play does. Its board has the chip "Today's run", and after a friend's putts a link says "Play today's run" while it waits. The row of games says "Putt 4" when today's run is under way, "Today: 6" when it is over, and the best before that. No word of how a putt ends comes before the ball stops. The words to share begin "Today's Sudden Death: 6 in a row."
 - `/tally` takes `sudden start` and `sudden 1` to `sudden 9`. Until the counter's Worker is deployed again, it drops those and keeps the rest.
 - The checks: `site/nine-greens/tests/sudden.test.mjs` and `scripts/design/nine-greens-sudden-check.mjs`.
 
@@ -183,6 +187,17 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 
 - While the word shows, it covers neither the ball, the hole, the last foot of the putt, the button nor the help. It stays on the screen, and nothing moves when it goes.
 - The check: `scripts/design/nine-greens-word-check.mjs`.
+
+**Proposed 2027-01-02, for the evaluator to accept or change**: the trophy room knows your miss ([#320](https://github.com/rathor21/dogleg-data/issues/320)).
+
+- "Your stats" opens on one line and one picture: a green from above, the ball from the foot, an arrow to the downhill side on the right, and a red smudge where the missed first putts of the last 5 counted rounds of today's nine finished. Far ones are drawn nearer, so they stay on the green. No number stands in the panel but the 3 of the next point.
+- The line is "You leave it short.", "You hammer it.", "You miss low.", "You miss high." or "No pattern. Nice." Under 3 rounds it says "Play 3 rounds and we'll tell you your miss." with no smudge.
+- Over `miss-sim.mjs`, with 3 rounds and with 5, a player with no lean reads "No pattern. Nice." at least 95 times in 100, and one who is 15% short or hard, or half the break off, gets their own line at least 90 times.
+- "Closer than last week." shows when the first putts of the last 7 days finished a tenth closer than those of the 7 before, or more, with at least 3 rounds in each. One in the hole is no distance away. A worse week goes unsaid.
+- On the day a round that counts changes the line, the More fold of its result gives the new one, once. Nothing is stored for it.
+- An entry of today's nine in the browser's list may carry `f`, one item a hole: 0 for a first putt in the hole, else `[low, past]` in whole inches, 240 at most either way. `low` is plus on the side the ground falls to and 0 on a putt that does not break. `past` is minus for a putt that stopped short. An `f` that is damaged or does not fit the scores goes, and its round stays. A round begun before this release has none.
+- The score service gets what it got before, and "Delete my scores" takes all of it. `/tally` takes the feature `your-miss`, once a page load when the line shows, and never which line.
+- The checks: `site/nine-greens/tests/miss.test.mjs` and `node analysis/023-nine-greens/miss-sim.mjs`.
 
 **Accepted by the evaluator, 2027-01-01, asked for by Sunny**: more players should find and play the other games.
 
