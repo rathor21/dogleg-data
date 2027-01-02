@@ -2,10 +2,10 @@
 // both views draw it from the looks here. The heat holds from the aim to the end of the roll, so it never tells how the putt ends.
 import { DT } from "./greens.js";
 
-const STEPS = { usual: [2, 3, 4], sudden: [5, 8, 11] }; // one-putts in a row. Sudden Death is all one-putts, so there a run starts to count later
+const STEPS = { regular: [2, 3, 4], major: [2, 3, 4], sudden: [5, 8, 11] }; // one-putts in a row. Sudden Death is all one-putts, so there a run starts to count later. No other game heats the ball
 export const FIRE = 3;
 /** 0 for a cold ball, 1 for gold, 2 for red and gold, FIRE for one in flames. */
-export const heatOf = (run, mode) => (STEPS[mode] ?? STEPS.usual).filter((n) => run >= n).length;
+export const heatOf = (run, mode) => (STEPS[mode] ?? []).filter((n) => run >= n).length;
 
 const GOLD = "#ffc629", RED = "#c8141e", DARK = "#2e1a04";
 /** One line on the ground. `half` is half its width in meters, `least` the least of it in pixels, which is how wide the 2D view draws it. */

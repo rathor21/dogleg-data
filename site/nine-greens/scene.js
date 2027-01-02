@@ -70,6 +70,7 @@ export function createFlat(canvas, tag, size = onPage) {
   let above = false, clean = false; // drawn over the 3D view, and nothing on the canvas
   let lens = { a: 1, d: 1, e: 0, f: 0 }; // how the last picture was zoomed
   let W = 0, H = 0, dpr = 1, look = null, cam = null, still = null, net = null, frame = null;
+  let names = []; // the boxes of the names beside the balls of a match, in the last picture
   const aimed = steadyAim();
   let tagSpot = null; // where the dot's numbers sit: left, right, under or over it
   let stood = 0, passing = null, plan = null; // how far along the line the eye is, 0 at the ball, the ground it moves over, and the net on it
@@ -320,7 +321,7 @@ export function createFlat(canvas, tag, size = onPage) {
       c.lineTo(x, y - tall);
       c.stroke();
     }
-    c.fillStyle = look.tint.flag;
+    c.fillStyle = frame.flag ?? look.tint.flag;
     c.strokeStyle = DARK;
     c.lineWidth = 1.2;
     c.beginPath();
@@ -374,7 +375,7 @@ export function createFlat(canvas, tag, size = onPage) {
   }
 
   /** One friend's ball, or each ball of a match. */
-  const drawOthers = ({ theirs, at: mine }) => (Array.isArray(theirs) ? drawBalls(c, theirs, { where: (p) => onGround(cam, ...p), size: (depth) => BALL * cam.k / depth * 2, cup: look.cup, W, H }) : drawTheirs(theirs, mine));
+  const drawOthers = ({ theirs, at: mine }) => (Array.isArray(theirs) ? void (names = drawBalls(c, theirs, { where: (p) => onGround(cam, ...p), size: (depth) => BALL * cam.k / depth * 2, cup: look.cup, W, H })) : drawTheirs(theirs, mine));
 
   /** The friend's ball with its name beside it, on the side away from the player's own. One that went in is a ring around the hole. */
   function drawTheirs({ at, holed }, mine) {
@@ -465,12 +466,13 @@ export function createFlat(canvas, tag, size = onPage) {
   // ---------------------------------------------------------------- one frame
 
   /**
-   * f: { phase: "aim" | "roll" | "rest" | "cup", at, holed, aim, peek, lesson, grid, beat, walk, trail, upTo, right, zoom, focus, drop, theirs, others }
-   * `walk` is the camera stand() gave, while the player walks to the hole. Points are meters on the ground. The camera zooms by `zoom` toward `focus` and never moves its eye.
+   * f: { phase: "aim" | "roll" | "rest" | "cup", at, holed, aim, peek, lesson, grid, beat, walk, trail, upTo, right, zoom, focus, drop, theirs, others, flag }
+   * `flag` is a color for the flag in place of the tint's. `walk` is the camera stand() gave, while the player walks to the hole. Points are meters on the ground. The camera zooms by `zoom` toward `focus` and never moves its eye.
    */
   function draw(f = frame) {
     if (!cam || !f) return;
     frame = f;
+    names = [];
     const zoom = f.zoom ?? 1, cup = onGround(cam, ...look.cup, 0, 0.1);
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     clean = false;
@@ -514,6 +516,7 @@ export function createFlat(canvas, tag, size = onPage) {
     },
     get cam() { return cam; },
     get height() { return H; },
+    get names() { return names; },
     /** Where points of the ground are in the last picture, px from its top left corner. `through` is the camera of a 3D view. */
     where(points, through = null) {
       if (through) return points.map((p) => onGround({ ...through, ground: look.hole, W, H }, ...p, 0, 0.1).slice(0, 2));

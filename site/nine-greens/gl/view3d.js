@@ -336,15 +336,15 @@ export function createDeep({ canvas, anyKind, level: first }) {
   function render() {
     if (!ready || gl.isContextLost()) return;
     dirty = false;
-    const { cup, major } = look, { blades, shadows } = LEVELS[level], q = depth(cup[0], cup[1], spot.z), hasBall = placeBall(), falls = frame.phase === "cup";
+    const { cup, major } = look, { blades, shadows } = LEVELS[level], q = depth(...cup, spot.z), hasBall = placeBall(), falls = frame.phase === "cup";
     if (!hasBall) four("ball", 0, 0, -99, 0.01);
     else rollBall();
-    const gap = poleGap(cam, cup), shown = smooth((gap - 0.65) / 0.7);
+    const shown = smooth((poleGap(cam, cup) - 0.65) / 0.7);
     put("eye", cam.eye, cam.k);
     put("fwd", cam.f, W);
     put("rgt", cam.r, H);
     put("upw", cam.u, 0);
-    four("cup", cup[0], cup[1], spot.z, Math.max(RH, LEAST_CUP * q / cam.k));
+    four("cup", ...cup, spot.z, Math.max(RH, LEAST_CUP * q / cam.k));
     four("opt", blades, shadows, spot.slope, major ? 0 : 1);
     four("wind", home.r[0], home.r[1], 0, shown);
     slot.zen[3] = ratio;
@@ -389,7 +389,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
     gl.uniform1f(at.uIn, falls ? 1 : 0);
     paint(shapes.none, gl.TRIANGLE_STRIP, 4);
     if (falls) gl.disable(gl.DEPTH_TEST); // the ground has no hole in it: the patch only looks like one
-    const { ball } = slot, behind = hasBall && !falls && depth(ball[0], ball[1], ball[2]) > q;
+    const behind = hasBall && !falls && depth(...slot.ball) > q;
     if (behind) drawBall(0);
     if (shown > 0.01) drawFlag(q);
     if (hasBall && !behind) drawBall(+falls);
@@ -414,7 +414,7 @@ export function createDeep({ canvas, anyKind, level: first }) {
   function drawFlag(q) {
     const at = use("flag");
     gl.uniform3f(at.uSize, flag.tall, flag.wide, Math.max(0.0095, q / cam.k));
-    gl.uniform3fv(at.uTint, tint.flag);
+    gl.uniform3fv(at.uTint, frame.flag ? rgb(frame.flag) : tint.flag);
     paint(shapes.flag, gl.TRIANGLES, shapes.flagCount);
   }
   function drawBall(inside, c = tint.ball) {

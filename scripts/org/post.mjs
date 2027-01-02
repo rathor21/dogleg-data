@@ -108,6 +108,9 @@ export function rankPosts(tweets, now = Date.now()) {
 /** Some numbers move each week, so their entries carry the last day they hold. */
 export const isStale = (entry, now = Date.now()) => Boolean(entry.until) && new Date(now).toISOString().slice(0, 10) > entry.until;
 
+/** An entry made for one day goes out on that day in New York, and on no other. */
+export const isOffDay = (entry, now = Date.now()) => Boolean(entry.day) && new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(now) !== entry.day;
+
 export function readQueue() {
   return readFileSync(QUEUE, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line));
 }
@@ -120,6 +123,7 @@ function check(id, file) {
     const entry = readQueue().find((e) => e.id === id);
     if (!entry) throw new Error(`no queue entry ${id}`);
     problems = draftProblems(text, entry);
+    if (isOffDay(entry)) problems.push(`it is for ${entry.day} only; send another entry`);
     if (isStale(entry)) problems.push(`its numbers held until ${entry.until}; send another entry`);
   }
   console.log(problems.join("\n") || "ok");

@@ -2,6 +2,7 @@
 // match.js has the rules and the words, play.js rolls the putts. Nothing here touches the day's card, and nothing is sent.
 import { MOST_HERE, MOST_HOLES, PLAYERS, closeness, consolation, createMatch, dealMatch, endLine, holeCall, liveLine, names, puttCall, rolled, shareText, toBeat, turnOf } from "./match.js";
 import { createLive } from "./live.js";
+import { TINTS } from "./record.js";
 import { newSeed } from "./sudden.js";
 
 const $ = (id) => document.getElementById(id);
@@ -25,6 +26,8 @@ export function createMatchPage({ play, arrived, moved, ended }) {
     keep();
   }
   const row = (h) => match.state().rows[h];
+  /** A flag that says nobody: the game's own pink with one phone, and black in a live match, where Pink may play. */
+  const plain = () => TINTS.find((t) => t.key === (me === null ? "white" : "black")).flag;
   /** A strike from the server. The same one may come twice. One that lands while the greens load waits for them. */
   function put(seat, h, p, news = true) {
     if (strikes.some(([s, at]) => s === seat && at === h)) return;
@@ -154,13 +157,14 @@ export function createMatchPage({ play, arrived, moved, ended }) {
     puttCall,
     holeCall: (h) => holeCall(row(h), me),
     /** The balls of a hole that is over, for scene.js. */
-    balls: (h) => [...row(h).putts].filter(([, putt]) => putt).sort(([a], [b]) => (a === up) - (b === up)).map(([seat, { at, holed }]) => ({ at, holed, ...PLAYERS[seat] })),
+    balls: (h) => [...row(h).putts].filter(([, putt]) => putt).sort(([a], [b]) => (a === up) - (b === up)).map(([seat, { at, holed }]) => ({ at, holed, won: row(h).won.includes(seat), ...PLAYERS[seat] })),
     settle(h) {
       settled = h + 1;
       lit = row(h)?.won ?? [];
     },
-    /** The color of whoever won the hole, for the burst. */
-    cheer: (h) => PLAYERS[row(h).won[0] ?? up].ball,
+    /** The color of whoever won the hole, for the flag and the burst. When nobody won it alone, `plain`. */
+    cheer: (h) => (row(h).won.length === 1 ? PLAYERS[row(h).won[0]].ball : plain()),
+    get plain() { return plain(); },
     get over() { return match.state().over; },
     /** The slim row over the green, in place of the card: each player, their holes won, and whose turn it is. */
     row() {

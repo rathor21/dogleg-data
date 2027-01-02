@@ -91,7 +91,7 @@ const live = () => day === today && !examples[mode] && !free(); // a round count
 /** The rules the round began with, or the day's before its first stroke: the row, and what it says for this game. */
 const row = () => rulesFor(mode === "match" ? duel.day : day, round.rules);
 /** The colors of the ball and the flag: the player's own, or those of whoever putts next in a match. */
-const tint = () => (mode === "match" ? duel.tint() : memory.tint());
+const tint = () => (mode === "match" ? duel.tint() : hotTint(memory.tint(), heat));
 const rules = () => (mode === "sudden" || mode === "match" ? { ...gameRules(row(), mode), gimmeFt: 0 } : gameRules(row(), mode));
 const scoresOf = (r) => r.holes.map((h) => h.n);
 const sameRound = (a, b) => JSON.stringify([scoresOf(a), a.strokes, a.ball]) === JSON.stringify([scoresOf(b), b.strokes, b.ball]);
@@ -288,7 +288,7 @@ const coach = () => V.coach({ k, ground: hole, ball, cup, rules: row() });
 
 function address() {
   aim = peek = lesson = answer = null;
-  heat = round.strokes || mode === "practice" || mode === "famous" || mode === "match" ? 0 : heatOf(streak(), mode);
+  heat = round.strokes ? 0 : heatOf(streak(), mode);
   sound.hush();
   $("next").hidden = true;
   if (mode === "practice") {
@@ -312,7 +312,7 @@ function address() {
   redraw();
 }
 
-const maps = (now) => drawMaps({ hole, ball, cup, tint: hotTint(tint(), heat), bare: mode === "major" }, now); // The Major has no arrows on its first screen
+const maps = (now) => drawMaps({ hole, ball, cup, tint: tint(), bare: mode === "major" }, now); // The Major has no arrows on its first screen
 
 /** A player who has never putted sees the pull done once before they try it. */
 const teaches = () => newcomer() && mode !== "major" && !round.strokes && !round.holes.length && !(mode === "match" && duel.begun) && !shown("tale") && !scene.waits;
@@ -333,7 +333,7 @@ function demo(now) {
 }
 
 function look(toward = null) {
-  scene.show({ hole, ball, cup, major: mode === "major", plain: !set.colors, tint: hotTint(tint(), heat), heat, unit: set.aimIn, rules: rules(), night: mode === "regular" && Boolean(hole.famous), toward });
+  scene.show({ hole, ball, cup, major: mode === "major", plain: !set.colors, tint: tint(), heat, unit: set.aimIn, rules: rules(), night: mode === "regular" && Boolean(hole.famous), toward });
 }
 
 /** In play the arrows keep moving, and so does a player on a walk, so frames keep coming. Otherwise one frame for each change. */
@@ -686,15 +686,17 @@ function arrived() {
 
 /** Every ball of the hole where it lies, then whose hole it is, then the next one. */
 function settleHole() {
-  const turn = run, balls = duel.balls(k);
+  const turn = run, balls = duel.balls(k), { at, holed } = balls.at(-1) ?? { at: cup, holed: true }; // none when everybody was skipped
+  const picture = { phase, at, holed, theirs: balls, others: balls.slice(0, -1).filter((b) => !b.holed) };
   quit();
   look();
-  if (balls.length) scene.draw({ phase, at: balls.at(-1).at, holed: balls.at(-1).holed, theirs: balls, others: balls.slice(0, -1).filter((b) => !b.holed) });
+  scene.draw({ ...picture, flag: duel.plain });
   steady(() => setTimeout(() => {
     if (turn !== run) return;
     const called = duel.holeCall(k);
     duel.settle(k);
     sight = [cup, ...balls.map((b) => b.at)];
+    scene.draw({ ...picture, flag: duel.cheer(k) });
     call(called);
     card();
     say(V.forEars(`${called.text}. ${called.sub}`));
@@ -874,7 +876,8 @@ function placeCall() {
   const word = $("call"), stage = $("play").getBoundingClientRect();
   if (word.hidden || !stage.width) return;
   const there = (ids) => ids.map($).filter((el) => el.checkVisibility()).map((el) => { const b = el.getBoundingClientRect(); return [b.left - stage.left, b.top - stage.top, b.right - stage.left, b.bottom - stage.top]; });
-  const { x, y, gives } = roomFor({ W: stage.width, H: stage.height, w: word.offsetWidth, h: word.offsetHeight, points: scene.where(sight), walls: there(["next"]), tiles: there(["putt", "mini", "sound", "trophies"]) });
+  const names = (won) => scene.names.filter((n) => n.won === won).map((n) => n.at); // beside the balls of a match. The winner's name and ball come before all else
+  const { x, y, gives } = roomFor({ W: stage.width, H: stage.height, w: word.offsetWidth, h: word.offsetHeight, points: scene.where(sight), names: names(false), walls: [...there(["next"]), ...names(true)], tiles: there(["putt", "mini", "sound", "trophies"]) });
   word.style.left = `${x}px`;
   word.style.top = `${y}px`;
   $("game").classList.toggle("makes-room", gives);
