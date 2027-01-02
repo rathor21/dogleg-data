@@ -14,7 +14,7 @@ Nineteen putts on 13 courses. No report gives an exact spot for a ball or a hole
 
 ## Reported break against ours
 
-"Ours" is how far to the side of the hole the solved putt starts, measured at the middle of the hole. L to R means it starts left. The spots were chosen at Stimp 10. The game has run at Stimp 9 since 2026-12-31, so its putts break less, and the page prints the Stimp 9 numbers. Tour greens are faster than both, so a real putt on the same line breaks more than ours.
+"Ours" is how far to the side of the hole the solved putt starts, measured at the middle of the hole. L to R means it starts left. The spots were chosen at Stimp 10. The game has run at Stimp 9 since 2026-12-31, so its putts break less, and `placed` holds the Stimp 9 numbers. The page prints no break since 2027-01-02. Tour greens are faster than both, so a real putt on the same line breaks more than ours.
 
 | Putt | Reports say | Ours at Stimp 10, where the spots were chosen | Ours at Stimp 9, as played |
 |---|---|---|---|
