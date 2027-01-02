@@ -115,4 +115,6 @@ A reviewer who had never seen the game then played it. What came of that:
 - New medals and the streak stood below the fold. They are on the board now.
 - Fireworks also go up for a round as good as scratch, and for a run past a Tour pro.
 
-Left for Sunny: 23 of the golf YouTubers from the Internet Invitational are names a casual fan may not know, and a round of +4 to scratch gives one of those 13 to 23 times in 100 by the reviewer's count. Sunny asked to keep everyone from the Invitational, so they stay. The Major still makes a player hit a putt of a few inches, since it has no gimmes.
+Decided by Sunny, 2027-01-02: everyone from the Internet Invitational stays, the lesser-known ones too. Sixteen were put up for removal, and the answer was to keep them all. The headline on the home page names no player.
+
+Left for Sunny: The Major still makes a player hit a putt of a few inches, since it has no gimmes.

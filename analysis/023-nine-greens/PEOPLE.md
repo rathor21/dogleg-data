@@ -6,7 +6,7 @@ For `site/nine-greens/people.js`. First checked on 2026-12-30. On 2027-01-02 the
 
 **The test: would a typical American golf fan, or a typical American, know this name without the line under it?** If yes, they can come in. If you have to stop and think, the answer is no. A player at any level should be thrilled or amused, and never ask "who?"
 
-1. **Anyone from the Internet Invitational stays**, in either year. Golf fans watched it.
+1. **Anyone from the Internet Invitational stays**, in either year. Golf fans watched it. Sunny looked at a list of 16 to cut on 2027-01-02 and kept every one, so do not propose it again.
 2. **Golfers** need to be known to someone who watches only the majors. A good season or one win is not enough.
 3. **Everyone else** needs to be famous in America: quarterbacks, Hall of Famers, film and TV stars, comedians, pop stars. An Olympic medal, a big following in Britain or a golf channel with many subscribers does not count by itself.
 4. **Nobody whose name reads as a political statement, and nobody known for a serious crime.**
