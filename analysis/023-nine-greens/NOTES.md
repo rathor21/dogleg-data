@@ -161,3 +161,11 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 - Names are escaped on the page and limited by the service. The check has a service that sends HTML as a name.
 - Not built: playing a stranger, removing a member, a board that refreshes while it is on screen, messages when somebody plays. The chat does the last one.
 - Not verified: a real iPhone, the share sheet, and a link opened inside the browsers of iMessage, WhatsApp or Instagram. Those keep a memory of their own, so a player may be a stranger there until they join again.
+
+## Sudden Death, 2027-01-02
+
+- Sunny put the game first. After a nine, a famous putt and The Major a player had nothing to do until midnight, and players of other daily golf games ask for more play in their reviews.
+- **Moving the ball up a putt's own line** gave fair putts at every length with no new data. Random spots would have needed a check for each one.
+- Under simulated thumbs, putts from 3 to 12 feet fall from 99 to 43 of 100 for a regular player, so a foot at a time needed no tuning.
+- `free()` in `play.js` names the two games that leave nothing behind. A new one of that kind goes there.
+- Not verified: a real phone, and how often anybody comes back for it.

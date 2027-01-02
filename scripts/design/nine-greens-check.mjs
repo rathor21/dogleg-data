@@ -10,7 +10,7 @@
 import { openSite, siteText } from "./page-check.mjs";
 
 const SIZES = [[320, 640], [359, 641], [375, 553], [360, 640], [375, 667], [390, 664], [390, 844], [430, 932], [621, 900], [660, 900], [768, 1024], [820, 1180], [1024, 768], [1440, 900]];
-const GAMES = ["", "?r=212", "?r=121121141", "?m=famous", "?m=famous&r=2", "?m=major&r=2", "?m=major&r=222222222", "?m=practice"];
+const GAMES = ["", "?r=212", "?r=121121141", "?m=famous", "?m=famous&r=2", "?m=major&r=2", "?m=major&r=222222222", "?m=practice", "?m=sudden"];
 const site = await openSite();
 const { days } = JSON.parse(siteText("nine-greens/data/days.json"));
 const COURSES = [...new Map(days.map((d) => [d.course ?? "Saturday mix", d.date]).reverse())].map(([course, date]) => ({ course, date }));
@@ -85,9 +85,11 @@ await Promise.all(Object.entries(HEADINGS).map(async ([fonts, blocked]) => {
     await fresh.setViewport({ width, height: 844 });
     const { over, rows, past } = await fresh.evaluate(() => {
       const h1 = document.getElementById("question"), past = [];
-      const buttons = [...document.getElementById("modes").children], now = buttons.map((b) => [b.dataset.state, b.querySelector("span").textContent]);
-      for (const states of [[["done", "20 putts"], ["done", "3 putts"], ["done", "20 putts"], now[3]], now]) { // a finished day, then the page as it opened
-        buttons.forEach((b, i) => { [b.dataset.state, b.querySelector("span").textContent] = states[i]; });
+      const all = [...document.getElementById("modes").children], now = all.map((b) => [b.dataset.state, b.querySelector("span").textContent]), hidden = all.map((b) => b.hidden);
+      const finished = [["done", "20 putts"], ["done", "3 putts"], ["done", "20 putts"], now[3], ["play", "Best: 28"]];
+      for (const [states, last] of [[finished, "practice"], [finished, "sudden"], [now, null]]) { // a finished day with each of the two that share the last place, then the page as it opened
+        all.forEach((b, i) => { b.hidden = last && i > 2 ? b.dataset.mode !== last : hidden[i]; [b.dataset.state, b.querySelector("span").textContent] = states[i]; });
+        const buttons = all.filter((b) => !b.hidden);
         for (const b of buttons) for (const el of b.children) {
           const range = document.createRange(), edge = b.getBoundingClientRect();
           range.selectNodeContents(el);
@@ -104,7 +106,7 @@ await Promise.all(Object.entries(HEADINGS).map(async ([fonts, blocked]) => {
 }));
 
 // Held sideways, the source line sits beside the green, whole on the screen, in play after the first putt.
-const SIDEWAYS = [[667, 375], [740, 360], [844, 390], [932, 430]], PLAY = ["?r=2", "?m=famous", "?m=major&r=2", "?m=practice"];
+const SIDEWAYS = [[667, 375], [740, 360], [844, 390], [932, 430]], PLAY = ["?r=2", "?m=famous", "?m=major&r=2", "?m=practice", "?m=sudden"];
 await each(DAYS.flatMap((day) => PLAY.map((query) => ({ ...day, query }))), async ({ course, date, query }) => {
   const page = await site.open(`nine-greens/${query}`, 844, onDay(date));
   await page.waitForSelector("#length:not(:empty)");

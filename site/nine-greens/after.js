@@ -129,6 +129,7 @@ export function showNext({ memory, calendar, rows, mode, day, today, example, ne
   const all = Object.keys(GAMES).filter((m) => m !== "famous" || putt), todo = all.filter((m) => memory.done(today, m) === null), past = todo.length ? null : catchUp(memory, calendar, today);
   const links = next.map((m) => `<a href="${GAMES[m][1]}"${now ? ` data-mode="${m}"` : ""}><b>${GAMES[m][0]}</b><span>${about[m]}</span></a>`);
   if (past) links.push(`<a href="?d=${past.day}"><b>${V.pastNine(past.day, today)}</b><span>${past.course}, for fun</span></a>`);
+  if (now) links.push('<a href="?m=sudden" data-mode="sudden"><b>Sudden Death</b><span>Miss and you\'re out</span></a>'); // as often as the player likes, so it is always there
   const line = now ? V.keep(V.dayLine({ left: todo.length, of: all.length, opened: mode === "regular" && todo.includes("major"), putts: sum(all.map((m) => memory.done(today, m) ?? 0)) })) : "";
   const pips = now ? `<span class="pips" aria-hidden="true">${all.map((m) => `<i${todo.includes(m) ? "" : ' class="is-done"'}></i>`).join("")}</span>` : "";
   const html = (line && `<p>${pips}<span>${line}</span></p>`) + links.join("");

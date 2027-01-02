@@ -6,6 +6,7 @@ Run it again after any change to greens.py or to site/nine-greens/data/. It writ
   results/expected.csv    expected putts by mode, for handicaps 0 to 30 and the Tour
   results/levels.csv      the level for each number of putts, by mode and by how far the first putts missed, on the first rules
   results/levels_2.csv    the same on row 2 of RULES, and levels_3.csv on row 3
+  results/sudden.csv      putts in a row a real golfer holes from 3 feet on, a foot longer each time, for the Tour and handicaps 0 to 30
   results/count.csv       random putts on the shipped greens by the newest rules, holed by the count and holed aimed at the cup
   results/daily.csv       the same for the first putts on holes 1 to 8 of every regular nine, at the pace Practice teaches
   results/published.json  what the page prints for each browser scenario in eval/nine-greens/cases.json, on launch day
@@ -412,12 +413,22 @@ def published(calendar):
     return {"launch": launch, "scenarios": {c["id"]: show(c["url"], launch) for c in cases}, "extra": [show(*x) for x in extra]}
 
 
+def in_a_row(who):
+    """Sudden Death on real greens: the chance to reach each putt from 3 to 30 feet, added up. site/nine-greens/sudden.js has the same sum."""
+    reach, total = 1.0, 0.0
+    for ft in range(3, 31):
+        reach *= g.one_putt_pct(ft, who) / 100
+        total += reach
+    return total
+
+
 def main():
     with open(path("days")) as fh:
         calendar = json.load(fh)
     os.makedirs(RESULTS, exist_ok=True)
     os.makedirs(os.path.join(SITE, "tests"), exist_ok=True)
     write_csv("expected.csv", ("mode", "who", "putts"), [(m, w, f"{g.expected_putts(m, w):.4f}") for m in ("regular", "major") for w in WHO])
+    write_csv("sudden.csv", ("who", "in_a_row"), [(w, f"{in_a_row(w):.4f}") for w in WHO])
     for name, rules in (("levels.csv", g.RULES[0]), ("levels_2.csv", g.RULES[1]), ("levels_3.csv", g.RULES[2])):
         write_csv(name, ("mode", "putts", "miss_ft", "key", "number", "name"), level_rows(rules))
     write_json(os.path.join(RESULTS, "published.json"), published(calendar))

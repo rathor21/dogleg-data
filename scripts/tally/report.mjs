@@ -16,7 +16,7 @@ import { shift } from "../../workers/tally/src/questions.mjs";
 import { traffic } from "../org/traffic.mjs";
 
 const FEW = 30;
-const LAST_HOLE = { regular: 9, major: 9, famous: 1, practice: 3, past: 9, again: 9 };
+const LAST_HOLE = { regular: 9, major: 9, famous: 1, practice: 3, past: 9, again: 9, sudden: 9 };
 const HOLES = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 // ---------------------------------------------------------------- the page
@@ -40,7 +40,7 @@ export function format({ range, visits: [now], visitsBefore: [then], months, sou
     const starts = rounds[`${kind} start`] ?? 0, at = (hole) => rounds[`${kind} ${hole}`] ?? 0;
     if (!starts && !HOLES.some(at)) return [];
     const holes = HOLES.map((hole) => (hole > last ? "" : starts < FEW ? at(hole) : `${at(hole)} (${percent(at(hole), starts)})`));
-    return [[kind, starts, ...holes, rate(at(last), starts)]];
+    return [[kind, starts, ...holes, kind === "sudden" ? "" : rate(at(last), starts)]]; // a run of Sudden Death ends on a miss, so nobody finishes it
   });
 
   const retention = players.error ? `Player retention: not read. ${players.error}` : table(["All rounds up to the end date", "Players"], [
@@ -73,7 +73,7 @@ ${table(["Page", "Views", "Uses", "Uses per 100 views", "Shares"], pages.map((p)
 
 ## Where rounds stop
 
-Rounds that finished each hole. Percents are of the rounds started.
+Rounds that finished each hole. Percents are of the rounds started. For sudden, each column is a putt holed in a row.
 
 ${table(["Kind", "Start", ...HOLES, "Finished"], funnel)}
 

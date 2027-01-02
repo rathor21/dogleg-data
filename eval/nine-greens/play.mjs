@@ -156,7 +156,7 @@ add("the tutorial: offered to a new player, coaches after a miss, and is offered
 add("after a round: each game with no score yet", async (is) => {
   const nine = { d: NOW, m: "regular", s: [2, 2, 2, 2, 2, 2, 2, 2, 2], h: 20 }, famous = { d: NOW, m: "famous", s: [2], h: null };
   const rounds = { [`${NOW}:regular`]: roundOf("222222222", { rules: 2 }), [`${NOW}:famous`]: roundOf("2", { rules: 2 }) };
-  for (const [query, list, want] of [["", [nine], "famous,major"], ["", [nine, famous], "major"], ["?m=famous", [famous], "regular"], ["?m=famous", [nine, famous], "major"]]) {
+  for (const [query, list, want] of [["", [nine], "famous,major,sudden"], ["", [nine, famous], "major,sudden"], ["?m=famous", [famous], "regular,sudden"], ["?m=famous", [nine, famous], "major,sudden"]]) {
     const v = await site.visitor({ day: NOW, still: true, kept: memoryOf({ list, rounds: Object.fromEntries(list.map((e) => [`${NOW}:${e.m}`, rounds[`${NOW}:${e.m}`]])) }) });
     await v.open(q(query));
     const got = await v.page.evaluate(() => { const top = (e) => e.getBoundingClientRect().top, [share, again] = ["share", "again"].map((id) => document.getElementById(id)), links = [...document.querySelectorAll("#onward a")]; return { modes: links.map((a) => a.dataset.mode).join(), inOrder: links.every((a) => top(share) < top(a) && top(a) < top(again)), line: document.querySelector("#onward p").textContent }; });
@@ -181,21 +181,22 @@ add("after a round: each game with no score yet", async (is) => {
   const w = await site.visitor({ day: NOW, still: true, kept: memoryOf({ practiced: false, list: [famous], rounds: { [`${NOW}:famous`]: rounds[`${NOW}:famous`] } }) });
   await w.open(q());
   is(/tutorial/.test(await w.text("#first")), "no tutorial for a player who has only hit the famous putt");
+  is(/Tutorial/.test(await w.text("#modes")) && !/Sudden/.test(await w.text("#modes")), `their row of games has "${await w.text("#modes")}"`);
   is.faults.push(...w.errors);
   await w.close();
 });
 add("the row of games says how each stands, and a full day offers an older nine", async (is) => {
   const entry = { regular: { d: NOW, m: "regular", s: [2, 2, 2, 2, 2, 2, 2, 2, 2], h: 20 }, famous: { d: NOW, m: "famous", s: [1], h: null }, major: { d: NOW, m: "major", s: [3, 2, 2, 2, 2, 2, 2, 2, 2], h: 20 } };
   const kept = (...modes) => memoryOf({ list: modes.map((mode) => entry[mode]), rounds: Object.fromEntries(modes.map((mode) => [`${NOW}:${mode}`, roundOf(entry[mode].s.join(""), { rules: 2 })])) });
-  const row = (v) => v.page.$$eval("#modes button", (all) => all.map((b) => `${b.dataset.state} ${b.querySelector("span").textContent}`).join(", "));
-  for (const [modes, want] of [[[], "on Playing, play Play, locked Locked, play Learn"], [["regular"], "done 18 putts, play Play, play Play, play Learn"], [["regular", "famous", "major"], "done 18 putts, done 1 putt, done 19 putts, play Learn"]]) {
+  const row = (v) => v.page.$$eval("#modes button:not([hidden])", (all) => all.map((b) => `${b.dataset.state} ${b.querySelector("span").textContent}`).join(", "));
+  for (const [modes, want] of [[[], "on Playing, play Play, locked Locked, play Play"], [["regular"], "done 18 putts, play Play, play Play, play Play"], [["regular", "famous", "major"], "done 18 putts, done 1 putt, done 19 putts, play Play"]]) {
     const v = await site.visitor({ day: NOW, still: true, kept: kept(...modes) });
     await v.open(q());
     is(await row(v) === want, `after ${modes.join() || "nothing"}: "${await row(v)}", not "${want}"`);
     if (modes.length === 3) {
       is(/All 3 played today: 38 putts/.test(await v.text("#onward")), `a full day says "${await v.text("#onward")}"`);
       const past = await v.page.$$eval("#onward a", (all) => all.map((a) => a.getAttribute("href")).join());
-      is(past === `?d=${step(NOW, -1)}`, `a full day offers "${past}"`);
+      is(past === `?d=${step(NOW, -1)},?m=sudden`, `a full day offers "${past}"`);
       is(await v.page.$eval("#other-day", (e) => e.getClientRects().length) === 0, "the older nine is offered twice");
     }
     is.faults.push(...v.errors);
@@ -207,7 +208,7 @@ add("the row of games says how each stands, and a full day offers an older nine"
   while (me.card.length < 1) { const { down } = await me.putt(); await me.onward(down); }
   await v.press('#modes [data-mode="famous"]');
   await v.until(["aim"]);
-  is(await row(v) === "play Hole 2, on Playing, locked Locked, play Learn", `a nine left on hole 2 says "${await row(v)}"`);
+  is(await row(v) === "play Hole 2, on Playing, locked Locked, play Play", `a nine left on hole 2 says "${await row(v)}"`);
   is.faults.push(...me.faults, ...v.errors);
   await v.close();
 });
