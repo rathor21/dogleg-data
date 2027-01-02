@@ -26,7 +26,7 @@ Simulated players, whose thumbs are guesses: a first-timer averages about 2 in a
 
 ## The page
 
-- **The button** takes the tutorial's place on the row of games once the player has done the tutorial or finished a round, since five do not fit a phone. "Take the tutorial" stays in How to play.
+- **The button** is on the row of games for everyone, always (Sunny, 2027-01-02). Five do not fit a phone, so there the tutorial is the one left out: a new player gets "Take the tutorial" under the green, and it stays in How to play. Wider screens keep the tutorial on the row until the player has done it or finished a round.
 - **In play** the next putt comes by itself about a second after one drops. The card shows the lengths around the one in play.
 - **The board** comes by itself after a miss: the count in red, what went wrong, and "Go again" right under it. Then the player's best, a Tour pro and the reader's handicap, and the dare.
 - **After any round** Sudden Death is the last of the games on offer.

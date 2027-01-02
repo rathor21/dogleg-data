@@ -154,6 +154,7 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 - **Moving the ball up a putt's own line** gave fair putts at every length with no new data. Random spots would have needed a check for each one.
 - Under simulated thumbs, putts from 3 to 12 feet fall from 99 to 43 of 100 for a regular player, so a foot at a time needed no tuning.
 - `free()` in `play.js` names the two games that leave nothing behind. A new one of that kind goes there.
+- Sunny, the same day: Sudden Death was missing from the row. It shared the last place with the tutorial, and a browser with no finished round got the tutorial, so a new phone, a private window or cleared scores hid the game. It now has its own place, and a phone leaves the tutorial out. Measured with five buttons: names ran past their buttons at every width tried from 320 to 430 px.
 - Not verified: a real phone, and how often anybody comes back for it.
 
 ## No luck in a putt, 2027-01-02

@@ -187,9 +187,9 @@ function games() {
     const under = free(m) || examples[m] ? null : memory.round(day, m);
     return V.gameState({ mode: m, on: m === mode, best: m === "sudden" ? set.sudden : 0, putts: free(m) || examples[m] ? null : memory.done(day, m), holes: under?.holes.length, strokes: under?.strokes, locked: m === "major" && !majorOpen(), example: Boolean(examples[m]) });
   };
-  // Four buttons fit a phone. The tutorial gives its place to Sudden Death once it has done its work.
-  const taught = mode === "sudden" || (mode !== "practice" && (set.practiced || Boolean(memory.before) || memory.list.some((e) => e.m !== "famous"))); // one famous putt teaches too little, as in newcomer()
-  for (const b of $("modes").children) if (free(b.dataset.mode)) b.hidden = (b.dataset.mode === "sudden") !== taught;
+  // The tutorial leaves the row once it has done its work, and a phone never has room for it. One famous putt teaches too little, as in newcomer().
+  const taught = set.practiced || Boolean(memory.before) || memory.list.some((e) => e.m !== "famous");
+  $("modes").querySelector('[data-mode="practice"]').hidden = taught && mode !== "practice";
   showGames(Object.fromEntries([...$("modes").children].map((b) => [b.dataset.mode, state(b.dataset.mode)])));
 }
 

@@ -183,7 +183,7 @@ add("after a round: each game with no score yet", async (is) => {
   const w = await site.visitor({ day: NOW, still: true, kept: memoryOf({ practiced: false, list: [famous], rounds: { [`${NOW}:famous`]: rounds[`${NOW}:famous`] } }) });
   await w.open(q());
   is(/tutorial/.test(await w.text("#first")), "no tutorial for a player who has only hit the famous putt");
-  is(/Tutorial/.test(await w.text("#modes")) && !/Sudden/.test(await w.text("#modes")), `their row of games has "${await w.text("#modes")}"`);
+  is(/Sudden/.test(await w.text("#modes")), `their row of games has "${await w.text("#modes")}"`);
   is.faults.push(...w.errors);
   await w.close();
 });
