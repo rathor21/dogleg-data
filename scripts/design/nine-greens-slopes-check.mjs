@@ -7,7 +7,7 @@
 import { countArrows, FEWEST_ARROWS } from "../org/arrows.mjs";
 import { openSite, siteText } from "./page-check.mjs";
 
-const SIZES = [[320, 640], [359, 641], [375, 553], [375, 667], [390, 664], [390, 844], [430, 932], [667, 375], [844, 390], [768, 1024], [1440, 900]];
+const SIZES = [[320, 568], [320, 640], [359, 641], [375, 553], [375, 667], [390, 664], [390, 844], [430, 932], [667, 375], [844, 390], [768, 1024], [1440, 900]];
 const HOLES = 9, KEPT = { practiced: true };
 const site = await openSite(), { days } = JSON.parse(siteText("nine-greens/data/days.json"));
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -37,12 +37,14 @@ await Promise.all([0, 1, 2].map(async (lane) => {
       const say = (what) => site.problems.push(`${width} x ${height}, hole ${n}: ${what}`);
       const seen = await page.evaluate(async () => {
         const el = (id) => document.getElementById(id), view = el("view").getBoundingClientRect(), { FT } = await import("./greens.js");
-        const shown = ["putt", "speed", "walk", "mini", "sound"].filter((id) => el(id).checkVisibility({ visibilityProperty: true })).map((id) => ({ id, r: el(id).getBoundingClientRect() }));
+        const shown = ["putt", "speed", "walk", "mini", "sound", "trophies"].filter((id) => el(id).checkVisibility({ visibilityProperty: true })).map((id) => ({ id, r: el(id).getBoundingClientRect() }));
         const hits = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom, touch = [];
         shown.forEach((a, i) => { for (const b of shown.slice(i + 1)) if (hits(a.r, b.r)) touch.push(`${a.id} on ${b.id}`); });
         const walk = el("walk").getBoundingClientRect(), gauge = el("climb");
-        return { touch, pole: el("putt").getBoundingClientRect().right - (view.left + view.width / 2), ft: parseFloat(el("length").textContent), rise: el("rise").textContent, gauge: gauge.hidden ? 0 : gauge.querySelectorAll("[stroke]").length, wide: gauge.hidden ? null : gauge.querySelector("svg").getBoundingClientRect().width, word: gauge.textContent, walk: el("walk").hidden ? null : [walk.width, walk.height], FT };
+        return { touch, pole: el("putt").getBoundingClientRect().right - (view.left + view.width / 2), ft: parseFloat(el("length").textContent), rise: el("rise").textContent, gauge: gauge.hidden ? 0 : gauge.querySelectorAll("[stroke]").length, wide: gauge.hidden ? null : gauge.querySelector("svg").getBoundingClientRect().width, word: gauge.textContent, walk: el("walk").hidden ? null : [walk.width, walk.height], FT, out: shown.filter(({ r }) => r.left < view.left || r.right > view.right || r.top < view.top || r.bottom > view.bottom).map(({ id }) => id), ball: [...shown].filter(({ id, r }) => id !== "putt" && r.bottom > view.top + view.height * 0.6 && r.left < view.left + view.width / 2 + 10 && r.right > view.left + view.width / 2 - 10).map(({ id }) => id) };
       });
+      for (const id of seen.out) say(`${id} leaves the green`);
+      for (const id of seen.ball) say(`${id} lies over the ball`);
       for (const what of seen.touch) say(what);
       if (seen.pole > -2) say(`the tile ends ${Math.round(seen.pole)} px past the flagpole`);
       if (/hill/.test(seen.rise) !== seen.gauge > 0 || (seen.gauge && (!seen.word || seen.wide < 40))) say(`"${seen.rise}" has a gauge of ${seen.gauge} arrows, "${seen.word}", ${seen.wide} px wide`);

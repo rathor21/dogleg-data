@@ -10,6 +10,7 @@
 // <!-- prerender:end --> in each page. On the first run it inserts the markers: after </main>
 // on the three tools whose <main> starts hidden (a hidden element drops out of many text
 // extractors). It also sets an "abstract" on the page's WebPage JSON-LD node.
+// A page may have no section: Nine Greens has none, since its folds hold the same tables.
 // Rerunning with unchanged models leaves every file byte for byte the same.
 //
 // A page on the new design (dd.css) uses answersSection() for its section and can add slots: see writeSlots().
@@ -72,7 +73,6 @@ import { pageView as shuffleView } from "../../site/practice-shuffler/view.js";
 import { words as shuffleWords } from "../../site/practice-shuffler/words.js";
 import * as Nine from "../../site/nine-greens/greens.js";
 import * as NineView from "../../site/nine-greens/view.js";
-import { PEOPLE as NineGolfers } from "../../site/nine-greens/people.js";
 import { fileList } from "./game-files.mjs";
 import { createTeeShot, dataIn as teeShotData } from "../../site/tee-shot-distance/teeshot.js";
 import { DEFAULTS as TEE_SHOT_START, createView as createTeeShotView } from "../../site/tee-shot-distance/view.js";
@@ -1029,9 +1029,8 @@ function nineGreens() {
   const daily = results("daily.csv"), inAll = (key) => daily.reduce((n, r) => n + Number(r[key]), 0);
   // Each course once, from the files the game loads. The famous putts bring theirs.
   const calendar = readJson("nine-greens/data/days.json").days, famous = readJson("nine-greens/data/famous.json").putts;
-  const flown = new Map(famous.map((p) => [p.id, readJson(`nine-greens/data/famous-${p.id}.json`).surveys[0]]));
   const files = [...new Set(calendar.flatMap((d) => [d.regular, d.major]))];
-  const surveys = new Map([...flown.values(), ...files.flatMap((f) => readJson(`nine-greens/data/${f}.json`).surveys)].map((s) => [s.course, s]));
+  const surveys = new Map([...famous.map((p) => `famous-${p.id}`), ...files].flatMap((f) => readJson(`nine-greens/data/${f}.json`).surveys).map((s) => [s.course, s]));
   // The levels on the page are the ones export.py wrote.
   const today = Nine.RULES.at(-1);
   for (const [name, rules] of ["levels.csv", "levels_2.csv", "levels_3.csv"].map((name, i) => [name, Nine.RULES[i]])) for (const r of results(name)) {
@@ -1044,27 +1043,14 @@ function nineGreens() {
   const answer =
     `Putt nine real greens in Nine Greens, a free daily game, and your round gets a handicap. Add your putts to your average miss in feet: ${scratch} is a scratch golfer, 20 is a 15 handicap and 25 is a 30 handicap. ` +
     `From eight of those distances and a 6-footer, a real 15 handicap takes about ${putts("regular", 15)} putts, a scratch golfer ${putts("regular", 0)}, a 30 handicap ${putts("regular", 30)} and a Tour pro ${putts("regular", "tour")}, estimates from Arccos averages and PGA Tour shot data.`;
-  const section = answersSection({
-    title: NineView.QUESTION,
-    lead: answer,
-    tables: [{
-      id: "answers-cap", long: true, title: "The levels in Nine Greens", caption: "Putts on nine greens plus the average miss in feet, beside the putts real golfers of that level take from eight of those distances and a 6-footer. A plus handicap is better than 0. The last column is an estimate.",
-      html: NineView.levelTable(),
-    }, {
-      id: "answers-hcp-cap", long: true, title: "How many putts real golfers take, by handicap",
-      caption: `Every number is an estimate, for first putts of ${Nine.LENGTHS.regular.slice(0, -1).join(", ")} and ${Nine.LENGTHS.regular.at(-1)} feet. The Major has longer putts.`,
-      html: NineView.byHandicap(),
-    }],
-    source: `Estimates from Arccos averages and PGA Tour shot data. No source gives long three-putts past a 15 handicap, so the figures for 16 to 30 are likely low. <a href="#sources">Where the numbers come from</a> has every source and the limits. Play today's nine <a href="#main">in the game above</a>.`,
-  });
   const slots = {
     levels: NineView.levelTable(), gap: Nine.oneDecimal(Nine.expectedPutts("regular", 30) - Nine.expectedPutts("regular", 15)), "by-handicap": NineView.byHandicap(), "by-length": NineView.byLength(), count: NineView.countTable(count), "count-n": n0(tried),
     "daily-n": n0(inAll("putts")), "daily-count": n0(inAll("count_holed")), "daily-straight": n0(inAll("straight_holed")),
     surveys: NineView.surveyTable([...surveys.values()].sort((a, b) => a.course.localeCompare(b.course))),
-    golfers: NineView.golferTable(NineGolfers), "famous-putts": NineView.famousList(famous, new Map([...flown].map(([id, s]) => [id, s.flown]))),
   };
   slots.files = fileList(SITE);
-  return { file: "nine-greens/index.html", section, slots, answer, anchor: afterMain };
+  // No section: the folds hold the tables. Nor does a slot list the golfers or the famous putts, since finding out is the game.
+  return { file: "nine-greens/index.html", slots, answer };
 }
 
 // ---------------------------------------------------------------- page writing
@@ -1076,11 +1062,15 @@ function afterMain(html) {
   return i + "</main>\n".length;
 }
 
-function writeBlock(html, block, anchor) {
+// A page with no section gets no block, and loses one it had.
+function writeBlock(html, section, anchor) {
+  const block = section && `${START}\n${NOTE}\n${section}\n${END}`;
   const s = html.indexOf(START);
   const e = html.indexOf(END);
+  if (!block && s >= 0 && e > s) return html.slice(0, s - 1) + html.slice(e + END.length + 1); // with the line breaks the first run put around it
   if (s >= 0 && e > s) return html.slice(0, s) + block + html.slice(e + END.length);
   if (s >= 0 || e >= 0) throw new Error("only one prerender marker found");
+  if (!block) return html;
   const at = anchor(html);
   return html.slice(0, at) + "\n" + block + "\n" + html.slice(at);
 }
@@ -1128,11 +1118,10 @@ pages.push(smashFactor(model), teeHeight(model));
 for (const p of pages) {
   const code = strip([p.section, p.answer, ...Object.values(p.slots ?? {})].join(" ")).match(/.{0,60}\b(NaN|undefined|Infinity)\b.{0,20}/);
   if (code) throw new Error(`${p.file}: a code value in generated text: ${code[0]}`);
-  if (/\u2014/.test(p.section + Object.values(p.slots ?? {}).join(""))) throw new Error(`${p.file}: em dash in generated text`);
+  if (/\u2014/.test([p.section, ...Object.values(p.slots ?? {})].join(""))) throw new Error(`${p.file}: em dash in generated text`);
   const path = join(SITE, p.file);
   const before = readFileSync(path, "utf8");
-  const block = `${START}\n${NOTE}\n${p.section}\n${END}`;
-  let html = writeSlots(writeBlock(before, block, p.anchor), p.slots);
+  let html = writeSlots(writeBlock(before, p.section, p.anchor), p.slots);
   const ab = writeAbstract(html, strip(p.answer));
   html = ab.html;
   if (html !== before) writeFileSync(path, html);

@@ -18,7 +18,7 @@ export function createWalk({ button, view, still, length, redraw, changed }) {
     const back = on && to > 0;
     button.classList.toggle("is-back", back);
     button.querySelector(".long").textContent = back ? "Back to the ball" : "Walk to the hole";
-    button.querySelector(".short").textContent = back ? "To the ball" : "To the hole";
+    button.querySelector(".short").textContent = back ? "To\u00a0the ball" : "To\u00a0the hole";
   }
   function go(next) {
     const starts = !on;

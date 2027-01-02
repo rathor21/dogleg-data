@@ -1,6 +1,6 @@
 // Nine Greens: the round. Holds what is being played, moves it from putt to putt and tells the other files what to show.
 // view.js writes the words, scene.js draws the view, rolling.js a putt on its way, maps.js the maps, board.js the sign and the card,
-// after.js the result, friends.js the groups, yours.js the record. pull.js reads the player, memory.js remembers and service.js talks to the score service.
+// after.js the result, friends.js the groups, yours.js the trophy room. pull.js reads the player, memory.js remembers and service.js talks to the score service.
 import { tally } from "../assets/js/dd.js";
 import { FT, breakIn, countRead, dayEntry, dayNumber, dotSpeed, gameRules, grade, roll, rulesFor, solve, stateFromUrl } from "./greens.js";
 import { drawStops, showField, showNext, showResult, tick } from "./after.js";
@@ -25,7 +25,7 @@ import * as Sudden from "./sudden.js";
 import { duelIntro } from "./versus.js";
 import * as V from "./view.js";
 import { WALK_FROM, createWalk } from "./walk.js";
-import { forget, showYours, wireForget } from "./yours.js";
+import { forget, openRoom, showYours, wireForget, wireRoom } from "./yours.js";
 
 const $ = (id) => document.getElementById(id);
 const still = matchMedia("(prefers-reduced-motion: reduce)"), mouse = matchMedia("(pointer: fine)");
@@ -398,7 +398,10 @@ const made = () => round.holes.filter((h) => h.holed).length;
 function settleRun({ r, path, left, ft, stop, side, last, said, best }) {
   const turn = run, n = made(), pro = Math.ceil(Sudden.inARow("tour")), big = r.holed && (n === pro || n % 5 === 0 || (longest > 0 && n === longest + 1));
   scene.draw(r.holed && !still.matches ? undefined : { phase, at: r.end, trail: path, right: best?.path ?? null, holed: r.holed, zoom: still.matches ? 1 : 1 + PACE_ZOOM, focus: r.end });
-  if (n > set.sudden) memory.set({ sudden: n }); // at once, so closing the page does not lose it
+  if (n > set.sudden) { // at once, so closing the page does not lose it
+    memory.set({ sudden: n });
+    yours();
+  }
   card();
   if (r.holed) {
     const extra = longest > 0 && n === longest + 1 ? "Your best yet" : n === pro ? "Past a Tour pro" : "";
@@ -496,7 +499,7 @@ function catchUp() {
   tools();
 }
 
-/** What hangs on the list of rounds: the band under the game, the colors, the older nines and The Major. */
+/** What hangs on the list of rounds: the trophy room, the colors, the older nines and The Major. */
 function yours() {
   showYours(memory, { calendar, famous, today });
   showTints(memory);
@@ -729,6 +732,7 @@ for (const box of switches) box.addEventListener("change", () => {
   catchUp();
   sendWaiting();
 });
+wireRoom();
 wireForget(memory, () => {
   asked.clear();
   catchUp();
@@ -807,7 +811,7 @@ async function begin() {
   const notice = ahead ? V.notOpen(start.m) : astray ? V.noSuchDay(start.m) : locked ? V.majorWhy(day === today) : sudden ? "" : gone ? "The famous putt did not load. Here is today's nine."
     : left && !finished(left, start.m) ? V.leftOver(start.m, yesterday) : "";
   await open(sudden ? "sudden" : first, { notice });
-  if (location.hash === "#yours" && shown("yours")) $("yours").scrollIntoView(); // the link from the home page: this band was not there for the browser's own jump
+  if (location.hash === "#yours") openRoom(); // the link from the home page
   sendWaiting();
 }
 begin();

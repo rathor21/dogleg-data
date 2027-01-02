@@ -7,6 +7,7 @@ import { test } from "node:test";
 
 import { behindBall, canSee, onGround, onTheWay } from "../camera.js";
 import { FT, IN, decodeNine, height } from "../greens.js";
+import { createFiller } from "../passing.js";
 import { squareArrows } from "../scene.js";
 import { ARROW, GROUND, MOST_ARROWS, climb, stepOf } from "../slopes.js";
 import { STEEP, puttWords, sideWords } from "../view.js";
@@ -75,6 +76,38 @@ test("the squares keep their arrows on the way", () => {
       if (a) a.mid.forEach((v, i) => assert.ok(Math.abs(v - b.mid[i]) < 1e-9));
     }
   }
+});
+
+test("a hump hides the same spots as a walk over the whole line of sight", () => {
+  let hidden = 0, all = 0;
+  for (const { hole, ball, cup } of putts.slice(0, 200)) for (const s of [0, 0.5, 1]) {
+    const cam = onTheWay(hole, ball, cup, s, 350, 260), { eye } = cam;
+    for (let k = 0; k < 40; k++) {
+      const x = cup[0] + 9 * Math.cos(k), y = cup[1] + 9 * Math.sin(k), z = height(hole, x, y) * 2.5 + 0.05, steps = Math.min(60, Math.ceil(Math.hypot(x - eye[0], y - eye[1]) / 0.4));
+      let clear = true;
+      for (let n = 1; n < steps && clear; n++) { const t = n / steps; clear = height(hole, x + (eye[0] - x) * t, y + (eye[1] - y) * t) * 2.5 <= z + (eye[2] - z) * t; }
+      assert.equal(canSee(cam, x, y), clear);
+      all++;
+      if (!clear) hidden++;
+    }
+  }
+  assert.ok(hidden > all / 100, "nothing was hidden, so nothing was tested");
+});
+
+test("the filler covers each pixel of a strip of shapes once, and stays in the picture", () => {
+  const { pixels, xs, ys, shape, oval } = createFiller(40, 30), put = (spots, color) => { spots.forEach(([x, y], k) => { xs[k] = x; ys[k] = y; }); shape(spots.length, color); };
+  put([[3.2, 4.1], [20.7, 6.3], [18.4, 21.9], [5.1, 19.2]], 1);
+  put([[20.7, 6.3], [36.9, 3.3], [33.3, 25.8], [18.4, 21.9]], 2); // shares a side with the first
+  const at = (x, y) => pixels[y * 40 + x];
+  for (let y = 9; y < 18; y++) { const row = Array.from({ length: 24 }, (_, k) => at(k + 7, y)); assert.ok(!row.includes(0), `a gap in row ${y}: ${row}`); }
+  assert.deepEqual([at(1, 10), at(10, 10), at(28, 10), at(39, 10)], [0, 1, 2, 0]);
+  put([[-50, -50], [90, -50], [90, 90], [-50, 90]], 3);
+  assert.ok(pixels.every((p) => p === 3));
+  pixels.fill(0);
+  oval(20, 15, 8, 5, 4);
+  const n = pixels.filter((p) => p === 4).length;
+  assert.ok(Math.abs(n - Math.PI * 40) < 8, `${n} pixels`);
+  oval(0, 0, 90, 90, 5);
 });
 
 test("steps are the arrows a player counts", () => assert.deepEqual([0, 0.49, 0.5, 1.49, 1.5, 2.5, 3.5, 9].map(stepOf), [0, 0, 1, 1, 2, 3, 4, 4]));

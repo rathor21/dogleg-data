@@ -65,12 +65,19 @@ export function project(cam, x, y, z, floor = 0) {
 /** A point on the ground, `lift` meters above it on screen. */
 export const onGround = (cam, x, y, lift = 0, floor = 0) => project(cam, x, y, height(cam.ground, x, y) * STEEPER + lift, floor);
 
-/** Can the eye see this spot, or does a hump hide it? Walks the line of sight over the ground. */
+const tops = new WeakMap(); // a ground's heights to the highest of them, as drawn
+function topOf({ z_mm }) {
+  if (!tops.has(z_mm)) tops.set(z_mm, z_mm.reduce((a, b) => Math.max(a, b), -Infinity) / 1000 * STEEPER);
+  return tops.get(z_mm);
+}
+
+/** Can the eye see this spot, or does a hump hide it? Walks the line of sight over the ground, as far as there is ground that high. */
 export function canSee(cam, x, y) {
-  const { eye, ground } = cam, z = height(ground, x, y) * STEEPER + 0.05;
+  const { eye, ground } = cam, z = height(ground, x, y) * STEEPER + 0.05, top = topOf(ground);
   const steps = Math.min(60, Math.ceil(Math.hypot(x - eye[0], y - eye[1]) / 0.4));
   for (let n = 1; n < steps; n++) {
     const t = n / steps;
+    if (eye[2] > z && z + (eye[2] - z) * t > top) return true;
     if (height(ground, x + (eye[0] - x) * t, y + (eye[1] - y) * t) * STEEPER > z + (eye[2] - z) * t) return false;
   }
   return true;

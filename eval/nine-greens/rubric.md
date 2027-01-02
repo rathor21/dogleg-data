@@ -10,7 +10,7 @@ The game asks "What handicap do you putt like?" The player putts nine real green
 - **After a round.** The answer is the red tile with the level and the line that says it in words. The picture shows where the first putts stopped.
 - **Inputs that matter:** the game (Today's nine, Famous putt, The Major, Tutorial; a phone under 360 px drops "putt"). The four are raised buttons above the view, each with its name and its state, such as Play, Playing, 16 putts or Locked, in the same place in play and on the result. A lock marks The Major until today's nine is done. The game asks for no handicap, so a missing one is never a fault.
 - **Source line:** one line crediting the U.S. Geological Survey for the slopes and OpenStreetMap for the shapes.
-- **One tap away:** the count, the levels and what real golfers take, the golfers and the famous putts with their sources, where the greens come from, what the page keeps, the sources. On a phone, the large map of the putt and the putt from the side.
+- **One tap away:** the count, the levels and what real golfers take, where the greens come from, what the page keeps, the sources. On a phone, the large map of the putt and the putt from the side. The page does not list the golfers a level can match or say how a famous putt breaks before it is hit: finding out is the game. Do not fail a page for leaving them out.
 
 ## What the claims mean here
 

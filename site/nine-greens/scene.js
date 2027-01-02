@@ -6,6 +6,7 @@ import { FT, IN, RH, SQUARE, arrows, breakIn, height, squareSlope } from "./gree
 import { STEEPER, behindBall, canSee, onGround, onTheWay, overCup, project } from "./camera.js";
 import { inside } from "./course.js";
 import { withDepth } from "./gl/front.js";
+import { passingGround } from "./passing.js";
 import { ARROW, ARROW_EDGE } from "./slopes.js";
 import { paintGround } from "./terrain.js";
 import { steadyAim } from "./cups.js";
@@ -64,29 +65,32 @@ function createFlat(canvas, tag) {
   let W = 0, H = 0, dpr = 1, look = null, cam = null, still = null, net = null, frame = null;
   const aimed = steadyAim();
   let tagSpot = null; // where the dot's numbers sit: left, right, under or over it
-  let stood = 0; // how far along the line the eye is, 0 at the ball
+  let stood = 0, passing = null, plan = null; // how far along the line the eye is, 0 at the ball, the ground it moves over, and the net on it
   let flat = new WeakMap(); // a path on the ground to its points on screen, for this camera
 
   function rebuild() {
     const { hole, ball, cup, major, plain, toward } = look;
     cam = toward ? overCup(hole, cup, toward, W, H) : behindBall(hole, ball, cup, W, H);
     still = above ? null : paintGround(hole, cam, { scale: dpr > 1 ? 2.5 : 1.8, plain: plain || major, bare: major });
+    plan = null;
     net = toward || major ? null : layNet();
     flat = new WeakMap();
     stood = 0;
+    passing = null;
   }
 
-  /** Moves the eye along the line to the cup, `s` from 0 to 1, and gives the camera there for the 3D view. `quick` is a plainer picture, for a frame on the way. */
+  /** Moves the eye along the line to the cup, `s` from 0 to 1, and gives the camera there for the 3D view. `quick` is for a frame on the way: a still picture takes too long. */
   function stand(s, quick) {
-    if (s === stood && (quick || above || !still?.quick)) return cam;
+    if (s === stood && (quick || above || still)) return cam;
     if (!s) {
       rebuild();
       return cam;
     }
     const { hole, ball, cup, major, plain } = look;
+    if (!above && quick) passing ??= passingGround(hole, cam, { plain: plain || major, bare: major });
     cam = onTheWay(hole, ball, cup, s, W, H);
     stood = s;
-    if (!above) still = Object.assign(paintGround(hole, cam, { scale: quick ? 1 : dpr > 1 ? 2.5 : 1.8, plain: plain || major, bare: major, quick }), { quick });
+    still = above || quick ? null : paintGround(hole, cam, { scale: dpr > 1 ? 2.5 : 1.8, plain: plain || major, bare: major });
     net = major ? null : layNet();
     flat = new WeakMap();
     return cam;
@@ -106,15 +110,18 @@ function createFlat(canvas, tag) {
 
   const at = (along, right) => onLine(look.ball, cam, along, right);
 
-  /** 3-foot squares with the cup in the middle of one, and an arrow for every 1% of slope in each. */
-  function layNet() {
-    const { hole, ball } = look, half = SQUARE / 2, lines = [], home = [], marks = [], rows = netRows(cam.L);
+  /** 3-foot squares with the cup in the middle of one, and an arrow for every 1% of slope in each. All of it lies still on the ground, so a walk plans it once. */
+  function planNet() {
+    const { hole, ball } = look, half = SQUARE / 2, lines = [], home = [], marks = [], rows = netRows(cam.L), spots = new Map();
+    const spot = (x, y) => { // two sides meet in one spot
+      const key = `${Math.round(x * 1000)},${Math.round(y * 1000)}`;
+      if (!spots.has(key)) spots.set(key, inside(hole.outline, x, y) ? { at: [x, y], on: null } : null);
+      return spots.get(key);
+    };
     const side = (p, q, to) => {
       for (let k = 0; k < 3; k++) {
-        const [u, v] = [k / 3, (k + 1) / 3].map((t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
-        if (![u, v].every((s) => inside(hole.outline, ...s) && canSee(cam, ...s))) continue;
-        const x = onGround(cam, ...u), y = onGround(cam, ...v);
-        if (x && y) to.push(x, y);
+        const [u, v] = [k / 3, (k + 1) / 3].map((t) => spot(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t));
+        if (u && v) to.push(u, v);
       }
     };
     for (const a of rows) for (let b = -SIDE; b <= SIDE; b++) {
@@ -125,12 +132,23 @@ function createFlat(canvas, tag) {
       if (a === rows[rows.length - 1]) side(nl, nr, lines);
       if (a === cam.L && !b) [[nl, nr], [nr, fr], [fr, fl], [fl, nl]].forEach((s) => side(...s, home));
       const mid = at(a, r);
-      if (!inside(hole.outline, ...mid) || !canSee(cam, ...mid)) continue;
+      if (!inside(hole.outline, ...mid)) continue;
       if (a > cam.L && !b) continue; // behind the flagpole, and past the last square to count
       const mark = squareArrows(hole, ball, cam, a, r);
-      if (mark) marks.push({ ...mark, strong: FADE[Math.abs(b)] });
+      if (mark) marks.push({ ...mark, strong: FADE[Math.abs(b)], center: mid });
     }
-    return { lines, home, marks };
+    return { lines, home, marks, spots: [...spots.values()].filter(Boolean) };
+  }
+
+  /** What of the net the eye sees from here. */
+  function layNet() {
+    plan ??= planNet();
+    for (const s of plan.spots) {
+      s.on = onGround(cam, ...s.at);
+      if (s.on && (s.on[1] > H + 40 || !canSee(cam, ...s.at))) s.on = null;
+    }
+    const seen = (spots) => { const out = []; for (let k = 0; k < spots.length; k += 2) if (spots[k].on && spots[k + 1].on) out.push(spots[k].on, spots[k + 1].on); return out; };
+    return { lines: seen(plan.lines), home: seen(plan.home), marks: plan.marks.filter((m) => canSee(cam, ...m.center)) };
   }
 
   const segments = (pairs) => {
@@ -406,7 +424,8 @@ function createFlat(canvas, tag) {
       c.translate(-to[0], -to[1]);
     }
     if (above) c.clearRect(0, 0, W, H);
-    else c.drawImage(still, 0, 0, W, H);
+    else if (still) c.drawImage(still, 0, 0, W, H);
+    else passing(c, cam);
     if (f.phase === "cup") return drawCup(f.at, f.drop);
     if (!look.major && f.phase !== "rest") gimmeRing(zoom);
     if (f.phase === "aim" && f.grid && net) drawNet(f.beat);

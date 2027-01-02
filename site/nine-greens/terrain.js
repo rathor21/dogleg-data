@@ -10,7 +10,7 @@ const COLOR = {
   bunker: [243, 231, 205], green: [79, 174, 116], putting: [82, 178, 120],
 };
 const SUN = [255, 255, 225], SHADE = [3, 40, 30];
-const TREES = ["#2d6b45", "#37794d", "#255c3c"];
+export const TREES = ["#2d6b45", "#37794d", "#255c3c"];
 // Percent of slope to color: pale green, yellow, orange. No red: red is the reader's line.
 const RAMP = [[0, [214, 240, 200]], [1.5, [176, 224, 150]], [3, [196, 222, 104]], [4.2, [250, 214, 78]], [6, [243, 146, 60]], [9, [226, 98, 44]]];
 
@@ -19,24 +19,27 @@ function ramp(pct) {
   for (let k = 1; k < RAMP.length; k++) if (pct < RAMP[k][0]) return mix(RAMP[k - 1][1], RAMP[k][1], (pct - RAMP[k - 1][0]) / (RAMP[k][0] - RAMP[k - 1][0]));
   return RAMP[RAMP.length - 1][1];
 }
-const lit = (color, light) => `rgb(${mix(color, light > 0 ? SUN : SHADE, Math.abs(light)).map(Math.round)})`;
+const shaded = (color, light) => mix(color, light > 0 ? SUN : SHADE, Math.abs(light)).map(Math.round);
+const lit = (color, light) => `rgb(${shaded(color, light)})`;
+/** The same color as one number, as the pixels of a picture hold it. */
+export const packed = (color, light) => { const [r, g, b] = shaded(color, light); return (255 << 24 | b << 16 | g << 8 | r) >>> 0; };
 
-/** The picture as a canvas, `scale` pixels for each CSS pixel. `plain` leaves out slope colors, `bare` the contour lines. `quick` is plainer, for a picture on the move. */
-export function paintGround(hole, cam, { scale, plain, bare, quick = false }) {
+/** The picture as a canvas, `scale` pixels for each CSS pixel. `plain` leaves out slope colors, `bare` the contour lines. */
+export function paintGround(hole, cam, { scale, plain, bare }) {
   const { W, H } = cam;
   const canvas = Object.assign(document.createElement("canvas"), { width: Math.round(W * scale), height: Math.round(H * scale) });
   const c = canvas.getContext("2d");
   c.scale(scale, scale);
   backdrop(c, hole, cam);
-  ground(c, hole, cam, plain, bare, quick ? 3.6 : cam.L * 1.1 + 4);
+  ground(c, hole, cam, plain, bare);
   edge(c, cam, hole.outline, "#8fd3a0", cam.close ? 4 : 3);
   for (const s of hole.cover.layers) if (s.kind === "bunker") edge(c, cam, s.outline, "#c9b78a", 1.5);
-  if (!cam.close && !quick) stripes(c, hole, cam);
+  if (!cam.close) stripes(c, hole, cam);
   if (!bare) contours(c, hole, cam);
   return canvas;
 }
 
-function backdrop(c, hole, cam) {
+export function backdrop(c, hole, cam) {
   const { W, H, k, f } = cam, horizon = H * 0.52 + k * f[2] / Math.hypot(f[0], f[1]);
   const sky = c.createLinearGradient(0, 0, 0, Math.max(40, horizon));
   sky.addColorStop(0, "#8fcbe6");
@@ -77,28 +80,38 @@ function evenSlope(hole, x, y) {
   return [0, 1].map((k) => four.reduce((sum, g) => sum + g[k], 0) / 4);
 }
 
-/** `fine` is how far from the eye each square is drawn in ninths, in meters. */
-function ground(c, hole, cam, plain, major, fine) {
-  const { layers, on } = hole.cover, green = layers.length - 1, gap = 0.012; // squares overlap a hair, so no seam shows
+/** The color of a square of ground: what it is, its slope on a green, and its light, as `paint` writes it. */
+export function colors(hole, plain, major, paint = lit) {
+  const { layers } = hole.cover, green = layers.length - 1;
   const levels = hole.outline.map(([x, y]) => height(hole, x, y)), low = Math.min(...levels), rise = Math.max(...levels) - low || 1;
-  const light = (x, y, [gx, gy], putting) => {
-    let l = (-gx * 0.75 + gy * 0.66) * (putting ? (major ? 7 : 4.5) : 2.4);
-    if (putting) l += ((height(hole, x, y) - low) / rise - 0.5) * 0.26;
-    return Math.max(-0.42, Math.min(0.4, l));
+  return (id, x, y, g) => {
+    const putting = id === green, base = id < 0 ? COLOR.rough : COLOR[layers[id].kind];
+    let light = (-g[0] * 0.75 + g[1] * 0.66) * (putting ? (major ? 7 : 4.5) : 2.4);
+    if (putting) light += ((height(hole, x, y) - low) / rise - 0.5) * 0.26;
+    return paint(putting && !plain ? mix(base, ramp(100 * Math.hypot(...g)), 0.68) : base, Math.max(-0.42, Math.min(0.4, light)));
   };
-  /** One square, in ninths when it is near. `part` is the piece a shape covers, when it is not all of it. */
-  const square = ({ i, j, away }, id, part) => {
-    const parts = away < fine ? 3 : 1, e = hole.step / parts, putting = id === green, base = id < 0 ? COLOR.rough : COLOR[layers[id].kind];
-    const x = hole.x0 + i * hole.step, y = hole.y0 + j * hole.step;
-    for (let b = 0; b < parts; b++) for (let a = 0; a < parts; a++) {
-      const box = [x + a * e - gap, y + b * e - gap, x + (a + 1) * e + gap, y + (b + 1) * e + gap], [x0, y0, x1, y1] = box;
-      const piece = !part ? [[x0, y1], [x1, y1], [x1, y0], [x0, y0]] : parts === 1 ? part : cutTo(part, ...box);
-      if (piece.length < 3) continue;
+}
+
+/** One square, whole or cut in `parts` by `parts`, as shapes on the ground with their colors. `part` is the piece a shape covers, when it is not all of it. */
+export function* pieces(hole, color, { i, j }, id, part, parts) {
+  const e = hole.step / parts, x = hole.x0 + i * hole.step, y = hole.y0 + j * hole.step, gap = 0.012; // squares overlap a hair, so no seam shows
+  for (let b = 0; b < parts; b++) for (let a = 0; a < parts; a++) {
+    const box = [x + a * e - gap, y + b * e - gap, x + (a + 1) * e + gap, y + (b + 1) * e + gap], [x0, y0, x1, y1] = box;
+    const piece = !part ? [[x0, y1], [x1, y1], [x1, y0], [x0, y0]] : parts === 1 ? part : cutTo(part, ...box);
+    if (piece.length < 3) continue;
+    const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+    yield [piece, color(id, mx, my, parts > 1 ? slope(hole, mx, my) : evenSlope(hole, mx, my))];
+  }
+}
+
+function ground(c, hole, cam, plain, major) {
+  const { on } = hole.cover, fine = cam.L * 1.1 + 4, color = colors(hole, plain, major);
+  /** One square, in ninths when it is near. */
+  const square = (it, id, part) => {
+    for (const [piece, fill] of pieces(hole, color, it, id, part, it.away < fine ? 3 : 1)) {
       const q = piece.map((p) => onGround(cam, p[0], p[1], 0, cam.close ? 0.1 : 0));
       if (q.some((v) => !v) || (cam.close && behind(q))) continue;
-      const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, g = parts > 1 ? slope(hole, mx, my) : evenSlope(hole, mx, my);
-      const color = putting && !plain ? mix(base, ramp(100 * Math.hypot(...g)), 0.68) : base;
-      c.fillStyle = lit(color, light(mx, my, g, putting));
+      c.fillStyle = fill;
       c.beginPath();
       q.forEach((v, k) => (k ? c.lineTo(v[0], v[1]) : c.moveTo(v[0], v[1])));
       c.fill();
@@ -134,7 +147,7 @@ function tree(c, cam, { tree: { tall, shade }, s: [x, y, away] }) {
 }
 
 /** The rim of a shape, where the eye can see it. */
-function edge(c, cam, outline, color, width) {
+export function edge(c, cam, outline, color, width) {
   const pts = walk(outline, 0.5, true);
   c.strokeStyle = color;
   c.lineWidth = width;
@@ -172,12 +185,9 @@ function stripes(c, hole, cam) {
   c.fill();
 }
 
-/** A line for every 10 cm of height. */
-function contours(c, hole, cam) {
+/** A line for every 10 cm of height, as pairs of spots on the ground. */
+export function* levelLines(hole) {
   const { x0, y0, step, nx, ny, cover: { layers, on } } = hole, green = layers.length - 1;
-  c.strokeStyle = "rgba(7,58,40,.45)";
-  c.lineWidth = 1.3;
-  c.beginPath();
   for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
     const here = on[j * (nx - 1) + i];
     if (here?.[0][0] !== green || here[0].length > 1) continue;
@@ -189,12 +199,20 @@ function contours(c, hole, cam) {
         const a = z[k], b = z[(k + 1) % 4], t = (level - a) / (b - a), A = corners[k], B = corners[(k + 1) % 4];
         if ((a > level) !== (b > level)) ends.push([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]);
       }
-      if (ends.length < 2) continue;
-      const [p, q] = ends.map((e) => onGround(cam, e[0], e[1]));
-      if (!p || !q || !canSee(cam, ...ends[0])) continue;
-      c.moveTo(p[0], p[1]);
-      c.lineTo(q[0], q[1]);
+      if (ends.length > 1) yield ends;
     }
+  }
+}
+
+export function contours(c, hole, cam, lines = levelLines(hole)) {
+  c.strokeStyle = "rgba(7,58,40,.45)";
+  c.lineWidth = 1.3;
+  c.beginPath();
+  for (const ends of lines) {
+    const [p, q] = ends.map((e) => onGround(cam, e[0], e[1]));
+    if (!p || !q || (p[0] < 0 && q[0] < 0) || (p[0] > cam.W && q[0] > cam.W) || !canSee(cam, ...ends[0])) continue;
+    c.moveTo(p[0], p[1]);
+    c.lineTo(q[0], q[1]);
   }
   c.stroke();
 }
