@@ -25,6 +25,7 @@ const until = async (what, fn, ms = 40000) => { for (const end = Date.now() + ms
 const WATCH = `addEventListener("DOMContentLoaded", () => {
   window.__calls = [];
   const call = document.getElementById("call");
+  if (!call) return; // the empty page the third phone goes to
   new MutationObserver(() => { const text = call.hidden ? "" : [...call.children].map((e) => e.textContent).filter(Boolean).join(" "); if (text !== (window.__calls.at(-1) ?? "")) window.__calls.push(text); }).observe(call, { subtree: true, childList: true, attributes: true, characterData: true });
 });`;
 const calls = (v) => v.page.evaluate(() => window.__calls.filter(Boolean)), hole = (v) => v.text("#sign-hole").then(Number), score = (v) => v.page.$$eval("#card li b", (all) => all.map((b) => Number(b.textContent)));
