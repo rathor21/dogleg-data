@@ -216,7 +216,7 @@ add("the row of games says how each stands, and a full day offers an older nine"
   while (me.card.length < 1) { const { down } = await me.putt(); await me.onward(down); }
   await v.press('#modes [data-mode="famous"]');
   await v.until(["aim"]);
-  is(await row(v) === "play Hole 2, on Playing, locked Locked, play Play", `a nine left on hole 2 says "${await row(v)}"`);
+  is(await row(v) === "play Hole 2, on Playing, locked Locked, play Play, play Play", `a nine left on hole 2 says "${await row(v)}"`);
   is.faults.push(...me.faults, ...v.errors);
   await v.close();
 });
