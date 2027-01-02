@@ -21,7 +21,7 @@
 //       Lists the open PRs to main, oldest first, in two groups: "ours" may go
 //       through the gate, "outside" waits for Sunny.
 //
-//   node scripts/org/org.mjs postlog <entry id | reply | riff | comment | quote | repost> <X post id>
+//   node scripts/org/org.mjs postlog <entry id | reply | riff | game | comment | quote | repost> <X post id>
 //   node scripts/org/org.mjs postlog <entry id> skipped "<reason>"
 //       Writes one comment on "Post log" and reads it back. Safe to rerun: an
 //       X post or a skipped entry already on the log is left alone.
@@ -33,7 +33,7 @@
 // The repo is public, so anyone can comment or open a PR. Every command here
 // reads only comments by OWNER, the account the agents write as.
 //
-// Agents: conductor, evaluator, publisher, director. The director's lane is
+// Agents: conductor, evaluator, publisher, director, studio. The director's lane is
 // design unless it names another.
 
 import { spawnSync } from "node:child_process";
@@ -49,7 +49,7 @@ export const CONTROL_ISSUE = 63;
 export const LEDGER_ISSUE = 69;
 export const POST_LOG_ISSUE = 70;
 export const PAUSE_LABEL = "org:paused";
-const AGENTS = new Set(["conductor", "evaluator", "publisher", "director"]);
+const AGENTS = new Set(["conductor", "evaluator", "publisher", "director", "studio"]);
 
 // The conductor has two triggers (hourly, and each merge to main), so two runs
 // can overlap. The first to claim works; the other stands aside. A claim is a
@@ -270,7 +270,7 @@ function prs() {
   }
 }
 
-const UNQUEUED = { reply: "Reply", riff: "Riff", comment: "Comment", quote: "Quote", repost: "Repost" }; // posts with no queue entry, so nothing to skip
+const UNQUEUED = { reply: "Reply", riff: "Riff", game: "Game", comment: "Comment", quote: "Quote", repost: "Repost" }; // posts with no queue entry, so nothing to skip
 
 // The Post log line for one entry, or null when the arguments cannot make one.
 export function postLogLine(entry, xId, reason, at) {
@@ -315,7 +315,7 @@ function queue() {
 function postlog(entry, xId, reason) {
   const line = postLogLine(entry, xId, reason, `${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC`);
   if (!line) {
-    console.error('usage: postlog <NNN-NN | reply | riff | comment | quote | repost> <X post id>, or postlog <NNN-NN> skipped "<reason>"');
+    console.error('usage: postlog <NNN-NN | reply | riff | game | comment | quote | repost> <X post id>, or postlog <NNN-NN> skipped "<reason>"');
     return 2;
   }
   const route = `repos/${REPO}/issues/${POST_LOG_ISSUE}/comments`;

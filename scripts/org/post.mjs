@@ -9,6 +9,11 @@
 //   node scripts/org/post.mjs check riff <file>
 //       A riff has no source, so its only numbers are golf terms such as "3-putt".
 //
+//   node scripts/org/post.mjs check game <file>
+//       A post about Nine Greens with no queue entry. A riff's rules, and it may
+//       carry one link: https://doglegdata.com/nine-greens/ with utm_source=x and
+//       a utm_campaign, so the counter can name the post that sent a visit.
+//
 //       Exit 0: ok. Exit 1: problems, one per line. Exit 2: entry or file unread.
 //
 //   node scripts/org/post.mjs trends
@@ -23,7 +28,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { MAX_WEIGHTED_LENGTH, findLinks, findMentions, weightedLength } from "../../relay/x-post/src/policy.mjs";
+import { MAX_WEIGHTED_LENGTH, findLinks, findMentions, trimLink, weightedLength } from "../../relay/x-post/src/policy.mjs";
 import { lintProse } from "./prose.mjs";
 
 export const BENCHMARKS = ["engineeringolf"];
@@ -38,7 +43,7 @@ const SOURCE = /\b(?:Arccos|Shot Scope|TrackMan|Titleist|R&A|USGA|PGA|LPGA|Tour|
 
 const sourcesIn = (text) => [...text.matchAll(new RegExp(SOURCE, "gi"))].map((m) => m[0].toLowerCase());
 
-const linksIn = (text) => findLinks(text).map((link) => link.raw.replace(/[.,;:!?)]+$/, ""));
+const linksIn = (text) => findLinks(text).map((link) => trimLink(link.raw));
 
 // Signs are ignored: "3-5 ft" and "-5" look the same to a pattern.
 function numbersIn(text) {
@@ -46,7 +51,8 @@ function numbersIn(text) {
   return [...plain.matchAll(NUMBER)].map((m) => Number(m[0].replaceAll(",", "")));
 }
 
-// `claims` is the part of the draft whose numbers need a source.
+// `claims` is the part of the draft whose numbers need a source. `entry.links`
+// are links the draft may carry besides those in the entry's text.
 export function draftProblems(text, entry, claims = text) {
   const extra = (found, allowed) => [...new Set(found)].filter((item) => !allowed.includes(item));
   const source = `${entry.text} ${entry.alt_text ?? ""} ${entry.facts ?? ""}`;
@@ -54,7 +60,7 @@ export function draftProblems(text, entry, claims = text) {
   const problems = [
     ...extra(numbersIn(claims), numbersIn(source)).map((n) => `number with no source: ${n}`),
     ...extra(words(claims), words(source)).map((word) => `number word the entry lacks: ${word}`),
-    ...extra(linksIn(text), linksIn(entry.text)).map((link) => `link not in the entry: ${link}`),
+    ...extra(linksIn(text), [...linksIn(entry.text), ...(entry.links ?? [])]).map((link) => `link not in the entry: ${link}`),
     ...extra(findMentions(text), findMentions(entry.text)).map((name) => `mention not in the entry: @${name}`),
   ];
   if (/\bmodel/i.test(entry.text) && !/\bmodel/i.test(text)) problems.push("the entry says the number is modeled; the draft does not");
@@ -67,8 +73,25 @@ export function draftProblems(text, entry, claims = text) {
   return [...problems, ...lintProse(text).map((f) => `prose, ${f.rule}: "${f.sample}"`)];
 }
 
-export function riffProblems(text) {
-  return draftProblems(text, { text: "" }, text.replace(GOLF_TERM, " "));
+export function riffProblems(text, links = []) {
+  return draftProblems(text, { text: "", links }, text.replace(GOLF_TERM, "_")); // no space: a campaign may hold "3-putt"
+}
+
+const GAME = "https://doglegdata.com/nine-greens/";
+
+function isGameLink(link) {
+  if (!URL.canParse(link)) return false; // no https://
+  const { origin, pathname, searchParams } = new URL(link);
+  return origin + pathname === GAME && searchParams.get("utm_source") === "x" && Boolean(searchParams.get("utm_campaign"));
+}
+
+export function gameProblems(text) {
+  const links = linksIn(text);
+  return [
+    ...(links.length > 1 ? [`${links.length} links; a post about the game carries one at most`] : []),
+    ...links.filter((link) => !isGameLink(link)).map((link) => `the link must be ${GAME} with utm_source=x and a utm_campaign: ${link}`),
+    ...riffProblems(text, links),
+  ];
 }
 
 function median(values) {
@@ -119,6 +142,7 @@ function check(id, file) {
   const text = readFileSync(file, "utf8").trim();
   let problems;
   if (id === "riff") problems = riffProblems(text);
+  else if (id === "game") problems = gameProblems(text);
   else {
     const entry = readQueue().find((e) => e.id === id);
     if (!entry) throw new Error(`no queue entry ${id}`);
@@ -171,7 +195,7 @@ function main([command, ...args]) {
   if (command === "check" && args.length === 2) return check(...args);
   if (command === "trends") return trends();
   if (command === "rate" && args.length === 1) return rate(...args);
-  throw new Error("usage: post.mjs check <entry id | riff> <file>, trends, or rate <file>");
+  throw new Error("usage: post.mjs check <entry id | riff | game> <file>, trends, or rate <file>");
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

@@ -65,6 +65,7 @@ describe("post log", () => {
     assert.equal(postLogLine("reply", id, "", "t").startsWith("Reply · X post "), true);
     assert.equal(postLogLine("riff", id, "", "t"), `Riff · X post ${id} · https://x.com/doglegdata/status/${id} · t`);
     assert.equal(postLogLine("comment", id, "", "t").startsWith("Comment · X post "), true);
+    assert.equal(postLogLine("game", id, "", "t"), `Game · X post ${id} · https://x.com/doglegdata/status/${id} · t`);
     assert.equal(postLogLine("toString", id, "", "t"), null);
     assert.equal(postLogLine("005-04", "skipped", "names a person", "t"), "Entry 005-04 · skipped · names a person · t");
   });
