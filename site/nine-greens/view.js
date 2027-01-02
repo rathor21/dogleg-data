@@ -1,6 +1,6 @@
 // Every sentence and number the page prints. No page access, so play.js, scripts/seo/prerender.mjs and
 // tests/parity.mjs all print the same words. analysis/023-nine-greens/export.py mirrors screen().
-import { FT, IN, LENGTHS, LEVELS, RH, RULES, breakIn, countRead, dayEntry, dayNumber, expectedPutts, famousLine, famousShift, gameRules, height, level, oneDecimal, onePuttPct, playsLikeFt, resultLine, rulesFor, sideWord, stateFromUrl, sumLine, threePuttPct, tile } from "./greens.js";
+import { FT, IN, LENGTHS, LEVELS, RH, RULES, TOP_SHOWN, breakIn, countRead, dayEntry, dayNumber, expectedPutts, famousLine, famousShift, gameRules, height, level, oneDecimal, onePuttPct, playsLikeFt, resultLine, rulesFor, sideWord, stateFromUrl, threePuttPct, tile, topShare } from "./greens.js";
 import { missFeet } from "./record.js";
 import { aimWords, moveWords } from "./cups.js";
 
@@ -47,14 +47,10 @@ export function gameState({ mode, on, putts = null, holes = 0, strokes = 0, lock
   return { state: "play", words: holes ? `Hole ${holes + 1}` : strokes ? "Go on" : "Play" };
 }
 
-/** The heading over the buttons to the next games. */
-export const moreGames = (left) => `${left} more ${left === 1 ? "game" : "games"} today`;
-
-/** The line under it. `left` counts today's games with no score yet, of `of`. `opened` is true when today's nine has just opened The Major, `locked` while it waits for the nine. */
-export function dayLine({ left, of, opened = false, locked = false, putts = 0 }) {
-  if (!left) return `<b>All ${of} played today:</b> ${count(putts, "putt")}.`;
-  return `<b>${of - left} of ${of} played.</b>${opened ? " You opened The Major." : locked ? " Today's nine opens The Major." : ""}`;
-}
+/** How far the day has come, for a screen reader. Three dots show it. */
+export const dayLine = (played, of) => `${played} of ${of} played today.`;
+/** The heading over the next games once each of today's has a score. */
+export const allDone = (of, putts) => `All ${of} played: ${count(putts, "putt")}`;
 
 /** An older nine, for a player with no game left today. */
 export const pastNine = (day, today) => `${dayNumber(today) - dayNumber(day) === 1 ? "Yesterday" : WEEKDAYS[dayNumber(day) % 7]}'s nine`;
@@ -196,13 +192,26 @@ export function result({ mode, scores, missFt, course, shift = 0, famous = null,
   return { tile: tile(lv.number), line: resultLine(mode, putts, missFt, course, shift, rules), name: lv.name, tagline: lv.tagline, number: lv.number, putts: String(putts), ones: `${scores.filter((n) => n === 1).length} of 9` };
 }
 
-export function facts({ putts, ones, left }) {
-  return `<li><b>${putts}</b>putts</li><li><b>${ones}</b>one-putts</li>` +
-    `<li><b>${left === null ? "None" : `${oneDecimal(left)} ft`}</b>${left === null ? "missed first putts" : "average miss"}</li>`;
+/** The nickname and the joke after a famous putt. The joke is on the player's putts, never on the golfer. */
+export function legend(putts) {
+  if (putts === 1) return { name: "Legend stuff", tagline: "Same putt. Same result." };
+  return putts === 2 ? { name: "So close", tagline: "Nobody builds a statue for two." } : { name: "Easier on TV", tagline: "Now you know why it's famous." };
 }
-/** The sum behind the level. `left` is null when every first putt went in. */
-export const addsUp = (mode, putts, left, rules) => keep(sumLine(mode, putts, left ?? 0, rules));
-export const famousFacts = (row) => `<li><b>${row.ft} ft</b>for ${row.for}</li><li><b>${nth(row.hole)}</b>at ${row.course}</li>`;
+
+/** A name to be read first, under two or three small words. One heading, so a screen reader hears "You putted like Kevin Hart". */
+export const bigName = (words, name) => `<small>${words}</small> <span>${name}</span>`;
+
+/** Who the golfer is and what they play off: "Comedian. Plays off 12." A number from an earlier year says so. */
+export function whoLine({ kind, known_for, hcp, basis, as_of }) {
+  const n = Math.round(hcp), year = as_of.slice(0, 4), old = year < "2026", who = known_for ?? (kind === "tour" ? "Tour pro" : "");
+  return `${who ? `${who}. ` : ""}<span class="nw">${old ? "Played" : "Plays"} off ${n ? `${basis === "estimate" && kind !== "tour" ? "about " : ""}${tile(n)}` : "scratch"}${old ? ` in ${year}` : ""}.</span>`;
+}
+
+/** Good news about the day in a few words, or "". A low rank makes people try less, so it goes unsaid. */
+export function rankChip(putts, totals) {
+  const top = topShare(putts, totals);
+  return top === null ? "First 50 in today" : top <= TOP_SHOWN ? `Top ${top}% today` : "";
+}
 
 /** First putts that fit the digits of an example round. They were never hit, so they sit where the middle number does: 1.5 feet away on average. */
 function exampleStops(scores) {
@@ -231,19 +240,15 @@ export function missLine(stops) {
   return `${long} of your ${missed.length} missed first putts went past or wide. ${lab}`;
 }
 
-export const BEST = "Your fewest putts yet."; // in this game, under these rules
-export const unlockLine = (tint) => `You opened the ${tint.name.toLowerCase()} ball and flag. <a href="#tint-fold">Pick your color</a>`;
-export const badgeLine = (badges) => `New ${badges.length > 1 ? "badges" : "badge"}: ${badges.map((b) => b.name).join(", ")}. <a href="#badge-panel">See your badges</a>`;
+export const streakChip = (days) => `${days} days in a row`;
 
-/** Why a finished round does not count, beside the result. `standing` is the putts of the one that does, `kept` when this browser can show it. */
+/** Why a finished round does not count, over the board. `standing` is the putts of the one that does, `kept` when this browser can show it. */
 export function notCounted({ mode, day, today, standing, kept }) {
-  const nine = mode === "famous" ? "putt" : "nine";
-  if (day !== today) return `Only today's ${nine} counts, so this ${mode === "famous" ? "try" : "round"} does not.`;
-  return standing === null ? "" : `A replay does not count. Today's score was already in: ${count(standing, "putt")}.${kept ? ` <a href="./${mode === "regular" ? "" : `?m=${mode}`}">See that round</a>` : ""}`;
+  if (day !== today) return `An older ${mode === "famous" ? "putt" : "nine"}, just for fun.`;
+  return standing === null ? "" : `Just for fun. Today's score is ${count(standing, "putt")}.${kept ? ` <a href="./${mode === "regular" ? "" : `?m=${mode}`}">See that round</a>` : ""}`;
 }
 
 export const roundsLine = (n) => `${n.toLocaleString("en-US")} rounds so far.`;
-export const ONES_NOTE = "On the card, the last number under each hole is how many of 100 one-putted it today.";
 
 // ---------------------------------------------------------------- tables
 

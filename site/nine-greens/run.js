@@ -1,35 +1,50 @@
-// The board after a run of Sudden Death: how many in a row, against the player's best, real golfers and a friend, and the way back in.
-// sudden.js has the rules and the numbers. The button to go again comes first, since that is what the player came to this screen for.
-import { getHcp } from "../assets/js/dd.js";
-import { oneDecimal, tile } from "./greens.js";
-import { LADDER, PERFECT, dareText, inARow, outFrom, said, versus } from "./sudden.js";
-import * as V from "./view.js";
+// The board after a run of Sudden Death: how many in a row, the player's best, a Tour pro and a friend, and the way back in.
+// sudden.js has the rules and the numbers. The button to go again is the big one, since that is what the player came to this screen for.
+import { prizeHtml } from "./prize.js";
+import { reveal } from "./reveal.js";
+import { LADDER, PERFECT, PRO, dareText, outFrom, said, versus } from "./sudden.js";
 
 const $ = (id) => document.getElementById(id);
 const touch = matchMedia("(pointer: coarse)");
 const canSend = () => touch.matches && Boolean(navigator.share);
+const SHOWN = 9; // tiles of the ladder, as on a card
 
 const fill = (id, html) => {
   $(id).innerHTML = html;
   $(id).hidden = !html;
 };
 
+/** The last putts of the run by length, and the one that ended it. */
+function ladder(made) {
+  const end = Math.min(made, LADDER.length - 1), from = Math.max(0, end - SHOWN + 1);
+  return LADDER.slice(from, end + 1).map((ft, i) => `<li style="--i:${i}" class="${from + i < made ? "is-one" : "is-out"}"><b>${from + i < made ? "1" : "✕"}</b><span>${ft}′</span></li>`).join("");
+}
+
 /**
- * made: putts holed in a row. best: the most so far, this run included. isBest: this run set it. dare: the friend's run or null.
- * spot: the last putt of the run. how: what went wrong with it. open: today's nine has no score yet.
+ * made: putts holed in a row. best: the most so far, this run included. isBest: this run set it. dare: the friend's run or null. open: today's nine has no score yet.
+ * prize: what prizeHtml() needs, where the run may have won a medal.
  */
-export function showRun({ made, best, isBest, dare, seed, day, spot, how, open }) {
-  const hcp = getHcp();
+export function showRun({ made, best, isBest, dare, seed, day, open, prize }) {
   $("run-made").textContent = String(made);
-  $("run-unit").textContent = `${made === 1 ? "putt" : "putts"} in a row${isBest ? ". Your best yet" : ""}.`;
+  $("run-unit").textContent = "in a row";
+  $("run-best").textContent = isBest ? "New best!" : `Best: ${best}`;
+  $("run-best").classList.toggle("is-quiet", !isBest);
   $("run-said").textContent = said(made);
-  fill("run-how", V.keep(made === LADDER.length ? PERFECT : `${outFrom(spot, made)} ${how}`));
+  $("run-said").style.setProperty("--letters", said(made).length);
+  $("run-how").textContent = made === LADDER.length ? PERFECT : `${outFrom(made)} ${PRO}`;
+  $("run-ladder").innerHTML = ladder(made);
   fill("run-duel", dare ? versus(made, dare.made) : "");
-  $("run-facts").innerHTML = `<li><b>${best}</b>your best</li><li><b>${oneDecimal(inARow("tour"))}</b>Tour pro</li><li><b>${oneDecimal(inARow(hcp))}</b>${hcp ? `${tile(hcp)} handicap` : "scratch golfer"}</li>`;
+  $("run-duel").classList.toggle("is-won", Boolean(dare) && made > dare.made);
+  fill("run-prize", prizeHtml({ ...prize, next: false }));
   $("run-dare").dataset.copy = dareText({ d: day, seed, made });
-  $("run-dare").textContent = made ? "Dare a friend to beat it" : "Send the game to a friend";
+  $("run-dare").textContent = made ? "Dare a friend" : "Send it to a friend";
   $("run-new").hidden = !dare;
   $("run-today").hidden = !open;
+}
+
+/** The board on screen arrives in beats: the run counts up in the red tile. */
+export function revealRun(made, landed) {
+  reveal($("run"), { counter: $("run-made"), sums: Array.from({ length: made }, (_, i) => i + 1), landed });
 }
 
 /** `again(fresh)` starts a run, on new putts when `fresh`. `today()` opens today's nine. */

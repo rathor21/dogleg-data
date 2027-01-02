@@ -286,17 +286,14 @@ test("the next nine opens at local midnight, on days the clocks change too", () 
   }
 });
 
-test("the card after a round promises a new course, names tomorrow's and counts down", () => {
-  const now = new Date(2026, 11, 30, 18, 48), left = "5 h 12 min", head = "A new course every day", place = { city: "San Diego, California" };
-  assert.deepEqual(comeBack({ entry: { course: "Torrey Pines South" }, place, now }), { head, what: "Tomorrow: Torrey Pines South", where: "San Diego, California", left });
-  assert.deepEqual(comeBack({ entry: { course: "Torrey Pines South" }, now }), { head, what: "Tomorrow: Torrey Pines South", where: "", left });
-  assert.deepEqual(comeBack({ entry: { course: null }, now }), { head, what: "Tomorrow: nine greens from nine courses", where: "", left });
-  assert.deepEqual(comeBack({ entry: null, now }), { head, what: "", where: "", left });
-  const putt = { player: "Lilia Vu", year: 2023, event: "Chevron Championship" };
-  assert.deepEqual(comeBack({ entry: { course: "Torrey Pines South" }, place, putt, now }), { head: "A new putt every day", what: "Tomorrow: Lilia Vu, 2023 Chevron Championship", where: "And a new nine at Torrey Pines South.", left });
-  assert.equal(comeBack({ entry: { course: null }, putt, now }).where, "And a new nine from nine courses.");
-  assert.deepEqual(comeBack({ entry: { course: "Torrey Pines South" }, place, now, open: true }), { head: "The new course is open" });
-  assert.deepEqual(comeBack({ putt, now, open: true }), { head: "The new putt is open" });
+test("the row for tomorrow reads as a plan, and says so when it has come", () => {
+  const now = new Date(2026, 11, 30, 18, 48), left = "5 h 12 min", putt = { player: "Lilia Vu" };
+  assert.deepEqual(comeBack({ entry: { course: "Torrey Pines South" }, now }), { head: "See you at Torrey Pines South", left });
+  assert.deepEqual(comeBack({ entry: { course: null }, now }), { head: "See you at the Saturday mix", left });
+  assert.deepEqual(comeBack({ entry: null, now }), { head: "See you tomorrow", left });
+  assert.deepEqual(comeBack({ entry: { course: null }, putt, now }), { head: "Next up: Lilia Vu", left });
+  assert.deepEqual(comeBack({ entry: { course: null }, now, open: true }), { head: "A new nine is open" });
+  assert.deepEqual(comeBack({ putt, now, open: true }), { head: "A new famous putt is open" });
 });
 
 test("the next color is a goal a player can count", () => {

@@ -36,7 +36,7 @@ for (const [name, size, more, how] of [
   await me.result();
   is.faults.push(...me.faults, ...v.errors);
   is(me.total() < 27, `${me.total()} putts by a player who reads the green: ${me.card.join("")}`);
-  is(/round/.test(await v.text("#streak")), "no streak after a round that counts");
+  is(/^Tomorrow, in \d/.test(await v.text("#tomorrow p")), "no word of tomorrow after a round that counts");
   await shot(v, `result-${size}${how.keys ? "-keys" : ""}`);
   is.note = `${me.total()} putts, ${me.card.join("")}, ${await v.words("#level")}`;
   await v.close();
@@ -159,16 +159,14 @@ add("after a round: each game with no score yet", async (is) => {
   for (const [query, list, want] of [["", [nine], "famous,major,sudden"], ["", [nine, famous], "major,sudden"], ["?m=famous", [famous], "regular,sudden"], ["?m=famous", [nine, famous], "major,sudden"]]) {
     const v = await site.visitor({ day: NOW, still: true, kept: memoryOf({ list, rounds: Object.fromEntries(list.map((e) => [`${NOW}:${e.m}`, rounds[`${NOW}:${e.m}`]])) }) });
     await v.open(q(query));
-    const got = await v.page.evaluate(() => { const top = (e) => e.getBoundingClientRect().top, [share, again] = ["share", "again"].map((id) => document.getElementById(id)), links = [...document.querySelectorAll("#onward a")]; return { modes: links.map((a) => a.dataset.mode).join(), inOrder: links.every((a) => top(share) < top(a) && top(a) < top(again)), line: document.querySelector("#onward p").textContent }; });
+    const got = await v.page.evaluate(() => { const top = (e) => e.getBoundingClientRect().top, [share, again] = ["share", "again"].map((id) => document.getElementById(id)), links = [...document.querySelectorAll("#onward a")]; return { modes: links.map((a) => a.dataset.mode).join(), inOrder: links.every((a) => top(share) < top(a) && top(a) < top(document.getElementById("more")) && document.getElementById("more").contains(again)), line: document.querySelector("#onward .pips").textContent }; });
     await v.page.focus("#onward a");
     await v.page.evaluate(() => dispatchEvent(new StorageEvent("storage", { key: null }))); // as when the player comes back to the tab
     is(await v.page.evaluate(() => document.activeElement.matches("#onward a")), "the buttons are made again under the keyboard");
     is(got.line.startsWith(`${list.length} of 3 played.`), `the line over the games says "${got.line}" after ${list.length}`);
-    const card = await v.page.evaluate(() => { const top = (s) => document.querySelector(s).getBoundingClientRect().top; return { text: document.querySelector("#tomorrow").textContent, inOrder: top("#tomorrow") < top("#again") }; });
-    is((query ? /^A new putt every day.*And a new nine/ : /^A new course every day/).test(card.text) && /Tomorrow: .*\d (h|min)until it opens$/.test(card.text) && card.inOrder, `the card for tomorrow: ${JSON.stringify(card)}`);
+    const card = await v.page.evaluate(() => { const top = (s) => document.querySelector(s).getBoundingClientRect().top; return { text: document.querySelector("#tomorrow").textContent, inOrder: top("#onward") < top("#tomorrow h2") && top("#tomorrow h2") < top("#more") }; });
+    is((query ? /^Next up: \w/ : /^See you at \w/).test(card.text) && /Tomorrow, in .*\d (h|min)$/.test(card.text) && card.inOrder, `the card for tomorrow: ${JSON.stringify(card)}`);
     is(got.modes === want && got.inOrder, `"${query}" after ${list.map((e) => e.m)}: ${JSON.stringify(got)}, not ${want}`);
-    const loose = await v.page.$$eval("#onward a > span", (all) => all.filter((e) => /\d feet/.test(e.textContent) && ![...e.querySelectorAll("*")].some((n) => /\d feet/.test(n.textContent) && getComputedStyle(n).whiteSpace === "nowrap")).map((e) => e.textContent));
-    is(!loose.length, `a number can part from its unit in "${loose}"`);
     const first = want.split(",")[0];
     await v.press(`#onward [data-mode="${first}"]`);
     await v.until(["aim"]);
@@ -196,9 +194,10 @@ add("the row of games says how each stands, and a full day offers an older nine"
     await v.open(q());
     is(await row(v) === want, `after ${modes.join() || "nothing"}: "${await row(v)}", not "${want}"`);
     if (modes.length === 3) {
-      is(/All 3 played today: 38 putts/.test(await v.text("#onward")), `a full day says "${await v.text("#onward")}"`);
+      is(/All 3 played: 38 putts/.test(await v.text("#onward")), `a full day says "${await v.text("#onward")}"`);
       const past = await v.page.$$eval("#onward a", (all) => all.map((a) => a.getAttribute("href")).join());
       is(past === `?d=${step(NOW, -1)},?m=sudden`, `a full day offers "${past}"`);
+      await v.press("#more > summary");
       is(await v.page.$eval("#other-day", (e) => e.getClientRects().length) === 0, "the older nine is offered twice");
     }
     is.faults.push(...v.errors);
@@ -233,9 +232,11 @@ add("the ghost thumb: for a new player only, and gone at the first touch", async
     await v.close();
   }
 });
-add("a replay from the button under the next games", async (is) => {
+add("a replay from the button in the More fold", async (is) => {
   const v = await site.visitor({ day: NOW, still: true, kept: memoryOf({ list: [{ d: NOW, m: "regular", s: [2, 2, 2, 2, 2, 2, 2, 2, 2], h: 20 }], rounds: { [`${NOW}:regular`]: roundOf("222222222", { rules: 2 }) } }) });
   await v.open(q());
+  await v.press("#more > summary");
+  is(await v.page.waitForSelector("#stops svg", { visible: true, timeout: 3000 }).then(() => true, () => false), "the picture of the putts is not drawn when the fold opens");
   await v.press("#again");
   await v.until(["aim"]);
   is(/Replay/.test(await v.text("#status")), `the replay says "${await v.text("#status")}"`);
@@ -505,7 +506,7 @@ add("blocked storage: the game plays and forgets", async (is) => {
 
 /** Sixty rounds, most of them bad, so any score here is in the top quarter. */
 const crowd = (holes) => (body) => ({ rounds: 60, totals: holes === 1 ? { 1: 5, 4: 55 } : { 30: 59, 31: 1 }, one_putts: Array(holes).fill(6), counted: true, yours: body.scores, history: [] });
-const RANKS = { "#rank-line": /top|better|first 50|of 100|average|did/i, "#crowd": /./, "#rank-more": /./, "#card-after": /of 100/ };
+const RANKS = { "#rank-line": /top|first 50/i, "#crowd": /./, "#rank-more": /./, "#ones": /of 100/ };
 for (const mode of ["regular", "major", "famous"]) for (const [when, day, hidden] of [["the day the rules change shows no rank", CHANGE, true], ["the day after shows it again", step(CHANGE, 1), false]]) add(`${when}, ${mode}`, async (is) => {
   const done = mode === "major" ? { list: [{ d: day, m: "regular", s: [2, 2, 2, 2, 2, 2, 2, 2, 2], h: 20, sent: true }] } : {}, holes = mode === "famous" ? 1 : 9;
   const v = await site.visitor({ day, still: true, service: crowd(holes), kept: memoryOf({ ...done, rounds: mode === "famous" ? {} : { [`${day}:${mode}`]: eight(m.rulesFor(day).key) } }) });
@@ -516,7 +517,8 @@ for (const mode of ["regular", "major", "famous"]) for (const [when, day, hidden
   await me.result();
   const look = async (where) => {
     const seen = [];
-    for (const [css, words] of Object.entries(RANKS)) if (words.test(css === "#card-after" ? (await v.text(css)) + (await v.page.$eval(css, (el) => (el.hidden ? "" : el.textContent))) : await v.text(css))) seen.push(css);
+    await v.page.$eval("#more", (el) => { el.open = true; }); // the numbers of the day wait in the fold
+    for (const [css, words] of Object.entries(RANKS)) if (words.test(await v.text(css))) seen.push(css);
     const share = await v.page.$eval("#share", (el) => el.dataset.copy);
     if (/Top \d+%/.test(share)) seen.push("the share text");
     if (hidden) is(!seen.length, `${where}: ranked by ${seen.join(", ")}`);

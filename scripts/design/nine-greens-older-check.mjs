@@ -31,6 +31,7 @@ async function fromResult(size, day, n, newest) {
   const name = `${Array.isArray(size) ? size.slice(0, 2).join("x") : size} ${day}`, v = await site.visitor({ size, day, kept: kept(day), still: true }), is = (what, ok, got) => check(`${name}, ${what}`, ok, got);
   await v.open();
   is("the list starts closed", !(await v.text("#older-list")));
+  await v.press("#more > summary");
   await v.press("#to-older");
   await v.page.waitForFunction(() => document.getElementById("older").open);
   list(is, await rows(v), n, newest);
@@ -61,6 +62,7 @@ async function playOne(day) {
   await me.finish(() => ({ again: counted })); // the browser keeps a replay in a place of its own
   const now = await v.kept();
   is("the record stands", JSON.stringify(now.list) === JSON.stringify(was.list), now.list);
+  await v.press("#more > summary");
   await v.press("#to-older");
   const row = (await rows(v)).find((r) => r.day === day);
   is("its row", row.text.endsWith(` ${counted ? 16 : me.total()} putts`), row.text);

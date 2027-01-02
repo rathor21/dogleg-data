@@ -86,6 +86,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Gothic&amp;family=Libre+Franklin:wght@400;600;800&amp;display=swap">
 <link rel="stylesheet" href="../assets/css/dd.css">
 <link rel="stylesheet" href="nine.css">
+<link rel="stylesheet" href="result.css">
 <link rel="stylesheet" href="record.css">
 <!-- The hash of each script, from scripts/seo/game-files.mjs. Run it after an edit to one of them. -->
 <!-- slot:files --><script type="application/json" id="game-files">
@@ -93,7 +94,8 @@ greens.js is the model. The parts between "slot" comments and the search answers
  "integrity": {
   "../assets/js/dd.js": "sha256-BrnIH8HdSJOFjhumyOkHdexLoX7btybN16+u0sTz0Mk=",
   "../make-putt/makeputt.js": "sha256-dY6F24YoowqeLgj0/aQUz9DFoUYAqKz6/ofp7o8Z1u8=",
-  "./after.js": "sha256-tOw9c4A0lHn/NqxydUVRgfjBbejdhdHxWmmHDpyRQv8=",
+  "./after.js": "sha256-AjnSJ3d3MSF/0L0+XjFUsOatuVY7tM3K7J3Sb0q7Ztw=",
+  "./album.js": "sha256-RMstKpREej7EshwwWlyC9KsHw9UlJkbTdTEwsbuSlzk=",
   "./board.js": "sha256-RzmA1WjygVZu992dXEP5898aFpJI4TUgCbJs6IFFGvw=",
   "./camera.js": "sha256-ecuZ325okQjkPZWeVQeMi2SQLDZChDYotcgxYE97E8c=",
   "./card.js": "sha256-pY3by/FDF5vGjl1CgTWk/5rPVQ4pg5kPeNl/gLuthk0=",
@@ -105,7 +107,7 @@ greens.js is the model. The parts between "slot" comments and the search answers
   "./finish/sky.js": "sha256-onNkpZZtkQQqlgSiF4u7E2Ccx5TUwzUEAMN72OEgyek=",
   "./finish/sparks.js": "sha256-cN11laoD/bZogW5YCGxR0RXtlXui3LOysGkComLiSPQ=",
   "./folds.js": "sha256-J3G7AzgmNAZjjm0qKFK8qsk+l8Qajr23i1E/KEcaAX4=",
-  "./friends.js": "sha256-wC9Sa93fGY77o5Yz/Arbsr2xgGB+ouPlUDy3YQ4fqeU=",
+  "./friends.js": "sha256-9MS+vLLO2Qdn09bIhbqJQ2GSp1PU+m70o0UA1U620bc=",
   "./gl/budget.js": "sha256-F8DswFfbkjDZiGkDJirDOeUzsQB8sBQmhY6pWGXO4R4=",
   "./gl/camera.js": "sha256-ARgi+cMZYMMogX2RhJIqzzzDRa8yvro27HHCYUEwQwE=",
   "./gl/context.js": "sha256-SotzuJyeuS0jJ4cR26v25FKGPlVAFPtPQoISYMQvzww=",
@@ -117,25 +119,28 @@ greens.js is the model. The parts between "slot" comments and the search answers
   "./gl/shaders.js": "sha256-vkuMY7bp9sh2BbwvYQ4fLoE+6GhHmydcZHb2j1N3L40=",
   "./gl/view3d.js": "sha256-taAl3cdH3DY9wt/0LEk+HhfXeCIXBHNXaAKehAsHVfA=",
   "./greens.js": "sha256-XLr9AlpNseyX8J5bR2nPViv254XVAolz8DgDcct+bDE=",
-  "./groups.js": "sha256-fgoU3rHcFrmlIjUHbpg6vlBO4j+PYTdVSPnW1ISj83U=",
+  "./groups.js": "sha256-1wVf/Lw6hdTpfoyv/IWXdsaPouJPnpCPutC2kNzCQZA=",
   "./maps.js": "sha256-piGjmAFTttmXUJPp6CasUePU61A3A2++aA8ihEAoXp0=",
+  "./medals.js": "sha256-cq55w6J/XFoPhJ+94WmNWp6gjaJDpfy5vAxNPmuLOy4=",
   "./memory.js": "sha256-OYXpHT3f6dRPUhsST0zyW3YUM6zbe0rumUDcCbDWOsc=",
   "./older.js": "sha256-R6ufsOC7V2cD1FkbptzKQkVskxJPQOBsj1jM6NG8/yY=",
   "./people.js": "sha256-xW22com7nouwcFmSWpsOJwjXMPB5RhdYDvERJFtkRwY=",
   "./places.js": "sha256-kGoo253nHxiBOm1GRrwk+Js72+giRyZDedsOBaPKeK0=",
-  "./play.js": "sha256-/TAis9dqj7AY+9n8I5Bq1tVEJ+EaIq6+YZUoOyPS8TM=",
+  "./play.js": "sha256-4xk8NfnjjQY/GMTbWucFnJrWV9dn0CbcBrGMCoNjVZc=",
+  "./prize.js": "sha256-UXgn3uHCMOQSjGysW/gW2Q3NhoVD/KWQiKdCrMKJ+YU=",
   "./pull.js": "sha256-FO/EMDYQ9Tmot11ZOquEPQG0UGvrISHPFTXW6IeXjgM=",
   "./record.js": "sha256-Yow/X4ZVWB+hZcWczHgrhKP1jEtN72tJTN488wPiMfE=",
+  "./reveal.js": "sha256-i4C5WagY03X9vaESjiwz3UZ2sQStzfBDbBvyMPQYRao=",
   "./rolling.js": "sha256-VPcdmCIpyHAl5XrUQFZ6F2mt4TqpKKnIdEFSyf0T0LI=",
-  "./run.js": "sha256-29o7aP45PTXccdX8LdcK96JleXSx9RitdhQg3WnMleg=",
+  "./run.js": "sha256-3SE8NogEtytllfJZW15+BVY29I254YcGO1M12HlLzb8=",
   "./scene.js": "sha256-F+bZaAr2IeSgbz4gMxArPt1AB9f5FRnKq+sePx2MVcE=",
   "./service.js": "sha256-h3xVcuWhgTRxzcgsLTlh/64EOfsvmp815s2nSATYB/Y=",
   "./share.js": "sha256-HFXvXAOItHam6bc0mIVLz5T9lvHVWaum0CVAYjg/GxA=",
   "./sound.js": "sha256-iNcOPMNBqQlsUQoFT0ESVjzEmLDUXyJMVSCXOjRXdf0=",
-  "./sudden.js": "sha256-JgHld36KBBETfD2CnFatVZQxYzeQ5Zp+oOMBSy86iG8=",
+  "./sudden.js": "sha256-woILTh+bK6AJziJ5AoHZsztO+7Bn++YPGz8ny17h2RI=",
   "./terrain.js": "sha256-EE5dOcVo0Vg8HXsE91GUWVpFuW4bvNFsrVqTgs6TTh4=",
-  "./versus.js": "sha256-GoGB3r4L88TBb7/KWQ9HAmzZYbNwC3B1dlMYRpCP0bU=",
-  "./view.js": "sha256-qG0XiSlFrK6MkwU57akkxm5mFxUKFaj3uIGyuku5/gU=",
+  "./versus.js": "sha256-aV96tLWGehL+wxa47hqHDKci9ZUfSqvk6uLefshJiWQ=",
+  "./view.js": "sha256-ThPwkdRmRNNi/KdEuSgPD7C4361KA34P/IxNcGv+v+w=",
   "./yours.js": "sha256-bM2rIg8NLluBW/GizXTfpZxmd7LKxIMcw6+9aCYATeg=",
   "../putting-speed/putt.js": "sha256-JyaHJjmeB3u1ECtrWc/puGw1SOmQxXTcW/6e/5oBLp0="
  }
@@ -232,72 +237,75 @@ greens.js is the model. The parts between "slot" comments and the search answers
       <p class="chip" id="putt"><span class="sr-only" id="hole-said"></span><b id="length"></b><span id="rise"></span></p>
       <div class="result" id="run" hidden>
         <div class="score">
-          <h2 id="run-duel" hidden></h2>
+          <h2 class="strip" id="run-duel" hidden></h2>
           <div class="verdict">
+            <p class="chips"><b id="run-best"></b></p>
             <div class="big"><div class="tile is-red" id="run-made"></div><p class="unit" id="run-unit"></p></div>
             <h2 id="run-said"></h2>
             <p id="run-how"></p>
+            <ol class="nine" id="run-ladder" aria-hidden="true"></ol>
           </div>
           <button class="btn is-pink" type="button" id="run-again">Go again</button>
         </div>
         <div class="seen">
-          <ul class="facts is-three" id="run-facts"></ul>
-          <p id="run-real">How many in a row real golfers would hole from these lengths, on average. Estimates from PGA Tour and Arccos data. This game is easier than a real green.</p>
-          <button class="btn is-plain" type="button" id="run-dare" data-copy="">Dare a friend to beat it</button>
-          <button class="btn is-plain" type="button" id="run-new" hidden>Play new putts</button>
-          <a class="see" id="run-today" href="./" hidden>Play today's nine</a>
+          <button class="btn is-plain" type="button" id="run-dare" data-copy="">Dare a friend</button>
+          <div class="prize" id="run-prize" hidden></div>
+          <p class="old"><button class="see" type="button" id="run-new" hidden>Play new putts</button> <a class="see" id="run-today" href="./" hidden>Play today's nine</a></p>
         </div>
       </div>
       <div class="result" id="result" hidden>
         <div class="score">
-          <h2 id="duel-line" hidden></h2>
+          <p id="counted" hidden></p>
           <div id="groups" hidden></div>
-          <div class="verdict" data-photo="The score board at the end of a round, with the level, its name and its tagline.">
+          <h2 class="strip" id="duel-line" hidden></h2>
+          <div class="verdict" data-photo="The score board at the end of a round, with the handicap, its name, its joke and the putts.">
+            <p class="chips"><b id="best" hidden>New best!</b><b id="rank-line" hidden></b></p>
             <div class="big"><div class="tile is-red" id="level"></div><p class="unit" id="unit"></p></div>
             <h2 id="nickname"></h2>
             <p id="tagline"></p>
+            <div class="holes" id="holes"><ol class="nine" id="card-after" aria-label="Your putts on each hole"></ol><p id="total"></p></div>
           </div>
           <div class="like">
             <h2 id="like-name"></h2>
             <p id="like-how"></p>
           </div>
-          <ul class="facts is-three" id="facts"></ul>
-          <p id="adds-up"></p>
-          <p id="rank-line" hidden></p>
           <button class="btn is-pink" type="button" id="share" data-copy="">Share my score</button>
-          <div class="onward" id="onward" role="group" aria-label="Play another game" hidden></div>
-          <p id="counted"></p>
         </div>
         <div class="seen">
-          <div class="come-back">
+          <div class="onward" id="onward" role="group" aria-label="Play next" hidden></div>
+          <div class="prize" id="prize" hidden></div>
+          <div class="slim" id="come-back" hidden>
             <div id="tomorrow"></div>
-            <p id="streak"></p>
-            <p id="next-color"></p>
+            <p id="streak" hidden></p>
           </div>
-          <p id="opened" hidden></p>
-          <div id="friends" hidden>
+          <div class="slim" id="friends" hidden>
             <h2>Play your friends</h2>
-            <p>Send one link to a friend or a group chat. Everyone plays the same nine, and the fewest putts wins.</p>
-            <button class="btn is-pink" type="button" id="start-group">Make a link</button>
-          </div>
-          <div id="duel"></div>
-          <div id="crowd"></div>
-          <ol class="card" id="card-after" aria-label="Your putts on each hole"></ol>
-          <p id="rank-more"></p>
-          <div id="stops-box">
-            <div class="picture" id="stops"></div>
-            <p id="misses"></p>
-          </div>
-          <div id="sent" hidden>
-            <p><span id="stored"></span> <a href="#privacy">What we keep, and how to delete it</a></p>
-            <label class="check"><input type="checkbox" data-leave-out> Leave my score out</label>
-          </div>
-          <div class="old">
-            <button class="see" type="button" id="again">Replay these, for fun</button>
-            <a class="see" id="other-day" href="./">Play yesterday's nine</a>
-            <a class="see" id="to-older" href="#older" hidden>Pick an older nine</a>
+            <button class="btn is-plain" type="button" id="start-group">Invite</button>
           </div>
         </div>
+        <details class="more" id="more">
+          <summary>More</summary>
+          <div class="more-in">
+            <p id="story" hidden></p>
+            <div id="duel"></div>
+            <div id="stops-box">
+              <div class="picture" id="stops"></div>
+              <p id="misses"></p>
+            </div>
+            <div id="crowd"></div>
+            <div id="ones" hidden></div>
+            <p id="rank-more"></p>
+            <div class="old">
+              <button class="see" type="button" id="again">Replay these, for fun</button>
+              <a class="see" id="other-day" href="./">Play yesterday's nine</a>
+              <a class="see" id="to-older" href="#older" hidden>Pick an older nine</a>
+            </div>
+            <div id="sent" hidden>
+              <p><span id="stored"></span> <a href="#privacy">What we keep, and how to delete it</a></p>
+              <label class="check"><input type="checkbox" data-leave-out> Leave my score out</label>
+            </div>
+          </div>
+        </details>
       </div>
     </div>
 
