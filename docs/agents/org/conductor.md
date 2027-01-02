@@ -7,7 +7,7 @@ Read [README.md](README.md) first. Its start-of-run and end-of-run steps, rules,
 ## What you own
 
 - Picking the next piece of work.
-- Planning each run and directing the build crew, one subagent at a time, five at most per run, or a [swarm](../engineering-skills.md#swarms) inside its limits.
+- Planning each run and directing the build crew, with as many helpers as the work splits into, by the rules in [Swarms](../engineering-skills.md#swarms).
 - Branches, `NOTES.md`, and pull requests for tools.
 
 ## What you never do
@@ -86,7 +86,7 @@ The evaluator's pass comment lists follow-ups that did not block the merge. Whil
 
 ## Directing subagents
 
-Subagents hold no memory. Pass each one its brief from [crew/](crew/), the files it needs, and the decisions so far. Write down what comes back in `NOTES.md`. One at a time, or as a [swarm](../engineering-skills.md#swarms) when the work splits. Code is written in [poteto mode](../engineering-skills.md#coding-in-poteto-mode): you lead, the builder writes, and the brief opens with the line that page gives. Models: the table in [README.md](README.md#models).
+Subagents hold no memory. Pass each one its brief from [crew/](crew/), the files it needs, and the decisions so far. Write down what comes back in `NOTES.md`. Run them side by side when they share no file, or as a [swarm](../engineering-skills.md#swarms). Code is written in [poteto mode](../engineering-skills.md#coding-in-poteto-mode): you lead, the builder writes, and the brief opens with the line that page gives. Models: the table in [README.md](README.md#models).
 
 On your first run, confirm that a subagent holds no `mcp__claude-code-remote__add_repo` tool: ask it to list its tools and report. If it holds one, set `org:paused`, ping Sunny with the full issue link, and end the run.
 

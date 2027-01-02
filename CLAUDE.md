@@ -10,7 +10,7 @@ This binds you and every agent you dispatch. Paste the two paragraphs below into
 >
 > Push to the limits of physics. On hot paths and scale, never accept the first working result. Compute hardware limits in bandwidth, cycles, cores, or frame time, iterate hard until near them, and keep only measured gains. Leave cold bugfixes simple.
 
-"Limits, caps" means limits in code. The crew's usage budget, the gate and the charters in `docs/agents/org/` still stand.
+"Limits, caps" means limits in code. The gate and the charters in `docs/agents/org/` still stand. There is no usage budget: Sunny took it off on 2027-01-02, and agents may run as many helpers as the work splits into. See [Swarms](docs/agents/engineering-skills.md#swarms).
 
 ## Two sets of rules: games, and everything else
 
@@ -48,6 +48,6 @@ Single-context layout — one `CONTEXT.md` (the binding glossary) + `docs/adr/` 
 
 ### Engineering skills
 
-**Always code in poteto mode** (Sunny, 2027-01-02): before the first edit to code, tests, scripts or a page, read "Coding in poteto mode" in `docs/agents/engineering-skills.md`. Agents may run a swarm inside the limits on that page.
+**Always code in poteto mode** (Sunny, 2027-01-02): before the first edit to code, tests, scripts or a page, read "Coding in poteto mode" in `docs/agents/engineering-skills.md`. Agents may run a swarm by the rules on that page.
 
 38 pstack skills live in `docs/agents/pstack/`. `docs/agents/engineering-skills.md` says which one to read and when. Before any PR that touches `site/`, `analysis/` or the post queue, run `node scripts/org/check.mjs` (usage at the top of the file). For a game, also run `node scripts/design/game-rules-check.mjs` and play a round. For a page, also run `node scripts/design/measure.mjs site /tmp/measure.json <page> --gate`.

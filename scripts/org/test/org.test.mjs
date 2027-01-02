@@ -1,17 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { alreadyLogged, claimComment, claimHolder, defaultLane, formatReading, fromOwner, isOurPr, isPaused, isStuck, lastVerdict, ledgerComment, postLogLine, waitingEntries } from "../org.mjs";
+import { alreadyLogged, claimComment, claimHolder, formatReading, fromOwner, isOurPr, isPaused, isStuck, lastVerdict, ledgerComment, postLogLine, waitingEntries } from "../org.mjs";
 
 describe("org steps", () => {
   it("sees the pause label", () => {
     assert.equal(isPaused([{ name: "org:control" }, { name: "org:paused" }]), true);
     assert.equal(isPaused([{ name: "org:control" }]), false);
-  });
-
-  it("puts the game director on the lower cap, and nobody else", () => {
-    assert.equal(defaultLane("director"), "design");
-    for (const agent of ["conductor", "evaluator", "publisher"]) assert.equal(defaultLane(agent), "work");
   });
 
   it("formats a ledger comment", () => {
