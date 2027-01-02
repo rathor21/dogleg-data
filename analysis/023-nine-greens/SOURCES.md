@@ -107,6 +107,7 @@ Reading note: (full text) means I fetched the file or page and read its text. (s
   Wood, quote: "To be honest with you, it can vary". On the ball: "Starting it on the edge is splitting the ball, half outside the edge, half inside." So the line runs through the middle of the ball, as ours does. Past one cup, he says, players and caddies point at spots.
   Manzella, quote: "The OBVIOUS answer is in the MIDDLE of the second cup". A second page has his chart: https://golf.com/instruction/top-instructor-shares-helpful-graphic-green-reading/ (full text).
   What we do: count from the edge, and say so in How to play. The steps are ours: halves to three cups, then whole cups.
+- **S45** U.S. Geological Survey, fact sheet 2020-3062 on the 3D Elevation Program, read 2027-01-02: the program's goal is to collect lidar ("light detection and ranging") data for the conterminous United States, Hawaii and the territories over 8 years. It gives no error for one green. https://pubs.usgs.gov/fs/2020/3062/fs20203062.pdf (text search of the whole sheet)
 
 ## K. Reports of the famous putts (added 2027-01-02)
 
