@@ -1,6 +1,6 @@
 // The balls of a match where they lie once everyone has putted, each with its name beside it. A ball that went in is a ring around the hole.
 // scene.js calls it with its own camera. Names stay clear of each other and of the edges.
-const DARK = "#073a28", HIGH = 24, GAP = 4;
+const DARK = "#073a28", HIGH = 24, GAP = 4, RING = 6; // the ring around a big call is 9 px wide, and room-for.js keeps 4 by itself
 
 /** Where the names go: one box [x, y, w, h] for each of `spots` ({ x, y, r, wide }), beside its ball on the side with room, moved up or down off the boxes before it. */
 export function labels(spots, W, H) {
@@ -50,8 +50,8 @@ export function drawBalls(c, list, { where, size, cup, W, H }) {
   const order = [...spots].sort((a, b) => Boolean(b.won) - Boolean(a.won));
   labels(order, W, H).forEach(([x, y, w, h], i) => {
     const { won, ball, ink, words, x: bx, y: by, r } = order[i];
-    boxes.push({ at: [x, y, x + w, y + h], won: Boolean(won) });
-    if (won) boxes.push({ at: [bx - r, by - r, bx + r, by + r], won });
+    boxes.push({ at: [x - RING, y - RING, x + w + RING, y + h + RING], won: Boolean(won) });
+    if (won) boxes.push({ at: [bx - r - RING, by - r - RING, bx + r + RING, by + r + RING], won });
     c.fillStyle = DARK;
     c.fillRect(x - 1.5, y - 1.5, w + 3, h + 3);
     c.fillStyle = ball;

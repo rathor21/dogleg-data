@@ -359,7 +359,7 @@ export function createFlat(canvas, tag, size = onPage) {
     aimed.clear();
   }
 
-  function drawBall(f, zoom) {
+  function drawBall(f, zoom, color = look.tint.ball) {
     const s = onGround(cam, ...f.at);
     if (!s) return;
     const r = Math.max(4 / Math.sqrt(zoom), BALL * cam.k / s[2] * 2);
@@ -368,7 +368,7 @@ export function createFlat(canvas, tag, size = onPage) {
     c.beginPath();
     c.ellipse(s[0] + r * 0.5, s[1] + r * 0.1, r * 1.1, r * 0.5, 0, 0, 7);
     c.fill();
-    disc(s[0], s[1] - r * 0.7, r, look.tint.ball);
+    disc(s[0], s[1] - r * 0.7, r, color);
     c.strokeStyle = DARK;
     c.lineWidth = 1.4 / zoom;
     c.stroke();
@@ -466,7 +466,7 @@ export function createFlat(canvas, tag, size = onPage) {
   // ---------------------------------------------------------------- one frame
 
   /**
-   * f: { phase: "aim" | "roll" | "rest" | "cup", at, holed, aim, peek, lesson, grid, beat, walk, trail, upTo, right, zoom, focus, drop, theirs, flag }
+   * f: { phase: "aim" | "roll" | "rest" | "cup", at, holed, aim, peek, lesson, grid, beat, walk, trail, upTo, right, zoom, focus, drop, theirs, others, flag }
    * `flag` is a color for the flag in place of the tint's. `walk` is the camera stand() gave, while the player walks to the hole. Points are meters on the ground. The camera zooms by `zoom` toward `focus` and never moves its eye.
    */
   function draw(f = frame) {
@@ -502,6 +502,7 @@ export function createFlat(canvas, tag, size = onPage) {
     if (f.phase === "aim" && f.aim) drawAim(f.aim, f.at, cup);
     if (above) return cutOut(f.at, cup);
     drawFlag(cup[0], cup[1], cam.k / cup[2], zoom > 1.25);
+    for (const o of f.others ?? []) drawBall({ at: o.at }, zoom, o.ball);
     if (!f.holed) drawBall(f, zoom);
     if (f.theirs) drawOthers(f);
   }
