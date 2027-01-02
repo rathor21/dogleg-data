@@ -32,7 +32,7 @@ for (const [name, [link, folder, says, kept]] of Object.entries(LINKS)) {
   for (const [how, url] of Object.entries({ new: link, old: old(link) })) {
     const v = await site.visitor({ day: DAY, kept, still: true }), is = (what, ok, got) => check(`${name}, ${how} link, ${what}`, ok, got), asked = [];
     await v.page.goto(`${v.base}/nine-greens/data/days.json`); // where the friend was: a page that asks for no file of its own
-    v.page.on("request", (r) => asked.push(new URL(r.url()).pathname));
+    v.page.on("request", (r) => { const { pathname } = new URL(r.url()); if (pathname !== "/favicon.ico") asked.push(pathname); }); // Chrome asks for the icon by itself, whenever it likes
     await v.page.goto(url.replace(SITE, v.base), { waitUntil: "load" });
     await v.until(["aim"]);
     is("lands in the game with all of the address", v.page.url() === old(url).replace(SITE, v.base), v.page.url());
