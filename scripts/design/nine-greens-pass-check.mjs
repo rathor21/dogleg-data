@@ -42,8 +42,8 @@ addEventListener("DOMContentLoaded", () => {
   const call = document.getElementById("call"), note = () => {
     const text = call.hidden ? "" : [...call.children].map((e) => e.textContent).filter(Boolean).join(" "), won = [...document.querySelectorAll("#card li b")].map((b) => Number(b.textContent));
     if (text && text !== window.__calls.at(-1)?.text) {
-      const { names, balls, flag } = window.__drawn;
-      window.__calls.push({ text, won, phase: document.getElementById("play").dataset.phase, flag, names, balls, at: [call.offsetLeft, call.offsetTop, call.offsetLeft + call.offsetWidth, call.offsetTop + call.offsetHeight] });
+      const { names, balls, flag } = window.__drawn, ring = call.dataset.tier > 2 ? 9 : 0; // the ring around a big call
+      window.__calls.push({ text, won, phase: document.getElementById("play").dataset.phase, flag, names, balls, at: [call.offsetLeft - ring, call.offsetTop - ring, call.offsetLeft + call.offsetWidth + ring, call.offsetTop + call.offsetHeight + ring] });
     }
     else if (text) window.__calls.at(-1).won = won;
     else if (window.__calls.length && window.__calls.at(-1).text) window.__calls.push({ text: "", won });
@@ -168,6 +168,8 @@ const jobs = [
   () => match("desktop", 2, (h, seat) => (seat ? {} : loses(0.7)), { keys: true, most: 1, still: true }),
   () => match([320, 568, true], 4, (h, seat) => (seat ? loses(0.6 + seat * 0.1, 0.1) : {}), { still: true }), // to the board: four names on the narrowest phone
   doors,
+  () => match([390, 664, true], 4, (h, seat) => loses(0.6 + seat * 0.1, 0.1), { most: 2 }), // a phone with its browser bars on
+  () => match([390, 664, true], 2, (h, seat) => (h % 2 === seat ? {} : loses(0.75, 0.05)), { most: 2 }),
 ].filter((_, i) => only === undefined || only.split(",").includes(String(i)));
 await Promise.all([0, 1].map(async () => { while (jobs.length) { const job = jobs.shift(); await job().catch((e) => faults.push(`stopped: ${e.stack.split("\n").slice(0, 3).join(" ")}`)); } }));
 for (const v of seen) if (v.errors.length) faults.push(`errors: ${v.errors.join(" | ")}`);
