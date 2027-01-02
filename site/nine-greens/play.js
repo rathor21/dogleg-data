@@ -598,15 +598,16 @@ function settleMatch(hit) {
 
 /** Every ball of the hole where it lies, then whose hole it is, then the next one. */
 function settleHole() {
-  const turn = run, balls = duel.balls(k);
+  const turn = run, balls = duel.balls(k), picture = { phase, at: balls.at(-1).at, holed: balls.at(-1).holed, theirs: balls };
   quit();
   look();
-  scene.draw({ phase, at: balls.at(-1).at, holed: balls.at(-1).holed, theirs: balls });
+  scene.draw({ ...picture, flag: duel.plain });
   steady(() => setTimeout(() => {
     if (turn !== run) return;
     const called = duel.holeCall(k);
     duel.settle(k);
     sight = [cup, ...balls.map((b) => b.at)];
+    scene.draw({ ...picture, flag: duel.cheer(k) });
     call(called);
     card();
     say(V.forEars(`${called.text}. ${called.sub}`));
@@ -786,7 +787,8 @@ function placeCall() {
   const word = $("call"), stage = $("play").getBoundingClientRect();
   if (word.hidden || !stage.width) return;
   const there = (ids) => ids.map($).filter((el) => el.checkVisibility()).map((el) => { const b = el.getBoundingClientRect(); return [b.left - stage.left, b.top - stage.top, b.right - stage.left, b.bottom - stage.top]; });
-  const { x, y, gives } = roomFor({ W: stage.width, H: stage.height, w: word.offsetWidth, h: word.offsetHeight, points: scene.where(sight), walls: there(["next"]), tiles: there(["putt", "mini", "sound", "trophies"]) });
+  const names = (won) => scene.names.filter((n) => n.won === won).map((n) => n.at); // beside the balls of a match. The winner's name and ball come before all else
+  const { x, y, gives } = roomFor({ W: stage.width, H: stage.height, w: word.offsetWidth, h: word.offsetHeight, points: scene.where(sight), names: names(false), walls: [...there(["next"]), ...names(true)], tiles: there(["putt", "mini", "sound", "trophies"]) });
   word.style.left = `${x}px`;
   word.style.top = `${y}px`;
   $("game").classList.toggle("makes-room", gives);
