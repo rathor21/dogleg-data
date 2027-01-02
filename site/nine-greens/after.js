@@ -1,11 +1,12 @@
 // The screen after a round: the red tile, the golfer, the numbers, sharing, and how the round did against a friend and against everyone.
-import { RULES, dayEntry, rankLine, shareLink, shareText, topShare } from "./greens.js";
+import { RULES, dayEntry, rankLine, rulesFor, shareLink, shareText, topShare } from "./greens.js";
 import { stopsPicture } from "./maps.js";
 import { likeLine, matchLine, playedLike } from "./people.js";
 import { PLACES } from "./places.js";
 import { TINTS, badges, missFeet, newBadges, nextColorLine, stats, streakLine } from "./record.js";
 import { setShare } from "./share.js";
 import { crowd, duel, comeBack, rarest } from "./versus.js";
+import { pullsOf } from "./theirs.js";
 import * as V from "./view.js";
 
 const $ = (id) => document.getElementById(id);
@@ -23,7 +24,7 @@ const golferFor = (number, day, mode, scores) => playedLike(number, `${day}${mod
 
 /**
  * The part that stands as soon as the last putt drops.
- * round: the finished round. nine: what loadGame gave. standing: the entry that counts when this round does not, else null. friend: a friend's card or "".
+ * round: the finished round. nine: what loadGame gave. standing: the entry that counts when this round does not, else null, with its `holes` when this browser has them. friend: a friend's card or "".
  * rules: the row of RULES the round was played by. A standing entry comes with its own.
  */
 export function showResult({ mode, day, course, nine, round, example, standing, note, friend, tint, rules }) {
@@ -57,10 +58,12 @@ export function showResult({ mode, day, course, nine, round, example, standing, 
   const person = famous ? null : golferFor(told.number, day, mode, sent.scores);
   $("share").textContent = standing ? `Share today's score: ${sum(sent.scores)}` : "Share my score";
   const top = standing || !round.rank || mixedDay(day) ? null : topShare(sum(scores), round.rank.totals);
+  // A friend's page rolls these by the rules of the day.
+  const pulls = example || sent.rules.plays !== rulesFor(day).plays ? "" : pullsOf(standing ? standing.holes ?? [] : round.holes);
   setShare({
     card: { mode, day: V.dayWords(day), course: famous?.course ?? course, scores: sent.scores, ...told, top, famous: nine.famous, greens: nine.holes },
-    text: shareText(mode, sent.scores, day, sent.missFt, course, nine.shift, person?.name ?? null, top, nine.famous, sent.rules),
-    link: shareLink(mode, day, sent.scores),
+    text: shareText(mode, sent.scores, day, sent.missFt, course, nine.shift, person?.name ?? null, top, nine.famous, sent.rules) + pulls, // the link is its last line
+    link: shareLink(mode, day, sent.scores) + pulls,
   });
 }
 

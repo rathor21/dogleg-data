@@ -98,6 +98,15 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - "Show the line" is the **Start line hint**. It says "1 time use", then "Used this round", and stands apart from the switches. Colors and Grid carry a switch that shows on or off.
 - The result has "Replay these, for fun" as a button under the share button, then a button for each of today's other games that is open and has no score yet. The result of another day offers today's games the same way.
 
+**Proposed 2027-01-02, for the evaluator to accept or change**: see a friend's ball ([#285](https://github.com/rathor21/dogleg-data/issues/285)).
+
+- A shared link of a round takes `&p=` after `c`: six letters and digits for the first putt of each hole, its line from the cup and its distance. `000000` is a putt the browser did not keep, and with none kept there is no `p`. A Sudden Death link takes one, the putt that missed. `share_link`, `share_text` and `state_from_url` do not change: the page adds `p` and reads it on its own.
+- The page hits the putt as `p` would give it back, so a link holds the putt that was rolled. That moves an aim by 0.3 mm on a 12 meter putt.
+- After the player's first putt on a hole, and never before it, the line over the sign says "Your friend holed this one." or "Your friend left it 2 ft 3 in away.", and the view goes back behind the spot with both balls on it. With reduced motion it does not move. Holing the famous 9th in one keeps its fireworks, and the line alone says how the friend did.
+- A `p` of the wrong length, with other signs, or with a putt that ends another way than `c` says shows nothing. A link without `p` works as before.
+- The score service gets none of this. The fold on friends' links says what a link holds.
+- The checks: `site/nine-greens/tests/theirs.test.mjs` and `scripts/design/nine-greens-friend-check.mjs`.
+
 **Proposed 2027-01-02, for the evaluator to accept or change**: play any nine from the past ([#284](https://github.com/rathor21/dogleg-data/issues/284)).
 
 - Every nine from the first day to yesterday is two taps from a result: "Pick an older nine" opens the fold `older`, and a row opens the nine. The games page has the same list. Each row gives the course, the day, and the putts where this browser knows them, or "Play".
