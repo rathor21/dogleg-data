@@ -12,9 +12,18 @@ This binds you and every agent you dispatch. Paste the two paragraphs below into
 
 "Limits, caps" means limits in code. The crew's usage budget, the gate and the charters in `docs/agents/org/` still stand.
 
+## Two sets of rules: games, and everything else
+
+Sunny split them on 2027-01-02. Know which one you are building before you start.
+
+- **A game** (Nine Greens, `site/nine-greens/`, and the parts of the home and games pages that lead to it) is for the average golf fan who wants fun. Read `docs/design/game-rules.md`. Few words, no formulas, no sources or caveats on screen, big moments for good putts, a reason to come back tomorrow. Judge a change by whether someone wants another go.
+- **A tool or an analysis** is for a golfer who wants a number they can trust. Read `.impeccable.md`. Sources, estimates labeled, handicaps 0 to 30.
+
+Never carry the tool rules into a game. What keeps a game fair (the physics, the scoring, one counted round a day, tests) stays strict underneath and off the screen.
+
 ## Existing reference docs
 
-- **Design rules**: `.impeccable.md` is the source of truth for color, type, page parts and limits. Read it before any change to `site/`. The approved mockup is `docs/design/redesign-2026-12/combo.html`, and [ADR 0005](docs/adr/0005-scoreboard-design.md) says why the look changed.
+- **Design rules**: `.impeccable.md` is the source of truth for color, type, page parts and limits. Read it before any change to `site/`. On a game, `docs/design/game-rules.md` comes first. The approved mockup is `docs/design/redesign-2026-12/combo.html`, and [ADR 0005](docs/adr/0005-scoreboard-design.md) says why the look changed.
 - **Shared parts**: `site/assets/css/dd.css`, `site/assets/js/dd.js` and `site/assets/js/pictures/`. `docs/design/parts.html` shows every part with the markup to copy.
 - **Handicaps**: every tool gives handicaps 0 to 30 a number or a plain sentence saying we have no data. The default is 15.
 - **Gemini is for making images only** (Sunny, 2026-12-29). Use Claude for everything else: tests, experiments, research, writing, reading video. The Gemini key runs on prepaid credit, and one text test emptied it.
@@ -38,4 +47,4 @@ Single-context layout — one `CONTEXT.md` (the binding glossary) + `docs/adr/` 
 
 ### Engineering skills
 
-Eleven pstack skills live in `docs/agents/pstack/`. `docs/agents/engineering-skills.md` says which one to read and when. Before any PR that touches `site/`, `analysis/` or the post queue, run `node scripts/org/check.mjs` (usage at the top of the file). For a page, also run `node scripts/design/measure.mjs site /tmp/measure.json <page> --gate`.
+Eleven pstack skills live in `docs/agents/pstack/`. `docs/agents/engineering-skills.md` says which one to read and when. Before any PR that touches `site/`, `analysis/` or the post queue, run `node scripts/org/check.mjs` (usage at the top of the file). For a game, also run `node scripts/design/game-rules-check.mjs` and play a round. For a page, also run `node scripts/design/measure.mjs site /tmp/measure.json <page> --gate`.

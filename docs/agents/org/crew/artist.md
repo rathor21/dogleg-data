@@ -19,6 +19,8 @@ The spec, the built page, `.impeccable.md`, `docs/design/parts.html`, and `Dogle
 
 ## Rules
 
+**Working on a game?** [docs/design/game-rules.md](../../../design/game-rules.md) comes first. Medals, bursts, badges and celebration are welcome there, and the picture is the thing you play. The rules on text size, color and real places still hold.
+
 - Text in a picture is 14px or larger at every width. It is ink or dark green, or white on green.
 - Color is never the only signal. A label, a dash or a position says the same thing.
 - On the first screen the answer is read before the picture.

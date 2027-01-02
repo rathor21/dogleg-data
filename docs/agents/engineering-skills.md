@@ -14,6 +14,8 @@
 | A tool passes its gate | conductor | `reflect` | At most three lessons go to the [playbook](playbook.md), each with an evidence link, in the next PR. |
 | A playbook lesson happens a second time | conductor | `principle-encode-lessons-in-structure`, `correct` | Turn the lesson into a check in `scripts/org/`, show that it fails on the past mistake, and delete the lesson. |
 
+**Before any change to a game**, whoever makes it reads [game-rules.md](../design/game-rules.md). It decides what is on the screen.
+
 ## Rules that override every skill
 
 1. A skill never widens a charter. Crew limits, the budget, the gate and "only the evaluator merges" stand.
