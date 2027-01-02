@@ -101,7 +101,7 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 **Accepted by the evaluator, 2027-01-01, asked for by Sunny**: more players should find and play the other games.
 
 - **The row of games** is four raised buttons, each with the game's name and its state: Play, Playing, Hole 4 (a nine left on the 4th), 16 putts, Locked, Example, or Learn for the Tutorial. Same place and order as before. Under 360 px "Famous putt" is "Famous", and a finished game drops its check.
-- **After a round** the day's other games come right under the share button, ahead of the replay, with a line over them: "1 of 3 played. The Major is open." This replaces the order in the amendment of 2026-12-31. With all three played the line gives the day's putts, and the button offers yesterday's nine, or the day before's when that one is played. Neither counts.
+- **After a round** the day's other games come right under the share button, ahead of the replay, with a heading and a line over them: "2 more games today", "1 of 3 played. You opened The Major." This replaces the order in the amendment of 2026-12-31. With all three played the line gives the day's putts, and the button offers yesterday's nine, or the day before's when that one is played. Neither counts.
 - **The ghost thumb** (`demo.js`) shows the pull before the first putt of a player who has never finished a nine or the tutorial. It is no putt, and nothing is saved or counted. A touch or a key ends it. It comes back 2.6 seconds after one that made no putt. Reduced motion leaves it out.
 - **The next color.** Under the streak: "Play 2 more days in a row to open the yellow ball and flag." Gone when every color is open.
 - **Hat Trick**, a badge for all three games on one day.

@@ -46,10 +46,13 @@ export function gameState({ mode, on, putts = null, holes = 0, strokes = 0, lock
   return { state: "play", words: holes ? `Hole ${holes + 1}` : strokes ? "Go on" : "Play" };
 }
 
-/** The line over the buttons to the next games. `left` counts today's games with no score yet, of `of`. `opened` is true when today's nine has just opened The Major. */
-export function dayLine({ left, of, opened = false, putts = 0 }) {
+/** The heading over the buttons to the next games. */
+export const moreGames = (left) => `${left} more ${left === 1 ? "game" : "games"} today`;
+
+/** The line under it. `left` counts today's games with no score yet, of `of`. `opened` is true when today's nine has just opened The Major, `locked` while it waits for the nine. */
+export function dayLine({ left, of, opened = false, locked = false, putts = 0 }) {
   if (!left) return `<b>All ${of} played today:</b> ${count(putts, "putt")}.`;
-  return `<b>${of - left} of ${of} played.</b> ${opened ? "The Major is open." : left === 1 ? "One to go." : `${left} to go.`}`;
+  return `<b>${of - left} of ${of} played.</b>${opened ? " You opened The Major." : locked ? " Today's nine opens The Major." : ""}`;
 }
 
 /** An older nine, for a player with no game left today. */

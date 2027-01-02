@@ -164,6 +164,8 @@ add("after a round: each game with no score yet", async (is) => {
     await v.page.evaluate(() => dispatchEvent(new StorageEvent("storage", { key: null }))); // as when the player comes back to the tab
     is(await v.page.evaluate(() => document.activeElement.matches("#onward a")), "the buttons are made again under the keyboard");
     is(got.line.startsWith(`${list.length} of 3 played.`), `the line over the games says "${got.line}" after ${list.length}`);
+    const card = await v.page.evaluate(() => { const top = (s) => document.querySelector(s).getBoundingClientRect().top; return { text: document.querySelector("#tomorrow").textContent, inOrder: top("#tomorrow") < top("#again") }; });
+    is((query ? /^A new putt every day.*And a new nine/ : /^A new course every day/).test(card.text) && /Tomorrow: .*\d (h|min)until it opens$/.test(card.text) && card.inOrder, `the card for tomorrow: ${JSON.stringify(card)}`);
     is(got.modes === want && got.inOrder, `"${query}" after ${list.map((e) => e.m)}: ${JSON.stringify(got)}, not ${want}`);
     const loose = await v.page.$$eval("#onward a > span", (all) => all.filter((e) => /\d feet/.test(e.textContent) && ![...e.querySelectorAll("*")].some((n) => /\d feet/.test(n.textContent) && getComputedStyle(n).whiteSpace === "nowrap")).map((e) => e.textContent));
     is(!loose.length, `a number can part from its unit in "${loose}"`);
