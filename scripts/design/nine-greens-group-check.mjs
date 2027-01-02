@@ -101,7 +101,7 @@ add("two friends, one link, and both see who won", async (is) => {
   is(await waitFor(sunny, "#groups h3", "Nobody else is here yet"), "a group of one does not say that it is");
 
   const mike = await visitor(net, { query: `?g=${code}`, eight: "22222222" });
-  is(await waitFor(mike, "#status", `Sunny leads with ${putts(sunny.total)}. Beat that.`), `before the putt Mike reads: "${await mike.text("#status")}"`);
+  is(await waitFor(mike, "#question", `Beat Sunny's ${sunny.total}`), `before the putt Mike reads: "${await mike.text("#question")}"`);
   is(mike.sent.every((s) => !("player" in s.body)), "opening a link sent an id");
   await shot(mike, "link-opened");
   await mike.finish();
@@ -131,7 +131,7 @@ add("two friends, one link, and both see who won", async (is) => {
   shift += 864e5;
   await setDay(sunny, day);
   await sunny.open();
-  is(!/leads/.test(await sunny.text("#status")), "the new day starts with yesterday's score");
+  is(!/Beat/.test(await sunny.text("#question")), "the new day starts with yesterday's score");
   const me = await player(m, sunny, { day });
   await me.finish();
   const fresh = (G.dayNumber(day) + 3) % 7 === 0; // on a Monday yesterday belongs to last week
@@ -165,7 +165,7 @@ for (const [what, people] of [["five", CREW], ["thirteen", BIG]]) for (const siz
   const net = service();
   await fill(net, people);
   const v = await visitor(net, { size, query: `?g=${CODE}` });
-  await waitFor(v, "#status", "leads with");
+  await waitFor(v, "#question", "Beat Mike's 14");
   await shot(v, `before-${what}-${size}`);
   await v.finish();
   await v.page.waitForSelector("#groups h3", { visible: true });
@@ -216,12 +216,12 @@ add("a name from the service is text and never HTML", async (is) => {
   const answer = net.answer;
   net.answer = async (...a) => { const got = await answer(...a); for (const g of got?.groups ?? []) if (g.members) g.members[0].name = bad; return got; };
   const v = await visitor(net, { query: `?g=${CODE}` });
-  await waitFor(v, "#status", "leads");
-  is((await v.text("#status")).includes(bad), `the status line reads "${await v.text("#status")}"`);
+  await waitFor(v, "#question", "Beat");
+  is((await v.text("#question")).includes(bad), `the heading reads "${await v.text("#question")}"`);
   await v.finish();
   await waitFor(v, "#groups h3", "lead");
   is((await v.text("#groups")).includes(bad), "the board does not show the name as it was typed");
-  is(!(await v.page.evaluate(() => window.hit || document.querySelector("#groups img, #status img"))), "a name ran as HTML");
+  is(!(await v.page.evaluate(() => window.hit || document.querySelector("#groups img, #status img, #question img"))), "a name ran as HTML");
 });
 
 const aboutGroups = (v) => v.page.evaluate(() => {
