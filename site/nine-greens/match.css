@@ -16,7 +16,7 @@
 .is-duel:not(.is-over) .tee { grid-template-columns: auto minmax(0, 1fr); }
 .is-duel:not(.is-over) .tee p:nth-child(3) { display: none; }
 .is-duel #card li { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; color: #fff; }
-.is-duel #card li span { font: 400 22px/1 var(--display); }
+.is-duel #card li :is(span, b) { font: 400 22px/1 "League Gothic", "Games Stand-in", var(--display); } /* the stand-in until the font is here, as on the sign */
 .is-duel #card li b { font-size: 26px; }
 .is-duel #card .is-now { background: var(--tile); color: var(--ink); outline: none; }
 .is-duel #card .is-now b { color: inherit; }
