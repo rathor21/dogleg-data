@@ -136,6 +136,16 @@ Issue #206. Written by the evaluator on 2026-12-29 from [SPEC.md](SPEC.md) and [
 - The score service gets none of this. The fold on friends' links says what a link holds.
 - The checks: `site/nine-greens/tests/theirs.test.mjs` and `scripts/design/nine-greens-friend-check.mjs`.
 
+**Proposed 2027-01-02, for the evaluator to accept or change**: the result answers a friend ([#317](https://github.com/rathor21/dogleg-data/issues/317)).
+
+- After a friend's nine or Major, in a round that counts today, the big button says "Rub it in" for a win, "Ask for a rematch" for a loss and "Settle it" for a tie. "Share my score" stands under it, quiet, with the words, the link and the picture it has without a friend.
+- A win sends both totals and the player's own link. The picture says "I won, 15 to 17" in the place of the golfer.
+- A loss or a tie opens a run of Sudden Death, and its board says "Send the rematch" once a putt is holed. The link is the one a dare sends, so both get the same putts. The words never claim a win the player did not have.
+- A replay, an older day, an example, a famous putt and the player's own link keep the old button.
+- The tap on a rematch counts as no share. The rematch sent counts as `run-dare`, and the quiet button as `share-plain`.
+- Nothing is stored. A reload in the middle of the run forgets the rematch.
+- The checks: `site/nine-greens/tests/answer.test.mjs` and `scripts/design/nine-greens-answer-check.mjs`.
+
 **Proposed 2027-01-02, for the evaluator to accept or change**: play any nine from the past ([#284](https://github.com/rathor21/dogleg-data/issues/284)).
 
 - Every nine from the first day to yesterday is two taps from a result: "Pick an older nine" opens the fold `older`, and a row opens the nine. The games page has the same list. Each row gives the course, the day, and the putts where this browser knows them, or "Play".

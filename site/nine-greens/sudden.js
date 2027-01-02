@@ -1,5 +1,6 @@
 // Sudden Death: hole a putt and the next one is a foot longer, miss and the run is over. Which putts a run has, what real golfers would hole
 // from the same lengths, the link that dares a friend, and the words. No page access. play.js runs it and run.js shows how it ended.
+import { rematch } from "./answer.js";
 import { FT, dayName, dayNumber, onePuttPct } from "./greens.js";
 import { readPulls } from "./theirs.js";
 
@@ -76,7 +77,7 @@ export function versus(made, theirs) {
 
 // ---------------------------------------------------------------- the words
 
-export const status = (dare) => (dare ? `<b>A friend holed ${dare.made} in a row.</b> Beat that.` : "");
+export const status = (dare) => (dare ? `<b>A friend holed ${dare.made} in a row.</b> Beat that.` : rematch() ? "<b>Rematch.</b> Your friend gets these same putts." : "");
 export const inRow = (n) => `${n} in a row`;
 export const outFrom = (k) => `Out from ${LADDER[k]} feet.`;
 /** How far a Tour pro gets, in whole putts either side of inARow(). */

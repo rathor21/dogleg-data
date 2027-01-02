@@ -1,6 +1,7 @@
 // The screen after a round: the red tile, the golfer, sharing, what to play next, and how the round did against a friend and against everyone.
 // docs/design/game-rules.md, "The result screen", says what may stand on it. The rest goes in the More fold.
 import { golferFor } from "./album.js";
+import { answerTo, askRematch } from "./answer.js";
 import { RULES, dayEntry, rankLine, rulesFor, shareLink, shareText, topShare } from "./greens.js";
 import { setClip } from "./clip.js";
 import { stopsPicture } from "./maps.js";
@@ -70,16 +71,26 @@ export function showResult({ mode, day, course, nine, round, example, standing, 
   const sent = standing ? { scores: standing.s, missFt: standing.missFt, rules: standing.rules } : { scores, missFt, rules };
   const told = V.result({ mode, scores: sent.scores, missFt: sent.missFt, course, shift: nine.shift, famous, rules: sent.rules });
   const like = famous ? null : golferFor(told.number, day, mode, sent.scores);
-  $("share").textContent = standing ? `Share today's score: ${sum(sent.scores)}` : "Share my score";
+  // A friend's nine gets an answer, when the round is today's and counts. One famous putt is too short for one: the link may be the player's own.
+  const answer = match && !famous && !note && !round.again ? answerTo(match, { mode, day: V.dayWords(day) }) : null;
+  askRematch("");
+  $("share").textContent = answer ? answer.button : standing ? `Share today's score: ${sum(sent.scores)}` : "Share my score";
   const top = standing || !round.rank || mixedDay(day) ? null : topShare(putts, round.rank.totals);
   // A friend's page rolls these by the rules of the day.
   const pulls = example || sent.rules.plays !== rulesFor(day).plays ? "" : pullsOf(standing ? standing.holes ?? [] : round.holes);
-  setShare({
+  const offer = {
     card: { mode, day: V.dayWords(day), course: famous?.course ?? course, scores: sent.scores, ...told, top, famous: nine.famous, greens: nine.holes, like: like?.name ?? null },
     text: shareText(mode, sent.scores, day, sent.missFt, course, nine.shift, like?.name ?? null, top, nine.famous, sent.rules) + pulls, // the link is its last line
     link: shareLink(mode, day, sent.scores) + pulls,
-  });
+  };
+  setShare(offer, answer && (answer.rematch ? () => startRematch(answer.rematch) : { card: { ...offer.card, won: answer.picture }, text: `${answer.text}\n${offer.link}`, link: offer.link }));
   setClip({ mode, nine, holes: example ? [] : standing ? standing.holes ?? [] : round.holes, rules: sent.rules, day: V.dayWords(day), tint, link: shareLink(mode, day, sent.scores) + pulls });
+}
+
+/** Off to the run that sets the number, as if the player had tapped Sudden Death in the row of games. */
+function startRematch(words) {
+  askRematch(words);
+  $("onward").querySelector('[data-mode="sudden"]').click();
 }
 
 /** The result on screen arrives in beats. `landed` runs with the red tile. */

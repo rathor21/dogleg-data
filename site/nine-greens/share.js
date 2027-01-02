@@ -10,14 +10,20 @@ const $ = (id) => document.getElementById(id);
 const touch = matchMedia("(pointer: coarse)");
 const WAYS = ["share-instagram", "share-facebook", "share-messenger", "share-messages", "share-text"];
 let score = null; // the offer for the result on screen
+let lead = null; // what the big button does: an offer to open the box with, or a function
 let offer = null; // what the box shares: { text, link, card } and, for a group, invite: true
 let front = null; // { said, blob } of the first screen of the box, for the way back from the steps of a story
 let file = null, shown = "", opening = false, asked = 0;
 
-/** What "Share my score" shares from now on: { card, text, link }. */
-export function setShare(next) {
+/** What "Share my score" shares from now on: { card, text, link }. With `answer`, for the friend who sent the link, the big button is that
+ *  instead: another offer, or a function that runs on the tap. The score then has a quiet button under it. */
+export function setShare(next, answer = null) {
   score = next;
-  $("share").dataset.copy = next.text;
+  lead = answer ?? next;
+  $("share-plain").hidden = !answer;
+  $("share-plain").dataset.copy = next.text;
+  if (lead.text) $("share").dataset.copy = lead.text;
+  else delete $("share").dataset.copy; // it sends nothing, so it is no share
 }
 
 async function draw(card, story = false) {
@@ -126,6 +132,11 @@ async function toStory(e, app) {
 
 // The button keeps its data-copy, since tally.js counts the share by it. The click stops here, or dd.js would copy the words at the same time.
 $("share").addEventListener("click", (e) => {
+  e.stopPropagation();
+  if (typeof lead === "function") lead();
+  else openShare(lead);
+});
+$("share-plain").addEventListener("click", (e) => {
   e.stopPropagation();
   openShare(score);
 });
