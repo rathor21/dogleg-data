@@ -460,8 +460,8 @@ function showEnd({ r, path }, good) {
   scene.draw(r.holed && !still.matches ? undefined : { ...rest, zoom: still.matches ? 1 : 1 + PACE_ZOOM, focus: r.end });
   return rest;
 }
-function celebrate(tier) {
-  if (tier && !still.matches) paper = burst($("play"), tint().flag, Math.min(4, tier));
+function celebrate(tier, flag = tint().flag) {
+  if (tier && !still.matches) paper = burst($("play"), flag, Math.min(4, tier));
 }
 
 const THEIRS_MS = 900, THEIRS_MORE_MS = 1500; // after the ball stops, and how much longer the picture then stays
@@ -585,7 +585,7 @@ function settleHole() {
     card();
     say(V.forEars(`${called.text}. ${called.sub}`));
     if (called.tier) sound.onePutt(still.matches ? 0.8 : 0, called.tier);
-    celebrate(called.tier);
+    celebrate(called.tier, duel.cheer(k));
     soon(2000, () => {
       if (duel.over) {
         finish({ fresh: true });

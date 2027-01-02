@@ -1,6 +1,6 @@
 // A match on the page: the box that asks how many, the row with the score, the turns with one phone, and the board at the end.
 // match.js has the rules and the words, play.js rolls the putts. Nothing here touches the day's card, and nothing is sent.
-import { MOST_HERE, PLAYERS, closeness, consolation, createMatch, dealMatch, endLine, holeCall, puttCall, rolled, shareText, toBeat, turnOf } from "./match.js";
+import { MOST_HERE, MOST_HOLES, PLAYERS, closeness, consolation, createMatch, dealMatch, endLine, holeCall, puttCall, rolled, shareText, toBeat, turnOf } from "./match.js";
 import { newSeed } from "./sudden.js";
 
 const $ = (id) => document.getElementById(id);
@@ -11,6 +11,7 @@ const ball = (seat) => `<i class="seat" style="--ball:${PLAYERS[seat].ball};--on
 /** `play()` opens the match that stands ready in this object. */
 export function createMatchPage({ play }) {
   let up = null; // the seat at the ball, until the page brings up the next one
+  let lit = null; // who won the hole that has just ended, lit in the row until the next one
   let match = null, seed = 0, day = "", strikes = []; // strikes: [seat, hole, six signs], all it takes to come back
   let spots = [], rules = null, settled = 0; // settled: holes whose winner the page has shown. The score on screen stops there
 
@@ -56,7 +57,7 @@ export function createMatchPage({ play }) {
       let had;
       try { had = JSON.parse(sessionStorage.getItem(KEPT)); } catch { return false; }
       const whole = (v, low, high) => Number.isInteger(v) && v >= low && v <= high;
-      if (!had || !whole(had.n, 2, MOST_HERE) || !whole(had.no, 0, 1e6) || !whole(had.seed, 1, 1e6) || !(had.day >= first && had.day <= last) || !Array.isArray(had.strikes)) return false;
+      if (!had || !whole(had.n, 2, MOST_HERE) || !whole(had.no, 0, 1e6) || !whole(had.seed, 1, 1e6) || !(had.day >= first && had.day <= last) || !Array.isArray(had.strikes) || !had.strikes.every((s) => Array.isArray(s) && whole(s[0], 0, had.n - 1) && whole(s[1], 0, MOST_HOLES - 1))) return false;
       ready(had);
       return true;
     },
@@ -70,7 +71,7 @@ export function createMatchPage({ play }) {
       return over ? null : h;
     },
     /** Brings up the seat whose turn it is. Until then the ball on screen keeps its color. */
-    next() { up = match.turn(); },
+    next() { [up, lit] = [match.turn(), null]; },
     /** The colors of the ball and the flag. */
     tint: () => ({ ball: PLAYERS[up].ball, flag: PLAYERS[up].ball }),
     get begun() { return strikes.length > 0; },
@@ -87,14 +88,19 @@ export function createMatchPage({ play }) {
     holeCall: (h) => holeCall(row(h)),
     /** The balls of a hole that is over, for scene.js. */
     balls: (h) => [...row(h).putts].filter(([, putt]) => putt).map(([seat, { at, holed }]) => ({ at, holed, ...PLAYERS[seat] })),
-    settle(h) { settled = h + 1; },
+    settle(h) {
+      settled = h + 1;
+      lit = row(h)?.won ?? [];
+    },
+    /** The color of whoever won the hole, for the burst. */
+    cheer: (h) => PLAYERS[row(h).won[0] ?? up].ball,
     get over() { return match.state().over; },
     /** The slim row over the green, in place of the card: each player, their holes won, and whose turn it is. */
     row() {
       const { seats } = match, won = match.state().rows.slice(0, settled).flatMap((r) => r.won);
       $("card").hidden = false;
       $("card").style.setProperty("--n", seats.length);
-      $("card").innerHTML = seats.map((s) => `<li class="${s === up ? "is-now" : ""}">${ball(s)}<span>${PLAYERS[s].name}</span><b>${won.filter((w) => w === s).length}</b></li>`).join("");
+      $("card").innerHTML = seats.map((s) => `<li class="${(lit ? lit.includes(s) : s === up) ? "is-now" : ""}">${ball(s)}<span>${PLAYERS[s].name}</span><b>${won.filter((w) => w === s).length}</b></li>`).join("");
     },
     /** The board at the end: who won, and each hole as a tile with how close. */
     board() {
