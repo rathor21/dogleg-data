@@ -2,9 +2,12 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { loadGame } from "../course.js";
 import { FT, LENGTHS, decodeNine, dotSpeed, gameRules, roll, rulesFor, solve } from "../greens.js";
+import { film } from "../film.js";
 import { clipWords, highlight } from "../highlight.js";
 import { mp4 } from "../mp4.js";
+import { nearCup } from "../rolling.js";
 import { pack, unpack } from "../theirs.js";
 
 const json = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), "utf8"));
@@ -84,4 +87,60 @@ test("the file: every frame where the index says, and the index first", () => {
   assert.equal(from, file.length);
   assert.deepEqual([n("stss", 1), n("stss", 2), n("stss", 3)], [2, 1, 61]);
   assert.equal(n("mvhd", 4) / n("mvhd", 3), 70 / 30, "seconds");
+});
+
+/** Stands in for the canvas and the encoder of a browser. The encoder is done with a frame at once, and the page hears so in its next turn, as in a real one. Counts the grounds painted, the frames encoded, and the times the film was drawn on while a frame of its own still showed it. */
+function browser() {
+  const seen = { grounds: 0, frames: [], copies: 0 }, open = new Set();
+  const context = (canvas) => new Proxy({ canvas, createLinearGradient: () => ({ addColorStop() {} }), createRadialGradient: () => ({ addColorStop() {} }), measureText: () => ({ width: 500 }), getTransform: () => ({}) }, {
+    get: (of, name) => of[name] ?? ((...a) => {
+      if (/^(fill|stroke|drawImage|fillRect|fillText)$/.test(name) && open.size && !canvas.ground) seen.copies++;
+      if (name === "drawImage" && !a[0].ground) seen.grounds += a[0].ground = 1;
+    }),
+  });
+  const element = () => { const canvas = { children: [] }; canvas.getContext = () => (canvas.c ??= context(canvas)); return canvas; };
+  const fakes = {
+    document: { createElement: element, fonts: { load: async () => {} } },
+    Path2D: class { moveTo() {} lineTo() {} closePath() {} rect() {} ellipse() {} },
+    VideoFrame: class { constructor(from, { timestamp }) { this.timestamp = timestamp; open.add(this); } close() { open.delete(this); } },
+    MessageChannel: class { port1 = { close() {} }; port2 = { postMessage: () => setImmediate(() => this.port1.onmessage()) }; }, // in line with the encoder's own
+    VideoEncoder: class {
+      state = "configured"; encodeQueueSize = 0;
+      constructor({ output }) { this.output = output; }
+      configure() {}
+      encode({ timestamp }, { keyFrame }) {
+        const held = {};
+        open.add(held);
+        this.encodeQueueSize++;
+        seen.frames.push(timestamp);
+        setImmediate(() => {
+          open.delete(held);
+          this.encodeQueueSize--;
+          this.output({ byteLength: 4, type: keyFrame ? "key" : "delta", copyTo() {} }, { decoderConfig: { description: Uint8Array.of(1, 66, 192, 40) } });
+        });
+      }
+      flush() { return new Promise((done) => { setImmediate(done); }); }
+      close() { this.state = "closed"; }
+    },
+  };
+  for (const [name, fake] of Object.entries(fakes)) globalThis[name] = fake;
+  return { seen, done() { for (const name of Object.keys(fakes)) delete globalThis[name]; } };
+}
+
+test("the film paints a ground once for each view, and never draws on a picture that a frame still shows", async () => {
+  for (const [mode, pace] of [["regular", 1], ["major", 1], ["regular", 0.5], ["regular", 0.2]]) {
+    const putt = pick(mode, Array.from({ length: 9 }, (_, k) => kept(mode, k, pace))), heard = [];
+    globalThis.fetch = async (url) => ({ ok: true, json: async () => JSON.parse(readFileSync(new URL(url), "utf8")) });
+    putt.hole = (await loadGame(mode, entry, new Map())).holes[putt.k]; // ready to be drawn
+    const { seen, done } = browser();
+    try {
+      const file = await film({ putt, words: clipWords(putt, { mode, day: "January 6" }), tint: { ball: "#fff", flag: "#c8141e" } }, { video: { width: 1080, height: 1350, framerate: 30 }, heard: (part) => heard.push(part) });
+      assert.equal(putt.holed, pace === 1);
+      assert.equal(seen.grounds, nearCup(putt.path, putt.cup, putt.holed) ? 2 : 1, `${mode}: grounds painted`);
+      assert.equal(seen.copies, 0, `${mode}: draws that make the browser copy the whole canvas first`);
+      assert.ok(seen.frames.length > 90 && seen.frames.every((t, k) => t === Math.round(k * 1e6 / 30)), "every frame is a thirtieth of a second after the one before");
+      assert.ok(heard.every((v, k) => v <= 1 && v >= (heard[k - 1] ?? 0)) && heard.at(-1) > 0.9, "the bar only goes forward");
+      assert.ok(file.size > 0);
+    } finally { done(); }
+  }
 });

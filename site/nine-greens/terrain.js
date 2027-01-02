@@ -28,7 +28,7 @@ export const packed = (color, light) => { const [r, g, b] = shaded(color, light)
 export function paintGround(hole, cam, { scale, plain, bare }) {
   const { W, H } = cam;
   const canvas = Object.assign(document.createElement("canvas"), { width: Math.round(W * scale), height: Math.round(H * scale) });
-  const c = canvas.getContext("2d");
+  const c = canvas.getContext("2d", { alpha: false }); // the sky and the rough cover all of it, so it is laid down without a blend
   c.scale(scale, scale);
   backdrop(c, hole, cam);
   ground(c, hole, cam, plain, bare);
@@ -45,9 +45,9 @@ export function backdrop(c, hole, cam) {
   sky.addColorStop(0, "#8fcbe6");
   sky.addColorStop(1, "#e4f3f6");
   c.fillStyle = sky;
-  c.fillRect(0, 0, W, H);
+  c.fillRect(0, 0, W + 1, H + 1); // past the last pixel, which a size that is not whole covers in part
   c.fillStyle = FLAT;
-  c.fillRect(0, horizon, W, H);
+  c.fillRect(0, horizon, W + 1, H);
   if (cam.close) return;
   for (const s of hole.shapes) {
     if (s.kind === "wood" || !s.points.some((p) => Math.hypot(...p) < 130)) continue;
