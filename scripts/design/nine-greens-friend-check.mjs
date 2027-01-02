@@ -37,6 +37,7 @@ async function send(mode) {
   return { mode, search, holes };
 }
 
+const FLAG = /^(\d+ up|\d+ down|All square|Hole this to win)$/;
 /** Where the green starts on the page, however far it is scrolled. */
 const topOf = (v) => v.page.evaluate(() => document.getElementById("view").getBoundingClientRect().top + scrollY);
 
@@ -46,8 +47,9 @@ async function putt(v, me, k) {
   const was = { status: await v.text("#status"), top: await topOf(v) };
   check(`hole ${k + 1}, nothing of the friend's ball before the putt`, !/left it|holed this/.test(was.status), was.status);
   const { down } = await me.putt({ ...hands[(k + 2) % 4], check: false });
-  await v.page.waitForFunction(() => /left it|holed this/.test(document.querySelector("#status").innerText), { timeout: 15000, polling: 50 }).catch(() => {});
-  return { down, was, said: await v.text("#status"), top: await topOf(v) };
+  await v.page.waitForFunction(() => /left it|holed this/.test(document.querySelector("#status").innerText + document.querySelector("#say").innerText), { timeout: 15000, polling: 50 }).catch(() => {});
+  const row = await v.text("#status"), words = `${row} ${await v.text("#say")}`.match(/Your friend (?:holed this one|left it [^.]+ away)\./)?.[0] ?? ""; // over the green, or under it when who is up takes the row
+  return { down, was, row, said: words, top: await topOf(v) };
 }
 
 /** Plays a friend's link, and holds each hole's words against what the sender's browser saved. */
@@ -58,8 +60,9 @@ async function receive({ mode, search, holes }, { size = "phone", view = "", sti
   is("the address keeps the putts", new URL(v.page.url()).searchParams.get("p") === pulls(search));
   is("the page of the score goes on to the game", new URL(v.page.url()).pathname === "/nine-greens/", v.page.url());
   for (let k = 0; k < Math.min(most, holes.length); k++) {
-    const theirs = holes[k], { down, was, said, top } = await putt(v, me, k), left = Math.hypot(theirs.x, theirs.y) / 0.0254;
+    const theirs = holes[k], { down, was, row, said, top } = await putt(v, me, k), left = Math.hypot(theirs.x, theirs.y) / 0.0254;
     is(`hole ${k + 1}, the words`, theirs.holed ? said === "Your friend holed this one." : Math.abs(inches(said) - left) <= 0.5 + CM / 0.0254, [said, left]);
+    if (down) is(`hole ${k + 1}, who is up has the row`, FLAG.test(row), row);
     is(`hole ${k + 1}, the green stays put`, Math.abs(top - was.top) < 1, [was.top, top]);
     if (!still) await sleep(2100); // the camera is back behind the spot
     else await sleep(150);
@@ -68,7 +71,7 @@ async function receive({ mode, search, holes }, { size = "phone", view = "", sti
     if (me.over()) break;
     await me.onward(down);
     while (me.strokes) { const { down: in_ } = await me.putt({ check: false }); await me.onward(in_); }
-    if (!me.over()) is(`hole ${k + 1}, the words go with the next putt`, /^A friend took/.test(await v.text("#status")), await v.text("#status"));
+    if (!me.over()) is(`hole ${k + 1}, the words go with the next putt`, FLAG.test(await v.text("#status")), await v.text("#status"));
   }
   is("no errors", !v.errors.length, v.errors);
   await v.close();
@@ -82,7 +85,7 @@ async function others() {
     const me = await player(m, v, { day: DAY });
     await me.putt({ pace: 0.5, check: false });
     await v.until(["rest"]);
-    check(`${q}, the card alone`, /^A friend took 18 putts/.test(await v.text("#status")) && !v.errors.length, [await v.text("#status"), v.errors]);
+    check(`${q}, the card alone`, await v.text("#question") === "Beat 18 putts" && !/friend/.test(await v.text("#status")) && !v.errors.length, [await v.text("#question"), await v.text("#status"), v.errors]);
     await v.close();
   }
 }
