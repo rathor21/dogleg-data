@@ -73,6 +73,7 @@ import { pageView as shuffleView } from "../../site/practice-shuffler/view.js";
 import { words as shuffleWords } from "../../site/practice-shuffler/words.js";
 import * as Nine from "../../site/nine-greens/greens.js";
 import * as NineView from "../../site/nine-greens/view.js";
+import * as Green from "../../site/real-greens/view.js";
 import { fileList } from "./game-files.mjs";
 import { createTeeShot, dataIn as teeShotData } from "../../site/tee-shot-distance/teeshot.js";
 import { DEFAULTS as TEE_SHOT_START, createView as createTeeShotView } from "../../site/tee-shot-distance/view.js";
@@ -1053,6 +1054,15 @@ function nineGreens() {
   return { file: "nine-greens/index.html", slots, answer };
 }
 
+/** The page that shows how a survey becomes a green. Its numbers are export.py's; site/real-greens/tests checks them against the course files. */
+function realGreens() {
+  const [head, ...rows] = readFileSync(join(SITE, "..", "analysis", "023-nine-greens", "results", "real_greens.csv"), "utf8").trim().split(/\r?\n/).map((l) => l.split(","));
+  const greens = rows.map((r) => Object.fromEntries(head.map((k, i) => [k === "rise_in" ? "rise" : k, /^(index|hole|heights|rise_in)$/.test(k) ? Number(r[i]) : r[i]])));
+  const g = Green.pick(greens, "");
+  const answer = `Each green in Nine Greens starts as U.S. Geological Survey lidar heights, one for every meter. ${Green.title(g)} has ${g.heights} of them, surveyed in ${g.flown.slice(0, 4)}. We smooth them, draw a line for every 4 inches of height, color the slope, and choose the ball and hole spots ourselves. The ground is drawn 2.5 times steeper than it is, and the ball rolls on the real slope.`;
+  return { file: "real-greens/index.html", answer, slots: { options: Green.options(greens, g.slug), heights: String(g.heights), unit: Green.unit(g), facts: Green.facts(g), source: Green.source(g), table: Green.table(greens), greens: `<script type="application/json" id="greens">${JSON.stringify(greens)}</script>` } };
+}
+
 // ---------------------------------------------------------------- page writing
 
 // Anchors return the index just past where the block goes on the first run.
@@ -1113,7 +1123,7 @@ function writeAbstract(html, answer) {
 }
 
 const model = flightModel();
-const pages = [clubGapping(model), weatherCarry(model), strokesBenchmark(), aimSandbox(), augustaAim(), puttingSpeed(), shotsReceived(), teePicker(), rangeBall(model), makePutt(), holeInOne(), puttStartLine(), uphillYardage(model), swingTempo(), dropOptions(), swingSpeed(), practiceShuffler(), nineGreens(), teeShot(), fairwayWorth()];
+const pages = [clubGapping(model), weatherCarry(model), strokesBenchmark(), aimSandbox(), augustaAim(), puttingSpeed(), shotsReceived(), teePicker(), rangeBall(model), makePutt(), holeInOne(), puttStartLine(), uphillYardage(model), swingTempo(), dropOptions(), swingSpeed(), practiceShuffler(), nineGreens(), realGreens(), teeShot(), fairwayWorth()];
 pages.push(smashFactor(model), teeHeight(model));
 for (const p of pages) {
   const code = strip([p.section, p.answer, ...Object.values(p.slots ?? {})].join(" ")).match(/.{0,60}\b(NaN|undefined|Infinity)\b.{0,20}/);
