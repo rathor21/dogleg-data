@@ -15,6 +15,10 @@ test("Sudden Death starts at 5, then 8, then 11", () => {
   assert.deepEqual(upTo(12, "sudden"), [0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3]);
 });
 
+test("the lessons, the famous putt and a match stay cold: in a match the color says whose ball it is", () => {
+  for (const mode of ["practice", "famous", "match"]) assert.equal(heatOf(9, mode), 0);
+});
+
 test("a cold ball keeps the player's own color, and a hot one leaves the flag and the player's choice alone", () => {
   const mine = Object.freeze({ key: "pink", ball: "#f6b3c6", flag: "#123456" });
   assert.equal(hotTint(mine, 0), mine);
