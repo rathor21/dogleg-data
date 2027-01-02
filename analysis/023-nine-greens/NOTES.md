@@ -253,3 +253,4 @@ Cut to the lessons. The full text is in this file's history, at `376e49c`, and f
 - `gl-camera.test.mjs` now measures at the speed the page shows. Its limits stand, and it has a new kind of putt, by the edge.
 - To see it: `bench.strip(file, index, { slides: true, pace: 1.1 })` films the first line that stays out.
 - Not verified: a real phone, and whether players like it. Watch for "every putt seems to lip out".
+- `nine-greens-word-check.mjs` picks putts by what they are, and its misses had all turned into "So close". It now has a kind for that, and the others stay wider than a cup. The new putts showed a fault that was on main: with three rows of help at 360 x 640 the red word ran 2 px off the screen. It is 32 px there now, not 38.

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The red word must not hide what just happened. Plays a gimme, a short one, a miss on each side, a holed putt and Sudden Death, and compares the box of
+// The red word must not hide what just happened. Plays a gimme, one that came close, a short one, a miss on each side, a holed putt and Sudden Death, and compares the box of
 // the word with the ball, the hole and the last foot of the putt's path for as long as the word shows.
 //
 //   node scripts/design/nine-greens-word-check.mjs [--root <checkout>] [--out <folder for pictures>]
@@ -20,17 +20,18 @@ if (!process.env.FONTS_FROM) {
 const root = resolve(flag("root", new URL("../..", import.meta.url).pathname)), out = flag("out"), DAY = "20270106", FOOT = 0.3048, AT_ONCE = 10;
 if (out) mkdirSync(out, { recursive: true });
 const load = (file) => import(pathToFileURL(resolve(root, "site/nine-greens", file)).href), SEED = 4217;
-const m = await model(root), V = await load("view.js"), S = await load("sudden.js"), site = await openBrowser(root), faults = [], words = new Set();
+const m = await model(root), V = await load("view.js"), { nearing } = await load("rolling.js"), S = await load("sudden.js"), site = await openBrowser(root), faults = [], words = new Set();
 const kept = memoryOf({ list: [{ d: "20270105", m: "regular", s: [2, 2, 2, 2, 2, 2, 2, 2, 2], h: 15 }], sudden: 1 });
 const SCREENS = [[320, 568], [360, 640], [375, 553], [390, 664], [390, 750], [390, 844], [844, 390], [667, 375], [768, 1024], [820, 1180], [1024, 700], [1440, 900]];
 const DEEP = [[375, 553], [390, 664], [390, 844]];
 
 /** What each putt should be, by the model alone: the ball's end in feet from the cup, and on which side it went by. */
 const KINDS = {
-  gimme: (r, d) => !r.holed && d.left > 0.7 && d.left < 2.6,
+  gimme: (r, d) => !r.holed && !d.close && d.left > 0.7 && d.left < 2.6,
+  close: (r, d) => !r.holed && d.close && d.left > 0.7 && d.left < 5.8,
   short: (r, d) => !r.holed && d.left > 3.3 && d.left < 5 && d.by < -2.8,
-  low: (r, d) => !r.holed && d.left > 3.3 && d.left < 5.8 && d.by > 0.3 && d.side === "low",
-  high: (r, d) => !r.holed && d.left > 3.3 && d.left < 5.8 && d.by > 0.3 && d.side === "high",
+  low: (r, d) => !r.holed && !d.close && d.left > 3.3 && d.left < 5.8 && d.by > 0.3 && d.side === "low",
+  high: (r, d) => !r.holed && !d.close && d.left > 3.3 && d.left < 5.8 && d.by > 0.3 && d.side === "high",
   holed: (r) => r.holed,
   wide: (r, d) => !r.holed && d.left > 1,
 };
@@ -41,7 +42,7 @@ function pullFor(kind, me, { ball, cup }, height) {
   for (const pace of [1, 1.1, 1.2, 1.3, 1.45, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3]) for (const turn of [0, 0.02, -0.02, 0.05, -0.05, 0.09, -0.09, 0.14, -0.14]) {
     const px = me.travel({ ...best, a: best.a + turn, m: best.m * pace }, height), r = me.expect(px, height);
     if (!r || r.off_green) continue;
-    const [x, y] = r.lie, d = { left: Math.hypot(x - cup[0], y - cup[1]) / FOOT, by: ((x - cup[0]) * dx + (y - cup[1]) * dy) / L / FOOT, side: V.missSide(r.path.map((p) => [p[1], p[2]]), ball, cup, best.a * 40) };
+    const [x, y] = r.lie, path = r.path.map((p) => [p[1], p[2]]), d = { close: nearing(path, cup), left: Math.hypot(x - cup[0], y - cup[1]) / FOOT, by: ((x - cup[0]) * dx + (y - cup[1]) * dy) / L / FOOT, side: V.missSide(path, ball, cup, best.a * 40) };
     if (KINDS[kind](r, d)) return px;
   }
   return null;

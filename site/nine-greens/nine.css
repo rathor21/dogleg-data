@@ -496,6 +496,7 @@ html:has(#yours[open]) { overflow: hidden; }
   #call.is-long { padding-inline: 8px; font-size: 26px; }
   .game.is-fresh .wrap { --view: clamp(180px, 100svh - 398px, 260px); }
 }
+@media (min-width: 360px) and (max-width: 620px) and (max-height: 640px) { #call { font-size: 32px; } #call.is-long { font-size: 26px; line-height: 32px; } } /* three rows of help leave it 45 px */
 @media (max-width: 350px) { #rise { width: max-content; max-width: 104px; white-space: normal; } } /* "Level with the cup" would cover the flag */
 
 /* The maps side by side on any phone held sideways. */
