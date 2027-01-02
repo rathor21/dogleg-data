@@ -9,6 +9,7 @@ import { showCard, showClimb, showGames, showSign, showTale } from "./board.js";
 import { burst } from "./burst.js";
 import { loadGame, loadJson, loadRun } from "./course.js";
 import { START, demoAt } from "./demo.js";
+import { watched } from "./crowd.js";
 import { createFinish } from "./finish.js";
 import { showTints } from "./folds.js";
 import { createFriends } from "./friends.js";
@@ -263,6 +264,7 @@ const coach = () => V.coach({ k, ground: hole, ball, cup, rules: row() });
 
 function address() {
   aim = peek = lesson = answer = null;
+  sound.hush();
   $("next").hidden = true;
   if (mode === "practice") {
     const read = countRead(hole, ball, cup, row());
@@ -392,6 +394,7 @@ function hit(hand) {
     if (r.holed) sound.drop(0.3);
     return settle(putt);
   }
+  if (watched({ ft: lineTo().L / FT, first: putt.strokes === 1, big: mode === "major" || mode === "sudden" || Boolean(hole.famous) })) sound.murmur();
   watch({ scene, path, holed: r.holed, cup, look, heard: { roll: sound.roll, drop() { sound.drop(); buzz(25); } }, alive: () => turn === run, next: (fn) => { frame = requestAnimationFrame(fn); }, over: () => settle(putt) });
 }
 
@@ -417,6 +420,7 @@ function settle(putt) {
   const called = V.call({ holed: r.holed, down, putts, ft: nine.lengths[k], run, short: stop.y < 0, left: r.holed ? Math.hypot(ball[0] - cup[0], ball[1] - cup[1]) : left, close, gimme, picked, famous: matched, day, k });
   const rest = showEnd(putt, best && mode !== "major" ? best.path : null);
   if (run) sound.onePutt(still.matches ? 0.8 : 0, run);
+  sound.crowd({ tier: called.tier, close, after: still.matches ? 0.5 : 0 });
   $("next").hidden = !down; // the call makes room for it
   call(called);
   hooked ||= run > 0;
@@ -500,11 +504,13 @@ function settleRun(putt, fixed) {
     call(called);
     say(V.forEars(`${called.text}. ${called.sub}`));
     sound.onePutt(still.matches ? 0.8 : 0, n);
+    sound.crowd({ tier: called.tier, after: still.matches ? 0.5 : 0 });
     hooked = true;
     celebrate(big ? 4 : 1);
   } else {
     const called = V.call({ holed: false, down: false, short: stop.y < 0, left, close });
     call(called);
+    sound.crowd({ tier: 0, close, after: still.matches ? 0.5 : 0 });
     say(V.afterMiss({ called, left, offGreen: r.off_green, fixed }));
   }
   soon((last ? 1700 : big ? 1500 : 900) + more, () => {

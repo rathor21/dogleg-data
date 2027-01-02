@@ -1,11 +1,15 @@
-// The sounds of a putt, made in the browser: a tap, the roll, the cup and a few notes for a one-putt. No files.
+// The sounds of a putt, made in the browser: a tap, the roll, the cup, a few notes for a one-putt and the crowd of crowd.js. No files.
 // The recipes are cut down from launch/023-social/nye-story/soundkit.py.
 // Browsers keep a page silent until the reader touches it, so the first touch wakes a sound that was left on.
+
+import { CROWD } from "./crowd.js";
 
 const TAP = 0.45, CUP = 0.5, ONE = 0.24, POP = 0.16; // loudest sample of each, of 1
 const ROLL = 0.24; // how loud the grass is under a fast ball
 const FAST = 4.5; // m/s, a very long putt
 const WAKE = ["pointerdown", "pointerup", "touchend", "keydown", "click"]; // which of them counts as a touch differs by browser
+const SLICE_MS = 4; // the crowd is baked this long at a time, so no frame waits for it
+const HUSH = 0.08; // what is left of the murmur as a ball comes to the cup
 const WAIT_MS = 500; // a sound asked for this soon after the wake waits for it. A later one is dropped, so none pile up
 
 // ---------------------------------------------------------------- baking
@@ -34,14 +38,19 @@ function click(out, rate, at, level, fade) {
   }
 }
 
+/** `peak` becomes the loudest sample. */
+function level(out, peak) {
+  let top = 0;
+  for (const x of out) top = Math.max(top, Math.abs(x));
+  for (let i = 0; i < out.length; i++) out[i] *= peak / top;
+}
+
 /** Starts and ends at zero, with `peak` as its loudest sample. */
 function finish(out, rate, peak) {
   const lead = Math.max(2, Math.round(0.0005 * rate)), tail = Math.round(out.length / 4);
   for (let i = 0; i < lead; i++) out[i] *= i / lead;
   for (let i = 0; i < tail; i++) out[out.length - 1 - i] *= i / tail;
-  let top = 0;
-  for (const x of out) top = Math.max(top, Math.abs(x));
-  for (let i = 0; i < out.length; i++) out[i] *= peak / top;
+  level(out, peak);
 }
 
 const TAP_MODES = [[1240, 1, 0.01], [2310, 0.55, 0.008], [3720, 0.25, 0.012], [5350, 0.09, 0.014], [520, 0.75, 0.016], [235, 0.5, 0.02]];
@@ -100,7 +109,8 @@ const Context = globalThis.AudioContext ?? globalThis.webkitAudioContext;
 
 /** `make` is for the tests, which hand in a context that renders to a buffer. */
 export function createSound({ on = false, make = Context && (() => new Context()) } = {}) {
-  let ctx = null, bus = null, sounds = null, grass = null, woke = -Infinity;
+  let ctx = null, bus = null, sounds = null, grass = null, woke = -Infinity, people = null; // people: the murmur under the roll
+  const crowd = {}, stands = new Set(); // what is baked of the crowd, and what of it is playing
   const playing = new Set(), page = globalThis.document;
 
   function build() {
@@ -118,6 +128,21 @@ export function createSound({ on = false, make = Context && (() => new Context()
       return buffer;
     };
     sounds = { tap: bake(0.2, bakeTap, TAP), cup: bake(0.6, bakeCup, CUP), one: bake(1, bakeOne, ONE), pop: bake(0.9, bakePop, POP), grass: bake(2, bakeGrass) };
+    const work = bakeCrowd();
+    setTimeout(function slice() {
+      const until = performance.now() + SLICE_MS;
+      while (!work.next().done) if (performance.now() > until) return void setTimeout(slice);
+    });
+  }
+
+  function* bakeCrowd() {
+    for (const [name, { seconds, peak, rate = ctx.sampleRate, loops, fill }] of Object.entries(CROWD)) {
+      const buffer = ctx.createBuffer(1, Math.round(seconds * rate), rate), out = buffer.getChannelData(0);
+      yield* fill(out, rate);
+      if (loops) level(out, peak);
+      else finish(out, rate, peak);
+      crowd[name] = buffer;
+    }
   }
 
   /** Runs inside a touch or a key press, the one place a browser lets sound start. */
@@ -147,8 +172,27 @@ export function createSound({ on = false, make = Context && (() => new Context()
     return source;
   }
 
+  /** One sound of the crowd, on a gain of its own that hush() can fade. Nothing waits for one that is not baked yet. */
+  function raise(name, after = 0) {
+    if (!ready() || !crowd[name]) return null;
+    const gain = ctx.createGain(), source = start(crowd[name], [gain], after), one = { source, gain: gain.gain };
+    stands.add(one);
+    source.addEventListener?.("ended", () => stands.delete(one));
+    return one;
+  }
+
+  function hush() {
+    people = null;
+    for (const { source, gain } of stands) {
+      gain.setTargetAtTime(0, ctx.currentTime, 0.04); // gone in 150 ms
+      source.stop(ctx.currentTime + 0.2);
+    }
+    stands.clear();
+  }
+
   function stop() {
-    grass = null;
+    grass = people = null;
+    stands.clear();
     if (!bus) return;
     bus.gain.setTargetAtTime(0, ctx.currentTime, 0.008);
     for (const source of playing) source.stop(ctx.currentTime + 0.06);
@@ -187,8 +231,13 @@ export function createSound({ on = false, make = Context && (() => new Context()
       tone.frequency.value = 2200 + 7000 * hard;
       start(sounds.tap, [tone, gain]);
     },
-    /** The ball on the grass, each frame, in m/s. 0 ends it. */
-    roll(speed) {
+    /** The ball on the grass, each frame, in m/s. 0 ends it. `near` from the moment it comes to the cup, in or out: the people hold their breath. */
+    roll(speed, near = false) {
+      if (people && !(speed > 0)) hush();
+      else if (people && near && !people.held) {
+        people.held = true;
+        people.gain.setTargetAtTime(HUSH, ctx.currentTime, 0.1);
+      }
       if (!grass) {
         if (!(speed > 0) || !ready()) return;
         const tone = ctx.createBiquadFilter(), gain = ctx.createGain();
@@ -212,6 +261,21 @@ export function createSound({ on = false, make = Context && (() => new Context()
     onePutt(after = 0, run = 1) { if (ready()) start(sounds.one, [], after, 2 ** (STEPS[Math.min(run, STEPS.length) - 1] / 12)); },
     /** One shell of the fireworks, `after` seconds from now. */
     pop(after = 0) { if (ready()) start(sounds.pop, [], after); },
+    /** People talk low under a putt they watch, until the ball stops or drops. */
+    murmur() {
+      people = raise("murmur");
+      if (!people) return;
+      people.source.loop = true;
+      people.gain.value = 0;
+      people.gain.setTargetAtTime(1, ctx.currentTime, 0.15);
+    },
+    /** What the crowd makes of a putt that is over: claps by the `tier` of its call, an "ohhh" for a `close` one that stayed out, and nothing for the rest. */
+    crowd({ tier, close, after = 0 }) {
+      if (tier) raise(`claps${Math.min(4, tier)}`, after);
+      else if (close) raise("groan", after);
+    },
+    /** The next putt is up: the crowd goes quiet. */
+    hush,
     stop,
   };
 }
