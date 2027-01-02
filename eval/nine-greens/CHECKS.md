@@ -84,6 +84,7 @@ This machine draws WebGL in software. None of this says how fast a real phone is
 | green3d, the first hole comes up in 3D | a 2D picture that turns into 3D | 009abd9: "1 2d, then 1 3d". `faults.mjs --deep` |
 | green3d, the 3D view comes late | a hole that changes its look while it is played | `faults.mjs --deep` |
 | nine-greens-check, "Next hole" | a button under the browser bar | the button in its old row under the words |
+| nine-greens-check, a Saturday and every course | words that grow on one day of the week and push the help below the screen | 97fd5dd, six lines, on any day it runs |
 
 Not covered: the slope colors of the night look on the famous 9th are judged by eye alone.
 

@@ -5,19 +5,30 @@
 // or if a name or a state runs past its button in the row of games, with our fonts or without them, or if that row starts below the first screen of a phone held sideways,
 // or if the first heading of a phone leaves the screen when the web fonts do not load, or takes two rows when they do. On a phone it also opens the maps, goes back to the putt, and holes a putt to tap on to the next.
 // After that putt "Next hole" must sit on the green and on the screen, at every size.
+// The words over the green change with the day, so it sets the browser's clock: the rows are measured on a Saturday and on a weekday, and the first putt on every course.
 
 import { openSite, siteText } from "./page-check.mjs";
 
 const SIZES = [[320, 640], [359, 641], [375, 553], [360, 640], [375, 667], [390, 664], [390, 844], [430, 932], [621, 900], [660, 900], [768, 1024], [820, 1180], [1024, 768], [1440, 900]];
 const GAMES = ["", "?r=212", "?r=121121141", "?m=famous", "?m=famous&r=2", "?m=major&r=2", "?m=major&r=222222222", "?m=practice"];
 const site = await openSite();
-const tops = new Map(SIZES.map((size) => [size, new Map()]));
+const { days } = JSON.parse(siteText("nine-greens/data/days.json"));
+const COURSES = [...new Map(days.map((d) => [d.course ?? "Saturday mix", d.date]).reverse())].map(([course, date]) => ({ course, date }));
+const DAYS = [COURSES.find((d) => d.course === "Saturday mix"), COURSES.find((d) => d.course !== "Saturday mix")];
+const tops = new Map(DAYS.flatMap(({ course }) => SIZES.map(([width, height]) => [`${width} x ${height}, ${course}`, new Map()])));
 
-await Promise.all(GAMES.map(async (query) => {
-  const page = await site.open(`nine-greens/${query}`, 1440);
+/** Sets the clock of a page to noon on a day of the calendar. */
+const onDay = (date) => (fresh) => fresh.evaluateOnNewDocument((d) => {
+  const Real = Date, off = new Real(+d.slice(0, 4), d.slice(4, 6) - 1, +d.slice(6), 12) - Real.now();
+  window.Date = class extends Real { constructor(...a) { super(...(a.length ? a : [Real.now() + off])); } static now() { return Real.now() + off; } };
+}, date);
+/** Runs a job on each item, four at a time. */
+const each = (items, job) => { const waiting = [...items]; return Promise.all([1, 2, 3, 4].map(async () => { while (waiting.length) await job(waiting.shift()); })); };
+
+await each(DAYS.flatMap((day) => GAMES.map((query) => ({ ...day, query }))), async ({ course, date, query }) => {
+  const page = await site.open(`nine-greens/${query}`, 1440, onDay(date));
   await page.waitForSelector(".game.is-over, #length:not(:empty)");
-  for (const size of SIZES) {
-    const [width, height] = size;
+  for (const [width, height] of SIZES) {
     await page.setViewport({ width, height });
     const seen = await page.evaluate(() => {
       const top = (id) => Math.round(document.getElementById(id).getBoundingClientRect().top + scrollY);
@@ -26,16 +37,17 @@ await Promise.all(GAMES.map(async (query) => {
     if (document.documentElement.scrollWidth > innerWidth) wide.push("page");
     return { wide, games: top("modes"), main: top(over ? "result" : "play"), share: over ? top("share") : 0, next: over ? 0 : Math.round(document.getElementById("act").getBoundingClientRect().bottom) };
     });
-    const say = (what) => site.problems.push(`${width} x ${height}, "${query}": ${what}`);
+    const say = (what) => site.problems.push(`${width} x ${height}, ${course}, "${query}": ${what}`);
     if (seen.games > seen.main) say(`the row of games is under the ${seen.share ? "result" : "green"}, at ${seen.games} px`);
     if (seen.wide.length) say(`${seen.wide.join(", ")} wider than its box`);
     if (seen.share > height) say(`the share button starts at ${seen.share} px`);
     if (width < 861 && seen.next > height) say(`the row of help ends at ${seen.next} px`);
-    tops.get(size).set(query, seen.games);
+    tops.get(`${width} x ${height}, ${course}`).set(query, seen.games);
   }
-}));
-for (const [[width, height], seen] of tops) {
-  if (new Set(seen.values()).size > 1) site.problems.push(`${width} x ${height}: the row of games moves: ${[...seen].map(([q, y]) => `"${q}" ${y}`).join(", ")}`);
+  await page.browserContext().close();
+});
+for (const [at, seen] of tops) {
+  if (new Set(seen.values()).size > 1) site.problems.push(`${at}: the row of games moves: ${[...seen].map(([q, y]) => `"${q}" ${y}`).join(", ")}`);
 }
 
 const PHONES = SIZES.filter(([width]) => width < 621).concat([[844, 390], [568, 320]]);
@@ -93,15 +105,16 @@ await Promise.all(Object.entries(HEADINGS).map(async ([fonts, blocked]) => {
 
 // Held sideways, the source line sits beside the green, whole on the screen, in play after the first putt.
 const SIDEWAYS = [[667, 375], [740, 360], [844, 390], [932, 430]], PLAY = ["?r=2", "?m=famous", "?m=major&r=2", "?m=practice"];
-await Promise.all(PLAY.map(async (query) => {
-  const page = await site.open(`nine-greens/${query}`, 844);
+await each(DAYS.flatMap((day) => PLAY.map((query) => ({ ...day, query }))), async ({ course, date, query }) => {
+  const page = await site.open(`nine-greens/${query}`, 844, onDay(date));
   await page.waitForSelector("#length:not(:empty)");
   for (const [width, height] of SIDEWAYS) {
     await page.setViewport({ width, height });
     const [line, help] = await page.evaluate(() => [".credit", "#say"].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; }));
-    if (line.bottom > height || line.top < help.bottom) site.problems.push(`${width} x ${height}, "${query}": the source line runs from ${Math.round(line.top)} to ${Math.round(line.bottom)} px, under help that ends at ${Math.round(help.bottom)}`);
+    if (line.bottom > height || line.top < help.bottom) site.problems.push(`${width} x ${height}, ${course}, "${query}": the source line runs from ${Math.round(line.top)} to ${Math.round(line.bottom)} px, under help that ends at ${Math.round(help.bottom)}`);
   }
-}));
+  await page.browserContext().close();
+});
 
 // Held sideways, the row of games starts right under the green, on the first putt as on every other.
 const sideways = await site.open("nine-greens/", 844);
@@ -126,21 +139,22 @@ const greens = Object.fromEntries(await Promise.all(Object.entries(VISITS).map(a
 if (greens.practiced === greens.gridOff) site.problems.push("hole 1: turning the grid off changes nothing on the green");
 if (greens.first !== greens.practiced) site.problems.push("hole 1: a first visit does not show the arrows a later one does");
 
-// A first visit offers the tutorial on the first screen. The row of help holds its longest words at every size.
-for (const [kept, query, last] of [[null, "", "try-practice"], [{ practiced: true, aimIn: "inches" }, "", "line"]]) {
-  const page = await site.open(`nine-greens/${query}`, 390);
-  if (kept) {
-    await page.evaluate((k) => localStorage.setItem("dd-nine-greens", JSON.stringify(k)), kept);
-    await page.reload({ waitUntil: "networkidle0" });
-  }
+// A first visit offers the tutorial on the first screen. The row of help holds its longest words at every size. Both hold on every course and on a Saturday.
+const FIRSTS = COURSES.flatMap((day) => [{ ...day, kept: null, last: "try-practice" }, { ...day, kept: { practiced: true, aimIn: "inches" }, last: "line" }]);
+await each(FIRSTS, async ({ course, date, kept, last }) => {
+  const page = await site.open("nine-greens/", 390, async (fresh) => {
+    await onDay(date)(fresh);
+    if (kept) await fresh.evaluateOnNewDocument((k) => localStorage.setItem("dd-nine-greens", JSON.stringify(k)), kept);
+  });
   await page.waitForSelector("#length:not(:empty)");
   if (last === "line") await page.click("#line"); // "Used this round" is longer than "1 time use"
   for (const [width, height] of [...SIZES, ...SIDEWAYS]) {
     await page.setViewport({ width, height });
     const at = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(), edge = document.getElementById("card").parentElement; return { right: r.right, bottom: r.bottom, edge: edge.getBoundingClientRect().right - parseFloat(getComputedStyle(edge).paddingRight), wide: document.documentElement.scrollWidth > innerWidth }; }, last);
-    if (at.right > at.edge + 1 || at.bottom > height || at.wide) site.problems.push(`${width} x ${height}: #${last} ends at ${Math.round(at.right)} of ${Math.round(at.edge)} px across and ${Math.round(at.bottom)} px down${at.wide ? ", and the page scrolls sideways" : ""}`);
+    if (at.right > at.edge + 1 || at.bottom > height || at.wide) site.problems.push(`${width} x ${height}, ${course}: #${last} ends at ${Math.round(at.right)} of ${Math.round(at.edge)} px across and ${Math.round(at.bottom)} px down${at.wide ? ", and the page scrolls sideways" : ""}`);
   }
-}
+  await page.browserContext().close();
+});
 
 // The first practice putt: 8 feet, straight and uphill.
 async function holeOut(on) {
@@ -177,40 +191,34 @@ const hole = await page.$eval("#sign-hole", (el) => el.textContent);
 if (hole !== "2") site.problems.push(`a tap on the green after a putt went in shows putt ${hole}, not 2`);
 // The story over a famous putt changes by the day, so every one is opened on a day it is on, as its own game and as the 9th hole.
 // It fits when the rows under it stay where they are once the player takes the putt, and none of its words are cut off.
-const { days } = JSON.parse(siteText("nine-greens/data/days.json"));
 const stories = [["famous", "?m=famous"], ["ninth", "?r=22222222"]].flatMap(([key, query]) => [...new Map(days.filter((d) => d[key]).reverse().map((d) => [d[key], d.date]))].map(([id, date]) => ({ id, date, query })));
-const STORY_SIZES = SIZES.filter(([width]) => width < 621).concat(SIDEWAYS), waiting = [...stories];
-await Promise.all([1, 2, 3, 4].map(async () => {
-  for (let one; (one = waiting.shift());) {
-    const page = await site.open(`nine-greens/${one.query}`, 390, (fresh) => fresh.evaluateOnNewDocument((d) => {
-      const Real = Date, off = new Real(+d.slice(0, 4), d.slice(4, 6) - 1, +d.slice(6), 12) - Real.now();
-      window.Date = class extends Real { constructor(...a) { super(...(a.length ? a : [Real.now() + off])); } static now() { return Real.now() + off; } };
-    }, one.date));
-    await page.waitForSelector("#length:not(:empty)");
-    const read = async () => {
-      const at = [];
-      for (const [width, height] of STORY_SIZES) {
-        await page.setViewport({ width, height });
-        at.push(await page.evaluate(() => {
-          const tale = document.getElementById("tale"), end = (el) => Math.round(el.getBoundingClientRect().bottom + scrollY);
-          return { open: !tale.hidden, cut: tale.scrollHeight - tale.clientHeight, go: end(document.getElementById("tale-go")), act: end(document.getElementById("act")), credit: end(document.querySelector(".credit")) };
-        }));
-      }
-      return at;
-    };
-    const story = await read();
-    await page.evaluate(() => document.getElementById("tale-go").click());
-    const putt = await read();
-    STORY_SIZES.forEach(([width, height], i) => {
-      const say = (what) => site.problems.push(`${width} x ${height}, the story of ${one.id}, "${one.query}": ${what}`), a = story[i], b = putt[i];
-      if (!a.open || b.open) return say("it did not open and close");
-      if (a.cut > 0) say(`${a.cut} px of it are cut off`);
-      if (a.go > height) say(`its button ends at ${a.go} px`);
-      if (a.act > b.act + 2 || a.credit > b.credit + 2) say(`it pushes the rows down, from ${b.act} and ${b.credit} px to ${a.act} and ${a.credit}`);
-    });
-    await page.browserContext().close();
-  }
-}));
+const STORY_SIZES = SIZES.filter(([width]) => width < 621).concat(SIDEWAYS);
+await each(stories, async (one) => {
+  const page = await site.open(`nine-greens/${one.query}`, 390, onDay(one.date));
+  await page.waitForSelector("#length:not(:empty)");
+  const read = async () => {
+    const at = [];
+    for (const [width, height] of STORY_SIZES) {
+      await page.setViewport({ width, height });
+      at.push(await page.evaluate(() => {
+        const tale = document.getElementById("tale"), end = (el) => Math.round(el.getBoundingClientRect().bottom + scrollY);
+        return { open: !tale.hidden, cut: tale.scrollHeight - tale.clientHeight, go: end(document.getElementById("tale-go")), act: end(document.getElementById("act")), credit: end(document.querySelector(".credit")) };
+      }));
+    }
+    return at;
+  };
+  const story = await read();
+  await page.evaluate(() => document.getElementById("tale-go").click());
+  const putt = await read();
+  STORY_SIZES.forEach(([width, height], i) => {
+    const say = (what) => site.problems.push(`${width} x ${height}, the story of ${one.id}, "${one.query}": ${what}`), a = story[i], b = putt[i];
+    if (!a.open || b.open) return say("it did not open and close");
+    if (a.cut > 0) say(`${a.cut} px of it are cut off`);
+    if (a.go > height) say(`its button ends at ${a.go} px`);
+    if (a.act > b.act + 2 || a.credit > b.credit + 2) say(`it pushes the rows down, from ${b.act} and ${b.credit} px to ${a.act} and ${a.credit}`);
+  });
+  await page.browserContext().close();
+});
 // A link to the putt of another day says so: only the putt of the day is called today's.
 const clock = new Date(), dayText = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
 const yesterday = dayText(new Date(clock.getFullYear(), clock.getMonth(), clock.getDate() - 1));
@@ -220,4 +228,4 @@ await Promise.all([["", true], [`&d=${yesterday}`, false]].map(async ([query, no
   const when = await page.$eval("#tale-when", (el) => el.textContent);
   if (/today/i.test(when) !== now) site.problems.push(`"?m=famous${query}": the story starts "${when}"`);
 }));
-await site.close("nine-greens", 2 + stories.length * STORY_SIZES.length * 2 + GAMES.length * SIZES.length + PHONES.length + PLAY.length * SIDEWAYS.length + SIDEWAYS.length + Object.keys(VISITS).length + Object.keys(HEADINGS).length * HEADING_WIDTHS.length + 1);
+await site.close("nine-greens", 2 + stories.length * STORY_SIZES.length * 2 + DAYS.length * GAMES.length * SIZES.length + PHONES.length + DAYS.length * PLAY.length * SIDEWAYS.length + SIDEWAYS.length + FIRSTS.length * (SIZES.length + SIDEWAYS.length) + Object.keys(VISITS).length + Object.keys(HEADINGS).length * HEADING_WIDTHS.length + 1);
